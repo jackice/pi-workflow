@@ -3,7 +3,7 @@
 环境与版本见 `manifest.json`；原始事件、stdout/stderr 与结果在 `probes/<scenario>/`。
 所有探针均在隔离 agentDir（临时目录，settings 为空或最小）与真实 Pi 1.8.0 中运行，使用 `@earendil-works/pi-ai` 的 `fauxProvider`，不调用真实模型。
 
-## 1. 探针总表（15/15 通过）
+## 1. 探针总表（16/16 通过）
 
 | 场景 | 证据目录 | 结论 |
 |---|---|---|
@@ -11,10 +11,11 @@
 | 并行 sibling | `probes/parallel-siblings/` | 同一 assistant 消息的两个调用逐个预检后并发执行；快任务在慢任务结束前完成 |
 | settle 边界续跑 | `probes/settle-continue/` | `agent_before_settle` 必须同时返回 `entries`（custom_message）+`continue:true` 才产生下一次请求；仅 `continue:true` 会报 “without runnable model context” |
 | settled 后自动唤醒 | `probes/auto-continue-after-settled/` | `agent_settled` 内 `pi.sendMessage(...,{triggerTurn:true})` 在处理器结束后启动一次新 run（provider 调用 2 次） |
+| settle 负例 | `probes/settle-continue-invalid/` | 仅返回 `continue:true` 被宿主拒绝：`agent_before_settle requested continuation without runnable model context`；provider 调用 1 次 |
 | settled 后不唤醒 | `probes/no-turn-after-settled/` | `triggerTurn:false` 只存储消息，不产生模型请求（provider 调用 1 次） |
 | 输入闸门 | `probes/input-block/` | `input` 返回 `{action:'handled'}` 后零模型请求、零 `before_agent_start` |
 | 命令等待空闲 | `probes/command-waitforidle/` | 命令上下文 `waitForIdle()` 可用；命令内可使用 `pi.sendMessage` |
-| 用户独立 Bash 回退 | `probes/user-bash-fallthrough/` | RPC `bash` 触发 `user_bash`；Gate 无 guard 且无需审批时返回 `undefined` → 宿主本地执行，命令生效但无 Gate 活动登记 |
+| 用户独立 Bash 回退 | `probes/user-bash-fallthrough/` | RPC `bash` 触发 `user_bash` 且命令由宿主执行、marker 落盘；无 Gate 活动登记。结合 Gate 源码 `index.ts:236-238`（guard 缺失且无需审批返回 `undefined`）判定为 Gate 回退，属代码+行为推断，TUI `!` 未单独实测 |
 | 用户独立 Bash 接管 | `probes/user-bash-operations-intercept/` | 返回自建 `operations.exec` 可完全接管执行；spawn/cleanup 可观测 |
 | 模型 Bash + Gate 放行 | `probes/tool-bash-gate-allow/` | Gate 注册的 bash 工具实际执行并落盘 marker |
 | 模型 Bash + Gate 拒绝 | `probes/tool-bash-gate-deny/` | 非 TUI 下危险命令被 Gate 拒绝（`isError:true`），零执行 |
@@ -121,4 +122,5 @@ Gate 最小补丁计划（H2-02，不在 H0 实施）：
 
 - H0-03：Gate 审批在途/无 guard 分支的持久活动与 lease 仅在 H0 冻结补丁计划；产品行为在 H2-02 实测。
 - H0-05：Go/Maven 工具链与报告契约；H2-03 补齐。
-- H0-06：`expected-evidence.json` 已生成；独立架构审查待完成。
+- H0-06：`expected-evidence.json` 已生成；独立架构审查与复核记录见 `review/h0-arch-review.md`（原审 P1 已修，复核结论以该文件为准）。
+- 未完成复核前不进入 H1 生产重构。

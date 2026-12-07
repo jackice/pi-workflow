@@ -42,6 +42,6 @@ node scripts/h0-expected-evidence.mjs
 | H0-03 宿主公开接缝 | 13/13 探针通过；Gate 审批在途/无 guard 分支仅冻结补丁计划（H2-02 实测） |
 | H0-04 端到端可行性 | 通过（原生写→真实检查→fresh reviewer→worktree） |
 | H0-05 UI/检查/回归 fixture | 4 语言通过；Go 未安装（NOT_RUN）、Maven 报告契约延后 H2-03 |
-| H0-06 冻结与审查 | `expected-evidence.json` 已生成；独立架构审查待归档 |
+| H0-06 冻结与审查 | `expected-evidence.json` 已生成；独立审查原 P1 已修，复核见 `review/h0-arch-review.md` |
 
-未完成 H0-06 独立审查前，不进入 H1 生产重构。
+复核通过后才进入 H1 生产重构。

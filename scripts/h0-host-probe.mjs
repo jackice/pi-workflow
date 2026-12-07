@@ -224,6 +224,23 @@ scenarios['settle-continue'] = async () => {
   return summarize(workspace, { name: 'settle-continue', ok, providerCalls: calls, settleEvents: settles });
 };
 
+scenarios['settle-continue-invalid'] = async () => {
+  const workspace = makeWorkspace('settle-continue-invalid');
+  await runPrint(workspace, {
+    prompt: 'First answer.',
+    env: {
+      H0_SETTLE_CONTINUE_ONLY: '1',
+      H0_FAUX_RESPONSES: JSON.stringify(['H0_FIRST', 'H0_SECOND']),
+    },
+  });
+  const events = readEvents(workspace);
+  const calls = events.filter((event) => event.event === 'provider_call').length;
+  const stdout = readFileSync(path.join(workspace.evidenceDir, 'stdout.txt'), 'utf8');
+  const rejected = stdout.includes('requested continuation without runnable model context');
+  const ok = calls === 1 && rejected;
+  return summarize(workspace, { name: 'settle-continue-invalid', ok, providerCalls: calls, rejected });
+};
+
 scenarios['auto-continue-after-settled'] = async () => {
   const workspace = makeWorkspace('auto-continue-after-settled');
   await runPrint(workspace, {

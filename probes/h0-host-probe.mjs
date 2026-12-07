@@ -100,6 +100,11 @@ export default async function h0HostProbe(pi) {
           continue: true,
         };
       }
+      if (event === 'agent_before_settle' && process.env.H0_SETTLE_CONTINUE_ONLY === '1' && !settleContinued) {
+        settleContinued = true;
+        log('settle_continue_only_requested', {});
+        return { continue: true };
+      }
       if (event === 'agent_settled' && process.env.H0_AUTO_CONTINUE === '1' && !settledWoke) {
         settledWoke = true;
         log('settled_send_trigger_turn', { triggerTurn: true });

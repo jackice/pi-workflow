@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-07T15:34:26.833Z",
+  "generatedAt": "2026-12-07T15:47:05.752Z",
   "environment": {
     "planSha256": "9f96b3834d9906342afddc1a29e6e1c031814bff88afc66cd8e396cfca12ba12",
     "dotfilesHead": "134977720b252b8a58f28a56bd411319aa84c94b",
@@ -16,32 +16,50 @@
       "category": "HostCapability",
       "requiredAt": "H0-03",
       "evidencePhase": "feasibility",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "PARTIAL",
       "evidence": [
         {
           "path": "probes/guard-block-edit-write-bash/result.json",
-          "sha256": null
+          "sha256": "1c18615b3cd81e0f70b985fda8d92b2bb5de78c89f4ce016818d5fc881e7a604"
         },
         {
           "path": "probes/parallel-siblings/result.json",
-          "sha256": "57518a994c437aacd67d9d73815fe024e456f823b11642808b117de383b3e764"
+          "sha256": "58302e9d41a5e3a7e19decf1c6b860d1c1b9f7715da5465168f632a8e0aa9223"
         },
         {
           "path": "probes/user-bash-fallthrough/result.json",
-          "sha256": "e143138fb3813bac251a131e9b10ea0149c19aad03c6f62790c45e6617ddc78a"
+          "sha256": "ea72d9a7322db6126ac1582fd2e3589e9c19870144da5b18eab13a637675edb1"
+        },
+        {
+          "path": "probes/user-bash-operations-intercept/result.json",
+          "sha256": "0231d910389f7dabcfacffdc70aadef2e48ccb3d61ddca766af60f573f91294b"
         },
         {
           "path": "probes/tool-bash-gate-deny/result.json",
-          "sha256": "59fd0f29fc2dd5798e59c63d20074eac1cf3dab0ba7e21d7a0a9b53e0439f8a9"
+          "sha256": "1adac815a39154d4c2d39e98c56e80f50b9eaf8308f788c42881848a8da978ea"
         }
       ],
-      "note": "H0 feasibility；审批在途 lease 与无 guard 持久登记在 H2-02"
+      "note": "H0 feasibility；Gate 返回 undefined 为代码+行为推断；审批在途 lease 与无 guard 持久登记在 H2-02"
     },
     {
       "id": "HC02",
       "category": "HostCapability",
       "requiredAt": "H0-04",
       "evidencePhase": "feasibility",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "PASS",
       "evidence": [
         {
@@ -55,15 +73,22 @@
       "category": "HostCapability",
       "requiredAt": "H0-03",
       "evidencePhase": "feasibility",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "PARTIAL",
       "evidence": [
         {
           "path": "probes/auto-continue-after-settled/result.json",
-          "sha256": "6042393437888b4c0b3860e2652c11fadc615d7b4af3cadde60d9a24bd15ce09"
+          "sha256": "d65af86fa81d7b6f7f0368f0c053be5b646b6f726a948a035e4a37e95073e2bd"
         },
         {
           "path": "probes/input-block/result.json",
-          "sha256": "04eb9f7df62f7012bb84328ae240c4c337baae8dc08dc4d8d8ce9477c45c6ae4"
+          "sha256": "d57c4ccdb58f4c160730725dfadd3127be3f1d8eb0aaf361ab9938e5fb455f8e"
         }
       ],
       "note": "独立 prompt section 与 20 轮 payload 在 H2/H5"
@@ -73,35 +98,46 @@
       "category": "HostCapability",
       "requiredAt": "H0-03",
       "evidencePhase": "feasibility",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "PARTIAL",
       "evidence": [
         {
           "path": "probes/settle-continue/result.json",
-          "sha256": "2d4ade7cff05fe6b73641b8b289c23495682b6981de09e7368329d0c6ce6b161"
+          "sha256": "0eab4f57bc9a368242af39568bede41ecea8779270ef0cb1ad6f032043ce5161"
+        },
+        {
+          "path": "probes/settle-continue-invalid/result.json",
+          "sha256": "ede132da63158b42f51bf7da7d31c8d49f3d1401e8b210b356338e3692344c54"
         },
         {
           "path": "probes/auto-continue-after-settled/result.json",
-          "sha256": "6042393437888b4c0b3860e2652c11fadc615d7b4af3cadde60d9a24bd15ce09"
+          "sha256": "d65af86fa81d7b6f7f0368f0c053be5b646b6f726a948a035e4a37e95073e2bd"
         },
         {
           "path": "probes/no-turn-after-settled/result.json",
-          "sha256": "acbb9661f2b1e463180509ddcac797247fb696742ace6b97baacd7c5625f53c1"
+          "sha256": "868662d0f1cb8e9614080ee1d85941fffef17ded353c5f66f96e5e1cefcfc082"
         },
         {
           "path": "probes/command-waitforidle/result.json",
-          "sha256": "b2e4f9181b963fe3563309106d745ad96c8d430f27dbf5d27df694f4c1ad48f5"
+          "sha256": "c41de4286853892309d9afed19dfeddf74b543155b50b7b3b8c5c4ed7c0f3933"
         },
         {
           "path": "probes/plan-command-zero-main-turn/result.json",
-          "sha256": "6faebd3d322039ce8e91610e38efc893b5fe7c0f844720a59a86f6ec2660ead1"
+          "sha256": "32e9a79d6ecc5d69533d1d336db65b6117c7ff9cb41b49a431fa8a62263933ea"
         },
         {
           "path": "probes/session-new/result.json",
-          "sha256": "159cfef6c34b458e67fd7c182d9c62e31022c68e094d46306342b86a4c8ae7e3"
+          "sha256": "a0ead3774f2a77a97133408d6608cca877e01f5b7ad3840c0c49557bcad12a59"
         },
         {
           "path": "probes/extension-reload/result.json",
-          "sha256": "219249e19f53a60eeb156e532c23ac2dea940e249c4fb1d078953d173c47abe4"
+          "sha256": "974ca9bbb1b10353c5efec31279498aa263d12626acfd924117f6bdf06f5dabe"
         }
       ],
       "note": "abort/retry/compaction、Gate reload、丢 ACK 在 H2/H5"
@@ -111,6 +147,13 @@
       "category": "HostCapability",
       "requiredAt": "H0-05",
       "evidencePhase": "feasibility",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "PARTIAL",
       "evidence": [
         {
@@ -125,6 +168,13 @@
       "category": "HostCapability",
       "requiredAt": "H0-04",
       "evidencePhase": "feasibility",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "PASS",
       "evidence": [
         {
@@ -138,15 +188,22 @@
       "category": "HostCapability",
       "requiredAt": "H0-03",
       "evidencePhase": "feasibility",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "PARTIAL",
       "evidence": [
         {
           "path": "probes/session-new/result.json",
-          "sha256": "159cfef6c34b458e67fd7c182d9c62e31022c68e094d46306342b86a4c8ae7e3"
+          "sha256": "a0ead3774f2a77a97133408d6608cca877e01f5b7ad3840c0c49557bcad12a59"
         },
         {
           "path": "probes/session-clone/result.json",
-          "sha256": "d5cd551c84d732dfbe6f872b0323d99428bd436ddb9d1c6c920296d94b5f1917"
+          "sha256": "6a3438eb60a81e97e823e8dc8667ae725d0880f13acbfb993f2a0e0460c144b6"
         }
       ],
       "note": "tree/fork/reopen/两进程旧 token 在 H2/H5"
@@ -156,15 +213,22 @@
       "category": "HostCapability",
       "requiredAt": "H0-03",
       "evidencePhase": "feasibility",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "PARTIAL",
       "evidence": [
         {
           "path": "probes/tool-bash-gate-allow/result.json",
-          "sha256": "f37d2aee9ef1425153cf5c35466f378bab94b751e83ade2e51d73b5f1e236470"
+          "sha256": "f73a09116a13de5023b4b3b8943d37f04a3a26f286ece02992a403f9007e3815"
         },
         {
           "path": "probes/tool-bash-gate-deny/result.json",
-          "sha256": "59fd0f29fc2dd5798e59c63d20074eac1cf3dab0ba7e21d7a0a9b53e0439f8a9"
+          "sha256": "1adac815a39154d4c2d39e98c56e80f50b9eaf8308f788c42881848a8da978ea"
         }
       ],
       "note": "LSP/DAP/MCP/codemode 组合顺序在 H2/H5"
@@ -174,6 +238,13 @@
       "category": "HostCapability",
       "requiredAt": "H1",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最低支持版本未冻结；1.8.0 已实测"
@@ -183,6 +254,13 @@
       "category": "HostCapability",
       "requiredAt": "H0-04",
       "evidencePhase": "feasibility",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "PASS",
       "evidence": [
         {
@@ -191,16 +269,87 @@
         },
         {
           "path": "probes/guard-block-edit-write-bash/result.json",
-          "sha256": null
+          "sha256": "1c18615b3cd81e0f70b985fda8d92b2bb5de78c89f4ce016818d5fc881e7a604"
         }
       ],
       "note": "H2 正式 Simple Coding 闭环仍需重测"
+    },
+    {
+      "id": "HC01",
+      "category": "HostCapability",
+      "requiredAt": "H2-02",
+      "evidencePhase": "product",
+      "owner": "workflow-host",
+      "fixture": "gate-product",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "Real Gate product negative matrix"
+    },
+    {
+      "id": "HC04",
+      "category": "HostCapability",
+      "requiredAt": "H2-02",
+      "evidencePhase": "product",
+      "owner": "workflow-host",
+      "fixture": "gate-product",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "Automatic wake + safe boundary on real candidate"
+    },
+    {
+      "id": "HC06",
+      "category": "HostCapability",
+      "requiredAt": "H3-01",
+      "evidencePhase": "product",
+      "owner": "workflow-host",
+      "fixture": "managed-workspace",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "Managed workspace product"
+    },
+    {
+      "id": "HC10",
+      "category": "HostCapability",
+      "requiredAt": "H2-05",
+      "evidencePhase": "product",
+      "owner": "workflow-host",
+      "fixture": "coding-simple",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "Simple Coding product loop"
     },
     {
       "id": "A01",
       "category": "Functional",
       "requiredAt": "H1-02",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -209,6 +358,13 @@
       "category": "Functional",
       "requiredAt": "H1-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -217,6 +373,13 @@
       "category": "Functional",
       "requiredAt": "H1-02",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -225,6 +388,13 @@
       "category": "Functional",
       "requiredAt": "H1-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -233,6 +403,13 @@
       "category": "Functional",
       "requiredAt": "H1-02",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -241,6 +418,13 @@
       "category": "Functional",
       "requiredAt": "H3-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -249,6 +433,13 @@
       "category": "Functional",
       "requiredAt": "H3-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -257,6 +448,13 @@
       "category": "Functional",
       "requiredAt": "H3-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -265,6 +463,13 @@
       "category": "Functional",
       "requiredAt": "H3-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -273,6 +478,13 @@
       "category": "Functional",
       "requiredAt": "H1-04",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -281,6 +493,13 @@
       "category": "Functional",
       "requiredAt": "H2-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -289,6 +508,13 @@
       "category": "Functional",
       "requiredAt": "H2-04",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -297,6 +523,13 @@
       "category": "Functional",
       "requiredAt": "H2-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -305,6 +538,13 @@
       "category": "Functional",
       "requiredAt": "H2-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -313,6 +553,13 @@
       "category": "Functional",
       "requiredAt": "H2-04",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -321,6 +568,13 @@
       "category": "Functional",
       "requiredAt": "H2-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -329,6 +583,13 @@
       "category": "Functional",
       "requiredAt": "H2-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -337,6 +598,13 @@
       "category": "Functional",
       "requiredAt": "H2-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -345,6 +613,13 @@
       "category": "Functional",
       "requiredAt": "H2-02",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -353,6 +628,13 @@
       "category": "Functional",
       "requiredAt": "H2-02",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -361,6 +643,13 @@
       "category": "Functional",
       "requiredAt": "H2-04",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -369,6 +658,13 @@
       "category": "Functional",
       "requiredAt": "H3-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -377,6 +673,13 @@
       "category": "Functional",
       "requiredAt": "H3-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -385,6 +688,13 @@
       "category": "Functional",
       "requiredAt": "H4-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -393,6 +703,13 @@
       "category": "Functional",
       "requiredAt": "H5-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -401,6 +718,13 @@
       "category": "Functional",
       "requiredAt": "H5-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -409,6 +733,13 @@
       "category": "Functional",
       "requiredAt": "H5-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -417,6 +748,13 @@
       "category": "Functional",
       "requiredAt": "H6-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -425,6 +763,13 @@
       "category": "Functional",
       "requiredAt": "H6-02",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -433,14 +778,29 @@
       "category": "Functional",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
-      "evidence": []
+      "evidence": [],
+      "note": "Candidate 证据在 H6-03 关闭"
     },
     {
       "id": "A31",
       "category": "Functional",
       "requiredAt": "H6-04",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -449,6 +809,13 @@
       "category": "Functional",
       "requiredAt": "H7-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "Candidate 通过仅放行生产授权"
@@ -458,6 +825,13 @@
       "category": "Functional",
       "requiredAt": "H2-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -466,6 +840,13 @@
       "category": "Functional",
       "requiredAt": "H2-02",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -474,6 +855,13 @@
       "category": "Functional",
       "requiredAt": "H5-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -482,14 +870,28 @@
       "category": "Functional",
       "requiredAt": "H4-02",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
     {
       "id": "A30",
       "category": "Functional",
-      "requiredAt": "H6-03",
+      "requiredAt": "H7-04",
       "evidencePhase": "production",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "Production 证据在真实用户授权切换后才可关闭"
@@ -497,8 +899,15 @@
     {
       "id": "A32",
       "category": "Functional",
-      "requiredAt": "H7-03",
+      "requiredAt": "H7-04",
       "evidencePhase": "production",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "Production 证据在真实用户授权切换后才可关闭"
@@ -508,6 +917,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -517,6 +933,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -526,6 +949,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -535,6 +965,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -544,6 +981,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -553,6 +997,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -562,6 +1013,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -571,6 +1029,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -580,6 +1045,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -589,6 +1061,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -598,6 +1077,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -607,6 +1093,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -616,6 +1109,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -625,6 +1125,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -634,6 +1141,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -643,6 +1157,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -652,6 +1173,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -661,6 +1189,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -670,6 +1205,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -679,6 +1221,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -688,6 +1237,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -697,6 +1253,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -706,6 +1269,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -715,6 +1285,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -724,6 +1301,13 @@
       "category": "Architecture",
       "requiredAt": "H6-03",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": [],
       "note": "最终打包/source graph；H2-01 起逐步复测适用项"
@@ -733,6 +1317,13 @@
       "category": "UI",
       "requiredAt": "H5-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -741,6 +1332,13 @@
       "category": "UI",
       "requiredAt": "H5-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -749,6 +1347,13 @@
       "category": "UI",
       "requiredAt": "H5-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -757,6 +1362,13 @@
       "category": "UI",
       "requiredAt": "H5-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -765,6 +1377,13 @@
       "category": "UI",
       "requiredAt": "H5-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -773,6 +1392,13 @@
       "category": "UI",
       "requiredAt": "H5-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -781,6 +1407,13 @@
       "category": "UI",
       "requiredAt": "H5-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -789,6 +1422,13 @@
       "category": "UI",
       "requiredAt": "H5-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -797,6 +1437,13 @@
       "category": "UI",
       "requiredAt": "H5-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -805,6 +1452,13 @@
       "category": "UI",
       "requiredAt": "H5-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -813,6 +1467,13 @@
       "category": "UI",
       "requiredAt": "H5-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -821,6 +1482,13 @@
       "category": "UI",
       "requiredAt": "H5-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -829,6 +1497,13 @@
       "category": "UI",
       "requiredAt": "H5-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -837,6 +1512,13 @@
       "category": "UI",
       "requiredAt": "H5-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     },
@@ -845,6 +1527,13 @@
       "category": "UI",
       "requiredAt": "H5-01",
       "evidencePhase": "candidate",
+      "owner": "workflow-host",
+      "fixture": "host-probe",
+      "evidenceType": [
+        "raw-json",
+        "events-jsonl",
+        "command-log"
+      ],
       "status": "NOT_RUN",
       "evidence": []
     }

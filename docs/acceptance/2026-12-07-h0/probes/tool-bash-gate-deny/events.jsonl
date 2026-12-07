@@ -1,22 +1,22 @@
-{"ms":114,"event":"extension_load","pid":26134,"cwd":"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-deny-25002-1796657671709/work"}
+{"ms":115,"event":"extension_load","pid":92015,"cwd":"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-deny-90693-1796658420231/work"}
 {"ms":134,"event":"faux_registered","responses":2}
 {"ms":134,"event":"extension_ready"}
-{"ms":162,"event":"session_start","type":"session_start","reason":"startup","sessionId":"01a25124-6e80-766a-8982-a5695afd1b82"}
+{"ms":162,"event":"session_start","type":"session_start","reason":"startup","sessionId":"01a2512f-da6a-775e-b1a4-63c1fc6b5edc"}
 {"ms":162,"event":"input","text":"Run the dangerous command.","source":"interactive"}
-{"ms":163,"event":"before_agent_start","type":"before_agent_start"}
+{"ms":162,"event":"before_agent_start","type":"before_agent_start"}
 {"ms":163,"event":"agent_start","type":"agent_start"}
 {"ms":163,"event":"turn_start","type":"turn_start","turnIndex":0}
 {"ms":163,"event":"message_start","type":"message_start","role":"system"}
-{"ms":164,"event":"message_end","type":"message_end","role":"system"}
-{"ms":164,"event":"message_start","type":"message_start","role":"user"}
+{"ms":163,"event":"message_end","type":"message_end","role":"system"}
+{"ms":163,"event":"message_start","type":"message_start","role":"user"}
 {"ms":164,"event":"message_end","type":"message_end","role":"user"}
-{"ms":165,"event":"provider_call","call":1,"pending":2}
+{"ms":164,"event":"provider_call","call":1,"pending":2}
 {"ms":165,"event":"message_start","type":"message_start","role":"assistant"}
-{"ms":166,"event":"message_end","type":"message_end","role":"assistant"}
-{"ms":166,"event":"tool_execution_start","type":"tool_execution_start","toolName":"bash","toolCallId":"tool:1796657671844:vxxj16nn24a","args":{"command":"rm -rf /tmp/h0-should-not-exist; echo H0_DANGER > /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-deny-25002-1796657671709/work/danger-marker"}}
-{"ms":166,"event":"tool_call","toolName":"bash","toolCallId":"tool:1796657671844:vxxj16nn24a","input":{"command":"rm -rf /tmp/h0-should-not-exist; echo H0_DANGER > /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-deny-25002-1796657671709/work/danger-marker"}}
-{"ms":167,"event":"tool_result","toolName":"bash","toolCallId":"tool:1796657671844:vxxj16nn24a","isError":true}
-{"ms":167,"event":"tool_execution_end","type":"tool_execution_end","toolName":"bash","toolCallId":"tool:1796657671844:vxxj16nn24a","isError":true}
+{"ms":165,"event":"message_end","type":"message_end","role":"assistant"}
+{"ms":166,"event":"tool_execution_start","type":"tool_execution_start","toolName":"bash","toolCallId":"tool:1796658420366:0o3aytivqsy","args":{"command":"rm -rf /tmp/h0-should-not-exist; echo H0_DANGER > /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-deny-90693-1796658420231/work/danger-marker"}}
+{"ms":166,"event":"tool_call","toolName":"bash","toolCallId":"tool:1796658420366:0o3aytivqsy","input":{"command":"rm -rf /tmp/h0-should-not-exist; echo H0_DANGER > /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-deny-90693-1796658420231/work/danger-marker"}}
+{"ms":167,"event":"tool_result","toolName":"bash","toolCallId":"tool:1796658420366:0o3aytivqsy","isError":true}
+{"ms":167,"event":"tool_execution_end","type":"tool_execution_end","toolName":"bash","toolCallId":"tool:1796658420366:0o3aytivqsy","isError":true}
 {"ms":167,"event":"message_start","type":"message_start","role":"toolResult"}
 {"ms":167,"event":"message_end","type":"message_end","role":"toolResult"}
 {"ms":167,"event":"turn_end","type":"turn_end","turnIndex":0,"outcome":"completed","role":"assistant","toolResults":1}
@@ -26,7 +26,7 @@
 {"ms":168,"event":"message_end","type":"message_end","role":"assistant"}
 {"ms":168,"event":"turn_end","type":"turn_end","turnIndex":1,"outcome":"completed","role":"assistant","toolResults":0}
 {"ms":168,"event":"agent_end","type":"agent_end"}
-{"ms":169,"event":"agent_before_settle","type":"agent_before_settle","outcome":"completed","continue":false,"entries":0}
+{"ms":168,"event":"agent_before_settle","type":"agent_before_settle","outcome":"completed","continue":false,"entries":0}
 {"ms":169,"event":"agent_settled","type":"agent_settled","aborted":false}
 {"ms":169,"event":"provider_calls_total","providerCalls":2}
 {"ms":169,"event":"session_shutdown","type":"session_shutdown","reason":"quit"}
