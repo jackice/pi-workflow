@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-07T15:10:23.974Z",
+  "generatedAt": "2026-12-07T15:34:26.833Z",
   "environment": {
     "planSha256": "9f96b3834d9906342afddc1a29e6e1c031814bff88afc66cd8e396cfca12ba12",
     "dotfilesHead": "134977720b252b8a58f28a56bd411319aa84c94b",
@@ -20,7 +20,7 @@
       "evidence": [
         {
           "path": "probes/guard-block-edit-write-bash/result.json",
-          "sha256": "3e778cba41d3735f95bb6796a06caaff84780895dfe276996f93ef267a972b99"
+          "sha256": null
         },
         {
           "path": "probes/parallel-siblings/result.json",
@@ -98,6 +98,10 @@
         {
           "path": "probes/session-new/result.json",
           "sha256": "159cfef6c34b458e67fd7c182d9c62e31022c68e094d46306342b86a4c8ae7e3"
+        },
+        {
+          "path": "probes/extension-reload/result.json",
+          "sha256": "219249e19f53a60eeb156e532c23ac2dea940e249c4fb1d078953d173c47abe4"
         }
       ],
       "note": "abort/retry/compaction、Gate reload、丢 ACK 在 H2/H5"
@@ -139,6 +143,10 @@
         {
           "path": "probes/session-new/result.json",
           "sha256": "159cfef6c34b458e67fd7c182d9c62e31022c68e094d46306342b86a4c8ae7e3"
+        },
+        {
+          "path": "probes/session-clone/result.json",
+          "sha256": "d5cd551c84d732dfbe6f872b0323d99428bd436ddb9d1c6c920296d94b5f1917"
         }
       ],
       "note": "tree/fork/reopen/两进程旧 token 在 H2/H5"
@@ -183,7 +191,7 @@
         },
         {
           "path": "probes/guard-block-edit-write-bash/result.json",
-          "sha256": "3e778cba41d3735f95bb6796a06caaff84780895dfe276996f93ef267a972b99"
+          "sha256": null
         }
       ],
       "note": "H2 正式 Simple Coding 闭环仍需重测"

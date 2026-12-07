@@ -3,7 +3,7 @@
 环境与版本见 `manifest.json`；原始事件、stdout/stderr 与结果在 `probes/<scenario>/`。
 所有探针均在隔离 agentDir（临时目录，settings 为空或最小）与真实 Pi 1.8.0 中运行，使用 `@earendil-works/pi-ai` 的 `fauxProvider`，不调用真实模型。
 
-## 1. 探针总表（13/13 通过）
+## 1. 探针总表（15/15 通过）
 
 | 场景 | 证据目录 | 结论 |
 |---|---|---|
@@ -20,6 +20,8 @@
 | 模型 Bash + Gate 拒绝 | `probes/tool-bash-gate-deny/` | 非 TUI 下危险命令被 Gate 拒绝（`isError:true`），零执行 |
 | 命令驱动 Plan 零主模型回合 | `probes/plan-command-zero-main-turn/` | 命令内仅执行本地逻辑并 `sendMessage(triggerTurn:false)`：provider 调用 0、`before_agent_start` 0 |
 | 会话替换 | `probes/session-new/` | `new_session` 触发 `session_shutdown(reason=new)` + 新 `session_start`；扩展运行时重建 |
+| 会话克隆 | `probes/session-clone/` | `clone` 触发 `session_before_fork` + `session_shutdown(reason=fork)` + 新 `session_start` |
+| 扩展重载 | `probes/extension-reload/` | 命令内 `ctx.reload()` 触发 `session_shutdown(reason=reload)` 并重新加载扩展运行时 |
 
 ### 关键事件顺序事实
 
@@ -61,7 +63,7 @@ Gate 最小补丁计划（H2-02，不在 H0 实施）：
 | HC04 | PARTIAL PASS | settled 自动唤醒/无唤醒、waitForIdle、命令零主模型回合、session new | tool abort/retry/compaction、Gate reload、丢 ACK → H2/H5 |
 | HC05 | PARTIAL（4 语言） | `check-adapter`：Node/Bun/Python/Rust/Java 真实 Red/Green；进程组清理 | Go 未安装（NOT_RUN）；Maven/Gradle 身份、JUnit/TAP 报告契约 → H2-03 |
 | HC06 | PASS | `sdk-e2e` worktree | 同 managed ref 多 worker 继承 → H3 |
-| HC07 | PARTIAL PASS | `session-new` 替换事件 | tree/fork/reopen/两进程旧 token → H2/H5 |
+| HC07 | PARTIAL PASS | `session-new`、`session-clone` 替换事件 | tree/reopen/两进程旧 token → H2/H5 |
 | HC08 | PARTIAL PASS | 扩展不接管全局 tools；Gate 实际来源 | LSP/DAP/MCP/codemode 组合加载顺序 → H2/H5 |
 | HC09 | NOT_RUN | 类型/运行时已用 1.8.0 实测；最低支持版本未冻结 | H1/H6 固定 |
 | HC10 | PASS（可行性） | `sdk-e2e` + `probes/guard-block-edit-write-bash` | H2 正式 Simple Coding 闭环仍须重测 |

@@ -174,5 +174,18 @@ export default async function h0HostProbe(pi) {
     },
   });
 
+  pi.registerCommand('h0-reload-command', {
+    description: 'H0 reload probe',
+    async handler(_args, ctx) {
+      log('command_reload_start', { idle: ctx.isIdle() });
+      try {
+        await ctx.reload();
+        log('command_reload_done', {});
+      } catch (error) {
+        log('command_reload_error', { message: String(error) });
+      }
+    },
+  });
+
   log('extension_ready', {});
 }

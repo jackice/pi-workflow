@@ -371,6 +371,45 @@ scenarios['plan-command-zero-main-turn'] = async () => {
   }
 };
 
+scenarios['session-clone'] = async () => {
+  const workspace = makeWorkspace('session-clone');
+  const rpc = new Rpc(workspace, { env: { H0_FAUX: '1', H0_FAUX_RESPONSES: JSON.stringify(['H0_CLONE_SOURCE']) } });
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    await rpc.request({ type: 'prompt', message: 'clone source', id: 'p-1' });
+    await rpc.waitSettled(10000);
+    const response = await rpc.request({ type: 'clone', id: 'clone-1' }, 30000);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const events = readEvents(workspace);
+    const ok = response.success === true
+      && events.some((event) => event.event === 'session_before_fork')
+      && events.some((event) => event.event === 'session_shutdown' && event.reason === 'fork')
+      && events.filter((event) => event.event === 'session_start').length >= 2;
+    return summarize(workspace, { name: 'session-clone', ok, response, forkEvents: events.filter((event) => event.event === 'session_before_fork').length, shutdownReasons: events.filter((event) => event.event === 'session_shutdown').map((event) => event.reason) });
+  } finally {
+    await rpc.close();
+  }
+};
+
+scenarios['extension-reload'] = async () => {
+  const workspace = makeWorkspace('extension-reload', {});
+  const rpc = new Rpc(workspace, { env: { H0_FAUX: '1' } });
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    const response = await rpc.request({ type: 'prompt', message: '/h0-reload-command', id: 'reload-1' }, 30000);
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    const events = readEvents(workspace);
+    const loads = events.filter((event) => event.event === 'extension_load').length;
+    const ok = response.success === true
+      && events.some((event) => event.event === 'command_reload_start')
+      && events.some((event) => event.event === 'session_shutdown' && event.reason === 'reload')
+      && loads >= 2;
+    return summarize(workspace, { name: 'extension-reload', ok, response, loads, shutdownReasons: events.filter((event) => event.event === 'session_shutdown').map((event) => event.reason) });
+  } finally {
+    await rpc.close();
+  }
+};
+
 scenarios['session-new'] = async () => {
   const workspace = makeWorkspace('session-new');
   const rpc = new Rpc(workspace, { env: { H0_FAUX: '1' } });
