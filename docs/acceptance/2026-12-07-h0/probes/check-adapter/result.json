@@ -1,0 +1,274 @@
+{
+  "generatedAt": "2026-12-07T15:06:29.079Z",
+  "toolchains": {
+    "node": "v25.9.0",
+    "bun": "1.3.14",
+    "python": "Python 3.14.7",
+    "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "cargo": "cargo 1.97.1 (c980f4866 2026-06-30)",
+    "java": "openjdk version \"17.0.20.1\" 2026-08-18",
+    "javac": "javac 17.0.20.1"
+  },
+  "checks": {
+    "node": {
+      "name": "node",
+      "red": {
+        "language": "node-red",
+        "argv": [
+          "node",
+          "test.mjs"
+        ],
+        "cwd": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-check-node-21487-1796655985857",
+        "exitCode": 1,
+        "signal": null,
+        "timedOut": false,
+        "startedAt": 1796655985862,
+        "endedAt": 1796655985905,
+        "durationMs": 43,
+        "cleanup": "confirmed",
+        "stdoutHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrHash": "fa82bb604a0c2200d8dd8ac82975b58cb8ae48f85e4190e2551ec0c953b50c15",
+        "stdout": "",
+        "stderr": "{\"case\":\"add-positive\",\"status\":\"fail\",\"message\":\"Expected values to be strictly equal:\\n\\n-1 !== 5\\n\"}\n"
+      },
+      "green": {
+        "language": "node-green",
+        "argv": [
+          "node",
+          "test.mjs"
+        ],
+        "cwd": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-check-node-21487-1796655985907",
+        "exitCode": 0,
+        "signal": null,
+        "timedOut": false,
+        "startedAt": 1796655985908,
+        "endedAt": 1796655985947,
+        "durationMs": 39,
+        "cleanup": "confirmed",
+        "stdoutHash": "117b672fcd75d1517a76da2b26603088e9265301ee66337b8dbd935ae4728f59",
+        "stderrHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "{\"case\":\"add-positive\",\"status\":\"pass\"}\n",
+        "stderr": ""
+      }
+    },
+    "bun": {
+      "name": "node",
+      "red": {
+        "language": "node-red",
+        "argv": [
+          "bun",
+          "test.mjs"
+        ],
+        "cwd": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-check-node-21487-1796655985948",
+        "exitCode": 1,
+        "signal": null,
+        "timedOut": false,
+        "startedAt": 1796655985949,
+        "endedAt": 1796655985995,
+        "durationMs": 46,
+        "cleanup": "confirmed",
+        "stdoutHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrHash": "fa82bb604a0c2200d8dd8ac82975b58cb8ae48f85e4190e2551ec0c953b50c15",
+        "stdout": "",
+        "stderr": "{\"case\":\"add-positive\",\"status\":\"fail\",\"message\":\"Expected values to be strictly equal:\\n\\n-1 !== 5\\n\"}\n"
+      },
+      "green": {
+        "language": "node-green",
+        "argv": [
+          "bun",
+          "test.mjs"
+        ],
+        "cwd": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-check-node-21487-1796655985996",
+        "exitCode": 0,
+        "signal": null,
+        "timedOut": false,
+        "startedAt": 1796655985997,
+        "endedAt": 1796655986041,
+        "durationMs": 44,
+        "cleanup": "confirmed",
+        "stdoutHash": "117b672fcd75d1517a76da2b26603088e9265301ee66337b8dbd935ae4728f59",
+        "stderrHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "{\"case\":\"add-positive\",\"status\":\"pass\"}\n",
+        "stderr": ""
+      }
+    },
+    "python": {
+      "name": "python",
+      "red": {
+        "language": "python-red",
+        "argv": [
+          "python3",
+          "-m",
+          "unittest",
+          "-q",
+          "test_calc"
+        ],
+        "cwd": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-check-python-21487-1796655986042",
+        "exitCode": 1,
+        "signal": null,
+        "timedOut": false,
+        "startedAt": 1796655986043,
+        "endedAt": 1796655986120,
+        "durationMs": 77,
+        "cleanup": "confirmed",
+        "stdoutHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrHash": "0d2cfba9d4d86ad315322dc827d74a338032f5499dad3a8ed2dc7159a45fe76b",
+        "stdout": "",
+        "stderr": "======================================================================\nFAIL: test_add_positive (test_calc.CalcTest.test_add_positive)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-check-python-21487-1796655986042/test_calc.py\", line 8, in test_add_positive\n    self.assertEqual(add(2, 3), 5)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: -1 != 5\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+      },
+      "green": {
+        "language": "python-green",
+        "argv": [
+          "python3",
+          "-m",
+          "unittest",
+          "-q",
+          "test_calc"
+        ],
+        "cwd": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-check-python-21487-1796655986120",
+        "exitCode": 0,
+        "signal": null,
+        "timedOut": false,
+        "startedAt": 1796655986122,
+        "endedAt": 1796655986198,
+        "durationMs": 76,
+        "cleanup": "confirmed",
+        "stdoutHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrHash": "445221b98f22d14309aaea4fee1a9f41c9659ced4c922d71fbc0dcbbde571045",
+        "stdout": "",
+        "stderr": "----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n"
+      }
+    },
+    "rust": {
+      "name": "rust",
+      "red": {
+        "language": "rust-red",
+        "argv": [
+          "cargo",
+          "test",
+          "--offline",
+          "--quiet"
+        ],
+        "cwd": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-check-rust-21487-1796655986199",
+        "exitCode": 101,
+        "signal": null,
+        "timedOut": false,
+        "startedAt": 1796655986200,
+        "endedAt": 1796655986830,
+        "durationMs": 630,
+        "cleanup": "confirmed",
+        "stdoutHash": "dc51b991ff44d304df54d3f2fd177f0815faf0b1139930643dd2f24335166fda",
+        "stderrHash": "527ab4a1ce3ec8548b58e5e4b997f69edf6e374e4d9d953af4ee1ef66241ed77",
+        "stdout": "\nrunning 1 test\ntests::add_positive --- FAILED\n\nfailures:\n\n---- tests::add_positive stdout ----\n\nthread 'tests::add_positive' (258603058) panicked at src/lib.rs:11:9:\nassertion `left == right` failed\n  left: -1\n right: 5\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::add_positive\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+        "stderr": "error: test failed, to rerun pass `--lib`\n"
+      },
+      "green": {
+        "language": "rust-green",
+        "argv": [
+          "cargo",
+          "test",
+          "--offline",
+          "--quiet"
+        ],
+        "cwd": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-check-rust-21487-1796655986837",
+        "exitCode": 0,
+        "signal": null,
+        "timedOut": false,
+        "startedAt": 1796655986838,
+        "endedAt": 1796655987511,
+        "durationMs": 673,
+        "cleanup": "confirmed",
+        "stdoutHash": "b5632030bc9ded9e8b1e556400bc4f975032d56dd30300982736fe3ed86cba80",
+        "stderrHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "\nrunning 1 test\n.\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+        "stderr": ""
+      }
+    },
+    "java": {
+      "name": "java",
+      "red": {
+        "language": "java-red",
+        "argv": [
+          "sh",
+          "-c",
+          "javac Calc.java CalcTest.java && java -ea CalcTest"
+        ],
+        "cwd": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-check-java-21487-1796655987519",
+        "exitCode": 1,
+        "signal": null,
+        "timedOut": false,
+        "startedAt": 1796655987520,
+        "endedAt": 1796655987908,
+        "durationMs": 388,
+        "cleanup": "confirmed",
+        "stdoutHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrHash": "7661c67ddd4e3a0b942920e8c563174d5040fdd2c9a1badd2715b87f9726d26b",
+        "stdout": "",
+        "stderr": "Exception in thread \"main\" java.lang.AssertionError: add-positive: expected 5, got -1\n\tat CalcTest.main(CalcTest.java:4)\n"
+      },
+      "green": {
+        "language": "java-green",
+        "argv": [
+          "sh",
+          "-c",
+          "javac Calc.java CalcTest.java && java -ea CalcTest"
+        ],
+        "cwd": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-check-java-21487-1796655987909",
+        "exitCode": 0,
+        "signal": null,
+        "timedOut": false,
+        "startedAt": 1796655987910,
+        "endedAt": 1796655988274,
+        "durationMs": 364,
+        "cleanup": "confirmed",
+        "stdoutHash": "117b672fcd75d1517a76da2b26603088e9265301ee66337b8dbd935ae4728f59",
+        "stderrHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "{\"case\":\"add-positive\",\"status\":\"pass\"}\n",
+        "stderr": ""
+      }
+    },
+    "processGroup": {
+      "run": {
+        "language": "process-group",
+        "argv": [
+          "sh",
+          "-c",
+          "sleep 30 & echo $! > child.pid; wait"
+        ],
+        "cwd": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-check-group-21487",
+        "exitCode": null,
+        "signal": "SIGTERM",
+        "timedOut": true,
+        "startedAt": 1796655988275,
+        "endedAt": 1796655989079,
+        "durationMs": 804,
+        "cleanup": "confirmed",
+        "stdoutHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "",
+        "stderr": ""
+      },
+      "childPid": 22552,
+      "childAliveAfterGroupKill": false
+    }
+  },
+  "notRun": [
+    {
+      "language": "go",
+      "reason": "go toolchain not installed (go: MISSING)"
+    },
+    {
+      "language": "java-maven",
+      "reason": "plain javac/java used; Maven/Gradle project identity fixture deferred to H2-03"
+    }
+  ],
+  "verdicts": {
+    "node": true,
+    "bun": true,
+    "python": true,
+    "rust": true,
+    "java": true,
+    "processGroup": true
+  },
+  "ok": true
+}

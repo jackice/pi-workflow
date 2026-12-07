@@ -1,0 +1,41 @@
+{
+  "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/user-bash-fallthrough-48937-1796656078865",
+  "name": "user-bash-fallthrough",
+  "ok": true,
+  "response": {
+    "id": "bash-1",
+    "type": "response",
+    "command": "bash",
+    "success": true,
+    "data": {
+      "output": "",
+      "exitCode": 0,
+      "cancelled": false,
+      "truncated": false
+    }
+  },
+  "sawUserBash": true,
+  "markerExists": true,
+  "events": [
+    {
+      "ms": 166,
+      "event": "extension_load"
+    },
+    {
+      "ms": 200,
+      "event": "faux_registered"
+    },
+    {
+      "ms": 200,
+      "event": "extension_ready"
+    },
+    {
+      "ms": 271,
+      "event": "session_start"
+    },
+    {
+      "ms": 702,
+      "event": "user_bash"
+    }
+  ]
+}

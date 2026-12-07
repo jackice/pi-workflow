@@ -1,0 +1,47 @@
+# pi-workflow
+
+Pi Engineering Workflow 实施仓库。唯一设计基线：`../dotfiles/docs/pi-workflow/pi-workflow-implementation-plan-v2.4.md`（SHA-256 见 `docs/acceptance/2026-12-07-h0/manifest.json`）。
+
+当前阶段：**H0 Host Contract Probe & 冻结**（未开始 H1 生产代码）。
+
+## 目录
+
+```text
+probes/h0-host-probe.mjs        # 真实 Pi 扩展探针（事件/闸门/命令/Gate 入口）
+scripts/h0-collect-env.mjs      # H0-01 环境 manifest
+scripts/h0-host-probe.mjs       # H0-03/04 场景矩阵（13 场景）
+scripts/h0-sdk-probe.mjs        # H0-04 SDK 双 Session + worktree + 独立 reviewer
+scripts/h0-check-probe.mjs      # H0-05 五语言真实 Red/Green + 进程组
+scripts/h0-regression-probe.mjs # H0-05 RegressionBinding / 弱化断言 / 重建 Red
+scripts/h0-ui-inventory.mjs     # H0-05 pi-ui 导出与解析清单
+scripts/h0-expected-evidence.mjs# H0-06 验收分母冻结
+docs/acceptance/2026-12-07-h0/  # manifest、迁移清单、契约矩阵、原始证据
+tests/fixtures/checks/          # Node/Bun/Python/Rust/Java 检查 fixture
+```
+
+## 复现
+
+```bash
+node scripts/h0-collect-env.mjs
+node scripts/h0-host-probe.mjs
+node scripts/h0-sdk-probe.mjs
+node scripts/h0-check-probe.mjs
+node scripts/h0-regression-probe.mjs
+node scripts/h0-ui-inventory.mjs
+node scripts/h0-expected-evidence.mjs
+```
+
+探针使用临时 agentDir 与 `fauxProvider`，不调用真实模型、不写用户生产配置。
+
+## H0 当前结论
+
+| 项 | 状态 |
+|---|---|
+| H0-01 环境/安装/配置/仓库 | 完成 |
+| H0-02 subagents 逐调用点审计 | 完成，风险清单见迁移清单 §6 |
+| H0-03 宿主公开接缝 | 13/13 探针通过；Gate 审批在途/无 guard 分支仅冻结补丁计划（H2-02 实测） |
+| H0-04 端到端可行性 | 通过（原生写→真实检查→fresh reviewer→worktree） |
+| H0-05 UI/检查/回归 fixture | 4 语言通过；Go 未安装（NOT_RUN）、Maven 报告契约延后 H2-03 |
+| H0-06 冻结与审查 | `expected-evidence.json` 已生成；独立架构审查待归档 |
+
+未完成 H0-06 独立审查前，不进入 H1 生产重构。

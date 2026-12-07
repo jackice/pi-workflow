@@ -1,0 +1,46 @@
+[
+  {
+    "step": "sessions_created",
+    "implementer": "01a25103-aec6-7527-9be7-292bc39a82b0",
+    "reviewer": "01a25103-aec9-7527-9be7-292d4e2b7e98",
+    "sameCwd": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-sdk-14368/repo"
+  },
+  {
+    "step": "implementer_done",
+    "implemented": "export const add = (a, b) => a + b;\n",
+    "text": "IMPLEMENTED"
+  },
+  {
+    "step": "check",
+    "checkOk": true,
+    "checkOutput": "CALC_OK",
+    "exitCode": 0
+  },
+  {
+    "step": "reviewer_done",
+    "reviewText": "{\"version\":1,\"verdict\":\"pass\",\"dimensions\":{\"spec\":\"pass\",\"quality\":\"pass\"},\"summary\":\"calc.test.js passes with native edit\",\"findings\":[]}",
+    "review": {
+      "version": 1,
+      "verdict": "pass",
+      "dimensions": {
+        "spec": "pass",
+        "quality": "pass"
+      },
+      "summary": "calc.test.js passes with native edit",
+      "findings": []
+    },
+    "fresh": true
+  },
+  {
+    "step": "worktree_created",
+    "worktreeRoot": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-sdk-14368/wt",
+    "baseOid": "edbabfe51de151ee51dd79ccdb4b18ff1c62da09",
+    "parentCalc": "export const add = (a, b) => a + b;\n",
+    "worktreeCalc": "export const add = (a, b) => a - b;\n"
+  },
+  {
+    "step": "worktree_worker_done",
+    "wtCalc": "export const add = (a, b) => a + b;\n",
+    "parentUnchanged": true
+  }
+]

@@ -1,0 +1,137 @@
+{
+  "name": "ui-inventory",
+  "ok": true,
+  "piUi": {
+    "version": "0.10.3",
+    "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-ui",
+    "exportsHash": "3e7990e506eb103aa8106388b6224199e0e8d55566b0f12a1a7b9a13f63832be",
+    "exports": [
+      "ApprovalView",
+      "AskResultView",
+      "AskView",
+      "BORDERS",
+      "BashView",
+      "CodeBlock",
+      "CodeFrame",
+      "DEBUG_VIEW_API_VERSION",
+      "DebugView",
+      "EditView",
+      "InlineGauge",
+      "Inset",
+      "LspView",
+      "OutputBlock",
+      "Panel",
+      "RENDER_WIDTH_CAP",
+      "ReadView",
+      "SegmentBar",
+      "StatusLine",
+      "TONE_TO_TOKEN",
+      "TodoView",
+      "ToolCard",
+      "TreeList",
+      "WriteView",
+      "adaptHashlineDetails",
+      "displayWidth",
+      "fitLine",
+      "fromPiTheme",
+      "joinSides",
+      "layoutSegmentBar",
+      "middleTruncate",
+      "normalizeWidth",
+      "pad",
+      "plainTheme",
+      "renderChildLines",
+      "renderSeparator",
+      "resolveHorizontalGeometry",
+      "rule",
+      "sanitizeLine",
+      "sanitizeText",
+      "separatorText",
+      "truncate",
+      "wrap"
+    ],
+    "requiredPrimitives": {
+      "StatusLine": "function",
+      "Panel": "function",
+      "ToolCard": "function",
+      "TreeList": "function",
+      "SegmentBar": "function",
+      "InlineGauge": "function",
+      "TodoView": "function",
+      "ApprovalView": "function",
+      "AskView": "function",
+      "fromPiTheme": "function",
+      "displayWidth": "function",
+      "wrap": "function",
+      "fitLine": "function",
+      "Inset": "function",
+      "OutputBlock": "function",
+      "CodeBlock": "function"
+    },
+    "statusLineExists": true,
+    "approvalViewExists": true
+  },
+  "consumers": [
+    {
+      "name": "@jackice/pi-subagents",
+      "version": "0.1.2",
+      "dependency": "^0.10.0",
+      "nestedPiUi": null,
+      "hasPiTuiPeer": null
+    },
+    {
+      "name": "@jackice/pi-tool-ui",
+      "version": "1.2.10",
+      "dependency": "^0.10.3",
+      "nestedPiUi": null,
+      "hasPiTuiPeer": "*"
+    },
+    {
+      "name": "@jackice/pi-session-todo",
+      "version": "0.1.3",
+      "dependency": "^0.10.1",
+      "nestedPiUi": null,
+      "hasPiTuiPeer": "*"
+    },
+    {
+      "name": "@jackice/pi-prompt",
+      "version": "0.4.2",
+      "dependency": "^0.10.1",
+      "nestedPiUi": null,
+      "hasPiTuiPeer": "*"
+    },
+    {
+      "name": "@jackice/pi-annotate",
+      "version": "0.3.3",
+      "dependency": null,
+      "nestedPiUi": null,
+      "hasPiTuiPeer": null
+    },
+    {
+      "name": "@jackice/pi-ask",
+      "version": "0.1.0",
+      "dependency": "^0.10.0",
+      "nestedPiUi": null,
+      "hasPiTuiPeer": null
+    },
+    {
+      "name": "@jackice/pi-approval-gate",
+      "version": "0.2.2",
+      "dependency": "^0.10.0",
+      "nestedPiUi": null,
+      "hasPiTuiPeer": "*"
+    }
+  ],
+  "workflow": {
+    "dependencies": {},
+    "peerDependencies": {},
+    "hasPiUi": false,
+    "hasPiTui": false
+  },
+  "hostCombination": {
+    "theme": "catppuccin-mocha",
+    "tuiMode": "fullscreen",
+    "terminal": "Ghostty + tmux 3.8",
+    "note": "实际视觉验收（40–240 列/CJK/透明背景/主题切换）在 H5 UI01–UI15；H0 只冻结导出与解析。"
+  }
+}

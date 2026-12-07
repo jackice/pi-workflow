@@ -1,0 +1,17 @@
+{
+  "name": "pi-workflow",
+  "version": "0.0.0-h0",
+  "private": true,
+  "type": "module",
+  "description": "Pi engineering workflow: host probes, acceptance harness, and implementation",
+  "scripts": {
+    "h0:env": "node scripts/h0-collect-env.mjs",
+    "h0:probe": "node scripts/h0-host-probe.mjs",
+    "h0:sdk": "node scripts/h0-sdk-probe.mjs",
+    "h0:check": "node scripts/h0-check-probe.mjs",
+    "h0:regression": "node scripts/h0-regression-probe.mjs",
+    "h0:ui": "node scripts/h0-ui-inventory.mjs",
+    "h0:evidence": "node scripts/h0-expected-evidence.mjs"
+  },
+  "license": "MIT"
+}

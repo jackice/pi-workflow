@@ -1,0 +1,53 @@
+{
+  "name": "regression-binding",
+  "ok": true,
+  "baseline": {
+    "base": "e2a3b7151bc05dd9464deb53243fea2b1188c972",
+    "productionManifest": {
+      "calc.js": "33a5a81349f3940bb66bd78fa2a9fc507a4c2346d61e4bd6ad0a915e506dd53a"
+    },
+    "binding": {
+      "regressionId": "add-positive",
+      "expectedCase": "add-negative-case",
+      "expectedFailure": "invalid sum must be rejected",
+      "testInputs": {
+        "files": [
+          {
+            "relative": "calc.test.js",
+            "sha256": "765055daf3fe4611fa9d0837866feab218171be20ac111f08495387fc0d874fe"
+          }
+        ],
+        "digest": "b1718126c9e9575e6bb47813db9c873b6759e047172de6e4342f1b80f1d2cec5"
+      },
+      "logicalRegressionDigest": "6b6befec17924748edbc11f7cacf58813bb4c930f28a4771cacc277ef9548dca"
+    }
+  },
+  "red": {
+    "exitCode": 1,
+    "assertionFailure": true,
+    "stdout": "",
+    "stderr": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: invalid sum must be rejected\n\n-1 !== 5\n\n    at file:///private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-regression-33298/repo/calc.test.js:3:8\n    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)\n    at async node:internal/modules/esm/loader:639:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: -1,\n  expected: 5,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v25.9.0\n"
+  },
+  "green": {
+    "exitCode": 0,
+    "assertionFailure": false,
+    "stdout": "",
+    "stderr": ""
+  },
+  "weakenedDigestChanged": true,
+  "redBindingInvalidated": true,
+  "rebuild": {
+    "rebuildRed": {
+      "exitCode": 1,
+      "assertionFailure": true,
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: invalid sum must be rejected\n\n-1 !== 5\n\n    at file:///private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-regression-33298/rebuild/calc.test.js:3:8\n    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)\n    at async node:internal/modules/esm/loader:639:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: -1,\n  expected: 5,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v25.9.0\n"
+    },
+    "currentTreeUnchanged": true,
+    "productionNotCopied": true
+  },
+  "crossTree": {
+    "logicalSame": true,
+    "executionDifferent": true
+  }
+}

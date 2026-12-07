@@ -1,0 +1,49 @@
+{
+  "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/command-waitforidle-48937-1796656077750",
+  "name": "command-waitforidle",
+  "ok": true,
+  "response": {
+    "id": "cmd-1",
+    "type": "response",
+    "command": "prompt",
+    "success": true,
+    "data": {
+      "disposition": "handled"
+    }
+  },
+  "commandEvents": [
+    "command_start",
+    "command_after_wait_idle",
+    "command_end"
+  ],
+  "events": [
+    {
+      "ms": 152,
+      "event": "extension_load"
+    },
+    {
+      "ms": 179,
+      "event": "faux_registered"
+    },
+    {
+      "ms": 180,
+      "event": "extension_ready"
+    },
+    {
+      "ms": 206,
+      "event": "session_start"
+    },
+    {
+      "ms": 703,
+      "event": "command_start"
+    },
+    {
+      "ms": 703,
+      "event": "command_after_wait_idle"
+    },
+    {
+      "ms": 703,
+      "event": "command_end"
+    }
+  ]
+}

@@ -1,0 +1,844 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-07T15:10:23.974Z",
+  "environment": {
+    "planSha256": "9f96b3834d9906342afddc1a29e6e1c031814bff88afc66cd8e396cfca12ba12",
+    "dotfilesHead": "134977720b252b8a58f28a56bd411319aa84c94b",
+    "pi": "1.8.0",
+    "node": "v25.9.0",
+    "bun": "1.3.14",
+    "git": "git version 2.55.0",
+    "os": "Darwin jackicedeMacBook-Pro.local 25.6.0 Darwin Kernel Version 25.6.0: Mon Oct 12 00:41:41 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_T6050 arm64"
+  },
+  "ids": [
+    {
+      "id": "HC01",
+      "category": "HostCapability",
+      "requiredAt": "H0-03",
+      "evidencePhase": "feasibility",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "probes/guard-block-edit-write-bash/result.json",
+          "sha256": "3e778cba41d3735f95bb6796a06caaff84780895dfe276996f93ef267a972b99"
+        },
+        {
+          "path": "probes/parallel-siblings/result.json",
+          "sha256": "57518a994c437aacd67d9d73815fe024e456f823b11642808b117de383b3e764"
+        },
+        {
+          "path": "probes/user-bash-fallthrough/result.json",
+          "sha256": "e143138fb3813bac251a131e9b10ea0149c19aad03c6f62790c45e6617ddc78a"
+        },
+        {
+          "path": "probes/tool-bash-gate-deny/result.json",
+          "sha256": "59fd0f29fc2dd5798e59c63d20074eac1cf3dab0ba7e21d7a0a9b53e0439f8a9"
+        }
+      ],
+      "note": "H0 feasibility；审批在途 lease 与无 guard 持久登记在 H2-02"
+    },
+    {
+      "id": "HC02",
+      "category": "HostCapability",
+      "requiredAt": "H0-04",
+      "evidencePhase": "feasibility",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "probes/sdk-e2e/result.json",
+          "sha256": "5b8bada79ef2f799331dbfaa136fdc010ed2d487265636291da548bb5b0a930b"
+        }
+      ]
+    },
+    {
+      "id": "HC03",
+      "category": "HostCapability",
+      "requiredAt": "H0-03",
+      "evidencePhase": "feasibility",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "probes/auto-continue-after-settled/result.json",
+          "sha256": "6042393437888b4c0b3860e2652c11fadc615d7b4af3cadde60d9a24bd15ce09"
+        },
+        {
+          "path": "probes/input-block/result.json",
+          "sha256": "04eb9f7df62f7012bb84328ae240c4c337baae8dc08dc4d8d8ce9477c45c6ae4"
+        }
+      ],
+      "note": "独立 prompt section 与 20 轮 payload 在 H2/H5"
+    },
+    {
+      "id": "HC04",
+      "category": "HostCapability",
+      "requiredAt": "H0-03",
+      "evidencePhase": "feasibility",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "probes/settle-continue/result.json",
+          "sha256": "2d4ade7cff05fe6b73641b8b289c23495682b6981de09e7368329d0c6ce6b161"
+        },
+        {
+          "path": "probes/auto-continue-after-settled/result.json",
+          "sha256": "6042393437888b4c0b3860e2652c11fadc615d7b4af3cadde60d9a24bd15ce09"
+        },
+        {
+          "path": "probes/no-turn-after-settled/result.json",
+          "sha256": "acbb9661f2b1e463180509ddcac797247fb696742ace6b97baacd7c5625f53c1"
+        },
+        {
+          "path": "probes/command-waitforidle/result.json",
+          "sha256": "b2e4f9181b963fe3563309106d745ad96c8d430f27dbf5d27df694f4c1ad48f5"
+        },
+        {
+          "path": "probes/plan-command-zero-main-turn/result.json",
+          "sha256": "6faebd3d322039ce8e91610e38efc893b5fe7c0f844720a59a86f6ec2660ead1"
+        },
+        {
+          "path": "probes/session-new/result.json",
+          "sha256": "159cfef6c34b458e67fd7c182d9c62e31022c68e094d46306342b86a4c8ae7e3"
+        }
+      ],
+      "note": "abort/retry/compaction、Gate reload、丢 ACK 在 H2/H5"
+    },
+    {
+      "id": "HC05",
+      "category": "HostCapability",
+      "requiredAt": "H0-05",
+      "evidencePhase": "feasibility",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "probes/check-adapter/result.json",
+          "sha256": "c6e362a6b7fc0202863e6a2005532658b190871b5715f2e5b02bad7942043141"
+        }
+      ],
+      "note": "Node/Bun/Python/Rust/Java 已实测；Go NOT_RUN；Maven/Gradle 与报告契约在 H2-03"
+    },
+    {
+      "id": "HC06",
+      "category": "HostCapability",
+      "requiredAt": "H0-04",
+      "evidencePhase": "feasibility",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "probes/sdk-e2e/result.json",
+          "sha256": "5b8bada79ef2f799331dbfaa136fdc010ed2d487265636291da548bb5b0a930b"
+        }
+      ]
+    },
+    {
+      "id": "HC07",
+      "category": "HostCapability",
+      "requiredAt": "H0-03",
+      "evidencePhase": "feasibility",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "probes/session-new/result.json",
+          "sha256": "159cfef6c34b458e67fd7c182d9c62e31022c68e094d46306342b86a4c8ae7e3"
+        }
+      ],
+      "note": "tree/fork/reopen/两进程旧 token 在 H2/H5"
+    },
+    {
+      "id": "HC08",
+      "category": "HostCapability",
+      "requiredAt": "H0-03",
+      "evidencePhase": "feasibility",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "path": "probes/tool-bash-gate-allow/result.json",
+          "sha256": "f37d2aee9ef1425153cf5c35466f378bab94b751e83ade2e51d73b5f1e236470"
+        },
+        {
+          "path": "probes/tool-bash-gate-deny/result.json",
+          "sha256": "59fd0f29fc2dd5798e59c63d20074eac1cf3dab0ba7e21d7a0a9b53e0439f8a9"
+        }
+      ],
+      "note": "LSP/DAP/MCP/codemode 组合顺序在 H2/H5"
+    },
+    {
+      "id": "HC09",
+      "category": "HostCapability",
+      "requiredAt": "H1",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最低支持版本未冻结；1.8.0 已实测"
+    },
+    {
+      "id": "HC10",
+      "category": "HostCapability",
+      "requiredAt": "H0-04",
+      "evidencePhase": "feasibility",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "probes/sdk-e2e/result.json",
+          "sha256": "5b8bada79ef2f799331dbfaa136fdc010ed2d487265636291da548bb5b0a930b"
+        },
+        {
+          "path": "probes/guard-block-edit-write-bash/result.json",
+          "sha256": "3e778cba41d3735f95bb6796a06caaff84780895dfe276996f93ef267a972b99"
+        }
+      ],
+      "note": "H2 正式 Simple Coding 闭环仍需重测"
+    },
+    {
+      "id": "A01",
+      "category": "Functional",
+      "requiredAt": "H1-02",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A02",
+      "category": "Functional",
+      "requiredAt": "H1-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A03",
+      "category": "Functional",
+      "requiredAt": "H1-02",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A04",
+      "category": "Functional",
+      "requiredAt": "H1-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A05",
+      "category": "Functional",
+      "requiredAt": "H1-02",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A06",
+      "category": "Functional",
+      "requiredAt": "H3-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A07",
+      "category": "Functional",
+      "requiredAt": "H3-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A08",
+      "category": "Functional",
+      "requiredAt": "H3-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A09",
+      "category": "Functional",
+      "requiredAt": "H3-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A10",
+      "category": "Functional",
+      "requiredAt": "H1-04",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A11",
+      "category": "Functional",
+      "requiredAt": "H2-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A12",
+      "category": "Functional",
+      "requiredAt": "H2-04",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A13",
+      "category": "Functional",
+      "requiredAt": "H2-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A14",
+      "category": "Functional",
+      "requiredAt": "H2-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A15",
+      "category": "Functional",
+      "requiredAt": "H2-04",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A16",
+      "category": "Functional",
+      "requiredAt": "H2-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A17",
+      "category": "Functional",
+      "requiredAt": "H2-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A18",
+      "category": "Functional",
+      "requiredAt": "H2-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A19",
+      "category": "Functional",
+      "requiredAt": "H2-02",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A20",
+      "category": "Functional",
+      "requiredAt": "H2-02",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A21",
+      "category": "Functional",
+      "requiredAt": "H2-04",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A22",
+      "category": "Functional",
+      "requiredAt": "H3-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A23",
+      "category": "Functional",
+      "requiredAt": "H3-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A24",
+      "category": "Functional",
+      "requiredAt": "H4-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A25",
+      "category": "Functional",
+      "requiredAt": "H5-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A26",
+      "category": "Functional",
+      "requiredAt": "H5-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A27",
+      "category": "Functional",
+      "requiredAt": "H5-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A28",
+      "category": "Functional",
+      "requiredAt": "H6-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A29",
+      "category": "Functional",
+      "requiredAt": "H6-02",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A30",
+      "category": "Functional",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A31",
+      "category": "Functional",
+      "requiredAt": "H6-04",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A32",
+      "category": "Functional",
+      "requiredAt": "H7-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "Candidate 通过仅放行生产授权"
+    },
+    {
+      "id": "A33",
+      "category": "Functional",
+      "requiredAt": "H2-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A34",
+      "category": "Functional",
+      "requiredAt": "H2-02",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A35",
+      "category": "Functional",
+      "requiredAt": "H5-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A36",
+      "category": "Functional",
+      "requiredAt": "H4-02",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "A30",
+      "category": "Functional",
+      "requiredAt": "H6-03",
+      "evidencePhase": "production",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "Production 证据在真实用户授权切换后才可关闭"
+    },
+    {
+      "id": "A32",
+      "category": "Functional",
+      "requiredAt": "H7-03",
+      "evidencePhase": "production",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "Production 证据在真实用户授权切换后才可关闭"
+    },
+    {
+      "id": "ARC01",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC02",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC03",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC04",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC05",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC06",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC07",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC08",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC09",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC10",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC11",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC12",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC13",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC14",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC15",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC16",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC17",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC18",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC19",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC20",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC21",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC22",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC23",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC24",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "ARC25",
+      "category": "Architecture",
+      "requiredAt": "H6-03",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "note": "最终打包/source graph；H2-01 起逐步复测适用项"
+    },
+    {
+      "id": "UI01",
+      "category": "UI",
+      "requiredAt": "H5-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "UI02",
+      "category": "UI",
+      "requiredAt": "H5-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "UI03",
+      "category": "UI",
+      "requiredAt": "H5-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "UI04",
+      "category": "UI",
+      "requiredAt": "H5-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "UI05",
+      "category": "UI",
+      "requiredAt": "H5-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "UI06",
+      "category": "UI",
+      "requiredAt": "H5-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "UI07",
+      "category": "UI",
+      "requiredAt": "H5-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "UI08",
+      "category": "UI",
+      "requiredAt": "H5-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "UI09",
+      "category": "UI",
+      "requiredAt": "H5-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "UI10",
+      "category": "UI",
+      "requiredAt": "H5-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "UI11",
+      "category": "UI",
+      "requiredAt": "H5-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "UI12",
+      "category": "UI",
+      "requiredAt": "H5-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "UI13",
+      "category": "UI",
+      "requiredAt": "H5-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "UI14",
+      "category": "UI",
+      "requiredAt": "H5-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    },
+    {
+      "id": "UI15",
+      "category": "UI",
+      "requiredAt": "H5-01",
+      "evidencePhase": "candidate",
+      "status": "NOT_RUN",
+      "evidence": []
+    }
+  ]
+}

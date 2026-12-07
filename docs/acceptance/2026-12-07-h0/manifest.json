@@ -1,0 +1,633 @@
+{
+  "generatedAt": "2026-12-07T14:49:39.179Z",
+  "plan": {
+    "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/docs/pi-workflow/pi-workflow-implementation-plan-v2.4.md",
+    "sha256": "9f96b3834d9906342afddc1a29e6e1c031814bff88afc66cd8e396cfca12ba12"
+  },
+  "dotfiles": {
+    "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles",
+    "head": "134977720b252b8a58f28a56bd411319aa84c94b",
+    "branch": "feat/refactor-pi",
+    "statusPorcelain": [
+      "M omp/.omp/agent/config.yml",
+      " M pi/.pi/agent/settings.json",
+      "?? pi/.pi/agent/crashes.json"
+    ],
+    "diffs": {
+      "settings": "diff --git a/pi/.pi/agent/settings.json b/pi/.pi/agent/settings.json\nindex 925d4369..3eda85b8 100644\n--- a/pi/.pi/agent/settings.json\n+++ b/pi/.pi/agent/settings.json\n@@ -233,6 +233,6 @@\n     \"{\\\"source\\\":\\\"npm:@jackice/pi-lsp\\\",\\\"scope\\\":\\\"user\\\"}\": \"0.2.1\",\n     \"{\\\"source\\\":\\\"npm:@jackice/pi-sources\\\",\\\"scope\\\":\\\"user\\\"}\": \"0.1.5\",\n     \"{\\\"source\\\":\\\"npm:@jackice/pi-dap\\\",\\\"scope\\\":\\\"user\\\"}\": \"0.5.0\",\n-    \"{\\\"source\\\":\\\"npm:@jackice/pi-message-metrics\\\",\\\"scope\\\":\\\"user\\\"}\": \"0.1.2\"\n+    \"{\\\"source\\\":\\\"npm:@jackice/pi-message-metrics\\\",\\\"scope\\\":\\\"user\\\"}\": \"0.2.0\"\n   }\n }\n\\ No newline at end of file",
+      "ompConfig": "diff --git a/omp/.omp/agent/config.yml b/omp/.omp/agent/config.yml\nindex d0a89f65..1e83d5d6 100644\n--- a/omp/.omp/agent/config.yml\n+++ b/omp/.omp/agent/config.yml\n@@ -2,7 +2,7 @@ modelRoles:\n   smol: deepseek-v4.1-flash:low\n   plan: deepseek-v4.1-flash:high\n   slow: deepseek-v4.1-flash:max\n-  default: openai-codex/gpt-6-luna\n+  default: opencode-go/deepseek-v4.1-flash\n symbolPreset: nerd\n theme:\n   dark: catppuccin-mocha\n@@ -47,4 +47,4 @@ dev:\n composer:\n   shape: band\n update:\n-  auto: false\n\\ No newline at end of file\n+  auto: false"
+    }
+  },
+  "toolchain": {
+    "pi": {
+      "version": "1.8.0",
+      "bin": "/Users/jackice/.bun/bin/pi",
+      "package": "/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js"
+    },
+    "node": "v25.9.0",
+    "bun": "1.3.14",
+    "git": "git version 2.55.0",
+    "tmux": "tmux 3.8",
+    "os": "Darwin jackicedeMacBook-Pro.local 25.6.0 Darwin Kernel Version 25.6.0: Mon Oct 12 00:41:41 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_T6050 arm64"
+  },
+  "piAgent": {
+    "dir": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent",
+    "resolvedFrom": "/Users/jackice/.pi",
+    "settingsPath": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/settings.json",
+    "settingsSha256": "7cba99e251ea60675af92822ec94f7efbf85957dd06d33303e907e105ac2c64d",
+    "approvalGate": {
+      "guard": "uv"
+    },
+    "subagents": {
+      "defaultModel": "openai-codex/gpt-6-luna",
+      "defaultThinking": "medium",
+      "agentOverrides": {
+        "reviewer": {
+          "model": "openai-codex/gpt-6-luna",
+          "thinking": "high"
+        },
+        "evidence-auditor": {
+          "model": "openai-codex/gpt-6-luna",
+          "thinking": "high"
+        },
+        "oracle": {
+          "model": "openai-codex/gpt-6.1-sol",
+          "thinking": "high"
+        },
+        "architect": {
+          "model": "openai-codex/gpt-6.1-sol",
+          "thinking": "high",
+          "inheritProjectContext": true,
+          "inheritGlobalContext": true,
+          "inheritSkills": false,
+          "skills": [
+            "brainstorming"
+          ]
+        },
+        "planner": {
+          "model": "openai-codex/gpt-6.1-sol",
+          "thinking": "high",
+          "inheritProjectContext": true,
+          "inheritGlobalContext": true,
+          "inheritSkills": false,
+          "skills": [
+            "writing-plans"
+          ]
+        },
+        "worker": {
+          "model": "openai-codex/gpt-6-luna",
+          "thinking": "low",
+          "inheritProjectContext": true,
+          "inheritGlobalContext": true,
+          "inheritSkills": false,
+          "skills": [
+            "test-driven-development",
+            "systematic-debugging",
+            "verification-before-completion"
+          ],
+          "defaultContext": "fresh"
+        },
+        "tester": {
+          "model": "openai-codex/gpt-6-luna",
+          "thinking": "low",
+          "inheritProjectContext": true,
+          "inheritGlobalContext": true,
+          "inheritSkills": false,
+          "skills": [
+            "test-driven-development",
+            "systematic-debugging",
+            "verification-before-completion"
+          ]
+        },
+        "spec-reviewer": {
+          "model": "openai-codex/gpt-6.1-sol",
+          "thinking": "medium",
+          "inheritProjectContext": true,
+          "inheritGlobalContext": true,
+          "inheritSkills": false,
+          "skills": [
+            "verification-before-completion"
+          ],
+          "defaultContext": "fresh"
+        },
+        "quality-reviewer": {
+          "model": "openai-codex/gpt-6.1-sol",
+          "thinking": "high",
+          "inheritProjectContext": true,
+          "inheritGlobalContext": true,
+          "inheritSkills": false,
+          "skills": [
+            "systematic-debugging",
+            "verification-before-completion"
+          ],
+          "defaultContext": "fresh"
+        },
+        "integrator": {
+          "model": "openai-codex/gpt-6-luna",
+          "thinking": "low",
+          "inheritProjectContext": true,
+          "inheritGlobalContext": true,
+          "inheritSkills": false,
+          "skills": [
+            "verification-before-completion"
+          ]
+        }
+      },
+      "modelScope": {
+        "enforce": true,
+        "strict": true,
+        "agents": {
+          "reviewer": {
+            "allow": [
+              "openai-codex/gpt-6-luna"
+            ]
+          },
+          "evidence-auditor": {
+            "allow": [
+              "openai-codex/gpt-6-luna"
+            ]
+          },
+          "oracle": {
+            "allow": [
+              "openai-codex/gpt-6.1-sol"
+            ]
+          },
+          "architect": {
+            "allow": [
+              "openai-codex/gpt-6.1-sol"
+            ]
+          },
+          "planner": {
+            "allow": [
+              "openai-codex/gpt-6.1-sol"
+            ]
+          },
+          "worker": {
+            "allow": [
+              "openai-codex/gpt-6-luna"
+            ]
+          },
+          "tester": {
+            "allow": [
+              "openai-codex/gpt-6-luna"
+            ]
+          },
+          "spec-reviewer": {
+            "allow": [
+              "openai-codex/gpt-6.1-sol"
+            ]
+          },
+          "quality-reviewer": {
+            "allow": [
+              "openai-codex/gpt-6.1-sol"
+            ]
+          },
+          "integrator": {
+            "allow": [
+              "openai-codex/gpt-6-luna"
+            ]
+          }
+        }
+      }
+    },
+    "defaultProvider": "openai-codex",
+    "defaultModel": "gpt-6-luna",
+    "packages": [
+      {
+        "source": "npm:pi-design-deck",
+        "name": "pi-design-deck",
+        "installedVersion": "0.6.0",
+        "lock": {
+          "version": "0.6.0",
+          "integrity": "sha512-LAVaGj2b34wOEkbuC8ynISKMrPZdIA/ZHCaQW8F0qTf6IMBDSEgh4iZL1Rs8pic7CEeNVXNiPp/3wUaouOme+A==",
+          "resolved": "https://registry.npmjs.org/pi-design-deck/-/pi-design-deck-0.6.0.tgz"
+        },
+        "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/pi-design-deck"
+      },
+      {
+        "source": "npm:pi-interactive-shell",
+        "name": "pi-interactive-shell",
+        "installedVersion": "0.18.0",
+        "lock": {
+          "version": "0.18.0",
+          "integrity": "sha512-aSF1yo3U5q52F1WdKmqHV82DpxgIkoDtgq7aLL6GO+Gv/3yk59XDyjVxnJtMQ75f2CtvOn5SKc/N/3Ps9smo2w==",
+          "resolved": "https://registry.npmjs.org/pi-interactive-shell/-/pi-interactive-shell-0.18.0.tgz"
+        },
+        "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/pi-interactive-shell"
+      },
+      {
+        "source": "npm:pi-interview",
+        "name": "pi-interview",
+        "installedVersion": "0.14.1",
+        "lock": {
+          "version": "0.14.1",
+          "integrity": "sha512-ylajJA0lOrE1RAmWjr0XaXAODoCfW9sPxRFEL7xXMS3J5bXMw1oQwxpUEAaRb4nrcdP6dpuD13pBYa2ptHMz/w==",
+          "resolved": "https://registry.npmjs.org/pi-interview/-/pi-interview-0.14.1.tgz"
+        },
+        "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/pi-interview"
+      },
+      {
+        "source": "npm:@jackice/pi-annotate",
+        "name": "@jackice/pi-annotate",
+        "installedVersion": "0.3.3",
+        "lock": {
+          "version": "0.3.3",
+          "integrity": "sha512-aAMyyrbxyTD8Sb5N6mDkkxgcnvTo4s0HSwPJiNaL0kPB9xrM6EcRVTg2VbgzWB7nDfr2KHdk0HR+k7b5I8JtnA==",
+          "resolved": "https://registry.npmjs.org/@jackice/pi-annotate/-/pi-annotate-0.3.3.tgz"
+        },
+        "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-annotate"
+      },
+      {
+        "source": "npm:@jackice/hashline",
+        "name": "@jackice/hashline",
+        "installedVersion": "0.1.2",
+        "lock": {
+          "version": "0.1.2",
+          "integrity": "sha512-08S32d1SV2H1c3HAW0K2rX3pImWpVJoQnTnU72T/W3zIyzFkVFBaO4woNoXptqsQz00sDfZimuq2EUzLLkUtSQ==",
+          "resolved": "https://registry.npmjs.org/@jackice/hashline/-/hashline-0.1.2.tgz"
+        },
+        "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/hashline"
+      },
+      {
+        "source": "npm:@jackice/pi-session-todo",
+        "name": "@jackice/pi-session-todo",
+        "installedVersion": "0.1.3",
+        "lock": {
+          "version": "0.1.3",
+          "integrity": "sha512-48lRqmpzWpfI8uESPVVmjSrE1L9DwFO73zUWR2IddoK/fccc/fFm8GkHPFttIiHA2bDdANIidnsxqY5p9cFCMA==",
+          "resolved": "https://registry.npmjs.org/@jackice/pi-session-todo/-/pi-session-todo-0.1.3.tgz"
+        },
+        "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-session-todo"
+      },
+      {
+        "source": "npm:@jackice/pi-prompt",
+        "name": "@jackice/pi-prompt",
+        "installedVersion": "0.4.2",
+        "lock": {
+          "version": "0.4.2",
+          "integrity": "sha512-tXcdDBBdI3K7Pl/exlO8R4ViTNA1kvTblmCIYkkiSm5w4tgd8EmldeWYlM/sgZpVW9zqIZHz4NJOxMcdfRN5nA==",
+          "resolved": "https://registry.npmjs.org/@jackice/pi-prompt/-/pi-prompt-0.4.2.tgz"
+        },
+        "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-prompt"
+      },
+      {
+        "source": "npm:glimpseui",
+        "name": "glimpseui",
+        "installedVersion": "0.8.1",
+        "lock": {
+          "version": "0.8.1",
+          "integrity": "sha512-p0MWbRh5Bq0MtMG0qxJBBKghfB3c7U2zW+J3EXJTQe3XdVKM4ncyhQXAyHokw0LHvCysLTO/63c+4gducg1zhQ==",
+          "resolved": "https://registry.npmjs.org/glimpseui/-/glimpseui-0.8.1.tgz"
+        },
+        "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/glimpseui"
+      },
+      {
+        "source": "npm:@jackice/pi-handoff",
+        "name": "@jackice/pi-handoff",
+        "installedVersion": "0.1.4",
+        "lock": {
+          "version": "0.1.4",
+          "integrity": "sha512-xQbIS6iU8yt5iiMNhP/5JglG7LSOx9bxH4BGEkJVL9/OHhSUBf7l/WU12XQgCr9vu0euctDLxa0rlca1Kypf+w==",
+          "resolved": "https://registry.npmjs.org/@jackice/pi-handoff/-/pi-handoff-0.1.4.tgz"
+        },
+        "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-handoff"
+      },
+      {
+        "source": "npm:@jackice/pi-memory-rust",
+        "name": "@jackice/pi-memory-rust",
+        "installedVersion": "0.1.19",
+        "lock": {
+          "version": "0.1.19",
+          "integrity": "sha512-5EfnDe9ATVgRDR7HSC574DMjAiLtc1gr3ON2BKBDVwytsqjd8IsUBXnI8oks5VJvPhhC2nOQWKHSpmjpjNsrsg==",
+          "resolved": "https://registry.npmjs.org/@jackice/pi-memory-rust/-/pi-memory-rust-0.1.19.tgz"
+        },
+        "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-memory-rust"
+      },
+      {
+        "source": "npm:surf-cli",
+        "name": "surf-cli",
+        "installedVersion": "2.26.0",
+        "lock": {
+          "version": "2.26.0",
+          "integrity": "sha512-vahQ7M4lDxYHOIUbdFHqi8xWLtG2reYSCrwAmmqxnj6GDEU5Xy+6Lc3WebKGCz0ycqquY5UMWP+gy39RbE0wAg==",
+          "resolved": "https://registry.npmjs.org/surf-cli/-/surf-cli-2.26.0.tgz"
+        },
+        "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/surf-cli"
+      },
+      {
+        "source": "npm:@jackice/pi-approval-gate",
+        "name": "@jackice/pi-approval-gate",
+        "installedVersion": "0.2.2",
+        "lock": {
+          "version": "0.2.2",
+          "integrity": "sha512-Qgo+Thf0iOSVkPf6YjYFVqN4Uo65xg/YlwDgKjBe+RwFw0WP8H1i+yj61VrmcpdkSFU22dSP0P61lygzqn+Dpw==",
+          "resolved": "https://registry.npmjs.org/@jackice/pi-approval-gate/-/pi-approval-gate-0.2.2.tgz"
+        },
+        "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-approval-gate"
+      },
+      {
+        "source": "npm:@jackice/pi-tool-ui",
+        "name": "@jackice/pi-tool-ui",
+        "installedVersion": "1.2.10",
+        "lock": {
+          "version": "1.2.10",
+          "integrity": "sha512-zTdoHfwoObK7+ZeNi0l6F2jhoIdl2gAlJFi8/0AbvfRHSYbHlqU11qMqIX2ZDKV/x3Ne2kkuTu1gGVLwgPw25A==",
+          "resolved": "https://registry.npmjs.org/@jackice/pi-tool-ui/-/pi-tool-ui-1.2.10.tgz"
+        },
+        "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-tool-ui"
+      },
+      {
+        "source": "npm:@jackice/pi-lsp",
+        "name": "@jackice/pi-lsp",
+        "installedVersion": "0.2.1",
+        "lock": {
+          "version": "0.2.1",
+          "integrity": "sha512-Ar2ICLVya/ojr9h2tr7J98BatSv/P1ux1WzN/MRk+qfTLynBvk5gPXUj5m4IBeLwahcUqDqT8ogwW6ts2jUBhw==",
+          "resolved": "https://registry.npmjs.org/@jackice/pi-lsp/-/pi-lsp-0.2.1.tgz"
+        },
+        "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-lsp"
+      },
+      {
+        "source": "npm:@jackice/pi-sources",
+        "name": "@jackice/pi-sources",
+        "installedVersion": "0.1.5",
+        "lock": {
+          "version": "0.1.5",
+          "integrity": "sha512-XXannijvHzLLZMAhBEgYVNxWLaHQE0k1CHZM9w2vH8f8hUpO/0jn0pW542Napq8HIkm5w9Va1Vsnyvf1efJ9HQ==",
+          "resolved": "https://registry.npmjs.org/@jackice/pi-sources/-/pi-sources-0.1.5.tgz"
+        },
+        "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-sources"
+      },
+      {
+        "source": "npm:@jackice/pi-dap",
+        "name": "@jackice/pi-dap",
+        "installedVersion": "0.5.0",
+        "lock": {
+          "version": "0.5.0",
+          "integrity": "sha512-g5CjMUQ8uqC4OBugh1PxC4wSzCnUip9CD0nUkepblezdKWpEX72KBnPrLa9ycVnYwJ941wHmlRBcH485jJDjXw==",
+          "resolved": "https://registry.npmjs.org/@jackice/pi-dap/-/pi-dap-0.5.0.tgz"
+        },
+        "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-dap"
+      },
+      {
+        "source": "npm:@jackice/pi-subagents",
+        "name": "@jackice/pi-subagents",
+        "installedVersion": "0.1.2",
+        "lock": {
+          "version": "0.1.2",
+          "integrity": "sha512-La4U9ro9HAWFxNU3XAYj8eU5ydTf6kVnF3Ov97E8OqlAR2IiO4Mvq5Pu+KzJL72//EGtmYDoJ0cPJ0WGkY5VLQ==",
+          "resolved": "https://registry.npmjs.org/@jackice/pi-subagents/-/pi-subagents-0.1.2.tgz"
+        },
+        "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-subagents"
+      },
+      {
+        "source": "npm:@jackice/pi-ask",
+        "name": "@jackice/pi-ask",
+        "installedVersion": "0.1.0",
+        "lock": {
+          "version": "0.1.0",
+          "integrity": "sha512-ARYVea1IjHZ5u9wgcrtvsuafs3QIYDLeDDBkkyo6nFj9cjyV6DUFVu1xDbDBWCb8TsygjVLn1sKoBnjQux2Bog==",
+          "resolved": "https://registry.npmjs.org/@jackice/pi-ask/-/pi-ask-0.1.0.tgz"
+        },
+        "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-ask"
+      },
+      {
+        "source": "npm:@jackice/pi-message-metrics",
+        "name": "@jackice/pi-message-metrics",
+        "installedVersion": "0.2.0",
+        "lock": {
+          "version": "0.2.0",
+          "integrity": "sha512-h6qkWXytX+vQuajz0YMTJzoerleLIGGzKDsnGzbucL+Z+b47uv0gXhaV8PjikdPrIJSZh+kAJTdvSneDSn11/g==",
+          "resolved": "https://registry.npmjs.org/@jackice/pi-message-metrics/-/pi-message-metrics-0.2.0.tgz"
+        },
+        "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-message-metrics"
+      }
+    ],
+    "dirs": {
+      "extensions": [
+        {
+          "name": "answer",
+          "dir": true
+        },
+        {
+          "name": "btw.ts",
+          "dir": false
+        },
+        {
+          "name": "context.ts",
+          "dir": false
+        },
+        {
+          "name": "dap-host-policy.ts",
+          "dir": false
+        },
+        {
+          "name": "goal.ts",
+          "dir": false
+        },
+        {
+          "name": "notify.ts",
+          "dir": false
+        },
+        {
+          "name": "pi-shell-compressor",
+          "dir": true
+        },
+        {
+          "name": "powerline-footer",
+          "dir": true
+        },
+        {
+          "name": "review.ts",
+          "dir": false
+        },
+        {
+          "name": "superset-hooks.ts",
+          "dir": false
+        },
+        {
+          "name": "todos",
+          "dir": true
+        },
+        {
+          "name": "todos.ts",
+          "dir": false
+        },
+        {
+          "name": "whimsical.ts",
+          "dir": false
+        }
+      ],
+      "skills": [
+        {
+          "name": "archify",
+          "dir": true
+        },
+        {
+          "name": "brainstorming",
+          "dir": true
+        },
+        {
+          "name": "commit",
+          "dir": true
+        },
+        {
+          "name": "dispatching-parallel-agents",
+          "dir": true
+        },
+        {
+          "name": "finishing-a-development-branch",
+          "dir": true
+        },
+        {
+          "name": "foreground-chains",
+          "dir": true
+        },
+        {
+          "name": "frontend-design",
+          "dir": true
+        },
+        {
+          "name": "github",
+          "dir": true
+        },
+        {
+          "name": "grill-me",
+          "dir": true
+        },
+        {
+          "name": "grilling",
+          "dir": true
+        },
+        {
+          "name": "last30days",
+          "dir": true
+        },
+        {
+          "name": "mermaid",
+          "dir": true
+        },
+        {
+          "name": "native-web-search",
+          "dir": true
+        },
+        {
+          "name": "pi-anydoc",
+          "dir": true
+        },
+        {
+          "name": "pi-ocr",
+          "dir": true
+        },
+        {
+          "name": "pptx",
+          "dir": true
+        },
+        {
+          "name": "receiving-code-review",
+          "dir": true
+        },
+        {
+          "name": "requesting-code-review",
+          "dir": true
+        },
+        {
+          "name": "subagent-driven-development",
+          "dir": true
+        },
+        {
+          "name": "summarize",
+          "dir": true
+        },
+        {
+          "name": "systematic-debugging",
+          "dir": true
+        },
+        {
+          "name": "teach",
+          "dir": true
+        },
+        {
+          "name": "test-driven-development",
+          "dir": true
+        },
+        {
+          "name": "using-git-worktrees",
+          "dir": true
+        },
+        {
+          "name": "using-superpowers",
+          "dir": true
+        },
+        {
+          "name": "verification-before-completion",
+          "dir": true
+        },
+        {
+          "name": "writing-plans",
+          "dir": true
+        },
+        {
+          "name": "writing-skills",
+          "dir": true
+        }
+      ],
+      "agents": [
+        {
+          "name": "architect.md",
+          "dir": false
+        },
+        {
+          "name": "integrator.md",
+          "dir": false
+        },
+        {
+          "name": "planner.md",
+          "dir": false
+        },
+        {
+          "name": "quality-reviewer.md",
+          "dir": false
+        },
+        {
+          "name": "spec-reviewer.md",
+          "dir": false
+        },
+        {
+          "name": "tester.md",
+          "dir": false
+        },
+        {
+          "name": "worker.md",
+          "dir": false
+        }
+      ],
+      "themes": [
+        {
+          "name": "catppuccin-mocha.json",
+          "dir": false
+        },
+        {
+          "name": "nightowl.json",
+          "dir": false
+        },
+        {
+          "name": "oh-my-pi.json",
+          "dir": false
+        }
+      ],
+      "models": null
+    }
+  },
+  "repos": [
+    "pi-subagents d992029",
+    "pi-ui 9768b83",
+    "pi-tool-ui 34d0f06",
+    "pi-approval-gate 56706a0",
+    "pi-session-todo 9989b43",
+    "pi-annotate 46d802e",
+    "pi-prompt a9081a5",
+    "pi-lsp 0bb1574",
+    "pi-dap 8cc664e"
+  ]
+}

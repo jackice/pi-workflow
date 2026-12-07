@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-07",
+  "designBaseline": {
+    "path": "../dotfiles/docs/pi-workflow/pi-workflow-implementation-plan-v2.4.md",
+    "sha256": "9f96b3834d9906342afddc1a29e6e1c031814bff88afc66cd8e396cfca12ba12"
+  },
+  "pairedBaseline": {
+    "A": {
+      "label": "current stable release",
+      "runtime": "@jackice/pi-subagents 0.1.2 (installed, integrity sha512-La4U9ro9HAWFxNU3X)",
+      "host": "Pi 1.8.0",
+      "node": "v25.9.0",
+      "git": "2.55.0",
+      "workflow": "off"
+    },
+    "B": {
+      "label": "v2 candidate",
+      "runtime": "pi-subagents v2 (H1+)",
+      "host": "same Pi/Node/Git",
+      "workflow": "on"
+    },
+    "fixtures": {
+      "coding": "tests/fixtures/checks/node (buggy calc -> fixed calc, real assertion)",
+      "idle": "empty temp agentDir, no prompt",
+      "runtimeTask": "one read-only delegation plus one writer delegation",
+      "sampling": "alternating cold starts, >=20 pairs; record p50/p95/max, CPU/RSS, provider input/output/cache usage"
+    }
+  },
+  "sloTargets": {
+    "idleExtraModelRequests": 0,
+    "idleExtraWorkers": 0,
+    "idlePolling": 0,
+    "autoExtraContextTokens": 300,
+    "workflowColdStartP95DeltaMs": 50,
+    "idleRssDeltaMiB": 10,
+    "runtimeIndependentTaskRegressionPercent": 10,
+    "reducerProjection100TasksP95Ms": 10,
+    "durableTransitionP95Ms": 50,
+    "replay1000EventsP95Ms": 250,
+    "healthyLongTaskSeconds": 300,
+    "startCancelReloadCycles": 100
+  },
+  "status": "A 已冻结；B 尚未实现，全部 SLO 为待实测目标，不构成当前结果。"
+}
