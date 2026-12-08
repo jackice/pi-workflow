@@ -111,6 +111,18 @@ export class ApprovalStore {
     return record as ApprovalRecord;
   }
 
+  /** 列出全部审批记录；按 runId 限定。 */
+  list(runId?: string): ApprovalRecord[] {
+    const found: ApprovalRecord[] = [];
+    if (!existsSync(this.dir)) return found;
+    for (const name of readdirSync(this.dir).sort()) {
+      if (!name.endsWith('.json')) continue;
+      const record = this.get(name.slice(0, -5));
+      if (record !== undefined && (runId === undefined || record.runId === runId)) found.push(record);
+    }
+    return found;
+  }
+
   listPending(runId?: string): ApprovalRecord[] {
     // 保留按需读取；H2 只暴露 run 级待决窗口。
     const found: ApprovalRecord[] = [];

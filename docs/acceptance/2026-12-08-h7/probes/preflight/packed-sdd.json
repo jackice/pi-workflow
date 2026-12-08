@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "schema": "packed-sdd@1",
+  "bundleSha256": "c1451aeb150e3f1797e3299e43bc26ff360608828360ab12aab3438d409f4c4c",
+  "actions": [
+    "sdd_prepare",
+    "sdd_run"
+  ],
+  "markers": [
+    "runComplexSdd",
+    "SDD_EXECUTION_UNAVAILABLE"
+  ],
+  "test": "tests/unit/host-sdd.test.ts"
+}

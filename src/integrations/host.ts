@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import path from 'node:path';
+import { mkdirSync } from 'node:fs';
 import type { PlaybookDefinition, Risk } from '../playbooks/schema.ts';
 import { PlaybookRegistry } from '../playbooks/schema.ts';
 import { startRun, reduce, type WorkflowRun, type WorkflowEvent } from '../core/reducer.ts';
@@ -14,12 +15,15 @@ import { evaluateTransitionGates } from '../execution/gate-orchestration.ts';
 import { GateResultsStore } from '../storage/gate-results.ts';
 import { RepairLoop, type RepairSnapshot } from '../execution/repair-loop.ts';
 import { atomicWriteFile } from '../storage/atomic.ts';
-import { ApprovalStore, type ApprovalKind } from '../evidence/approval.ts';
+import { ApprovalStore, type ApprovalKind, type ApprovalRecord } from '../evidence/approval.ts';
 import { effectiveRisk, validatePlaybookEntry, type PlaybookEntryInput, type RiskSignals } from '../core/policy.ts';
 import { ReadOnlyDrafts } from '../execution/readonly-artifacts.ts';
 import { FanoutRun, type FanoutMemberSpec, type FanoutMemberResult, type FanoutVerification } from '../execution/fanout.ts';
 import { AnnotateReviewCoordinator } from './annotate.ts';
 import type { GateApproval } from '../core/gates.ts';
+import { freezeConfigManifests, readSddConfig, runSddFromConfig, writeSddResult, type HostTaskOutcome, type SddHostConfig } from './sdd-host.ts';
+import type { SddApproval } from '../execution/sdd.ts';
+import { readFileSync } from 'node:fs';
 
 const READ_ONLY_TOOLS: readonly string[] = ['read', 'grep', 'find', 'ls'];
 const WORKFLOW_TOOL = 'workflow';
@@ -29,6 +33,7 @@ export interface HostContext {
   hasUI?: boolean;
   sessionManager: { getSessionId(): string };
   ui?: { setStatus?(key: string, text: string | undefined): void; notify?(message: string, type?: string): void; confirm?(title: string, message: string): Promise<boolean> };
+  executeTool?(name: string, args: unknown, options?: { signal?: AbortSignal }): Promise<{ isError: boolean; result?: { details?: unknown; content?: readonly { type: string; text?: string }[] } }>;
 }
 
 export interface WorkflowHostDeps {
@@ -88,6 +93,7 @@ export interface WorkflowHostState {
   fanout?: FanoutRun | undefined;
   annotate?: AnnotateReviewCoordinator | undefined;
   controller?: { readonly lock: ControllerLock; readonly token: string; readonly runDir: string } | undefined;
+  sddActive?: boolean;
   runtime?: { readonly owner: HostRuntimeOwner; readonly workspace?: HostRuntimeWorkspace; readonly ownerRef: string } | undefined;
 }
 
@@ -113,6 +119,59 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
   const saveRepair = (): void => {
     if (state.repairLoop === undefined || state.repairFile === undefined) return;
     atomicWriteFile(state.repairFile, `${JSON.stringify(state.repairLoop.snapshot(), null, 2)}\n`);
+  };
+
+  const sddDir = (): string => {
+    if (state.controller === undefined) throw new Error('no active workflow controller');
+    return path.join(state.controller.runDir, 'sdd');
+  };
+  const sddConfigFile = (): string => path.join(sddDir(), 'config.json');
+  const resolveSddPath = (ctx: HostContext, requested: unknown): string => {
+    if (typeof requested !== 'string' || requested.length === 0) return sddConfigFile();
+    return path.isAbsolute(requested) ? requested : path.resolve(ctx.cwd, requested);
+  };
+  const ensureSddApprovals = (run: WorkflowRun, config: SddHostConfig): { pending: ApprovalRecord[]; approved: SddApproval[] } => {
+    if (state.approvalStore === undefined) throw new Error('approvals are unavailable');
+    const manifests = freezeConfigManifests(config);
+    const requirements: Array<{ kind: SddApproval['kind']; digest: string; content: string }> = [
+      { kind: 'scope', digest: config.scope.digest, content: JSON.stringify(config.scope) },
+      { kind: 'spec', digest: config.spec.digest, content: JSON.stringify(config.spec) },
+      { kind: 'plan', digest: config.plan.digest, content: JSON.stringify(config.plan) },
+      { kind: 'check-manifest', digest: manifests.checksDigest, content: JSON.stringify({ checksDigest: manifests.checksDigest, tasksDigest: manifests.tasksDigest }) },
+    ];
+    const records = state.approvalStore.list(run.id);
+    const pending: ApprovalRecord[] = [];
+    for (const requirement of requirements) {
+      const approved = records.find((record) => record.kind === requirement.kind && record.targetDigest === requirement.digest && record.status === 'approved');
+      if (approved !== undefined) continue;
+      const existing = records.find((record) => record.kind === requirement.kind && record.targetDigest === requirement.digest && record.status === 'pending');
+      if (existing !== undefined) { pending.push(existing); continue; }
+      pending.push(state.approvalStore.request({
+        kind: requirement.kind, runId: run.id, sessionId: state.sessionId ?? 'unknown-session',
+        generation: state.generation, revision: run.revision, targetDigest: requirement.digest, content: requirement.content, dependencyDigests: {},
+      }));
+    }
+    const current = state.approvalStore.list(run.id);
+    const approved: SddApproval[] = requirements.flatMap((requirement) => {
+      const record = current.find((entry) => entry.kind === requirement.kind && entry.targetDigest === requirement.digest && entry.status === 'approved');
+      return record === undefined ? [] : [{ kind: requirement.kind, targetDigest: record.targetDigest, revision: record.revision }];
+    });
+    return { pending, approved };
+  };
+  const executeHostTask = async (ctx: HostContext, agent: string, task: string, name: string): Promise<HostTaskOutcome> => {
+    if (ctx.executeTool === undefined) throw new Error('NESTED_TASK_UNAVAILABLE');
+    const outcome = await ctx.executeTool('task', {
+      action: 'run', goal: task.slice(0, 1024), mode: 'foreground', tasks: [{ agent, task, name }],
+    });
+    const details = outcome.result?.details as { items?: readonly { ref?: { runId?: string; attemptId?: string } }[] } | undefined;
+    const reference = details?.items?.[0]?.ref;
+    const textContent = (outcome.result?.content ?? []).filter((part) => part.type === 'text' && typeof part.text === 'string').map((part) => part.text).join('');
+    return {
+      isError: outcome.isError,
+      text: textContent,
+      ...(typeof reference?.runId === 'string' && typeof reference?.attemptId === 'string' ? { ref: { runId: reference.runId, attemptId: reference.attemptId } } : {}),
+      cleanup: outcome.isError ? 'unknown' : 'confirmed',
+    };
   };
   const create = async (input: { goal: string; plan: boolean }, ctx: HostContext): Promise<WorkflowRun> => {
     const playbookId = input.plan ? deps.planPlaybookId : deps.defaultPlaybookId;
@@ -395,6 +454,31 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           return text(error instanceof Error ? error.message : String(error), null, true);
         }
       }
+      if (action === 'sdd_prepare' || action === 'sdd_run') {
+        if (state.approvalStore === undefined) return text('approvals are unavailable', null, true);
+        const configPath = resolveSddPath(ctx, params.path);
+        let config: SddHostConfig;
+        try { config = readSddConfig(configPath); } catch (error) { return text(`SDD_CONFIG_INVALID: ${error instanceof Error ? error.message : String(error)}`, null, true); }
+        mkdirSync(sddDir(), { recursive: true, mode: 0o700 });
+        atomicWriteFile(sddConfigFile(), `${JSON.stringify(config, null, 2)}\n`);
+        if (action === 'sdd_prepare') {
+          const prepared = ensureSddApprovals(run, config);
+          return text(JSON.stringify({ status: prepared.pending.length === 0 ? 'approvals_ready' : 'approval_pending', pending: prepared.pending.map((record) => ({ requestId: record.requestId, kind: record.kind, targetDigest: record.targetDigest, displayedDigest: record.displayedDigest })), approved: prepared.approved }, null, 2), prepared);
+        }
+        if (ctx.executeTool === undefined) return text('SDD_EXECUTION_UNAVAILABLE: nested task tool required', null, true);
+        const prepared = ensureSddApprovals(run, config);
+        if (prepared.pending.length > 0 || prepared.approved.length !== 4) {
+          return text(JSON.stringify({ status: 'approval_pending', pending: prepared.pending.map((record) => ({ requestId: record.requestId, kind: record.kind, targetDigest: record.targetDigest })), approved: prepared.approved }, null, 2), prepared);
+        }
+        state.sddActive = true;
+        try {
+          const result = await runSddFromConfig({ config, agentDir: deps.agentDir, runDir: state.controller?.runDir ?? deps.agentDir, approvals: prepared.approved, executeTask: (agent, task, name) => executeHostTask(ctx, agent, task, name) });
+          const file = writeSddResult(state.controller?.runDir ?? deps.agentDir, result);
+          return text(JSON.stringify({ ...result, evidenceFile: file }, null, 2), { ...result, evidenceFile: file }, result.status !== 'completed');
+        } finally {
+          state.sddActive = false;
+        }
+      }
       if (action === 'fanout_start') {
         const data = (params.data ?? {}) as { members?: FanoutMemberSpec[]; budget?: number };
         try {
@@ -464,7 +548,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       }
       payload.input.workspaceRef = { ...state.runtime.workspace.ref };
     }
-    const guarded = run.mode === 'plan' || run.status === 'waiting_approval' || run.status === 'ready';
+    const guarded = state.sddActive === true ? false : (run.mode === 'plan' || run.status === 'waiting_approval' || run.status === 'ready');
     if (!guarded || payload.toolName === WORKFLOW_TOOL) return undefined;
     if (READ_ONLY_TOOLS.includes(payload.toolName)) return undefined;
     return { block: true, reason: `workflow ${run.mode} phase only allows read-only tools; ${payload.toolName} is blocked` };

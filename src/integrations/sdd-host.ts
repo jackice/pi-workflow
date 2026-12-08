@@ -1,0 +1,167 @@
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import path from 'node:path';
+import type { CheckDefinition } from '../evidence/check.ts';
+import type { EngineeringTask } from '../core/reducer.ts';
+import { freezeSddManifests, runComplexSdd, type SddApproval } from '../execution/sdd.ts';
+import { runFreshReviewer, type ReviewDelegationResult } from '../execution/fresh-reviewer.ts';
+import { buildReviewPackage, verifyReviewPackage } from '../evidence/review-package.ts';
+import { reviewSchemaDigest } from '../evidence/review-schema.ts';
+import { createRedRebuildPort } from '../execution/red-rebuild.ts';
+import type { SerialSddPorts, SddReviewOutcome } from '../execution/serial-sdd.ts';
+
+export interface SddHostConfig {
+  readonly root: string;
+  readonly tasks: readonly EngineeringTask[];
+  readonly checks: Readonly<Record<string, CheckDefinition>>;
+  readonly spec: { readonly ref: string; readonly digest: string };
+  readonly plan: { readonly ref: string; readonly digest: string; readonly dependencies: Readonly<Record<string, string>> };
+  readonly scope: { readonly digest: string; readonly revision: number };
+  readonly allowedPaths: readonly string[];
+  readonly integrationCheck: CheckDefinition;
+  readonly implementer: string;
+  readonly reviewer: string;
+  readonly prompts?: Readonly<Record<string, { readonly red?: string; readonly green?: string }>>;
+  readonly objective: string;
+}
+
+export interface HostTaskOutcome {
+  readonly isError: boolean;
+  readonly text: string;
+  readonly ref?: { readonly runId: string; readonly attemptId: string };
+  readonly cleanup: 'confirmed' | 'unknown';
+}
+
+export interface SddHostResult {
+  readonly status: 'completed' | 'blocked' | 'failed';
+  readonly reasons: readonly string[];
+  readonly completed: readonly string[];
+  readonly approvals: readonly SddApproval[];
+  readonly evidence: unknown;
+}
+
+function sha(value: string): string { return createHash('sha256').update(value).digest('hex'); }
+
+function extractReport(text: string): unknown {
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start < 0 || end <= start) throw new Error('REVIEW_JSON_MISSING');
+  return JSON.parse(text.slice(start, end + 1));
+}
+
+function reviewPrompt(task: EngineeringTask, packageRef: string, packageDigest: string): string {
+  return [
+    `You are an independent reviewer for task ${task.id}.`,
+    `Review package: ${packageRef}`,
+    `Package digest: ${packageDigest}`,
+    `Acceptance: ${task.acceptance.join('; ')}`,
+    'Inspect the repository diff and package files. Do not modify files.',
+    'Return ONLY JSON: {"version":1,"verdict":"pass|fail|blocked","dimensions":{"spec":"pass|fail|not_applicable","quality":"pass|fail|not_applicable"},"summary":"...","findings":[]}.',
+    'Code review requires spec and quality dimensions.',
+  ].join('\n');
+}
+
+export async function runSddFromConfig(input: {
+  config: SddHostConfig;
+  agentDir: string;
+  runDir: string;
+  approvals: readonly SddApproval[];
+  executeTask: (agent: string, task: string, name: string) => Promise<HostTaskOutcome>;
+}): Promise<SddHostResult> {
+  const { config } = input;
+  const evidenceRoot = path.join(input.runDir, 'sdd-evidence');
+  mkdirSync(evidenceRoot, { recursive: true, mode: 0o700 });
+  const baseOid = execFileSync('git', ['-C', config.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  const statusZ = execFileSync('git', ['-C', config.root, 'status', '--porcelain=v1', '-z'], { encoding: 'utf8' });
+  const packageBase = { root: config.root, evidenceRoot, runId: `sdd-${Date.now()}`, baseOid, briefRef: 'sdd', briefDigest: 'b'.repeat(64), checks: [], scopePaths: config.allowedPaths };
+  let reviewSeq = 0;
+
+  const delegateReview = async (task: EngineeringTask, ref: string, digest: string): Promise<SddReviewOutcome> => {
+    const schemaDigest = reviewSchemaDigest();
+    const delegation = {
+      async delegate(): Promise<ReviewDelegationResult> {
+        reviewSeq += 1;
+        const outcome = await input.executeTask(config.reviewer, reviewPrompt(task, ref, digest), `review-${task.id}-${reviewSeq}`);
+        const attempt = outcome.ref ?? { runId: `review-${reviewSeq}`, attemptId: `attempt-${reviewSeq}` };
+        if (outcome.isError) return { status: 'failed', fresh: true, reused: false, cleanup: outcome.cleanup, attempt };
+        let structured: unknown;
+        try { structured = extractReport(outcome.text); } catch { return { status: 'failed', fresh: true, reused: false, cleanup: outcome.cleanup, attempt, schemaDigest }; }
+        return { status: 'succeeded', fresh: true, reused: false, cleanup: outcome.cleanup, attempt, schemaDigest, structured };
+      },
+    };
+    const result = await runFreshReviewer({
+      packageRef: ref,
+      packageDigest: digest,
+      kind: 'code',
+      delegation,
+      verifyPackage: async (packageRef, packageDigest) => verifyReviewPackage(packageRef, packageDigest),
+    });
+    if (result.status !== 'accepted' || result.report === undefined || result.attempt === undefined) {
+      return { fresh: true, reused: false, cleanup: 'confirmed', verdict: 'fail', schemaValid: false, attempt: result.attempt ?? { runId: 'review-rejected', attemptId: 'review-rejected' } };
+    }
+    return { fresh: true, reused: false, cleanup: 'confirmed', verdict: result.report.verdict === 'pass' ? 'pass' : 'fail', schemaValid: true, attempt: result.attempt };
+  };
+
+  const ports: SerialSddPorts = {
+    async implement({ task, phase, round }) {
+      const prompt = config.prompts?.[task.id]?.[phase]
+        ?? `Implement task ${task.id} (${phase}, round ${round}). Objective: ${config.objective}. Acceptance: ${task.acceptance.join('; ')}. Owned paths: ${task.ownedPaths.join(', ')}. Do not touch files outside owned paths.`;
+      const outcome = await input.executeTask(config.implementer, prompt, `implement-${task.id}-${phase}-${round}`);
+      return { cleanup: outcome.isError ? 'unknown' : outcome.cleanup, ...(outcome.ref === undefined ? {} : { evidenceRef: `${outcome.ref.runId}/${outcome.ref.attemptId}` }) };
+    },
+    async packageFor({ task, round }) {
+      const built = await buildReviewPackage({ ...packageBase, taskId: task.id, round, acceptance: task.acceptance });
+      return { ref: built.ref, digest: built.digest };
+    },
+    async review({ task, package: pkg }) {
+      return delegateReview(task, pkg.ref, pkg.digest);
+    },
+    rebuildSuccessorRed: createRedRebuildPort({ agentDir: input.agentDir }),
+    integrationCheck: config.integrationCheck,
+    async finalReview({ packages }) {
+      const last = packages[packages.length - 1];
+      if (last === undefined) return { fresh: true, reused: false, cleanup: 'confirmed', verdict: 'fail', schemaValid: false, attempt: { runId: 'final', attemptId: 'final' } };
+      return delegateReview({ ...config.tasks[0]!, id: 'final' }, last.ref, last.digest);
+    },
+  };
+
+  const manifests = freezeSddManifests(config.tasks, config.checks);
+  const result = await runComplexSdd({
+    root: config.root,
+    spec: { ref: config.spec.ref, digest: config.spec.digest },
+    plan: { ref: config.plan.ref, digest: config.plan.digest, dependencies: config.plan.dependencies },
+    tasks: config.tasks,
+    checks: config.checks,
+    approvals: input.approvals,
+    scope: config.scope,
+    workspace: { ready: true, baseOid, clean: statusZ.length === 0 },
+    allowedPaths: config.allowedPaths,
+    ports,
+  });
+  const evidence = Object.fromEntries(Object.entries(result.evidence).map(([id, value]) => [id, {
+    red: { exitCode: value.red.exitCode, stderrHash: value.red.stderrHash, stderr: value.red.stderr },
+    green: { exitCode: value.green.exitCode },
+    package: value.package,
+  }]));
+  return { status: result.status, reasons: result.reasons, completed: result.completed, approvals: input.approvals, evidence };
+}
+
+export function freezeConfigManifests(config: SddHostConfig): { tasksDigest: string; checksDigest: string } {
+  return freezeSddManifests(config.tasks, config.checks);
+}
+
+export function configDigest(config: SddHostConfig): string {
+  return sha(JSON.stringify(config));
+}
+
+export function readSddConfig(file: string): SddHostConfig {
+  return JSON.parse(readFileSync(file, 'utf8')) as SddHostConfig;
+}
+
+export function writeSddResult(runDir: string, result: SddHostResult): string {
+  const file = path.join(runDir, 'sdd', `result-${Date.now()}.json`);
+  mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+  writeFileSync(file, `${JSON.stringify(result, null, 2)}\n`, { mode: 0o600 });
+  return file;
+}

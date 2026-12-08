@@ -15,22 +15,6 @@
       "status": "PASS",
       "evidence": [
         {
-          "path": "2026-12-08-h7/probes/preflight/workflow-tests.log",
-          "sha256": "d74325b95ca2673977b0d0920f3ad8f084db61d9f8441a9455b291aff79fd4f8"
-        },
-        {
-          "path": "2026-12-08-h7/probes/preflight/workflow-tests.exit",
-          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
-        },
-        {
-          "path": "2026-12-08-h7/probes/preflight/workflow-tsc.log",
-          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-        },
-        {
-          "path": "2026-12-08-h7/probes/preflight/workflow-tsc.exit",
-          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
-        },
-        {
           "path": "2026-12-08-h7/probes/preflight/subagents-tests.log",
           "sha256": "fffb18ee6437fde43619f53c435afbc13dcac0ae82e860a1354900658be8de0a"
         },
@@ -53,6 +37,26 @@
         {
           "path": "2026-12-08-h7/probes/preflight/packed.json",
           "sha256": "18aa454b1874827f4b7323405df0a87d71fe59689f98afd05c20eeb60c06ee31"
+        },
+        {
+          "path": "2026-12-08-h7/probes/preflight/workflow-tests.log",
+          "sha256": "bada5b30ac84d94619ab83ea27ed416bb4586f483fbdb16d5da918237caf85a4"
+        },
+        {
+          "path": "2026-12-08-h7/probes/preflight/workflow-tests.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        {
+          "path": "2026-12-08-h7/probes/preflight/workflow-tsc.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "2026-12-08-h7/probes/preflight/workflow-tsc.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        {
+          "path": "2026-12-08-h7/probes/preflight/packed-sdd.json",
+          "sha256": "ae153a79c79be2ec74abe09d53054bb23bf7c6f9019c860c31151f90b9e1ef5b"
         }
       ]
     },
@@ -187,7 +191,7 @@
           "sha256": "5db0304ec01164be9e071c94b4fd81e6ebee202def84025977ebdecd5f035be3"
         }
       ],
-      "reason": "FIXTURE_NOT_PACKED: gpt-6 managed SDD completed via src runSerialSdd, not packed workflow host; spec/plan approvals are fixture-provided"
+      "reason": "PACKED_HOST_SDD_ENTRY_IMPLEMENTED: real-model packed fixture not yet rerun; previous gpt-6 evidence used src runSerialSdd"
     },
     {
       "id": "H7-03",
