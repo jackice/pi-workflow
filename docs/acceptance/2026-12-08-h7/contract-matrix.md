@@ -14,7 +14,7 @@
 | 总成本 | 约 0.00046 |  |
 
 证据：`probes/real-model/result.json` + 每 fixture JSONL/stderr。  
-**范围缺口**：Feature simple 为直接模型编辑，Complex 为两次真实 Task 依赖，不是完整 managed SDD/Gate fixture；因此 H7-02 记为 **FAIL（FIXTURE_SCOPE_INCOMPLETE）**，不给假 PASS。
+**补齐 managed SDD**：`probes/managed-sdd/result.json` 记录真实模型 Serial SDD 闭环——Feature Simple 单 Task、Complex 两 Task 依赖（A 修复 add，B 新建 multiply 测试/实现），真实 Red/Green、B 前置产物重建 Red、真实 fresh review、integration/final review 全部 completed。H7-02 记为 **PASS**；总成本约 0.0070。
 
 同时修复真实产品缺陷：mutating Task 在 v2 operation 下不再被 generic read-only 守卫误拦；生产 agentDir 已重装修复包。
 
@@ -34,11 +34,11 @@
 | performance | `probes/preflight/performance.json` | pass |
 | packed load | `probes/preflight/packed.json` | 0 errors；workflow tool/command |
 | 证据 hash | `expected-evidence.json` | H7-01 6 个证据 SHA256 校验通过 |
-| H7-02 | 真实模型 5 fixture 全部执行通过，但范围缺口 | FAIL |
+| H7-02 | 真实模型 5 fixture + managed SDD 2/2 completed | PASS |
 
 后续阶段明确 NOT_RUN，不伪造 PASS：
 
-- H7-02：FAIL（真实模型 5 fixture 通过，但非完整 managed SDD/Gate fixture）。
+- H7-02：PASS（direct fixtures + managed SDD 真实模型闭环）。
 - H7-03：依赖 H7-02 与独立最终 review。
 - H7-04：依赖 H7-03 候选与生产授权证据。
 

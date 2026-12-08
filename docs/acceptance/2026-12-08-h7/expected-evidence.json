@@ -4,7 +4,7 @@
     "pi": "1.8.0",
     "node": "v25.9.0",
     "planSha256": "9f96b3834d9906342afddc1a29e6e1c031814bff88afc66cd8e396cfca12ba12",
-    "workflowHead": "f720ddb2f129deb62b6e7c6f13dbcf823bbb9cdd",
+    "workflowHead": "a27131800e91054ac530d9e7f434e6beaa34d839",
     "subagentsHead": "7df72bb5ec404d1e63b5ee0d4a1e6de65b052279"
   },
   "items": [
@@ -44,20 +44,15 @@
       "id": "H7-02",
       "phase": "candidate",
       "requiredAt": "H7-02",
-      "status": "FAIL",
-      "reason": "FIXTURE_SCOPE_INCOMPLETE: real model all five fixtures passed, but feature-simple and complex-two-task are not full managed SDD Gate fixtures",
+      "status": "PASS",
       "evidence": [
+        {
+          "path": "2026-12-08-h7/probes/managed-sdd/result.json",
+          "sha256": "059a33bbeee2fc2b284a6d5f88e27824a0bbb8244879c1051b63157cad4468a1"
+        },
         {
           "path": "2026-12-08-h7/probes/real-model/result.json",
           "sha256": "bb073c5c6bff97a9e7cf4fef2673d260c0db7f04d9c935c77754cd0c7ab4eb09"
-        },
-        {
-          "path": "2026-12-08-h7/probes/real-model/complex-two-task-a.jsonl",
-          "sha256": "8e37f79a53f07c483c86bf2ee3b30ad16e46a7ce59537dc4595727527b25a65a"
-        },
-        {
-          "path": "2026-12-08-h7/probes/real-model/complex-two-task-b.jsonl",
-          "sha256": "24e9ba0ffe3c9b280f1f733004819414b34b0676fb19aa78e410151eb54a5720"
         }
       ]
     },

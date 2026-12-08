@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "schema": "h7-managed-sdd@1",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "authorized": true,
+  "usage": [
+    {
+      "name": "feature-simple-task-a-red",
+      "exitCode": 0,
+      "tokens": 1970,
+      "cost": 0.00010885799999999998
+    },
+    {
+      "name": "feature-simple-task-a-green",
+      "exitCode": 0,
+      "tokens": 2560,
+      "cost": 0.00007231200000000001
+    },
+    {
+      "name": "feature-simple-task-a-review",
+      "exitCode": 0,
+      "tokens": 10034,
+      "cost": 0.00033206399999999997
+    },
+    {
+      "name": "feature-simple-final-review",
+      "exitCode": 0,
+      "tokens": 23067,
+      "cost": 0.0004461119999999999
+    },
+    {
+      "name": "complex-two-task-task-a-red",
+      "exitCode": 0,
+      "tokens": 1880,
+      "cost": 0.000058008
+    },
+    {
+      "name": "complex-two-task-task-a-green",
+      "exitCode": 0,
+      "tokens": 2307,
+      "cost": 0.000027978
+    },
+    {
+      "name": "complex-two-task-task-a-review",
+      "exitCode": 0,
+      "tokens": 20381,
+      "cost": 0.000452382
+    },
+    {
+      "name": "complex-two-task-task-b-red",
+      "exitCode": 0,
+      "tokens": 2293,
+      "cost": 0.000072144
+    },
+    {
+      "name": "complex-two-task-task-b-green",
+      "exitCode": 0,
+      "tokens": 2440,
+      "cost": 0.000078978
+    },
+    {
+      "name": "complex-two-task-task-b-review",
+      "exitCode": 0,
+      "tokens": 52863,
+      "cost": 0.004219014
+    },
+    {
+      "name": "complex-two-task-final-review",
+      "exitCode": 0,
+      "tokens": 13484,
+      "cost": 0.0006726239999999999
+    }
+  ],
+  "results": [
+    {
+      "name": "feature-simple",
+      "dir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-managed-sdd-YYLr3h/feature-simple",
+      "status": "completed",
+      "reasons": [],
+      "completed": [
+        "task-a"
+      ],
+      "evidence": {
+        "task-a": {
+          "red": 1,
+          "green": 0
+        }
+      }
+    },
+    {
+      "name": "complex-two-task",
+      "dir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-managed-sdd-YYLr3h/complex-two-task",
+      "status": "completed",
+      "reasons": [],
+      "completed": [
+        "task-a",
+        "task-b"
+      ],
+      "evidence": {
+        "task-a": {
+          "red": 1,
+          "green": 0
+        },
+        "task-b": {
+          "red": 1,
+          "green": 0
+        }
+      }
+    }
+  ],
+  "ok": true,
+  "totalCost": 0.006540474,
+  "generatedAt": "2026-12-08T08:30:33.400Z"
+}
