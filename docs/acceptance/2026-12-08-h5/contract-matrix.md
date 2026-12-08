@@ -56,15 +56,18 @@
 | 100 cycles | 0.1ms | 1000ms |
 | long-task overshoot | 1.6ms (0.2s fixture) | 1000ms |
 | extra handles | 0 | 0 |
+| progressive context 1000 | 0.03ms / 473 bytes | 200ms / 8192 bytes |
 
 - `performance-budget.json` + `runBenchmark`；CLI `npm run bench -- --long-seconds 300 --out <json>`。
 - A/B：`--baseline <json>` 对 ms 指标超过 20% 回归即失败。
 - 无长驻 worker/interval；benchmark 结束 handles 不增加。
+- progressive context：默认近端摘要 + 旧事件折叠；detail 仅显式展开，超预算截断并标记。
+- CI：`.github/workflows/ci.yml` 在 ubuntu-latest/macos-latest、Node 25 运行测试、tsc、benchmark 并上传结果。
 
 ## 未完成
 
 - Host 订阅真实 Todo 投影事件并调用 `renderWorkflowUi`。
 - 真实 pi-ui `StatusLine`/`TodoView` 在主题/宽度/resize 下的宿主渲染验收。
 - Task HUD/工具卡片复用与 pi-prompt 可选接缝。
-- H5-03 余项：真实 macOS/Linux CI、Ghostty+tmux 手工验收、progressive context/detail 开销。
+- H5-03 余项：Ghostty+tmux 手工验收、CI 实际首跑结果。
 - H5-04 packed 组合。

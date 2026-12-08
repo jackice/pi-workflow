@@ -8,6 +8,7 @@ import { WorkflowStore } from '../storage/store.ts';
 import { TodoProjectionConsumer } from '../integrations/todo-projection.ts';
 import { createWorkflowUiModel } from '../integrations/ui-model.ts';
 import { FEATURE_STANDARD } from '../playbooks/builtin.ts';
+import { buildProgressiveContext } from './context.ts';
 
 export interface Budgets {
   readonly journalAppend1000Ms: number;
@@ -17,6 +18,8 @@ export interface Budgets {
   readonly projection1000Ms: number;
   readonly cycles100Ms: number;
   readonly longTaskOvershootMs: number;
+  readonly contextSummary1000Ms: number;
+  readonly contextSummaryMaxBytes: number;
   readonly extraHandles: number;
 }
 
@@ -28,11 +31,13 @@ export const DEFAULT_BUDGETS: Budgets = {
   projection1000Ms: 200,
   cycles100Ms: 1_000,
   longTaskOvershootMs: 1_000,
+  contextSummary1000Ms: 200,
+  contextSummaryMaxBytes: 8192,
   extraHandles: 0,
 };
 
 export interface Metric {
-  readonly name: keyof Budgets | 'rssDeltaBytes' | 'replayRecords' | 'longTaskMs';
+  readonly name: keyof Budgets | 'rssDeltaBytes' | 'replayRecords' | 'longTaskMs' | 'contextBytes';
   readonly value: number;
   readonly budget?: number;
   readonly pass: boolean;
@@ -111,6 +116,17 @@ export async function runBenchmark(input: { longSeconds?: number; events?: numbe
     const cyclesMs = performance.now() - started;
     const scaledCycleBudget = DEFAULT_BUDGETS.cycles100Ms * (cycles / 100);
     metrics.push({ name: 'cycles100Ms', value: cyclesMs, budget: scaledCycleBudget, pass: cyclesMs <= scaledCycleBudget, unit: 'ms' });
+
+    const contextEvents = Array.from({ length: events }, (_, index) => ({ seq: index + 1, kind: 'event', summary: `event ${index + 1}`, detail: `detail-${index + 1}-`.repeat(8) }));
+    started = performance.now();
+    let contextBytes = 0;
+    for (let index = 0; index < 50; index += 1) {
+      const context = buildProgressiveContext({ events: contextEvents, maxBytes: DEFAULT_BUDGETS.contextSummaryMaxBytes, recentCount: 20 });
+      contextBytes = context.bytes;
+    }
+    const contextMs = (performance.now() - started) / 50;
+    metrics.push({ name: 'contextSummary1000Ms', value: contextMs, budget: DEFAULT_BUDGETS.contextSummary1000Ms, pass: contextMs <= DEFAULT_BUDGETS.contextSummary1000Ms && contextBytes <= DEFAULT_BUDGETS.contextSummaryMaxBytes, unit: 'ms' });
+    metrics.push({ name: 'contextBytes', value: contextBytes, budget: DEFAULT_BUDGETS.contextSummaryMaxBytes, pass: contextBytes <= DEFAULT_BUDGETS.contextSummaryMaxBytes, unit: 'bytes' });
 
     if (input.longSeconds !== undefined && input.longSeconds > 0) {
       started = performance.now();

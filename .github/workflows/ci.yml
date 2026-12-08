@@ -1,0 +1,38 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: node-${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: pi-workflow
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: pi-workflow
+      - uses: actions/checkout@v4
+        with:
+          repository: jackice/pi-annotate
+          path: pi-annotate
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '25'
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npx tsc -p tsconfig.json --noEmit
+      - run: node --experimental-strip-types scripts/h5-performance.mjs --out performance-result.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-${{ matrix.os }}
+          path: pi-workflow/performance-result.json
+          if-no-files-found: ignore
