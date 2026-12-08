@@ -34,11 +34,11 @@
 - **产品路径**：packed `index.ts` 已注入 builtin registry、autoPlaybook、annotate:'auto'、真实 git scope evidence、complex entry fail-closed；command Plan 通过 `PI_WORKFLOW_PLAN_SPEC` 可选注入；Runtime owner/workspace 经公开 subagents 事件协议接入 Host create/off/status。Task tool 支持显式 workspaceRef。
 
 
-- 旧 v1 Facade 已删除；`facade-v2.ts` 使用 v2 envelope（`v:2/callId/epoch/ownerRef/controllerToken`）与 v2 事件前缀，mutation 由 envelope controllerToken 强制。外部消费方需迁移。
+- 旧 v1 Facade 已删除；`facade-v2.ts` 使用 v2 envelope；pi-workflow runtime/plan ports、H1 probe、pi-subagents p0/p4 probes 与 `docs/schema.md` 已迁移到 `jackice:subagents:v2:*`。历史计划文档保留原文。
 - Task tool 的 workspaceRef 在 running 状态由 Host 自动注入；deliveryId/冲突 ref 被阻断。
 
 ## 验证
 
-- pi-workflow：160/160；tsc 通过。
+- pi-workflow：161/161；tsc 通过。
 - packed bundle 真实加载：0 errors/warnings，注册 workflow tool/command。
 - pi-subagents：397/397（Gate tests 无 skip）；tsc 通过。

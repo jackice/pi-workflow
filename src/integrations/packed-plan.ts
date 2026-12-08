@@ -18,7 +18,7 @@ export interface PackedPlanPorts {
   readonly root?: string;
 }
 
-const SUBAGENTS_PREFIX = 'jackice:subagents:v1:';
+const SUBAGENTS_PREFIX = 'jackice:subagents:v2:';
 const READ_ONLY_TOOLS = new Set(['read', 'grep', 'find', 'ls']);
 
 export function loadPlanSpec(file: string): PlanCoverageSpec {
@@ -35,16 +35,16 @@ function createSubagentsDelegation(pi: EventsApi, options: { agentId: string; ti
   const request = (method: string, params: Record<string, unknown>, epoch?: string): Promise<unknown> => {
     if (events === undefined) return Promise.reject(new Error('SUBAGENTS_UNAVAILABLE: no extension event bus'));
     return new Promise((resolve, reject) => {
-      const id = randomUUID();
+      const callId = randomUUID();
       const timer = setTimeout(() => { off?.(); reject(new Error(`SUBAGENTS_TIMEOUT:${method}`)); }, options.timeoutMs);
-      const off = events.on(`${SUBAGENTS_PREFIX}reply:${id}`, (payload) => {
+      const off = events.on(`${SUBAGENTS_PREFIX}reply:${callId}`, (payload) => {
         clearTimeout(timer);
         off?.();
         const reply = payload as { ok?: boolean; result?: unknown; error?: { code?: string; message?: string } } | null;
         if (reply?.ok === true) resolve(reply.result);
         else reject(new Error(reply?.error?.code ?? 'SUBAGENTS_ERROR'));
       });
-      events.emit(`${SUBAGENTS_PREFIX}request`, { v: 1, id, method, params, ...(epoch === undefined ? {} : { epoch }) });
+      events.emit(`${SUBAGENTS_PREFIX}request`, { v: 2, callId, method, params, ...(epoch === undefined ? {} : { epoch }) });
     });
   };
   return {

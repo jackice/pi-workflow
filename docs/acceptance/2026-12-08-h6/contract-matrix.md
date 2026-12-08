@@ -58,11 +58,11 @@
 - 已补：paused/blocked 保留、recovery.json 合并、Gate tests 显式 fixture 解析。
 - 已补：Host 生命周期接入 owner/workspace ports；Task tool 支持 workspaceRef；Facade 暴露 workspace.open/close。
 - 已补：Host 在 running 状态自动注入 workspaceRef；deliveryId 与冲突 ref 阻断。
-- 已补：删除 v1 facade.ts；facade-v2 使用 v2 envelope 与 controllerToken；prefix 升级为 `jackice:subagents:v2:`。
+- 已补：删除 v1 facade.ts；facade-v2 与所有活消费方迁移到 `jackice:subagents:v2:*`（runtime/plan ports、probes、schema 文档）。
 - 详见 `architecture-review.md`。
 
 ## 未完成
 
 - H6-02 余项：旧 Facade API 整体替换。
-- H6-03 代码收敛完成；剩余为真实消费方迁移/生产换包。
+- H6-03 代码与活消费方迁移完成；剩余为生产换包/离线切换授权。
 - 经用户确认后的真实归档与恢复演练。

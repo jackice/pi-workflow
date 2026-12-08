@@ -49,10 +49,10 @@ test('[H6-03] plan delegation rejects missing or writable agents', async () => {
     const file = path.join(dir, 'spec.json');
     writeFileSync(file, JSON.stringify(spec));
     const fake = bus((topic, payload) => {
-      if (!topic.startsWith('jackice:subagents:v1:request')) return;
-      const id = payload.id as string;
-      if (payload.method === 'hello') fake.reply(`jackice:subagents:v1:reply:${id}`, { ok: true, result: { epoch: 'e1', methods: ['hello', 'spawn', 'wait', 'listAgents'] } });
-      if (payload.method === 'listAgents') fake.reply(`jackice:subagents:v1:reply:${id}`, { ok: true, result: [{ id: 'writer', tools: ['read', 'write'] }] });
+      if (!topic.startsWith('jackice:subagents:v2:request')) return;
+      const id = payload.callId as string;
+      if (payload.method === 'hello') fake.reply(`jackice:subagents:v2:reply:${id}`, { ok: true, result: { epoch: 'e1', methods: ['hello', 'spawn', 'wait', 'listAgents'] } });
+      if (payload.method === 'listAgents') fake.reply(`jackice:subagents:v2:reply:${id}`, { ok: true, result: [{ id: 'writer', tools: ['read', 'write'] }] });
     });
     const ports = createPackedPlanPorts(fake, { specPath: file, agentId: 'writer', timeoutMs: 50 });
     assert.ok(ports);

@@ -50,7 +50,7 @@ export default async function h1ParentProbe(pi) {
   });
 
   if (process.env.H1_SCENARIO === 'facade') {
-    const API_PREFIX = 'jackice:subagents:v1:';
+    const API_PREFIX = 'jackice:subagents:v2:';
     let call = 0;
     const request = (method, params = {}) => new Promise((resolve) => {
       const id = `h1-${++call}`;
@@ -60,7 +60,7 @@ export default async function h1ParentProbe(pi) {
         log('facade_reply', { method, id, ok: payload?.ok, result: payload?.result, error: payload?.error });
         resolve(payload);
       });
-      pi.events.emit(`${API_PREFIX}request`, { v: 1, id, method, params });
+      pi.events.emit(`${API_PREFIX}request`, { v: 2, callId: id, method, params });
     });
     pi.on('session_start', () => {
       setTimeout(() => void (async () => {
@@ -71,7 +71,7 @@ export default async function h1ParentProbe(pi) {
             const id = `h1-${++call}`;
             const topic = `${API_PREFIX}reply:${id}`;
             const off = pi.events.on(topic, (payload) => { off?.(); log('facade_reply', { method, id, ok: payload?.ok, result: payload?.result, error: payload?.error }); resolve(payload); });
-            pi.events.emit(`${API_PREFIX}request`, { v: 1, id, method, params, epoch });
+            pi.events.emit(`${API_PREFIX}request`, { v: 2, callId: id, method, params, epoch });
           });
           await emit('owner.open', { operationId: 'h1-owner', nonce: 'h1-nonce' });
           const spawn = await emit('spawn', { agent: 'reviewer', task: 'Return H1_CHILD_OK.', mode: 'foreground' });

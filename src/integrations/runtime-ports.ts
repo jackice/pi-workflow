@@ -24,7 +24,7 @@ interface EventsApi {
   };
 }
 
-const PREFIX = 'jackice:subagents:v1:';
+const PREFIX = 'jackice:subagents:v2:';
 
 /** 通过 subagents 公开事件协议接入 owner/workspace；缺 peer 时失败而不是回退到无管理执行。 */
 export function createSubagentsRuntimePorts(pi: EventsApi, options: { timeoutMs?: number } = {}): HostRuntimePorts {
@@ -33,17 +33,17 @@ export function createSubagentsRuntimePorts(pi: EventsApi, options: { timeoutMs?
   const request = (method: string, params: Record<string, unknown>, useEpoch = true): Promise<unknown> => {
     if (events === undefined) return Promise.reject(new Error('SUBAGENTS_UNAVAILABLE: no extension event bus'));
     return new Promise((resolve, reject) => {
-      const id = randomUUID();
+      const callId = randomUUID();
       const timeout = options.timeoutMs ?? 10_000;
       const timer = setTimeout(() => { off?.(); reject(new Error(`SUBAGENTS_TIMEOUT:${method}`)); }, timeout);
-      const off = events.on(`${PREFIX}reply:${id}`, (payload) => {
+      const off = events.on(`${PREFIX}reply:${callId}`, (payload) => {
         clearTimeout(timer);
         off?.();
         const reply = payload as { ok?: boolean; result?: unknown; error?: { code?: string; message?: string } } | null;
         if (reply?.ok === true) resolve(reply.result);
         else reject(new Error(reply?.error?.code ?? 'SUBAGENTS_ERROR'));
       });
-      events.emit(`${PREFIX}request`, { v: 1, id, method, params, ...(useEpoch && epoch !== undefined ? { epoch } : {}) });
+      events.emit(`${PREFIX}request`, { v: 2, callId, method, params, ...(useEpoch && epoch !== undefined ? { epoch } : {}) });
     });
   };
   const ensureEpoch = async (): Promise<string> => {
