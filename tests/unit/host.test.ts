@@ -13,13 +13,19 @@ function fakePi() {
   const commands = new Map<string, (args: string, ctx: never) => unknown>();
   const tools = new Map<string, { execute: (id: string, params: Record<string, unknown>, signal: unknown, update: unknown, ctx: never) => Promise<unknown> }>();
   const sent: Array<{ message: { customType: string }; options?: { triggerTurn?: boolean } }> = [];
+  const eventListeners = new Map<string, Set<(event: any) => unknown>>();
+  const events: Array<{ name: string; data: any }> = [];
   const api = {
+    events: {
+      on(name: string, handler: (event: any) => unknown) { if (!eventListeners.has(name)) eventListeners.set(name, new Set()); eventListeners.get(name)!.add(handler); return () => eventListeners.get(name)!.delete(handler); },
+      emit(name: string, data: any) { events.push({ name, data }); for (const handler of eventListeners.get(name) ?? []) handler(data); return undefined; },
+    },
     on(event: string, handler: (event: unknown, ctx: never) => unknown) { handlers.set(event, handler); },
     registerCommand(name: string, options: { handler: (args: string, ctx: never) => unknown }) { commands.set(name, options.handler); },
     registerTool(tool: { name: string; execute: (id: string, params: Record<string, unknown>, signal: unknown, update: unknown, ctx: never) => Promise<unknown> }) { tools.set(tool.name, tool); },
     sendMessage(message: { customType: string }, options?: { triggerTurn?: boolean }) { sent.push({ message, ...(options === undefined ? {} : { options }) }); },
   };
-  return { api, handlers, commands, tools, sent };
+  return { api, handlers, commands, tools, sent, events };
 }
 
 function context(sessionId = 'session-1') {
@@ -440,6 +446,50 @@ test('[H4-02] host fan-out collect/verify/synthesize reports complete without to
     const parsed = JSON.parse(synthesis.content[0]?.text as string);
     assert.equal(parsed.status, 'complete');
     assert.equal(synthesis.isError, false);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+
+test('[H4-03] host routes approval through Annotate v2 events and persists the decision', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-annotate-v2-'));
+  try {
+    const { api, handlers, commands, tools, events } = fakePi();
+    const host = createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+      annotate: true,
+    });
+    const { ctx } = context('session-main');
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement', ctx);
+    const submitted = (await tools.get('workflow')?.execute('a-1', {
+      action: 'submit_artifact', kind: 'plan', content: 'FULL PLAN BODY',
+      data: { dependencyDigests: { spec: 'a'.repeat(64) }, path: '/tmp/PLAN.md' },
+    }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+    const open = JSON.parse(submitted.content[0]?.text as string);
+    assert.equal(open.status, 'review_requested');
+    const openEvent = events.find((event) => event.name === 'pi-annotate:review:v2:open');
+    assert.equal(openEvent?.data.request.expectedDigest, open.expectedDigest);
+    const run = (await tools.get('workflow')?.execute('s-1', { action: 'status' }, undefined, undefined, ctx)) as { details?: { revision: number } };
+    const revision = run.details?.revision as number;
+    api.events.emit('pi-annotate:review:v2:ready', { protocolVersion: 2, requestId: open.requestId, generation: '1', displayedDigest: open.expectedDigest });
+    assert.equal(events.find((event) => event.name === 'pi-annotate:review:v2:ack')?.data.status, 'accepted');
+    api.events.emit('pi-annotate:review:v2:decision', { protocolVersion: 2, requestId: open.requestId, generation: '1', revision, stage: 'plan', displayedDigest: open.expectedDigest, action: 'approve' });
+    const result = events.find((event) => event.name === 'pi-annotate:review:v2:decision-result');
+    assert.equal(result?.data.accepted, true);
+    const record = (host.state as { approvalStore?: { get(id: string): { status: string; source: string } | undefined } }).approvalStore?.get(open.requestId);
+    assert.equal(record?.status, 'approved');
+    assert.equal(record?.source, 'annotate');
+    const approved = (host.state as { approvals: Array<{ kind: string }> }).approvals;
+    assert.equal(approved.some((approval) => approval.kind === 'plan'), true);
+    api.events.emit('pi-annotate:review:v2:decision', { protocolVersion: 2, requestId: open.requestId, generation: '1', revision, stage: 'plan', displayedDigest: open.expectedDigest, action: 'approve' });
+    assert.equal(events.filter((event) => event.name === 'pi-annotate:review:v2:decision-result').at(-1)?.data.accepted, true);
+    api.events.emit('pi-annotate:review:v2:decision', { protocolVersion: 2, requestId: open.requestId, generation: '1', revision, stage: 'plan', displayedDigest: 'b'.repeat(64), action: 'approve' });
+    assert.equal(events.filter((event) => event.name === 'pi-annotate:review:v2:decision-result').at(-1)?.data.accepted, false);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

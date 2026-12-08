@@ -15,6 +15,7 @@ import { ApprovalStore, type ApprovalKind } from '../evidence/approval.ts';
 import { effectiveRisk, validatePlaybookEntry, type PlaybookEntryInput, type RiskSignals } from '../core/policy.ts';
 import { ReadOnlyDrafts } from '../execution/readonly-artifacts.ts';
 import { FanoutRun, type FanoutMemberSpec, type FanoutMemberResult, type FanoutVerification } from '../execution/fanout.ts';
+import { AnnotateReviewCoordinator } from './annotate.ts';
 import type { GateApproval } from '../core/gates.ts';
 
 const READ_ONLY_TOOLS: readonly string[] = ['read', 'grep', 'find', 'ls'];
@@ -41,6 +42,8 @@ export interface WorkflowHostDeps {
   /** H2-02 命令 Plan 的真实只读委派与 Gate lease；缺省时仅创建 plan run。 */
   evidence?: (ctx: HostContext, run: WorkflowRun) => Omit<GateContext, 'run'>;
   repair?: { maxRounds?: number };
+  /** 打开 Annotate v2 内容绑定审批；缺省使用 native confirm。 */
+  annotate?: boolean;
   approvalUI?: (ctx: HostContext, input: { requestId: string; kind: ApprovalKind; title: string; content: string; displayedDigest: string }) => Promise<{ decision: 'approve' } | { decision: 'reject' } | { decision: 'close' } | { decision: 'feedback'; text: string } | undefined>;
   plan?: {
     spec: PlanCoverageSpec;
@@ -53,6 +56,7 @@ export interface WorkflowHostDeps {
 interface HostPi {
   on(event: string, handler: (event: unknown, ctx: HostContext) => unknown): unknown;
   registerCommand(name: string, options: { description: string; handler: (args: string, ctx: HostContext) => unknown }): void;
+  events?: { emit(name: string, data: unknown): unknown; on(name: string, handler: (event: any) => unknown): () => void };
   registerTool(tool: {
     name: string;
     label: string;
@@ -77,6 +81,7 @@ export interface WorkflowHostState {
   approvals: GateApproval[];
   drafts?: ReadOnlyDrafts | undefined;
   fanout?: FanoutRun | undefined;
+  annotate?: AnnotateReviewCoordinator | undefined;
 }
 
 function text(value: string, details: unknown = null, isError = false) {
@@ -136,6 +141,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     state.approvalStore = new ApprovalStore(path.dirname(store.journal.file));
     state.drafts = new ReadOnlyDrafts();
     state.fanout = undefined;
+    state.annotate = deps.annotate === true && pi.events !== undefined ? new AnnotateReviewCoordinator({ store: state.approvalStore }) : undefined;
     state.approvals = [];
     state.consumedHandoff = undefined;
     render(ctx);
@@ -185,6 +191,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           if (run === undefined || state.approvalStore === undefined) throw new Error('no active workflow');
           const pending = state.approvalStore.listPending(run.id);
           if (pending.length === 0) throw new Error('no pending approval');
+          if (state.annotate !== undefined) {
+            ctx.ui?.notify?.('approval is handled by the Annotate v2 review window', 'info');
+            return;
+          }
           const record = pending[pending.length - 1] as NonNullable<(typeof pending)[number]>;
           if (ctx.hasUI !== true || ctx.ui?.confirm === undefined) throw new Error('APPROVAL_UI_REQUIRED: no interactive UI');
           const show = async (value: { requestId: string; kind: ApprovalKind; title: string; content: string; displayedDigest: string }) => {
@@ -251,6 +261,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         reviewer: { type: 'string' },
         verdict: { type: 'string' },
         data: { type: 'object' },
+        path: { type: 'string' },
       },
       required: ['action'],
       additionalProperties: false,
@@ -284,6 +295,21 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           ...(previous === undefined ? {} : { revision: previous.revision + 1 }),
         });
         const digest = submitted.artifact.digest;
+        if (state.annotate !== undefined && pi.events !== undefined) {
+          const stage = kind === 'spec' || kind === 'outline' || kind === 'draft' ? kind : 'plan';
+          const envelope = params.data as { dependencyDigests?: Record<string, string>; path?: string } | undefined;
+          const dependencyDigests = envelope?.dependencyDigests ?? {};
+          const open = state.annotate.begin({
+            hasUI: ctx.hasUI === true, runId: run.id, sessionId: state.sessionId ?? 'unknown-session',
+            generation: String(state.generation), revision: run.revision, stage, path: envelope?.path ?? `${run.id}.md`,
+            body: content, dependencyDigests,
+          });
+          pi.events.emit('pi-annotate:review:v2:open', {
+            protocolVersion: 2, generation: open.generation,
+            request: { requestId: open.requestId, path: open.path, revision: open.revision, stage: open.stage, expectedDigest: open.expectedDigest },
+          });
+          return text(JSON.stringify({ status: 'review_requested', requestId: open.requestId, expectedDigest: open.expectedDigest, displayedDigest: open.expectedDigest }, null, 2), open);
+        }
         const draftStatus = state.drafts.status(artifactId);
         if (run.risk === 'complex' && draftStatus.state !== 'reviewed' && draftStatus.state !== 'approved') {
           return text(JSON.stringify({ status: 'review_required', artifactId, targetDigest: digest, draft: draftStatus }, null, 2), submitted.artifact, draftStatus.state === 'blocked');
@@ -410,6 +436,36 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     apply({ type: 'CONSUME_HANDOFF', requestId: handoff.requestId, stageId: next.id, step: 'enter' }, ctx);
     pi.sendMessage({ customType: 'workflow-handoff', content: `workflow advanced to ${next.id}`, display: false }, { triggerTurn: true });
   });
+
+  if (pi.events !== undefined) {
+    pi.events.on('pi-annotate:review:v2:ready', (event: any) => {
+      if (state.annotate === undefined) return undefined;
+      const ack = state.annotate.ready(event);
+      pi.events?.emit('pi-annotate:review:v2:ack', ack);
+      return ack;
+    });
+    pi.events.on('pi-annotate:review:v2:decision', (event: any) => {
+      if (state.annotate === undefined) return undefined;
+      const ack = state.annotate.decide(event);
+      pi.events?.emit('pi-annotate:review:v2:ack', ack);
+      const accepted = ack.status === 'accepted';
+      pi.events?.emit('pi-annotate:review:v2:decision-result', {
+        protocolVersion: 2, requestId: event.requestId, generation: event.generation, accepted,
+        ...(ack.reason === undefined ? {} : { reason: ack.reason }),
+      });
+      if (accepted && event.action === 'approve' && state.approvalStore !== undefined) {
+        const record = state.approvalStore.get(event.requestId);
+        if (record !== undefined && !state.approvals.some((approval) => approval.kind === record.kind && approval.targetDigest === record.targetDigest)) {
+          state.approvals.push({ kind: record.kind as GateApproval['kind'], targetDigest: record.targetDigest });
+        }
+      }
+      return ack;
+    });
+    pi.events.on('pi-annotate:review:v2:close', (event: any) => {
+      if (state.annotate === undefined) return undefined;
+      return state.annotate.close(event.requestId);
+    });
+  }
 
   return { state };
 }

@@ -126,10 +126,6 @@ export class AnnotateReviewCoordinator {
   }): AnnotateAck {
     const pending = this.#pending.get(input.requestId);
     if (pending === undefined) return this.#ack(input.requestId, input.generation, 'error', 'ANNOTATE_UNKNOWN_REQUEST');
-    if (pending.ack !== undefined) {
-      const same = pending.ack.decision === input.action && pending.ack.status === 'accepted';
-      return same ? pending.ack : this.#finalAck(pending, 'rejected', 'ANNOTATE_ALREADY_DECIDED');
-    }
     if (input.protocolVersion !== 2) return this.#finalAck(pending, 'rejected', 'ANNOTATE_PROTOCOL_MISMATCH');
     if (!this.#windowValid(pending, input)) return this.#finalAck(pending, 'rejected', 'ANNOTATE_STALE');
     if (input.stage !== pending.open.stage) return this.#finalAck(pending, 'rejected', 'ANNOTATE_STAGE_MISMATCH');
@@ -137,6 +133,10 @@ export class AnnotateReviewCoordinator {
     const current = input.currentDependencyDigests;
     if (current !== undefined && canonicalJson(current) !== canonicalJson(pending.record.dependencyDigests)) {
       return this.#finalAck(pending, 'rejected', 'ANNOTATE_DEPENDENCY_STALE');
+    }
+    if (pending.ack !== undefined) {
+      const same = pending.ack.decision === input.action && pending.ack.status === 'accepted';
+      return same ? pending.ack : this.#finalAck(pending, 'rejected', 'ANNOTATE_ALREADY_DECIDED');
     }
     if (!pending.ready) return this.#finalAck(pending, 'rejected', 'ANNOTATE_NOT_READY');
     if ((input.action === 'feedback' || input.action === 'edit') && (input.feedback ?? '').trim().length === 0) {
