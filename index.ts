@@ -29,7 +29,7 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
     defaultPlaybookId: FEATURE_STANDARD.id,
     planPlaybookId: PLAN_COMMAND.id,
     autoPlaybook: true,
-    annotate: 'auto',
+    annotate: process.env.PI_WORKFLOW_ANNOTATE === 'off' ? false : 'auto',
     evidence,
     entry: (_ctx, input) => input.risk === 'complex'
       ? { goalDigest: createHash('sha256').update(input.goal).digest('hex'), scopeDigest: createHash('sha256').update(input.goal).digest('hex') }

@@ -53,10 +53,9 @@ function extractReport(text: string): unknown {
 function reviewPrompt(task: EngineeringTask, packageRef: string, packageDigest: string): string {
   return [
     `You are an independent reviewer for task ${task.id}.`,
-    `Review package: ${packageRef}`,
-    `Package digest: ${packageDigest}`,
+    `Review package digest: ${packageDigest}.`,
     `Acceptance: ${task.acceptance.join('; ')}`,
-    'Inspect the repository diff and package files. Do not modify files.',
+    'Inspect the current workspace files and tests. Do not access paths outside the workspace. Do not modify files.',
     'Return ONLY JSON: {"version":1,"verdict":"pass|fail|blocked","dimensions":{"spec":"pass|fail|not_applicable","quality":"pass|fail|not_applicable"},"summary":"...","findings":[]}.',
     'Code review requires spec and quality dimensions.',
   ].join('\n');

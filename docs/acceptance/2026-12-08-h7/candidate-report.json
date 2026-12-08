@@ -2,20 +2,19 @@
   "phase": "candidate",
   "ok": false,
   "blockers": [
-    "H7-02:FAIL:PACKED_HOST_SDD_ENTRY_IMPLEMENTED: real-model packed fixture not yet rerun; previous gpt-6 evidence used src runSerialSdd",
-    "H7-03:FAIL:INDEPENDENT_REVIEW_BLOCKED: P1 fixture-not-packed, review parsing, predecessor dependency, usage provenance"
+    "H7-03:NOT_RUN:independent_review_pending_for_packed_gpt6_evidence"
   ],
   "included": [
     "H7-01:PASS",
-    "H7-02:FAIL",
-    "H7-03:FAIL"
+    "H7-02:PASS",
+    "H7-03:NOT_RUN"
   ],
   "excluded": [
     "H7-04:NOT_RUN"
   ],
   "counts": {
-    "PASS": 1,
-    "FAIL": 2,
-    "NOT_RUN": 0
+    "PASS": 2,
+    "FAIL": 0,
+    "NOT_RUN": 1
   }
 }

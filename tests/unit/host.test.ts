@@ -520,7 +520,7 @@ test('[H5-04] /workflow help lists actions without creating or mutating a run', 
     await handlers.get('session_start')?.({}, ctx);
     await commands.get('workflow')?.('help', ctx);
     assert.equal((host.state as { store?: unknown }).store, undefined);
-    assert.match(notes.at(-1) ?? '', /usage: \/workflow status \| start/);
+    assert.match(notes.at(-1) ?? '', /usage: \/workflow status/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

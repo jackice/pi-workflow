@@ -162,10 +162,13 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     if (ctx.executeTool === undefined) throw new Error('NESTED_TASK_UNAVAILABLE');
     const outcome = await ctx.executeTool('task', {
       action: 'run', goal: task.slice(0, 1024), mode: 'foreground', tasks: [{ agent, task, name }],
+      ...(state.runtime?.workspace === undefined ? {} : { workspaceRef: { ...state.runtime.workspace.ref } }),
     });
-    const details = outcome.result?.details as { items?: readonly { ref?: { runId?: string; attemptId?: string } }[] } | undefined;
-    const reference = details?.items?.[0]?.ref;
-    const textContent = (outcome.result?.content ?? []).filter((part) => part.type === 'text' && typeof part.text === 'string').map((part) => part.text).join('');
+    const details = outcome.result?.details as { items?: readonly { ref?: { runId?: string; attemptId?: string }; outcome?: { result?: { output?: unknown; state?: unknown } } }[] } | undefined;
+    const first = details?.items?.[0];
+    const reference = first?.ref;
+    const agentOutput = first?.outcome?.result?.output;
+    const textContent = typeof agentOutput === 'string' ? agentOutput : (outcome.result?.content ?? []).filter((part) => part.type === 'text' && typeof part.text === 'string').map((part) => part.text).join('');
     return {
       isError: outcome.isError,
       text: textContent,
@@ -249,12 +252,30 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       const [command = 'status', ...rest] = rawArgs.trim().split(/\s+/).filter(Boolean);
       try {
         if (command === 'help' || (rawArgs.trim().length === 0)) {
-          ctx.ui?.notify?.('usage: /workflow status | start <goal> | plan <goal> | approve | repair <rounds> <hypothesis> <evidence> | pause | resume | cancel | off', 'info');
+          ctx.ui?.notify?.('usage: /workflow status | status-json | start <goal> | plan <goal> | sdd-prepare <config> | approve | repair <rounds> <hypothesis> <evidence> | pause | resume | cancel | off', 'info');
           return;
         }
         if (command === 'status') {
           const run = current();
           ctx.ui?.notify?.(run === undefined ? 'no active workflow; /workflow start <goal> or /workflow help' : describe(run), 'info');
+          return;
+        }
+        if (command === 'status-json') {
+          const run = current();
+          if (run === undefined) throw new Error('no active workflow');
+          ctx.ui?.notify?.(JSON.stringify({ run, runtime: state.runtime, approvals: state.approvals, repair: state.repairLoop?.snapshot() }, null, 2), 'info');
+          return;
+        }
+        if (command === 'sdd-prepare') {
+          const run = current();
+          if (run === undefined || state.approvalStore === undefined) throw new Error('no active workflow');
+          if (rest.length === 0) throw new Error('usage: /workflow sdd-prepare <config.json>');
+          const configPath = resolveSddPath(ctx, rest.join(' '));
+          const config = readSddConfig(configPath);
+          mkdirSync(sddDir(), { recursive: true, mode: 0o700 });
+          atomicWriteFile(sddConfigFile(), `${JSON.stringify(config, null, 2)}\n`);
+          const prepared = ensureSddApprovals(run, config);
+          ctx.ui?.notify?.(JSON.stringify({ status: prepared.pending.length === 0 ? 'approvals_ready' : 'approval_pending', pending: prepared.pending.map((record) => ({ requestId: record.requestId, kind: record.kind, targetDigest: record.targetDigest })), approved: prepared.approved }, null, 2), 'info');
           return;
         }
         if (command === 'start') {
