@@ -141,3 +141,14 @@ H2-04 门禁测试：workflow 57/57（含新增 6 项 gate 矩阵测试）。审
 - 测试：Host 审批 2 项；总测试 72/72，typecheck 通过。
 
 剩余：真实 packed A12/A15/A21、HC10；H2-05 packed E2E。
+
+## H2-05 packed E2E（首轮）
+
+- 候选：pi-workflow 打包 `bundle/index.js`，真实 Pi 1.8.0 加载；target 为真实 Git 仓库。
+- 闭环：真实 Red（exit 1）→ 原生修复 → 真实 Green（exit 0）→ immutable review package → fresh reviewer fail → repair → fresh reviewer pass → G3/G4/G5 全 pass。
+- 3 次独立运行全部 completed（约 250ms 每次）。
+- 重启：同一工作树恢复 buggy 后重新启动 Pi，闭环仍 completed。
+- 中断：80ms SIGTERM 后新树重跑 completed。
+- RSS：单次 packed 运行峰值约 142MB；Token：命令路径不触发模型，记录 0。
+- 证据：`e2e/result.json`、`e2e/manifest.json`（tarball sha256、候选 commit）。
+- 限制：reviewer 为 faux delegation；真实模型/完整 packed Task 组合仍属 H5/H7。
