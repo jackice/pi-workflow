@@ -14,7 +14,24 @@
     "h0:evidence": "node scripts/h0-expected-evidence.mjs",
     "h1:acceptance": "node scripts/h1-acceptance.mjs",
     "test": "node --test tests/unit/*.test.ts tests/contracts/*.test.ts",
-    "matrix": "node scripts/gen-transition-matrix.mjs"
+    "matrix": "node scripts/gen-transition-matrix.mjs",
+    "build": "bun build index.ts --outdir bundle --target node --format esm --entry-naming \"[name].js\" --external @earendil-works/pi-coding-agent",
+    "prepack": "bun run build"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "main": "./index.ts",
+  "exports": {
+    ".": "./bundle/index.js",
+    "./protocol": "./bundle/protocol.js"
+  },
+  "pi": {
+    "extensions": [
+      "./bundle/index.js"
+    ]
+  },
+  "files": [
+    "bundle",
+    "README.md",
+    "src"
+  ]
 }

@@ -1,0 +1,101 @@
+{
+  "generatedAt": "2026-12-08T02:07:55.960Z",
+  "candidate": {
+    "commit": "ae817d156f41bc8ba218d33e35d8852667b0284f",
+    "tarball": "pi-workflow-0.0.0-h0.tgz",
+    "sha256": "4c6de1cc3c0c806f0ac042ac5fdff10acdc0aefe85fd30c7dc01e67e54de41bc"
+  },
+  "host": {
+    "pi": "1.8.0",
+    "node": "v25.9.0"
+  },
+  "runs": [
+    {
+      "code": 0,
+      "status": "completed",
+      "ms": 263,
+      "red": {
+        "exitCode": 1,
+        "cleanup": "confirmed"
+      },
+      "green": {
+        "exitCode": 0,
+        "cleanup": "confirmed"
+      },
+      "reviews": [
+        "accepted",
+        "accepted"
+      ],
+      "gates": {
+        "G3": "pass",
+        "G4": "pass",
+        "G5": "pass"
+      }
+    },
+    {
+      "code": 0,
+      "status": "completed",
+      "ms": 252,
+      "red": {
+        "exitCode": 1,
+        "cleanup": "confirmed"
+      },
+      "green": {
+        "exitCode": 0,
+        "cleanup": "confirmed"
+      },
+      "reviews": [
+        "accepted",
+        "accepted"
+      ],
+      "gates": {
+        "G3": "pass",
+        "G4": "pass",
+        "G5": "pass"
+      }
+    },
+    {
+      "code": 0,
+      "status": "completed",
+      "ms": 250,
+      "red": {
+        "exitCode": 1,
+        "cleanup": "confirmed"
+      },
+      "green": {
+        "exitCode": 0,
+        "cleanup": "confirmed"
+      },
+      "reviews": [
+        "accepted",
+        "accepted"
+      ],
+      "gates": {
+        "G3": "pass",
+        "G4": "pass",
+        "G5": "pass"
+      }
+    }
+  ],
+  "restart": "completed",
+  "interrupt": {
+    "signal": "SIGTERM",
+    "fresh_rerun": "completed"
+  },
+  "rss": {
+    "rssBytes": 142475264,
+    "ok": true
+  },
+  "tokens": {
+    "provider": "faux",
+    "input": 0,
+    "output": 0,
+    "note": "packed E2E command path makes no model request"
+  },
+  "ok": true,
+  "limits": [
+    "packed extension + real local checks; reviewer uses faux delegation",
+    "no real model calls; token counts 0 by construction",
+    "RSS is peak for one packed run; full SLO in H5"
+  ]
+}
