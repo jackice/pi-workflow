@@ -107,7 +107,7 @@ function reviewPrompt(task, digest) {
 }
 
 async function runFixture(name, tasks, checks, allowedPaths, prompts, integrationCheck) {
-  const dir = repo(name, { 'all-tests.mjs': "await import('./test.mjs'); await import('./multiply.test.mjs');\n" });
+  const dir = repo(name);
   let reviewId = 0;
   const result = await runSerialSdd({
     root: dir,
@@ -141,7 +141,8 @@ async function runFixture(name, tasks, checks, allowedPaths, prompts, integratio
       },
       integrationCheck,
       async finalReview({ packages }) {
-        const response = runPi(`${name}-final-review`, dir, `${reviewPrompt({ id: 'final' }, packages.map((item) => item.digest).join(','))}`, { reviewer: true });
+        const acceptance = tasks.map((entry) => `${entry.id}: ${entry.acceptance.join('; ')}`).join(' | ');
+        const response = runPi(`${name}-final-review`, dir, `You are an independent final reviewer. Required task acceptance: ${acceptance}. Inspect the current repository diff and verify these requirements. Return ONLY a JSON object with version:1, verdict (pass/fail), dimensions {spec,quality}, summary, findings.`, { reviewer: true });
         const report = parseReview(response.text);
         return { fresh: true, reused: false, cleanup: response.exitCode === 0 ? 'confirmed' : 'unknown', verdict: report?.verdict === 'pass' ? 'pass' : 'fail', schemaValid: report !== undefined, attempt: { runId: `${name}-final`, attemptId: 'final' } };
       },
@@ -151,7 +152,7 @@ async function runFixture(name, tasks, checks, allowedPaths, prompts, integratio
 }
 
 const taskA = { id: 'task-a', title: 'fix add', briefRef: 'brief-a', briefDigest: 'a'.repeat(64), acceptance: ['test.mjs passes'], dependencies: [], ownedPaths: ['calc.js'], checkIds: ['add'], status: 'pending', round: 1, evidenceIds: [] };
-const taskB = { id: 'task-b', title: 'add multiply', briefRef: 'brief-b', briefDigest: 'b'.repeat(64), acceptance: ['multiply.test.mjs passes'], dependencies: ['task-a'], ownedPaths: ['calc.js', 'multiply.test.mjs'], checkIds: ['multiply'], status: 'pending', round: 1, evidenceIds: [] };
+const taskB = { id: 'task-b', title: 'add multiply', briefRef: 'brief-b', briefDigest: 'b'.repeat(64), acceptance: ['multiply.test.mjs passes'], dependencies: ['task-a'], ownedPaths: ['calc.js', 'multiply.test.mjs', 'all-tests.mjs'], checkIds: ['multiply'], status: 'pending', round: 1, evidenceIds: [] };
 
 const results = [];
 try {
@@ -161,13 +162,13 @@ try {
       green: 'Fix calc.js so add(a,b) returns the sum. Do not modify test.mjs. Run node test.mjs and reply DONE when it passes.',
     },
   }, addCheck('feature-integration')));
-  results.push(await runFixture('complex-two-task', [taskA, taskB], [{ red: addCheck('add-red'), green: addCheck('add-green') }, { red: multiplyCheck('multiply-red'), green: multiplyCheck('multiply-green') }], ['calc.js', 'multiply.test.mjs'], {
+  results.push(await runFixture('complex-two-task', [taskA, taskB], [{ red: addCheck('add-red'), green: addCheck('add-green') }, { red: multiplyCheck('multiply-red'), green: multiplyCheck('multiply-green') }], ['calc.js', 'multiply.test.mjs', 'all-tests.mjs'], {
     'task-a': {
       red: 'Read test.mjs and run node test.mjs. Do not edit any file. Reply DONE after confirming it fails.',
       green: 'Fix calc.js so add(a,b) returns the sum. Do not modify test.mjs. Run node test.mjs and reply DONE when it passes.',
     },
     'task-b': {
-      red: 'Create multiply.test.mjs with exactly this structure: import assert from "node:assert/strict"; import * as calc from "./calc.js"; try { assert.equal(calc.add(2, 3), 5, "PREDECESSOR_ADD_NOT_RESTORED"); assert.equal(typeof calc.multiply, "function", "MULTIPLY_MISSING"); assert.equal(calc.multiply(3, 4), 12); assert.equal(calc.multiply(2, 5), 10); console.log("multiply pass"); } catch (error) { console.error(String(error.message)); process.exitCode = 1; }. Do not edit calc.js yet. Run node multiply.test.mjs to confirm it fails with an assertion, then reply DONE.',
+      red: 'Create multiply.test.mjs and all-tests.mjs. multiply.test.mjs must have exactly this structure: import assert from "node:assert/strict"; import * as calc from "./calc.js"; try { assert.equal(calc.add(2, 3), 5, "PREDECESSOR_ADD_NOT_RESTORED"); assert.equal(typeof calc.multiply, "function", "MULTIPLY_MISSING"); assert.equal(calc.multiply(3, 4), 12); assert.equal(calc.multiply(2, 5), 10); console.log("multiply pass"); } catch (error) { console.error(String(error.message)); process.exitCode = 1; }. all-tests.mjs must contain exactly: await import("./test.mjs"); await import("./multiply.test.mjs"); Do not edit calc.js yet. Run node multiply.test.mjs to confirm it fails with an assertion, then reply DONE.',
       green: 'Add and export multiply(a,b) to calc.js. Do not modify any test file. Run node multiply.test.mjs and reply DONE when it passes.',
     },
   }, integration));

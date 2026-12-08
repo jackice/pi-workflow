@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "schema": "h7-managed-sdd@1",
+  "model": "openai-codex/gpt-6-luna",
+  "authorized": true,
+  "usage": [
+    {
+      "name": "feature-simple-task-a-red",
+      "exitCode": 0,
+      "input": 3811,
+      "output": 58,
+      "tokens": 3869,
+      "cost": 0.00041010000000000005
+    },
+    {
+      "name": "feature-simple-task-a-green",
+      "exitCode": 0,
+      "input": 5310,
+      "output": 207,
+      "tokens": 7821,
+      "cost": 0.0006575400000000001
+    },
+    {
+      "name": "feature-simple-task-a-review",
+      "exitCode": 0,
+      "input": 6085,
+      "output": 396,
+      "tokens": 12881,
+      "cost": 0.0008705
+    },
+    {
+      "name": "feature-simple-final-review",
+      "exitCode": 0,
+      "input": 5575,
+      "output": 357,
+      "tokens": 9388,
+      "cost": 0.00077056
+    },
+    {
+      "name": "complex-two-task-task-a-red",
+      "exitCode": 0,
+      "input": 1637,
+      "output": 57,
+      "tokens": 3870,
+      "cost": 0.00021396
+    },
+    {
+      "name": "complex-two-task-task-a-green",
+      "exitCode": 0,
+      "input": 3084,
+      "output": 124,
+      "tokens": 6152,
+      "cost": 0.00039984
+    },
+    {
+      "name": "complex-two-task-task-a-review",
+      "exitCode": 0,
+      "input": 6426,
+      "output": 192,
+      "tokens": 10202,
+      "cost": 0.0007744399999999999
+    },
+    {
+      "name": "complex-two-task-task-b-red",
+      "exitCode": 0,
+      "input": 5300,
+      "output": 281,
+      "tokens": 8525,
+      "cost": 0.00069994
+    },
+    {
+      "name": "complex-two-task-task-b-green",
+      "exitCode": 0,
+      "input": 4994,
+      "output": 187,
+      "tokens": 9533,
+      "cost": 0.0006364200000000001
+    },
+    {
+      "name": "complex-two-task-task-b-review",
+      "exitCode": 0,
+      "input": 4549,
+      "output": 551,
+      "tokens": 9324,
+      "cost": 0.0007726400000000001
+    },
+    {
+      "name": "complex-two-task-final-review",
+      "exitCode": 0,
+      "input": 6639,
+      "output": 263,
+      "tokens": 7926,
+      "cost": 0.00080564
+    }
+  ],
+  "results": [
+    {
+      "name": "feature-simple",
+      "dir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-managed-sdd-7mDUx4/feature-simple",
+      "status": "completed",
+      "reasons": [],
+      "completed": [
+        "task-a"
+      ],
+      "evidence": {
+        "task-a": {
+          "red": {
+            "exitCode": 1,
+            "stderr": "{\"case\":\"add-positive\",\"status\":\"fail\",\"message\":\"Expected values to be strictly equal:\\n\\n-1 !== 5\\n\"}\n",
+            "stderrHash": "fa82bb604a0c2200d8dd8ac82975b58cb8ae48f85e4190e2551ec0c953b50c15"
+          },
+          "green": {
+            "exitCode": 0,
+            "stderr": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "complex-two-task",
+      "dir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-managed-sdd-7mDUx4/complex-two-task",
+      "status": "completed",
+      "reasons": [],
+      "completed": [
+        "task-a",
+        "task-b"
+      ],
+      "evidence": {
+        "task-a": {
+          "red": {
+            "exitCode": 1,
+            "stderr": "{\"case\":\"add-positive\",\"status\":\"fail\",\"message\":\"Expected values to be strictly equal:\\n\\n-1 !== 5\\n\"}\n",
+            "stderrHash": "fa82bb604a0c2200d8dd8ac82975b58cb8ae48f85e4190e2551ec0c953b50c15"
+          },
+          "green": {
+            "exitCode": 0,
+            "stderr": ""
+          }
+        },
+        "task-b": {
+          "red": {
+            "exitCode": 1,
+            "stderr": "MULTIPLY_MISSING\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n\n",
+            "stderrHash": "05acbac078f31349a6fba50f9c42f67ab76222d1d8576e325c63c75920b0e995"
+          },
+          "green": {
+            "exitCode": 0,
+            "stderr": ""
+          }
+        }
+      }
+    }
+  ],
+  "ok": true,
+  "totalCost": 0.00701158,
+  "generatedAt": "2026-12-08T09:49:02.591Z"
+}
