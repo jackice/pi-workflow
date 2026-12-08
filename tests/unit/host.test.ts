@@ -494,3 +494,24 @@ test('[H4-03] host routes approval through Annotate v2 events and persists the d
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+
+test('[H5-04] /workflow help lists actions without creating or mutating a run', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-help-'));
+  try {
+    const { api, handlers, commands } = fakePi();
+    const host = createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+    });
+    const { ctx, notes } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('help', ctx);
+    assert.equal((host.state as { store?: unknown }).store, undefined);
+    assert.match(notes.at(-1) ?? '', /usage: \/workflow status \| start/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

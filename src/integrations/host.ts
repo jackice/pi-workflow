@@ -153,6 +153,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     async handler(rawArgs, ctx) {
       const [command = 'status', ...rest] = rawArgs.trim().split(/\s+/).filter(Boolean);
       try {
+        if (command === 'help') {
+          ctx.ui?.notify?.('usage: /workflow status | start <goal> | plan <goal> | approve | repair <rounds> <hypothesis> <evidence> | pause | resume | cancel | off', 'info');
+          return;
+        }
         if (command === 'status') {
           const run = current();
           ctx.ui?.notify?.(run === undefined ? 'no active workflow' : describe(run), 'info');
