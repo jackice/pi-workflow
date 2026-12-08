@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-08T01:13:52.525Z",
+  "transitions": {
+    "ready": [
+      "running",
+      "waiting_approval",
+      "waiting_subagent",
+      "verifying",
+      "paused",
+      "blocked",
+      "cancelled"
+    ],
+    "running": [
+      "waiting_approval",
+      "waiting_subagent",
+      "verifying",
+      "finalizing",
+      "paused",
+      "blocked",
+      "reconcile_required",
+      "cancelled"
+    ],
+    "waiting_approval": [
+      "running",
+      "waiting_subagent",
+      "paused",
+      "blocked",
+      "reconcile_required",
+      "cancelled"
+    ],
+    "waiting_subagent": [
+      "running",
+      "verifying",
+      "paused",
+      "blocked",
+      "reconcile_required",
+      "interrupted",
+      "cancelled"
+    ],
+    "verifying": [
+      "running",
+      "finalizing",
+      "paused",
+      "blocked",
+      "reconcile_required",
+      "cancelled"
+    ],
+    "paused": [
+      "running",
+      "blocked",
+      "interrupted",
+      "cancelled"
+    ],
+    "blocked": [
+      "running",
+      "paused",
+      "interrupted",
+      "cancelled"
+    ],
+    "reconcile_required": [
+      "running",
+      "paused",
+      "blocked",
+      "interrupted",
+      "cancelled"
+    ],
+    "interrupted": [
+      "running",
+      "paused",
+      "cancelled"
+    ],
+    "finalizing": [
+      "completed",
+      "cancelled"
+    ],
+    "completed": [],
+    "cancelled": []
+  }
+}

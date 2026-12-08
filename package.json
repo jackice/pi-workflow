@@ -12,7 +12,9 @@
     "h0:regression": "node scripts/h0-regression-probe.mjs",
     "h0:ui": "node scripts/h0-ui-inventory.mjs",
     "h0:evidence": "node scripts/h0-expected-evidence.mjs",
-    "h1:acceptance": "node scripts/h1-acceptance.mjs"
+    "h1:acceptance": "node scripts/h1-acceptance.mjs",
+    "test": "node --test tests/unit/*.test.ts tests/contracts/*.test.ts",
+    "matrix": "node scripts/gen-transition-matrix.mjs"
   },
   "license": "MIT"
 }

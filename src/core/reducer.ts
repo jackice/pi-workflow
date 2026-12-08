@@ -1,0 +1,252 @@
+import type { PlaybookDefinition, PlaybookMode, Risk } from '../playbooks/schema.ts';
+import { digestPlaybook, validatePlaybook } from '../playbooks/schema.ts';
+
+export type Status =
+  | 'ready'
+  | 'running'
+  | 'waiting_approval'
+  | 'waiting_subagent'
+  | 'verifying'
+  | 'paused'
+  | 'blocked'
+  | 'reconcile_required'
+  | 'interrupted'
+  | 'finalizing'
+  | 'completed'
+  | 'cancelled';
+
+export type TaskStatus = 'pending' | 'implementing' | 'verifying' | 'reviewing' | 'repairing' | 'done' | 'blocked' | 'cancelled';
+
+export interface EngineeringTask {
+  readonly id: string;
+  readonly title: string;
+  readonly briefRef: string;
+  readonly briefDigest: string;
+  readonly acceptance: readonly string[];
+  readonly dependencies: readonly string[];
+  readonly ownedPaths: readonly string[];
+  readonly checkIds: readonly string[];
+  status: TaskStatus;
+  round: number;
+  readonly evidenceIds: string[];
+}
+
+export interface EffectIntent {
+  readonly operationId: string;
+  readonly kind: 'delegate';
+  readonly requested: number;
+  readonly members: number;
+  disposition: 'intent' | 'bound' | 'settled' | 'unknown';
+}
+
+export interface ReceiptRecord {
+  readonly operationId: string;
+  readonly requestDigest: string;
+  readonly members: readonly { readonly index: number; readonly runId: string; readonly attemptId: string }[];
+}
+
+export interface WorkflowRun {
+  readonly version: 1;
+  readonly id: string;
+  readonly sessionId: string;
+  revision: number;
+  status: Status;
+  readonly mode: PlaybookMode;
+  readonly risk: Risk;
+  readonly playbookId: string;
+  readonly playbookDigest: string;
+  readonly goal: string;
+  cursor: { stageId: string; step: string; taskId?: string; round: number };
+  tasks: EngineeringTask[];
+  approvals: readonly unknown[];
+  evidenceIds: readonly string[];
+  intents: EffectIntent[];
+  receipts: ReceiptRecord[];
+  maxAgentAttempts: number;
+  budget: { admitted: number; reserved: number };
+}
+
+export type WorkflowEvent =
+  | { type: 'DISPATCH'; operationId: string; members: number; requested: number; expectedRevision?: number }
+  | { type: 'BIND_RECEIPT'; operationId: string; requestDigest: string; members: ReceiptRecord['members']; expectedRevision?: number }
+  | { type: 'SETTLE'; operationId: string; expectedRevision?: number }
+  | { type: 'PAUSE'; expectedRevision?: number }
+  | { type: 'RESUME'; expectedRevision?: number }
+  | { type: 'CANCEL'; expectedRevision?: number }
+  | { type: 'BUDGET_INCREASE'; amount: number; expectedRevision?: number };
+
+export interface Effect {
+  readonly kind: 'delegate';
+  readonly operationId: string;
+  readonly members: number;
+}
+
+export type TransitionErrorCode = 'INVALID_TRANSITION' | 'TERMINAL' | 'STALE_REVISION' | 'UNKNOWN_OPERATION' | 'BUDGET_EXHAUSTED';
+
+export class InvalidTransitionError extends Error {
+  readonly code: TransitionErrorCode;
+
+  constructor(code: TransitionErrorCode, message: string) {
+    super(message);
+    this.name = 'InvalidTransitionError';
+    this.code = code;
+  }
+}
+
+export const LEGAL_TRANSITIONS: Readonly<Record<Status, readonly Status[]>> = Object.freeze({
+  ready: ['running', 'waiting_approval', 'waiting_subagent', 'verifying', 'paused', 'blocked', 'cancelled'],
+  running: ['waiting_approval', 'waiting_subagent', 'verifying', 'finalizing', 'paused', 'blocked', 'reconcile_required', 'cancelled'],
+  waiting_approval: ['running', 'waiting_subagent', 'paused', 'blocked', 'reconcile_required', 'cancelled'],
+  waiting_subagent: ['running', 'verifying', 'paused', 'blocked', 'reconcile_required', 'interrupted', 'cancelled'],
+  verifying: ['running', 'finalizing', 'paused', 'blocked', 'reconcile_required', 'cancelled'],
+  paused: ['running', 'blocked', 'interrupted', 'cancelled'],
+  blocked: ['running', 'paused', 'interrupted', 'cancelled'],
+  reconcile_required: ['running', 'paused', 'blocked', 'interrupted', 'cancelled'],
+  interrupted: ['running', 'paused', 'cancelled'],
+  finalizing: ['completed', 'cancelled'],
+  completed: [],
+  cancelled: [],
+});
+
+const TERMINAL: readonly Status[] = ['completed', 'cancelled'];
+
+function assertRevision(run: WorkflowRun, expected: number | undefined): void {
+  if (expected !== undefined && expected !== run.revision) {
+    throw new InvalidTransitionError('STALE_REVISION', `expected revision ${expected}, current ${run.revision}`);
+  }
+}
+
+function transition(run: WorkflowRun, next: Status): void {
+  if (TERMINAL.includes(run.status)) throw new InvalidTransitionError('TERMINAL', `run is terminal: ${run.status}`);
+  if (!LEGAL_TRANSITIONS[run.status].includes(next)) {
+    throw new InvalidTransitionError('INVALID_TRANSITION', `illegal transition ${run.status} -> ${next}`);
+  }
+}
+
+function nextRevision(run: WorkflowRun): WorkflowRun {
+  return { ...run, revision: run.revision + 1 };
+}
+
+export function startRun(input: {
+  id: string;
+  sessionId: string;
+  goal: string;
+  mode: PlaybookMode;
+  risk: Risk;
+  playbook: PlaybookDefinition;
+  maxAgentAttempts?: number;
+}): { run: WorkflowRun; effects: Effect[] } {
+  const playbook = validatePlaybook(input.playbook);
+  if (input.goal.trim().length === 0) throw new InvalidTransitionError('INVALID_TRANSITION', 'goal must not be empty');
+  const first = playbook.stages[0];
+  if (first === undefined) throw new InvalidTransitionError('INVALID_TRANSITION', 'playbook has no stages');
+  return {
+    run: {
+      version: 1,
+      id: input.id,
+      sessionId: input.sessionId,
+      revision: 1,
+      status: 'ready',
+      mode: input.mode,
+      risk: input.risk,
+      playbookId: playbook.id,
+      playbookDigest: digestPlaybook(playbook),
+      goal: input.goal,
+      cursor: { stageId: first.id, step: 'enter', round: 0 },
+      tasks: [],
+      approvals: [],
+      evidenceIds: [],
+      intents: [],
+      receipts: [],
+      maxAgentAttempts: input.maxAgentAttempts ?? 64,
+      budget: { admitted: 0, reserved: 0 },
+    },
+    effects: [],
+  };
+}
+
+export function reduce(run: WorkflowRun, event: WorkflowEvent): { run: WorkflowRun; effects: Effect[] } {
+  assertRevision(run, event.expectedRevision);
+  if (TERMINAL.includes(run.status)) throw new InvalidTransitionError('TERMINAL', `run is terminal: ${run.status}`);
+
+  switch (event.type) {
+    case 'DISPATCH': {
+      if (event.members < 1 || event.members > 4) throw new InvalidTransitionError('INVALID_TRANSITION', 'members must be 1..4');
+      if (event.requested < event.members) throw new InvalidTransitionError('INVALID_TRANSITION', 'requested must be at least the member count');
+      const existing = run.intents.find((intent) => intent.operationId === event.operationId);
+      if (existing !== undefined) {
+        if (existing.members !== event.members || existing.requested !== event.requested) {
+          throw new InvalidTransitionError('INVALID_TRANSITION', `operation ${event.operationId} conflicts with its recorded intent`);
+        }
+        return { run, effects: [] };
+      }
+      if (run.budget.admitted + run.budget.reserved + event.requested > run.maxAgentAttempts) {
+        throw new InvalidTransitionError('BUDGET_EXHAUSTED', `budget ${run.maxAgentAttempts} exhausted`);
+      }
+      if (run.status !== 'waiting_subagent') transition(run, 'waiting_subagent');
+      const updated = nextRevision(run);
+      return {
+        run: {
+          ...updated,
+          status: 'waiting_subagent',
+          intents: [...updated.intents, { operationId: event.operationId, kind: 'delegate', requested: event.requested, members: event.members, disposition: 'intent' }],
+          budget: { ...updated.budget, reserved: updated.budget.reserved + event.requested },
+        },
+        effects: [{ kind: 'delegate', operationId: event.operationId, members: event.members }],
+      };
+    }
+    case 'BIND_RECEIPT': {
+      const intent = run.intents.find((entry) => entry.operationId === event.operationId);
+      if (intent === undefined) throw new InvalidTransitionError('UNKNOWN_OPERATION', `no intent for ${event.operationId}`);
+      const existing = run.receipts.find((receipt) => receipt.operationId === event.operationId);
+      if (existing !== undefined) return { run, effects: [] };
+      if (event.members.length !== intent.members) throw new InvalidTransitionError('INVALID_TRANSITION', 'receipt member count differs from the intent');
+      const updated = nextRevision(run);
+      return {
+        run: {
+          ...updated,
+          receipts: [...updated.receipts, { operationId: event.operationId, requestDigest: event.requestDigest, members: [...event.members] }],
+          intents: updated.intents.map((entry) => entry.operationId === event.operationId ? { ...entry, disposition: 'bound' } : entry),
+          budget: { admitted: updated.budget.admitted + intent.requested, reserved: Math.max(0, updated.budget.reserved - intent.requested) },
+        },
+        effects: [],
+      };
+    }
+    case 'SETTLE': {
+      const intent = run.intents.find((entry) => entry.operationId === event.operationId);
+      if (intent === undefined) throw new InvalidTransitionError('UNKNOWN_OPERATION', `no intent for ${event.operationId}`);
+      transition(run, 'running');
+      const updated = nextRevision(run);
+      return {
+        run: {
+          ...updated,
+          status: 'running',
+          intents: updated.intents.map((entry) => entry.operationId === event.operationId ? { ...entry, disposition: 'settled' } : entry),
+        },
+        effects: [],
+      };
+    }
+    case 'PAUSE': {
+      transition(run, 'paused');
+      return { run: { ...nextRevision(run), status: 'paused' }, effects: [] };
+    }
+    case 'RESUME': {
+      transition(run, 'running');
+      return { run: { ...nextRevision(run), status: 'running' }, effects: [] };
+    }
+    case 'CANCEL': {
+      if (!LEGAL_TRANSITIONS[run.status].includes('cancelled')) {
+        throw new InvalidTransitionError('INVALID_TRANSITION', `cannot cancel from ${run.status}`);
+      }
+      return { run: { ...nextRevision(run), status: 'cancelled' }, effects: [] };
+    }
+    case 'BUDGET_INCREASE': {
+      if (!Number.isInteger(event.amount) || event.amount < 1) throw new InvalidTransitionError('INVALID_TRANSITION', 'budget increase must be a positive integer');
+      const total = run.maxAgentAttempts + event.amount;
+      if (total > 10000) throw new InvalidTransitionError('INVALID_TRANSITION', 'budget exceeds the configured maximum');
+      return { run: { ...nextRevision(run), maxAgentAttempts: total }, effects: [] };
+    }
+    default:
+      throw new InvalidTransitionError('INVALID_TRANSITION', 'unknown event');
+  }
+}

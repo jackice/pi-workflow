@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { gamePlaybook } from '../../tests/fixtures/playbooks.ts';
+import { InvalidTransitionError, reduce, startRun } from '../../src/core/reducer.ts';
+
+const start = (overrides: { maxAgentAttempts?: number } = {}) => startRun({
+  id: 'run-1',
+  sessionId: 'session-1',
+  goal: 'implement feature',
+  mode: 'coding',
+  risk: 'standard',
+  playbook: gamePlaybook,
+  ...overrides,
+});
+
+test('[H2-01] start freezes the playbook and enters the first stage', () => {
+  const { run, effects } = start();
+  assert.equal(run.status, 'ready');
+  assert.equal(run.revision, 1);
+  assert.equal(run.cursor.stageId, 'discover');
+  assert.equal(run.playbookDigest.length, 64);
+  assert.deepEqual(effects, []);
+  assert.equal(run.maxAgentAttempts, 64);
+});
+
+test('[H2-01] dispatch produces one durable effect, reserves budget and is replay-safe', () => {
+  const { run } = start();
+  const dispatched = reduce(run, { type: 'DISPATCH', operationId: 'op-1', members: 2, requested: 2 });
+  assert.equal(dispatched.run.status, 'waiting_subagent');
+  assert.equal(dispatched.effects.length, 1);
+  assert.equal(dispatched.effects[0]?.kind, 'delegate');
+  assert.equal(dispatched.run.budget.reserved, 2);
+  assert.equal(dispatched.run.intents.length, 1);
+
+  const replay = reduce(dispatched.run, { type: 'DISPATCH', operationId: 'op-1', members: 2, requested: 2 });
+  assert.deepEqual(replay.effects, [], 'same operation must not emit a second effect');
+  assert.equal(replay.run.budget.reserved, 2);
+});
+
+test('[H2-01] binding a receipt moves reservation to admitted exactly once', () => {
+  const { run } = start();
+  const dispatched = reduce(run, { type: 'DISPATCH', operationId: 'op-1', members: 2, requested: 2 }).run;
+  const bound = reduce(dispatched, {
+    type: 'BIND_RECEIPT',
+    operationId: 'op-1',
+    requestDigest: 'a'.repeat(64),
+    members: [{ index: 0, runId: 'r0', attemptId: 'a0' }, { index: 1, runId: 'r1', attemptId: 'a1' }],
+  });
+  assert.equal(bound.run.budget.reserved, 0);
+  assert.equal(bound.run.budget.admitted, 2);
+  assert.equal(bound.run.receipts.length, 1);
+  const replay = reduce(bound.run, {
+    type: 'BIND_RECEIPT',
+    operationId: 'op-1',
+    requestDigest: 'b'.repeat(64),
+    members: [{ index: 0, runId: 'other', attemptId: 'other' }],
+  });
+  assert.equal(replay.run.budget.admitted, 2, 'receipt replay must not double-count');
+  assert.deepEqual(replay.run.receipts[0], bound.run.receipts[0]);
+
+  const settled = reduce(bound.run, { type: 'SETTLE', operationId: 'op-1' });
+  assert.equal(settled.run.status, 'running');
+  assert.equal(settled.run.intents[0]?.disposition, 'settled');
+});
+
+test('[H2-01] pause, resume, cancel and terminal immutability follow the matrix', () => {
+  const { run } = start();
+  const paused = reduce(run, { type: 'PAUSE' }).run;
+  assert.equal(paused.status, 'paused');
+  const resumed = reduce(paused, { type: 'RESUME' }).run;
+  assert.equal(resumed.status, 'running');
+  const cancelled = reduce(resumed, { type: 'CANCEL' }).run;
+  assert.equal(cancelled.status, 'cancelled');
+  assert.throws(() => reduce(cancelled, { type: 'RESUME' }), (error: unknown) => error instanceof InvalidTransitionError && error.code === 'TERMINAL');
+  assert.throws(() => reduce(cancelled, { type: 'PAUSE' }), (error: unknown) => error instanceof InvalidTransitionError && error.code === 'TERMINAL');
+});
+
+test('[H2-01] unknown transitions and stale revisions are rejected', () => {
+  const { run } = start();
+  assert.throws(() => reduce(run, { type: 'SETTLE', operationId: 'missing' }), (error: unknown) => error instanceof InvalidTransitionError && error.code === 'UNKNOWN_OPERATION');
+  assert.throws(() => reduce(run, { type: 'PAUSE', expectedRevision: run.revision - 1 }), (error: unknown) => error instanceof InvalidTransitionError && error.code === 'STALE_REVISION');
+});
+
+test('[H2-01] budget exhaustion blocks dispatch without changing state', () => {
+  const { run } = start({ maxAgentAttempts: 2 });
+  const first = reduce(run, { type: 'DISPATCH', operationId: 'op-1', members: 2, requested: 2 }).run;
+  assert.throws(() => reduce(first, { type: 'DISPATCH', operationId: 'op-2', members: 1, requested: 1 }), (error: unknown) => error instanceof InvalidTransitionError && error.code === 'BUDGET_EXHAUSTED');
+  const increased = reduce(first, { type: 'BUDGET_INCREASE', amount: 2 }).run;
+  assert.equal(increased.maxAgentAttempts, 4);
+  const second = reduce(increased, { type: 'DISPATCH', operationId: 'op-2', members: 1, requested: 1 });
+  assert.equal(second.run.budget.reserved, 3);
+});
