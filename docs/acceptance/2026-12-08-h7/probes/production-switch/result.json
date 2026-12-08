@@ -2,15 +2,15 @@
   "version": 1,
   "schema": "h7-production-switch@1",
   "authorizedBy": "real user 2026-12-08",
-  "installedAt": "2026-12-08T13:12:55.954Z",
+  "installedAt": "2026-12-08T13:26:27.977Z",
   "paths": {
     "workflow": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/pi-workflow/bundle",
     "subagents": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-subagents/bundle",
     "settings": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/settings.json"
   },
   "versions": {
-    "workflow": "0.0.0-h0",
-    "subagents": "0.1.2",
+    "workflow": "0.2.0",
+    "subagents": "0.2.0",
     "pi": "1.8.0"
   },
   "hashes": {
@@ -42,6 +42,11 @@
     }
   },
   "notes": [
+    "published npm 0.2.0 packages installed; bundle hashes unchanged",
     "UI validation via pi list/packed load and RPC; no interactive TUI visual run in this switch"
-  ]
+  ],
+  "packages": {
+    "workflow": "@jackice/pi-workflow@0.2.0",
+    "subagents": "@jackice/pi-subagents@0.2.0"
+  }
 }
