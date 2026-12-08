@@ -44,15 +44,29 @@
       "id": "H7-02",
       "phase": "candidate",
       "requiredAt": "H7-02",
-      "status": "NOT_RUN",
-      "reason": "model_authorization_required"
+      "status": "FAIL",
+      "reason": "FIXTURE_SCOPE_INCOMPLETE: real model all five fixtures passed, but feature-simple and complex-two-task are not full managed SDD Gate fixtures",
+      "evidence": [
+        {
+          "path": "2026-12-08-h7/probes/real-model/result.json",
+          "sha256": "bb073c5c6bff97a9e7cf4fef2673d260c0db7f04d9c935c77754cd0c7ab4eb09"
+        },
+        {
+          "path": "2026-12-08-h7/probes/real-model/complex-two-task-a.jsonl",
+          "sha256": "8e37f79a53f07c483c86bf2ee3b30ad16e46a7ce59537dc4595727527b25a65a"
+        },
+        {
+          "path": "2026-12-08-h7/probes/real-model/complex-two-task-b.jsonl",
+          "sha256": "24e9ba0ffe3c9b280f1f733004819414b34b0676fb19aa78e410151eb54a5720"
+        }
+      ]
     },
     {
       "id": "H7-03",
       "phase": "candidate",
       "requiredAt": "H7-03",
       "status": "NOT_RUN",
-      "reason": "depends_on_H7-02_and_independent_review"
+      "reason": "depends_on_H7-02_pass_and_independent_review"
     },
     {
       "id": "H7-04",

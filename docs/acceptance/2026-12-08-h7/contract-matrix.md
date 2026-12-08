@@ -1,5 +1,23 @@
 # H7 Full Acceptance & Release（H7-01 切片）
 
+## H7-02 真实模型（已授权 deepseek）
+
+授权：all fixtures，模型 `opencode-go/deepseek-v4.1-flash`；无额外预算上限。
+
+| Fixture | 结果 | 成本 |
+|---|---|---|
+| Feature simple | PASS | ~0.00019 |
+| Bug fix | PASS | 实测 |
+| Writing | PASS | 实测 |
+| Investigation | PASS | 实测 |
+| Complex two dependent Task（managed workspace） | PASS | ~0.00032 |
+| 总成本 | 约 0.00046 |  |
+
+证据：`probes/real-model/result.json` + 每 fixture JSONL/stderr。  
+**范围缺口**：Feature simple 为直接模型编辑，Complex 为两次真实 Task 依赖，不是完整 managed SDD/Gate fixture；因此 H7-02 记为 **FAIL（FIXTURE_SCOPE_INCOMPLETE）**，不给假 PASS。
+
+同时修复真实产品缺陷：mutating Task 在 v2 operation 下不再被 generic read-only 守卫误拦；生产 agentDir 已重装修复包。
+
 ## H7-01 阶段预检
 
 - 验证器：`npm run validate -- --phase preflight|candidate|production`
@@ -15,11 +33,12 @@
 | subagents tsc | `probes/preflight/subagents-tsc.log` | exit 0 |
 | performance | `probes/preflight/performance.json` | pass |
 | packed load | `probes/preflight/packed.json` | 0 errors；workflow tool/command |
-| 证据 hash | `expected-evidence.json` | 6 个证据 SHA256 校验通过 |
+| 证据 hash | `expected-evidence.json` | H7-01 6 个证据 SHA256 校验通过 |
+| H7-02 | 真实模型 5 fixture 全部执行通过，但范围缺口 | FAIL |
 
 后续阶段明确 NOT_RUN，不伪造 PASS：
 
-- H7-02：`model_authorization_required`（未授权真实模型花费）。
+- H7-02：FAIL（真实模型 5 fixture 通过，但非完整 managed SDD/Gate fixture）。
 - H7-03：依赖 H7-02 与独立最终 review。
 - H7-04：依赖 H7-03 候选与生产授权证据。
 

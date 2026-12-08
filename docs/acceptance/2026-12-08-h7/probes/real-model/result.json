@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "schema": "h7-real-model@1",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "authorized": true,
+  "environment": {
+    "node": "v25.9.0",
+    "sourceAgent": "/Users/jackice/.pi/agent",
+    "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-real-model-nqTezK/agent",
+    "cwd": "/Users/jackice/dev/src/github.com/jackice/pi-workflow"
+  },
+  "fixtures": [
+    {
+      "name": "feature-simple",
+      "exitCode": 0,
+      "durationMs": 14790,
+      "usage": {
+        "input": 127,
+        "output": 4,
+        "cacheRead": 1664,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 1795,
+        "cost": {
+          "input": 0.00001905,
+          "output": 0.0000024,
+          "cacheRead": 0.000004992,
+          "cacheWrite": 0,
+          "total": 0.000026442,
+          "totalFromProvider": false
+        }
+      },
+      "usedTask": false,
+      "check": true
+    },
+    {
+      "name": "bug-fix",
+      "exitCode": 0,
+      "durationMs": 32471,
+      "usage": {
+        "input": 196,
+        "output": 4,
+        "cacheRead": 2304,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 2504,
+        "cost": {
+          "input": 0.0000294,
+          "output": 0.0000024,
+          "cacheRead": 0.000006912,
+          "cacheWrite": 0,
+          "total": 0.000038712,
+          "totalFromProvider": false
+        }
+      },
+      "usedTask": false,
+      "check": true
+    },
+    {
+      "name": "writing",
+      "exitCode": 0,
+      "durationMs": 5175,
+      "usage": {
+        "input": 159,
+        "output": 4,
+        "cacheRead": 1536,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 1699,
+        "cost": {
+          "input": 0.00002385,
+          "output": 0.0000024,
+          "cacheRead": 0.000004608,
+          "cacheWrite": 0,
+          "total": 0.000030858,
+          "totalFromProvider": false
+        }
+      },
+      "usedTask": false,
+      "check": true
+    },
+    {
+      "name": "investigation",
+      "exitCode": 0,
+      "durationMs": 10689,
+      "usage": {
+        "input": 137,
+        "output": 4,
+        "cacheRead": 1664,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 1805,
+        "cost": {
+          "input": 0.000020549999999999998,
+          "output": 0.0000024,
+          "cacheRead": 0.000004992,
+          "cacheWrite": 0,
+          "total": 0.000027941999999999998,
+          "totalFromProvider": false
+        }
+      },
+      "usedTask": false,
+      "check": true
+    },
+    {
+      "name": "complex-two-task",
+      "exitCode": 0,
+      "durationMs": 30777,
+      "usage": {
+        "input": 1054,
+        "output": 4,
+        "cacheRead": 2176,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 3234,
+        "cost": {
+          "input": 0.0001581,
+          "output": 0.0000024,
+          "cacheRead": 0.000006528,
+          "cacheWrite": 0,
+          "total": 0.000167028,
+          "totalFromProvider": false
+        }
+      },
+      "usedTask": true,
+      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-real-model-nqTezK/agent/subagents/runtime-v2/worktrees/6f3f71e7-3085-5c85-b1a2-47bc937d73b8",
+      "first": {
+        "exitCode": 0,
+        "usage": {
+          "input": 1089,
+          "output": 4,
+          "cacheRead": 2048,
+          "cacheWrite": 0,
+          "reasoning": 0,
+          "totalTokens": 3141,
+          "cost": {
+            "input": 0.00016334999999999999,
+            "output": 0.0000024,
+            "cacheRead": 0.000006144,
+            "cacheWrite": 0,
+            "total": 0.000171894,
+            "totalFromProvider": false
+          }
+        },
+        "usedTask": true
+      },
+      "check": true,
+      "firstCheck": true,
+      "secondCheck": true
+    }
+  ],
+  "ok": true,
+  "totalCost": 0.000462876,
+  "generatedAt": "2026-12-08T08:03:17.294Z"
+}

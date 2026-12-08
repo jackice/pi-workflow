@@ -2,12 +2,12 @@
   "phase": "candidate",
   "ok": false,
   "blockers": [
-    "H7-02:NOT_RUN:model_authorization_required",
-    "H7-03:NOT_RUN:depends_on_H7-02_and_independent_review"
+    "H7-02:FAIL:FIXTURE_SCOPE_INCOMPLETE: real model all five fixtures passed, but feature-simple and complex-two-task are not full managed SDD Gate fixtures",
+    "H7-03:NOT_RUN:depends_on_H7-02_pass_and_independent_review"
   ],
   "included": [
     "H7-01:PASS",
-    "H7-02:NOT_RUN",
+    "H7-02:FAIL",
     "H7-03:NOT_RUN"
   ],
   "excluded": [
@@ -15,7 +15,7 @@
   ],
   "counts": {
     "PASS": 1,
-    "FAIL": 0,
-    "NOT_RUN": 2
+    "FAIL": 1,
+    "NOT_RUN": 1
   }
 }
