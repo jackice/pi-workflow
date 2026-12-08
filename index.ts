@@ -3,17 +3,34 @@ import { homedir } from 'node:os';
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
 import { createWorkflowHost } from './src/integrations/host.ts';
 import { PlaybookRegistry } from './src/playbooks/schema.ts';
-import { FEATURE_STANDARD, PLAN_COMMAND } from './src/playbooks/builtin.ts';
+import { FEATURE_STANDARD, PLAN_COMMAND, builtinPlaybooks } from './src/playbooks/builtin.ts';
+import { captureGitBaseline } from './src/evidence/scope.ts';
+import { createHash } from 'node:crypto';
+import type { GateContext } from './src/core/gates.ts';
 import { runH2E2E } from './src/integrations/e2e.ts';
 
 export default function piWorkflowExtension(pi: ExtensionAPI): void {
   const agentDir = process.env.PI_CODING_AGENT_DIR ?? path.join(homedir(), '.pi', 'agent');
-  const playbooks = new PlaybookRegistry([FEATURE_STANDARD, PLAN_COMMAND]);
+  const playbooks = new PlaybookRegistry(builtinPlaybooks());
+  const evidence = (ctx: { cwd: string }): Omit<GateContext, 'run'> => {
+    const baseline = captureGitBaseline(ctx.cwd);
+    return {
+      scope: { revision: 1, digest: baseline.digest, baseClean: baseline.statusZ.length === 0 },
+      checks: [],
+      handoff: { permitted: false, reasons: ['HANDOFF_PORT_UNAVAILABLE'] },
+    };
+  };
   createWorkflowHost(pi as never, {
     agentDir,
     playbooks,
     defaultPlaybookId: FEATURE_STANDARD.id,
     planPlaybookId: PLAN_COMMAND.id,
+    autoPlaybook: true,
+    annotate: 'auto',
+    evidence,
+    entry: (_ctx, input) => input.risk === 'complex'
+      ? { goalDigest: createHash('sha256').update(input.goal).digest('hex'), scopeDigest: createHash('sha256').update(input.goal).digest('hex') }
+      : undefined,
     repair: { maxRounds: 3 },
   });
   pi.registerCommand('h2-e2e', {

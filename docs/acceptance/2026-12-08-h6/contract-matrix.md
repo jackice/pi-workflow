@@ -53,11 +53,12 @@
 - 独立 reviewer 结论：**not converged**。
 - 已修复：P0-1/P0-2、P1-1~P1-10、P1-12/P1-13 与 Annotate exit 映射。
 - 已补：claims recovery blocker、owner token 强制、owner.close busy。
-- 未收敛：P2 paused/receipt/Gate skip、packed ports 注入、旧 Facade 控制面。
+- 已补：packed index 注入 builtin/auto/annotate/git scope evidence/complex fail-closed entry。
+- 未收敛：P2 paused/receipt/Gate skip、command Plan 与 Runtime owner/workspace ports、旧 Facade 控制面。
 - 详见 `architecture-review.md`。
 
 ## 未完成
 
 - H6-02 余项：旧 Facade API 整体替换。
-- H6-03 余项：packed ports 注入、P2 paused/receipt/Gate skip。
+- H6-03 余项：command Plan 端口、P2 paused/receipt/Gate skip。
 - 经用户确认后的真实归档与恢复演练。
