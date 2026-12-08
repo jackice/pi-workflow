@@ -44,9 +44,27 @@
 | 组合恢复 | journal tail/checkpoint + stale lock 一次完成，写 `recovery-workflow.json`；npm script `recover` |
 | 测试 | pi-subagents 391/391；workflow 128/128 |
 
+## H5-03 性能预算与长任务
+
+| 指标 | 实测（本机） | 预算 |
+|---|---|---|
+| journal append 1000 | 4049ms | 10000ms（fsync 主导） |
+| journal replay 1000 | 9.2ms | 500ms |
+| workflow start+load | 12.3ms | 500ms |
+| reduce 100 tasks | 0.3ms | 200ms |
+| projection 1000 tasks + UI model | 1.9ms | 200ms |
+| 100 cycles | 0.1ms | 1000ms |
+| long-task overshoot | 1.6ms (0.2s fixture) | 1000ms |
+| extra handles | 0 | 0 |
+
+- `performance-budget.json` + `runBenchmark`；CLI `npm run bench -- --long-seconds 300 --out <json>`。
+- A/B：`--baseline <json>` 对 ms 指标超过 20% 回归即失败。
+- 无长驻 worker/interval；benchmark 结束 handles 不增加。
+
 ## 未完成
 
 - Host 订阅真实 Todo 投影事件并调用 `renderWorkflowUi`。
 - 真实 pi-ui `StatusLine`/`TodoView` 在主题/宽度/resize 下的宿主渲染验收。
 - Task HUD/工具卡片复用与 pi-prompt 可选接缝。
-- H5-03 性能预算、H5-04 packed 组合。
+- H5-03 余项：真实 macOS/Linux CI、Ghostty+tmux 手工验收、progressive context/detail 开销。
+- H5-04 packed 组合。

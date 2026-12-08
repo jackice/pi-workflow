@@ -17,7 +17,8 @@
     "matrix": "node scripts/gen-transition-matrix.mjs",
     "build": "bun build index.ts --outdir bundle --target node --format esm --entry-naming \"[name].js\" --external @earendil-works/pi-coding-agent",
     "prepack": "bun run build",
-    "recover": "node --experimental-strip-types src/recovery-cli.ts"
+    "recover": "node --experimental-strip-types src/recovery-cli.ts",
+    "bench": "node --experimental-strip-types scripts/h5-performance.mjs"
   },
   "license": "MIT",
   "main": "./index.ts",

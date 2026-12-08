@@ -1,0 +1,22 @@
+#!/usr/bin/env node
+import { readFileSync, writeFileSync } from 'node:fs';
+import { compareBenchmarks, runBenchmark } from '../src/performance/benchmark.ts';
+
+const args = process.argv.slice(2);
+const value = (flag) => {
+  const index = args.indexOf(flag);
+  return index >= 0 ? args[index + 1] : undefined;
+};
+const longSeconds = Number(value('--long-seconds') ?? 0);
+const baselinePath = value('--baseline');
+const out = value('--out');
+const result = await runBenchmark({ ...(Number.isFinite(longSeconds) && longSeconds > 0 ? { longSeconds } : {}) });
+let comparison = undefined;
+if (baselinePath !== undefined) {
+  const baseline = JSON.parse(readFileSync(baselinePath, 'utf8'));
+  comparison = compareBenchmarks(result, baseline);
+}
+const report = { ...result, ...(comparison === undefined ? {} : { comparison }) };
+if (out !== undefined) writeFileSync(out, `${JSON.stringify(report, null, 2)}\n`);
+console.log(JSON.stringify(report, null, 2));
+process.exit(result.pass && (comparison?.ok ?? true) ? 0 : 1);
