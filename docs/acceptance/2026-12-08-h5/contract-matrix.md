@@ -64,10 +64,20 @@
 - progressive context：默认近端摘要 + 旧事件折叠；detail 仅显式展开，超预算截断并标记。
 - CI：`.github/workflows/ci.yml` 在 ubuntu-latest/macos-latest、Node 25 运行测试、tsc、benchmark 并上传结果。
 
+## H5-04 packed 组合与缺可选扩展
+
+| 能力 | 证据 |
+|---|---|
+| packed workflow | `bun run build` 产物 bundle/index.js 在隔离 agentDir 中真实加载，注册 workflow tool/command |
+| 缺可选扩展 | packed-only 只依赖 Pi 核心，不依赖 annotate/todo/lsp/dap；tool 只有 workflow |
+| 组合 | packed-only、packed+core、packed+full、core+packed 反序均 0 errors/warnings |
+| 交叉回归 | full 组合与 workflow 同时加载，工具/命令无重名；workflow 始终存在 |
+| 测试 | 1 项组合测试；workflow 135/135 |
+
 ## 未完成
 
 - Host 订阅真实 Todo 投影事件并调用 `renderWorkflowUi`。
 - 真实 pi-ui `StatusLine`/`TodoView` 在主题/宽度/resize 下的宿主渲染验收。
 - Task HUD/工具卡片复用与 pi-prompt 可选接缝。
 - H5-03 余项：Ghostty+tmux 手工验收、CI 实际首跑结果。
-- H5-04 packed 组合。
+- H5-04 余项：用户 UX 评审、缺单个可选扩展的逐项手动组合。
