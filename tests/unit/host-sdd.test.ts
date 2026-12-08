@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { createWorkflowHost } from '../../src/integrations/host.ts';
-import { freezeConfigManifests, scopeDigestOf } from '../../src/integrations/sdd-host.ts';
+import { freezeConfigManifests } from '../../src/integrations/sdd-host.ts';
 import { createHash } from 'node:crypto';
 import { PlaybookRegistry } from '../../src/playbooks/schema.ts';
 import { builtinPlaybooks } from '../../src/playbooks/builtin.ts';
@@ -49,7 +49,7 @@ test('[H2-05] packed Host SDD requires approvals and executes with nested tasks'
     };
     const configFile = path.join(agentDir, 'sdd.json');
     (config.plan.dependencies as Record<string, string>)['check-manifest'] = freezeConfigManifests(config as never).checksDigest;
-    config.scope.digest = scopeDigestOf(config as never);
+    config.scope.digest = '0'.repeat(64);
     writeFileSync(configFile, JSON.stringify(config));
 
     const { api, handlers, commands, tools } = fakePi();

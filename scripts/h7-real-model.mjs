@@ -127,7 +127,7 @@ try {
     environment: { node: process.version, sourceAgent, agentDir, cwd: process.cwd() },
     fixtures: results.map(({ stdout: _stdout, stderr: _stderr, ...rest }) => rest),
     ok: results.every((result) => result.check),
-    totalCost: results.reduce((sum, result) => sum + (result.usage?.cost?.total ?? 0) + (result.first?.usage?.cost?.total ?? 0), 0),
+    totalCost: results.reduce((sum, result) => sum + (result.usage?.cost ?? result.usage?.cost?.total ?? 0) + (result.first?.usage?.cost ?? result.first?.usage?.cost?.total ?? 0), 0),
     generatedAt: new Date().toISOString(),
   };
   writeFileSync(path.join(outDir, 'result.json'), JSON.stringify(report, null, 2) + '\n');

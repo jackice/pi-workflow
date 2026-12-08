@@ -101,6 +101,7 @@ function rpcFor(agentDir, cwd, fixture) {
 
 function repo(name) {
   const dir = mkdtempSync(path.join(tmpdir(), `h7-packed-${name}-`));
+  writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}\n');
   writeFileSync(path.join(dir, 'calc.js'), 'export const add = (a, b) => a - b;\n');
   writeFileSync(path.join(dir, 'test.mjs'), "import assert from 'node:assert/strict';\nimport { add } from './calc.js';\ntry { assert.equal(add(2, 3), 5); console.log(JSON.stringify({ case: 'add-positive', status: 'pass' })); } catch (error) { console.error(JSON.stringify({ case: 'add-positive', status: 'fail', message: String(error.message) })); process.exitCode = 1; }\n");
   execFileSync('git', ['-C', dir, 'init', '-q']);

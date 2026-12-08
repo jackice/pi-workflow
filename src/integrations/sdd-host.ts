@@ -169,7 +169,8 @@ export function scopeDigestOf(config: SddHostConfig): string {
 }
 
 export function readSddConfig(file: string): SddHostConfig {
-  return JSON.parse(readFileSync(file, 'utf8')) as SddHostConfig;
+  const config = JSON.parse(readFileSync(file, 'utf8')) as SddHostConfig;
+  return { ...config, scope: { ...config.scope, digest: scopeDigestOf(config) } };
 }
 
 export function writeSddResult(runDir: string, result: SddHostResult): string {
