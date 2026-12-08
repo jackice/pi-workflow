@@ -8,6 +8,7 @@ import { captureGitBaseline } from './src/evidence/scope.ts';
 import { createHash } from 'node:crypto';
 import type { GateContext } from './src/core/gates.ts';
 import { createPackedPlanPorts } from './src/integrations/packed-plan.ts';
+import { createSubagentsRuntimePorts } from './src/integrations/runtime-ports.ts';
 import { runH2E2E } from './src/integrations/e2e.ts';
 
 export default function piWorkflowExtension(pi: ExtensionAPI): void {
@@ -35,6 +36,7 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
       : undefined,
     repair: { maxRounds: 3 },
     ...(plan === undefined ? {} : { plan }),
+    runtime: createSubagentsRuntimePorts(pi as never),
   });
   pi.registerCommand('h2-e2e', {
     description: 'Run the packed H2-05 end-to-end fixture',

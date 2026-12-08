@@ -5,6 +5,8 @@ import { PlaybookRegistry } from '../playbooks/schema.ts';
 import { startRun, reduce, type WorkflowRun, type WorkflowEvent } from '../core/reducer.ts';
 import { WorkflowStore } from '../storage/store.ts';
 import { ControllerLock } from '../storage/controller-lock.ts';
+import { execFileSync } from 'node:child_process';
+import type { HostRuntimeOwner, HostRuntimePorts, HostRuntimeWorkspace } from './runtime-ports.ts';
 import type { PlanCoverageSpec } from '../plan/coverage.ts';
 import { runCommandPlan, type CommandPlanResult, type PlanDelegationPort, type PlanLeasePort } from '../plan/runner.ts';
 import type { GateContext } from '../core/gates.ts';
@@ -46,6 +48,7 @@ export interface WorkflowHostDeps {
   /** 打开 Annotate v2 内容绑定审批；缺省使用 native confirm。 */
   /** true=始终 Annotate；'auto'=按风险/内容复杂度；缺省 native。 */
   annotate?: boolean | 'auto';
+  runtime?: HostRuntimePorts | undefined;
   approvalUI?: (ctx: HostContext, input: { requestId: string; kind: ApprovalKind; title: string; content: string; displayedDigest: string }) => Promise<{ decision: 'approve' } | { decision: 'reject' } | { decision: 'close' } | { decision: 'feedback'; text: string } | undefined>;
   plan?: {
     spec: PlanCoverageSpec;
@@ -85,6 +88,7 @@ export interface WorkflowHostState {
   fanout?: FanoutRun | undefined;
   annotate?: AnnotateReviewCoordinator | undefined;
   controller?: { readonly lock: ControllerLock; readonly token: string; readonly runDir: string } | undefined;
+  runtime?: { readonly owner: HostRuntimeOwner; readonly workspace?: HostRuntimeWorkspace; readonly ownerRef: string } | undefined;
 }
 
 function text(value: string, details: unknown = null, isError = false) {
@@ -110,7 +114,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     if (state.repairLoop === undefined || state.repairFile === undefined) return;
     atomicWriteFile(state.repairFile, `${JSON.stringify(state.repairLoop.snapshot(), null, 2)}\n`);
   };
-  const create = (input: { goal: string; plan: boolean }, ctx: HostContext): WorkflowRun => {
+  const create = async (input: { goal: string; plan: boolean }, ctx: HostContext): Promise<WorkflowRun> => {
     const playbookId = input.plan ? deps.planPlaybookId : deps.defaultPlaybookId;
     const mode = input.plan ? 'plan' : 'coding';
     const configuredRisk = /-(simple|standard|complex)$/u.exec(playbookId)?.[1] as Risk | undefined;
@@ -127,8 +131,32 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     }
     const runId = randomUUID();
     const runDir = path.join(deps.agentDir, 'workflows', 'v2', 'runs', runId);
-    const controllerLock = new ControllerLock(runDir);
-    const controller = controllerLock.acquire({ sessionId: state.sessionId ?? 'unknown-session', generation: state.generation });
+    const ownerRef = state.sessionId ?? 'unknown-session';
+    let runtimeOwner: HostRuntimeOwner | undefined;
+    let runtimeWorkspace: HostRuntimeWorkspace | undefined;
+    if (deps.runtime !== undefined && mode === 'coding') {
+      let baseOid: string;
+      try { baseOid = execFileSync('git', ['-C', ctx.cwd, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); }
+      catch { throw new Error('RUNTIME_WORKSPACE_UNAVAILABLE: cwd is not a Git commit'); }
+      runtimeOwner = await deps.runtime.openOwner({ ownerRef, operationId: runId, nonce: randomUUID() });
+      try { runtimeWorkspace = await deps.runtime.openWorkspace({ ownerRef, operationId: runId, baseOid }); }
+      catch (error) {
+        try { await deps.runtime.closeOwner({ ownerRef, token: runtimeOwner.token }); } catch { /* best effort */ }
+        throw error;
+      }
+    }
+    let controllerLock: ControllerLock;
+    let controller;
+    try {
+      controllerLock = new ControllerLock(runDir);
+      controller = controllerLock.acquire({ sessionId: ownerRef, generation: state.generation });
+    } catch (error) {
+      if (deps.runtime !== undefined && runtimeOwner !== undefined) {
+        try { if (runtimeWorkspace !== undefined) await deps.runtime.closeWorkspace({ operationId: `${runId}-close`, ref: runtimeWorkspace.ref }); } catch { /* best effort */ }
+        try { await deps.runtime.closeOwner({ ownerRef, token: runtimeOwner.token }); } catch { /* best effort */ }
+      }
+      throw error;
+    }
     const store = new WorkflowStore(runDir);
     const started = startRun({
       id: runId,
@@ -146,6 +174,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     state.repairFile = path.join(path.dirname(store.journal.file), 'repair.json');
     state.approvalStore = new ApprovalStore(path.dirname(store.journal.file));
     state.controller = { lock: controllerLock, token: controller.token, runDir };
+    state.runtime = runtimeOwner === undefined ? undefined : { owner: runtimeOwner, ...(runtimeWorkspace === undefined ? {} : { workspace: runtimeWorkspace }), ownerRef };
     state.drafts = new ReadOnlyDrafts();
     state.fanout = undefined;
     state.annotate = deps.annotate !== undefined && deps.annotate !== false && pi.events !== undefined ? new AnnotateReviewCoordinator({ store: state.approvalStore }) : undefined;
@@ -171,14 +200,14 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         }
         if (command === 'start') {
           if (state.store !== undefined) throw new Error('a workflow run is already active; cancel or off first');
-          create({ goal: rest.join(' ').trim() || 'unspecified goal', plan: false }, ctx);
+          await create({ goal: rest.join(' ').trim() || 'unspecified goal', plan: false }, ctx);
           ctx.ui?.notify?.('workflow started', 'info');
           return;
         }
         if (command === 'plan') {
           if (rest.length === 0) throw new Error('usage: /workflow plan <goal>');
           if (state.store !== undefined) throw new Error('a workflow run is already active; finish or off first');
-          const run = create({ goal: rest.join(' '), plan: true }, ctx);
+          const run = await create({ goal: rest.join(' '), plan: true }, ctx);
           if (deps.plan !== undefined) {
             const result = await runCommandPlan({
               root: deps.plan.root ?? ctx.cwd,
@@ -243,6 +272,11 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         }
         if (command === 'off') {
           if (current()?.pendingHandoff !== undefined) throw new Error('pending handoff must settle before off');
+          if (deps.runtime !== undefined && state.runtime !== undefined) {
+            if (state.runtime.workspace !== undefined) await deps.runtime.closeWorkspace({ operationId: `${current()?.id ?? 'run'}-close`, ref: state.runtime.workspace.ref });
+            await deps.runtime.closeOwner({ ownerRef: state.runtime.ownerRef, token: state.runtime.owner.token });
+          }
+          state.runtime = undefined;
           state.controller?.lock.release(state.controller.token);
           state.controller = undefined;
           state.store = undefined;
@@ -283,7 +317,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       const run = current();
       if (run === undefined) return text('no active workflow', null, true);
       const action = String(params.action ?? 'status');
-      if (action === 'status') return text(JSON.stringify({ run, handoffPending: run.pendingHandoff !== undefined, approvals: state.approvals, ...(state.repairLoop === undefined ? {} : { repair: state.repairLoop.snapshot() }) }, null, 2), run);
+      if (action === 'status') return text(JSON.stringify({ run, handoffPending: run.pendingHandoff !== undefined, approvals: state.approvals, ...(state.runtime === undefined ? {} : { runtime: state.runtime }), ...(state.repairLoop === undefined ? {} : { repair: state.repairLoop.snapshot() }) }, null, 2), run);
       if (action === 'advance' || action === 'verify' || action === 'request_review') {
         const stageId = run.cursor.stageId;
         const step = typeof params.step === 'string' ? params.step : action;
@@ -399,6 +433,12 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
   });
 
   pi.on('session_shutdown', () => {
+    if (deps.runtime !== undefined && state.runtime !== undefined) {
+      void (async () => {
+        try { if (state.runtime?.workspace !== undefined) await deps.runtime?.closeWorkspace({ operationId: 'session-shutdown', ref: state.runtime.workspace.ref }); } catch { /* best effort */ }
+        try { await deps.runtime?.closeOwner({ ownerRef: state.runtime?.ownerRef ?? 'unknown-session', token: state.runtime?.owner.token ?? '' }); } catch { /* best effort */ }
+      })();
+    }
     if (state.controller !== undefined) {
       state.controller.lock.release(state.controller.token);
       state.controller = undefined;

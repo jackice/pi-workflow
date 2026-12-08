@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
+import { writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -627,5 +629,45 @@ test('[H6-03] annotate complex artifact still requires independent draft review'
     assert.equal(events.some((event) => event.name === 'pi-annotate:review:v2:open'), false);
   } finally {
     await rm(dir, { recursive: true, force: true });
+  }
+});
+
+
+test('[H6-03] host opens owner/workspace before start and closes them on off', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'host-runtime-'));
+  const repo = path.join(root, 'repo');
+  try {
+    execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: root });
+    execFileSync('git', ['config', 'user.email', 'h6@example.com'], { cwd: root });
+    execFileSync('git', ['config', 'user.name', 'H6'], { cwd: root });
+    writeFileSync(path.join(root, 'a.txt'), 'base');
+    execFileSync('git', ['add', '-A'], { cwd: root });
+    execFileSync('git', ['commit', '-qm', 'base'], { cwd: root });
+    const { api, handlers, commands, tools } = fakePi();
+    const calls: string[] = [];
+    createWorkflowHost(api as never, {
+      agentDir: path.join(root, 'agent'),
+      playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+      runtime: {
+        async openOwner(input) { calls.push(`owner:${input.operationId}`); return { token: 'owner-token', generation: 1 }; },
+        async closeOwner() { calls.push('owner-close'); },
+        async openWorkspace(input) { calls.push(`workspace:${input.baseOid.length}`); return { ref: { workspaceId: 'ws-1', generation: 1 }, root: path.join(root, 'ws') }; },
+        async closeWorkspace() { calls.push('workspace-close'); },
+      },
+    });
+    const ctx = Object.assign({}, context().ctx as object, { cwd: root }) as never;
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement', ctx);
+    assert.equal(calls.some((call) => call.startsWith('owner:')), true);
+    assert.equal(calls.some((call) => call.startsWith('workspace:')), true);
+    const status = (await tools.get('workflow')?.execute('s-1', { action: 'status' }, undefined, undefined, ctx)) as { content?: Array<{ text: string }> };
+    const parsedStatus = JSON.parse(status.content?.[0]?.text as string) as { runtime?: { workspace?: { ref?: { workspaceId?: string } } } };
+    assert.equal(parsedStatus.runtime?.workspace?.ref?.workspaceId, 'ws-1');
+    await commands.get('workflow')?.('off', ctx);
+    assert.deepEqual(calls.slice(-2), ['workspace-close', 'owner-close']);
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });

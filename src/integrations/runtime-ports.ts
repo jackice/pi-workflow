@@ -1,0 +1,81 @@
+import { randomUUID } from 'node:crypto';
+
+export interface HostRuntimeOwner {
+  readonly token: string;
+  readonly generation: number;
+}
+
+export interface HostRuntimeWorkspace {
+  readonly ref: { readonly workspaceId: string; readonly generation: number };
+  readonly root: string;
+}
+
+export interface HostRuntimePorts {
+  openOwner(input: { ownerRef: string; operationId: string; nonce: string }): Promise<HostRuntimeOwner>;
+  closeOwner(input: { ownerRef: string; token: string }): Promise<void>;
+  openWorkspace(input: { ownerRef: string; operationId: string; baseOid: string }): Promise<HostRuntimeWorkspace>;
+  closeWorkspace(input: { operationId: string; ref: HostRuntimeWorkspace['ref'] }): Promise<void>;
+}
+
+interface EventsApi {
+  events?: {
+    on(topic: string, handler: (payload: unknown) => void): (() => void) | void;
+    emit(topic: string, payload: unknown): void;
+  };
+}
+
+const PREFIX = 'jackice:subagents:v1:';
+
+/** 通过 subagents 公开事件协议接入 owner/workspace；缺 peer 时失败而不是回退到无管理执行。 */
+export function createSubagentsRuntimePorts(pi: EventsApi, options: { timeoutMs?: number } = {}): HostRuntimePorts {
+  const events = pi.events;
+  let epoch: string | undefined;
+  const request = (method: string, params: Record<string, unknown>, useEpoch = true): Promise<unknown> => {
+    if (events === undefined) return Promise.reject(new Error('SUBAGENTS_UNAVAILABLE: no extension event bus'));
+    return new Promise((resolve, reject) => {
+      const id = randomUUID();
+      const timeout = options.timeoutMs ?? 10_000;
+      const timer = setTimeout(() => { off?.(); reject(new Error(`SUBAGENTS_TIMEOUT:${method}`)); }, timeout);
+      const off = events.on(`${PREFIX}reply:${id}`, (payload) => {
+        clearTimeout(timer);
+        off?.();
+        const reply = payload as { ok?: boolean; result?: unknown; error?: { code?: string; message?: string } } | null;
+        if (reply?.ok === true) resolve(reply.result);
+        else reject(new Error(reply?.error?.code ?? 'SUBAGENTS_ERROR'));
+      });
+      events.emit(`${PREFIX}request`, { v: 1, id, method, params, ...(useEpoch && epoch !== undefined ? { epoch } : {}) });
+    });
+  };
+  const ensureEpoch = async (): Promise<string> => {
+    if (epoch !== undefined) return epoch;
+    const hello = await request('hello', {}, false) as { epoch?: string; methods?: string[] };
+    if (typeof hello.epoch !== 'string' || !hello.methods?.includes('owner.open') || !hello.methods.includes('workspace.open')) {
+      throw new Error('SUBAGENTS_RUNTIME_PROTOCOL_UNAVAILABLE');
+    }
+    epoch = hello.epoch;
+    return epoch;
+  };
+  return {
+    async openOwner(input) {
+      await ensureEpoch();
+      const result = await request('owner.open', input) as { token?: string; generation?: number };
+      if (typeof result.token !== 'string' || !Number.isInteger(result.generation)) throw new Error('OWNER_OPEN_INVALID');
+      return { token: result.token, generation: result.generation as number };
+    },
+    async closeOwner(input) {
+      await ensureEpoch();
+      await request('owner.release', { token: input.token });
+      await request('owner.close', { token: input.token });
+    },
+    async openWorkspace(input) {
+      await ensureEpoch();
+      const result = await request('workspace.open', { operationId: input.operationId, baseOid: input.baseOid }) as { workspaceRef?: { workspaceId?: string; generation?: number }; root?: string };
+      if (result.workspaceRef?.workspaceId === undefined || !Number.isInteger(result.workspaceRef.generation) || typeof result.root !== 'string') throw new Error('WORKSPACE_OPEN_INVALID');
+      return { ref: { workspaceId: result.workspaceRef.workspaceId, generation: result.workspaceRef.generation as number }, root: result.root };
+    },
+    async closeWorkspace(input) {
+      await ensureEpoch();
+      await request('workspace.close', { operationId: input.operationId, workspaceId: input.ref.workspaceId, generation: input.ref.generation, disposition: 'retain' });
+    },
+  };
+}
