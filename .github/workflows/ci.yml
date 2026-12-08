@@ -26,7 +26,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '25'
+      - uses: oven-sh/setup-bun@v2
       - run: npm install --no-audit --no-fund
+      - run: bun run build
       - run: npm test
       - run: npx tsc -p tsconfig.json --noEmit
       - run: node --experimental-strip-types scripts/h5-performance.mjs --out performance-result.json
