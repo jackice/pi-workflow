@@ -25,13 +25,14 @@ for (const file of ['auth.json', 'models.json']) if (existsSync(path.join(source
 const usage = [];
 let call = 0;
 
-function runPi(name, cwd, prompt) {
+function runPi(name, cwd, prompt, options = {}) {
   const id = ++call;
   let stdout = '';
   let stderr = '';
   let exitCode = 0;
   try {
-    stdout = execFileSync('pi', ['--agent-dir', agentDir, '--session-dir', path.join(root, `sessions-${id}`), '--no-extensions',
+    const sessionDir = options.reviewer === true ? mkdtempSync(path.join(tmpdir(), 'h7-reviewer-')) : path.join(root, `sessions-${id}`);
+    stdout = execFileSync('pi', ['--agent-dir', agentDir, '--session-dir', sessionDir, '--no-extensions', ...(options.reviewer === true ? ['--tools', 'read,grep,find,ls'] : []),
       '--no-context-files', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-mcp',
       '--model', model, '--mode', 'json', '-p', prompt], { cwd, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir }, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   } catch (error) {
@@ -43,11 +44,18 @@ function runPi(name, cwd, prompt) {
   writeFileSync(path.join(outDir, `${name}-${id}.stderr.log`), stderr);
   let cost = 0;
   let tokens = 0;
+  let input = 0;
+  let output = 0;
   for (const line of stdout.split('\n')) {
     if (!line.startsWith('{')) continue;
-    try { const event = JSON.parse(line); const u = event?.message?.usage ?? event?.usage; if (u && typeof u.totalTokens === 'number') { cost = u.cost?.total ?? cost; tokens = u.totalTokens; } } catch { /* ignore */ }
+    try {
+      const event = JSON.parse(line);
+      if (event?.type !== 'message_end' || event?.message?.role !== 'assistant' || event.message.usage === undefined) continue;
+      const u = event.message.usage;
+      input += u.input ?? 0; output += u.output ?? 0; tokens += u.totalTokens ?? 0; cost += u.cost?.total ?? 0;
+    } catch { /* ignore */ }
   }
-  usage.push({ name, exitCode, tokens, cost });
+  usage.push({ name, exitCode, input, output, tokens, cost });
   return { stdout, stderr, exitCode, text: stdout };
 }
 
@@ -64,24 +72,37 @@ function repo(name, files = {}) {
 }
 
 const addCheck = (id) => ({ id, argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 60000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js'], regression: { id: 'add', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] } });
-const multiplyCheck = (id) => ({ id, argv: ['node', 'multiply.test.mjs'], cwd: '.', timeoutMs: 60000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js', 'multiply.test.mjs'], regression: { id: 'multiply', expectedFailure: 'Expected values to be strictly equal', testInputs: ['multiply.test.mjs'] } });
+const multiplyCheck = (id) => ({ id, argv: ['node', 'multiply.test.mjs'], cwd: '.', timeoutMs: 60000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js', 'multiply.test.mjs'], regression: { id: 'multiply', expectedFailure: 'MULTIPLY_MISSING', testInputs: ['multiply.test.mjs'] } });
 const integration = { id: 'integration', argv: ['node', 'all-tests.mjs'], cwd: '.', timeoutMs: 60000, expectedExitCodes: [0], purpose: 'local-test', phase: 'integration', dispatchInputs: ['test.mjs', 'multiply.test.mjs'] };
 
 function parseReview(stdout) {
-  const quoted = (name) => new RegExp(`\\\\?"${name}\\\\?"\\s*:\\s*\\\\?"(pass|fail)\\\\?"`);
-  const verdict = quoted('verdict').exec(stdout)?.[1];
-  const spec = quoted('spec').exec(stdout)?.[1];
-  const quality = quoted('quality').exec(stdout)?.[1];
-  if (verdict !== 'pass' && verdict !== 'fail') return undefined;
-  return { verdict, dimensions: { spec: spec ?? 'fail', quality: quality ?? 'fail' }, schemaValid: true };
+  const events = [];
+  for (const line of stdout.split('\n')) {
+    if (!line.startsWith('{')) continue;
+    try { events.push(JSON.parse(line)); } catch { /* ignore */ }
+  }
+  for (const event of events.reverse()) {
+    if (event?.type !== 'message_end' || event?.message?.role !== 'assistant') continue;
+    const text = (event.message.content ?? []).filter((part) => part?.type === 'text').map((part) => part.text).join('');
+    const match = text.match(/\{[\s\S]*\}/);
+    if (match === null) continue;
+    try {
+      const report = JSON.parse(match[0]);
+      if (report?.version !== 1) continue;
+      if (report?.verdict !== 'pass' && report?.verdict !== 'fail') continue;
+      if (typeof report.summary !== 'string' || !Array.isArray(report.findings)) continue;
+      return { verdict: report.verdict, dimensions: report.dimensions ?? {}, schemaValid: true };
+    } catch { /* keep looking */ }
+  }
+  return undefined;
 }
 
 function reviewPrompt(task, digest) {
   return [
     `You are an independent reviewer for task ${task.id}.`,
     `Review package digest: ${digest}.`,
-    'Inspect the current repository diff and run the repository tests yourself.',
-    'Return ONLY a JSON object with keys: verdict ("pass" or "fail"), dimensions {spec:"pass"|"fail",quality:"pass"|"fail"}, summary (string), findings (array).',
+    'Inspect the current repository diff and judged whether the task is correctly implemented; do not modify files.',
+    'Return ONLY a JSON object with keys: version:1, verdict ("pass" or "fail"), dimensions {spec:"pass"|"fail",quality:"pass"|"fail"}, summary (string), findings (array).',
   ].join('\n');
 }
 
@@ -105,7 +126,7 @@ async function runFixture(name, tasks, checks, allowedPaths, prompts, integratio
       },
       async review({ task, package: pkg }) {
         reviewId += 1;
-        const response = runPi(`${name}-${task.id}-review`, dir, reviewPrompt(task, pkg.digest));
+        const response = runPi(`${name}-${task.id}-review`, dir, reviewPrompt(task, pkg.digest), { reviewer: true });
         const report = parseReview(response.text);
         return {
           fresh: true, reused: false, cleanup: response.exitCode === 0 ? 'confirmed' : 'unknown',
@@ -120,13 +141,13 @@ async function runFixture(name, tasks, checks, allowedPaths, prompts, integratio
       },
       integrationCheck,
       async finalReview({ packages }) {
-        const response = runPi(`${name}-final-review`, dir, `${reviewPrompt({ id: 'final' }, packages.map((item) => item.digest).join(','))}`);
+        const response = runPi(`${name}-final-review`, dir, `${reviewPrompt({ id: 'final' }, packages.map((item) => item.digest).join(','))}`, { reviewer: true });
         const report = parseReview(response.text);
         return { fresh: true, reused: false, cleanup: response.exitCode === 0 ? 'confirmed' : 'unknown', verdict: report?.verdict === 'pass' ? 'pass' : 'fail', schemaValid: report !== undefined, attempt: { runId: `${name}-final`, attemptId: 'final' } };
       },
     },
   });
-  return { name, dir, status: result.status, reasons: result.reasons, completed: result.completed, evidence: Object.fromEntries(Object.entries(result.evidence).map(([key, value]) => [key, { red: value.red.exitCode, green: value.green.exitCode }])) };
+  return { name, dir, status: result.status, reasons: result.reasons, completed: result.completed, evidence: Object.fromEntries(Object.entries(result.evidence).map(([key, value]) => [key, { red: { exitCode: value.red.exitCode, stderr: value.red.stderr, stderrHash: value.red.stderrHash }, green: { exitCode: value.green.exitCode, stderr: value.green.stderr } }])) };
 }
 
 const taskA = { id: 'task-a', title: 'fix add', briefRef: 'brief-a', briefDigest: 'a'.repeat(64), acceptance: ['test.mjs passes'], dependencies: [], ownedPaths: ['calc.js'], checkIds: ['add'], status: 'pending', round: 1, evidenceIds: [] };
@@ -146,7 +167,7 @@ try {
       green: 'Fix calc.js so add(a,b) returns the sum. Do not modify test.mjs. Run node test.mjs and reply DONE when it passes.',
     },
     'task-b': {
-      red: 'Create multiply.test.mjs with exactly this structure: import assert from "node:assert/strict"; import * as calc from "./calc.js"; try { assert.equal(typeof calc.multiply, "function"); assert.equal(calc.multiply(3, 4), 12); assert.equal(calc.multiply(2, 5), 10); console.log("multiply pass"); } catch (error) { console.error(String(error.message)); process.exitCode = 1; }. Do not edit calc.js yet. Run node multiply.test.mjs to confirm it fails with an assertion, then reply DONE.',
+      red: 'Create multiply.test.mjs with exactly this structure: import assert from "node:assert/strict"; import * as calc from "./calc.js"; try { assert.equal(calc.add(2, 3), 5, "PREDECESSOR_ADD_NOT_RESTORED"); assert.equal(typeof calc.multiply, "function", "MULTIPLY_MISSING"); assert.equal(calc.multiply(3, 4), 12); assert.equal(calc.multiply(2, 5), 10); console.log("multiply pass"); } catch (error) { console.error(String(error.message)); process.exitCode = 1; }. Do not edit calc.js yet. Run node multiply.test.mjs to confirm it fails with an assertion, then reply DONE.',
       green: 'Add and export multiply(a,b) to calc.js. Do not modify any test file. Run node multiply.test.mjs and reply DONE when it passes.',
     },
   }, integration));

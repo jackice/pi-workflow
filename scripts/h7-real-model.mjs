@@ -66,8 +66,11 @@ function run(name, cwd, prompt, extensions = [], extraEnv = {}) {
     if (!line.startsWith('{')) continue;
     try {
       const event = JSON.parse(line);
-      const value = event?.message?.usage ?? event?.usage;
-      if (value && typeof value.input === 'number') usage = value;
+      if (event?.type !== 'message_end' || event?.message?.role !== 'assistant' || event.message.usage === undefined) continue;
+      const value = event.message.usage;
+      usage.input += value.input ?? 0; usage.output += value.output ?? 0;
+      usage.cacheRead += value.cacheRead ?? 0; usage.cacheWrite += value.cacheWrite ?? 0;
+      usage.totalTokens += value.totalTokens ?? 0; usage.cost += value.cost?.total ?? 0;
     } catch { /* ignore non-JSON lines */ }
   }
   return { name, exitCode, durationMs: Date.now() - started, usage, usedTask: stdout.includes('"toolName":"task"'), stdout, stderr };

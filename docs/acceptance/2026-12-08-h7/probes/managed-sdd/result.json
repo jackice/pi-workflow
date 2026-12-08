@@ -7,74 +7,96 @@
     {
       "name": "feature-simple-task-a-red",
       "exitCode": 0,
-      "tokens": 1970,
-      "cost": 0.00010885799999999998
+      "input": 1690,
+      "output": 190,
+      "tokens": 3672,
+      "cost": 0.00037287599999999996
     },
     {
       "name": "feature-simple-task-a-green",
       "exitCode": 0,
-      "tokens": 2560,
-      "cost": 0.00007231200000000001
+      "input": 2396,
+      "output": 359,
+      "tokens": 10691,
+      "cost": 0.0005986079999999999
     },
     {
       "name": "feature-simple-task-a-review",
       "exitCode": 0,
-      "tokens": 10034,
-      "cost": 0.00033206399999999997
+      "input": 13367,
+      "output": 3472,
+      "tokens": 52295,
+      "cost": 0.004194618
     },
     {
       "name": "feature-simple-final-review",
       "exitCode": 0,
-      "tokens": 23067,
-      "cost": 0.0004461119999999999
+      "input": 9941,
+      "output": 2214,
+      "tokens": 41211,
+      "cost": 0.0029067179999999995
     },
     {
       "name": "complex-two-task-task-a-red",
       "exitCode": 0,
-      "tokens": 1880,
-      "cost": 0.000058008
+      "input": 1690,
+      "output": 169,
+      "tokens": 3651,
+      "cost": 0.000360276
     },
     {
       "name": "complex-two-task-task-a-green",
       "exitCode": 0,
-      "tokens": 2307,
-      "cost": 0.000027978
+      "input": 2285,
+      "output": 340,
+      "tokens": 10561,
+      "cost": 0.000570558
     },
     {
       "name": "complex-two-task-task-a-review",
       "exitCode": 0,
-      "tokens": 20381,
-      "cost": 0.000452382
+      "input": 11302,
+      "output": 2882,
+      "tokens": 62952,
+      "cost": 0.0035708040000000003
     },
     {
       "name": "complex-two-task-task-b-red",
       "exitCode": 0,
-      "tokens": 2293,
-      "cost": 0.000072144
+      "input": 5948,
+      "output": 402,
+      "tokens": 8910,
+      "cost": 0.00114108
     },
     {
       "name": "complex-two-task-task-b-green",
       "exitCode": 0,
-      "tokens": 2440,
-      "cost": 0.000078978
+      "input": 1515,
+      "output": 260,
+      "tokens": 6127,
+      "cost": 0.00039630599999999997
     },
     {
       "name": "complex-two-task-task-b-review",
       "exitCode": 0,
-      "tokens": 52863,
-      "cost": 0.004219014
+      "input": 7534,
+      "output": 6744,
+      "tokens": 28870,
+      "cost": 0.005220275999999999
     },
     {
       "name": "complex-two-task-final-review",
       "exitCode": 0,
-      "tokens": 13484,
-      "cost": 0.0006726239999999999
+      "input": 27227,
+      "output": 7265,
+      "tokens": 113724,
+      "cost": 0.008680746
     }
   ],
   "results": [
     {
       "name": "feature-simple",
-      "dir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-managed-sdd-YYLr3h/feature-simple",
+      "dir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-managed-sdd-pfmmPb/feature-simple",
       "status": "completed",
       "reasons": [],
       "completed": [
@@ -82,14 +104,21 @@
       ],
       "evidence": {
         "task-a": {
-          "red": 1,
-          "green": 0
+          "red": {
+            "exitCode": 1,
+            "stderr": "{\"case\":\"add-positive\",\"status\":\"fail\",\"message\":\"Expected values to be strictly equal:\\n\\n-1 !== 5\\n\"}\n",
+            "stderrHash": "fa82bb604a0c2200d8dd8ac82975b58cb8ae48f85e4190e2551ec0c953b50c15"
+          },
+          "green": {
+            "exitCode": 0,
+            "stderr": ""
+          }
         }
       }
     },
     {
       "name": "complex-two-task",
-      "dir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-managed-sdd-YYLr3h/complex-two-task",
+      "dir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-managed-sdd-pfmmPb/complex-two-task",
       "status": "completed",
       "reasons": [],
       "completed": [
@@ -98,17 +127,31 @@
       ],
       "evidence": {
         "task-a": {
-          "red": 1,
-          "green": 0
+          "red": {
+            "exitCode": 1,
+            "stderr": "{\"case\":\"add-positive\",\"status\":\"fail\",\"message\":\"Expected values to be strictly equal:\\n\\n-1 !== 5\\n\"}\n",
+            "stderrHash": "fa82bb604a0c2200d8dd8ac82975b58cb8ae48f85e4190e2551ec0c953b50c15"
+          },
+          "green": {
+            "exitCode": 0,
+            "stderr": ""
+          }
         },
         "task-b": {
-          "red": 1,
-          "green": 0
+          "red": {
+            "exitCode": 1,
+            "stderr": "MULTIPLY_MISSING\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n\n",
+            "stderrHash": "05acbac078f31349a6fba50f9c42f67ab76222d1d8576e325c63c75920b0e995"
+          },
+          "green": {
+            "exitCode": 0,
+            "stderr": ""
+          }
         }
       }
     }
   ],
   "ok": true,
-  "totalCost": 0.006540474,
-  "generatedAt": "2026-12-08T08:30:33.400Z"
+  "totalCost": 0.028012866,
+  "generatedAt": "2026-12-08T09:19:46.094Z"
 }

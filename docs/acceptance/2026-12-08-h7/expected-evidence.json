@@ -4,8 +4,8 @@
     "pi": "1.8.0",
     "node": "v25.9.0",
     "planSha256": "9f96b3834d9906342afddc1a29e6e1c031814bff88afc66cd8e396cfca12ba12",
-    "workflowHead": "a27131800e91054ac530d9e7f434e6beaa34d839",
-    "subagentsHead": "7df72bb5ec404d1e63b5ee0d4a1e6de65b052279"
+    "workflowHead": "839ac2013d859ae791b61d8b3fe802563aa485e0",
+    "subagentsHead": "26a8f294f1e76bb30222cf5362f660c8c0dd8a09"
   },
   "items": [
     {
@@ -16,19 +16,35 @@
       "evidence": [
         {
           "path": "2026-12-08-h7/probes/preflight/workflow-tests.log",
-          "sha256": "78a2c4f35664c7925bc8c1e763ba15136f977be4d6a26a6c64a1180419cd6e4e"
+          "sha256": "d74325b95ca2673977b0d0920f3ad8f084db61d9f8441a9455b291aff79fd4f8"
+        },
+        {
+          "path": "2026-12-08-h7/probes/preflight/workflow-tests.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
         },
         {
           "path": "2026-12-08-h7/probes/preflight/workflow-tsc.log",
           "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         },
         {
+          "path": "2026-12-08-h7/probes/preflight/workflow-tsc.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        {
           "path": "2026-12-08-h7/probes/preflight/subagents-tests.log",
-          "sha256": "d1d1f896c0a269b04d325c3644df84fac7883bd2597c0a3276ba911c80b32a6e"
+          "sha256": "fffb18ee6437fde43619f53c435afbc13dcac0ae82e860a1354900658be8de0a"
+        },
+        {
+          "path": "2026-12-08-h7/probes/preflight/subagents-tests.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
         },
         {
           "path": "2026-12-08-h7/probes/preflight/subagents-tsc.log",
           "sha256": "38ac890c60e7f38d59ddfb410325cdfb5fca83c9411765c5481754e01c021630"
+        },
+        {
+          "path": "2026-12-08-h7/probes/preflight/subagents-tsc.exit",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
         },
         {
           "path": "2026-12-08-h7/probes/preflight/performance.json",
@@ -44,31 +60,110 @@
       "id": "H7-02",
       "phase": "candidate",
       "requiredAt": "H7-02",
-      "status": "PASS",
+      "status": "FAIL",
       "evidence": [
         {
           "path": "2026-12-08-h7/probes/managed-sdd/result.json",
-          "sha256": "059a33bbeee2fc2b284a6d5f88e27824a0bbb8244879c1051b63157cad4468a1"
+          "sha256": "9837db0120401a444aeac5dc8b49fa6373487280b490edfa1002a60148d114cd"
         },
         {
           "path": "2026-12-08-h7/probes/real-model/result.json",
           "sha256": "bb073c5c6bff97a9e7cf4fef2673d260c0db7f04d9c935c77754cd0c7ab4eb09"
+        },
+        {
+          "path": "2026-12-08-h7/probes/real-model/bug-fix.jsonl",
+          "sha256": "c58b5b801ef6134062e3cfabc2ec73fe3ce53560f731be62935b96856db105a4"
+        },
+        {
+          "path": "2026-12-08-h7/probes/real-model/complex-two-task-a.jsonl",
+          "sha256": "8e37f79a53f07c483c86bf2ee3b30ad16e46a7ce59537dc4595727527b25a65a"
+        },
+        {
+          "path": "2026-12-08-h7/probes/real-model/complex-two-task-b.jsonl",
+          "sha256": "24e9ba0ffe3c9b280f1f733004819414b34b0676fb19aa78e410151eb54a5720"
+        },
+        {
+          "path": "2026-12-08-h7/probes/real-model/feature-simple.jsonl",
+          "sha256": "fd74abc4a1140e778c9d65d927791f47eb5d8ff726dffe8940ff012134f93940"
+        },
+        {
+          "path": "2026-12-08-h7/probes/real-model/investigation.jsonl",
+          "sha256": "f7b50d16b5001b5a6ad387a9418a940b9063eacebd820487c41a73cac86b7fa1"
+        },
+        {
+          "path": "2026-12-08-h7/probes/real-model/writing.jsonl",
+          "sha256": "402c5417958a8054b425671e35609250f7eb227942d02a696c87c6f3cb7d1c07"
+        },
+        {
+          "path": "2026-12-08-h7/probes/managed-sdd/complex-two-task-final-review-11.jsonl",
+          "sha256": "c1e583e35841c2ade4befa248b5d4b376d9b6294e7e270d1750f8388237b0af9"
+        },
+        {
+          "path": "2026-12-08-h7/probes/managed-sdd/complex-two-task-task-a-green-6.jsonl",
+          "sha256": "e63fbc1b7967b70140d0d5a6f2ed0bc94d2e79610094caa46cd40d64061bfecf"
+        },
+        {
+          "path": "2026-12-08-h7/probes/managed-sdd/complex-two-task-task-a-red-5.jsonl",
+          "sha256": "8d9ac59593e8c59d929dd96653bfe9b5056b3e7a55c79776efae3702b7ee360b"
+        },
+        {
+          "path": "2026-12-08-h7/probes/managed-sdd/complex-two-task-task-a-review-7.jsonl",
+          "sha256": "6dca1bc02453da0d358f43d411cb2ee38ea3715d34011de91391d9630b345454"
+        },
+        {
+          "path": "2026-12-08-h7/probes/managed-sdd/complex-two-task-task-b-green-9.jsonl",
+          "sha256": "cdd23df344cf8336bc4c4335fdf61440133afb1c5cdd22d418fddb6d69e1b982"
+        },
+        {
+          "path": "2026-12-08-h7/probes/managed-sdd/complex-two-task-task-b-red-8.jsonl",
+          "sha256": "e8633fd00778ae5551f2a37170d977e5269f61bfcd9dcbc5d1aad98a9ff4d12a"
+        },
+        {
+          "path": "2026-12-08-h7/probes/managed-sdd/complex-two-task-task-b-review-10.jsonl",
+          "sha256": "4c0c28b0a32bad569e5772721110f834d9363dbb0d2ca4ce78545392ea1d64a9"
+        },
+        {
+          "path": "2026-12-08-h7/probes/managed-sdd/feature-simple-final-review-4.jsonl",
+          "sha256": "f2c0ede0ced31372c689232344b45bb6dc050ca6f3da08300272feddb736f0c7"
+        },
+        {
+          "path": "2026-12-08-h7/probes/managed-sdd/feature-simple-task-a-green-2.jsonl",
+          "sha256": "c00a4535b0a7d30444e4208dab6b45a4e7b64a1a6eacf99e9b84bb956f30afe2"
+        },
+        {
+          "path": "2026-12-08-h7/probes/managed-sdd/feature-simple-task-a-red-1.jsonl",
+          "sha256": "f3eedaf8b720c421747b9028f740ef9fe8f5e5de1d841ad3ecf2435d85deb2a1"
+        },
+        {
+          "path": "2026-12-08-h7/probes/managed-sdd/feature-simple-task-a-review-3.jsonl",
+          "sha256": "12bd4b3362f31c3d38d70ef3d6dc3b9991aaace6cffe18cef93600740cf44b67"
         }
-      ]
+      ],
+      "reason": "FIXTURE_NOT_PACKED: managed SDD imported src engine, not packed workflow bundle; direct fixtures used no workflow extension"
     },
     {
       "id": "H7-03",
       "phase": "candidate",
       "requiredAt": "H7-03",
-      "status": "NOT_RUN",
-      "reason": "depends_on_H7-02_pass_and_independent_review"
+      "status": "FAIL",
+      "reason": "INDEPENDENT_REVIEW_BLOCKED: P1 fixture-not-packed, review parsing, predecessor dependency, usage provenance",
+      "evidence": [
+        {
+          "path": "2026-12-08-h7/reviews/h7-candidate-review.md",
+          "sha256": "ab0ecf5a3b07238c220d4fa81aa374406a797987e5ced438ec90a74ee11e143e"
+        },
+        {
+          "path": "2026-12-08-h7/probes/preflight/production-state.json",
+          "sha256": "c33fab0516f6a5361d34a44a51a8f54a1ac0140da3d740bb27794852e9a0c2a9"
+        }
+      ]
     },
     {
       "id": "H7-04",
       "phase": "production",
       "requiredAt": "H7-04",
       "status": "NOT_RUN",
-      "reason": "depends_on_H7-03_candidate_and_authorization"
+      "reason": "depends_on_H7-03_pass_and_user_authorization"
     }
   ]
 }

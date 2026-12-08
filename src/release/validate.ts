@@ -59,10 +59,22 @@ function hashFile(file: string): string {
   return createHash('sha256').update(readFileSync(file)).digest('hex');
 }
 
+const REQUIRED: Readonly<Record<ReleasePhase, readonly string[]>> = {
+  preflight: ['H7-01'],
+  candidate: ['H7-01', 'H7-02', 'H7-03'],
+  production: ['H7-01', 'H7-02', 'H7-03', 'H7-04'],
+};
+
 export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: string; phase: ReleasePhase }): ValidationResult {
   const included = input.manifest.items.filter((item) => PHASES.indexOf(item.phase) <= PHASES.indexOf(input.phase));
   const excluded = input.manifest.items.filter((item) => PHASES.indexOf(item.phase) > PHASES.indexOf(input.phase));
   const blockers: string[] = [];
+  for (const id of REQUIRED[input.phase]) {
+    const matches = input.manifest.items.filter((item) => item.id === id);
+    if (matches.length === 0) blockers.push(`${id}:MISSING`);
+    else if (matches.length > 1) blockers.push(`${id}:DUPLICATE`);
+    else if (PHASES.indexOf(matches[0]!.phase) > PHASES.indexOf(input.phase)) blockers.push(`${id}:PHASE_AFTER:${matches[0]!.phase}`);
+  }
   const counts: Record<ReleaseStatus, number> = { PASS: 0, FAIL: 0, NOT_RUN: 0 };
   for (const item of included) {
     counts[item.status] += 1;

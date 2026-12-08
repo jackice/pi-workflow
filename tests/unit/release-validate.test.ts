@@ -55,3 +55,19 @@ test('[H7-01] PASS requires evidence and matching hash; unsafe paths rejected', 
     assert.throws(() => loadReleaseManifest('/missing'), undefined);
   } finally { env.cleanup(); }
 });
+
+test('[H7-01] missing required phase IDs fail closed', () => {
+  const env = setup();
+  try {
+    const withoutCandidate = { ...env.manifest, items: env.manifest.items.filter((item) => item.id !== 'H7-03') };
+    const candidate = validateRelease({ manifest: withoutCandidate, docsRoot: env.docs, phase: 'candidate' });
+    assert.equal(candidate.ok, false);
+    assert.ok(candidate.blockers.includes('H7-03:MISSING'));
+    const withoutProduction = { ...env.manifest, items: env.manifest.items.filter((item) => item.id !== 'H7-04') };
+    const production = validateRelease({ manifest: withoutProduction, docsRoot: env.docs, phase: 'production' });
+    assert.equal(production.ok, false);
+    assert.ok(production.blockers.includes('H7-04:MISSING'));
+    const duplicate = { ...env.manifest, items: [...env.manifest.items, env.manifest.items[0]!] };
+    assert.ok(validateRelease({ manifest: duplicate, docsRoot: env.docs, phase: 'preflight' }).blockers.includes('H7-01:DUPLICATE'));
+  } finally { env.cleanup(); }
+});

@@ -2,19 +2,20 @@
   "phase": "candidate",
   "ok": false,
   "blockers": [
-    "H7-03:NOT_RUN:depends_on_H7-02_pass_and_independent_review"
+    "H7-02:FAIL:FIXTURE_NOT_PACKED: managed SDD imported src engine, not packed workflow bundle; direct fixtures used no workflow extension",
+    "H7-03:FAIL:INDEPENDENT_REVIEW_BLOCKED: P1 fixture-not-packed, review parsing, predecessor dependency, usage provenance"
   ],
   "included": [
     "H7-01:PASS",
-    "H7-02:PASS",
-    "H7-03:NOT_RUN"
+    "H7-02:FAIL",
+    "H7-03:FAIL"
   ],
   "excluded": [
     "H7-04:NOT_RUN"
   ],
   "counts": {
-    "PASS": 2,
-    "FAIL": 0,
-    "NOT_RUN": 1
+    "PASS": 1,
+    "FAIL": 2,
+    "NOT_RUN": 0
   }
 }
