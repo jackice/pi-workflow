@@ -121,3 +121,13 @@ H2-04 门禁测试：workflow 57/57（含新增 6 项 gate 矩阵测试）。审
 - 测试：repair loop 4 项 + Host 集成 1 项；总测试 67/67，typecheck 通过。
 
 剩余：审批 UI 编排、真实 packed A12/A15/A21、HC10。
+
+### 审批编排（本轮）
+
+- `ApprovalStore`：durable request 绑定 run/session/generation/revision/targetDigest/displayedDigest/依赖摘要与完整正文；write-once。
+- `decide` 校验窗口 revision/generation/target/displayedBytes；重复相同 decision 幂等，冲突终态拒绝。
+- 无 UI 不批准：关闭待决窗口并 `APPROVAL_UI_REQUIRED`；close/feedback/reject 均不产生批准。
+- 过期/关闭窗口不能转 approved；完整 bytes 传给 UI，UI 收到同一 displayedDigest。
+- 测试：approval 3 项；总测试 70/70，typecheck 通过。
+
+剩余：Host `/workflow approve` 接线、真实 packed A12/A15/A21、HC10。
