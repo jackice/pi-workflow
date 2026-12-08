@@ -34,6 +34,17 @@
 | 回归 | 旧 Task standalone 全量 383/383；typecheck 通过 |
 | 测试 | 新增 workspace service 2 项、SDK 越界写 1 项、mutation path 提取 |
 
+### H3-03 完整 SDD 接线
+
+| 能力 | 证据 |
+|---|---|
+| 审批依赖 | scope/spec/plan/check-manifest target digest + revision 必须与当前一致；plan 依赖 spec/check manifest 摘要 |
+| 冻结清单 | `freezeSddManifests` 绑定任务依赖/ownedPaths/checks 与 check argv/退出码/regression |
+| 审批前无 writer | readiness 不通过直接 blocked，implementer 调用数 0 |
+| 预算下界 | 每 Task 4 attempts（red/green/spec review/quality review）+ final review |
+| 执行 | `runComplexSdd` 复用串行 SDD：真实 Red/Green、review 修复、integration/final review、scope |
+| 测试 | 3 项 readiness/闭环/审批前零 writer；总测试 78/78 |
+
 ## 验证
 
 - pi-workflow：75/75 单元/契约，tsc 通过。
