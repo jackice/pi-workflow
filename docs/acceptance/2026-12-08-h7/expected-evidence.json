@@ -8,7 +8,7 @@
     "subagentsHead": "07d452f82d02425ecce4a1f8cc72b587201ba6a1",
     "bundles": {
       "workflow": "afa95349513922c3cb50bbcc56c8ff42130f8fa560aab60be20b36437b4a7a00",
-      "subagents": "5ce439562168bdbf3cc72b054cbe503b6816715fd287fa1e3418fe5366ba7e3b"
+      "subagents": "0dcde62e423b5abfbf7f8bf497d0d5939d409cdbbc2a42226ce9958a2c9b0069"
     }
   },
   "items": [
@@ -72,15 +72,15 @@
       "evidence": [
         {
           "path": "2026-12-08-h7/probes/packed-sdd/complex-two-task.jsonl",
-          "sha256": "cc9af92dbc0cd39ea7cf028b3ea27db44ca83da97b12c675196fac3ba775c6de"
+          "sha256": "d1a73bf14c0af16e60b01ffda11a1bd6d4cd31d12c48297f150a671abdb424a0"
         },
         {
           "path": "2026-12-08-h7/probes/packed-sdd/feature-simple.jsonl",
-          "sha256": "b87e09afe83e9d7a4615a2a979423821cdeb634e80bba6792b82772afbfbb71f"
+          "sha256": "b4757fc74485124b67f7d2167db56cea4b214743486d144720949049a9c24bdf"
         },
         {
           "path": "2026-12-08-h7/probes/packed-sdd/result.json",
-          "sha256": "6c4456286e2b8e7e0660744bfddc6b34e7637137c6980cbbf81b8d21a4e81c64"
+          "sha256": "03cdaf3f888da6b4f1d2a43c1ce6c6bef83867e6aa16f18f4c48a2105f3ecb91"
         },
         {
           "path": "2026-12-08-h7/probes/real-model-gpt6/bug-fix.jsonl",
@@ -128,8 +128,25 @@
       "id": "H7-04",
       "phase": "production",
       "requiredAt": "H7-04",
-      "status": "NOT_RUN",
-      "reason": "awaiting_real_user_production_authorization"
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "2026-12-08-h7/probes/production-switch/result.json",
+          "sha256": "8c837a94bc57ff5d4edc600cdae89305ff95488759d779f966768f047d52c2c8"
+        },
+        {
+          "path": "2026-12-08-h7/probes/production-switch/pi-list.txt",
+          "sha256": "0abc1d89a4972e11c025305e59a10f40cf73bee1e42b31a4d343ea350bde20c1"
+        },
+        {
+          "path": "2026-12-08-h7/probes/production-switch/task-smoke.json",
+          "sha256": "ef5b118cc9950717a682c5c036b492bf576e5235b6d1f152dc86b438ffd9448a"
+        },
+        {
+          "path": "2026-12-08-h7/probes/production-switch/workflow-smoke.json",
+          "sha256": "db86e45e0c29fda3ef2853aab07e54467032652475b4456ca1c049ff5ef98163"
+        }
+      ]
     }
   ]
 }

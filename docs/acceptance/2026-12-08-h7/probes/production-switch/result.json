@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "schema": "h7-production-switch@1",
+  "authorizedBy": "real user 2026-12-08",
+  "installedAt": "2026-12-08T13:12:55.954Z",
+  "paths": {
+    "workflow": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/pi-workflow/bundle",
+    "subagents": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-subagents/bundle",
+    "settings": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/settings.json"
+  },
+  "versions": {
+    "workflow": "0.0.0-h0",
+    "subagents": "0.1.2",
+    "pi": "1.8.0"
+  },
+  "hashes": {
+    "workflowBundle": "afa95349513922c3cb50bbcc56c8ff42130f8fa560aab60be20b36437b4a7a00",
+    "subagentsBundle": "0dcde62e423b5abfbf7f8bf497d0d5939d409cdbbc2a42226ce9958a2c9b0069",
+    "settings": "082994de5df9584e44c26ec7e52a96ed77fabdd842234225fa95fc1cf5c11b5e"
+  },
+  "before": {
+    "workflowBundle": "b44247db5a4d1955b5e1cc22c757f48fa6542415c4948a49aecef0359fec26f0",
+    "subagentsBundle": "436d9401b94205efc30aef8a657d0d07f4f49f1c11ec05174548f484ca4f66b3"
+  },
+  "smoke": {
+    "piList": "pass",
+    "task": {
+      "taskStart": 1,
+      "taskEnd": 1,
+      "taskError": false
+    },
+    "workflow": {
+      "started": true,
+      "runStatus": "ready"
+    }
+  },
+  "rollback": {
+    "backupDir": "/Users/jackice/dev/src/github.com/jackice/pi-workflow-backups/2026-12-08-h7",
+    "expectedRestoreHashes": {
+      "workflowBundle": "b44247db5a4d1955b5e1cc22c757f48fa6542415c4948a49aecef0359fec26f0",
+      "subagentsBundle": "436d9401b94205efc30aef8a657d0d07f4f49f1c11ec05174548f484ca4f66b3"
+    }
+  },
+  "notes": [
+    "UI validation via pi list/packed load and RPC; no interactive TUI visual run in this switch"
+  ]
+}

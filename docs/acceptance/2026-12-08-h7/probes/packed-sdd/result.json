@@ -10,8 +10,8 @@
       "completed": [
         "task-a"
       ],
-      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-IVPZmB/subagents/runtime-v2/worktrees/4d816410-e57f-584b-b88e-e379046aa0e5",
-      "resultFile": "result-1796734955064.json",
+      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-lCJZaM/subagents/runtime-v2/worktrees/61013ee3-eb6f-5d92-a6f4-2e460505de1b",
+      "resultFile": "result-1796735331410.json",
       "result": {
         "status": "completed",
         "reasons": [],
@@ -21,7 +21,7 @@
         "approvals": [
           {
             "kind": "scope",
-            "targetDigest": "83b0e022ef4f67d3bccc4c7c80641040c182e6b6d7dd6bc4d5330690e2ee56ef",
+            "targetDigest": "2db0558fce10fbc983f620deb6b72a9ade59e4b0df08f0fa4d531e20814bd584",
             "revision": 1
           },
           {
@@ -51,29 +51,29 @@
               "exitCode": 0
             },
             "package": {
-              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-IVPZmB/workflows/v2/runs/43930c05-8d4c-487c-8acd-f416070dc4a4/sdd-evidence/f8fdb13d-f7a5-4942-b776-24d16c771d8a",
-              "digest": "4ea4f19175baee0b99b01b51e571f8b087950fff4402f451d619f502bd7f1897"
+              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-lCJZaM/workflows/v2/runs/c11bbeee-dae5-4104-bdf4-ee51898f535c/sdd-evidence/0dbc4f7a-8a45-4f88-bbe3-6809bf872690",
+              "digest": "8db05638b67af16ddfdd75bb3147bddaedd0516347df2f01d4bff73b8043d000"
             }
           }
         }
       },
       "usage": {
         "mainModel": {
-          "input": 2341,
+          "input": 2326,
           "output": 66,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "totalTokens": 2407,
-          "cost": 0.00026710000000000004
+          "totalTokens": 2392,
+          "cost": 0.00026560000000000006
         },
         "nestedTasks": {
-          "modelRequests": 12,
-          "input": 12975,
-          "output": 775,
-          "cacheRead": 2432
+          "modelRequests": 11,
+          "input": 12912,
+          "output": 691,
+          "cacheRead": 1152
         }
       },
-      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-IVPZmB"
+      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-lCJZaM"
     },
     {
       "name": "complex-two-task",
@@ -83,8 +83,8 @@
         "task-a",
         "task-b"
       ],
-      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-kYXFdO/subagents/runtime-v2/worktrees/66c86c1d-2f71-5d64-881c-9ad50e4c9c9b",
-      "resultFile": "result-1796735049593.json",
+      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-dgCcgJ/subagents/runtime-v2/worktrees/755985aa-5bf8-5f83-bfc0-0f3303e974ba",
+      "resultFile": "result-1796735429520.json",
       "result": {
         "status": "completed",
         "reasons": [],
@@ -95,7 +95,7 @@
         "approvals": [
           {
             "kind": "scope",
-            "targetDigest": "0f766439fbe6468c78d3cecd297a3d03da71b8ac8aa90477719155c31638b767",
+            "targetDigest": "5579e173379edd19f615cfa0b3e6245ad5571f5609be333b4178ff65e492dcfa",
             "revision": 1
           },
           {
@@ -125,8 +125,8 @@
               "exitCode": 0
             },
             "package": {
-              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-kYXFdO/workflows/v2/runs/e7b2afed-d7f3-412c-bbb2-fb4c78f9f8a8/sdd-evidence/8d64f4bc-1117-471d-9ba4-94886173fe73",
-              "digest": "4c65c3635ebdcb77cc2a7aff7c2bf07ea266f35677d9ca1f7c00852060836eaf"
+              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-dgCcgJ/workflows/v2/runs/8daae7a5-c422-4023-982e-905c0142dfb2/sdd-evidence/6802820a-90a7-4664-8e34-0b83a73bd919",
+              "digest": "0f9319f38fdd6de2f7243104a935cc2090c73c5e3d7d2fd5d3fe36f6ded613ce"
             }
           },
           "task-b": {
@@ -139,36 +139,36 @@
               "exitCode": 0
             },
             "package": {
-              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-kYXFdO/workflows/v2/runs/e7b2afed-d7f3-412c-bbb2-fb4c78f9f8a8/sdd-evidence/11e0536a-4699-40dc-b16f-2c7e545f3130",
-              "digest": "836a44ff670ba42084432b4b7dbb445c644da062e6ddaba94ed3c3ba090ac05a"
+              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-dgCcgJ/workflows/v2/runs/8daae7a5-c422-4023-982e-905c0142dfb2/sdd-evidence/7d484e45-9753-4230-b0d5-68a3c84be01a",
+              "digest": "5b250f72bd43aac462ce5283debb8b62804c484b3214ec155de213c07a6a7538"
             }
           }
         }
       },
       "usage": {
         "mainModel": {
-          "input": 2609,
-          "output": 66,
+          "input": 2605,
+          "output": 67,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "totalTokens": 2675,
-          "cost": 0.00029390000000000004
+          "totalTokens": 2672,
+          "cost": 0.000294
         },
         "nestedTasks": {
-          "modelRequests": 22,
-          "input": 25224,
-          "output": 1507,
-          "cacheRead": 5504
+          "modelRequests": 20,
+          "input": 21985,
+          "output": 1635,
+          "cacheRead": 6144
         }
       },
-      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-kYXFdO"
+      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-dgCcgJ"
     }
   ],
   "ok": true,
-  "generatedAt": "2026-12-08T13:04:11.721Z",
+  "generatedAt": "2026-12-08T13:10:32.104Z",
   "builds": {
     "workflowBundleSha256": "afa95349513922c3cb50bbcc56c8ff42130f8fa560aab60be20b36437b4a7a00",
-    "subagentsBundleSha256": "5ce439562168bdbf3cc72b054cbe503b6816715fd287fa1e3418fe5366ba7e3b",
+    "subagentsBundleSha256": "0dcde62e423b5abfbf7f8bf497d0d5939d409cdbbc2a42226ce9958a2c9b0069",
     "approvalGate": "not_loaded"
   },
   "versions": {

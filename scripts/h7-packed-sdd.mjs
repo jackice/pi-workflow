@@ -12,7 +12,7 @@ const model = process.argv[2] ?? 'openai-codex/gpt-6-luna';
 const outDir = path.resolve(process.argv[3] ?? 'docs/acceptance/2026-12-08-h7/probes/packed-sdd');
 const productionAgent = process.env.PI_PRODUCTION_AGENT_DIR ?? '/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent';
 const workflowBundle = path.resolve('bundle/index.js');
-const subagentsBundle = path.resolve('../pi-subagents/bundle/index.js');
+const subagentsBundle = process.env.PI_SUBAGENTS_BUNDLE ?? path.resolve('../pi-subagents/bundle/index.js');
 mkdirSync(outDir, { recursive: true });
 rmSync(path.join(outDir, 'sessions'), { recursive: true, force: true });
 
