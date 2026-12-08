@@ -1,0 +1,93 @@
+{
+  "generatedAt": "2026-12-08T01:05:21.503Z",
+  "variants": {
+    "candidate": {
+      "commit": "abf877741aefd187d40c8c05ba93f6a824bd6c3b",
+      "tarball": "jackice-pi-subagents-0.1.2.tgz",
+      "samples": [
+        692,
+        642,
+        653,
+        678,
+        648,
+        657,
+        689,
+        650,
+        654,
+        688
+      ],
+      "p50": 657,
+      "p95": 692
+    },
+    "baseline": {
+      "commit": "d992029",
+      "tarball": "jackice-pi-subagents-0.1.2.tgz",
+      "samples": [
+        689,
+        709,
+        701,
+        692,
+        702,
+        709,
+        704,
+        696,
+        711,
+        695
+      ],
+      "p50": 702,
+      "p95": 711
+    }
+  },
+  "scenarioResults": [
+    {
+      "variant": "candidate",
+      "scenario": "task-list",
+      "code": 0,
+      "toolError": false,
+      "listed": true
+    },
+    {
+      "variant": "candidate",
+      "scenario": "task-run",
+      "code": 0,
+      "toolError": false,
+      "childStarted": true,
+      "childOutput": true
+    },
+    {
+      "variant": "candidate",
+      "scenario": "facade",
+      "hello": true,
+      "ownerOpen": true,
+      "spawn": true,
+      "wait": true,
+      "backgroundWait": true,
+      "done": true
+    },
+    {
+      "variant": "baseline",
+      "scenario": "task-list",
+      "code": 0,
+      "toolError": false,
+      "listed": true
+    },
+    {
+      "variant": "baseline",
+      "scenario": "task-run",
+      "code": 0,
+      "toolError": true,
+      "childStarted": true,
+      "childOutput": true
+    },
+    {
+      "variant": "baseline",
+      "scenario": "facade",
+      "hello": true,
+      "ownerOpen": false,
+      "spawn": true,
+      "wait": true,
+      "backgroundWait": true,
+      "done": true
+    }
+  ]
+}
