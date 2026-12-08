@@ -58,11 +58,25 @@
 - 已补：paused/blocked 保留、recovery.json 合并、Gate tests 显式 fixture 解析。
 - 已补：Host 生命周期接入 owner/workspace ports；Task tool 支持 workspaceRef；Facade 暴露 workspace.open/close。
 - 已补：Host 在 running 状态自动注入 workspaceRef；deliveryId 与冲突 ref 阻断。
-- 已补：删除 v1 facade.ts；facade-v2 与所有活消费方迁移到 `jackice:subagents:v2:*`（runtime/plan ports、probes、schema 文档）。
+- 已补：删除 v1 facade.ts；facade-v2 与活消费方迁移到 v2；离线换包/回滚演练通过。
 - 详见 `architecture-review.md`。
+
+### H6-03 生产换包/离线窗口演练
+
+| 项目 | 结果 |
+|---|---|
+| 隔离环境 | 复制 settings + symlink 现有 packages 到隔离 agentDir，源生产目录不写 |
+| 候选包 | `bun run build` + `npm pack` pi-workflow，加入隔离 settings |
+| 离线 | 无网络访问；本地 tarball + symlink |
+| Smoke | 0 errors/warnings；workflow tool/command/h2-e2e 注册；19 tools / 16 commands |
+| Rollback | 移除候选、恢复 settings；workflow/h2-e2e 消失且 0 errors |
+| 源安全 | 源 settings SHA256 前后一致 |
+| 证据 | `probes/offline-switch/result.json`；脚本 `npm run h6:switch` |
+
+真实生产切换仍未执行，需用户授权并先清理运行时/未提交状态。
 
 ## 未完成
 
 - H6-02 余项：旧 Facade API 整体替换。
-- H6-03 代码与活消费方迁移完成；剩余为生产换包/离线切换授权。
+- H6-03 代码与离线演练完成；剩余为真实生产切换授权。
 - 经用户确认后的真实归档与恢复演练。

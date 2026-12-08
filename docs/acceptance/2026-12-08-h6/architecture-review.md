@@ -28,6 +28,10 @@
 - **P1-11**：Facade spawn/spawnMany/cancel/steer 在 owner active 时强制 `ownerToken`；owner.close 拒绝在途 runs / workspace claims（`OWNER_BUSY`）。
 - **Runtime ports**：Host 创建 coding run 前 open owner+workspace，off 时 close workspace/owner；status 暴露 workspaceRef；Task tool 可显式携带 workspaceRef。
 
+## 生产切换演练
+
+隔离 agentDir 完成 `bundle → npm pack → 加载 smoke → rollback`；源 settings hash 不变，0 network。真实生产切换仍需用户授权与离线窗口。
+
 ## 仍未完成（不是 P0/P1）
 
 - **P2 已修复**：SETTLE/CONSUME_HANDOFF 保留 paused/blocked；`recovery.json` 合并 journal+lock 信息；Gate 集成测试解析 `PI_APPROVAL_GATE_PATH`/sibling/installed，缺 fixture 时显式 skip。

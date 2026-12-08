@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "schema": "h6-offline-switch@1",
+  "mode": "isolated-rehearsal",
+  "sourceAgentDir": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent",
+  "workDir": "/tmp/h6-offline-switch",
+  "offlineConfirmed": true,
+  "networkUsed": false,
+  "sourceSettingsUnchanged": true,
+  "packagesBefore": [
+    {
+      "name": "pi-design-deck",
+      "version": "0.6.0"
+    },
+    {
+      "name": "pi-interactive-shell",
+      "version": "0.18.0"
+    },
+    {
+      "name": "pi-interview",
+      "version": "0.14.1"
+    },
+    {
+      "name": "@jackice/pi-annotate",
+      "version": "0.3.3"
+    },
+    {
+      "name": "@jackice/hashline",
+      "version": "0.1.2"
+    },
+    {
+      "name": "@jackice/pi-session-todo",
+      "version": "0.1.3"
+    },
+    {
+      "name": "@jackice/pi-prompt",
+      "version": "0.4.2"
+    },
+    {
+      "name": "glimpseui",
+      "version": "0.8.1"
+    },
+    {
+      "name": "@jackice/pi-handoff",
+      "version": "0.1.4"
+    },
+    {
+      "name": "@jackice/pi-memory-rust",
+      "version": "0.1.19"
+    },
+    {
+      "name": "surf-cli",
+      "version": "2.26.0"
+    },
+    {
+      "name": "@jackice/pi-approval-gate",
+      "version": "0.2.2"
+    },
+    {
+      "name": "@jackice/pi-tool-ui",
+      "version": "1.3.3"
+    },
+    {
+      "name": "@jackice/pi-lsp",
+      "version": "0.2.1"
+    },
+    {
+      "name": "@jackice/pi-sources",
+      "version": "0.1.5"
+    },
+    {
+      "name": "@jackice/pi-dap",
+      "version": "0.5.0"
+    },
+    {
+      "name": "@jackice/pi-subagents",
+      "version": "0.1.2"
+    },
+    {
+      "name": "@jackice/pi-ask",
+      "version": "0.1.0"
+    },
+    {
+      "name": "@jackice/pi-message-metrics",
+      "version": "0.2.0"
+    }
+  ],
+  "candidate": {
+    "name": "pi-workflow",
+    "tarball": "pi-workflow-0.0.0-h0.tgz",
+    "packageDir": "/tmp/h6-offline-switch/agent/npm/node_modules/pi-workflow"
+  },
+  "smoke": {
+    "errors": [],
+    "warnings": [],
+    "workflowTool": true,
+    "workflowCommand": true,
+    "h2e2e": true,
+    "tools": 19,
+    "commands": 16
+  },
+  "rollback": {
+    "errors": [],
+    "warnings": [],
+    "workflowAbsent": true,
+    "h2e2eAbsent": true,
+    "clean": true
+  },
+  "durationMs": 759,
+  "ok": true
+}
