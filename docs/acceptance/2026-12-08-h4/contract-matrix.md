@@ -44,10 +44,21 @@
 | A12 真实 UI E2E | 真实 annotate HTTP server：读取完整正文、token/origin 校验、approve 一次 durable、重复/reload 409、feedback 保留 annotations |
 | 显示摘要 | expectedDigest/displayedDigest 绑定文档 bytes，审批 targetDigest 绑定完整包；两者分离 |
 
+## H4-04 LSP/DAP/Gate 独立能力
+
+| 能力 | 证据 |
+|---|---|
+| LSP | fresh + revision 绑定才可作为证据；stale/unavailable/revision mismatch 拒绝；不接管 activeTools |
+| DAP | 仅 bug-fix/performance 且显式授权 + cleanup confirmed 可用；不可用回退 logs/tests/static，不阻断通用流程 |
+| Gate | workflow 批准不等于 Gate 授权；Gate yolo 不等于工程批准，strict 下拒绝；Gate 缺失明确失败 |
+| 能力组合 | 可选 LSP/DAP/Annotate/Todo 缺失不阻断 Core；managed Bash 必须 Gate allow |
+| Playbook 回归 | 21 个 Playbook 的 G0–G5 由实际阶段推导，无 task-loop 不要求 G3；complex 含 G1/G2，review 含 G4 |
+| 测试 | 5 项；总测试 113/113 |
+
 ## 未完成（H4 余项）
 
 - A24 H0-06 provider/fixture 冻结后的真实模型 Feature/Bug/Writing/Investigation 正向 fixture；faux 负路由。
 - Engine 做阶段执行时尚未重复校验入口证据（Host 已拦截）；packed 产品路径需实际加载内置 registry。
 - H4-02 余项：真实只读成员委派（当前 Host 接收成员结果）与 partial report 交付面。
 - H4-03 余项：实际 rendered TUI/Glimpse 窗口人工验收（HTTP UI 后端已 E2E）。
-- H4-04：LSP/DAP/Gate 独立。
+- H4 Exit 余项：A24 真实模型固定正向 fixture 与 faux 负路由（依赖 H0-06 冻结）；H4-02 真实只读成员委派与 partial report 交付面；rendered TUI/Glimpse 人工验收。
