@@ -25,11 +25,12 @@
 | fan-out 1..4 | 成员 ID 唯一；非法 schema/空 finding/越预算拒绝；Engine 生成稳定 finding ID（spec+member+localId） |
 | 收集/重放 | localId 同成员重复拒绝；跨成员同名生成不同 ID；同结果重放幂等，变更拒绝 |
 | 验证/合成 | verifier 不得是成员；必须有证据摘要；unknown finding/冲突结论拒绝；uncertain/缺失/失败成员 → partial，永不 complete |
-| 测试 | 3 项只读产物 + 4 项 fan-out；总测试 98/98 |
+| Host 接线 | `submit_artifact` 进入 ReadOnlyDrafts；complex 未独立评审返回 `review_required`；`review_artifact` 绑定 reviewer；`fanout_start/collect/verify/synthesize` 暴露为 workflow action |
+| 测试 | 3 项只读产物 + 4 项 fan-out + 2 项 Host；总测试 100/100 |
 
 ## 未完成（H4 余项）
 
 - A24 H0-06 provider/fixture 冻结后的真实模型 Feature/Bug/Writing/Investigation 正向 fixture；faux 负路由。
 - Engine 做阶段执行时尚未重复校验入口证据（Host 已拦截）；packed 产品路径需实际加载内置 registry。
-- H4-02 余项：Host/Engine 阶段实际调用 drafts/fanout、真实只读成员委派、partial report 交付面。
+- H4-02 余项：真实只读成员委派（当前 Host 接收成员结果）与 partial report 交付面。
 - H4-03：Annotate v2 审批；H4-04：LSP/DAP/Gate 独立。

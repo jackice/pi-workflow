@@ -39,12 +39,18 @@ export class ReadOnlyDrafts {
   readonly #reviews = new Map<string, DraftReview>();
   readonly #approvals = new Map<string, DraftApproval>();
 
+  get(id: string): DraftArtifact | undefined {
+    return this.#artifacts.get(id);
+  }
+
   submit(input: { id: string; kind: DraftKind; risk: DraftRisk; author: string; content: string; sourceDigest: string; revision?: number }): { artifact: DraftArtifact; replay: boolean } {
     const digest = createHash('sha256').update(canonicalJson({ kind: input.kind, content: input.content, sourceDigest: input.sourceDigest })).digest('hex');
     const existing = this.#artifacts.get(input.id);
     if (existing !== undefined) {
       if (existing.digest === digest) return { artifact: existing, replay: true };
-      throw new Error('DRAFT_CONFLICT: artifact changed without a new revision');
+      if (input.revision === undefined || input.revision <= existing.revision) throw new Error('DRAFT_CONFLICT: artifact changed without a new revision');
+      this.#reviews.delete(input.id);
+      this.#approvals.delete(input.id);
     }
     if (input.content.trim().length === 0) throw new Error('DRAFT_CONTENT_EMPTY');
     const artifact: DraftArtifact = { id: input.id, kind: input.kind, risk: input.risk, author: input.author, revision: input.revision ?? 1, content: input.content, digest, sourceDigest: input.sourceDigest };

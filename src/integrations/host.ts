@@ -13,6 +13,8 @@ import { RepairLoop, type RepairSnapshot } from '../execution/repair-loop.ts';
 import { atomicWriteFile } from '../storage/atomic.ts';
 import { ApprovalStore, type ApprovalKind } from '../evidence/approval.ts';
 import { effectiveRisk, validatePlaybookEntry, type PlaybookEntryInput, type RiskSignals } from '../core/policy.ts';
+import { ReadOnlyDrafts } from '../execution/readonly-artifacts.ts';
+import { FanoutRun, type FanoutMemberSpec, type FanoutMemberResult, type FanoutVerification } from '../execution/fanout.ts';
 import type { GateApproval } from '../core/gates.ts';
 
 const READ_ONLY_TOOLS: readonly string[] = ['read', 'grep', 'find', 'ls'];
@@ -73,6 +75,8 @@ export interface WorkflowHostState {
   repairFile?: string | undefined;
   approvalStore?: ApprovalStore | undefined;
   approvals: GateApproval[];
+  drafts?: ReadOnlyDrafts | undefined;
+  fanout?: FanoutRun | undefined;
 }
 
 function text(value: string, details: unknown = null, isError = false) {
@@ -130,6 +134,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     state.repairLoop = deps.repair === undefined ? undefined : new RepairLoop({ ...(deps.repair.maxRounds === undefined ? {} : { maxRounds: deps.repair.maxRounds }) });
     state.repairFile = path.join(path.dirname(store.journal.file), 'repair.json');
     state.approvalStore = new ApprovalStore(path.dirname(store.journal.file));
+    state.drafts = new ReadOnlyDrafts();
+    state.fanout = undefined;
     state.approvals = [];
     state.consumedHandoff = undefined;
     render(ctx);
@@ -241,6 +247,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         step: { type: 'string' },
         kind: { type: 'string' },
         content: { type: 'string' },
+        artifactId: { type: 'string' },
+        reviewer: { type: 'string' },
+        verdict: { type: 'string' },
+        data: { type: 'object' },
       },
       required: ['action'],
       additionalProperties: false,
@@ -260,8 +270,24 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         const kind = typeof params.kind === 'string' ? params.kind : 'plan';
         const content = typeof params.content === 'string' ? params.content : '';
         if (content.length === 0 || Buffer.byteLength(content, 'utf8') > 256 * 1024) return text('artifact content must be 1..256KiB', null, true);
-        if (state.approvalStore === undefined) return text('approvals are unavailable', null, true);
-        const digest = createHash('sha256').update(content).digest('hex');
+        if (state.approvalStore === undefined || state.drafts === undefined) return text('approvals are unavailable', null, true);
+        const stageId = typeof params.stageId === 'string' ? params.stageId : run.cursor.stageId;
+        const artifactId = `${run.id}:${stageId}`;
+        const previous = state.drafts.get(artifactId);
+        const submitted = state.drafts.submit({
+          id: artifactId,
+          kind: kind as 'spec' | 'plan' | 'investigation' | 'review' | 'writing',
+          risk: run.risk,
+          author: state.sessionId ?? 'unknown-session',
+          content,
+          sourceDigest: createHash('sha256').update(run.goal).digest('hex'),
+          ...(previous === undefined ? {} : { revision: previous.revision + 1 }),
+        });
+        const digest = submitted.artifact.digest;
+        const draftStatus = state.drafts.status(artifactId);
+        if (run.risk === 'complex' && draftStatus.state !== 'reviewed' && draftStatus.state !== 'approved') {
+          return text(JSON.stringify({ status: 'review_required', artifactId, targetDigest: digest, draft: draftStatus }, null, 2), submitted.artifact, draftStatus.state === 'blocked');
+        }
         const record = state.approvalStore.request({
           kind: kind as ApprovalKind,
           runId: run.id,
@@ -273,6 +299,53 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           dependencyDigests: {},
         });
         return text(JSON.stringify({ status: 'approval_pending', requestId: record.requestId, kind, targetDigest: digest, displayedDigest: record.displayedDigest }, null, 2), record);
+      }
+      if (action === 'review_artifact') {
+        if (state.drafts === undefined) return text('drafts are unavailable', null, true);
+        const artifactId = typeof params.artifactId === 'string' ? params.artifactId : `${run.id}:${run.cursor.stageId}`;
+        const reviewer = typeof params.reviewer === 'string' ? params.reviewer : '';
+        const verdict = params.verdict === 'fail' ? 'fail' : 'pass';
+        if (reviewer.length === 0) return text('reviewer is required', null, true);
+        try {
+          const artifact = state.drafts.get(artifactId);
+          if (artifact === undefined) return text(`draft not found: ${artifactId}`, null, true);
+          const reviewed = state.drafts.review({ artifactId, artifactDigest: artifact.digest, reviewer, verdict });
+          return text(JSON.stringify({ status: reviewed.status.state, reasons: reviewed.status.reasons, artifactId, targetDigest: artifact.digest }, null, 2), reviewed.status, reviewed.status.state === 'blocked');
+        } catch (error) {
+          return text(error instanceof Error ? error.message : String(error), null, true);
+        }
+      }
+      if (action === 'fanout_start') {
+        const data = (params.data ?? {}) as { members?: FanoutMemberSpec[]; budget?: number };
+        try {
+          state.fanout = FanoutRun.start({ members: data.members ?? [], budget: data.budget ?? 1 });
+          return text(JSON.stringify({ status: 'fanout_started', specDigest: state.fanout.specDigest }, null, 2), { specDigest: state.fanout.specDigest });
+        } catch (error) {
+          return text(error instanceof Error ? error.message : String(error), null, true);
+        }
+      }
+      if (action === 'fanout_collect') {
+        if (state.fanout === undefined) return text('no active fanout', null, true);
+        try {
+          const collected = state.fanout.collect(params.data as unknown as FanoutMemberResult);
+          return text(JSON.stringify(collected, null, 2), collected);
+        } catch (error) {
+          return text(error instanceof Error ? error.message : String(error), null, true);
+        }
+      }
+      if (action === 'fanout_verify') {
+        if (state.fanout === undefined) return text('no active fanout', null, true);
+        try {
+          const verified = state.fanout.verify(params.data as unknown as FanoutVerification);
+          return text(JSON.stringify(verified, null, 2), verified);
+        } catch (error) {
+          return text(error instanceof Error ? error.message : String(error), null, true);
+        }
+      }
+      if (action === 'fanout_synthesize') {
+        if (state.fanout === undefined) return text('no active fanout', null, true);
+        const synthesis = state.fanout.synthesize();
+        return text(JSON.stringify(synthesis, null, 2), synthesis, synthesis.status !== 'complete');
       }
       if (action === 'escalate') return text('escalated', null, true);
       return text(`unsupported workflow action: ${action}`, null, true);

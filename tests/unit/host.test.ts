@@ -378,3 +378,69 @@ test('[H4-01] command plan selects the investigation variant read-only', async (
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+
+test('[H4-02] host gates complex drafts behind independent review before approval', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-drafts-'));
+  try {
+    const { api, handlers, commands, tools } = fakePi();
+    createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry(builtinPlaybooks()),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'investigation-standard',
+      autoPlaybook: true,
+      proposedRisk: 'complex',
+      entry: () => ({
+        goalDigest: 'g'.repeat(64), scopeDigest: 's'.repeat(64), shortPlanDigest: 'p'.repeat(64),
+        specApprovalDigest: 'a'.repeat(64), planApprovalDigest: 'b'.repeat(64),
+      }),
+    });
+    const { ctx } = context('session-main');
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement', ctx);
+    const first = (await tools.get('workflow')?.execute('a-1', { action: 'submit_artifact', kind: 'spec', content: 'SPEC' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+    assert.equal(JSON.parse(first.content[0]?.text as string).status, 'review_required');
+    const self = (await tools.get('workflow')?.execute('a-2', { action: 'review_artifact', reviewer: 'session-main' }, undefined, undefined, ctx)) as { isError?: boolean };
+    assert.equal(self.isError, true);
+    const reviewed = (await tools.get('workflow')?.execute('a-3', { action: 'review_artifact', reviewer: 'fresh-reviewer' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+    assert.equal(JSON.parse(reviewed.content[0]?.text as string).status, 'reviewed');
+    const approved = (await tools.get('workflow')?.execute('a-4', { action: 'submit_artifact', kind: 'spec', content: 'SPEC' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+    assert.equal(JSON.parse(approved.content[0]?.text as string).status, 'approval_pending');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H4-02] host fan-out collect/verify/synthesize reports complete without touching Git', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-fanout-'));
+  try {
+    const { api, handlers, commands, tools } = fakePi();
+    createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry(builtinPlaybooks()),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'investigation-standard',
+      autoPlaybook: true,
+    });
+    const { ctx } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('plan investigate', ctx);
+    const source = 'a'.repeat(64);
+    const started = (await tools.get('workflow')?.execute('f-1', { action: 'fanout_start', data: { budget: 10, members: [
+      { id: 'm1', question: 'q1', sourceDigest: source, required: true },
+      { id: 'm2', question: 'q2', sourceDigest: source, required: true },
+    ] } }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+    assert.equal(JSON.parse(started.content[0]?.text as string).status, 'fanout_started');
+    const collected = (await tools.get('workflow')?.execute('f-2', { action: 'fanout_collect', data: { memberId: 'm1', status: 'completed', sourceDigest: source, findings: [{ localId: 'f1', text: 'issue' }] } }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+    const findingId = JSON.parse(collected.content[0]?.text as string).findings[0].id as string;
+    await tools.get('workflow')?.execute('f-3', { action: 'fanout_collect', data: { memberId: 'm2', status: 'completed', sourceDigest: source, findings: [] } }, undefined, undefined, ctx);
+    await tools.get('workflow')?.execute('f-4', { action: 'fanout_verify', data: { verifierId: 'v1', findingId, verdict: 'confirmed', evidenceDigest: 'c'.repeat(64) } }, undefined, undefined, ctx);
+    const synthesis = (await tools.get('workflow')?.execute('f-5', { action: 'fanout_synthesize' }, undefined, undefined, ctx)) as { content: Array<{ text: string }>; isError?: boolean };
+    const parsed = JSON.parse(synthesis.content[0]?.text as string);
+    assert.equal(parsed.status, 'complete');
+    assert.equal(synthesis.isError, false);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
