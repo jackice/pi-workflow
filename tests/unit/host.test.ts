@@ -126,3 +126,76 @@ test('[H2-02] command plan uses the injected read-only delegation and never wake
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('[H2-04] gates block handoff consumption and persist results', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-gates-'));
+  try {
+    const { api, handlers, commands, tools, sent } = fakePi();
+    const host = createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+      evidence: () => ({
+        scope: { revision: 1, digest: 's'.repeat(64), baseClean: true },
+        plan: { standardPlanDigest: 'p'.repeat(64) },
+        checks: [{ id: 'g', checkId: 'unit', phase: 'green', exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed' }],
+        regression: { verification: { valid: false, reasons: ['TEST_INPUT_DRIFT'] }, binding: { logicalDigest: 'l', executionDigest: 'e' } },
+        snapshot: { ref: 'snap', digest: 'd'.repeat(64) },
+        handoff: { permitted: true, reasons: [] },
+      }),
+    });
+    const { ctx } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement', ctx);
+    await tools.get('workflow')?.execute('boot-1', { action: 'advance' }, undefined, undefined, ctx);
+    await handlers.get('agent_settled')?.({}, ctx);
+    const wakesBeforeGate = sent.length;
+    await tools.get('workflow')?.execute('h-1', { action: 'advance' }, undefined, undefined, ctx);
+    await handlers.get('agent_settled')?.({}, ctx);
+    const status = (await tools.get('workflow')?.execute('h-2', { action: 'status' }, undefined, undefined, ctx)) as { details?: { status: string; blockReason?: string } };
+    assert.equal(status.details?.status, 'blocked');
+    assert.match(status.details?.blockReason ?? '', /G3:fail/);
+    assert.equal(sent.length, wakesBeforeGate, 'blocked handoff must not wake the model');
+    assert.equal((host.state as { gateResults?: { load(): unknown } }).gateResults?.load() !== undefined, true);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H2-04] passing gates allow the handoff wake', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-gates-ok-'));
+  try {
+    const { api, handlers, commands, tools, sent } = fakePi();
+    createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+      evidence: () => ({
+        scope: { revision: 1, digest: 's'.repeat(64), baseClean: true },
+        plan: { standardPlanDigest: 'p'.repeat(64) },
+        checks: [
+          { id: 'r', checkId: 'unit', phase: 'red', exitCode: 1, signal: null, timedOut: false, cleanup: 'confirmed', assertionFailure: true },
+          { id: 'g', checkId: 'unit', phase: 'green', exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed' },
+        ],
+        regression: { verification: { valid: true, reasons: [] }, binding: { logicalDigest: 'l', executionDigest: 'e' }, redEvidenceId: 'r', greenEvidenceId: 'g' },
+        snapshot: { ref: 'snap', digest: 'd'.repeat(64) },
+        handoff: { permitted: true, reasons: [] },
+      }),
+    });
+    const { ctx } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement', ctx);
+    await tools.get('workflow')?.execute('boot-1', { action: 'advance' }, undefined, undefined, ctx);
+    await handlers.get('agent_settled')?.({}, ctx);
+    await tools.get('workflow')?.execute('h-1', { action: 'advance' }, undefined, undefined, ctx);
+    await handlers.get('agent_settled')?.({}, ctx);
+    assert.equal(sent.length, 2);
+    const status = (await tools.get('workflow')?.execute('h-2', { action: 'status' }, undefined, undefined, ctx)) as { details?: { status: string; cursor: { stageId: string } } };
+    assert.equal(status.details?.status, 'running');
+    assert.equal(status.details?.cursor.stageId, 'verify');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

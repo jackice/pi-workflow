@@ -6,6 +6,9 @@ import { startRun, reduce, type WorkflowRun, type WorkflowEvent } from '../core/
 import { WorkflowStore } from '../storage/store.ts';
 import type { PlanCoverageSpec } from '../plan/coverage.ts';
 import { runCommandPlan, type CommandPlanResult, type PlanDelegationPort, type PlanLeasePort } from '../plan/runner.ts';
+import type { GateContext } from '../core/gates.ts';
+import { evaluateTransitionGates } from '../execution/gate-orchestration.ts';
+import { GateResultsStore } from '../storage/gate-results.ts';
 
 const READ_ONLY_TOOLS: readonly string[] = ['read', 'grep', 'find', 'ls'];
 const WORKFLOW_TOOL = 'workflow';
@@ -23,6 +26,7 @@ export interface WorkflowHostDeps {
   defaultPlaybookId: string;
   planPlaybookId: string;
   /** H2-02 命令 Plan 的真实只读委派与 Gate lease；缺省时仅创建 plan run。 */
+  evidence?: (ctx: HostContext, run: WorkflowRun) => Omit<GateContext, 'run'>;
   plan?: {
     spec: PlanCoverageSpec;
     delegation: PlanDelegationPort;
@@ -51,6 +55,7 @@ export interface WorkflowHostState {
   playbook?: PlaybookDefinition | undefined;
   consumedHandoff?: string | undefined;
   planResult?: CommandPlanResult | undefined;
+  gateResults?: GateResultsStore | undefined;
 }
 
 function text(value: string, details: unknown = null, isError = false) {
@@ -91,6 +96,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     store.start(started.run);
     state.store = store;
     state.playbook = playbook;
+    state.gateResults = new GateResultsStore(path.dirname(store.journal.file));
     state.consumedHandoff = undefined;
     render(ctx);
     return started.run;
@@ -209,6 +215,22 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     const index = state.playbook.stages.findIndex((stage) => stage.id === handoff.stageId);
     const next = state.playbook.stages[Math.min(index + 1, state.playbook.stages.length - 1)] ?? state.playbook.stages[0];
     if (next === undefined) return;
+    if (deps.evidence !== undefined && state.gateResults !== undefined) {
+      const gate = evaluateTransitionGates({
+        playbook: state.playbook,
+        currentStageId: run.cursor.stageId,
+        nextStageId: next.id,
+        context: { ...deps.evidence(ctx, run), run },
+      });
+      state.gateResults.save({ runRevision: run.revision, results: gate.results });
+      if (!gate.ok) {
+        const reason = gate.blocking.map((result) => `${result.gate}:${result.status}:${result.reasons.join(',')}`).join('; ');
+        state.consumedHandoff = handoff.requestId;
+        apply({ type: 'BLOCK', reason }, ctx);
+        ctx.ui?.notify?.(`workflow blocked by gates: ${reason}`, 'error');
+        return;
+      }
+    }
     state.consumedHandoff = handoff.requestId;
     apply({ type: 'CONSUME_HANDOFF', requestId: handoff.requestId, stageId: next.id, step: 'enter' }, ctx);
     pi.sendMessage({ customType: 'workflow-handoff', content: `workflow advanced to ${next.id}`, display: false }, { triggerTurn: true });

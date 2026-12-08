@@ -101,3 +101,13 @@ H2-04 单元/集成：workflow 51/51，typecheck 通过。
 `evaluateGates` 对每个 gate 返回 `pass/fail/blocked/not_applicable` 与原因；所有缺失数据 fail closed，不用模型自报替代。
 
 H2-04 门禁测试：workflow 57/57（含新增 6 项 gate 矩阵测试）。审批 UI 编排、失败修复循环、真实 packed 仍待做。
+
+### Gates 接入 Host/Store（本轮）
+
+- reducer 新增 `BLOCK` 事件：handoff 被门禁拒绝时进入 `blocked` 并记录原因，不推进 cursor。
+- `GateResultsStore`：`<runDir>/gates.json` 原子写入，含 runRevision/时间/结果；损坏 fail closed。
+- `requiredGatesForTransition`：按 Playbook 当前/下一 stage 映射 G1/G2/G3/G4/G5；无映射不臆造 gate。
+- Host：`agent_settled` 消费 handoff 前评估；未通过 → BLOCK、持久 gate 结果、零模型唤醒；通过 → 消费并单次唤醒。
+- 测试：gate 编排 3 项 + Host 门禁 2 项；总测试 62/62，typecheck 通过。
+
+剩余：失败修复循环、审批 UI 编排、真实 packed A12/A15/A21。
