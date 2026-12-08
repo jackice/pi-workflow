@@ -64,6 +64,7 @@ export interface WorkflowRun {
   receipts: ReceiptRecord[];
   maxAgentAttempts: number;
   budget: { admitted: number; reserved: number };
+  pendingHandoff?: { requestId: string; stageId: string; step: string; originRevision: number };
 }
 
 export type WorkflowEvent =
@@ -73,7 +74,9 @@ export type WorkflowEvent =
   | { type: 'PAUSE'; expectedRevision?: number }
   | { type: 'RESUME'; expectedRevision?: number }
   | { type: 'CANCEL'; expectedRevision?: number }
-  | { type: 'BUDGET_INCREASE'; amount: number; expectedRevision?: number };
+  | { type: 'BUDGET_INCREASE'; amount: number; expectedRevision?: number }
+  | { type: 'REQUEST_HANDOFF'; requestId: string; stageId: string; step: string; expectedRevision?: number }
+  | { type: 'CONSUME_HANDOFF'; requestId: string; stageId: string; step: string; expectedRevision?: number };
 
 export interface Effect {
   readonly kind: 'delegate';
@@ -239,6 +242,28 @@ export function reduce(run: WorkflowRun, event: WorkflowEvent): { run: WorkflowR
         throw new InvalidTransitionError('INVALID_TRANSITION', `cannot cancel from ${run.status}`);
       }
       return { run: { ...nextRevision(run), status: 'cancelled' }, effects: [] };
+    }
+    case 'REQUEST_HANDOFF': {
+      if (run.pendingHandoff !== undefined) {
+        if (run.pendingHandoff.requestId === event.requestId) return { run, effects: [] };
+        throw new InvalidTransitionError('INVALID_TRANSITION', `handoff ${run.pendingHandoff.requestId} is already pending`);
+      }
+      return {
+        run: { ...nextRevision(run), pendingHandoff: { requestId: event.requestId, stageId: event.stageId, step: event.step, originRevision: run.revision } },
+        effects: [],
+      };
+    }
+    case 'CONSUME_HANDOFF': {
+      if (run.pendingHandoff?.requestId !== event.requestId) {
+        throw new InvalidTransitionError('UNKNOWN_OPERATION', `no pending handoff ${event.requestId}`);
+      }
+      if (run.status !== 'running' && run.status !== 'waiting_subagent' && run.status !== 'ready') transition(run, 'running');
+      const updated = nextRevision(run);
+      const { pendingHandoff: _pending, ...rest } = updated;
+      return {
+        run: { ...rest, status: 'running', cursor: { ...updated.cursor, stageId: event.stageId, step: event.step } },
+        effects: [],
+      };
     }
     case 'BUDGET_INCREASE': {
       if (!Number.isInteger(event.amount) || event.amount < 1) throw new InvalidTransitionError('INVALID_TRANSITION', 'budget increase must be a positive integer');

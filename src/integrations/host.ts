@@ -1,0 +1,193 @@
+import { randomUUID } from 'node:crypto';
+import path from 'node:path';
+import type { PlaybookDefinition } from '../playbooks/schema.ts';
+import { PlaybookRegistry } from '../playbooks/schema.ts';
+import { startRun, reduce, type WorkflowRun, type WorkflowEvent } from '../core/reducer.ts';
+import { WorkflowStore } from '../storage/store.ts';
+
+const READ_ONLY_TOOLS: readonly string[] = ['read', 'grep', 'find', 'ls'];
+const WORKFLOW_TOOL = 'workflow';
+
+export interface HostContext {
+  cwd: string;
+  hasUI?: boolean;
+  sessionManager: { getSessionId(): string };
+  ui?: { setStatus?(key: string, text: string | undefined): void; notify?(message: string, type?: string): void };
+}
+
+export interface WorkflowHostDeps {
+  agentDir: string;
+  playbooks: PlaybookRegistry;
+  defaultPlaybookId: string;
+  planPlaybookId: string;
+}
+
+interface HostPi {
+  on(event: string, handler: (event: unknown, ctx: HostContext) => unknown): unknown;
+  registerCommand(name: string, options: { description: string; handler: (args: string, ctx: HostContext) => unknown }): void;
+  registerTool(tool: {
+    name: string;
+    label: string;
+    description: string;
+    parameters: Record<string, unknown>;
+    execute: (toolCallId: string, params: Record<string, unknown>, signal: unknown, onUpdate: unknown, ctx: HostContext) => Promise<unknown>;
+  }): void;
+  sendMessage(message: { customType: string; content: string; display: boolean }, options?: { triggerTurn?: boolean }): void;
+}
+
+export interface WorkflowHostState {
+  sessionId?: string;
+  generation: number;
+  store?: WorkflowStore | undefined;
+  playbook?: PlaybookDefinition | undefined;
+  consumedHandoff?: string | undefined;
+}
+
+function text(value: string, details: unknown = null, isError = false) {
+  return { content: [{ type: 'text' as const, text: value }], details, isError };
+}
+
+export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
+  const state: WorkflowHostState = { generation: 0 };
+
+  const describe = (run: WorkflowRun): string => `${run.mode}/${run.risk} ${run.status} @ ${run.cursor.stageId}`;
+  const render = (ctx: HostContext): void => {
+    if (state.store === undefined) return;
+    ctx.ui?.setStatus?.('workflow', describe(state.store.load() as WorkflowRun));
+  };
+  const current = (): WorkflowRun | undefined => state.store?.load();
+  const apply = (event: WorkflowEvent, ctx?: HostContext): WorkflowRun => {
+    if (state.store === undefined) throw new Error('no workflow run');
+    const result = state.store.apply(event);
+    if (ctx !== undefined) render(ctx);
+    return result.run;
+  };
+  const create = (input: { goal: string; plan: boolean }, ctx: HostContext): WorkflowRun => {
+    const playbookId = input.plan ? deps.planPlaybookId : deps.defaultPlaybookId;
+    const playbook = input.plan
+      ? deps.playbooks.select({ mode: 'plan', playbookId, risk: 'standard' })
+      : deps.playbooks.select({ mode: 'coding', playbookId, risk: 'standard' });
+    const runId = randomUUID();
+    const store = new WorkflowStore(path.join(deps.agentDir, 'workflows', 'v2', 'runs', runId));
+    const mode = input.plan ? 'plan' : 'coding';
+    const started = startRun({
+      id: runId,
+      sessionId: state.sessionId ?? 'unknown-session',
+      goal: input.goal,
+      mode,
+      risk: 'standard',
+      playbook,
+    });
+    store.start(started.run);
+    state.store = store;
+    state.playbook = playbook;
+    state.consumedHandoff = undefined;
+    render(ctx);
+    return started.run;
+  };
+
+  pi.registerCommand('workflow', {
+    description: 'Workflow status/start/pause/resume/cancel/plan/off',
+    async handler(rawArgs, ctx) {
+      const [command = 'status', ...rest] = rawArgs.trim().split(/\s+/).filter(Boolean);
+      try {
+        if (command === 'status') {
+          const run = current();
+          ctx.ui?.notify?.(run === undefined ? 'no active workflow' : describe(run), 'info');
+          return;
+        }
+        if (command === 'start') {
+          if (state.store !== undefined) throw new Error('a workflow run is already active; cancel or off first');
+          create({ goal: rest.join(' ').trim() || 'unspecified goal', plan: false }, ctx);
+          ctx.ui?.notify?.('workflow started', 'info');
+          return;
+        }
+        if (command === 'plan') {
+          if (rest.length === 0) throw new Error('usage: /workflow plan <goal>');
+          if (state.store !== undefined) throw new Error('a workflow run is already active; finish or off first');
+          create({ goal: rest.join(' '), plan: true }, ctx);
+          ctx.ui?.notify?.('command plan run started (read-only child; main session unmanaged)', 'info');
+          return;
+        }
+        if (command === 'pause' || command === 'resume' || command === 'cancel') {
+          apply({ type: command.toUpperCase() as 'PAUSE' | 'RESUME' | 'CANCEL' }, ctx);
+          return;
+        }
+        if (command === 'off') {
+          if (current()?.pendingHandoff !== undefined) throw new Error('pending handoff must settle before off');
+          state.store = undefined;
+          state.playbook = undefined;
+          ctx.ui?.setStatus?.('workflow', undefined);
+          return;
+        }
+        throw new Error(`unknown workflow command: ${command}`);
+      } catch (error) {
+        ctx.ui?.notify?.(error instanceof Error ? error.message : String(error), 'error');
+      }
+    },
+  });
+
+  pi.registerTool({
+    name: WORKFLOW_TOOL,
+    label: 'Workflow',
+    description: 'Managed engineering workflow actions (no approvals, no force-done).',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string' },
+        goal: { type: 'string' },
+        stageId: { type: 'string' },
+        step: { type: 'string' },
+      },
+      required: ['action'],
+      additionalProperties: false,
+    },
+    async execute(toolCallId, params, _signal, _onUpdate, ctx) {
+      const run = current();
+      if (run === undefined) return text('no active workflow', null, true);
+      const action = String(params.action ?? 'status');
+      if (action === 'status') return text(JSON.stringify({ run, handoffPending: run.pendingHandoff !== undefined }, null, 2), run);
+      if (action === 'advance' || action === 'verify' || action === 'request_review') {
+        const stageId = typeof params.stageId === 'string' ? params.stageId : run.cursor.stageId;
+        const step = typeof params.step === 'string' ? params.step : action;
+        const updated = apply({ type: 'REQUEST_HANDOFF', requestId: toolCallId, stageId, step }, ctx);
+        return text(JSON.stringify({ status: 'handoff_pending', requestId: toolCallId, stageId }, null, 2), updated);
+      }
+      if (action === 'escalate') return text('escalated', null, true);
+      return text(`unsupported workflow action: ${action}`, null, true);
+    },
+  });
+
+  pi.on('session_start', (_event, ctx) => {
+    state.generation += 1;
+    state.sessionId = ctx.sessionManager.getSessionId();
+    render(ctx);
+    return undefined;
+  });
+
+  pi.on('tool_call', (event, _ctx) => {
+    const payload = event as { toolName?: string } | null;
+    const run = current();
+    if (run === undefined || payload?.toolName === undefined) return undefined;
+    const guarded = run.mode === 'plan' || run.status === 'waiting_approval' || run.status === 'ready';
+    if (!guarded || payload.toolName === WORKFLOW_TOOL) return undefined;
+    if (payload.toolName === 'task' && run.mode !== 'plan') return undefined;
+    if (READ_ONLY_TOOLS.includes(payload.toolName)) return undefined;
+    return { block: true, reason: `workflow ${run.mode} phase only allows read-only tools; ${payload.toolName} is blocked` };
+  });
+
+  pi.on('agent_settled', async (_event, ctx) => {
+    if (state.store === undefined || state.playbook === undefined) return;
+    const run = current();
+    const handoff = run?.pendingHandoff;
+    if (run === undefined || handoff === undefined || state.consumedHandoff === handoff.requestId) return;
+    const index = state.playbook.stages.findIndex((stage) => stage.id === handoff.stageId);
+    const next = state.playbook.stages[Math.min(index + 1, state.playbook.stages.length - 1)] ?? state.playbook.stages[0];
+    if (next === undefined) return;
+    state.consumedHandoff = handoff.requestId;
+    apply({ type: 'CONSUME_HANDOFF', requestId: handoff.requestId, stageId: next.id, step: 'enter' }, ctx);
+    pi.sendMessage({ customType: 'workflow-handoff', content: `workflow advanced to ${next.id}`, display: false }, { triggerTurn: true });
+  });
+
+  return { state };
+}

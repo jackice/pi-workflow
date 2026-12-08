@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { createWorkflowHost } from '../../src/integrations/host.ts';
+import { PlaybookRegistry } from '../../src/playbooks/schema.ts';
+import { gamePlaybook, planPlaybook } from '../fixtures/playbooks.ts';
+
+function fakePi() {
+  const handlers = new Map<string, (event: unknown, ctx: never) => unknown>();
+  const commands = new Map<string, (args: string, ctx: never) => unknown>();
+  const tools = new Map<string, { execute: (id: string, params: Record<string, unknown>, signal: unknown, update: unknown, ctx: never) => Promise<unknown> }>();
+  const sent: Array<{ message: { customType: string }; options?: { triggerTurn?: boolean } }> = [];
+  const api = {
+    on(event: string, handler: (event: unknown, ctx: never) => unknown) { handlers.set(event, handler); },
+    registerCommand(name: string, options: { handler: (args: string, ctx: never) => unknown }) { commands.set(name, options.handler); },
+    registerTool(tool: { name: string; execute: (id: string, params: Record<string, unknown>, signal: unknown, update: unknown, ctx: never) => Promise<unknown> }) { tools.set(tool.name, tool); },
+    sendMessage(message: { customType: string }, options?: { triggerTurn?: boolean }) { sent.push({ message, ...(options === undefined ? {} : { options }) }); },
+  };
+  return { api, handlers, commands, tools, sent };
+}
+
+function context(sessionId = 'session-1') {
+  const statuses: Array<[string, string | undefined]> = [];
+  const notes: string[] = [];
+  return {
+    ctx: {
+      cwd: '/tmp/work',
+      hasUI: true,
+      sessionManager: { getSessionId: () => sessionId },
+      ui: { setStatus: (key: string, text: string | undefined) => statuses.push([key, text]), notify: (message: string) => notes.push(message) },
+    } as never,
+    statuses,
+    notes,
+  };
+}
+
+async function setup() {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-'));
+  const { api, handlers, commands, tools, sent } = fakePi();
+  createWorkflowHost(api as never, {
+    agentDir: dir,
+    playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
+    defaultPlaybookId: 'feature-standard',
+    planPlaybookId: 'plan-command',
+  });
+  const { ctx } = context();
+  await handlers.get('session_start')?.({}, ctx);
+  return { dir, handlers, commands, tools, sent, ctx, cleanup: () => rm(dir, { recursive: true, force: true }) };
+}
+
+test('[H2-02] commands create a run and guard managed phase tools', async () => {
+  const env = await setup();
+  try {
+    await env.commands.get('workflow')?.('start implement the feature', env.ctx);
+    const run = (await env.tools.get('workflow')?.execute('call-1', { action: 'status' }, undefined, undefined, env.ctx)) as { details?: { status: string } };
+    assert.equal(run.details?.status, 'ready');
+    const blocked = env.handlers.get('tool_call')?.({ toolName: 'write' }, env.ctx);
+    assert.equal((blocked as { block?: boolean }).block, true);
+    assert.equal(env.handlers.get('tool_call')?.({ toolName: 'read' }, env.ctx), undefined);
+    assert.equal(env.handlers.get('tool_call')?.({ toolName: 'workflow' }, env.ctx), undefined);
+  } finally {
+    await env.cleanup();
+  }
+});
+
+test('[H2-02] advance only queues a handoff; settled consumes it with one wake', async () => {
+  const env = await setup();
+  try {
+    await env.commands.get('workflow')?.('start implement the feature', env.ctx);
+    const pending = (await env.tools.get('workflow')?.execute('call-9', { action: 'advance' }, undefined, undefined, env.ctx)) as { details?: { pendingHandoff?: { requestId: string } } };
+    assert.equal(pending.details?.pendingHandoff?.requestId, 'call-9');
+    assert.equal(env.sent.length, 0, 'tool callback must not execute the handoff');
+    await env.handlers.get('agent_settled')?.({}, env.ctx);
+    assert.equal(env.sent.length, 1);
+    assert.equal(env.sent[0]?.options?.triggerTurn, true);
+    const status = (await env.tools.get('workflow')?.execute('call-10', { action: 'status' }, undefined, undefined, env.ctx)) as { details?: { pendingHandoff?: unknown; cursor: { stageId: string } } };
+    assert.equal(status.details?.pendingHandoff, undefined);
+    assert.equal(status.details?.cursor.stageId, 'implement');
+    await env.handlers.get('agent_settled')?.({}, env.ctx);
+    assert.equal(env.sent.length, 1, 'settled must not wake twice');
+  } finally {
+    await env.cleanup();
+  }
+});
+
+test('[H2-02] command plan starts a read-only run with zero main-model wake', async () => {
+  const env = await setup();
+  try {
+    await env.commands.get('workflow')?.('plan investigate the bug', env.ctx);
+    assert.equal(env.sent.length, 0);
+    const run = (await env.tools.get('workflow')?.execute('call-1', { action: 'status' }, undefined, undefined, env.ctx)) as { details?: { mode: string } };
+    assert.equal(run.details?.mode, 'plan');
+    assert.equal((env.handlers.get('tool_call')?.({ toolName: 'bash' }, env.ctx) as { block?: boolean }).block, true);
+    assert.equal((env.handlers.get('tool_call')?.({ toolName: 'task' }, env.ctx) as { block?: boolean }).block, true);
+  } finally {
+    await env.cleanup();
+  }
+});

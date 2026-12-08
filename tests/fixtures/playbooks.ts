@@ -12,3 +12,14 @@ export const gamePlaybook: PlaybookDefinition = {
     { id: 'done', kind: 'complete' },
   ],
 };
+
+export const planPlaybook: PlaybookDefinition = {
+  version: 1,
+  id: 'plan-command',
+  mode: 'plan',
+  risk: 'standard',
+  stages: [
+    { id: 'discover', kind: 'skill', skill: 'brainstorming' },
+    { id: 'done', kind: 'complete' },
+  ],
+};

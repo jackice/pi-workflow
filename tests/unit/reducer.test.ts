@@ -90,3 +90,15 @@ test('[H2-01] budget exhaustion blocks dispatch without changing state', () => {
   const second = reduce(increased, { type: 'DISPATCH', operationId: 'op-2', members: 1, requested: 1 });
   assert.equal(second.run.budget.reserved, 3);
 });
+
+test('[H2-02] handoff requests are durable, idempotent and consumed once', () => {
+  const { run } = start();
+  const requested = reduce(run, { type: 'REQUEST_HANDOFF', requestId: 'h-1', stageId: 'verify', step: 'enter' });
+  assert.equal(requested.run.pendingHandoff?.requestId, 'h-1');
+  assert.deepEqual(reduce(requested.run, { type: 'REQUEST_HANDOFF', requestId: 'h-1', stageId: 'verify', step: 'enter' }).effects, []);
+  assert.throws(() => reduce(requested.run, { type: 'REQUEST_HANDOFF', requestId: 'h-2', stageId: 'verify', step: 'enter' }), (error: unknown) => error instanceof InvalidTransitionError);
+  const consumed = reduce(requested.run, { type: 'CONSUME_HANDOFF', requestId: 'h-1', stageId: 'verify', step: 'run' });
+  assert.equal(consumed.run.cursor.stageId, 'verify');
+  assert.equal(consumed.run.pendingHandoff, undefined);
+  assert.throws(() => reduce(consumed.run, { type: 'CONSUME_HANDOFF', requestId: 'h-1', stageId: 'verify', step: 'run' }), (error: unknown) => error instanceof InvalidTransitionError && error.code === 'UNKNOWN_OPERATION');
+});

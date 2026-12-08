@@ -38,3 +38,19 @@ node scripts/gen-transition-matrix.mjs
 - H2-01 不接宿主：H2-02 才实现 Host adapter、命令、workflow tool、handoff barrier、Gate activity。
 - 未实现 Gate quiescence lease、命令 Plan、真实 Inline Coding、review package。
 - 未推送。
+
+## H2-02（进行中）
+
+| 能力 | 状态 | 证据 |
+|---|---|---|
+| Gate `ExecutionActivity` + quiescence lease | 完成 | `pi-approval-gate/src/execution-activity.ts`；pending/running/unknown 阻止 grant；lease 持久化、reload 保持、精确 token release、仅收尾 `recoverRelease` |
+| Gate 两入口登记 | 完成 | tool_bash 在 handler 入口/启动前登记；user_bash 在 guard/审批前登记；无 guard 分支不再回退宿主，改由 Gate operations 执行 |
+| Workflow Gate client | 完成 | `src/integrations/gate.ts` 公开事件协议 hello/query/tryAcquire/release/recoverRelease；缺 Gate/超时显式失败 |
+| Host adapter | 完成（最小） | `src/integrations/host.ts`：`/workflow status/start/pause/resume/cancel/plan/off`、单 `workflow` tool、真实 session identity、plan/ready 只读 guard |
+| Handoff barrier | 完成（最小） | tool 内只写 `REQUEST_HANDOFF`；`agent_settled` 消费一次并 `sendMessage(triggerTurn:true)`；重复 settled 不重复唤醒 |
+| 命令 Plan 零主模型回合 | 完成（最小） | `/workflow plan` 创建 plan run，不发送主模型消息；只读 guard 阻断 bash/task |
+| 命令 Plan 独立只读子派发 + PlanCoverageSpec | 未完成 | H2-02 余项 |
+| Gate 产品负测（审批在途/reload/丢 ACK/两入口竞争） | 未完成 | 需真实 Pi packed 组合，H2 收尾 |
+| A19/A20/A34 产品证据 | 未完成 | 同上 |
+
+H2-02 单元/集成：workflow 23/23、gate 138/138，typecheck 均通过。
