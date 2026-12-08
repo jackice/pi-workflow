@@ -1,0 +1,55 @@
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+
+export interface GitBaseline {
+  readonly head: string | null;
+  readonly statusZ: string;
+  readonly changedPaths: readonly string[];
+  readonly digest: string;
+}
+
+function git(root: string, args: readonly string[]): string {
+  return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+}
+
+function parseStatus(statusZ: string): string[] {
+  const paths: string[] = [];
+  const records = statusZ.split('\0').filter((entry) => entry.length > 0);
+  for (let index = 0; index < records.length; index += 1) {
+    const record = records[index] as string;
+    const code = record.slice(0, 2);
+    const target = record.slice(3);
+    if (target.length > 0) paths.push(target);
+    if (code.includes('R') || code.includes('C')) index += 1;
+  }
+  return [...new Set(paths)].sort();
+}
+
+export function captureGitBaseline(root: string): GitBaseline {
+  let head: string | null = null;
+  try {
+    head = git(root, ['rev-parse', '--verify', 'HEAD']).trim();
+  } catch {
+    head = null;
+  }
+  const statusZ = git(root, ['status', '--porcelain=v1', '-z', '--untracked-files=all']);
+  const diff = head === null ? git(root, ['diff', '--binary', '--']) : git(root, ['diff', '--binary', 'HEAD', '--']);
+  const digest = createHash('sha256').update(JSON.stringify({ head, statusZ, diff })).digest('hex');
+  return { head, statusZ, changedPaths: parseStatus(statusZ), digest };
+}
+
+function matches(relative: string, pattern: string): boolean {
+  if (pattern === '.') return true;
+  if (pattern.endsWith('/**')) return relative === pattern.slice(0, -3) || relative.startsWith(`${pattern.slice(0, -3)}/`);
+  return relative === pattern;
+}
+
+export function validateScope(input: { allowedPaths: readonly string[]; changedPaths: readonly string[] }): { ok: boolean; outOfScope: readonly string[] } {
+  const outOfScope = input.changedPaths.filter((changed) => !input.allowedPaths.some((pattern) => matches(changed, pattern)));
+  return { ok: outOfScope.length === 0, outOfScope };
+}
+
+export function scopeDrift(baseline: GitBaseline, root: string): { drift: boolean; changedPaths: readonly string[]; digest: string } {
+  const current = captureGitBaseline(root);
+  return { drift: current.digest !== baseline.digest, changedPaths: current.changedPaths, digest: current.digest };
+}

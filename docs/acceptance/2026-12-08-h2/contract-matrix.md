@@ -56,3 +56,19 @@ node scripts/gen-transition-matrix.mjs
 | A19/A20/A34 产品证据 | 未完成 | 同上 |
 
 H2-02 单元/集成：workflow 31/31、gate 139/139，typecheck 均通过。
+
+## H2-03 Inline Coding 垂直切片
+
+| 能力 | 状态 | 证据 |
+|---|---|---|
+| Project Check 契约 | 完成 | `src/evidence/check.ts`：argv/cwd/timeout/退出码/phase/dispatchInputs/report/regression 严格校验；拒绝 shell -c/eval |
+| 真实 Check adapter | 完成 | `src/evidence/check-runner.ts`：绝对可执行、shell:false、env 白名单、进程组、TERM→KILL、有界输出、cleanup 证据 |
+| 多语言 fixture | 4/5 实测 | Node/Bun、Python、Rust、Java（javac+java）；Go 未安装 → NOT_RUN |
+| RegressionBinding | 完成 | 冻结完整测试文件 bytes、logicalRegressionDigest、executionIdentityDigest；同名弱化断言→`TEST_INPUT_DRIFT` |
+| 跨树身份 | 完成 | 同测试输入 logical 相同、实际 root execution identity 不同 |
+| Scope/baseline | 完成 | Git baseline/status/diff digest；允许路径与越界检测 |
+| Inline 编排 | 完成 | `runInlineCoding`：baseline→冻结 binding→真实 Red→原生修复→binding 复核→真实 Green→scope；弱化断言/越界/非断言 Red 均失败 |
+| Host 真实模型 Inline 闭环 | 未完成 | H2-05 packed E2E |
+| Standard/Complex 变体、SDD | 未完成 | H3 |
+
+H2-03 单元/集成：workflow 41/41，typecheck 通过。

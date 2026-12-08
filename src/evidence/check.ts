@@ -1,0 +1,74 @@
+export type CheckPurpose = 'local-test' | 'build' | 'lint' | 'benchmark' | 'smoke';
+export type CheckPhase = 'red-green' | 'green' | 'integration';
+
+export interface CheckReportContract {
+  readonly format: 'junit' | 'tap' | 'json';
+  readonly path: string;
+  readonly expectedCase?: string;
+}
+
+export interface RegressionContract {
+  readonly id: string;
+  readonly expectedFailure: string;
+  readonly testInputs: readonly string[];
+}
+
+export interface CheckDefinition {
+  readonly id: string;
+  readonly argv: readonly string[];
+  readonly cwd: string;
+  readonly timeoutMs: number;
+  readonly expectedExitCodes: readonly number[];
+  readonly redExpectedExitCodes?: readonly number[];
+  readonly purpose: CheckPurpose;
+  readonly phase: CheckPhase;
+  readonly dispatchInputs: readonly string[];
+  readonly report?: CheckReportContract;
+  readonly regression?: RegressionContract;
+}
+
+const PURPOSES: readonly string[] = ['local-test', 'build', 'lint', 'benchmark', 'smoke'];
+const PHASES: readonly string[] = ['red-green', 'green', 'integration'];
+const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u;
+
+function fail(message: string): never {
+  throw new Error(`INVALID_CHECK: ${message}`);
+}
+
+function relativePath(value: string, what: string): void {
+  if (typeof value !== 'string' || value.length === 0 || value.includes('\0') || value.includes('..') || value.startsWith('/')) fail(`${what} must be a relative path`);
+}
+
+export function validateCheckDefinition(input: CheckDefinition): CheckDefinition {
+  if (input === null || typeof input !== 'object') fail('definition must be an object');
+  if (!SAFE_ID.test(input.id)) fail('id is invalid');
+  if (!Array.isArray(input.argv) || input.argv.length === 0) fail('argv must be non-empty');
+  for (const arg of input.argv) if (typeof arg !== 'string' || arg.includes('\0')) fail('argv must contain NUL-free strings');
+  const [command, ...args] = input.argv;
+  if (command === undefined) fail('argv must be non-empty');
+  if (['sh', 'bash', 'zsh'].includes(command) && args[0] === '-c') fail('shell -c is not allowed');
+  if (command === 'eval') fail('evaluated commands are not allowed');
+  relativePath(input.cwd, 'cwd');
+  if (!Number.isInteger(input.timeoutMs) || input.timeoutMs < 1 || input.timeoutMs > 900000) fail('timeoutMs must be 1..900000');
+  if (!Array.isArray(input.expectedExitCodes) || input.expectedExitCodes.length === 0) fail('expectedExitCodes must be non-empty');
+  for (const code of input.expectedExitCodes) if (!Number.isInteger(code)) fail('expectedExitCodes must be integers');
+  if (!PURPOSES.includes(input.purpose)) fail('purpose is invalid');
+  if (!PHASES.includes(input.phase)) fail('phase is invalid');
+  if (!Array.isArray(input.dispatchInputs)) fail('dispatchInputs must be an array');
+  for (const entry of input.dispatchInputs) relativePath(entry, 'dispatchInputs');
+  if (input.phase === 'red-green') {
+    if (input.redExpectedExitCodes === undefined || input.redExpectedExitCodes.length === 0) fail('red-green checks require redExpectedExitCodes');
+    if (input.redExpectedExitCodes.some((code) => code === 0)) fail('redExpectedExitCodes must not contain 0');
+    if (input.regression === undefined) fail('red-green checks require regression metadata');
+    const regression = input.regression;
+    if (!SAFE_ID.test(regression.id)) fail('regression id is invalid');
+    if (typeof regression.expectedFailure !== 'string' || regression.expectedFailure.length === 0) fail('regression expectedFailure is required');
+    if (regression.testInputs.length === 0) fail('regression testInputs is required');
+    for (const entry of regression.testInputs) relativePath(entry, 'regression testInputs');
+  }
+  if (input.report !== undefined) {
+    if (!['junit', 'tap', 'json'].includes(input.report.format)) fail('report format is invalid');
+    relativePath(input.report.path, 'report path');
+  }
+  return input;
+}
