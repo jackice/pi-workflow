@@ -1,4 +1,4 @@
-import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeSync } from 'node:fs';
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, statSync, unlinkSync, writeSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { canonicalJson } from '../core/digest.ts';
@@ -47,12 +47,30 @@ export class Journal {
   readonly dir: string;
   readonly file: string;
   readonly checkpointFile: string;
+  private readonly maxBytes: number;
+  private readonly maxSegments: number;
   private last: { seq: number; hash: string } | undefined;
 
-  constructor(dir: string) {
+  constructor(dir: string, options: { maxBytes?: number; maxSegments?: number } = {}) {
     this.dir = dir;
     this.file = path.join(dir, 'events.jsonl');
     this.checkpointFile = path.join(dir, 'state.json');
+    this.maxBytes = options.maxBytes ?? 4 * 1024 * 1024;
+    this.maxSegments = Math.max(1, options.maxSegments ?? 4);
+  }
+
+  segmentPath(index: number): string {
+    return `${this.file}.${index}`;
+  }
+
+  private segmentFiles(): string[] {
+    const files: string[] = [];
+    for (let index = this.maxSegments; index >= 1; index -= 1) {
+      const file = this.segmentPath(index);
+      if (existsSync(file)) files.push(file);
+    }
+    if (existsSync(this.file)) files.push(this.file);
+    return files;
   }
 
   append(event: unknown): JournalRecord {
@@ -63,6 +81,7 @@ export class Journal {
     }
     const body: Omit<JournalRecord, 'hash'> = { v: 1, seq: this.last.seq + 1, prevHash: this.last.hash, event };
     const record: JournalRecord = { ...body, hash: hashRecord(body) };
+    if (existsSync(this.file) && statSync(this.file).size + Buffer.byteLength(JSON.stringify(record)) + 1 > this.maxBytes) this.rotate();
     const fd = openSync(this.file, 'a', 0o600);
     try {
       writeSync(fd, `${JSON.stringify(record)}\n`);
@@ -76,36 +95,55 @@ export class Journal {
   }
 
   replay(): JournalRecord[] {
-    if (!existsSync(this.file)) return [];
-    const text = readFileSync(this.file, 'utf8');
-    if (text.length === 0) return [];
-    const trailingNewline = text.endsWith('\n');
-    const lines = text.split('\n');
-    if (trailingNewline) lines.pop();
+    const files = this.segmentFiles();
+    if (files.length === 0) return [];
     const records: JournalRecord[] = [];
-    let prevHash = '0'.repeat(64);
-    for (let index = 0; index < lines.length; index += 1) {
-      const line = lines[index] as string;
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(line);
-      } catch {
-        if (!trailingNewline && index === lines.length - 1) throw new JournalError('JOURNAL_TAIL_CORRUPT', `half-written journal tail at seq ${index + 1}`);
-        throw new JournalError('JOURNAL_CORRUPT', `invalid JSON at seq ${index + 1}`);
+    let previous: JournalRecord | undefined;
+    for (const file of files) {
+      const text = readFileSync(file, 'utf8');
+      if (text.length === 0) continue;
+      const trailingNewline = text.endsWith('\n');
+      const lines = text.split('\n');
+      if (trailingNewline) lines.pop();
+      for (let index = 0; index < lines.length; index += 1) {
+        const line = lines[index] as string;
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(line);
+        } catch {
+          if (file === this.file && !trailingNewline && index === lines.length - 1) throw new JournalError('JOURNAL_TAIL_CORRUPT', `half-written journal tail at seq ${previous === undefined ? 1 : previous.seq + 1}`);
+          throw new JournalError('JOURNAL_CORRUPT', `invalid JSON at seq ${previous === undefined ? 1 : previous.seq + 1}`);
+        }
+        if (parsed === null || typeof parsed !== 'object') throw new JournalError('JOURNAL_CORRUPT', 'journal record is not an object');
+        const record = parsed as Partial<JournalRecord>;
+        if (record.v !== 1 || typeof record.hash !== 'string' || !('event' in record) || !Number.isInteger(record.seq) || (record.seq as number) < 1 || typeof record.prevHash !== 'string' || !/^[0-9a-f]{64}$/u.test(record.prevHash)) {
+          throw new JournalError('JOURNAL_CORRUPT', 'journal record is malformed');
+        }
+        const expected = hashRecord({ v: 1, seq: record.seq as number, prevHash: record.prevHash as string, event: record.event });
+        if (expected !== record.hash) throw new JournalError('JOURNAL_CORRUPT', `journal hash mismatch at seq ${record.seq}`);
+        const complete: JournalRecord = { v: 1, seq: record.seq as number, prevHash: record.prevHash as string, event: record.event, hash: record.hash as string };
+        if (previous !== undefined) {
+          if (record.seq !== previous.seq + 1 || record.prevHash !== previous.hash) {
+            throw new JournalError('JOURNAL_CORRUPT', `journal record ${record.seq} is malformed or out of order`);
+          }
+        }
+        records.push(complete);
+        previous = complete;
       }
-      if (parsed === null || typeof parsed !== 'object') throw new JournalError('JOURNAL_CORRUPT', `journal record ${index + 1} is not an object`);
-      const record = parsed as Partial<JournalRecord>;
-      if (record.v !== 1 || record.seq !== index + 1 || record.prevHash !== prevHash || typeof record.hash !== 'string' || !('event' in record)) {
-        throw new JournalError('JOURNAL_CORRUPT', `journal record ${index + 1} is malformed or out of order`);
-      }
-      const expected = hashRecord({ v: 1, seq: record.seq, prevHash: record.prevHash, event: record.event });
-      if (expected !== record.hash) throw new JournalError('JOURNAL_CORRUPT', `journal hash mismatch at seq ${record.seq}`);
-      const complete: JournalRecord = { v: 1, seq: record.seq, prevHash: record.prevHash, event: record.event, hash: record.hash };
-      records.push(complete);
-      prevHash = record.hash;
     }
     this.last = records.length === 0 ? undefined : { seq: records.at(-1)?.seq as number, hash: records.at(-1)?.hash as string };
     return records;
+  }
+
+  private rotate(): void {
+    const oldest = this.segmentPath(this.maxSegments);
+    if (existsSync(oldest)) unlinkSync(oldest);
+    for (let index = this.maxSegments - 1; index >= 1; index -= 1) {
+      const from = this.segmentPath(index);
+      if (existsSync(from)) renameSync(from, this.segmentPath(index + 1));
+    }
+    renameSync(this.file, this.segmentPath(1));
+    fsyncDir(this.dir);
   }
 
   checkpoint(state: unknown): CheckpointRecord {
