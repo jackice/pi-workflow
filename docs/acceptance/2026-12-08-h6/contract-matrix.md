@@ -37,8 +37,19 @@
 | Facade 死代码 | 移除未使用的 `facadeAgentDir` 及其 path import |
 | 测试 | subagents 392/392；workflow 146/146 |
 
+### H6-02 repair dry-run 与真实 .pi/sdd 演练
+
+| 项目 | 结果 |
+|---|---|
+| Runtime repair dry-run | 真实 agentDir：lock 不存在，slot=`keep-unknown`，blockers=[]；runtime 文件 SHA256 前后完全一致 |
+| `.pi/sdd` 归档 | `dotfiles/.pi/sdd` 显式 archive 到 agentDir 外备份；原目录移走 |
+| `.pi/sdd` 恢复 | `--restore` 成功；文件 SHA256 前后一致 `cdbcae15…` |
+| CLI 修复 | restore 不再要求 `--agent-dir`；目录归档恢复会创建缺失父目录 |
+| 证据 | `probes/repair-dryrun/`、`probes/sdd-archive-restore/` |
+| 测试 | workflow 147/147；subagents 392/392 |
+
 ## 未完成
 
-- H6-02 余项：旧 Facade API 整体替换、repair dry-run、真实 `.pi/sdd` 归档演练。
+- H6-02 余项：旧 Facade API 整体替换。
 - H6-03：架构收敛评审。
 - 经用户确认后的真实归档与恢复演练。

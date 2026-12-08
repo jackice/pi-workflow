@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, lstatSync, readdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { atomicWriteFile, ensurePrivateDir } from '../storage/atomic.ts';
@@ -167,6 +167,7 @@ export function restoreArchive(input: { backupDir: string; id: string }): { id: 
   const item = record.archived.find((entry) => entry.id === input.id);
   if (item === undefined) throw new Error(`ARCHIVE_NOT_FOUND:${input.id}`);
   if (existsSync(item.from)) throw new Error(`RESTORE_TARGET_EXISTS:${item.from}`);
+  mkdirSync(path.dirname(item.from), { recursive: true });
   cpSync(item.to, item.from, { recursive: true, preserveTimestamps: true });
   return { id: item.id, restoredTo: item.from };
 }

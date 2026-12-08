@@ -70,6 +70,20 @@ test('[H6-02] legacy .pi/sdd state is classified read-only', () => {
   }
 });
 
+test('[H6-02] directory archive restores without --agent-dir', () => {
+  const env = setup();
+  try {
+    const inventory = inventoryAgentDir(env.agentDir);
+    archiveCandidates({ inventory, ids: ['local-package:pi-subagents-0.0.0-p0.1'], backupDir: env.backup });
+    assert.equal(existsSync(path.join(env.agentDir, 'packages', 'pi-subagents-0.0.0-p0.1')), false);
+    const restored = spawnSync(process.execPath, ['--experimental-strip-types', path.resolve('src/migration-cli.ts'), '--restore', env.backup, '--archive', 'local-package:pi-subagents-0.0.0-p0.1'], { encoding: 'utf8' });
+    assert.equal(restored.status, 0, restored.stderr);
+    assert.equal(existsSync(path.join(env.agentDir, 'packages', 'pi-subagents-0.0.0-p0.1', 'index.js')), true);
+  } finally {
+    env.cleanup();
+  }
+});
+
 test('[H6-01] archive refuses unsafe backup locations, empty/unknown ids', () => {
   const env = setup();
   try {

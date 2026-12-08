@@ -13,13 +13,13 @@ const value = (flag: string): string | undefined => {
   return index >= 0 ? args[index + 1] : undefined;
 };
 if (args.includes('--help') || args.length === 0) usage();
-const agentDir = value('--agent-dir') ?? usage('--agent-dir is required');
 const restore = value('--restore');
 if (restore !== undefined) {
   const id = value('--archive') ?? usage('--archive <id> is required with --restore');
   console.log(JSON.stringify(restoreArchive({ backupDir: path.resolve(restore), id }), null, 2));
   process.exit(0);
 }
+const agentDir = value('--agent-dir') ?? usage('--agent-dir is required');
 const projectDir = value('--project-dir');
 const inventory = inventoryAgentDir(path.resolve(agentDir), Date.now(), projectDir === undefined ? undefined : path.resolve(projectDir));
 if (!args.includes('--apply')) {
