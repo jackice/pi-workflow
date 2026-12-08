@@ -16,9 +16,20 @@
 | 错误 | 命令/tool 错误经 notify/text(isError) 返回，不静默 |
 | 恢复 | dry-run 只读；apply 需明确离线确认 |
 
+## 真实用户访谈（1 位真实使用者）
+
+| 问题 | 回答 | 决策 |
+|---|---|---|
+| 状态行 | 保持现状 | 不改格式 |
+| help 信息量 | 足够 | 保留 |
+| 审批交互 | 反问“按内容复杂度自动选择会更好？” | 新增 `annotate:'auto'`：complex/spec/全文 >4KiB/带依赖 → Annotate；短 simple/standard → native |
+| 最大摩擦 | 不知道有哪些命令/参数 | 裸 `/workflow` 直接显示 help；无 run 的 status 指向 start/help |
+
 ## 本轮修复
 
 - 新增 `/workflow help`，此前仅有 status/start 等隐式命令且 `help` 报 unknown。
+- 裸 `/workflow` 与无 run 的 status 增加发现提示。
+- 审批支持按内容复杂度自动选择，复杂/全文审批不会退回简单确认框。
 
 ## 仍待人工
 

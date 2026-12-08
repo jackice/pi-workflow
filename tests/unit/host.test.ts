@@ -515,3 +515,51 @@ test('[H5-04] /workflow help lists actions without creating or mutating a run', 
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+
+test('[H5-04] annotate auto uses native for short simple approvals and Annotate for complex/full text', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-auto-approve-'));
+  try {
+    const { api, handlers, commands, tools, events } = fakePi();
+    createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+      annotate: 'auto',
+    });
+    const { ctx } = context('session-main');
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement', ctx);
+    const native = (await tools.get('workflow')?.execute('auto-1', { action: 'submit_artifact', kind: 'plan', content: 'SHORT PLAN' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+    assert.equal(JSON.parse(native.content[0]?.text as string).status, 'approval_pending');
+    assert.equal(events.some((event) => event.name === 'pi-annotate:review:v2:open'), false);
+    const annotate = (await tools.get('workflow')?.execute('auto-2', { action: 'submit_artifact', kind: 'spec', content: 'FULL SPEC' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+    assert.equal(JSON.parse(annotate.content[0]?.text as string).status, 'review_requested');
+    assert.equal(events.some((event) => event.name === 'pi-annotate:review:v2:open'), true);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H5-04] bare /workflow shows help and no-run status points to start/help', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-discover-'));
+  try {
+    const { api, handlers, commands } = fakePi();
+    const host = createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+    });
+    const { ctx, notes } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('', ctx);
+    assert.match(notes.at(-1) ?? '', /usage: \/workflow status/);
+    assert.equal((host.state as { store?: unknown }).store, undefined);
+    await commands.get('workflow')?.('status', ctx);
+    assert.match(notes.at(-1) ?? '', /no active workflow; \/workflow start/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

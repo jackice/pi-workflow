@@ -43,7 +43,8 @@ export interface WorkflowHostDeps {
   evidence?: (ctx: HostContext, run: WorkflowRun) => Omit<GateContext, 'run'>;
   repair?: { maxRounds?: number };
   /** 打开 Annotate v2 内容绑定审批；缺省使用 native confirm。 */
-  annotate?: boolean;
+  /** true=始终 Annotate；'auto'=按风险/内容复杂度；缺省 native。 */
+  annotate?: boolean | 'auto';
   approvalUI?: (ctx: HostContext, input: { requestId: string; kind: ApprovalKind; title: string; content: string; displayedDigest: string }) => Promise<{ decision: 'approve' } | { decision: 'reject' } | { decision: 'close' } | { decision: 'feedback'; text: string } | undefined>;
   plan?: {
     spec: PlanCoverageSpec;
@@ -141,7 +142,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     state.approvalStore = new ApprovalStore(path.dirname(store.journal.file));
     state.drafts = new ReadOnlyDrafts();
     state.fanout = undefined;
-    state.annotate = deps.annotate === true && pi.events !== undefined ? new AnnotateReviewCoordinator({ store: state.approvalStore }) : undefined;
+    state.annotate = deps.annotate !== undefined && deps.annotate !== false && pi.events !== undefined ? new AnnotateReviewCoordinator({ store: state.approvalStore }) : undefined;
     state.approvals = [];
     state.consumedHandoff = undefined;
     render(ctx);
@@ -153,13 +154,13 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     async handler(rawArgs, ctx) {
       const [command = 'status', ...rest] = rawArgs.trim().split(/\s+/).filter(Boolean);
       try {
-        if (command === 'help') {
+        if (command === 'help' || (rawArgs.trim().length === 0)) {
           ctx.ui?.notify?.('usage: /workflow status | start <goal> | plan <goal> | approve | repair <rounds> <hypothesis> <evidence> | pause | resume | cancel | off', 'info');
           return;
         }
         if (command === 'status') {
           const run = current();
-          ctx.ui?.notify?.(run === undefined ? 'no active workflow' : describe(run), 'info');
+          ctx.ui?.notify?.(run === undefined ? 'no active workflow; /workflow start <goal> or /workflow help' : describe(run), 'info');
           return;
         }
         if (command === 'start') {
@@ -303,6 +304,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           const stage = kind === 'spec' || kind === 'outline' || kind === 'draft' ? kind : 'plan';
           const envelope = params.data as { dependencyDigests?: Record<string, string>; path?: string } | undefined;
           const dependencyDigests = envelope?.dependencyDigests ?? {};
+          const autoAnnotate = run.risk === 'complex' || stage === 'spec' || Buffer.byteLength(content, 'utf8') > 4096 || Object.keys(dependencyDigests).length > 0;
+          if (deps.annotate === 'auto' && !autoAnnotate) {
+            // 简单/短审批保留 native confirm；继续走下方 approvalStore。
+          } else {
           const open = state.annotate.begin({
             hasUI: ctx.hasUI === true, runId: run.id, sessionId: state.sessionId ?? 'unknown-session',
             generation: String(state.generation), revision: run.revision, stage, path: envelope?.path ?? `${run.id}.md`,
@@ -313,6 +318,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
             request: { requestId: open.requestId, path: open.path, revision: open.revision, stage: open.stage, expectedDigest: open.expectedDigest },
           });
           return text(JSON.stringify({ status: 'review_requested', requestId: open.requestId, expectedDigest: open.expectedDigest, displayedDigest: open.expectedDigest }, null, 2), open);
+          }
         }
         const draftStatus = state.drafts.status(artifactId);
         if (run.risk === 'complex' && draftStatus.state !== 'reviewed' && draftStatus.state !== 'approved') {
