@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "environment": {
+    "pi": "1.8.0",
+    "node": "v25.9.0",
+    "planSha256": "9f96b3834d9906342afddc1a29e6e1c031814bff88afc66cd8e396cfca12ba12",
+    "workflowHead": "ba27073b90539682706d5d6f776f8481424ddb9f",
+    "subagentsHead": "7df72bb5ec404d1e63b5ee0d4a1e6de65b052279"
+  },
+  "items": [
+    {
+      "id": "H7-01",
+      "phase": "preflight",
+      "requiredAt": "H7-01",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "2026-12-08-h7/probes/preflight/workflow-tests.log",
+          "sha256": "78a2c4f35664c7925bc8c1e763ba15136f977be4d6a26a6c64a1180419cd6e4e"
+        },
+        {
+          "path": "2026-12-08-h7/probes/preflight/workflow-tsc.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "2026-12-08-h7/probes/preflight/subagents-tests.log",
+          "sha256": "d1d1f896c0a269b04d325c3644df84fac7883bd2597c0a3276ba911c80b32a6e"
+        },
+        {
+          "path": "2026-12-08-h7/probes/preflight/subagents-tsc.log",
+          "sha256": "38ac890c60e7f38d59ddfb410325cdfb5fca83c9411765c5481754e01c021630"
+        },
+        {
+          "path": "2026-12-08-h7/probes/preflight/performance.json",
+          "sha256": "e6c6764c4df548855e647b1b8133eaec4974925f44746ce2fe764078b9b56404"
+        },
+        {
+          "path": "2026-12-08-h7/probes/preflight/packed.json",
+          "sha256": "18aa454b1874827f4b7323405df0a87d71fe59689f98afd05c20eeb60c06ee31"
+        }
+      ]
+    },
+    {
+      "id": "H7-02",
+      "phase": "candidate",
+      "requiredAt": "H7-02",
+      "status": "NOT_RUN",
+      "reason": "model_authorization_required"
+    },
+    {
+      "id": "H7-03",
+      "phase": "candidate",
+      "requiredAt": "H7-03",
+      "status": "NOT_RUN",
+      "reason": "depends_on_H7-02_and_independent_review"
+    },
+    {
+      "id": "H7-04",
+      "phase": "production",
+      "requiredAt": "H7-04",
+      "status": "NOT_RUN",
+      "reason": "depends_on_H7-03_candidate_and_authorization"
+    }
+  ]
+}

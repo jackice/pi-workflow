@@ -20,7 +20,8 @@
     "recover": "node --experimental-strip-types src/recovery-cli.ts",
     "bench": "node --experimental-strip-types scripts/h5-performance.mjs",
     "migrate": "node --experimental-strip-types src/migration-cli.ts",
-    "h6:switch": "node scripts/h6-offline-switch.mjs"
+    "h6:switch": "node scripts/h6-offline-switch.mjs",
+    "validate": "node --experimental-strip-types src/validate-cli.ts"
   },
   "license": "MIT",
   "main": "./index.ts",

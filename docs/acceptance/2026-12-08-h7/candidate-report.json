@@ -1,0 +1,21 @@
+{
+  "phase": "candidate",
+  "ok": false,
+  "blockers": [
+    "H7-02:NOT_RUN:model_authorization_required",
+    "H7-03:NOT_RUN:depends_on_H7-02_and_independent_review"
+  ],
+  "included": [
+    "H7-01:PASS",
+    "H7-02:NOT_RUN",
+    "H7-03:NOT_RUN"
+  ],
+  "excluded": [
+    "H7-04:NOT_RUN"
+  ],
+  "counts": {
+    "PASS": 1,
+    "FAIL": 0,
+    "NOT_RUN": 2
+  }
+}
