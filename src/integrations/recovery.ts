@@ -1,0 +1,175 @@
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, renameSync, unlinkSync } from 'node:fs';
+import path from 'node:path';
+import { canonicalJson } from '../core/digest.ts';
+import type { WorkflowRun } from '../core/reducer.ts';
+import { atomicWriteFile } from '../storage/atomic.ts';
+import { ControllerLock, LockError, type LockRecord } from '../storage/controller-lock.ts';
+import { Journal, JournalError, type JournalRecord } from '../storage/journal.ts';
+
+export type RecoveryKind = 'journal-tail' | 'checkpoint' | 'stale-lock' | 'journal-corrupt' | 'clean' | 'blocked';
+
+export interface RecoveryReceipt {
+  readonly version: 1;
+  readonly runId?: string;
+  readonly kind: RecoveryKind;
+  readonly journalDigest: string;
+  readonly lastSeq?: number;
+  readonly checkpointSeq?: number;
+  readonly recoveredAt: number;
+  readonly reasons: readonly string[];
+}
+
+export interface RecoveryResult {
+  readonly status: 'recovered' | 'clean' | 'blocked';
+  readonly reasons: string[];
+  readonly receipt?: RecoveryReceipt;
+  readonly run?: WorkflowRun;
+}
+
+function sha(value: string): string {
+  return createHash('sha256').update(value).digest('hex');
+}
+
+function hashRecord(record: Omit<JournalRecord, 'hash'>): string {
+  return createHash('sha256').update(canonicalJson(record)).digest('hex');
+}
+
+function recordRun(record: JournalRecord | undefined): WorkflowRun | undefined {
+  const event = record?.event as { kind?: string; run?: WorkflowRun } | undefined;
+  return event?.kind === 'start' || event?.kind === 'transition' ? event.run : undefined;
+}
+
+function writeReceipt(runDir: string, receipt: RecoveryReceipt): void {
+  atomicWriteFile(path.join(runDir, 'recovery.json'), `${JSON.stringify(receipt, null, 2)}\n`);
+}
+
+function validateJournal(text: string): { records: JournalRecord[]; tailTruncatable: boolean; reason?: string } {
+  if (text.length === 0) return { records: [], tailTruncatable: false };
+  const trailingNewline = text.endsWith('\n');
+  const lines = text.split('\n');
+  if (trailingNewline) lines.pop();
+  const records: JournalRecord[] = [];
+  let prevHash = '0'.repeat(64);
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index] as string;
+    const isLast = index === lines.length - 1;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(line);
+    } catch {
+      return { records, tailTruncatable: isLast && !trailingNewline, reason: `invalid JSON at seq ${index + 1}` };
+    }
+    const record = parsed as Partial<JournalRecord>;
+    if (record === null || typeof record !== 'object' || record.v !== 1 || record.seq !== index + 1 || record.prevHash !== prevHash || typeof record.hash !== 'string' || !('event' in record)) {
+      return { records, tailTruncatable: false, reason: `malformed or out of order at seq ${index + 1}` };
+    }
+    if (hashRecord({ v: 1, seq: record.seq, prevHash: record.prevHash, event: record.event }) !== record.hash) {
+      return { records, tailTruncatable: false, reason: `hash mismatch at seq ${record.seq}` };
+    }
+    records.push({ v: 1, seq: record.seq, prevHash: record.prevHash, event: record.event, hash: record.hash });
+    prevHash = record.hash;
+  }
+  return { records, tailTruncatable: false };
+}
+
+/** 离线恢复：只修复可证明的半写 tail/checkpoint；中段损坏保持 blocked 且不改原文。 */
+export function recoverRun(input: { runDir: string; now?: number }): RecoveryResult {
+  const runDir = input.runDir;
+  const journal = new Journal(runDir);
+  const file = journal.file;
+  const original = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  const beforeDigest = sha(original);
+  const validated = validateJournal(original);
+  const now = input.now ?? Date.now();
+  const baseReceipt = { version: 1 as const, journalDigest: beforeDigest, recoveredAt: now };
+
+  if (validated.reason !== undefined) {
+    if (!validated.tailTruncatable) {
+      const receipt: RecoveryReceipt = { ...baseReceipt, kind: 'journal-corrupt', reasons: [validated.reason] };
+      writeReceipt(runDir, receipt);
+      return { status: 'blocked', reasons: [validated.reason], receipt };
+    }
+    const repaired = validated.records.map((record) => `${JSON.stringify(record)}\n`).join('');
+    const temp = `${file}.recover.${process.pid}.tmp`;
+    atomicWriteFile(temp, repaired);
+    renameSync(temp, file);
+    const last = validated.records.at(-1);
+    const run = recordRun(last);
+    if (last === undefined || run === undefined) {
+      const receipt: RecoveryReceipt = { ...baseReceipt, kind: 'journal-tail', reasons: ['NO_VALID_RECORD_AFTER_TAIL_TRUNCATE'] };
+      writeReceipt(runDir, receipt);
+      return { status: 'blocked', reasons: ['NO_VALID_RECORD_AFTER_TAIL_TRUNCATE'], receipt };
+    }
+    journal.checkpoint(run);
+    const receipt: RecoveryReceipt = {
+      ...baseReceipt, runId: run.id, kind: 'journal-tail', lastSeq: last.seq, checkpointSeq: last.seq,
+      reasons: ['JOURNAL_TAIL_TRUNCATED'],
+    };
+    writeReceipt(runDir, receipt);
+    return { status: 'recovered', reasons: ['JOURNAL_TAIL_TRUNCATED'], receipt, run };
+  }
+
+  const records = validated.records;
+  const last = records.at(-1);
+  const run = recordRun(last);
+  if (existsSync(journal.checkpointFile)) {
+    try {
+      const restored = journal.restore();
+      const state = restored.state as WorkflowRun | undefined;
+      const receipt: RecoveryReceipt = { ...baseReceipt, ...(state === undefined ? {} : { runId: state.id }), kind: 'clean', ...(last === undefined ? {} : { lastSeq: last.seq, checkpointSeq: last.seq }), reasons: [] };
+      writeReceipt(runDir, receipt);
+      return { status: 'clean', reasons: [], receipt, ...(state === undefined ? {} : { run: state }) };
+    } catch (error) {
+      if (!(error instanceof JournalError) || error.code !== 'JOURNAL_CHECKPOINT_MISMATCH') {
+        const reason = error instanceof Error ? error.message : String(error);
+        const receipt: RecoveryReceipt = { ...baseReceipt, kind: 'blocked', reasons: [reason] };
+        writeReceipt(runDir, receipt);
+        return { status: 'blocked', reasons: [reason], receipt };
+      }
+    }
+  }
+  if (last === undefined || run === undefined) {
+    const receipt: RecoveryReceipt = { ...baseReceipt, kind: 'blocked', reasons: ['NO_RECOVERABLE_RUN'] };
+    writeReceipt(runDir, receipt);
+    return { status: 'blocked', reasons: ['NO_RECOVERABLE_RUN'], receipt };
+  }
+  journal.checkpoint(run);
+  const receipt: RecoveryReceipt = {
+    ...baseReceipt, runId: run.id, kind: 'checkpoint', lastSeq: last.seq, checkpointSeq: last.seq,
+    reasons: ['CHECKPOINT_REBUILT'],
+  };
+  writeReceipt(runDir, receipt);
+  return { status: 'recovered', reasons: ['CHECKPOINT_REBUILT'], receipt, run };
+}
+
+/** 仅在原 PID 已被证明死亡时清理锁；活进程/不确定一律 blocked。 */
+export function recoverControllerLock(input: {
+  runDir: string;
+  sessionId: string;
+  isProcessAlive?: (pid: number) => boolean;
+  now?: number;
+}): { status: 'recovered' | 'clean' | 'blocked'; reasons: string[]; record?: LockRecord } {
+  const lock = new ControllerLock(input.runDir);
+  let record: LockRecord | undefined;
+  try {
+    record = lock.inspect();
+  } catch (error) {
+    const reason = error instanceof LockError ? error.code : 'LOCK_UNREADABLE';
+    return { status: 'blocked', reasons: [reason] };
+  }
+  if (record === undefined) return { status: 'clean', reasons: [] };
+  if (record.sessionId !== input.sessionId && record.sessionId.length > 0) {
+    // 其他 session 的锁不能由本次恢复接管。
+    const alive = (input.isProcessAlive ?? ((pid) => { try { process.kill(pid, 0); return true; } catch { return false; } }))(record.pid);
+    return { status: 'blocked', reasons: [alive ? 'LOCK_PROCESS_ALIVE' : 'LOCK_OWNER_MISMATCH'] };
+  }
+  const alive = (input.isProcessAlive ?? ((pid) => { try { process.kill(pid, 0); return true; } catch { return false; } }))(record.pid);
+  if (alive) return { status: 'blocked', reasons: ['LOCK_PROCESS_ALIVE'], record };
+  try { unlinkSync(lock.file); } catch (error) { return { status: 'blocked', reasons: [`LOCK_UNLINK_FAILED:${String(error)}`], record }; }
+  const receipt: RecoveryReceipt = {
+    version: 1, kind: 'stale-lock', journalDigest: '', recoveredAt: input.now ?? Date.now(), reasons: ['STALE_LOCK_REMOVED'],
+  };
+  writeReceipt(input.runDir, receipt);
+  return { status: 'recovered', reasons: ['STALE_LOCK_REMOVED'], record };
+}
