@@ -39,12 +39,13 @@
 | CommandJournal 分段 | current + `.1..N`；淘汰段最新状态并入 `.stubs.jsonl`，旧 commandId 去重/终态不丢 |
 | 父进程 crash | 真实父进程 SIGKILL 后 detached runner 存活，slot=claimed 且 plan=keep-live；runner 死后凭 evidence 释放 |
 | Workflow journal 分段 | `events.jsonl` 超预算轮转 `.1..N`；跨段校验 seq+1/hash 链；checkpoint 绑定最后记录 |
-| 测试 | pi-subagents 391/391；workflow 124/124 |
+| 实际加载组合 | 真实 settings 19 包/18 入口；full、core、without-optional 三组合正反序加载；0 errors/warnings；工具/命令集合一致且无重名 |
+| 测试 | pi-subagents 391/391；workflow 125/125 |
 
 ## 未完成
 
 - Host 订阅真实 Todo 投影事件并调用 `renderWorkflowUi`。
 - 真实 pi-ui `StatusLine`/`TodoView` 在主题/宽度/resize 下的宿主渲染验收。
 - Task HUD/工具卡片复用与 pi-prompt 可选接缝。
-- H5-02 余项：更多实际扩展加载组合、恢复 CLI 集成。
+- H5-02 余项：恢复 CLI 与 Workflow 的集成入口（当前为模块/测试级）。
 - H5-03 性能预算、H5-04 packed 组合。
