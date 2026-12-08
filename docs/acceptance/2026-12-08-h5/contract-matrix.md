@@ -36,12 +36,14 @@
 | 修复 | repair CLI 的 `--confirm-cleanup` 现在实际传入 cleanupConfirmed，避免只校验不释放 |
 | 分段 journal | EventJournal 轮转为 current + `.1..N`，原子 rename，不再重写丢半；跨段序列必须严格递增 |
 | 加载顺序 | 子进程以正/反顺序 import EventJournal/CommandJournal，durable 状态与读取结果一致 |
-| 测试 | pi-subagents 390/390；workflow 123/123 |
+| CommandJournal 分段 | current + `.1..N`；淘汰段最新状态并入 `.stubs.jsonl`，旧 commandId 去重/终态不丢 |
+| 父进程 crash | 真实父进程 SIGKILL 后 detached runner 存活，slot=claimed 且 plan=keep-live；runner 死后凭 evidence 释放 |
+| 测试 | pi-subagents 391/391；workflow 123/123 |
 
 ## 未完成
 
 - Host 订阅真实 Todo 投影事件并调用 `renderWorkflowUi`。
 - 真实 pi-ui `StatusLine`/`TodoView` 在主题/宽度/resize 下的宿主渲染验收。
 - Task HUD/工具卡片复用与 pi-prompt 可选接缝。
-- H5-02 余项：CommandJournal 分段、父进程 crash 注入、工作流 journal 分段。
+- H5-02 余项：Workflow journal 分段、更多实际加载组合。
 - H5-03 性能预算、H5-04 packed 组合。
