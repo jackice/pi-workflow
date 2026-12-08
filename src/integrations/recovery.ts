@@ -173,3 +173,50 @@ export function recoverControllerLock(input: {
   writeReceipt(input.runDir, receipt);
   return { status: 'recovered', reasons: ['STALE_LOCK_REMOVED'], record };
 }
+
+
+export interface WorkflowRecoveryResult {
+  readonly status: 'recovered' | 'clean' | 'blocked';
+  readonly reasons: string[];
+  readonly lock: { readonly status: 'recovered' | 'clean' | 'blocked'; readonly reasons: readonly string[] };
+  readonly journal?: RecoveryResult;
+}
+
+/** 产品入口：先确认无 live writer，再恢复 journal，最后移除已证明死亡的锁。 */
+export function recoverWorkflowRun(input: { runDir: string; sessionId?: string; isProcessAlive?: (pid: number) => boolean }): WorkflowRecoveryResult {
+  const lock = new ControllerLock(input.runDir);
+  let record: LockRecord | undefined;
+  try {
+    record = lock.inspect();
+  } catch (error) {
+    const reason = error instanceof LockError ? error.code : 'LOCK_UNREADABLE';
+    return { status: 'blocked', reasons: [reason], lock: { status: 'blocked', reasons: [reason] } };
+  }
+  if (record !== undefined) {
+    const alive = (input.isProcessAlive ?? ((pid: number) => { try { process.kill(pid, 0); return true; } catch { return false; } }))(record.pid);
+    if (alive) return { status: 'blocked', reasons: ['LOCK_PROCESS_ALIVE'], lock: { status: 'blocked', reasons: ['LOCK_PROCESS_ALIVE'] } };
+    if (input.sessionId !== undefined && record.sessionId !== input.sessionId) {
+      return { status: 'blocked', reasons: ['LOCK_OWNER_MISMATCH'], lock: { status: 'blocked', reasons: ['LOCK_OWNER_MISMATCH'] } };
+    }
+  }
+  const journal = recoverRun({ runDir: input.runDir });
+  if (journal.status === 'blocked') return { status: 'blocked', reasons: journal.reasons, lock: { status: record === undefined ? 'clean' : 'blocked', reasons: [] }, journal };
+  const lockResult = record === undefined
+    ? { status: 'clean' as const, reasons: [] as string[] }
+    : (() => {
+        const recovered = recoverControllerLock({ runDir: input.runDir, sessionId: record.sessionId, ...(input.isProcessAlive === undefined ? {} : { isProcessAlive: input.isProcessAlive }) });
+        return { status: recovered.status, reasons: recovered.reasons };
+      })();
+  const status = journal.status === 'recovered' || lockResult.status === 'recovered' ? 'recovered' : 'clean';
+  const combined = {
+    version: 1,
+    status,
+    lock: lockResult.status,
+    journal: journal.status,
+    journalReceipt: journal.receipt?.kind,
+    reasons: [...journal.reasons, ...lockResult.reasons],
+    recoveredAt: Date.now(),
+  };
+  atomicWriteFile(path.join(input.runDir, 'recovery-workflow.json'), `${JSON.stringify(combined, null, 2)}\n`);
+  return { status, reasons: combined.reasons, lock: lockResult, journal };
+}
