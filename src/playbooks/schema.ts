@@ -124,6 +124,13 @@ export class PlaybookRegistry {
     return [...this.playbooks.values()];
   }
 
+  selectVariant(input: { mode: PlaybookMode; playbook: string; risk: Risk }): PlaybookDefinition {
+    const playbook = this.playbooks.get(`${input.playbook}-${input.risk}`);
+    if (playbook === undefined) throw new Error(`playbook not found: ${input.playbook}-${input.risk}`);
+    if (playbook.mode !== input.mode) throw new Error(`playbook ${playbook.id} belongs to mode ${playbook.mode}`);
+    return playbook;
+  }
+
   select(input: { mode: PlaybookMode; playbookId: string; risk: Risk }): PlaybookDefinition {
     const playbook = this.playbooks.get(input.playbookId);
     if (playbook === undefined) throw new Error(`playbook not found: ${input.playbookId}`);
