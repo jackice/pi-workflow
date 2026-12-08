@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import path from 'node:path';
 import type { PlaybookDefinition } from '../playbooks/schema.ts';
 import { PlaybookRegistry } from '../playbooks/schema.ts';
@@ -11,6 +11,8 @@ import { evaluateTransitionGates } from '../execution/gate-orchestration.ts';
 import { GateResultsStore } from '../storage/gate-results.ts';
 import { RepairLoop, type RepairSnapshot } from '../execution/repair-loop.ts';
 import { atomicWriteFile } from '../storage/atomic.ts';
+import { ApprovalStore, type ApprovalKind } from '../evidence/approval.ts';
+import type { GateApproval } from '../core/gates.ts';
 
 const READ_ONLY_TOOLS: readonly string[] = ['read', 'grep', 'find', 'ls'];
 const WORKFLOW_TOOL = 'workflow';
@@ -19,7 +21,7 @@ export interface HostContext {
   cwd: string;
   hasUI?: boolean;
   sessionManager: { getSessionId(): string };
-  ui?: { setStatus?(key: string, text: string | undefined): void; notify?(message: string, type?: string): void };
+  ui?: { setStatus?(key: string, text: string | undefined): void; notify?(message: string, type?: string): void; confirm?(title: string, message: string): Promise<boolean> };
 }
 
 export interface WorkflowHostDeps {
@@ -30,6 +32,7 @@ export interface WorkflowHostDeps {
   /** H2-02 命令 Plan 的真实只读委派与 Gate lease；缺省时仅创建 plan run。 */
   evidence?: (ctx: HostContext, run: WorkflowRun) => Omit<GateContext, 'run'>;
   repair?: { maxRounds?: number };
+  approvalUI?: (ctx: HostContext, input: { requestId: string; kind: ApprovalKind; title: string; content: string; displayedDigest: string }) => Promise<{ decision: 'approve' } | { decision: 'reject' } | { decision: 'close' } | { decision: 'feedback'; text: string } | undefined>;
   plan?: {
     spec: PlanCoverageSpec;
     delegation: PlanDelegationPort;
@@ -61,6 +64,8 @@ export interface WorkflowHostState {
   gateResults?: GateResultsStore | undefined;
   repairLoop?: RepairLoop | undefined;
   repairFile?: string | undefined;
+  approvalStore?: ApprovalStore | undefined;
+  approvals: GateApproval[];
 }
 
 function text(value: string, details: unknown = null, isError = false) {
@@ -68,7 +73,7 @@ function text(value: string, details: unknown = null, isError = false) {
 }
 
 export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
-  const state: WorkflowHostState = { generation: 0 };
+  const state: WorkflowHostState = { generation: 0, approvals: [] };
 
   const describe = (run: WorkflowRun): string => `${run.mode}/${run.risk} ${run.status} @ ${run.cursor.stageId}`;
   const render = (ctx: HostContext): void => {
@@ -108,6 +113,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     state.gateResults = new GateResultsStore(path.dirname(store.journal.file));
     state.repairLoop = deps.repair === undefined ? undefined : new RepairLoop({ ...(deps.repair.maxRounds === undefined ? {} : { maxRounds: deps.repair.maxRounds }) });
     state.repairFile = path.join(path.dirname(store.journal.file), 'repair.json');
+    state.approvalStore = new ApprovalStore(path.dirname(store.journal.file));
+    state.approvals = [];
     state.consumedHandoff = undefined;
     render(ctx);
     return started.run;
@@ -151,6 +158,31 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           ctx.ui?.notify?.('command plan run started (read-only child; main session unmanaged)', 'info');
           return;
         }
+        if (command === 'approve') {
+          const run = current();
+          if (run === undefined || state.approvalStore === undefined) throw new Error('no active workflow');
+          const pending = state.approvalStore.listPending(run.id);
+          if (pending.length === 0) throw new Error('no pending approval');
+          const record = pending[pending.length - 1] as NonNullable<(typeof pending)[number]>;
+          if (ctx.hasUI !== true || ctx.ui?.confirm === undefined) throw new Error('APPROVAL_UI_REQUIRED: no interactive UI');
+          const show = async (value: { requestId: string; kind: ApprovalKind; title: string; content: string; displayedDigest: string }) => {
+            if (deps.approvalUI !== undefined) return await deps.approvalUI(ctx, value);
+            const approved = await ctx.ui?.confirm?.(`Approve ${value.kind}`, value.content);
+            return approved === true ? { decision: 'approve' as const } : { decision: 'reject' as const };
+          };
+          const shown = await show({
+            requestId: record.requestId, kind: record.kind, title: `Approve ${record.kind}`,
+            content: record.content, displayedDigest: record.displayedDigest,
+          });
+          const decision = shown === undefined || shown.decision === 'close' ? 'closed'
+            : shown.decision === 'approve' ? 'approved'
+            : shown.decision === 'feedback' ? 'rejected'
+            : 'rejected';
+          const decided = state.approvalStore.decide({ requestId: record.requestId, decision, expected: record, source: 'native-confirm' });
+          if (decided.status === 'approved') state.approvals.push({ kind: record.kind as GateApproval['kind'], targetDigest: record.targetDigest });
+          ctx.ui?.notify?.(`approval ${decided.status}`, decided.status === 'approved' ? 'info' : 'error');
+          return;
+        }
         if (command === 'repair') {
           if (state.repairLoop === undefined) throw new Error('repair loop is not enabled');
           const rounds = Number(rest[0]);
@@ -191,6 +223,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         goal: { type: 'string' },
         stageId: { type: 'string' },
         step: { type: 'string' },
+        kind: { type: 'string' },
+        content: { type: 'string' },
       },
       required: ['action'],
       additionalProperties: false,
@@ -199,12 +233,30 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       const run = current();
       if (run === undefined) return text('no active workflow', null, true);
       const action = String(params.action ?? 'status');
-      if (action === 'status') return text(JSON.stringify({ run, handoffPending: run.pendingHandoff !== undefined, ...(state.repairLoop === undefined ? {} : { repair: state.repairLoop.snapshot() }) }, null, 2), run);
+      if (action === 'status') return text(JSON.stringify({ run, handoffPending: run.pendingHandoff !== undefined, approvals: state.approvals, ...(state.repairLoop === undefined ? {} : { repair: state.repairLoop.snapshot() }) }, null, 2), run);
       if (action === 'advance' || action === 'verify' || action === 'request_review') {
         const stageId = typeof params.stageId === 'string' ? params.stageId : run.cursor.stageId;
         const step = typeof params.step === 'string' ? params.step : action;
         const updated = apply({ type: 'REQUEST_HANDOFF', requestId: toolCallId, stageId, step }, ctx);
         return text(JSON.stringify({ status: 'handoff_pending', requestId: toolCallId, stageId }, null, 2), updated);
+      }
+      if (action === 'submit_artifact') {
+        const kind = typeof params.kind === 'string' ? params.kind : 'plan';
+        const content = typeof params.content === 'string' ? params.content : '';
+        if (content.length === 0 || Buffer.byteLength(content, 'utf8') > 256 * 1024) return text('artifact content must be 1..256KiB', null, true);
+        if (state.approvalStore === undefined) return text('approvals are unavailable', null, true);
+        const digest = createHash('sha256').update(content).digest('hex');
+        const record = state.approvalStore.request({
+          kind: kind as ApprovalKind,
+          runId: run.id,
+          sessionId: state.sessionId ?? 'unknown-session',
+          generation: state.generation,
+          revision: run.revision,
+          targetDigest: digest,
+          content,
+          dependencyDigests: {},
+        });
+        return text(JSON.stringify({ status: 'approval_pending', requestId: record.requestId, kind, targetDigest: digest, displayedDigest: record.displayedDigest }, null, 2), record);
       }
       if (action === 'escalate') return text('escalated', null, true);
       return text(`unsupported workflow action: ${action}`, null, true);
@@ -238,11 +290,12 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     const next = state.playbook.stages[Math.min(index + 1, state.playbook.stages.length - 1)] ?? state.playbook.stages[0];
     if (next === undefined) return;
     if (deps.evidence !== undefined && state.gateResults !== undefined) {
+      const evidence = deps.evidence(ctx, run);
       const gate = evaluateTransitionGates({
         playbook: state.playbook,
         currentStageId: run.cursor.stageId,
         nextStageId: next.id,
-        context: { ...deps.evidence(ctx, run), run },
+        context: { ...evidence, run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
       });
       state.gateResults.save({ runRevision: run.revision, results: gate.results });
       if (!gate.ok) {

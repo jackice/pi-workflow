@@ -131,3 +131,13 @@ H2-04 门禁测试：workflow 57/57（含新增 6 项 gate 矩阵测试）。审
 - 测试：approval 3 项；总测试 70/70，typecheck 通过。
 
 剩余：Host `/workflow approve` 接线、真实 packed A12/A15/A21、HC10。
+
+### Host 审批接线（本轮）
+
+- `workflow` tool `submit_artifact` 创建 durable pending approval（完整正文、sha256、revision/generation 绑定）。
+- `/workflow approve` 选择最近待决窗口；原生 `ctx.ui.confirm` 展示全文并确认；无 UI fail closed。
+- approve 后注入 gate context 的 `approvals`；reject/close/feedback 不产生批准。
+- 重复 approve 幂等；stale window 不批准。
+- 测试：Host 审批 2 项；总测试 72/72，typecheck 通过。
+
+剩余：真实 packed A12/A15/A21、HC10；H2-05 packed E2E。

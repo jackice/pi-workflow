@@ -26,7 +26,7 @@ export interface GateReviewEvidence {
 }
 
 export interface GateApproval {
-  readonly kind: 'spec' | 'plan' | 'scope' | 'check-manifest';
+  readonly kind: 'spec' | 'plan' | 'scope' | 'check-manifest' | 'outline' | 'draft' | 'alternative-check';
   readonly targetDigest: string;
 }
 

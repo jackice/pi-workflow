@@ -238,3 +238,69 @@ test('[H2-04] failed gates enter the bounded repair loop and expose it in status
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('[H2-04] submit_artifact creates a pending approval and /workflow approve decides it', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-approve-'));
+  try {
+    const { api, handlers, commands, tools } = fakePi();
+    const host = createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+    });
+    let seen = '';
+    const ctx = {
+      cwd: '/tmp/work',
+      hasUI: true,
+      sessionManager: { getSessionId: () => 'session-1' },
+      ui: {
+        setStatus: () => undefined,
+        notify: () => undefined,
+        confirm: async (_title: string, content: string) => { seen = content; return true; },
+      },
+    } as never;
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement', ctx);
+    const submitted = (await tools.get('workflow')?.execute('a-1', { action: 'submit_artifact', kind: 'plan', content: 'FULL PLAN BODY' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+    const pending = JSON.parse(submitted.content[0]?.text as string) as { requestId: string; displayedDigest: string };
+    await commands.get('workflow')?.('approve', ctx);
+    assert.equal(seen, 'FULL PLAN BODY');
+    assert.equal((host.state as { approvals: unknown[] }).approvals.length, 1);
+    const approved = (host.state as { approvalStore?: { get(id: string): { status: string; displayedDigest: string } | undefined } }).approvalStore?.get(pending.requestId);
+    assert.equal(approved?.status, 'approved');
+    assert.equal(approved?.displayedDigest, pending.displayedDigest);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H2-04] rejecting or missing UI never records approval', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-approve-deny-'));
+  try {
+    const { api, handlers, commands, tools } = fakePi();
+    const host = createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+    });
+    const ctx = {
+      cwd: '/tmp/work', hasUI: true, sessionManager: { getSessionId: () => 'session-1' },
+      ui: { setStatus: () => undefined, notify: () => undefined, confirm: async () => false },
+    } as never;
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement', ctx);
+    await tools.get('workflow')?.execute('a-1', { action: 'submit_artifact', kind: 'plan', content: 'PLAN' }, undefined, undefined, ctx);
+    await commands.get('workflow')?.('approve', ctx);
+    assert.equal((host.state as { approvals: unknown[] }).approvals.length, 0);
+
+    const noUi = { cwd: '/tmp/work', hasUI: false, sessionManager: { getSessionId: () => 'session-1' }, ui: {} } as never;
+    await handlers.get('session_start')?.({}, noUi);
+    await tools.get('workflow')?.execute('a-2', { action: 'submit_artifact', kind: 'plan', content: 'PLAN2' }, undefined, undefined, noUi);
+    await commands.get('workflow')?.('approve', noUi);
+    assert.equal((host.state as { approvals: unknown[] }).approvals.length, 0);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
