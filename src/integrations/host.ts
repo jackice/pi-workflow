@@ -9,6 +9,8 @@ import { runCommandPlan, type CommandPlanResult, type PlanDelegationPort, type P
 import type { GateContext } from '../core/gates.ts';
 import { evaluateTransitionGates } from '../execution/gate-orchestration.ts';
 import { GateResultsStore } from '../storage/gate-results.ts';
+import { RepairLoop, type RepairSnapshot } from '../execution/repair-loop.ts';
+import { atomicWriteFile } from '../storage/atomic.ts';
 
 const READ_ONLY_TOOLS: readonly string[] = ['read', 'grep', 'find', 'ls'];
 const WORKFLOW_TOOL = 'workflow';
@@ -27,6 +29,7 @@ export interface WorkflowHostDeps {
   planPlaybookId: string;
   /** H2-02 命令 Plan 的真实只读委派与 Gate lease；缺省时仅创建 plan run。 */
   evidence?: (ctx: HostContext, run: WorkflowRun) => Omit<GateContext, 'run'>;
+  repair?: { maxRounds?: number };
   plan?: {
     spec: PlanCoverageSpec;
     delegation: PlanDelegationPort;
@@ -56,6 +59,8 @@ export interface WorkflowHostState {
   consumedHandoff?: string | undefined;
   planResult?: CommandPlanResult | undefined;
   gateResults?: GateResultsStore | undefined;
+  repairLoop?: RepairLoop | undefined;
+  repairFile?: string | undefined;
 }
 
 function text(value: string, details: unknown = null, isError = false) {
@@ -77,6 +82,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     if (ctx !== undefined) render(ctx);
     return result.run;
   };
+  const saveRepair = (): void => {
+    if (state.repairLoop === undefined || state.repairFile === undefined) return;
+    atomicWriteFile(state.repairFile, `${JSON.stringify(state.repairLoop.snapshot(), null, 2)}\n`);
+  };
   const create = (input: { goal: string; plan: boolean }, ctx: HostContext): WorkflowRun => {
     const playbookId = input.plan ? deps.planPlaybookId : deps.defaultPlaybookId;
     const playbook = input.plan
@@ -97,6 +106,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     state.store = store;
     state.playbook = playbook;
     state.gateResults = new GateResultsStore(path.dirname(store.journal.file));
+    state.repairLoop = deps.repair === undefined ? undefined : new RepairLoop({ ...(deps.repair.maxRounds === undefined ? {} : { maxRounds: deps.repair.maxRounds }) });
+    state.repairFile = path.join(path.dirname(store.journal.file), 'repair.json');
     state.consumedHandoff = undefined;
     render(ctx);
     return started.run;
@@ -140,6 +151,17 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           ctx.ui?.notify?.('command plan run started (read-only child; main session unmanaged)', 'info');
           return;
         }
+        if (command === 'repair') {
+          if (state.repairLoop === undefined) throw new Error('repair loop is not enabled');
+          const rounds = Number(rest[0]);
+          const evidenceRef = rest[rest.length - 1] ?? '';
+          const hypothesis = rest.slice(1, -1).join(' ');
+          state.repairLoop.extend({ rounds, hypothesis, evidenceRef });
+          saveRepair();
+          if (current()?.status === 'blocked') apply({ type: 'RESUME' }, ctx);
+          ctx.ui?.notify?.(`repair extended by ${rounds} round(s)`, 'info');
+          return;
+        }
         if (command === 'pause' || command === 'resume' || command === 'cancel') {
           apply({ type: command.toUpperCase() as 'PAUSE' | 'RESUME' | 'CANCEL' }, ctx);
           return;
@@ -177,7 +199,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       const run = current();
       if (run === undefined) return text('no active workflow', null, true);
       const action = String(params.action ?? 'status');
-      if (action === 'status') return text(JSON.stringify({ run, handoffPending: run.pendingHandoff !== undefined }, null, 2), run);
+      if (action === 'status') return text(JSON.stringify({ run, handoffPending: run.pendingHandoff !== undefined, ...(state.repairLoop === undefined ? {} : { repair: state.repairLoop.snapshot() }) }, null, 2), run);
       if (action === 'advance' || action === 'verify' || action === 'request_review') {
         const stageId = typeof params.stageId === 'string' ? params.stageId : run.cursor.stageId;
         const step = typeof params.step === 'string' ? params.step : action;
@@ -225,11 +247,22 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       state.gateResults.save({ runRevision: run.revision, results: gate.results });
       if (!gate.ok) {
         const reason = gate.blocking.map((result) => `${result.gate}:${result.status}:${result.reasons.join(',')}`).join('; ');
+        let repairSuffix = '';
+        if (state.repairLoop !== undefined) {
+          state.repairLoop.record({ passed: false, improved: false, failureReason: reason });
+          saveRepair();
+          const decision = state.repairLoop.next();
+          repairSuffix = decision.action === 'blocked' ? `;repair:${decision.reasons.join(',')}` : decision.action === 'repair' ? `;repair:round-${decision.round}` : ';repair:completed';
+        }
         state.consumedHandoff = handoff.requestId;
-        apply({ type: 'BLOCK', reason }, ctx);
+        apply({ type: 'BLOCK', reason: `${reason}${repairSuffix}` }, ctx);
         ctx.ui?.notify?.(`workflow blocked by gates: ${reason}`, 'error');
         return;
       }
+    }
+    if (state.repairLoop !== undefined && state.repairLoop.snapshot().attempts.length > 0 && state.repairLoop.snapshot().status === 'repairing') {
+      state.repairLoop.record({ passed: true, improved: true });
+      saveRepair();
     }
     state.consumedHandoff = handoff.requestId;
     apply({ type: 'CONSUME_HANDOFF', requestId: handoff.requestId, stageId: next.id, step: 'enter' }, ctx);

@@ -199,3 +199,42 @@ test('[H2-04] passing gates allow the handoff wake', async () => {
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('[H2-04] failed gates enter the bounded repair loop and expose it in status', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-repair-'));
+  try {
+    const { api, handlers, commands, tools } = fakePi();
+    createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+      repair: { maxRounds: 3 },
+      evidence: () => ({
+        scope: { revision: 1, digest: 's'.repeat(64), baseClean: true },
+        plan: { standardPlanDigest: 'p'.repeat(64) },
+        checks: [{ id: 'g', checkId: 'unit', phase: 'green', exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed' }],
+        regression: { verification: { valid: false, reasons: ['TEST_INPUT_DRIFT'] }, binding: { logicalDigest: 'l', executionDigest: 'e' } },
+        snapshot: { ref: 'snap', digest: 'd'.repeat(64) },
+        handoff: { permitted: true, reasons: [] },
+      }),
+    });
+    const { ctx } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement', ctx);
+    await tools.get('workflow')?.execute('boot', { action: 'advance' }, undefined, undefined, ctx);
+    await handlers.get('agent_settled')?.({}, ctx);
+    await tools.get('workflow')?.execute('h-1', { action: 'advance' }, undefined, undefined, ctx);
+    await handlers.get('agent_settled')?.({}, ctx);
+    const status = (await tools.get('workflow')?.execute('s-1', { action: 'status' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+    const parsed = JSON.parse(status.content[0]?.text as string) as { repair?: { attempts: unknown[]; status: string } };
+    assert.equal(parsed.repair?.attempts.length, 1);
+    assert.equal(parsed.repair?.status, 'repairing');
+    await commands.get('workflow')?.('repair 2 new hypothesis trace-1', ctx);
+    const extended = (await tools.get('workflow')?.execute('s-2', { action: 'status' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+    const parsedExtended = JSON.parse(extended.content[0]?.text as string) as { repair?: { extensionsUsed: number } };
+    assert.equal(parsedExtended.repair?.extensionsUsed, 1);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

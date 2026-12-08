@@ -111,3 +111,13 @@ H2-04 门禁测试：workflow 57/57（含新增 6 项 gate 矩阵测试）。审
 - 测试：gate 编排 3 项 + Host 门禁 2 项；总测试 62/62，typecheck 通过。
 
 剩余：失败修复循环、审批 UI 编排、真实 packed A12/A15/A21。
+
+### 失败修复循环（本轮）
+
+- `RepairLoop`：初始 3 轮；两轮无进展 → `NO_PROGRESS`；轮次耗尽 → `ROUNDS_EXHAUSTED`。
+- 显式用户扩展：1..3 轮、必须有新 hypothesis 与 evidenceRef、最多 3 次扩展；扩展重置无进展计数。
+- snapshot 可恢复，resume 不重置已用轮次/进展。
+- Host 接线：gate 失败记录 repair attempt 并持久 `<runDir>/repair.json`；`/workflow repair <rounds> <hypothesis> <evidence>` 扩展并 RESUME；gate 通过时记录 completed。
+- 测试：repair loop 4 项 + Host 集成 1 项；总测试 67/67，typecheck 通过。
+
+剩余：审批 UI 编排、真实 packed A12/A15/A21、HC10。
