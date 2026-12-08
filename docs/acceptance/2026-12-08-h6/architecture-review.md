@@ -35,7 +35,7 @@
 
 
 - 旧 Facade API 仍作为第二控制面存在（非第二执行状态），mutation 已受 owner token 约束；完整替换需消费方迁移。
-- Task tool 的 workspaceRef 需模型从 `/workflow status` 读取，尚未自动注入。
+- Task tool 的 workspaceRef 在 running 状态由 Host 自动注入；deliveryId/冲突 ref 被阻断。
 
 ## 验证
 

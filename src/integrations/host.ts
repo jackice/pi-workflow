@@ -453,9 +453,17 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
   });
 
   pi.on('tool_call', (event, _ctx) => {
-    const payload = event as { toolName?: string } | null;
+    const payload = event as { toolName?: string; input?: Record<string, unknown> } | null;
     const run = current();
     if (run === undefined || payload?.toolName === undefined) return undefined;
+    if (payload.toolName === 'task' && run.status === 'running' && state.runtime?.workspace !== undefined && payload.input !== undefined) {
+      if (payload.input.deliveryId !== undefined) return { block: true, reason: 'LEGACY_SDD_DISABLED: use workspaceRef Task dispatch' };
+      const existing = payload.input.workspaceRef as { workspaceId?: string; generation?: number } | undefined;
+      if (existing !== undefined && (existing.workspaceId !== state.runtime.workspace.ref.workspaceId || existing.generation !== state.runtime.workspace.ref.generation)) {
+        return { block: true, reason: 'WORKSPACE_REF_MISMATCH: Task must use the workflow-managed workspace' };
+      }
+      payload.input.workspaceRef = { ...state.runtime.workspace.ref };
+    }
     const guarded = run.mode === 'plan' || run.status === 'waiting_approval' || run.status === 'ready';
     if (!guarded || payload.toolName === WORKFLOW_TOOL) return undefined;
     if (READ_ONLY_TOOLS.includes(payload.toolName)) return undefined;

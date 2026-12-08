@@ -665,6 +665,14 @@ test('[H6-03] host opens owner/workspace before start and closes them on off', a
     const status = (await tools.get('workflow')?.execute('s-1', { action: 'status' }, undefined, undefined, ctx)) as { content?: Array<{ text: string }> };
     const parsedStatus = JSON.parse(status.content?.[0]?.text as string) as { runtime?: { workspace?: { ref?: { workspaceId?: string } } } };
     assert.equal(parsedStatus.runtime?.workspace?.ref?.workspaceId, 'ws-1');
+    await tools.get('workflow')?.execute('adv-1', { action: 'advance' }, undefined, undefined, ctx);
+    await handlers.get('agent_settled')?.({}, ctx);
+    const taskInput: Record<string, unknown> = { action: 'run', goal: 'g', mode: 'foreground', tasks: [{ agent: 'worker', task: 't' }] };
+    const taskEvent = { toolName: 'task', input: taskInput };
+    assert.equal(handlers.get('tool_call')?.(taskEvent, ctx), undefined);
+    assert.deepEqual(taskInput.workspaceRef, { workspaceId: 'ws-1', generation: 1 });
+    const conflicting = { toolName: 'task', input: { action: 'run', goal: 'g', mode: 'foreground', tasks: [{ agent: 'worker', task: 't' }], workspaceRef: { workspaceId: 'other', generation: 1 } } };
+    assert.equal((handlers.get('tool_call')?.(conflicting, ctx) as { block?: boolean }).block, true);
     await commands.get('workflow')?.('off', ctx);
     assert.deepEqual(calls.slice(-2), ['workspace-close', 'owner-close']);
   } finally {

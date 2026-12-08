@@ -57,11 +57,12 @@
 - 已补：command Plan 可选 `PI_WORKFLOW_PLAN_SPEC`，公开事件只读委派 + Gate lease，peer 缺失 fail-closed。
 - 已补：paused/blocked 保留、recovery.json 合并、Gate tests 显式 fixture 解析。
 - 已补：Host 生命周期接入 owner/workspace ports；Task tool 支持 workspaceRef；Facade 暴露 workspace.open/close。
-- 未收敛：旧 Facade 控制面完整替换；workspaceRef 尚未自动注入模型调用。
+- 已补：Host 在 running 状态自动注入 workspaceRef；deliveryId 与冲突 ref 阻断。
+- 未收敛：旧 Facade 控制面完整替换。
 - 详见 `architecture-review.md`。
 
 ## 未完成
 
 - H6-02 余项：旧 Facade API 整体替换。
-- H6-03 余项：旧 Facade 完整替换、workspaceRef 自动注入。
+- H6-03 余项：旧 Facade 完整替换。
 - 经用户确认后的真实归档与恢复演练。
