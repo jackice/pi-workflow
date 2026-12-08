@@ -23,6 +23,17 @@
 | 收尾 | 集成检查 + final fresh review + scope 检查；越界/未过均不 complete |
 | 测试 | 3 项：真实 Node fixture 闭环、依赖违规、fail→repair→pass |
 
+## H3-02 Unified service workspaceRef 与工具路径 guard
+
+| 能力 | 证据 |
+|---|---|
+| workspaceRef 执行 | Run/Admission 持有 workspaceRef；execute 前向 ManagedWorkspaces 申请 access claim，失败则零 start |
+| 单写/多读 | mutating agent 申请 write，只读申请 read；同 workspace 第二 writer 被 `WORKSPACE_CLAIM_FAILED` 阻止 |
+| 清理释放 | cleanup confirmed 后精确 release；cleanup unknown 保留 claim（离线对账） |
+| 工具路径 guard | sdk-backend 对 read/edit/write 等文件工具按 canonical allowedRoots 阻断越界路径 |
+| 回归 | 旧 Task standalone 全量 383/383；typecheck 通过 |
+| 测试 | 新增 workspace service 2 项、SDK 越界写 1 项、mutation path 提取 |
+
 ## 验证
 
 - pi-workflow：75/75 单元/契约，tsc 通过。
