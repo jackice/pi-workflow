@@ -220,12 +220,13 @@ export function reduce(run: WorkflowRun, event: WorkflowEvent): { run: WorkflowR
     case 'SETTLE': {
       const intent = run.intents.find((entry) => entry.operationId === event.operationId);
       if (intent === undefined) throw new InvalidTransitionError('UNKNOWN_OPERATION', `no intent for ${event.operationId}`);
-      transition(run, 'running');
+      const preserve = run.status === 'paused' || run.status === 'blocked' || run.status === 'reconcile_required' || run.status === 'interrupted';
+      if (!preserve) transition(run, 'running');
       const updated = nextRevision(run);
       return {
         run: {
           ...updated,
-          status: 'running',
+          status: preserve ? run.status : 'running',
           intents: updated.intents.map((entry) => entry.operationId === event.operationId ? { ...entry, disposition: 'settled' } : entry),
         },
         effects: [],
@@ -259,11 +260,12 @@ export function reduce(run: WorkflowRun, event: WorkflowEvent): { run: WorkflowR
       if (run.pendingHandoff?.requestId !== event.requestId) {
         throw new InvalidTransitionError('UNKNOWN_OPERATION', `no pending handoff ${event.requestId}`);
       }
-      if (run.status !== 'running' && run.status !== 'waiting_subagent' && run.status !== 'ready') transition(run, 'running');
+      const preserve = run.status === 'paused' || run.status === 'blocked' || run.status === 'reconcile_required' || run.status === 'interrupted';
+      if (!preserve && run.status !== 'running' && run.status !== 'waiting_subagent' && run.status !== 'ready') transition(run, 'running');
       const updated = nextRevision(run);
       const { pendingHandoff: _pending, ...rest } = updated;
       return {
-        run: { ...rest, status: 'running', cursor: { ...updated.cursor, stageId: event.stageId, step: event.step } },
+        run: { ...rest, status: preserve ? run.status : 'running', cursor: { ...updated.cursor, stageId: event.stageId, step: event.step } },
         effects: [],
       };
     }

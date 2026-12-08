@@ -227,6 +227,7 @@ export function recoverWorkflowRun(input: { runDir: string; sessionId?: string; 
     reasons: [...journal.reasons, ...lockResult.reasons],
     recoveredAt: Date.now(),
   };
+  atomicWriteFile(path.join(input.runDir, 'recovery.json'), `${JSON.stringify({ ...combined, kind: 'workflow', journalDigest: journal.receipt?.journalDigest ?? '' }, null, 2)}\n`);
   atomicWriteFile(path.join(input.runDir, 'recovery-workflow.json'), `${JSON.stringify(combined, null, 2)}\n`);
   return { status, reasons: combined.reasons, lock: lockResult, journal };
 }

@@ -65,6 +65,9 @@ test('[H5-02] workflow recovery CLI apply needs offline confirmation and then re
     assert.equal(env.store.load()?.status, env.paused.status);
     assert.equal(existsSync(new ControllerLock(env.dir).file), false);
     assert.equal(existsSync(path.join(env.dir, 'recovery-workflow.json')), true);
+    const recovery = JSON.parse(readFileSync(path.join(env.dir, 'recovery.json'), 'utf8')) as { kind: string; journalDigest: string };
+    assert.equal(recovery.kind, 'workflow');
+    assert.match(recovery.journalDigest, /^[0-9a-f]{64}$/u);
   } finally {
     env.cleanup();
   }

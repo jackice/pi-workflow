@@ -55,11 +55,12 @@
 - 已补：claims recovery blocker、owner token 强制、owner.close busy。
 - 已补：packed index 注入 builtin/auto/annotate/git scope evidence/complex fail-closed entry。
 - 已补：command Plan 可选 `PI_WORKFLOW_PLAN_SPEC`，公开事件只读委派 + Gate lease，peer 缺失 fail-closed。
-- 未收敛：P2 paused/receipt/Gate skip、Runtime owner/workspace ports 未进 Host 路径、旧 Facade 控制面。
+- 已补：paused/blocked 保留、recovery.json 合并、Gate tests 显式 fixture 解析。
+- 未收敛：Runtime owner/workspace ports 未进 Host 路径、旧 Facade 控制面。
 - 详见 `architecture-review.md`。
 
 ## 未完成
 
 - H6-02 余项：旧 Facade API 整体替换。
-- H6-03 余项：P2 paused/receipt/Gate skip、Runtime ports 路径。
+- H6-03 余项：Runtime ports 进 Host 路径。
 - 经用户确认后的真实归档与恢复演练。

@@ -102,3 +102,17 @@ test('[H2-02] handoff requests are durable, idempotent and consumed once', () =>
   assert.equal(consumed.run.pendingHandoff, undefined);
   assert.throws(() => reduce(consumed.run, { type: 'CONSUME_HANDOFF', requestId: 'h-1', stageId: 'verify', step: 'run' }), (error: unknown) => error instanceof InvalidTransitionError && error.code === 'UNKNOWN_OPERATION');
 });
+
+
+test('[H6-03] SETTLE and CONSUME_HANDOFF preserve paused/blocked state', () => {
+  const base = startRun({ id: 'r1', sessionId: 's1', goal: 'g', mode: 'coding', risk: 'standard', playbook: gamePlaybook }).run;
+  const delegated = reduce(base, { type: 'DISPATCH', operationId: 'op', members: 1, requested: 1 }).run;
+  const paused = reduce(delegated, { type: 'PAUSE' }).run;
+  const settled = reduce(paused, { type: 'SETTLE', operationId: 'op' }).run;
+  assert.equal(settled.status, 'paused');
+  assert.equal(settled.intents.find((intent) => intent.operationId === 'op')?.disposition, 'settled');
+  const handoff = reduce(settled, { type: 'REQUEST_HANDOFF', requestId: 'h1', stageId: 'implement', step: 'enter' }).run;
+  const consumed = reduce(handoff, { type: 'CONSUME_HANDOFF', requestId: 'h1', stageId: 'implement', step: 'queued' }).run;
+  assert.equal(consumed.status, 'paused');
+  assert.equal(consumed.cursor.step, 'queued');
+});

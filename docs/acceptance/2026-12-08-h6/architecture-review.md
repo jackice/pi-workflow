@@ -29,7 +29,7 @@
 
 ## 仍未收敛（不得宣告 H6 Exit）
 
-- **P2**：SETTLE/CONSUME_HANDOFF 可清除 paused/blocked；recovery receipt 覆盖；Gate 集成测试在缺包时静默 skip。
+- **P2 已修复**：SETTLE/CONSUME_HANDOFF 保留 paused/blocked；`recovery.json` 合并 journal+lock 信息；Gate 集成测试解析 `PI_APPROVAL_GATE_PATH`/sibling/installed，缺 fixture 时显式 skip。
 - **产品路径**：packed `index.ts` 已注入 builtin registry、autoPlaybook、annotate:'auto'、真实 git scope evidence、complex entry fail-closed；command Plan 通过 `PI_WORKFLOW_PLAN_SPEC` 可选注入，经公开 subagents 事件协议只读委派并检查 agent tools，Gate 缺失/超时 fail-closed。Runtime owner/workspace ports 仍不在 Host 路径。
 
 
@@ -37,6 +37,6 @@
 
 ## 验证
 
-- pi-workflow：158/158；tsc 通过。
+- pi-workflow：159/159；tsc 通过。
 - packed bundle 真实加载：0 errors/warnings，注册 workflow tool/command。
-- pi-subagents：395/395；tsc 通过。
+- pi-subagents：395/395（4 个 Gate 集成测试实际运行，无 skip）；tsc 通过。
