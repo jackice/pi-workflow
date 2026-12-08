@@ -86,3 +86,18 @@ H2-03 单元/集成：workflow 41/41，typecheck 通过。
 | A12/A15/A21、HC10 packed 产品闭环 | 未完成 | 同上 |
 
 H2-04 单元/集成：workflow 51/51，typecheck 通过。
+
+## H2-04 G0–G5 门禁
+
+| Gate | 条件 | 失败语义 |
+|---|---|---|
+| G0 | scope revision/digest、goal、coding clean base、Standard 短计划 | 缺失 blocked；dirty base/缺计划 fail |
+| G1 | Complex：Spec 独立 review + 真实批准、digest 一致 | 缺失 blocked；reuse/schema/维度/digest 不符 fail |
+| G2 | Complex：Plan review + 批准、tasks/checks/scope 完整 | 缺失 blocked；绑定/摘要不符 fail |
+| G3 | 真实 Red 断言失败 + Green、RegressionBinding、cleanup、snapshot、handoff 许可 | 缺 snapshot/handoff blocked；断言/绑定/cleanup fail |
+| G4 | fresh reviewer、非 reuse、schema/两轴维度、package digest、verdict pass | 缺失 blocked；stale/reuse/schema/维度/package 漂移/verdict fail |
+| G5 | 全部 Task done、integration、Complex final review、最终 snapshot/report 同绑定、无 pending/unknown、binding 有效 | 未完成/缺证据 blocked；snapshot 错配/绑定失效 fail |
+
+`evaluateGates` 对每个 gate 返回 `pass/fail/blocked/not_applicable` 与原因；所有缺失数据 fail closed，不用模型自报替代。
+
+H2-04 门禁测试：workflow 57/57（含新增 6 项 gate 矩阵测试）。审批 UI 编排、失败修复循环、真实 packed 仍待做。

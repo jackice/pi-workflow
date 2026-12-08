@@ -1,0 +1,200 @@
+import type { EngineeringTask, WorkflowRun } from './reducer.ts';
+
+export type GateId = 'G0' | 'G1' | 'G2' | 'G3' | 'G4' | 'G5';
+export type GateStatus = 'pass' | 'fail' | 'blocked' | 'not_applicable';
+
+export interface GateCheckEvidence {
+  readonly id: string;
+  readonly checkId: string;
+  readonly phase: 'red' | 'green' | 'integration';
+  readonly exitCode: number | null;
+  readonly signal: string | null;
+  readonly timedOut: boolean;
+  readonly cleanup: 'confirmed' | 'unknown';
+  readonly assertionFailure?: boolean | undefined;
+}
+
+export interface GateReviewEvidence {
+  readonly verdict: 'pass' | 'fail' | 'blocked';
+  readonly dimensions: { readonly spec: string; readonly quality: string };
+  readonly fresh: boolean;
+  readonly reused: boolean;
+  readonly attempt?: { readonly runId: string; readonly attemptId: string } | undefined;
+  readonly packageDigest: string;
+  readonly currentPackageDigest?: string | undefined;
+  readonly schemaValid: boolean;
+}
+
+export interface GateApproval {
+  readonly kind: 'spec' | 'plan' | 'scope' | 'check-manifest';
+  readonly targetDigest: string;
+}
+
+export interface GateContext {
+  readonly run: WorkflowRun;
+  readonly scope?: { readonly revision: number; readonly digest: string; readonly baseClean: boolean } | undefined;
+  readonly plan?: { readonly standardPlanDigest?: string } | undefined;
+  readonly checks: readonly GateCheckEvidence[];
+  readonly regression?: {
+    readonly verification: { readonly valid: boolean; readonly reasons: readonly string[] };
+    readonly binding: { readonly logicalDigest: string; readonly executionDigest: string };
+    readonly redEvidenceId?: string | undefined;
+    readonly greenEvidenceId?: string | undefined;
+  } | undefined;
+  readonly review?: GateReviewEvidence | undefined;
+  readonly snapshot?: { readonly ref: string; readonly digest: string } | undefined;
+  readonly report?: { readonly snapshotRef: string; readonly snapshotDigest: string } | undefined;
+  readonly handoff?: { readonly permitted: boolean; readonly reasons: readonly string[] } | undefined;
+  readonly approvals?: readonly GateApproval[] | undefined;
+  readonly specReview?: (GateReviewEvidence & { readonly digest: string; readonly currentDigest: string }) | undefined;
+  readonly planReview?: (GateReviewEvidence & { readonly digest: string; readonly currentDigest: string }) | undefined;
+  readonly tasks?: readonly EngineeringTask[] | undefined;
+  readonly integration?: GateCheckEvidence | undefined;
+  readonly finalReview?: GateReviewEvidence | undefined;
+  readonly pendingHandoffs?: number | undefined;
+  readonly unknownExecutions?: number | undefined;
+}
+
+export interface GateResult {
+  readonly gate: GateId;
+  readonly status: GateStatus;
+  readonly reasons: readonly string[];
+}
+
+const pass = (gate: GateId): GateResult => ({ gate, status: 'pass', reasons: [] });
+const na = (gate: GateId): GateResult => ({ gate, status: 'not_applicable', reasons: [] });
+const blocked = (gate: GateId, ...reasons: string[]): GateResult => ({ gate, status: 'blocked', reasons });
+const failed = (gate: GateId, ...reasons: string[]): GateResult => ({ gate, status: 'fail', reasons });
+
+function checkPassed(evidence: GateCheckEvidence | undefined): boolean {
+  return evidence !== undefined && evidence.cleanup === 'confirmed' && !evidence.timedOut && evidence.signal === null && evidence.exitCode === 0;
+}
+
+function reviewValid(review: GateReviewEvidence | undefined, kind: 'code' | 'document'): string[] {
+  const reasons: string[] = [];
+  if (review === undefined) return ['REVIEW_MISSING'];
+  if (!review.fresh || review.reused) reasons.push('REVIEW_NOT_FRESH');
+  if (!review.schemaValid) reasons.push('REVIEW_SCHEMA_INVALID');
+  const attempt = review.attempt;
+  if (attempt === undefined || attempt.runId.length === 0 || attempt.attemptId.length === 0) reasons.push('REVIEW_ATTEMPT_MISSING');
+  if (kind === 'code' && (review.dimensions.spec !== 'pass' || review.dimensions.quality !== 'pass')) reasons.push('REVIEW_DIMENSIONS_INCOMPLETE');
+  if (kind === 'document' && review.dimensions.spec !== 'pass') reasons.push('REVIEW_SPEC_DIMENSION_MISSING');
+  if (review.currentPackageDigest !== undefined && review.packageDigest !== review.currentPackageDigest) reasons.push('REVIEW_PACKAGE_DRIFT');
+  if (review.verdict !== 'pass') reasons.push(`REVIEW_${review.verdict.toUpperCase()}`);
+  return reasons;
+}
+
+function approvalDigest(approvals: readonly GateApproval[] | undefined, kind: GateApproval['kind']): string | undefined {
+  return approvals?.find((approval) => approval.kind === kind)?.targetDigest;
+}
+
+function regressionReasons(context: GateContext): string[] {
+  const redGreen = context.checks.some((check) => check.phase === 'red');
+  if (!redGreen) {
+    return context.checks.some((check) => check.phase === 'green') ? ['RED_MISSING'] : [];
+  }
+  const reasons: string[] = [];
+  const red = context.checks.find((check) => check.phase === 'red');
+  const green = context.checks.find((check) => check.phase === 'green');
+  if (red === undefined) reasons.push('RED_MISSING');
+  else {
+    if (red.exitCode === 0) reasons.push('RED_EXIT_ZERO');
+    if (red.assertionFailure !== true) reasons.push('RED_NOT_ASSERTION');
+    if (red.cleanup !== 'confirmed') reasons.push('RED_CLEANUP_UNKNOWN');
+  }
+  if (green === undefined) reasons.push('GREEN_MISSING');
+  else if (!checkPassed(green)) reasons.push('GREEN_NOT_PASSED');
+  if (context.regression === undefined) reasons.push('REGRESSION_BINDING_MISSING');
+  else {
+    if (!context.regression.verification.valid) reasons.push('REGRESSION_BINDING_INVALID', ...context.regression.verification.reasons);
+    if (context.regression.redEvidenceId !== undefined && context.regression.redEvidenceId !== red?.id) reasons.push('RED_EVIDENCE_MISMATCH');
+  }
+  return reasons;
+}
+
+export function evaluateGate(gate: GateId, context: GateContext): GateResult {
+  switch (gate) {
+    case 'G0': {
+      if (context.scope === undefined) return blocked('G0', 'SCOPE_MISSING');
+      if (context.run.mode === 'coding' && !context.scope.baseClean) return failed('G0', 'BASE_NOT_CLEAN');
+      if (context.run.risk !== 'complex' && (context.plan?.standardPlanDigest === undefined || context.plan.standardPlanDigest.length === 0)) {
+        return failed('G0', 'PLAN_MISSING');
+      }
+      if (context.run.goal.trim().length === 0) return failed('G0', 'GOAL_MISSING');
+      return pass('G0');
+    }
+    case 'G1': {
+      if (context.run.risk !== 'complex') return na('G1');
+      const approval = approvalDigest(context.approvals, 'spec');
+      if (approval === undefined) return blocked('G1', 'SPEC_APPROVAL_MISSING');
+      const review = context.specReview;
+      if (review === undefined) return blocked('G1', 'SPEC_REVIEW_MISSING');
+      const reasons = reviewValid(review, 'document');
+      if (review.digest !== approval || review.currentDigest !== approval) reasons.push('SPEC_DIGEST_MISMATCH');
+      return reasons.length === 0 ? pass('G1') : failed('G1', ...reasons);
+    }
+    case 'G2': {
+      if (context.run.risk !== 'complex') return na('G2');
+      const approval = approvalDigest(context.approvals, 'plan');
+      if (approval === undefined) return blocked('G2', 'PLAN_APPROVAL_MISSING');
+      const review = context.planReview;
+      if (review === undefined) return blocked('G2', 'PLAN_REVIEW_MISSING');
+      const reasons = reviewValid(review, 'code');
+      if (review.digest !== approval || review.currentDigest !== approval) reasons.push('PLAN_DIGEST_MISMATCH');
+      if ((context.tasks ?? []).length === 0) reasons.push('TASKS_MISSING');
+      if (context.checks.length === 0) reasons.push('CHECKS_MISSING');
+      if (context.scope === undefined) reasons.push('SCOPE_MISSING');
+      return reasons.length === 0 ? pass('G2') : failed('G2', ...reasons);
+    }
+    case 'G3': {
+      const reasons = regressionReasons(context);
+      if (context.scope === undefined) reasons.push('SCOPE_MISSING');
+      if (context.snapshot === undefined) return blocked('G3', 'SNAPSHOT_MISSING', ...reasons);
+      if (context.handoff === undefined) reasons.push('HANDOFF_UNKNOWN');
+      else if (!context.handoff.permitted) reasons.push('HANDOFF_NOT_PERMITTED', ...context.handoff.reasons);
+      if (reasons.includes('SCOPE_MISSING') || reasons.includes('HANDOFF_UNKNOWN') || reasons.includes('HANDOFF_NOT_PERMITTED')) return blocked('G3', ...reasons);
+      return reasons.length === 0 ? pass('G3') : failed('G3', ...reasons);
+    }
+    case 'G4': {
+      const reasons = reviewValid(context.review, 'code');
+      if (reasons.includes('REVIEW_MISSING')) return blocked('G4', 'REVIEW_MISSING');
+      return reasons.length === 0 ? pass('G4') : failed('G4', ...reasons);
+    }
+    case 'G5': {
+      const tasks = context.tasks ?? context.run.tasks;
+      const reasons: string[] = [];
+      if (tasks.length === 0) reasons.push('TASKS_MISSING');
+      if (tasks.some((task) => task.status !== 'done')) reasons.push('TASKS_NOT_DONE');
+      if (!checkPassed(context.integration)) reasons.push('INTEGRATION_NOT_PASSED');
+      if (context.review === undefined) reasons.push('REVIEW_MISSING');
+      else if (context.review.verdict !== 'pass') reasons.push('REVIEW_NOT_PASS');
+      if (context.run.risk === 'complex' && context.finalReview?.verdict !== 'pass') reasons.push('FINAL_REVIEW_MISSING');
+      if ((context.pendingHandoffs ?? 0) > 0) reasons.push('HANDOFF_PENDING');
+      if ((context.unknownExecutions ?? 0) > 0) reasons.push('EXECUTION_UNKNOWN');
+      if (context.snapshot === undefined) reasons.push('SNAPSHOT_MISSING');
+      if (context.report === undefined) reasons.push('REPORT_MISSING');
+      else if (context.snapshot !== undefined && (context.report.snapshotRef !== context.snapshot.ref || context.report.snapshotDigest !== context.snapshot.digest)) {
+        reasons.push('SNAPSHOT_MISMATCH');
+      }
+      reasons.push(...regressionReasons(context));
+      if (reasons.includes('SNAPSHOT_MISMATCH')) return failed('G5', ...reasons);
+      if (reasons.some((reason) => reason.endsWith('_MISSING') || reason === 'TASKS_NOT_DONE' || reason === 'INTEGRATION_NOT_PASSED' || reason === 'HANDOFF_PENDING' || reason === 'EXECUTION_UNKNOWN')) {
+        return blocked('G5', ...reasons);
+      }
+      return reasons.length === 0 ? pass('G5') : failed('G5', ...reasons);
+    }
+    default:
+      return blocked(gate, 'UNKNOWN_GATE');
+  }
+}
+
+export function evaluateGates(context: GateContext): Record<GateId, GateResult> {
+  return {
+    G0: evaluateGate('G0', context),
+    G1: evaluateGate('G1', context),
+    G2: evaluateGate('G2', context),
+    G3: evaluateGate('G3', context),
+    G4: evaluateGate('G4', context),
+    G5: evaluateGate('G5', context),
+  };
+}

@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { evaluateGate, evaluateGates, type GateContext } from '../../src/core/gates.ts';
+import { startRun, type EngineeringTask, type WorkflowRun } from '../../src/core/reducer.ts';
+import { gamePlaybook } from '../fixtures/playbooks.ts';
+
+const run = (overrides: Partial<WorkflowRun> = {}): WorkflowRun => ({
+  ...startRun({ id: 'run-1', sessionId: 's1', goal: 'g', mode: 'coding', risk: 'standard', playbook: gamePlaybook }).run,
+  status: 'running',
+  ...overrides,
+});
+
+const task = (status: EngineeringTask['status'] = 'done'): EngineeringTask => ({
+  id: 't1', title: 'task', briefRef: 'b', briefDigest: 'a'.repeat(64), acceptance: ['ok'], dependencies: [], ownedPaths: ['a.ts'], checkIds: ['unit'], status, round: 1, evidenceIds: [],
+});
+
+const green = { id: 'g', checkId: 'unit', phase: 'green' as const, exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed' as const };
+const red = { id: 'r', checkId: 'unit', phase: 'red' as const, exitCode: 1, signal: null, timedOut: false, cleanup: 'confirmed' as const, assertionFailure: true };
+const binding = { verification: { valid: true, reasons: [] as string[] }, binding: { logicalDigest: 'l', executionDigest: 'e' }, redEvidenceId: 'r', greenEvidenceId: 'g' };
+const review = (overrides: Record<string, unknown> = {}) => ({ verdict: 'pass' as const, dimensions: { spec: 'pass' as const, quality: 'pass' as const }, fresh: true, reused: false, attempt: { runId: 'rv', attemptId: 'ra' }, packageDigest: 'p', currentPackageDigest: 'p', schemaValid: true, ...overrides });
+
+function context(overrides: Partial<GateContext> = {}): GateContext {
+  return {
+    run: run(),
+    scope: { revision: 1, digest: 's'.repeat(64), baseClean: true },
+    plan: { standardPlanDigest: 'p'.repeat(64) },
+    checks: [red, green],
+    regression: binding,
+    review: review(),
+    snapshot: { ref: 'snap-1', digest: 'd'.repeat(64) },
+    report: { snapshotRef: 'snap-1', snapshotDigest: 'd'.repeat(64) },
+    handoff: { permitted: true, reasons: [] },
+    ...overrides,
+  };
+}
+
+test('[H2-04] G0 requires scope, acceptance and a clean coding baseline', () => {
+  assert.equal(evaluateGate('G0', context()).status, 'pass');
+  assert.equal(evaluateGate('G0', context({ scope: undefined })).status, 'blocked');
+  const dirty = evaluateGate('G0', context({ scope: { revision: 1, digest: 's'.repeat(64), baseClean: false } }));
+  assert.equal(dirty.status, 'fail');
+  assert.equal(dirty.reasons.includes('BASE_NOT_CLEAN'), true);
+  assert.equal(evaluateGate('G0', context({ plan: {} })).reasons.includes('PLAN_MISSING'), true);
+});
+
+test('[H2-04] G1/G2 apply to Complex only and require review plus approval', () => {
+  assert.equal(evaluateGate('G1', context()).status, 'not_applicable');
+  assert.equal(evaluateGate('G2', context()).status, 'not_applicable');
+  const complex = run({ risk: 'complex' });
+  assert.equal(evaluateGate('G1', context({ run: complex })).status, 'blocked');
+  assert.equal(evaluateGate('G2', context({ run: complex })).status, 'blocked');
+  const ready = context({
+    run: complex,
+    approvals: [
+      { kind: 'spec', targetDigest: 'x'.repeat(64) },
+      { kind: 'plan', targetDigest: 'y'.repeat(64) },
+    ],
+    specReview: { verdict: 'pass', dimensions: { spec: 'pass', quality: 'not_applicable' }, fresh: true, reused: false, attempt: { runId: 'rs', attemptId: 'ras' }, packageDigest: 'x'.repeat(64), schemaValid: true, digest: 'x'.repeat(64), currentDigest: 'x'.repeat(64) },
+    planReview: { verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, fresh: true, reused: false, attempt: { runId: 'rp', attemptId: 'rap' }, packageDigest: 'y'.repeat(64), schemaValid: true, digest: 'y'.repeat(64), currentDigest: 'y'.repeat(64) },
+    tasks: [task('pending')],
+    checks: [red, green],
+  });
+  assert.equal(evaluateGate('G1', ready).status, 'pass');
+  assert.equal(evaluateGate('G2', ready).status, 'pass');
+});
+
+test('[H2-04] G3 requires real Red/Green, valid binding, cleanup, snapshot and handoff', () => {
+  assert.equal(evaluateGate('G3', context()).status, 'pass');
+  assert.equal(evaluateGate('G3', context({ regression: { ...binding, verification: { valid: false, reasons: ['TEST_INPUT_DRIFT'] } } })).status, 'fail');
+  assert.equal(evaluateGate('G3', context({ checks: [green] })).reasons.includes('RED_MISSING'), true);
+  assert.equal(evaluateGate('G3', context({ checks: [{ ...green, cleanup: 'unknown' }] })).status, 'fail');
+  assert.equal(evaluateGate('G3', context({ snapshot: undefined })).status, 'blocked');
+  assert.equal(evaluateGate('G3', context({ handoff: { permitted: false, reasons: ['LEASE_ACTIVE'] } })).status, 'blocked');
+});
+
+test('[H2-04] G4 rejects stale, reused, wrong-schema or contradictory reviews', () => {
+  assert.equal(evaluateGate('G4', context()).status, 'pass');
+  assert.equal(evaluateGate('G4', context({ review: review({ fresh: false }) })).status, 'fail');
+  assert.equal(evaluateGate('G4', context({ review: review({ reused: true }) })).status, 'fail');
+  assert.equal(evaluateGate('G4', context({ review: review({ schemaValid: false }) })).status, 'fail');
+  assert.equal(evaluateGate('G4', context({ review: review({ dimensions: { spec: 'pass', quality: 'not_applicable' } }) })).status, 'fail');
+  assert.equal(evaluateGate('G4', context({ review: review({ currentPackageDigest: 'other' }) })).status, 'fail');
+  assert.equal(evaluateGate('G4', context({ review: review({ verdict: 'fail' }) })).status, 'fail');
+});
+
+test('[H2-04] G5 requires done tasks, integration, final review, final snapshot and no pending work', () => {
+  const delivered = context({ run: run({ tasks: [task()] }), integration: green, finalReview: review() });
+  assert.equal(evaluateGate('G5', delivered).status, 'pass');
+  assert.equal(evaluateGate('G5', context({ run: run({ tasks: [task('pending')] }) })).status, 'blocked');
+  assert.equal(evaluateGate('G5', context({ pendingHandoffs: 1 })).status, 'blocked');
+  assert.equal(evaluateGate('G5', context({ unknownExecutions: 1 })).status, 'blocked');
+  assert.equal(evaluateGate('G5', context({ report: { snapshotRef: 'old', snapshotDigest: 'd'.repeat(64) } })).status, 'fail');
+  const complex = run({ risk: 'complex', tasks: [task()] });
+  assert.equal(evaluateGate('G5', context({ run: complex, finalReview: review() })).status, 'blocked');
+});
+
+test('[H2-04] evaluateGates returns every gate result', () => {
+  const results = evaluateGates(context());
+  assert.deepEqual(Object.keys(results), ['G0', 'G1', 'G2', 'G3', 'G4', 'G5']);
+});
