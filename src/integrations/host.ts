@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import path from 'node:path';
-import type { PlaybookDefinition } from '../playbooks/schema.ts';
+import type { PlaybookDefinition, Risk } from '../playbooks/schema.ts';
 import { PlaybookRegistry } from '../playbooks/schema.ts';
 import { startRun, reduce, type WorkflowRun, type WorkflowEvent } from '../core/reducer.ts';
 import { WorkflowStore } from '../storage/store.ts';
@@ -12,6 +12,7 @@ import { GateResultsStore } from '../storage/gate-results.ts';
 import { RepairLoop, type RepairSnapshot } from '../execution/repair-loop.ts';
 import { atomicWriteFile } from '../storage/atomic.ts';
 import { ApprovalStore, type ApprovalKind } from '../evidence/approval.ts';
+import { effectiveRisk, validatePlaybookEntry, type PlaybookEntryInput, type RiskSignals } from '../core/policy.ts';
 import type { GateApproval } from '../core/gates.ts';
 
 const READ_ONLY_TOOLS: readonly string[] = ['read', 'grep', 'find', 'ls'];
@@ -29,6 +30,12 @@ export interface WorkflowHostDeps {
   playbooks: PlaybookRegistry;
   defaultPlaybookId: string;
   planPlaybookId: string;
+  /** 按 family+risk 自动选择变体；缺省保持显式 playbookId。 */
+  autoPlaybook?: boolean;
+  proposedRisk?: Risk;
+  riskSignals?: RiskSignals | ((ctx: HostContext, input: { goal: string; plan: boolean }) => RiskSignals);
+  /** 启动入口证据；返回 undefined 表示该启动不启用 H4 门禁。 */
+  entry?: (ctx: HostContext, input: { goal: string; plan: boolean; playbook: PlaybookDefinition; risk: Risk }) => Omit<PlaybookEntryInput, 'playbook'> | undefined;
   /** H2-02 命令 Plan 的真实只读委派与 Gate lease；缺省时仅创建 plan run。 */
   evidence?: (ctx: HostContext, run: WorkflowRun) => Omit<GateContext, 'run'>;
   repair?: { maxRounds?: number };
@@ -93,18 +100,27 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
   };
   const create = (input: { goal: string; plan: boolean }, ctx: HostContext): WorkflowRun => {
     const playbookId = input.plan ? deps.planPlaybookId : deps.defaultPlaybookId;
-    const playbook = input.plan
-      ? deps.playbooks.select({ mode: 'plan', playbookId, risk: 'standard' })
-      : deps.playbooks.select({ mode: 'coding', playbookId, risk: 'standard' });
+    const mode = input.plan ? 'plan' : 'coding';
+    const configuredRisk = /-(simple|standard|complex)$/u.exec(playbookId)?.[1] as Risk | undefined;
+    const signals = typeof deps.riskSignals === 'function' ? deps.riskSignals(ctx, input) : deps.riskSignals ?? {};
+    const { risk } = effectiveRisk(deps.proposedRisk ?? configuredRisk ?? 'standard', signals);
+    const family = playbookId.replace(/-(simple|standard|complex)$/u, '');
+    const playbook = deps.autoPlaybook === true
+      ? deps.playbooks.selectVariant({ mode, playbook: family, risk })
+      : deps.playbooks.select({ mode, playbookId, risk });
+    const entry = deps.entry?.(ctx, { goal: input.goal, plan: input.plan, playbook, risk });
+    if (entry !== undefined) {
+      const validation = validatePlaybookEntry({ playbook, ...entry });
+      if (!validation.ok) throw new Error(`PLAYBOOK_ENTRY_BLOCKED: ${validation.reasons.join(', ')}`);
+    }
     const runId = randomUUID();
     const store = new WorkflowStore(path.join(deps.agentDir, 'workflows', 'v2', 'runs', runId));
-    const mode = input.plan ? 'plan' : 'coding';
     const started = startRun({
       id: runId,
       sessionId: state.sessionId ?? 'unknown-session',
       goal: input.goal,
       mode,
-      risk: 'standard',
+      risk,
       playbook,
     });
     store.start(started.run);

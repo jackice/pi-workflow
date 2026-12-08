@@ -6,6 +6,7 @@ import test from 'node:test';
 import { createWorkflowHost } from '../../src/integrations/host.ts';
 import { PlaybookRegistry } from '../../src/playbooks/schema.ts';
 import { gamePlaybook, planPlaybook } from '../fixtures/playbooks.ts';
+import { builtinPlaybooks } from '../../src/playbooks/builtin.ts';
 
 function fakePi() {
   const handlers = new Map<string, (event: unknown, ctx: never) => unknown>();
@@ -300,6 +301,79 @@ test('[H2-04] rejecting or missing UI never records approval', async () => {
     await tools.get('workflow')?.execute('a-2', { action: 'submit_artifact', kind: 'plan', content: 'PLAN2' }, undefined, undefined, noUi);
     await commands.get('workflow')?.('approve', noUi);
     assert.equal((host.state as { approvals: unknown[] }).approvals.length, 0);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+
+test('[H4-01] host auto-selects the escalated variant and enforces entry evidence', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-h4-'));
+  try {
+    const { api, handlers, commands } = fakePi();
+    const entry = () => ({
+      goalDigest: 'g'.repeat(64), scopeDigest: 's'.repeat(64), shortPlanDigest: 'p'.repeat(64),
+      specApprovalDigest: 'a'.repeat(64), planApprovalDigest: 'b'.repeat(64),
+    });
+    const host = createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry(builtinPlaybooks()),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'investigation-standard',
+      autoPlaybook: true,
+      proposedRisk: 'simple',
+      riskSignals: { auth: true },
+      entry,
+    });
+    const { ctx } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement', ctx);
+    assert.equal((host.state as { playbook?: { id: string } }).playbook?.id, 'feature-complex');
+    assert.equal((host.state as { store?: { load(): { risk: string } } }).store?.load().risk, 'complex');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H4-01] host blocks startup when required entry evidence is missing', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-h4-block-'));
+  try {
+    const { api, handlers, commands } = fakePi();
+    const host = createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry(builtinPlaybooks()),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'investigation-standard',
+      autoPlaybook: true,
+      entry: () => ({}),
+    });
+    const { ctx, notes } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement', ctx);
+    assert.equal((host.state as { store?: unknown }).store, undefined);
+    assert.ok(notes.some((note) => note.includes('PLAYBOOK_ENTRY_BLOCKED')));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H4-01] command plan selects the investigation variant read-only', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-h4-plan-'));
+  try {
+    const { api, handlers, commands, sent } = fakePi();
+    const host = createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry(builtinPlaybooks()),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'investigation-standard',
+      autoPlaybook: true,
+    });
+    const { ctx } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('plan investigate the bug', ctx);
+    assert.equal((host.state as { playbook?: { id: string; mode: string } }).playbook?.id, 'investigation-standard');
+    assert.equal((host.state as { playbook?: { mode: string } }).playbook?.mode, 'plan');
+    assert.equal(sent.length, 0);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
