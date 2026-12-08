@@ -2,7 +2,7 @@
 
 Pi Engineering Workflow 实施仓库。唯一设计基线：`../dotfiles/docs/pi-workflow/pi-workflow-implementation-plan-v2.4.md`（SHA-256 见 `docs/acceptance/2026-12-07-h0/manifest.json`）。
 
-当前阶段：**H2 工程工作流**（H2-01 完成；H2-02 完成；H2-03 Inline Coding 完成；H2-04 Review package/fresh reviewer/G0–G5 门禁评估与 Host handoff 接线完成，有界修复循环与审批 store/UI 协议已完成；Host approve 接线完成；H2-05 packed E2E 通过；H3 完成（两 Task 前置 Red 重建、delivery retain）；H4-01 完成；H4-02 完成；H4 完成；H5-01 完成；H5-02 恢复、H5-03 性能/CI、H5-04 packed 组合完成）。
+当前阶段：**H2 工程工作流**（H2-01 完成；H2-02 完成；H2-03 Inline Coding 完成；H2-04 Review package/fresh reviewer/G0–G5 门禁评估与 Host handoff 接线完成，有界修复循环与审批 store/UI 协议已完成；Host approve 接线完成；H2-05 packed E2E 通过；H3 完成（两 Task 前置 Red 重建、delivery retain）；H4-01 完成；H4-02 完成；H4 完成；H5-01 完成；H5 完成；H6-01 迁移盘点与显式归档工具完成）。
 
 ## 目录
 

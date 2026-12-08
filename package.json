@@ -18,7 +18,8 @@
     "build": "bun build index.ts --outdir bundle --target node --format esm --entry-naming \"[name].js\" --external @earendil-works/pi-coding-agent",
     "prepack": "bun run build",
     "recover": "node --experimental-strip-types src/recovery-cli.ts",
-    "bench": "node --experimental-strip-types scripts/h5-performance.mjs"
+    "bench": "node --experimental-strip-types scripts/h5-performance.mjs",
+    "migrate": "node --experimental-strip-types src/migration-cli.ts"
   },
   "license": "MIT",
   "main": "./index.ts",
