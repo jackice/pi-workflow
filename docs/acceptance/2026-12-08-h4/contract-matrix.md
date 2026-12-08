@@ -40,12 +40,14 @@
 | native fallback | `nativeFallbackDecision` 走同一 ready + durable decision 路径 |
 | 扩展桥 | pi-annotate `pi-annotate:review:v2:*`：读取一次 bytes、hash 匹配 expectedDigest、ready 带 displayedDigest、decision 保留 annotations、旧 generation fence、close/shutdown 清理 |
 | Host 切换 | `annotate: true` 时 submit_artifact 发 v2 open；Host 处理 ready/decision/close，durable 后写 approvals；`/workflow approve` 不再走 native confirm |
-| 测试 | 5 项 coordinator + 1 项 Host + pi-annotate 5 项 v2 桥；workflow 106/106、annotate 33/33 |
+| 测试 | 5 项 coordinator + 1 项 Host + pi-annotate 5 项 v2 桥；workflow 108/108、annotate 33/33 |
+| A12 真实 UI E2E | 真实 annotate HTTP server：读取完整正文、token/origin 校验、approve 一次 durable、重复/reload 409、feedback 保留 annotations |
+| 显示摘要 | expectedDigest/displayedDigest 绑定文档 bytes，审批 targetDigest 绑定完整包；两者分离 |
 
 ## 未完成（H4 余项）
 
 - A24 H0-06 provider/fixture 冻结后的真实模型 Feature/Bug/Writing/Investigation 正向 fixture；faux 负路由。
 - Engine 做阶段执行时尚未重复校验入口证据（Host 已拦截）；packed 产品路径需实际加载内置 registry。
 - H4-02 余项：真实只读成员委派（当前 Host 接收成员结果）与 partial report 交付面。
-- H4-03 余项：A12 真实 UI E2E（实际 TUI/浏览器、reload/ACK 时序）。
+- H4-03 余项：实际 rendered TUI/Glimpse 窗口人工验收（HTTP UI 后端已 E2E）。
 - H4-04：LSP/DAP/Gate 独立。

@@ -17,6 +17,8 @@ export interface ApprovalInput {
   readonly targetDigest: string;
   readonly content: string;
   readonly dependencyDigests: Readonly<Record<string, string>>;
+  /** 实际展示字节摘要；缺省为 content 摘要。 */
+  readonly displayedDigest?: string;
 }
 
 export interface ApprovalRecord {
@@ -59,6 +61,7 @@ function sha(value: string): string {
 function assertInput(input: ApprovalInput): void {
   if (input.content.length === 0) throw new ApprovalError('APPROVAL_INVALID', 'approval content must not be empty');
   if (!/^[0-9a-f]{64}$/u.test(input.targetDigest)) throw new ApprovalError('APPROVAL_INVALID', 'targetDigest must be sha256');
+  if (input.displayedDigest !== undefined && !/^[0-9a-f]{64}$/u.test(input.displayedDigest)) throw new ApprovalError('APPROVAL_INVALID', 'displayedDigest must be sha256');
   if (!Number.isInteger(input.generation) || input.generation < 0) throw new ApprovalError('APPROVAL_INVALID', 'generation must be a non-negative integer');
   if (!Number.isInteger(input.revision) || input.revision < 0) throw new ApprovalError('APPROVAL_INVALID', 'revision must be a non-negative integer');
   if (input.sessionId.length === 0 || input.runId.length === 0) throw new ApprovalError('APPROVAL_INVALID', 'runId/sessionId are required');
@@ -83,7 +86,7 @@ export class ApprovalStore {
       generation: input.generation,
       revision: input.revision,
       targetDigest: input.targetDigest,
-      displayedDigest: sha(input.content),
+      displayedDigest: input.displayedDigest ?? sha(input.content),
       content: input.content,
       dependencyDigests: { ...input.dependencyDigests },
       status: 'pending',
