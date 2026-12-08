@@ -53,3 +53,13 @@ export function scopeDrift(baseline: GitBaseline, root: string): { drift: boolea
   const current = captureGitBaseline(root);
   return { drift: current.digest !== baseline.digest, changedPaths: current.changedPaths, digest: current.digest };
 }
+
+
+/** 包含已提交变更的 scope：baseOid..HEAD 与工作树状态合并。 */
+export function committedChangedPaths(root: string, baseOid: string): string[] {
+  try {
+    return [...new Set(git(root, ['diff', '--name-only', `${baseOid}..HEAD`, '--']).split('\n').filter((line) => line.length > 0))].sort();
+  } catch {
+    return [];
+  }
+}

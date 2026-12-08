@@ -4,6 +4,7 @@ import type { PlaybookDefinition, Risk } from '../playbooks/schema.ts';
 import { PlaybookRegistry } from '../playbooks/schema.ts';
 import { startRun, reduce, type WorkflowRun, type WorkflowEvent } from '../core/reducer.ts';
 import { WorkflowStore } from '../storage/store.ts';
+import { ControllerLock } from '../storage/controller-lock.ts';
 import type { PlanCoverageSpec } from '../plan/coverage.ts';
 import { runCommandPlan, type CommandPlanResult, type PlanDelegationPort, type PlanLeasePort } from '../plan/runner.ts';
 import type { GateContext } from '../core/gates.ts';
@@ -83,6 +84,7 @@ export interface WorkflowHostState {
   drafts?: ReadOnlyDrafts | undefined;
   fanout?: FanoutRun | undefined;
   annotate?: AnnotateReviewCoordinator | undefined;
+  controller?: { readonly lock: ControllerLock; readonly token: string; readonly runDir: string } | undefined;
 }
 
 function text(value: string, details: unknown = null, isError = false) {
@@ -124,7 +126,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       if (!validation.ok) throw new Error(`PLAYBOOK_ENTRY_BLOCKED: ${validation.reasons.join(', ')}`);
     }
     const runId = randomUUID();
-    const store = new WorkflowStore(path.join(deps.agentDir, 'workflows', 'v2', 'runs', runId));
+    const runDir = path.join(deps.agentDir, 'workflows', 'v2', 'runs', runId);
+    const controllerLock = new ControllerLock(runDir);
+    const controller = controllerLock.acquire({ sessionId: state.sessionId ?? 'unknown-session', generation: state.generation });
+    const store = new WorkflowStore(runDir);
     const started = startRun({
       id: runId,
       sessionId: state.sessionId ?? 'unknown-session',
@@ -140,6 +145,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     state.repairLoop = deps.repair === undefined ? undefined : new RepairLoop({ ...(deps.repair.maxRounds === undefined ? {} : { maxRounds: deps.repair.maxRounds }) });
     state.repairFile = path.join(path.dirname(store.journal.file), 'repair.json');
     state.approvalStore = new ApprovalStore(path.dirname(store.journal.file));
+    state.controller = { lock: controllerLock, token: controller.token, runDir };
     state.drafts = new ReadOnlyDrafts();
     state.fanout = undefined;
     state.annotate = deps.annotate !== undefined && deps.annotate !== false && pi.events !== undefined ? new AnnotateReviewCoordinator({ store: state.approvalStore }) : undefined;
@@ -237,6 +243,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         }
         if (command === 'off') {
           if (current()?.pendingHandoff !== undefined) throw new Error('pending handoff must settle before off');
+          state.controller?.lock.release(state.controller.token);
+          state.controller = undefined;
           state.store = undefined;
           state.playbook = undefined;
           ctx.ui?.setStatus?.('workflow', undefined);
@@ -277,7 +285,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       const action = String(params.action ?? 'status');
       if (action === 'status') return text(JSON.stringify({ run, handoffPending: run.pendingHandoff !== undefined, approvals: state.approvals, ...(state.repairLoop === undefined ? {} : { repair: state.repairLoop.snapshot() }) }, null, 2), run);
       if (action === 'advance' || action === 'verify' || action === 'request_review') {
-        const stageId = typeof params.stageId === 'string' ? params.stageId : run.cursor.stageId;
+        const stageId = run.cursor.stageId;
         const step = typeof params.step === 'string' ? params.step : action;
         const updated = apply({ type: 'REQUEST_HANDOFF', requestId: toolCallId, stageId, step }, ctx);
         return text(JSON.stringify({ status: 'handoff_pending', requestId: toolCallId, stageId }, null, 2), updated);
@@ -300,6 +308,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           ...(previous === undefined ? {} : { revision: previous.revision + 1 }),
         });
         const digest = submitted.artifact.digest;
+        const draftStatus = state.drafts.status(artifactId);
+        if (run.risk === 'complex' && draftStatus.state !== 'reviewed' && draftStatus.state !== 'approved') {
+          return text(JSON.stringify({ status: 'review_required', artifactId, targetDigest: digest, draft: draftStatus }, null, 2), submitted.artifact, draftStatus.state === 'blocked');
+        }
         if (state.annotate !== undefined && pi.events !== undefined) {
           const stage = kind === 'spec' || kind === 'outline' || kind === 'draft' ? kind : 'plan';
           const envelope = params.data as { dependencyDigests?: Record<string, string>; path?: string } | undefined;
@@ -308,21 +320,19 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           if (deps.annotate === 'auto' && !autoAnnotate) {
             // 简单/短审批保留 native confirm；继续走下方 approvalStore。
           } else {
+          const artifactPath = path.join(state.controller?.runDir ?? deps.agentDir, 'artifacts', `${submitted.artifact.revision}-${digest}.md`);
+          atomicWriteFile(artifactPath, content);
           const open = state.annotate.begin({
             hasUI: ctx.hasUI === true, runId: run.id, sessionId: state.sessionId ?? 'unknown-session',
-            generation: String(state.generation), revision: run.revision, stage, path: envelope?.path ?? `${run.id}.md`,
-            body: content, dependencyDigests,
+            generation: String(state.generation), revision: run.revision, stage, path: artifactPath,
+            body: content, dependencyDigests, targetDigest: digest,
           });
           pi.events.emit('pi-annotate:review:v2:open', {
             protocolVersion: 2, generation: open.generation,
             request: { requestId: open.requestId, path: open.path, revision: open.revision, stage: open.stage, expectedDigest: open.expectedDigest },
           });
-          return text(JSON.stringify({ status: 'review_requested', requestId: open.requestId, expectedDigest: open.expectedDigest, displayedDigest: open.expectedDigest }, null, 2), open);
+          return text(JSON.stringify({ status: 'review_requested', requestId: open.requestId, expectedDigest: open.expectedDigest, displayedDigest: open.expectedDigest, targetDigest: digest }, null, 2), open);
           }
-        }
-        const draftStatus = state.drafts.status(artifactId);
-        if (run.risk === 'complex' && draftStatus.state !== 'reviewed' && draftStatus.state !== 'approved') {
-          return text(JSON.stringify({ status: 'review_required', artifactId, targetDigest: digest, draft: draftStatus }, null, 2), submitted.artifact, draftStatus.state === 'blocked');
         }
         const record = state.approvalStore.request({
           kind: kind as ApprovalKind,
@@ -388,6 +398,13 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     },
   });
 
+  pi.on('session_shutdown', () => {
+    if (state.controller !== undefined) {
+      state.controller.lock.release(state.controller.token);
+      state.controller = undefined;
+    }
+  });
+
   pi.on('session_start', (_event, ctx) => {
     state.generation += 1;
     state.sessionId = ctx.sessionManager.getSessionId();
@@ -401,7 +418,6 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     if (run === undefined || payload?.toolName === undefined) return undefined;
     const guarded = run.mode === 'plan' || run.status === 'waiting_approval' || run.status === 'ready';
     if (!guarded || payload.toolName === WORKFLOW_TOOL) return undefined;
-    if (payload.toolName === 'task' && run.mode !== 'plan') return undefined;
     if (READ_ONLY_TOOLS.includes(payload.toolName)) return undefined;
     return { block: true, reason: `workflow ${run.mode} phase only allows read-only tools; ${payload.toolName} is blocked` };
   });
@@ -456,7 +472,11 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     });
     pi.events.on('pi-annotate:review:v2:decision', (event: any) => {
       if (state.annotate === undefined) return undefined;
-      const ack = state.annotate.decide(event);
+      const record = state.approvalStore?.get(event.requestId);
+      const dependencyDigests = record?.dependencyDigests ?? {};
+      const currentDependencyDigests = Object.fromEntries(Object.keys(dependencyDigests).map((key) => [key, (state.approvals.find((approval) => approval.kind === key)?.targetDigest) ?? 'MISSING']));
+      const action = event.action === 'exit' ? 'close' : event.action;
+      const ack = state.annotate.decide({ ...event, action, currentDependencyDigests });
       pi.events?.emit('pi-annotate:review:v2:ack', ack);
       const accepted = ack.status === 'accepted';
       pi.events?.emit('pi-annotate:review:v2:decision-result', {

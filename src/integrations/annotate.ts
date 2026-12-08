@@ -3,7 +3,7 @@ import { canonicalJson } from '../core/digest.ts';
 import { ApprovalError, ApprovalStore, type ApprovalKind, type ApprovalRecord } from '../evidence/approval.ts';
 
 export type AnnotateStage = 'spec' | 'plan' | 'outline' | 'draft';
-export type AnnotateAction = 'approve' | 'reject' | 'feedback' | 'edit' | 'close';
+export type AnnotateAction = 'approve' | 'reject' | 'feedback' | 'edit' | 'close' | 'exit';
 export type AnnotateAckStatus = 'accepted' | 'rejected' | 'error' | 'unavailable';
 
 export interface AnnotationV2 {
@@ -80,6 +80,8 @@ export class AnnotateReviewCoordinator {
     path: string;
     body: string;
     dependencyDigests: Readonly<Record<string, string>>;
+    /** 可选：与 native/artifacts 对齐的内容 digest；缺省为 body digest。 */
+    targetDigest?: string;
   }): ReviewOpenV2 {
     if (!input.hasUI) throw new AnnotateError('ANNOTATE_UI_REQUIRED', 'annotate review requires an interactive UI');
     if (input.body.trim().length === 0) throw new AnnotateError('ANNOTATE_BODY_EMPTY', 'full review body is required');
@@ -90,12 +92,13 @@ export class AnnotateReviewCoordinator {
       protocolVersion: 2, stage: input.stage, path: input.path, revision: input.revision,
       body: input.body, dependencyDigests: input.dependencyDigests,
     });
-    const packageDigest = sha(content);
     const expectedDigest = sha(input.body);
+    const targetDigest = input.targetDigest ?? expectedDigest;
+    if (!/^[0-9a-f]{64}$/u.test(targetDigest)) throw new AnnotateError('ANNOTATE_TARGET_DIGEST_INVALID', 'targetDigest must be sha256');
     const record = this.#store.request({
       kind: KIND[input.stage], runId: input.runId, sessionId: input.sessionId,
       generation: Number.isInteger(Number(input.generation)) ? Number(input.generation) : parseInt(sha(input.generation).slice(0, 8), 16), revision: input.revision,
-      targetDigest: packageDigest, content, displayedDigest: expectedDigest,
+      targetDigest, content, displayedDigest: expectedDigest,
       dependencyDigests: input.dependencyDigests,
     });
     const open: ReviewOpenV2 = {
@@ -149,7 +152,7 @@ export class AnnotateReviewCoordinator {
     if (input.annotations !== undefined && !input.annotations.every((annotation) => annotation.text.trim().length > 0 && ((annotation.anchor ?? '').trim().length > 0 || (annotation.originalText ?? '').trim().length > 0 || (annotation.range?.textPreview ?? '').trim().length > 0))) {
       return this.#finalAck(pending, 'rejected', 'ANNOTATE_ANNOTATION_INVALID');
     }
-    const decision = input.action === 'approve' ? 'approved' : input.action === 'close' ? 'closed' : 'rejected';
+    const decision = input.action === 'approve' ? 'approved' : input.action === 'close' || input.action === 'exit' ? 'closed' : 'rejected';
     try {
       const updated = this.#store.decide({
         requestId: pending.record.requestId,

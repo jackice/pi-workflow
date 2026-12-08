@@ -63,7 +63,7 @@ export class Journal {
     return `${this.file}.${index}`;
   }
 
-  private segmentFiles(): string[] {
+  segmentFiles(): string[] {
     const files: string[] = [];
     for (let index = this.maxSegments; index >= 1; index -= 1) {
       const file = this.segmentPath(index);

@@ -124,3 +124,17 @@ test('[H4-03] native confirm uses the same ready + durable decision semantics', 
     env.cleanup();
   }
 });
+
+
+test('[H6-03] window exit maps to closed, not rejected', () => {
+  const env = setup();
+  try {
+    const open = begin(env.coordinator, 'spec');
+    env.coordinator.ready({ protocolVersion: 2, requestId: open.requestId, generation, displayedDigest: open.expectedDigest });
+    const ack = env.coordinator.decide({ protocolVersion: 2, requestId: open.requestId, generation, revision: 3, stage: 'spec', displayedDigest: open.expectedDigest, action: 'exit' });
+    assert.equal(ack.status, 'accepted');
+    assert.equal(env.store.get(open.requestId)?.status, 'closed');
+  } finally {
+    env.cleanup();
+  }
+});

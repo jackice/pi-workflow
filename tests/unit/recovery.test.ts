@@ -3,7 +3,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { startRun } from '../../src/core/reducer.ts';
+import { reduce, startRun } from '../../src/core/reducer.ts';
+import { Journal } from '../../src/storage/journal.ts';
 import { WorkflowStore } from '../../src/storage/store.ts';
 import { ControllerLock } from '../../src/storage/controller-lock.ts';
 import { recoverControllerLock, recoverRun } from '../../src/integrations/recovery.ts';
@@ -101,5 +102,29 @@ test('[H5-02] another live or dead session lock is never stolen', () => {
     assert.equal(lock.inspect()?.sessionId, 'other-session');
   } finally {
     env.cleanup();
+  }
+});
+
+
+test('[H6-03] rotated journal tail recovery reads all segments', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'recovery-segments-'));
+  try {
+    const journal = new Journal(dir, { maxBytes: 320, maxSegments: 2 });
+    let run = startRun({ id: 'run-seg', sessionId: 'session-1', goal: 'goal', mode: 'coding', risk: 'standard', playbook: gamePlaybook }).run;
+    journal.append({ kind: 'start', run });
+    for (let index = 0; index < 12; index += 1) {
+      run = reduce(run, { type: index % 2 === 0 ? 'PAUSE' : 'RESUME' }).run;
+      journal.append({ kind: 'transition', run });
+    }
+    assert.equal(existsSync(journal.segmentPath(1)), true);
+    writeFileSync(journal.file, `${readFileSync(journal.file, 'utf8')}{"v":1,"seq":`);
+    const recovered = recoverRun({ runDir: dir });
+    assert.equal(recovered.status, 'recovered');
+    assert.equal(recovered.receipt?.kind, 'journal-tail');
+    assert.equal(recovered.run?.id, 'run-seg');
+    assert.equal(recovered.run?.status, run.status);
+    assert.equal(recovered.run?.revision, run.revision);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });

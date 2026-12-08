@@ -109,7 +109,7 @@ test('[H3-04] dependent task rebuilds Red from predecessor artifacts and frozen 
         rebuilt += 1;
         captured = { baseOid: request.baseOid, production: request.productionFiles.map((file) => file.path), tests: request.testFiles.map((file) => file.path) };
         assert.match(request.productionFiles.find((file) => file.path === 'calc.js')?.content ?? '', /a \+ b/);
-        return { exitCode: 1, cleanup: 'confirmed' as const, currentTreeUnchanged: true };
+        return { exitCode: 1, cleanup: 'confirmed' as const, currentTreeUnchanged: true, stderr: 'Expected values to be strictly equal: regression' };
       },
     });
     const result = await runSerialSdd({
@@ -126,6 +126,58 @@ test('[H3-04] dependent task rebuilds Red from predecessor artifacts and frozen 
     assert.equal(captured.baseOid?.length, 40);
     assert.deepEqual(captured.tests, ['test.mjs']);
     assert.deepEqual(result.completed, ['t1', 't2']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+
+test('[H6-03] rebuilt successor Red with wrong failure reason is rejected', async () => {
+  const dir = repo();
+  try {
+    const p = ports({
+      async implement({ phase }) { if (phase === 'green') writeFileSync(path.join(dir, 'calc.js'), readFileSync(path.join(dir, 'calc.fixed.js'))); return { cleanup: 'confirmed' as const }; },
+      async rebuildSuccessorRed() { return { exitCode: 1, cleanup: 'confirmed' as const, currentTreeUnchanged: true, stderr: 'unrelated compile error' }; },
+    });
+    const result = await runSerialSdd({
+      root: dir,
+      tasks: [
+        { task: task('t1'), redCheck: check('r1'), greenCheck: check('g1') },
+        { task: task('t2', ['t1']), redCheck: check('r2'), greenCheck: check('g2') },
+      ],
+      allowedPaths: ['calc.js', 'calc.fixed.js'],
+      ports: p.base,
+    });
+    assert.equal(result.status, 'failed');
+    assert.ok(result.reasons.some((reason) => reason.includes('RED_REBUILD_NOT_ASSERTION')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H6-03] final scope includes changes committed during implementation', async () => {
+  const dir = repo();
+  try {
+    const p = ports({
+      async implement({ phase }) {
+        if (phase === 'green') {
+          writeFileSync(path.join(dir, 'out-of-scope.txt'), 'committed out of scope');
+          execFileSync('git', ['add', 'out-of-scope.txt'], { cwd: dir });
+          execFileSync('git', ['commit', '-qm', 'out of scope'], { cwd: dir });
+          writeFileSync(path.join(dir, 'calc.js'), readFileSync(path.join(dir, 'calc.fixed.js')));
+        }
+        return { cleanup: 'confirmed' as const };
+      },
+    });
+    const result = await runSerialSdd({
+      root: dir,
+      tasks: [{ task: task('t1'), redCheck: check('r1'), greenCheck: check('g1') }],
+      allowedPaths: ['calc.js'],
+      ports: p.base,
+    });
+    assert.equal(result.status, 'failed');
+    assert.ok(result.reasons.includes('SCOPE_VIOLATION'));
+    assert.ok(result.reasons.includes('out:out-of-scope.txt'));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

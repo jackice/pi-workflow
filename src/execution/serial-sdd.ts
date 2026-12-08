@@ -1,6 +1,7 @@
 import { checkPassed, runCheck, type CheckRunEvidence } from '../evidence/check-runner.ts';
 import type { CheckDefinition } from '../evidence/check.ts';
-import { captureGitBaseline, validateScope } from '../evidence/scope.ts';
+import { captureGitBaseline, committedChangedPaths, validateScope } from '../evidence/scope.ts';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -39,7 +40,7 @@ export interface SerialSddPorts {
     productionFiles: readonly FileSnapshot[];
     testFiles: readonly FileSnapshot[];
     check: CheckDefinition;
-  }): Promise<{ exitCode: number | null; cleanup: 'confirmed' | 'unknown'; currentTreeUnchanged: boolean }>;
+  }): Promise<{ exitCode: number | null; cleanup: 'confirmed' | 'unknown'; currentTreeUnchanged: boolean; stderr: string }>;
   integrationCheck: CheckDefinition;
   finalReview(input: { round: number; packages: readonly SddPackageRef[] }): Promise<SddReviewOutcome>;
 }
@@ -94,8 +95,8 @@ export async function runSerialSdd(input: {
       const testFiles = (entry.redCheck.regression?.testInputs ?? []).map((relative) => ({ path: relative, content: readFileSync(path.join(input.root, relative), 'utf8') }));
       const rebuilt = await input.ports.rebuildSuccessorRed({ repoRoot: input.root, baseOid, productionFiles, testFiles, check: entry.redCheck });
       if (rebuilt.cleanup !== 'confirmed' || !rebuilt.currentTreeUnchanged) return { status: 'failed', reasons: [`RED_REBUILD_UNSAFE:${entry.task.id}`], completed, evidence };
-      if (rebuilt.exitCode === null || !expectedRed.includes(rebuilt.exitCode)) return { status: 'failed', reasons: [`RED_REBUILD_NOT_ASSERTION:${entry.task.id}`], completed, evidence };
-      red = { id: `${entry.task.id}-rebuilt`, checkId: entry.redCheck.id, argv: entry.redCheck.argv, cwd: input.root, startedAt: 0, endedAt: 0, exitCode: rebuilt.exitCode, signal: null, timedOut: false, cleanup: 'confirmed', stdout: '', stderr: entry.redCheck.regression?.expectedFailure ?? '', stdoutHash: '', stderrHash: '' };
+      if (rebuilt.exitCode === null || !expectedRed.includes(rebuilt.exitCode) || !rebuilt.stderr.includes(entry.redCheck.regression?.expectedFailure ?? '')) return { status: 'failed', reasons: [`RED_REBUILD_NOT_ASSERTION:${entry.task.id}`], completed, evidence };
+      red = { id: `${entry.task.id}-rebuilt`, checkId: entry.redCheck.id, argv: entry.redCheck.argv, cwd: input.root, startedAt: 0, endedAt: 0, exitCode: rebuilt.exitCode, signal: null, timedOut: false, cleanup: 'confirmed', stdout: '', stderr: rebuilt.stderr, stdoutHash: createHash('sha256').update('').digest('hex'), stderrHash: createHash('sha256').update(rebuilt.stderr).digest('hex') };
     } else {
       red = await runCheck({ definition: entry.redCheck, root: input.root });
       if (red.cleanup !== 'confirmed' || red.exitCode === null || !expectedRed.includes(red.exitCode)
@@ -140,7 +141,8 @@ export async function runSerialSdd(input: {
     return { status: 'blocked', reasons: ['FINAL_REVIEW_NOT_PASS'], completed, evidence };
   }
   const after = captureGitBaseline(input.root);
-  const changed = [...new Set([...baseline.changedPaths, ...after.changedPaths])];
+  const committed = committedChangedPaths(input.root, baseOid);
+  const changed = [...new Set([...baseline.changedPaths, ...after.changedPaths, ...committed])];
   const scope = validateScope({ allowedPaths: input.allowedPaths, changedPaths: changed });
   if (!scope.ok) return { status: 'failed', reasons: ['SCOPE_VIOLATION', ...scope.outOfScope.map((file) => `out:${file}`)], completed, evidence };
   return { status: 'completed', reasons: [], completed, evidence };

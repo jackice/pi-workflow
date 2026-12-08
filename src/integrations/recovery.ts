@@ -44,33 +44,42 @@ function writeReceipt(runDir: string, receipt: RecoveryReceipt): void {
   atomicWriteFile(path.join(runDir, 'recovery.json'), `${JSON.stringify(receipt, null, 2)}\n`);
 }
 
-function validateJournal(text: string): { records: JournalRecord[]; tailTruncatable: boolean; reason?: string } {
-  if (text.length === 0) return { records: [], tailTruncatable: false };
-  const trailingNewline = text.endsWith('\n');
-  const lines = text.split('\n');
-  if (trailingNewline) lines.pop();
+function validateJournal(files: readonly { file: string; text: string }[]): { records: JournalRecord[]; tailTruncatable: boolean; currentStart: number; reason?: string } {
+  if (files.length === 0) return { records: [], tailTruncatable: false, currentStart: 0 };
   const records: JournalRecord[] = [];
-  let prevHash = '0'.repeat(64);
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index] as string;
-    const isLast = index === lines.length - 1;
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(line);
-    } catch {
-      return { records, tailTruncatable: isLast && !trailingNewline, reason: `invalid JSON at seq ${index + 1}` };
+  let previous: JournalRecord | undefined;
+  let currentStart = 0;
+  for (let fileIndex = 0; fileIndex < files.length; fileIndex += 1) {
+    const entry = files[fileIndex] as { file: string; text: string };
+    if (entry.text.length === 0) continue;
+    if (fileIndex === files.length - 1) currentStart = records.length;
+    const trailingNewline = entry.text.endsWith('\n');
+    const lines = entry.text.split('\n');
+    if (trailingNewline) lines.pop();
+    for (let index = 0; index < lines.length; index += 1) {
+      const line = lines[index] as string;
+      const isLast = index === lines.length - 1;
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(line);
+      } catch {
+        return { records, tailTruncatable: fileIndex === files.length - 1 && isLast && !trailingNewline, currentStart, reason: `invalid JSON in ${path.basename(entry.file)}` };
+      }
+      const record = parsed as Partial<JournalRecord>;
+      if (record === null || typeof record !== 'object' || record.v !== 1 || typeof record.hash !== 'string' || !('event' in record) || !Number.isInteger(record.seq) || (record.seq as number) < 1 || typeof record.prevHash !== 'string' || !/^[0-9a-f]{64}$/u.test(record.prevHash)) {
+        return { records, tailTruncatable: false, currentStart, reason: `malformed record in ${path.basename(entry.file)}` };
+      }
+      const expected = hashRecord({ v: 1, seq: record.seq as number, prevHash: record.prevHash as string, event: record.event });
+      if (expected !== record.hash) return { records, tailTruncatable: false, currentStart, reason: `hash mismatch at seq ${record.seq}` };
+      const complete: JournalRecord = { v: 1, seq: record.seq as number, prevHash: record.prevHash as string, event: record.event, hash: record.hash };
+      if (previous !== undefined && (record.seq !== previous.seq + 1 || record.prevHash !== previous.hash)) {
+        return { records, tailTruncatable: false, currentStart, reason: `out of order at seq ${record.seq}` };
+      }
+      records.push(complete);
+      previous = complete;
     }
-    const record = parsed as Partial<JournalRecord>;
-    if (record === null || typeof record !== 'object' || record.v !== 1 || record.seq !== index + 1 || record.prevHash !== prevHash || typeof record.hash !== 'string' || !('event' in record)) {
-      return { records, tailTruncatable: false, reason: `malformed or out of order at seq ${index + 1}` };
-    }
-    if (hashRecord({ v: 1, seq: record.seq, prevHash: record.prevHash, event: record.event }) !== record.hash) {
-      return { records, tailTruncatable: false, reason: `hash mismatch at seq ${record.seq}` };
-    }
-    records.push({ v: 1, seq: record.seq, prevHash: record.prevHash, event: record.event, hash: record.hash });
-    prevHash = record.hash;
   }
-  return { records, tailTruncatable: false };
+  return { records, tailTruncatable: false, currentStart };
 }
 
 /** 离线恢复：只修复可证明的半写 tail/checkpoint；中段损坏保持 blocked 且不改原文。 */
@@ -78,9 +87,10 @@ export function recoverRun(input: { runDir: string; now?: number }): RecoveryRes
   const runDir = input.runDir;
   const journal = new Journal(runDir);
   const file = journal.file;
-  const original = existsSync(file) ? readFileSync(file, 'utf8') : '';
-  const beforeDigest = sha(original);
-  const validated = validateJournal(original);
+  const files = journal.segmentFiles().map((segment) => ({ file: segment, text: readFileSync(segment, 'utf8') }));
+  const currentText = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  const beforeDigest = sha(files.map((entry) => entry.text).join('\n'));
+  const validated = validateJournal(files);
   const now = input.now ?? Date.now();
   const baseReceipt = { version: 1 as const, journalDigest: beforeDigest, recoveredAt: now };
 
@@ -90,7 +100,7 @@ export function recoverRun(input: { runDir: string; now?: number }): RecoveryRes
       writeReceipt(runDir, receipt);
       return { status: 'blocked', reasons: [validated.reason], receipt };
     }
-    const repaired = validated.records.map((record) => `${JSON.stringify(record)}\n`).join('');
+    const repaired = validated.records.slice(validated.currentStart).map((record) => `${JSON.stringify(record)}\n`).join('');
     const temp = `${file}.recover.${process.pid}.tmp`;
     atomicWriteFile(temp, repaired);
     renameSync(temp, file);

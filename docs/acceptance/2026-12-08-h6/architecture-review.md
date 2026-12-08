@@ -1,0 +1,36 @@
+# H6-03 架构收敛评审与修复
+
+评审来源：独立 reviewer（只读），结论 **not converged**。本轮按 P0/P1 逐项核实并修复；H6 仍不能宣告 Exit。
+
+## 已修复
+
+| 项 | 问题 | 修复 / 证据 |
+|---|---|---|
+| P0-1 | ready/waiting_approval 允许 standalone task | 删除 task 豁免；ready 下 task 被 block（host test） |
+| P0-2 | Host 不持有 controller lock | create 获取、off/session_shutdown 释放；恢复 CLI 会看到 live lock |
+| P1-1 | 分段 journal 无法恢复 | recovery 读取全部 segment；轮转后 tail 恢复测试 |
+| P1-2 | legacy SDD 开关可执行 | 非 status 命令与 Task delivery 永久拒绝；status 不 mkdir |
+| P1-3 | Annotate 打开不存在的文件 | Host 先写不可变 artifact 文件，再发 v2 open |
+| P1-4 | targetDigest 语义不一致 | targetDigest=artifact digest；displayedDigest=文档 bytes |
+| P1-5 | decision 不复核依赖 | Host 用当前 spec/plan approvals 生成 currentDependencyDigests |
+| P1-6 | workspace creating 重放卡死 | creating 重放会补全 worktree add/ready |
+| P1-7 | claim 丢失 ACK 不可重放 | 同 operationId 重试轮换 token、复用 claim |
+| P1-8 | archive 索引晚于删除/覆盖 | 索引先落盘并合并；内容 hash 校验；重复批次保留 |
+| P1-9 | rebuilt Red 只看 exit code | 校验 stderr expectedFailure，记录真实 hash/stderr |
+| P1-10 | scope 忽略已提交变更 | final scope 合并 baseOid..HEAD 变更 |
+| P1-12 | alive+unknown start 被当死 | capacity/repair 保守保留 live |
+| P1-13 | 模型可指定 advance stage | 忽略 stageId，仅用 cursor |
+| P2 | Annotate exit 被视为 reject | exit 映射 closed |
+
+## 仍未收敛（不得宣告 H6 Exit）
+
+- **P1-7 余项**：runtime recovery 尚未扫描 workspace claims。
+- **P1-11**：OwnerStore token 未在所有 Facade mutation 中强制；owner.close 不检查在途运行。
+- **P2**：SETTLE/CONSUME_HANDOFF 可清除 paused/blocked；recovery receipt 覆盖；Gate 集成测试在缺包时静默 skip。
+- **产品路径**：packed `index.ts` 仍未注入 evidence/entry/plan/annotate/owner/workspace ports；当前测试证据来自注入依赖，不能记为受管 workflow PASS。
+- 旧 Facade API 仍作为第二控制面存在（非第二执行状态）。
+
+## 验证
+
+- pi-workflow：155/155；tsc 通过。
+- pi-subagents：393/393；tsc 通过。

@@ -48,8 +48,15 @@
 | 证据 | `probes/repair-dryrun/`、`probes/sdd-archive-restore/` |
 | 测试 | workflow 147/147；subagents 392/392 |
 
+## H6-03 架构收敛评审
+
+- 独立 reviewer 结论：**not converged**。
+- 已修复：P0-1/P0-2、P1-1~P1-10、P1-12/P1-13 与 Annotate exit 映射。
+- 未收敛：P1-7 claims recovery、P1-11 owner fence、P2 paused/receipt/Gate skip、packed ports 注入、旧 Facade 控制面。
+- 详见 `architecture-review.md`。
+
 ## 未完成
 
 - H6-02 余项：旧 Facade API 整体替换。
-- H6-03：架构收敛评审。
+- H6-03 余项：owner fence 强制、claims recovery、packed ports 注入。
 - 经用户确认后的真实归档与恢复演练。

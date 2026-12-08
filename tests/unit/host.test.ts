@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -65,6 +66,8 @@ test('[H2-02] commands create a run and guard managed phase tools', async () => 
     assert.equal(run.details?.status, 'ready');
     const blocked = env.handlers.get('tool_call')?.({ toolName: 'write' }, env.ctx);
     assert.equal((blocked as { block?: boolean }).block, true);
+    const taskBlocked = env.handlers.get('tool_call')?.({ toolName: 'task' }, env.ctx);
+    assert.equal((taskBlocked as { block?: boolean }).block, true, 'standalone task must wait for running state');
     assert.equal(env.handlers.get('tool_call')?.({ toolName: 'read' }, env.ctx), undefined);
     assert.equal(env.handlers.get('tool_call')?.({ toolName: 'workflow' }, env.ctx), undefined);
   } finally {
@@ -466,14 +469,18 @@ test('[H4-03] host routes approval through Annotate v2 events and persists the d
     const { ctx } = context('session-main');
     await handlers.get('session_start')?.({}, ctx);
     await commands.get('workflow')?.('start implement', ctx);
+    (host.state as { approvals: Array<{ kind: string; targetDigest: string }> }).approvals.push({ kind: 'spec', targetDigest: 'a'.repeat(64) });
     const submitted = (await tools.get('workflow')?.execute('a-1', {
       action: 'submit_artifact', kind: 'plan', content: 'FULL PLAN BODY',
       data: { dependencyDigests: { spec: 'a'.repeat(64) }, path: '/tmp/PLAN.md' },
     }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
     const open = JSON.parse(submitted.content[0]?.text as string);
     assert.equal(open.status, 'review_requested');
+    assert.match(open.targetDigest as string, /^[0-9a-f]{64}$/u);
     const openEvent = events.find((event) => event.name === 'pi-annotate:review:v2:open');
     assert.equal(openEvent?.data.request.expectedDigest, open.expectedDigest);
+    assert.equal(existsSync(openEvent?.data.request.path as string), true, 'workflow writes immutable review bytes');
+    assert.equal(readFileSync(openEvent?.data.request.path as string, 'utf8'), 'FULL PLAN BODY');
     const run = (await tools.get('workflow')?.execute('s-1', { action: 'status' }, undefined, undefined, ctx)) as { details?: { revision: number } };
     const revision = run.details?.revision as number;
     api.events.emit('pi-annotate:review:v2:ready', { protocolVersion: 2, requestId: open.requestId, generation: '1', displayedDigest: open.expectedDigest });
@@ -484,6 +491,7 @@ test('[H4-03] host routes approval through Annotate v2 events and persists the d
     const record = (host.state as { approvalStore?: { get(id: string): { status: string; source: string } | undefined } }).approvalStore?.get(open.requestId);
     assert.equal(record?.status, 'approved');
     assert.equal(record?.source, 'annotate');
+    assert.equal((record as { targetDigest?: string } | undefined)?.targetDigest, open.targetDigest);
     const approved = (host.state as { approvals: Array<{ kind: string }> }).approvals;
     assert.equal(approved.some((approval) => approval.kind === 'plan'), true);
     api.events.emit('pi-annotate:review:v2:decision', { protocolVersion: 2, requestId: open.requestId, generation: '1', revision, stage: 'plan', displayedDigest: open.expectedDigest, action: 'approve' });
@@ -559,6 +567,64 @@ test('[H5-04] bare /workflow shows help and no-run status points to start/help',
     assert.equal((host.state as { store?: unknown }).store, undefined);
     await commands.get('workflow')?.('status', ctx);
     assert.match(notes.at(-1) ?? '', /no active workflow; \/workflow start/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+
+test('[H6-03] host holds a controller lock for the active run and releases it on off', async () => {
+  const env = await setup();
+  try {
+    await env.commands.get('workflow')?.('start implement', env.ctx);
+    const run = (await env.tools.get('workflow')?.execute('s-1', { action: 'status' }, undefined, undefined, env.ctx)) as { details?: { id: string } };
+    const runDir = path.join(env.dir, 'workflows', 'v2', 'runs', run.details?.id as string);
+    const lockFile = path.join(runDir, 'controller.lock');
+    assert.equal(existsSync(lockFile), true);
+    await env.commands.get('workflow')?.('off', env.ctx);
+    assert.equal(existsSync(lockFile), false);
+  } finally {
+    await env.cleanup();
+  }
+});
+
+test('[H6-03] advance ignores model-supplied stageId and follows the cursor', async () => {
+  const env = await setup();
+  try {
+    await env.commands.get('workflow')?.('start implement', env.ctx);
+    await env.tools.get('workflow')?.execute('jump-1', { action: 'advance', stageId: 'delivery' }, undefined, undefined, env.ctx);
+    await env.handlers.get('agent_settled')?.({}, env.ctx);
+    const status = (await env.tools.get('workflow')?.execute('s-2', { action: 'status' }, undefined, undefined, env.ctx)) as { details?: { cursor: { stageId: string } } };
+    assert.equal(status.details?.cursor.stageId, 'implement');
+  } finally {
+    await env.cleanup();
+  }
+});
+
+
+test('[H6-03] annotate complex artifact still requires independent draft review', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-annotate-review-'));
+  try {
+    const { api, handlers, commands, tools, events } = fakePi();
+    createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry(builtinPlaybooks()),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'investigation-standard',
+      autoPlaybook: true,
+      proposedRisk: 'complex',
+      annotate: true,
+      entry: () => ({
+        goalDigest: 'g'.repeat(64), scopeDigest: 's'.repeat(64), shortPlanDigest: 'p'.repeat(64),
+        specApprovalDigest: 'a'.repeat(64), planApprovalDigest: 'b'.repeat(64),
+      }),
+    });
+    const { ctx } = context('session-main');
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement', ctx);
+    const submitted = (await tools.get('workflow')?.execute('d-1', { action: 'submit_artifact', kind: 'spec', content: 'SPEC' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+    assert.equal(JSON.parse(submitted.content[0]?.text as string).status, 'review_required');
+    assert.equal(events.some((event) => event.name === 'pi-annotate:review:v2:open'), false);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

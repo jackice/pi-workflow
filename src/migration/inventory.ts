@@ -46,6 +46,24 @@ function countFiles(dir: string, depth = 0): number {
   return count;
 }
 
+function hashPath(file: string): string {
+  const hash = createHash('sha256');
+  const walk = (current: string, relative: string): void => {
+    const stat = lstatSync(current);
+    if (stat.isFile()) {
+      hash.update(`F:${relative}\0`);
+      hash.update(readFileSync(current));
+      return;
+    }
+    if (stat.isDirectory()) {
+      hash.update(`D:${relative}\0`);
+      for (const name of readdirSync(current).sort()) walk(path.join(current, name), `${relative}/${name}`);
+    }
+  };
+  walk(file, '');
+  return hash.digest('hex');
+}
+
 function sizeOf(file: string): number {
   try {
     const stat = lstatSync(file);
@@ -147,25 +165,34 @@ export function archiveCandidates(input: { inventory: MigrationInventory; ids: r
     return candidate;
   });
   ensurePrivateDir(input.backupDir);
-  const archived: Array<{ id: string; from: string; to: string; bytes: number }> = [];
+  const manifest = path.join(input.backupDir, 'archive.json');
+  const existingArchive = existsSync(manifest)
+    ? (JSON.parse(readFileSync(manifest, 'utf8')) as { archived?: Array<{ id: string; from: string; to: string; bytes: number; digest?: string }> })
+    : { archived: [] };
+  const archived: Array<{ id: string; from: string; to: string; bytes: number; digest?: string }> = [...(existingArchive.archived ?? [])];
   for (const candidate of selected) {
     if (!existsSync(candidate.path)) throw new Error(`CANDIDATE_MISSING:${candidate.id}`);
     const to = path.join(input.backupDir, candidate.id.replace(/[^A-Za-z0-9._-]+/gu, '_'));
+    const sourceDigest = hashPath(candidate.path);
     cpSync(candidate.path, to, { recursive: true, preserveTimestamps: true });
-    const digest = createHash('sha256').update(JSON.stringify({ id: candidate.id, size: sizeOf(to) })).digest('hex');
-    atomicWriteFile(`${to}.manifest.json`, `${JSON.stringify({ version: 1, id: candidate.id, from: candidate.path, digest, archivedAt: Date.now() }, null, 2)}\n`);
+    const copiedDigest = hashPath(to);
+    if (copiedDigest !== sourceDigest) throw new Error(`ARCHIVE_COPY_MISMATCH:${candidate.id}`);
+    atomicWriteFile(`${to}.manifest.json`, `${JSON.stringify({ version: 1, id: candidate.id, from: candidate.path, digest: sourceDigest, archivedAt: Date.now() }, null, 2)}\n`);
+    const entry = { id: candidate.id, from: candidate.path, to, bytes: candidate.bytes, digest: sourceDigest };
+    const position = archived.findIndex((item) => item.id === candidate.id);
+    if (position >= 0) archived[position] = entry; else archived.push(entry);
+    // 索引先于删除落盘：崩溃后最多是备份+原文件并存，restore 会拒绝覆盖。
+    atomicWriteFile(manifest, `${JSON.stringify({ version: 1, archived, createdAt: Date.now() }, null, 2)}\n`);
     rmSync(candidate.path, { recursive: true, force: true });
-    archived.push({ id: candidate.id, from: candidate.path, to, bytes: candidate.bytes });
   }
-  const manifest = path.join(input.backupDir, 'archive.json');
-  atomicWriteFile(manifest, `${JSON.stringify({ version: 1, archived, createdAt: Date.now() }, null, 2)}\n`);
-  return { backupDir: input.backupDir, archived, manifest };
+  return { backupDir: input.backupDir, archived: archived.map(({ id, from, to, bytes }) => ({ id, from, to, bytes })), manifest };
 }
 
 export function restoreArchive(input: { backupDir: string; id: string }): { id: string; restoredTo: string } {
   const record = JSON.parse(readFileSync(input.backupDir + '/archive.json', 'utf8')) as { archived: Array<{ id: string; from: string; to: string }> };
-  const item = record.archived.find((entry) => entry.id === input.id);
+  const item = record.archived.find((entry) => entry.id === input.id) as (typeof record.archived)[number] & { digest?: string } | undefined;
   if (item === undefined) throw new Error(`ARCHIVE_NOT_FOUND:${input.id}`);
+  if (item.digest !== undefined && hashPath(item.to) !== item.digest) throw new Error(`ARCHIVE_CORRUPT:${input.id}`);
   if (existsSync(item.from)) throw new Error(`RESTORE_TARGET_EXISTS:${item.from}`);
   mkdirSync(path.dirname(item.from), { recursive: true });
   cpSync(item.to, item.from, { recursive: true, preserveTimestamps: true });

@@ -111,3 +111,22 @@ test('[H6-01] migration CLI dry-run does not mutate the agent dir', () => {
     env.cleanup();
   }
 });
+
+
+test('[H6-03] repeated archive batches preserve index and restore verifies content digest', () => {
+  const env = setup();
+  try {
+    const inventory = inventoryAgentDir(env.agentDir);
+    archiveCandidates({ inventory, ids: ['extension:review.ts'], backupDir: env.backup });
+    archiveCandidates({ inventory: inventoryAgentDir(env.agentDir), ids: ['extension:todos.ts'], backupDir: env.backup });
+    const archive = JSON.parse(readFileSync(path.join(env.backup, 'archive.json'), 'utf8')) as { archived: Array<{ id: string }> };
+    assert.deepEqual(archive.archived.map((entry) => entry.id).sort(), ['extension:review.ts', 'extension:todos.ts']);
+    const reviews = archive.archived.find((entry) => entry.id === 'extension:review.ts') as unknown as { to: string };
+    writeFileSync(path.join(reviews.to), 'corrupted');
+    assert.throws(() => restoreArchive({ backupDir: env.backup, id: 'extension:review.ts' }), /ARCHIVE_CORRUPT/);
+    restoreArchive({ backupDir: env.backup, id: 'extension:todos.ts' });
+    assert.equal(existsSync(path.join(env.agentDir, 'extensions', 'todos.ts')), true);
+  } finally {
+    env.cleanup();
+  }
+});

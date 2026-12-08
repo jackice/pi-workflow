@@ -102,7 +102,7 @@ export function createRedRebuildPort(input: { agentDir: string }) {
     productionFiles: readonly FileSnapshot[];
     testFiles: readonly FileSnapshot[];
     check: CheckDefinition;
-  }): Promise<{ exitCode: number | null; cleanup: 'confirmed' | 'unknown'; currentTreeUnchanged: boolean }> => {
+  }): Promise<{ exitCode: number | null; cleanup: 'confirmed' | 'unknown'; currentTreeUnchanged: boolean; stderr: string }> => {
     const temp = path.join(input.agentDir, 'red-rebuild', randomUUID());
     const result = await rebuildPredecessorRed({
       repoRoot: request.repoRoot,
@@ -112,6 +112,6 @@ export function createRedRebuildPort(input: { agentDir: string }) {
       testFiles: request.testFiles,
       check: request.check,
     });
-    return { exitCode: result.red.exitCode, cleanup: result.cleanup, currentTreeUnchanged: result.currentTreeUnchanged };
+    return { exitCode: result.red.exitCode, cleanup: result.cleanup, currentTreeUnchanged: result.currentTreeUnchanged, stderr: result.red.stderr };
   };
 }
