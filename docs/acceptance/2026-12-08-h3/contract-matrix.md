@@ -53,8 +53,9 @@
 | 安全 | 路径 `..`/绝对路径在创建临时树前拒绝；临时树清理后不留 worktree 注册 |
 | 交付报告 | `buildDeliveryReport` 绑定 run/workspace/base/head/tasks/checks/review/snapshot/changedPaths；缺失 fail closed |
 | retain 收尾 | `finalizeDelivery` 先固化报告，再调用 retain；unknown close 不声称完成 |
-| 测试 | 2 项 rebuild + 2 项 delivery；总测试 82/82 |
-| 未完成 | 两 Task 真实故障注入闭环、真实 packed managed SDD、owner close 产品路径 |
+| 测试 | 2 项 rebuild + 2 项 delivery + 1 项依赖 Task 重建；总测试 83/83 |
+| 两 Task 故障注入 | 依赖 Task 的 Red 通过 `rebuildSuccessorRed` 端口从 base + 前置 Task 生产输入 + 冻结测试输入重建；当前树不变；`createRedRebuildPort` 提供 agentDir 临时路径适配 |
+| 未完成 | 真实 packed managed SDD、owner close 产品路径 |
 
 ## 验证
 

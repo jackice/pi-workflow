@@ -96,3 +96,37 @@ test('[H3-03] review fail enters bounded repair then passes or blocks', async ()
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+
+test('[H3-04] dependent task rebuilds Red from predecessor artifacts and frozen test inputs', async () => {
+  const dir = repo();
+  try {
+    let rebuilt = 0;
+    let captured: { baseOid?: string; production?: string[]; tests?: string[] } = {};
+    const p = ports({
+      async implement({ phase }) { if (phase === 'green') writeFileSync(path.join(dir, 'calc.js'), readFileSync(path.join(dir, 'calc.fixed.js'))); return { cleanup: 'confirmed' as const }; },
+      async rebuildSuccessorRed(request) {
+        rebuilt += 1;
+        captured = { baseOid: request.baseOid, production: request.productionFiles.map((file) => file.path), tests: request.testFiles.map((file) => file.path) };
+        assert.match(request.productionFiles.find((file) => file.path === 'calc.js')?.content ?? '', /a \+ b/);
+        return { exitCode: 1, cleanup: 'confirmed' as const, currentTreeUnchanged: true };
+      },
+    });
+    const result = await runSerialSdd({
+      root: dir,
+      tasks: [
+        { task: task('t1'), redCheck: check('r1'), greenCheck: check('g1') },
+        { task: task('t2', ['t1']), redCheck: check('r2'), greenCheck: check('g2') },
+      ],
+      allowedPaths: ['calc.js', 'calc.fixed.js'],
+      ports: p.base,
+    });
+    assert.equal(result.status, 'completed', result.reasons.join(','));
+    assert.equal(rebuilt, 1);
+    assert.equal(captured.baseOid?.length, 40);
+    assert.deepEqual(captured.tests, ['test.mjs']);
+    assert.deepEqual(result.completed, ['t1', 't2']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

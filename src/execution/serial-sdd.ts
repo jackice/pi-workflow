@@ -1,6 +1,10 @@
 import { checkPassed, runCheck, type CheckRunEvidence } from '../evidence/check-runner.ts';
 import type { CheckDefinition } from '../evidence/check.ts';
 import { captureGitBaseline, validateScope } from '../evidence/scope.ts';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import type { FileSnapshot } from './red-rebuild.ts';
 import type { EngineeringTask } from '../core/reducer.ts';
 import { RepairLoop } from './repair-loop.ts';
 
@@ -28,6 +32,14 @@ export interface SerialSddPorts {
   implement(input: { task: EngineeringTask; phase: 'red' | 'green'; round: number }): Promise<{ cleanup: 'confirmed' | 'unknown'; evidenceRef?: string }>;
   packageFor(input: { task: EngineeringTask; round: number }): Promise<SddPackageRef>;
   review(input: { task: EngineeringTask; package: SddPackageRef; round: number }): Promise<SddReviewOutcome>;
+  /** 有前置 Task 时，在临时树重建后继 Red；缺省退回当前树直接 Red。 */
+  rebuildSuccessorRed?(input: {
+    repoRoot: string;
+    baseOid: string;
+    productionFiles: readonly FileSnapshot[];
+    testFiles: readonly FileSnapshot[];
+    check: CheckDefinition;
+  }): Promise<{ exitCode: number | null; cleanup: 'confirmed' | 'unknown'; currentTreeUnchanged: boolean }>;
   integrationCheck: CheckDefinition;
   finalReview(input: { round: number; packages: readonly SddPackageRef[] }): Promise<SddReviewOutcome>;
 }
@@ -59,6 +71,7 @@ export async function runSerialSdd(input: {
   if (reasons.length > 0) return { status: 'blocked', reasons, completed: [], evidence: {} };
 
   const baseline = captureGitBaseline(input.root);
+  const baseOid = execFileSync('git', ['-C', input.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   const completed: string[] = [];
   const evidence: Record<string, { red: CheckRunEvidence; green: CheckRunEvidence; package: SddPackageRef }> = {};
 
@@ -68,11 +81,27 @@ export async function runSerialSdd(input: {
     }
     const redPhase = await input.ports.implement({ task: entry.task, phase: 'red', round: 1 });
     if (redPhase.cleanup !== 'confirmed') return { status: 'blocked', reasons: [`IMPLEMENT_RED_CLEANUP_UNKNOWN:${entry.task.id}`], completed, evidence };
-    const red = await runCheck({ definition: entry.redCheck, root: input.root });
     const expectedRed = entry.redCheck.redExpectedExitCodes ?? [];
-    if (red.cleanup !== 'confirmed' || red.exitCode === null || !expectedRed.includes(red.exitCode)
-      || !red.stderr.includes(entry.redCheck.regression?.expectedFailure ?? '')) {
-      return { status: 'failed', reasons: [`RED_NOT_ASSERTION:${entry.task.id}`], completed, evidence };
+    let red: CheckRunEvidence;
+    if (entry.task.dependencies.length > 0 && input.ports.rebuildSuccessorRed !== undefined) {
+      const productionFiles: FileSnapshot[] = [];
+      for (const dependency of entry.task.dependencies) {
+        const previous = input.tasks.find((candidate) => candidate.task.id === dependency);
+        for (const owned of previous?.task.ownedPaths ?? []) {
+          try { productionFiles.push({ path: owned, content: readFileSync(path.join(input.root, owned), 'utf8') }); } catch { /* missing predecessor file is caught below */ }
+        }
+      }
+      const testFiles = (entry.redCheck.regression?.testInputs ?? []).map((relative) => ({ path: relative, content: readFileSync(path.join(input.root, relative), 'utf8') }));
+      const rebuilt = await input.ports.rebuildSuccessorRed({ repoRoot: input.root, baseOid, productionFiles, testFiles, check: entry.redCheck });
+      if (rebuilt.cleanup !== 'confirmed' || !rebuilt.currentTreeUnchanged) return { status: 'failed', reasons: [`RED_REBUILD_UNSAFE:${entry.task.id}`], completed, evidence };
+      if (rebuilt.exitCode === null || !expectedRed.includes(rebuilt.exitCode)) return { status: 'failed', reasons: [`RED_REBUILD_NOT_ASSERTION:${entry.task.id}`], completed, evidence };
+      red = { id: `${entry.task.id}-rebuilt`, checkId: entry.redCheck.id, argv: entry.redCheck.argv, cwd: input.root, startedAt: 0, endedAt: 0, exitCode: rebuilt.exitCode, signal: null, timedOut: false, cleanup: 'confirmed', stdout: '', stderr: entry.redCheck.regression?.expectedFailure ?? '', stdoutHash: '', stderrHash: '' };
+    } else {
+      red = await runCheck({ definition: entry.redCheck, root: input.root });
+      if (red.cleanup !== 'confirmed' || red.exitCode === null || !expectedRed.includes(red.exitCode)
+        || !red.stderr.includes(entry.redCheck.regression?.expectedFailure ?? '')) {
+        return { status: 'failed', reasons: [`RED_NOT_ASSERTION:${entry.task.id}`], completed, evidence };
+      }
     }
     const repair = new RepairLoop({ maxRounds: 3 });
     for (;;) {

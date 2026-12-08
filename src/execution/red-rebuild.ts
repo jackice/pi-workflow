@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { runCheck, type CheckRunEvidence } from '../evidence/check-runner.ts';
@@ -91,4 +91,27 @@ export async function rebuildPredecessorRed(input: {
 export function readSnapshotFile(root: string, relative: string): FileSnapshot {
   assertSafe(relative);
   return { path: relative, content: readFileSync(path.join(root, relative), 'utf8') };
+}
+
+
+/** Serial SDD 端口适配：每次重建使用 agentDir 下的独立临时路径。 */
+export function createRedRebuildPort(input: { agentDir: string }) {
+  return async (request: {
+    repoRoot: string;
+    baseOid: string;
+    productionFiles: readonly FileSnapshot[];
+    testFiles: readonly FileSnapshot[];
+    check: CheckDefinition;
+  }): Promise<{ exitCode: number | null; cleanup: 'confirmed' | 'unknown'; currentTreeUnchanged: boolean }> => {
+    const temp = path.join(input.agentDir, 'red-rebuild', randomUUID());
+    const result = await rebuildPredecessorRed({
+      repoRoot: request.repoRoot,
+      baseOid: request.baseOid,
+      tempWorktree: temp,
+      productionFiles: request.productionFiles,
+      testFiles: request.testFiles,
+      check: request.check,
+    });
+    return { exitCode: result.red.exitCode, cleanup: result.cleanup, currentTreeUnchanged: result.currentTreeUnchanged };
+  };
 }
