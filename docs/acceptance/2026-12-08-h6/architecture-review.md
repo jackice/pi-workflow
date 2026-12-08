@@ -28,17 +28,17 @@
 - **P1-11**：Facade spawn/spawnMany/cancel/steer 在 owner active 时强制 `ownerToken`；owner.close 拒绝在途 runs / workspace claims（`OWNER_BUSY`）。
 - **Runtime ports**：Host 创建 coding run 前 open owner+workspace，off 时 close workspace/owner；status 暴露 workspaceRef；Task tool 可显式携带 workspaceRef。
 
-## 仍未收敛（不得宣告 H6 Exit）
+## 仍未完成（不是 P0/P1）
 
 - **P2 已修复**：SETTLE/CONSUME_HANDOFF 保留 paused/blocked；`recovery.json` 合并 journal+lock 信息；Gate 集成测试解析 `PI_APPROVAL_GATE_PATH`/sibling/installed，缺 fixture 时显式 skip。
 - **产品路径**：packed `index.ts` 已注入 builtin registry、autoPlaybook、annotate:'auto'、真实 git scope evidence、complex entry fail-closed；command Plan 通过 `PI_WORKFLOW_PLAN_SPEC` 可选注入；Runtime owner/workspace 经公开 subagents 事件协议接入 Host create/off/status。Task tool 支持显式 workspaceRef。
 
 
-- 旧 Facade API 仍作为第二控制面存在（非第二执行状态），mutation 已受 owner token 约束；完整替换需消费方迁移。
+- 旧 v1 Facade 已删除；`facade-v2.ts` 使用 v2 envelope（`v:2/callId/epoch/ownerRef/controllerToken`）与 v2 事件前缀，mutation 由 envelope controllerToken 强制。外部消费方需迁移。
 - Task tool 的 workspaceRef 在 running 状态由 Host 自动注入；deliveryId/冲突 ref 被阻断。
 
 ## 验证
 
 - pi-workflow：160/160；tsc 通过。
 - packed bundle 真实加载：0 errors/warnings，注册 workflow tool/command。
-- pi-subagents：397/397（4 个 Gate 集成测试实际运行，无 skip）；tsc 通过。
+- pi-subagents：397/397（Gate tests 无 skip）；tsc 通过。
