@@ -1,0 +1,36 @@
+# H3 Managed Workspace & Serial SDD（基础切片）
+
+状态：H3-01 基础与 H3-03 串行 SDD 状态机完成；统一 service/Managed Check 绑定与 H3-04 收尾未完成。
+
+## H3-01 Managed Workspace
+
+| 能力 | 证据 |
+|---|---|
+| 独立 registry/open/inspect | `pi-subagents/src/worktree/managed.ts`；operationId 幂等、durable intent、真实 `git worktree add --detach` |
+| base 校验 | baseOid 必须是已存在 commit；repoRoot 必须是 canonical top-level |
+| claim fencing | read 并发、write 独占；workspace generation 不符拒绝；token 精确 release |
+| close | 默认 retain 保留交付；remove_clean 要求 clean 且 HEAD==base，无 `--force` |
+| 路径安全 | workspaceId 安全格式；canonicalRoot 必须位于 managed root 内 |
+| 测试 | 4 项真实 Git worktree/claim/close 测试 |
+
+## H3-03 Serial SDD 基础
+
+| 能力 | 证据 |
+|---|---|
+| 依赖顺序 | 任务 ID 唯一、依赖必须存在且先完成；未知依赖 blocked |
+| 逐 Task 循环 | implementer red → 真实 Red 断言 → implementer green → 真实 Green → review |
+| Review 修复 | verdict fail 进入有界 RepairLoop；review 必须 fresh/非 reuse/schema 合法/cleanup confirmed |
+| 收尾 | 集成检查 + final fresh review + scope 检查；越界/未过均不 complete |
+| 测试 | 3 项：真实 Node fixture 闭环、依赖违规、fail→repair→pass |
+
+## 验证
+
+- pi-workflow：75/75 单元/契约，tsc 通过。
+- pi-subagents：managed workspace 4/4，typecheck 通过。
+
+## 剩余
+
+- H3-02：Unified service 接 workspaceRef/tool path guard、单写准入、前后台 attachment。
+- H3-01 余项：managed Check 的 Gate lease→workspace claim 反序释放、recoverRelease、repair 对账。
+- H3-04：最终集成验证 + managed retain/owner close、两 Task 故障注入。
+- 未推送。

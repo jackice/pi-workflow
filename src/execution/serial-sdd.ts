@@ -1,0 +1,118 @@
+import { checkPassed, runCheck, type CheckRunEvidence } from '../evidence/check-runner.ts';
+import type { CheckDefinition } from '../evidence/check.ts';
+import { captureGitBaseline, validateScope } from '../evidence/scope.ts';
+import type { EngineeringTask } from '../core/reducer.ts';
+import { RepairLoop } from './repair-loop.ts';
+
+export interface SddTaskInput {
+  readonly task: EngineeringTask;
+  readonly redCheck: CheckDefinition;
+  readonly greenCheck: CheckDefinition;
+}
+
+export interface SddPackageRef {
+  readonly ref: string;
+  readonly digest: string;
+}
+
+export interface SddReviewOutcome {
+  readonly fresh: boolean;
+  readonly reused: boolean;
+  readonly cleanup: 'confirmed' | 'unknown';
+  readonly verdict: 'pass' | 'fail';
+  readonly schemaValid: boolean;
+  readonly attempt: { readonly runId: string; readonly attemptId: string };
+}
+
+export interface SerialSddPorts {
+  implement(input: { task: EngineeringTask; phase: 'red' | 'green'; round: number }): Promise<{ cleanup: 'confirmed' | 'unknown'; evidenceRef?: string }>;
+  packageFor(input: { task: EngineeringTask; round: number }): Promise<SddPackageRef>;
+  review(input: { task: EngineeringTask; package: SddPackageRef; round: number }): Promise<SddReviewOutcome>;
+  integrationCheck: CheckDefinition;
+  finalReview(input: { round: number; packages: readonly SddPackageRef[] }): Promise<SddReviewOutcome>;
+}
+
+export interface SerialSddResult {
+  readonly status: 'completed' | 'blocked' | 'failed';
+  readonly reasons: readonly string[];
+  readonly completed: readonly string[];
+  readonly evidence: Readonly<Record<string, { red: CheckRunEvidence; green: CheckRunEvidence; package: SddPackageRef }>>;
+}
+
+export async function runSerialSdd(input: {
+  root: string;
+  tasks: readonly SddTaskInput[];
+  allowedPaths: readonly string[];
+  ports: SerialSddPorts;
+}): Promise<SerialSddResult> {
+  const reasons: string[] = [];
+  const ids = new Set(input.tasks.map((entry) => entry.task.id));
+  if (ids.size !== input.tasks.length) reasons.push('DUPLICATE_TASK_ID');
+  for (const entry of input.tasks) {
+    for (const dependency of entry.task.dependencies) {
+      if (!ids.has(dependency)) reasons.push(`UNKNOWN_DEPENDENCY:${dependency}`);
+    }
+    for (const owned of entry.task.ownedPaths) {
+      if (!input.allowedPaths.some((pattern) => pattern === owned || (pattern.endsWith('/**') && owned.startsWith(`${pattern.slice(0, -3)}/`)))) reasons.push(`TASK_PATH_OUT_OF_SCOPE:${entry.task.id}:${owned}`);
+    }
+  }
+  if (reasons.length > 0) return { status: 'blocked', reasons, completed: [], evidence: {} };
+
+  const baseline = captureGitBaseline(input.root);
+  const completed: string[] = [];
+  const evidence: Record<string, { red: CheckRunEvidence; green: CheckRunEvidence; package: SddPackageRef }> = {};
+
+  for (const entry of input.tasks) {
+    if (entry.task.dependencies.some((dependency) => !completed.includes(dependency))) {
+      return { status: 'blocked', reasons: [`DEPENDENCY_NOT_DONE:${entry.task.id}`], completed, evidence };
+    }
+    const redPhase = await input.ports.implement({ task: entry.task, phase: 'red', round: 1 });
+    if (redPhase.cleanup !== 'confirmed') return { status: 'blocked', reasons: [`IMPLEMENT_RED_CLEANUP_UNKNOWN:${entry.task.id}`], completed, evidence };
+    const red = await runCheck({ definition: entry.redCheck, root: input.root });
+    const expectedRed = entry.redCheck.redExpectedExitCodes ?? [];
+    if (red.cleanup !== 'confirmed' || red.exitCode === null || !expectedRed.includes(red.exitCode)
+      || !red.stderr.includes(entry.redCheck.regression?.expectedFailure ?? '')) {
+      return { status: 'failed', reasons: [`RED_NOT_ASSERTION:${entry.task.id}`], completed, evidence };
+    }
+    const repair = new RepairLoop({ maxRounds: 3 });
+    for (;;) {
+      const greenPhase = await input.ports.implement({ task: entry.task, phase: 'green', round: repair.snapshot().attempts.length + 1 });
+      if (greenPhase.cleanup !== 'confirmed') return { status: 'blocked', reasons: [`IMPLEMENT_GREEN_CLEANUP_UNKNOWN:${entry.task.id}`], completed, evidence };
+      const green = await runCheck({ definition: entry.greenCheck, root: input.root });
+      if (!checkPassed(green, entry.greenCheck.expectedExitCodes)) {
+        repair.record({ passed: false, improved: false, failureReason: 'GREEN_NOT_PASSED' });
+        const decision = repair.next();
+        if (decision.action === 'blocked') return { status: 'blocked', reasons: [`TASK_REPAIR_BLOCKED:${entry.task.id}:${decision.reasons.join(',')}`], completed, evidence };
+        continue;
+      }
+      const pkg = await input.ports.packageFor({ task: entry.task, round: repair.snapshot().attempts.length + 1 });
+      const review = await input.ports.review({ task: entry.task, package: pkg, round: repair.snapshot().attempts.length + 1 });
+      if (review.fresh !== true || review.reused || !review.schemaValid || review.cleanup !== 'confirmed') {
+        return { status: 'failed', reasons: [`REVIEW_NOT_ELIGIBLE:${entry.task.id}`], completed, evidence };
+      }
+      if (review.verdict === 'pass') {
+        evidence[entry.task.id] = { red, green, package: pkg };
+        completed.push(entry.task.id);
+        break;
+      }
+      repair.record({ passed: false, improved: true, evidenceRef: pkg.digest });
+      const decision = repair.next();
+      if (decision.action === 'blocked') return { status: 'blocked', reasons: [`TASK_REPAIR_BLOCKED:${entry.task.id}:${decision.reasons.join(',')}`], completed, evidence };
+    }
+  }
+
+  const integration = await runCheck({ definition: input.ports.integrationCheck, root: input.root });
+  if (!checkPassed(integration, input.ports.integrationCheck.expectedExitCodes)) {
+    return { status: 'failed', reasons: ['INTEGRATION_NOT_PASSED'], completed, evidence };
+  }
+  const packages = Object.values(evidence).map((entry) => entry.package);
+  const final = await input.ports.finalReview({ round: 1, packages });
+  if (final.fresh !== true || final.reused || !final.schemaValid || final.cleanup !== 'confirmed' || final.verdict !== 'pass') {
+    return { status: 'blocked', reasons: ['FINAL_REVIEW_NOT_PASS'], completed, evidence };
+  }
+  const after = captureGitBaseline(input.root);
+  const changed = [...new Set([...baseline.changedPaths, ...after.changedPaths])];
+  const scope = validateScope({ allowedPaths: input.allowedPaths, changedPaths: changed });
+  if (!scope.ok) return { status: 'failed', reasons: ['SCOPE_VIOLATION', ...scope.outOfScope.map((file) => `out:${file}`)], completed, evidence };
+  return { status: 'completed', reasons: [], completed, evidence };
+}

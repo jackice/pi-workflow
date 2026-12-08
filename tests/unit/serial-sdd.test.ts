@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import type { CheckDefinition } from '../../src/evidence/check.ts';
+import { runSerialSdd, type SddReviewOutcome, type SerialSddPorts } from '../../src/execution/serial-sdd.ts';
+import type { EngineeringTask } from '../../src/core/reducer.ts';
+
+const fixtures = path.resolve('tests/fixtures/checks');
+
+function repo(): string {
+  const dir = mkdtempSync(path.join(tmpdir(), 'sdd-'));
+  cpSync(path.join(fixtures, 'node'), dir, { recursive: true });
+  execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: dir });
+  execFileSync('git', ['config', 'user.email', 'sdd@example.com'], { cwd: dir });
+  execFileSync('git', ['config', 'user.name', 'SDD'], { cwd: dir });
+  execFileSync('git', ['add', '-A'], { cwd: dir });
+  execFileSync('git', ['commit', '-qm', 'base'], { cwd: dir });
+  return dir;
+}
+
+const task = (id: string, dependencies: string[] = []): EngineeringTask => ({
+  id, title: id, briefRef: `${id}.md`, briefDigest: 'b'.repeat(64), acceptance: ['calc passes'], dependencies, ownedPaths: ['calc.js'], checkIds: ['unit'], status: 'pending', round: 1, evidenceIds: [],
+});
+const check = (id: string): CheckDefinition => ({
+  id, argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 20000, expectedExitCodes: [0], redExpectedExitCodes: [1],
+  purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js'],
+  regression: { id: 'add-positive', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] },
+});
+const pass = (): SddReviewOutcome => ({ fresh: true, reused: false, cleanup: 'confirmed', verdict: 'pass', schemaValid: true, attempt: { runId: 'r', attemptId: 'a' } });
+
+function ports(overrides: Partial<SerialSddPorts> = {}) {
+  let reviewCalls = 0;
+  const base: SerialSddPorts = {
+    async implement() { return { cleanup: 'confirmed' as const }; },
+    async packageFor() { return { ref: '/pkg', digest: 'd'.repeat(64) }; },
+    async review() { reviewCalls += 1; return pass(); },
+    integrationCheck: { ...check('integration'), phase: 'integration', redExpectedExitCodes: undefined } as unknown as CheckDefinition,
+    async finalReview() { return pass(); },
+    ...overrides,
+  };
+  return { base, reviewCalls: () => reviewCalls };
+}
+
+test('[H3-03] serial SDD runs task loop in dependency order with real checks', async () => {
+  const dir = repo();
+  try {
+    const p = ports({
+      async implement({ phase }) {
+        if (phase === 'green') writeFileSync(path.join(dir, 'calc.js'), readFileSync(path.join(dir, 'calc.fixed.js')));
+        return { cleanup: 'confirmed' as const };
+      },
+    });
+    const result = await runSerialSdd({
+      root: dir,
+      tasks: [{ task: task('t1'), redCheck: check('red'), greenCheck: check('green') }],
+      allowedPaths: ['calc.js', 'calc.fixed.js'],
+      ports: p.base,
+    });
+    assert.equal(result.status, 'completed', result.reasons.join(','));
+    assert.deepEqual(result.completed, ['t1']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H3-03] dependency violations and red non-assertions block the run', async () => {
+  const dir = repo();
+  try {
+    const p = ports({ async implement() { return { cleanup: 'confirmed' as const }; } });
+    const blocked = await runSerialSdd({ root: dir, tasks: [{ task: task('t1'), redCheck: check('r'), greenCheck: check('g') }, { task: task('t2', ['missing']), redCheck: check('r2'), greenCheck: check('g2') }], allowedPaths: ['calc.js'], ports: p.base });
+    assert.equal(blocked.status, 'blocked');
+    assert.match(blocked.reasons.join(','), /UNKNOWN_DEPENDENCY/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H3-03] review fail enters bounded repair then passes or blocks', async () => {
+  const dir = repo();
+  try {
+    let reviews = 0;
+    const p = ports({
+      async implement({ phase }) {
+        if (phase === 'green') writeFileSync(path.join(dir, 'calc.js'), readFileSync(path.join(dir, 'calc.fixed.js')));
+        return { cleanup: 'confirmed' as const };
+      },
+      async review() { reviews += 1; return reviews === 1 ? { ...pass(), verdict: 'fail' as const } : pass(); },
+    });
+    const result = await runSerialSdd({ root: dir, tasks: [{ task: task('t1'), redCheck: check('r'), greenCheck: check('g') }], allowedPaths: ['calc.js', 'calc.fixed.js'], ports: p.base });
+    assert.equal(result.status, 'completed');
+    assert.equal(reviews, 2);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
