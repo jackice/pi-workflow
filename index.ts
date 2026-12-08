@@ -7,6 +7,7 @@ import { FEATURE_STANDARD, PLAN_COMMAND, builtinPlaybooks } from './src/playbook
 import { captureGitBaseline } from './src/evidence/scope.ts';
 import { createHash } from 'node:crypto';
 import type { GateContext } from './src/core/gates.ts';
+import { createPackedPlanPorts } from './src/integrations/packed-plan.ts';
 import { runH2E2E } from './src/integrations/e2e.ts';
 
 export default function piWorkflowExtension(pi: ExtensionAPI): void {
@@ -20,6 +21,7 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
       handoff: { permitted: false, reasons: ['HANDOFF_PORT_UNAVAILABLE'] },
     };
   };
+  const plan = createPackedPlanPorts(pi as never, { specPath: process.env.PI_WORKFLOW_PLAN_SPEC });
   createWorkflowHost(pi as never, {
     agentDir,
     playbooks,
@@ -32,6 +34,7 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
       ? { goalDigest: createHash('sha256').update(input.goal).digest('hex'), scopeDigest: createHash('sha256').update(input.goal).digest('hex') }
       : undefined,
     repair: { maxRounds: 3 },
+    ...(plan === undefined ? {} : { plan }),
   });
   pi.registerCommand('h2-e2e', {
     description: 'Run the packed H2-05 end-to-end fixture',

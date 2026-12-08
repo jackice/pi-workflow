@@ -30,12 +30,13 @@
 ## 仍未收敛（不得宣告 H6 Exit）
 
 - **P2**：SETTLE/CONSUME_HANDOFF 可清除 paused/blocked；recovery receipt 覆盖；Gate 集成测试在缺包时静默 skip。
-- **产品路径**：packed `index.ts` 现已注入 builtin registry、autoPlaybook、annotate:'auto'、真实 git scope evidence、complex entry fail-closed；仍未注入 command Plan delegation 与 Runtime owner/workspace ports。受管 workflow 仍不能记为完整 PASS。
+- **产品路径**：packed `index.ts` 已注入 builtin registry、autoPlaybook、annotate:'auto'、真实 git scope evidence、complex entry fail-closed；command Plan 通过 `PI_WORKFLOW_PLAN_SPEC` 可选注入，经公开 subagents 事件协议只读委派并检查 agent tools，Gate 缺失/超时 fail-closed。Runtime owner/workspace ports 仍不在 Host 路径。
+
 
 - 旧 Facade API 仍作为第二控制面存在（非第二执行状态），但 mutation 已受 owner token 约束。
 
 ## 验证
 
-- pi-workflow：155/155；tsc 通过。
+- pi-workflow：158/158；tsc 通过。
 - packed bundle 真实加载：0 errors/warnings，注册 workflow tool/command。
 - pi-subagents：395/395；tsc 通过。
