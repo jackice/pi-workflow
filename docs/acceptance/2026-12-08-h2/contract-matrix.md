@@ -72,3 +72,17 @@ H2-02 单元/集成：workflow 31/31、gate 139/139，typecheck 均通过。
 | Standard/Complex 变体、SDD | 未完成 | H3 |
 
 H2-03 单元/集成：workflow 41/41，typecheck 通过。
+
+## H2-04 Review package / fresh reviewer（先行切片）
+
+| 能力 | 状态 | 证据 |
+|---|---|---|
+| Review package | 完成 | `src/evidence/review-package.ts`：manifest 绑定 run/task/round/base/head/diff/files/status/brief/acceptance/checks；文件复制+sha256；scope 越界拒绝 |
+| package 安全 | 完成 | symlink、特殊文件、二进制、>1MiB、证据目录在仓库内均拒绝；`verifyReviewPackage` 检测 digest/文件篡改 |
+| ReviewReport schema | 完成 | 严格 additionalProperties、dimensions 两轴、文档允许 quality N/A、pass + high/critical 矛盾拒绝 |
+| Fresh reviewer | 完成 | `src/execution/fresh-reviewer.ts`：新会话/非 reuse/cleanup confirmed/schema digest/执行前与执行后 package 复验 |
+| 拒绝路径 | 完成 | reuse/self、stale package、schema mismatch、invalid JSON、cleanup unknown、execution fail、verdict 矛盾 |
+| G0/G3/G4/G5 编排、修复循环、native approval fallback | 未完成 | H2-04 余项 |
+| A12/A15/A21、HC10 packed 产品闭环 | 未完成 | 同上 |
+
+H2-04 单元/集成：workflow 51/51，typecheck 通过。
