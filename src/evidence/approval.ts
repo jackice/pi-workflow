@@ -34,6 +34,8 @@ export interface ApprovalRecord {
   readonly status: 'pending' | ApprovalDecision;
   readonly source?: ApprovalSource;
   readonly decidedAt?: number;
+  readonly feedback?: string;
+  readonly annotations?: readonly unknown[];
 }
 
 export type ApprovalErrorCode = 'APPROVAL_NOT_FOUND' | 'APPROVAL_STALE' | 'APPROVAL_CONFLICT' | 'APPROVAL_INVALID' | 'CORRUPT_APPROVAL' | 'APPROVAL_UI_REQUIRED';
@@ -123,6 +125,8 @@ export class ApprovalStore {
     decision: ApprovalDecision;
     expected: { generation: number; revision: number; targetDigest: string; displayedDigest: string };
     source?: ApprovalSource;
+    feedback?: string;
+    annotations?: readonly unknown[];
   }): ApprovalRecord {
     const record = this.get(input.requestId);
     if (record === undefined) throw new ApprovalError('APPROVAL_NOT_FOUND', `approval not found: ${input.requestId}`);
@@ -138,6 +142,8 @@ export class ApprovalStore {
       ...record,
       status: input.decision,
       ...(input.source === undefined ? {} : { source: input.source }),
+      ...(input.feedback === undefined ? {} : { feedback: input.feedback }),
+      ...(input.annotations === undefined ? {} : { annotations: [...input.annotations] }),
       decidedAt: Date.now(),
     };
     atomicWriteFile(this.path(input.requestId), `${JSON.stringify(updated, null, 2)}\n`);

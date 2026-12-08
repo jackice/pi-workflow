@@ -28,9 +28,22 @@
 | Host 接线 | `submit_artifact` 进入 ReadOnlyDrafts；complex 未独立评审返回 `review_required`；`review_artifact` 绑定 reviewer；`fanout_start/collect/verify/synthesize` 暴露为 workflow action |
 | 测试 | 3 项只读产物 + 4 项 fan-out + 2 项 Host；总测试 100/100 |
 
+## H4-03 Annotate v2 内容绑定审批
+
+| 能力 | 证据 |
+|---|---|
+| 完整正文 | open 包 canonical 内容含 stage/path/revision/body/dependencyDigests；审批记录保存全文 |
+| 显示字节 | ready/decision 必须携带与记录一致的 displayedDigest；不一致拒绝 |
+| 决策 | approve/reject/feedback/edit/close；feedback/edit 保留 annotations；重复相同决策幂等，冲突拒绝 |
+| 过期/旧窗口 | generation/revision/stage/protocol/dependency 变化拒绝；重复 ACK 不产生新 effect |
+| 无 UI | begin 直接 `ANNOTATE_UI_REQUIRED`，不创建 pending approval |
+| native fallback | `nativeFallbackDecision` 走同一 ready + durable decision 路径 |
+| 测试 | 5 项；总测试 105/105 |
+
 ## 未完成（H4 余项）
 
 - A24 H0-06 provider/fixture 冻结后的真实模型 Feature/Bug/Writing/Investigation 正向 fixture；faux 负路由。
 - Engine 做阶段执行时尚未重复校验入口证据（Host 已拦截）；packed 产品路径需实际加载内置 registry。
 - H4-02 余项：真实只读成员委派（当前 Host 接收成员结果）与 partial report 交付面。
-- H4-03：Annotate v2 审批；H4-04：LSP/DAP/Gate 独立。
+- H4-03 余项：pi-annotate 扩展侧 v2 事件桥（open/ready/decision/ack/close）与 Host 审批切换；A12 真实 UI E2E。
+- H4-04：LSP/DAP/Gate 独立。
