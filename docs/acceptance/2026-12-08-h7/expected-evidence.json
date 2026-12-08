@@ -13,7 +13,12 @@
     "releasePackages": {
       "workflow": "@jackice/pi-workflow@0.2.0",
       "subagents": "@jackice/pi-subagents@0.2.0"
-    }
+    },
+    "productionPackages": {
+      "workflow": "@jackice/pi-workflow@0.2.0",
+      "subagents": "@jackice/pi-subagents@0.2.1"
+    },
+    "productionSubagentsHead": "5c0e6c0d1432f4dd1b8cb8c802e233ce99ae3eb5"
   },
   "items": [
     {
@@ -136,7 +141,7 @@
       "evidence": [
         {
           "path": "2026-12-08-h7/probes/production-switch/result.json",
-          "sha256": "5f479865131b4e36963a6c39189fd46f3eff90da1a7182970966c0f8466e680a"
+          "sha256": "2e7fd573745b41b1cf5a801564ba361332e06f8c5adf8b5920a2bd0bbb881d50"
         },
         {
           "path": "2026-12-08-h7/probes/production-switch/pi-list.txt",
@@ -144,11 +149,11 @@
         },
         {
           "path": "2026-12-08-h7/probes/production-switch/task-smoke.json",
-          "sha256": "ef5b118cc9950717a682c5c036b492bf576e5235b6d1f152dc86b438ffd9448a"
+          "sha256": "3baf9ecbcc81d44db17ed9e48c64c3e21770aa812ec1bc0c02a3ba7ba0b7f533"
         },
         {
           "path": "2026-12-08-h7/probes/production-switch/workflow-smoke.json",
-          "sha256": "db86e45e0c29fda3ef2853aab07e54467032652475b4456ca1c049ff5ef98163"
+          "sha256": "299d92bd7de059a23cee37d88d8e22e82048784f0eaadbf007a7ae0d562edd3d"
         }
       ]
     }

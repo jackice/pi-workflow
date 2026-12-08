@@ -2,7 +2,7 @@
   "version": 1,
   "schema": "h7-production-switch@1",
   "authorizedBy": "real user 2026-12-08",
-  "installedAt": "2026-12-08T13:26:27.977Z",
+  "installedAt": "2026-12-08T13:35:37.077Z",
   "paths": {
     "workflow": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/pi-workflow/bundle",
     "subagents": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-subagents/bundle",
@@ -10,12 +10,12 @@
   },
   "versions": {
     "workflow": "0.2.0",
-    "subagents": "0.2.0",
+    "subagents": "0.2.1",
     "pi": "1.8.0"
   },
   "hashes": {
     "workflowBundle": "afa95349513922c3cb50bbcc56c8ff42130f8fa560aab60be20b36437b4a7a00",
-    "subagentsBundle": "0dcde62e423b5abfbf7f8bf497d0d5939d409cdbbc2a42226ce9958a2c9b0069",
+    "subagentsBundle": "5ce439562168bdbf3cc72b054cbe503b6816715fd287fa1e3418fe5366ba7e3b",
     "settings": "082994de5df9584e44c26ec7e52a96ed77fabdd842234225fa95fc1cf5c11b5e"
   },
   "before": {
@@ -42,11 +42,11 @@
     }
   },
   "notes": [
-    "published npm 0.2.0 packages installed; bundle hashes unchanged",
-    "UI validation via pi list/packed load and RPC; no interactive TUI visual run in this switch"
+    "UI validation via pi list/packed load and RPC; no interactive TUI visual run in this switch",
+    "subagents 0.2.1 UI/PTY release installed; workflow remains @jackice/pi-workflow@0.2.0"
   ],
   "packages": {
     "workflow": "@jackice/pi-workflow@0.2.0",
-    "subagents": "@jackice/pi-subagents@0.2.0"
+    "subagents": "@jackice/pi-subagents@0.2.1"
   }
 }
