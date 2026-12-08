@@ -2,7 +2,7 @@
 
 Pi Engineering Workflow 实施仓库。唯一设计基线：`../dotfiles/docs/pi-workflow/pi-workflow-implementation-plan-v2.4.md`（SHA-256 见 `docs/acceptance/2026-12-07-h0/manifest.json`）。
 
-当前阶段：**H2 工程工作流**（H2-01 完成；H2-02 Gate activity/host/handoff 最小路径完成，命令 Plan 子派发与产品负测待做）。
+当前阶段：**H2 工程工作流**（H2-01 完成；H2-02 Gate activity/host/handoff、命令 Plan 端口与 PlanCoverageSpec 完成；packed 产品负测待做）。
 
 ## 目录
 

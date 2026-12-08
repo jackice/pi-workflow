@@ -4,6 +4,8 @@ import type { PlaybookDefinition } from '../playbooks/schema.ts';
 import { PlaybookRegistry } from '../playbooks/schema.ts';
 import { startRun, reduce, type WorkflowRun, type WorkflowEvent } from '../core/reducer.ts';
 import { WorkflowStore } from '../storage/store.ts';
+import type { PlanCoverageSpec } from '../plan/coverage.ts';
+import { runCommandPlan, type CommandPlanResult, type PlanDelegationPort, type PlanLeasePort } from '../plan/runner.ts';
 
 const READ_ONLY_TOOLS: readonly string[] = ['read', 'grep', 'find', 'ls'];
 const WORKFLOW_TOOL = 'workflow';
@@ -20,6 +22,13 @@ export interface WorkflowHostDeps {
   playbooks: PlaybookRegistry;
   defaultPlaybookId: string;
   planPlaybookId: string;
+  /** H2-02 命令 Plan 的真实只读委派与 Gate lease；缺省时仅创建 plan run。 */
+  plan?: {
+    spec: PlanCoverageSpec;
+    delegation: PlanDelegationPort;
+    gate: PlanLeasePort;
+    root?: string;
+  };
 }
 
 interface HostPi {
@@ -41,6 +50,7 @@ export interface WorkflowHostState {
   store?: WorkflowStore | undefined;
   playbook?: PlaybookDefinition | undefined;
   consumedHandoff?: string | undefined;
+  planResult?: CommandPlanResult | undefined;
 }
 
 function text(value: string, details: unknown = null, isError = false) {
@@ -105,7 +115,22 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         if (command === 'plan') {
           if (rest.length === 0) throw new Error('usage: /workflow plan <goal>');
           if (state.store !== undefined) throw new Error('a workflow run is already active; finish or off first');
-          create({ goal: rest.join(' '), plan: true }, ctx);
+          const run = create({ goal: rest.join(' '), plan: true }, ctx);
+          if (deps.plan !== undefined) {
+            const result = await runCommandPlan({
+              root: deps.plan.root ?? ctx.cwd,
+              goal: rest.join(' '),
+              spec: deps.plan.spec,
+              delegation: deps.plan.delegation,
+              gate: deps.plan.gate,
+              ownerRef: state.sessionId ?? 'unknown-session',
+              requestId: run.id,
+              operationId: run.id,
+            });
+            state.planResult = result;
+            ctx.ui?.notify?.(`plan ${result.status}${result.reasons.length === 0 ? '' : `: ${result.reasons.join(', ')}`}`, result.status === 'completed' ? 'info' : 'error');
+            return;
+          }
           ctx.ui?.notify?.('command plan run started (read-only child; main session unmanaged)', 'info');
           return;
         }

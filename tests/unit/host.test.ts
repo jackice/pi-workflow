@@ -98,3 +98,31 @@ test('[H2-02] command plan starts a read-only run with zero main-model wake', as
     await env.cleanup();
   }
 });
+
+test('[H2-02] command plan uses the injected read-only delegation and never wakes the main model', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-plan-'));
+  try {
+    const { api, handlers, commands, sent } = fakePi();
+    let delegated = 0;
+    const host = createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+      plan: {
+        root: dir,
+        spec: { version: 1, scopeDigest: 'a'.repeat(64), scopeRevision: 1, questions: [], sources: [] },
+        delegation: { async delegate() { delegated += 1; return { status: 'succeeded', cleanup: 'confirmed', answers: {} }; } },
+        gate: { async tryAcquire() { return { granted: true as const, leaseId: 'l1', token: 't1' }; }, async release() { return true; } },
+      },
+    });
+    const { ctx } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('plan investigate the bug', ctx);
+    assert.equal(delegated, 1);
+    assert.equal(sent.length, 0, 'command plan must not wake the main model');
+    assert.equal((host.state as { planResult?: { status?: string } }).planResult?.status, 'completed');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

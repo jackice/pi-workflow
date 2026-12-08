@@ -49,8 +49,10 @@ node scripts/gen-transition-matrix.mjs
 | Host adapter | 完成（最小） | `src/integrations/host.ts`：`/workflow status/start/pause/resume/cancel/plan/off`、单 `workflow` tool、真实 session identity、plan/ready 只读 guard |
 | Handoff barrier | 完成（最小） | tool 内只写 `REQUEST_HANDOFF`；`agent_settled` 消费一次并 `sendMessage(triggerTurn:true)`；重复 settled 不重复唤醒 |
 | 命令 Plan 零主模型回合 | 完成（最小） | `/workflow plan` 创建 plan run，不发送主模型消息；只读 guard 阻断 bash/task |
-| 命令 Plan 独立只读子派发 + PlanCoverageSpec | 未完成 | H2-02 余项 |
-| Gate 产品负测（审批在途/reload/丢 ACK/两入口竞争） | 未完成 | 需真实 Pi packed 组合，H2 收尾 |
+| 命令 Plan 独立只读子派发 | 完成（端口） | `runCommandPlan` 通过 `PlanDelegationPort` 派发；Host `/workflow plan` 接线，测试零主模型唤醒 |
+| PlanCoverageSpec | 完成 | `src/plan/coverage.ts`：确定性文件/目录清单、selector/exclude、漂移比较、必需问题/来源校验；不允许 symlink/越界 |
+| Gate 审批在途/reload | 完成（单元/扩展） | 审批挂起时 activity busy；reload 后 lease/busy 保留；拒绝后清理 confirmed |
+| Gate 两入口真实竞争/丢 ACK packed | 未完成 | 需真实 Pi packed 组合，H2 收尾 |
 | A19/A20/A34 产品证据 | 未完成 | 同上 |
 
-H2-02 单元/集成：workflow 23/23、gate 138/138，typecheck 均通过。
+H2-02 单元/集成：workflow 31/31、gate 139/139，typecheck 均通过。
