@@ -15,9 +15,21 @@
 | Host 接线 | `autoPlaybook` 按 family+risk 选择变体；`riskSignals` 只升级；`entry` 门禁不过则 `PLAYBOOK_ENTRY_BLOCKED`，不创建 run |
 | 测试 | 5 项策略/YAML + 3 项 Host 接线；总测试 91/91 |
 
+## H4-02 只读/写作产物与 fan-out
+
+| 能力 | 证据 |
+|---|---|
+| 只读产物 | `ReadOnlyDrafts`：spec/plan/investigation/review/writing 仅内存/内容，无 Git 写；重复提交同摘要幂等，变更需新 revision |
+| 复杂草稿独立评审 | complex 必须由非作者 reviewer 且摘要匹配；review fail → blocked；未 review 不得 approve |
+| 审批绑定 | approval 必须绑定当前 artifact digest；旧摘要拒绝；replay 幂等 |
+| fan-out 1..4 | 成员 ID 唯一；非法 schema/空 finding/越预算拒绝；Engine 生成稳定 finding ID（spec+member+localId） |
+| 收集/重放 | localId 同成员重复拒绝；跨成员同名生成不同 ID；同结果重放幂等，变更拒绝 |
+| 验证/合成 | verifier 不得是成员；必须有证据摘要；unknown finding/冲突结论拒绝；uncertain/缺失/失败成员 → partial，永不 complete |
+| 测试 | 3 项只读产物 + 4 项 fan-out；总测试 98/98 |
+
 ## 未完成（H4 余项）
 
 - A24 H0-06 provider/fixture 冻结后的真实模型 Feature/Bug/Writing/Investigation 正向 fixture；faux 负路由。
 - Engine 做阶段执行时尚未重复校验入口证据（Host 已拦截）；packed 产品路径需实际加载内置 registry。
-- H4-02：Writing/Plan/Investigation/Review 只读产物、复杂草稿独立评审、fan-out collect/verify/synthesize、partial report。
+- H4-02 余项：Host/Engine 阶段实际调用 drafts/fanout、真实只读成员委派、partial report 交付面。
 - H4-03：Annotate v2 审批；H4-04：LSP/DAP/Gate 独立。
