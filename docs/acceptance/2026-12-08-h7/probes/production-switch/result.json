@@ -2,7 +2,7 @@
   "version": 1,
   "schema": "h7-production-switch@1",
   "authorizedBy": "real user 2026-12-08",
-  "installedAt": "2026-12-08T13:35:37.077Z",
+  "installedAt": "2026-12-08T14:04:34.193Z",
   "paths": {
     "workflow": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/pi-workflow/bundle",
     "subagents": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-subagents/bundle",
@@ -10,12 +10,12 @@
   },
   "versions": {
     "workflow": "0.2.0",
-    "subagents": "0.2.1",
+    "subagents": "0.2.2",
     "pi": "1.8.0"
   },
   "hashes": {
     "workflowBundle": "afa95349513922c3cb50bbcc56c8ff42130f8fa560aab60be20b36437b4a7a00",
-    "subagentsBundle": "5ce439562168bdbf3cc72b054cbe503b6816715fd287fa1e3418fe5366ba7e3b",
+    "subagentsBundle": "28d9075bbcb63fb422e3555bf093f3f6a18a6cdf53f5d364e13f50ea34c99ca7",
     "settings": "082994de5df9584e44c26ec7e52a96ed77fabdd842234225fa95fc1cf5c11b5e"
   },
   "before": {
@@ -43,10 +43,11 @@
   },
   "notes": [
     "UI validation via pi list/packed load and RPC; no interactive TUI visual run in this switch",
-    "subagents 0.2.1 UI/PTY release installed; workflow remains @jackice/pi-workflow@0.2.0"
+    "subagents 0.2.2 installed (npm tarball hash matches local build); workflow remains @jackice/pi-workflow@0.2.0",
+    "task smoke used temp agentDir with reviewer deepseek because openai-codex endpoint returned ECONNRESET; package/bundle is production install"
   ],
   "packages": {
     "workflow": "@jackice/pi-workflow@0.2.0",
-    "subagents": "@jackice/pi-subagents@0.2.1"
+    "subagents": "@jackice/pi-subagents@0.2.2"
   }
 }
