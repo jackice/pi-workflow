@@ -32,12 +32,14 @@
 | claim 槽 | claimed/unknown 仅在有显式 cleanup 证据时 release-clean；否则 keep-unknown |
 | prepared operation | 无 receipt 的 prepared 仅报告 orphan，绝不改写 |
 | receipt | 备份 control 文件与 `runtime-recovery.json`；二次恢复幂等 |
-| 测试 | pi-subagents 388/388；workflow 123/123 |
+| 真实 crash | 启动真实 detached runner 并 SIGKILL；result=interrupted，slot 保持 claimed；dry-run keep-unknown；仅在 evidence(pid/start) 匹配后 CLI 释放 |
+| 修复 | repair CLI 的 `--confirm-cleanup` 现在实际传入 cleanupConfirmed，避免只校验不释放 |
+| 测试 | pi-subagents 389/389；workflow 123/123 |
 
 ## 未完成
 
 - Host 订阅真实 Todo 投影事件并调用 `renderWorkflowUi`。
 - 真实 pi-ui `StatusLine`/`TodoView` 在主题/宽度/resize 下的宿主渲染验收。
 - Task HUD/工具卡片复用与 pi-prompt 可选接缝。
-- H5-02 余项：真实 crash 注入、分段 journal、不同加载顺序、repair CLI 接线。
+- H5-02 余项：分段 journal、不同加载顺序、父进程 crash 注入。
 - H5-03 性能预算、H5-04 packed 组合。
