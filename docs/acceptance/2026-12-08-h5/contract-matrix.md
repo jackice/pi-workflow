@@ -23,10 +23,21 @@
 | 幂等 | 已恢复目录再次 recover 返回 clean |
 | 测试 | 5 项；总测试 123/123 |
 
+## H5-02 Runtime crash/receipt/claim 离线恢复
+
+| 能力 | 证据 |
+|---|---|
+| orphan control | accepted cancel/steer 仅在目标进程证明已结束时 settle unknown；原因持久化，不重放 |
+| live/unverified | live 目标或未提供存活判定 → blocked，状态不变 |
+| claim 槽 | claimed/unknown 仅在有显式 cleanup 证据时 release-clean；否则 keep-unknown |
+| prepared operation | 无 receipt 的 prepared 仅报告 orphan，绝不改写 |
+| receipt | 备份 control 文件与 `runtime-recovery.json`；二次恢复幂等 |
+| 测试 | pi-subagents 388/388；workflow 123/123 |
+
 ## 未完成
 
 - Host 订阅真实 Todo 投影事件并调用 `renderWorkflowUi`。
 - 真实 pi-ui `StatusLine`/`TodoView` 在主题/宽度/resize 下的宿主渲染验收。
 - Task HUD/工具卡片复用与 pi-prompt 可选接缝。
-- H5-02 余项：Runtime admission/claim/receipt/repair 离线对账、分段 journal、不同加载顺序与真实 crash 注入。
+- H5-02 余项：真实 crash 注入、分段 journal、不同加载顺序、repair CLI 接线。
 - H5-03 性能预算、H5-04 packed 组合。
