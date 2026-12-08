@@ -45,6 +45,17 @@
 | 执行 | `runComplexSdd` 复用串行 SDD：真实 Red/Green、review 修复、integration/final review、scope |
 | 测试 | 3 项 readiness/闭环/审批前零 writer；总测试 78/78 |
 
+### H3-04 前置 Red 重建与最终收尾
+
+| 能力 | 证据 |
+|---|---|
+| 跨任务 Red 重建 | `rebuildPredecessorRed`：临时 worktree = base + 前置 Task 生产输入 + 新测试；真实 Red；当前交付树 digest 前后不变 |
+| 安全 | 路径 `..`/绝对路径在创建临时树前拒绝；临时树清理后不留 worktree 注册 |
+| 交付报告 | `buildDeliveryReport` 绑定 run/workspace/base/head/tasks/checks/review/snapshot/changedPaths；缺失 fail closed |
+| retain 收尾 | `finalizeDelivery` 先固化报告，再调用 retain；unknown close 不声称完成 |
+| 测试 | 2 项 rebuild + 2 项 delivery；总测试 82/82 |
+| 未完成 | 两 Task 真实故障注入闭环、真实 packed managed SDD、owner close 产品路径 |
+
 ## 验证
 
 - pi-workflow：75/75 单元/契约，tsc 通过。
