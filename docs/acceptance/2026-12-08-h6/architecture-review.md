@@ -22,15 +22,18 @@
 | P1-13 | 模型可指定 advance stage | 忽略 stageId，仅用 cursor |
 | P2 | Annotate exit 被视为 reject | exit 映射 closed |
 
+## 补充修复
+
+- **P1-7**：runtime recovery 扫描 workspace claims，active>0 记为 `WORKSPACE_CLAIMS_PRESENT` blocker。
+- **P1-11**：Facade spawn/spawnMany/cancel/steer 在 owner active 时强制 `ownerToken`；owner.close 拒绝在途 runs / workspace claims（`OWNER_BUSY`）。
+
 ## 仍未收敛（不得宣告 H6 Exit）
 
-- **P1-7 余项**：runtime recovery 尚未扫描 workspace claims。
-- **P1-11**：OwnerStore token 未在所有 Facade mutation 中强制；owner.close 不检查在途运行。
 - **P2**：SETTLE/CONSUME_HANDOFF 可清除 paused/blocked；recovery receipt 覆盖；Gate 集成测试在缺包时静默 skip。
 - **产品路径**：packed `index.ts` 仍未注入 evidence/entry/plan/annotate/owner/workspace ports；当前测试证据来自注入依赖，不能记为受管 workflow PASS。
-- 旧 Facade API 仍作为第二控制面存在（非第二执行状态）。
+- 旧 Facade API 仍作为第二控制面存在（非第二执行状态），但 mutation 已受 owner token 约束。
 
 ## 验证
 
 - pi-workflow：155/155；tsc 通过。
-- pi-subagents：393/393；tsc 通过。
+- pi-subagents：395/395；tsc 通过。
