@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "schema": "h6-production-switch@1",
+  "authorized": "full",
+  "stopMethod": "kill",
+  "packageSource": "local",
+  "backupDir": "/Users/jackice/dev/src/github.com/jackice/pi-workflow-backups/2026-12-08-h6",
+  "backupFiles": 1323,
+  "backupManifestSha256": "f840a1c2d18e3fd7d7a4efdb21fed191ea0c463c484c82bca1cff4dc170c4110",
+  "livePiKilled": 24,
+  "runtimeCleanup": { "released": "1d2af6c6-60aa-4520-aee0-2c3e7ee29d6c/1ea497c1-54a9-439d-bed1-f6ea18c62d13", "remainingUnknown": 0 },
+  "archived": ["local-package:pi-subagents-0.0.0-p0.1", "extension:review.ts", "extension:todos.ts", "agent:spec-reviewer.md", "agent:quality-reviewer.md", "legacy-state:.pi/sdd"],
+  "installed": { "@jackice/pi-subagents": "0.1.2", "@jackice/pi-annotate": "0.3.3", "pi-workflow": "0.0.0-h0" },
+  "settings": { "sha256": "082994de5df9584e44c26ec7e52a96ed77fabdd842234225fa95fc1cf5c11b5e", "piWorkflowSource": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/pi-workflow" },
+  "smoke": { "workflowStarted": true, "status": "paused", "ownersClosed": true, "workspacesClosed": true, "controllerLockAbsent": true, "livePi": 0 },
+  "testArtifactsRemoved": { "workflowRuns": 2, "runtimeV2WorkspaceRecords": "removed" },
+  "rollback": "restore settings + npm package dirs + archived items from backupDir; see backup manifest",
+  "completedAt": "2026-12-08T07:44:41Z"
+}

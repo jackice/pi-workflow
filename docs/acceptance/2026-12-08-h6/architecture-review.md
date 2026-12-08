@@ -30,7 +30,7 @@
 
 ## 生产切换演练
 
-隔离 agentDir 完成 `bundle → npm pack → 加载 smoke → rollback`；源 settings hash 不变，0 network。真实生产切换仍需用户授权与离线窗口。
+隔离 agentDir 完成 `bundle → npm pack → 加载 smoke → rollback`。随后在用户明确授权（full/kill/local）下完成真实生产切换：备份、runtime 清理、归档旧状态、本地候选安装、TUI smoke、关闭 owner/workspace。证据 `probes/production-switch/result.json`。
 
 ## 仍未完成（不是 P0/P1）
 

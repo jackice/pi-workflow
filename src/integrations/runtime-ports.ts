@@ -58,7 +58,7 @@ export function createSubagentsRuntimePorts(pi: EventsApi, options: { timeoutMs?
   return {
     async openOwner(input) {
       await ensureEpoch();
-      const result = await request('owner.open', input) as { token?: string; generation?: number };
+      const result = await request('owner.open', { operationId: input.operationId, nonce: input.nonce }) as { token?: string; generation?: number };
       if (typeof result.token !== 'string' || !Number.isInteger(result.generation)) throw new Error('OWNER_OPEN_INVALID');
       return { token: result.token, generation: result.generation as number };
     },

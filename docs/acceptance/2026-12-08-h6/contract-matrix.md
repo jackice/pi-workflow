@@ -73,10 +73,10 @@
 | 源安全 | 源 settings SHA256 前后一致 |
 | 证据 | `probes/offline-switch/result.json`；脚本 `npm run h6:switch` |
 
-真实生产切换仍未执行，需用户授权并先清理运行时/未提交状态。
+真实生产切换已按用户授权执行（scope=full、stop=kill、source=local）：备份 53MB/1301 文件、清理 runtime slot、归档 6 项旧状态、安装本地候选、TUI smoke 通过、owner/workspace closed、无 live Pi。证据 `probes/production-switch/result.json`。
 
 ## 未完成
 
 - H6-02 余项：旧 Facade API 整体替换。
-- H6-03 代码与离线演练完成；剩余为真实生产切换授权。
+- H6-03 代码收敛、离线演练与授权生产切换完成。
 - 经用户确认后的真实归档与恢复演练。
