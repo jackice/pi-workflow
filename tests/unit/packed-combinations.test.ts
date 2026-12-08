@@ -70,6 +70,23 @@ test('[H5-04] packed workflow loads alone and with real extension combinations',
       assert.equal(new Set(names.tools).size, names.tools.length, `${combination.name}: duplicate tools`);
       assert.equal(new Set(names.commands).size, names.commands.length, `${combination.name}: duplicate commands`);
     }
+    const optionalNames = [
+      '@jackice/pi-annotate', '@jackice/pi-session-todo', '@jackice/pi-lsp', '@jackice/pi-dap',
+      '@jackice/pi-ask', '@jackice/pi-sources', '@jackice/pi-handoff', '@jackice/pi-prompt',
+      '@jackice/pi-memory-rust', '@jackice/pi-message-metrics', '@jackice/pi-tool-ui',
+    ];
+    for (const omitted of optionalNames) {
+      if (!packages.some((pkg) => pkg.source.slice(4) === omitted)) continue;
+      const entries = [bundle, ...packages.filter((pkg) => pkg.source.slice(4) !== omitted).flatMap((pkg) => pkg.entries)];
+      const result = await load(entries, isolated);
+      assert.deepEqual(result.errors, [], `without ${omitted}: errors`);
+      assert.deepEqual(result.warnings, [], `without ${omitted}: warnings`);
+      const names = surfaces(result);
+      assert.ok(names.tools.includes('workflow'), `without ${omitted}: workflow tool missing`);
+      assert.ok(names.commands.includes('workflow'), `without ${omitted}: workflow command missing`);
+      assert.equal(new Set(names.tools).size, names.tools.length, `without ${omitted}: duplicate tools`);
+      assert.equal(new Set(names.commands).size, names.commands.length, `without ${omitted}: duplicate commands`);
+    }
     const packedOnly = surfaces(await load([bundle], isolated));
     assert.deepEqual(packedOnly.tools, ['workflow'], 'workflow core has no optional tool dependency');
     assert.equal(packedOnly.commands.includes('h2-e2e'), true);

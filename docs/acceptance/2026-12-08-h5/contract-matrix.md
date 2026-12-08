@@ -72,6 +72,7 @@
 | 缺可选扩展 | packed-only 只依赖 Pi 核心，不依赖 annotate/todo/lsp/dap；tool 只有 workflow |
 | 组合 | packed-only、packed+core、packed+full、core+packed 反序均 0 errors/warnings |
 | 交叉回归 | full 组合与 workflow 同时加载，工具/命令无重名；workflow 始终存在 |
+| 单项缺失 | 对 annotate/todo/lsp/dap/ask/sources/handoff/prompt/memory/message-metrics/tool-ui 逐项从 full 移除，均 0 errors/warnings 且 workflow 存在、无重名 |
 | UX 评审 | 真实 pi-ui StatusLine/TodoView 宽度渲染、单一状态、blocked 原因、`/workflow help`；详见 `ux-review.md` |
 | 测试 | packed 组合 1 项 + UX 3 项 + help 1 项；workflow 139/139 |
 
@@ -81,4 +82,4 @@
 - 真实 pi-ui `StatusLine`/`TodoView` 在主题/宽度/resize 下的宿主渲染验收。
 - Task HUD/工具卡片复用与 pi-prompt 可选接缝。
 - H5-03 余项：Ghostty+tmux 手工验收、CI 实际首跑结果。
-- H5-04 余项：真实用户可用性访谈、缺单个可选扩展逐项手动组合、Ghostty+tmux 人工验收。
+- H5-04 余项：真实用户可用性访谈、Ghostty+tmux 人工验收。
