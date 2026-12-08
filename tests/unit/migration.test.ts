@@ -57,6 +57,19 @@ test('[H6-01] explicit archive backs up selected ids and restore returns them', 
   }
 });
 
+test('[H6-02] legacy .pi/sdd state is classified read-only', () => {
+  const env = setup();
+  try {
+    const project = path.join(env.root, 'project');
+    mkdirSync(path.join(project, '.pi', 'sdd'), { recursive: true });
+    writeFileSync(path.join(project, '.pi', 'sdd', 'identity.json'), '{"legacy":true}');
+    const inventory = inventoryAgentDir(env.agentDir, Date.now(), project);
+    assert.ok(inventory.candidates.some((candidate) => candidate.id === 'legacy-state:.pi/sdd' && candidate.kind === 'legacy-state'));
+  } finally {
+    env.cleanup();
+  }
+});
+
 test('[H6-01] archive refuses unsafe backup locations, empty/unknown ids', () => {
   const env = setup();
   try {

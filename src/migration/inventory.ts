@@ -6,7 +6,7 @@ import { atomicWriteFile, ensurePrivateDir } from '../storage/atomic.ts';
 
 export interface MigrationCandidate {
   readonly id: string;
-  readonly kind: 'local-package' | 'extension' | 'legacy-artifact';
+  readonly kind: 'local-package' | 'extension' | 'legacy-artifact' | 'legacy-state';
   readonly path: string;
   readonly reason: string;
   readonly bytes: number;
@@ -68,7 +68,7 @@ function git(dir: string, args: string[]): string {
 }
 
 /** 只读迁移盘点：不移动、不删除、不双写。 */
-export function inventoryAgentDir(agentDir: string, now = Date.now()): MigrationInventory {
+export function inventoryAgentDir(agentDir: string, now = Date.now(), projectDir?: string): MigrationInventory {
   const settingsPath = path.join(agentDir, 'settings.json');
   const packages = existsSync(settingsPath) ? ((JSON.parse(readFileSync(settingsPath, 'utf8')) as { packages?: string[] }).packages ?? []) : [];
   const installed: Array<{ name: string; version: string; path: string }> = [];
@@ -108,6 +108,10 @@ export function inventoryAgentDir(agentDir: string, now = Date.now()): Migration
   for (const name of ['spec-reviewer.md', 'quality-reviewer.md']) {
     const candidatePath = path.join(agentDir, 'agents', name);
     if (existsSync(candidatePath)) candidates.push({ id: `agent:${name}`, kind: 'legacy-artifact', path: candidatePath, reason: 'workflow v2 uses fresh reviewer packages', bytes: sizeOf(candidatePath) });
+  }
+  if (projectDir !== undefined) {
+    const legacyState = path.join(projectDir, '.pi', 'sdd');
+    if (existsSync(legacyState)) candidates.push({ id: 'legacy-state:.pi/sdd', kind: 'legacy-state', path: legacyState, reason: 'old SDD delivery state; workflow v2 is authoritative', bytes: sizeOf(legacyState) });
   }
   const blockers: string[] = [];
   if (runtime.admissions > 0 || runtime.capacitySlots > 0) blockers.push('RUNTIME_STATE_PRESENT');

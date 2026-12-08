@@ -26,8 +26,19 @@
 | CLI | `npm run migrate -- --agent-dir <dir> [--apply --backup-dir <outside> --archive id,id]` |
 | 测试 | 4 项；workflow 145/145 |
 
+## H6-02 旧 SDD/Facade 与重复状态
+
+| 能力 | 证据 |
+|---|---|
+| 旧 SDD 默认停用 | Task 批次的 deliveryId/nodeId 派发返回 `LEGACY_SDD_DISABLED` |
+| 旧命令只读 | `/subagents sdd init/bind/reuse` 默认禁用；`sdd status` 保留只读 |
+| 迁移开关 | `PI_SUBAGENTS_LEGACY_SDD=1` 仅供只读迁移核验，不默认启用 |
+| 重复状态 | `.pi/sdd` 被 inventory 分类为 `legacy-state:.pi/sdd`，只能显式归档 |
+| Facade 死代码 | 移除未使用的 `facadeAgentDir` 及其 path import |
+| 测试 | subagents 392/392；workflow 146/146 |
+
 ## 未完成
 
-- H6-02：旧 Facade/SDD/duplicate state 删除与 repair dry-run。
+- H6-02 余项：旧 Facade API 整体替换、repair dry-run、真实 `.pi/sdd` 归档演练。
 - H6-03：架构收敛评审。
 - 经用户确认后的真实归档与恢复演练。

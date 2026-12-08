@@ -4,7 +4,7 @@ import { archiveCandidates, inventoryAgentDir, restoreArchive } from './migratio
 
 function usage(message?: string): never {
   if (message !== undefined) console.error(`pi-workflow-migrate: ${message}`);
-  console.error('usage: pi-workflow-migrate --agent-dir <dir> [--dry-run | --apply --backup-dir <outside-dir> --archive <id[,id]> | --restore <backup-dir> --archive <id>]');
+  console.error('usage: pi-workflow-migrate --agent-dir <dir> [--project-dir <dir>] [--dry-run | --apply --backup-dir <outside-dir> --archive <id[,id]> | --restore <backup-dir> --archive <id>]');
   process.exit(2);
 }
 const args = process.argv.slice(2);
@@ -20,7 +20,8 @@ if (restore !== undefined) {
   console.log(JSON.stringify(restoreArchive({ backupDir: path.resolve(restore), id }), null, 2));
   process.exit(0);
 }
-const inventory = inventoryAgentDir(path.resolve(agentDir));
+const projectDir = value('--project-dir');
+const inventory = inventoryAgentDir(path.resolve(agentDir), Date.now(), projectDir === undefined ? undefined : path.resolve(projectDir));
 if (!args.includes('--apply')) {
   console.log(JSON.stringify({ mode: 'dry-run', inventory }, null, 2));
   process.exit(0);
