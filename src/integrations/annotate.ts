@@ -110,6 +110,10 @@ export class AnnotateReviewCoordinator {
     return open;
   }
 
+  hasPending(requestId: string): boolean {
+    return this.#pending.has(requestId);
+  }
+
   ready(input: { protocolVersion: number; requestId: string; generation: string; displayedDigest: string }): AnnotateAck {
     const pending = this.#pending.get(input.requestId);
     if (pending === undefined) return this.#ack(input.requestId, input.generation, 'error', 'ANNOTATE_UNKNOWN_REQUEST');

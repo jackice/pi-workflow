@@ -21,7 +21,7 @@ import { ReadOnlyDrafts } from '../execution/readonly-artifacts.ts';
 import { FanoutRun, type FanoutMemberSpec, type FanoutMemberResult, type FanoutVerification } from '../execution/fanout.ts';
 import { AnnotateReviewCoordinator } from './annotate.ts';
 import type { GateApproval } from '../core/gates.ts';
-import { freezeConfigManifests, readSddConfig, runSddFromConfig, writeSddResult, type HostTaskOutcome, type SddHostConfig } from './sdd-host.ts';
+import { freezeConfigManifests, readSddConfig, runSddFromConfig, scopeDigestOf, writeSddResult, type HostTaskOutcome, type SddHostConfig } from './sdd-host.ts';
 import type { SddApproval } from '../execution/sdd.ts';
 import { readFileSync } from 'node:fs';
 
@@ -134,9 +134,9 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     if (state.approvalStore === undefined) throw new Error('approvals are unavailable');
     const manifests = freezeConfigManifests(config);
     const requirements: Array<{ kind: SddApproval['kind']; digest: string; content: string }> = [
-      { kind: 'scope', digest: config.scope.digest, content: JSON.stringify(config.scope) },
-      { kind: 'spec', digest: config.spec.digest, content: JSON.stringify(config.spec) },
-      { kind: 'plan', digest: config.plan.digest, content: JSON.stringify(config.plan) },
+      { kind: 'scope', digest: scopeDigestOf(config), content: JSON.stringify({ root: config.root, allowedPaths: config.allowedPaths, integrationCheck: config.integrationCheck, implementer: config.implementer, reviewer: config.reviewer, prompts: config.prompts, tasks: config.tasks, checks: config.checks, objective: config.objective }) },
+      { kind: 'spec', digest: createHash('sha256').update(config.specContent).digest('hex'), content: config.specContent },
+      { kind: 'plan', digest: createHash('sha256').update(config.planContent).digest('hex'), content: config.planContent },
       { kind: 'check-manifest', digest: manifests.checksDigest, content: JSON.stringify({ checksDigest: manifests.checksDigest, tasksDigest: manifests.tasksDigest }) },
     ];
     const records = state.approvalStore.list(run.id);
@@ -164,7 +164,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       action: 'run', goal: task.slice(0, 1024), mode: 'foreground', tasks: [{ agent, task, name }],
       ...(state.runtime?.workspace === undefined ? {} : { workspaceRef: { ...state.runtime.workspace.ref } }),
     });
-    const details = outcome.result?.details as { items?: readonly { ref?: { runId?: string; attemptId?: string }; outcome?: { result?: { output?: unknown; state?: unknown } } }[] } | undefined;
+    const details = outcome.result?.details as { items?: readonly { ref?: { runId?: string; attemptId?: string }; outcome?: { result?: { output?: unknown; state?: unknown; cleanup?: unknown } } }[] } | undefined;
     const first = details?.items?.[0];
     const reference = first?.ref;
     const agentOutput = first?.outcome?.result?.output;
@@ -173,7 +173,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       isError: outcome.isError,
       text: textContent,
       ...(typeof reference?.runId === 'string' && typeof reference?.attemptId === 'string' ? { ref: { runId: reference.runId, attemptId: reference.attemptId } } : {}),
-      cleanup: outcome.isError ? 'unknown' : 'confirmed',
+      cleanup: first?.outcome?.result?.cleanup === 'confirmed' ? 'confirmed' : 'unknown',
     };
   };
   const create = async (input: { goal: string; plan: boolean }, ctx: HostContext): Promise<WorkflowRun> => {
@@ -311,7 +311,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           if (run === undefined || state.approvalStore === undefined) throw new Error('no active workflow');
           const pending = state.approvalStore.listPending(run.id);
           if (pending.length === 0) throw new Error('no pending approval');
-          if (state.annotate !== undefined) {
+          if (state.annotate !== undefined && state.annotate.hasPending(pending[pending.length - 1]!.requestId)) {
             ctx.ui?.notify?.('approval is handled by the Annotate v2 review window', 'info');
             return;
           }
@@ -487,6 +487,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           return text(JSON.stringify({ status: prepared.pending.length === 0 ? 'approvals_ready' : 'approval_pending', pending: prepared.pending.map((record) => ({ requestId: record.requestId, kind: record.kind, targetDigest: record.targetDigest, displayedDigest: record.displayedDigest })), approved: prepared.approved }, null, 2), prepared);
         }
         if (ctx.executeTool === undefined) return text('SDD_EXECUTION_UNAVAILABLE: nested task tool required', null, true);
+        if (run.mode !== 'coding') return text('SDD_MODE_INVALID: sdd_run requires coding mode', null, true);
+        if (!['ready', 'running', 'waiting_approval'].includes(run.status)) return text(`SDD_STATUS_INVALID: ${run.status}`, null, true);
+        if (state.runtime?.workspace === undefined) return text('SDD_WORKSPACE_REQUIRED: managed workspace missing', null, true);
+        if (path.resolve(config.root) !== path.resolve(state.runtime.workspace.root)) return text(`SDD_ROOT_MISMATCH: config ${config.root} != workspace ${state.runtime.workspace.root}`, null, true);
         const prepared = ensureSddApprovals(run, config);
         if (prepared.pending.length > 0 || prepared.approved.length !== 4) {
           return text(JSON.stringify({ status: 'approval_pending', pending: prepared.pending.map((record) => ({ requestId: record.requestId, kind: record.kind, targetDigest: record.targetDigest })), approved: prepared.approved }, null, 2), prepared);
@@ -569,7 +573,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       }
       payload.input.workspaceRef = { ...state.runtime.workspace.ref };
     }
-    const guarded = state.sddActive === true ? false : (run.mode === 'plan' || run.status === 'waiting_approval' || run.status === 'ready');
+    if (state.sddActive === true && payload.toolName === 'task') return undefined;
+    const guarded = run.mode === 'plan' || run.status === 'waiting_approval' || run.status === 'ready';
     if (!guarded || payload.toolName === WORKFLOW_TOOL) return undefined;
     if (READ_ONLY_TOOLS.includes(payload.toolName)) return undefined;
     return { block: true, reason: `workflow ${run.mode} phase only allows read-only tools; ${payload.toolName} is blocked` };

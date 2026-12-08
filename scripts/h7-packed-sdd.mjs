@@ -5,14 +5,14 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, rea
 import { mkdtempSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { freezeConfigManifests } from '../src/integrations/sdd-host.ts';
+import { freezeConfigManifests, scopeDigestOf } from '../src/integrations/sdd-host.ts';
+import { createHash } from 'node:crypto';
 
 const model = process.argv[2] ?? 'openai-codex/gpt-6-luna';
 const outDir = path.resolve(process.argv[3] ?? 'docs/acceptance/2026-12-08-h7/probes/packed-sdd');
 const productionAgent = process.env.PI_PRODUCTION_AGENT_DIR ?? '/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent';
 const workflowBundle = path.resolve('bundle/index.js');
 const subagentsBundle = path.resolve('../pi-subagents/bundle/index.js');
-const approvalGateEntry = path.join(productionAgent, 'npm/node_modules/@jackice/pi-approval-gate/index.ts');
 mkdirSync(outDir, { recursive: true });
 rmSync(path.join(outDir, 'sessions'), { recursive: true, force: true });
 
@@ -29,7 +29,8 @@ function prepareAgentDir() {
   mkdirSync(path.join(dir, 'npm'), { recursive: true });
   symlinkSync(path.join(productionAgent, 'npm/node_modules'), path.join(dir, 'npm/node_modules'), 'dir');
   const prod = JSON.parse(readFileSync(path.join(productionAgent, 'settings.json'), 'utf8'));
-  writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ theme: 'catppuccin-mocha', quietStartup: true, packages: [], approvalGate: prod.approvalGate ?? { guard: 'uv' }, subagents: prod.subagents }, null, 2));
+  writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ theme: 'catppuccin-mocha', quietStartup: true, packages: [], subagents: prod.subagents }, null, 2));
+  writeFileSync(path.join(dir, 'agents', 'h7-worker.md'), '---\nname: h7-worker\ndescription: H7 fixture implementer without bash\ntools: read, grep, find, ls, edit, write\n---\nImplement only the requested files. Do not create new files.\n');
   return dir;
 }
 
@@ -37,7 +38,7 @@ function rpcFor(agentDir, cwd, fixture) {
   const child = spawn('pi', [
     '--mode', 'rpc', '--agent-dir', agentDir, '--session-dir', path.join(agentDir, 'sessions'),
     '--model', model, '--tools', 'workflow,task',
-    '-e', workflowBundle, '-e', subagentsBundle, '-e', approvalGateEntry,
+    '-e', workflowBundle, '-e', subagentsBundle,
   ], { cwd, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir, PI_WORKFLOW_ANNOTATE: 'off' }, stdio: ['pipe', 'pipe', 'pipe'] });
   const pending = new Map();
   const notes = [];
@@ -116,8 +117,8 @@ const taskA = { id: 'task-a', title: 'fix add', briefRef: 'brief-a', briefDigest
 const taskB = { id: 'task-b', title: 'add multiply', briefRef: 'brief-b', briefDigest: 'b'.repeat(64), acceptance: ['multiply.test.mjs passes'], dependencies: ['task-a'], ownedPaths: ['calc.js', 'multiply.test.mjs', 'all-tests.mjs'], checkIds: ['multiply'], status: 'pending', round: 1, evidenceIds: [] };
 
 const prompts = {
-  'task-a': { red: 'Read test.mjs and run node test.mjs. Do not edit any file. Reply DONE after confirming it fails.', green: 'Fix calc.js so add(a,b) returns the sum. Do not modify test.mjs and do not create any new files. Run node test.mjs and reply DONE when it passes.' },
-  'task-b': { red: 'Create multiply.test.mjs and all-tests.mjs. multiply.test.mjs must have exactly this structure: import assert from "node:assert/strict"; import * as calc from "./calc.js"; try { assert.equal(calc.add(2, 3), 5, "PREDECESSOR_ADD_NOT_RESTORED"); assert.equal(typeof calc.multiply, "function", "MULTIPLY_MISSING"); assert.equal(calc.multiply(3, 4), 12); assert.equal(calc.multiply(2, 5), 10); console.log("multiply pass"); } catch (error) { console.error(String(error.message)); process.exitCode = 1; }. all-tests.mjs must contain exactly: await import("./test.mjs"); await import("./multiply.test.mjs"); Do not edit calc.js yet. Run node multiply.test.mjs to confirm it fails with an assertion, then reply DONE.', green: 'Add and export multiply(a,b) to calc.js. Do not modify any test file and do not create any new files. Run node multiply.test.mjs and reply DONE when it passes.' },
+  'task-a': { red: 'Read test.mjs and confirm it asserts add(2,3)===5. Do not edit any file. Reply DONE.', green: 'Fix calc.js so add(a,b) returns the sum. Do not modify test.mjs and do not create any new files. Reply DONE.' },
+  'task-b': { red: 'Create multiply.test.mjs and all-tests.mjs. multiply.test.mjs must have exactly this structure: import assert from "node:assert/strict"; import * as calc from "./calc.js"; try { assert.equal(calc.add(2, 3), 5, "PREDECESSOR_ADD_NOT_RESTORED"); assert.equal(typeof calc.multiply, "function", "MULTIPLY_MISSING"); assert.equal(calc.multiply(3, 4), 12); assert.equal(calc.multiply(2, 5), 10); console.log("multiply pass"); } catch (error) { console.error(String(error.message)); process.exitCode = 1; }. all-tests.mjs must contain exactly: await import("./test.mjs"); await import("./multiply.test.mjs"); Do not edit calc.js yet. Reply DONE.', green: 'Add and export multiply(a,b) to calc.js. Do not modify any test file and do not create any new files. Reply DONE.' },
 };
 
 async function runFixture(name, tasks, checks, allowedPaths, integrationCheck) {
@@ -134,11 +135,17 @@ async function runFixture(name, tasks, checks, allowedPaths, integrationCheck) {
     if (statusIndex === undefined) throw new Error('WORKSPACE_ROOT_UNAVAILABLE');
     const workspaceRoot = statusIndex.runtime.workspace.root;
     const runId = statusIndex.run.id;
+    const specContent = `# Spec: ${name}\nTasks: ${tasks.map((task) => task.id).join(', ')}\nAcceptance: ${tasks.flatMap((task) => task.acceptance).join('; ')}\n`;
+    const planContent = `# Plan: ${name}\nOrder: ${tasks.map((task) => task.id).join(' -> ')}\n`;
     const config = {
-      root: workspaceRoot, tasks, checks, spec: { ref: 'spec', digest: 'a'.repeat(64) }, plan: { ref: 'plan', digest: 'b'.repeat(64), dependencies: { spec: 'a'.repeat(64) } }, scope: { digest: 'd'.repeat(64), revision: 1 }, allowedPaths, integrationCheck,
-      implementer: 'worker', reviewer: 'reviewer', prompts, objective: 'packed H7 fixture',
+      root: workspaceRoot, tasks, checks, specContent, planContent,
+      spec: { ref: 'spec', digest: createHash('sha256').update(specContent).digest('hex') },
+      plan: { ref: 'plan', digest: createHash('sha256').update(planContent).digest('hex'), dependencies: { spec: createHash('sha256').update(specContent).digest('hex') } },
+      scope: { digest: '0'.repeat(64), revision: 1 }, allowedPaths, integrationCheck,
+      implementer: 'h7-worker', reviewer: 'reviewer', prompts, objective: 'packed H7 fixture',
     };
     config.plan.dependencies['check-manifest'] = freezeConfigManifests(config).checksDigest;
+    config.scope.digest = scopeDigestOf(config);
     const configFile = path.join(agentDir, 'h7-sdd-config.json');
     writeFileSync(configFile, JSON.stringify(config, null, 2));
     await rpc.command('prompt', { message: `/workflow sdd-prepare ${configFile}` }, 60000);
@@ -192,7 +199,7 @@ async function runFixture(name, tasks, checks, allowedPaths, integrationCheck) {
 const results = [];
 results.push(await runFixture('feature-simple', [taskA], { add: addCheck('add') }, ['calc.js'], featureIntegration));
 results.push(await runFixture('complex-two-task', [taskA, taskB], { add: addCheck('add'), multiply: multiplyCheck('multiply') }, ['calc.js', 'multiply.test.mjs', 'all-tests.mjs'], complexIntegration));
-const report = { version: 1, schema: 'h7-packed-sdd@1', model, results, ok: results.every((entry) => entry.status === 'completed'), generatedAt: new Date().toISOString() };
+const report = { version: 1, schema: 'h7-packed-sdd@1', model, results, ok: results.every((entry) => entry.status === 'completed'), generatedAt: new Date().toISOString(), builds: { workflowBundleSha256: createHash('sha256').update(readFileSync(workflowBundle)).digest('hex'), subagentsBundleSha256: createHash('sha256').update(readFileSync(subagentsBundle)).digest('hex'), approvalGate: 'not_loaded' }, versions: { pi: execFileSync('pi', ['--version'], { encoding: 'utf8' }).trim(), node: process.version } };
 writeFileSync(path.join(outDir, 'result.json'), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify({ ok: report.ok, results: results.map((entry) => ({ name: entry.name, status: entry.status, reasons: entry.reasons, completed: entry.completed })) }, null, 2));
 process.exit(report.ok ? 0 : 1);

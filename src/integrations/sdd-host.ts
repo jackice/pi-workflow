@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { canonicalJson } from '../core/digest.ts';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
@@ -15,6 +16,8 @@ export interface SddHostConfig {
   readonly root: string;
   readonly tasks: readonly EngineeringTask[];
   readonly checks: Readonly<Record<string, CheckDefinition>>;
+  readonly specContent: string;
+  readonly planContent: string;
   readonly spec: { readonly ref: string; readonly digest: string };
   readonly plan: { readonly ref: string; readonly digest: string; readonly dependencies: Readonly<Record<string, string>> };
   readonly scope: { readonly digest: string; readonly revision: number };
@@ -50,11 +53,12 @@ function extractReport(text: string): unknown {
   return JSON.parse(text.slice(start, end + 1));
 }
 
-function reviewPrompt(task: EngineeringTask, packageRef: string, packageDigest: string): string {
+function reviewPrompt(task: EngineeringTask, packageDigest: string, packageBody: string): string {
   return [
     `You are an independent reviewer for task ${task.id}.`,
     `Review package digest: ${packageDigest}.`,
     `Acceptance: ${task.acceptance.join('; ')}`,
+    `Immutable package content (authoritative):\n${packageBody}`,
     'Inspect the current workspace files and tests. Do not access paths outside the workspace. Do not modify files.',
     'Return ONLY JSON: {"version":1,"verdict":"pass|fail|blocked","dimensions":{"spec":"pass|fail|not_applicable","quality":"pass|fail|not_applicable"},"summary":"...","findings":[]}.',
     'Code review requires spec and quality dimensions.',
@@ -75,13 +79,14 @@ export async function runSddFromConfig(input: {
   const statusZ = execFileSync('git', ['-C', config.root, 'status', '--porcelain=v1', '-z'], { encoding: 'utf8' });
   const packageBase = { root: config.root, evidenceRoot, runId: `sdd-${Date.now()}`, baseOid, briefRef: 'sdd', briefDigest: 'b'.repeat(64), checks: [], scopePaths: config.allowedPaths };
   let reviewSeq = 0;
+  const packageBodies = new Map<string, string>();
 
-  const delegateReview = async (task: EngineeringTask, ref: string, digest: string): Promise<SddReviewOutcome> => {
+  const delegateReview = async (task: EngineeringTask, ref: string, digest: string, packageBody: string): Promise<SddReviewOutcome> => {
     const schemaDigest = reviewSchemaDigest();
     const delegation = {
       async delegate(): Promise<ReviewDelegationResult> {
         reviewSeq += 1;
-        const outcome = await input.executeTask(config.reviewer, reviewPrompt(task, ref, digest), `review-${task.id}-${reviewSeq}`);
+        const outcome = await input.executeTask(config.reviewer, reviewPrompt(task, digest, packageBody), `review-${task.id}-${reviewSeq}`);
         const attempt = outcome.ref ?? { runId: `review-${reviewSeq}`, attemptId: `attempt-${reviewSeq}` };
         if (outcome.isError) return { status: 'failed', fresh: true, reused: false, cleanup: outcome.cleanup, attempt };
         let structured: unknown;
@@ -111,17 +116,21 @@ export async function runSddFromConfig(input: {
     },
     async packageFor({ task, round }) {
       const built = await buildReviewPackage({ ...packageBase, taskId: task.id, round, acceptance: task.acceptance });
+      const files = built.manifest.files.map((entry) => `--- ${entry.path} ---\n${readFileSync(path.join(built.dir, 'files', entry.path), 'utf8')}`).join('\n');
+      const manifest = readFileSync(path.join(built.dir, 'manifest.json'), 'utf8');
+      packageBodies.set(built.digest, `${manifest}\n${files}`);
       return { ref: built.ref, digest: built.digest };
     },
     async review({ task, package: pkg }) {
-      return delegateReview(task, pkg.ref, pkg.digest);
+      return delegateReview(task, pkg.ref, pkg.digest, packageBodies.get(pkg.digest) ?? '');
     },
     rebuildSuccessorRed: createRedRebuildPort({ agentDir: input.agentDir }),
     integrationCheck: config.integrationCheck,
     async finalReview({ packages }) {
       const last = packages[packages.length - 1];
       if (last === undefined) return { fresh: true, reused: false, cleanup: 'confirmed', verdict: 'fail', schemaValid: false, attempt: { runId: 'final', attemptId: 'final' } };
-      return delegateReview({ ...config.tasks[0]!, id: 'final' }, last.ref, last.digest);
+      const finalTask = { ...config.tasks[0]!, id: 'final', acceptance: config.tasks.flatMap((task) => task.acceptance) };
+      return delegateReview(finalTask, last.ref, last.digest, packageBodies.get(last.digest) ?? '');
     },
   };
 
@@ -151,7 +160,12 @@ export function freezeConfigManifests(config: SddHostConfig): { tasksDigest: str
 }
 
 export function configDigest(config: SddHostConfig): string {
-  return sha(JSON.stringify(config));
+  return sha(canonicalJson(config));
+}
+
+export function scopeDigestOf(config: SddHostConfig): string {
+  const { scope: _scope, ...rest } = config;
+  return sha(canonicalJson(rest));
 }
 
 export function readSddConfig(file: string): SddHostConfig {
