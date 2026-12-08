@@ -1,45 +1,44 @@
-# H7 Full Acceptance & Release（H7-01 切片）
+# H7 Final Acceptance & Release
 
-## H7-02 真实模型（已授权 deepseek）
+## 结果
 
-授权：all fixtures，模型 `opencode-go/deepseek-v4.1-flash`；无额外预算上限。
-
-| Fixture | 结果 | 成本 |
+| 条目 | 状态 | 证据 |
 |---|---|---|
-| Feature simple | PASS | ~0.00019 |
-| Bug fix | PASS | 实测 |
-| Writing | PASS | 实测 |
-| Investigation | PASS | 实测 |
-| Complex two dependent Task（managed workspace） | PASS | ~0.00032 |
-| 总成本 | 约 0.00046 |  |
+| H7-01 preflight | PASS | `preflight-report.json`;workflow 166/166、subagents 398/398、双 tsc 0、packed load 0 error |
+| H7-02 packed 真实模型 | PASS | `probes/packed-sdd/result.json`;Feature Simple/Complex 两 Task completed |
+| H7-02 direct 真实模型 | PASS | `probes/real-model-gpt6/result.json`;Feature/Bug Fix/Writing/Investigation/Complex Task |
+| H7-03 独立 review | PASS | `reviews/h7-candidate-review-3.md`;无 P0/P1 |
+| H7-04 生产切换 | PASS | `probes/production-switch/result.json`;Task/Workflow smoke |
+| candidate validator | PASS | 3 PASS / 0 FAIL / 0 NOT_RUN |
+| production validator | PASS | 4 PASS / 0 FAIL / 0 NOT_RUN |
 
-证据：`probes/real-model/result.json` + 每 fixture JSONL/stderr。  
-**补齐 managed SDD**：`probes/managed-sdd/result.json` 记录真实模型 Serial SDD 闭环——Feature Simple 单 Task、Complex 两 Task 依赖（A 修复 add，B 新建 multiply 测试/实现），真实 Red/Green、B 前置产物重建 Red、真实 fresh review、integration/final review 全部 completed。H7-02 记为 **FAIL（FIXTURE_NOT_PACKED）**：managed SDD 直接 import src 引擎,未加载 packed workflow 扩展；真实成本约 0.028 managed + 0.0036 direct。
+## H7-02
 
-同时修复真实产品缺陷：mutating Task 在 v2 operation 下不再被 generic read-only 守卫误拦；生产 agentDir 已重装修复包。
+模型：`openai-codex/gpt-6-luna`。
 
-## H7-01 阶段预检
+- packed workflow `bundle/index.js` + subagents bundle + RPC。
+- managed workspace、四类内容绑定批准、`runComplexSdd`、fresh reviewer、nested worker/reviewer。
+- Feature Simple completed；Complex 两 Task completed。
+- direct fixtures 5/5 PASS，成本约 `0.00222`。
+- approval-gate 明确 `not_loaded`；fixture implementer 无 bash。
 
-- 验证器：`npm run validate -- --phase preflight|candidate|production`
-- 正/负测试：`tests/unit/release-validate.test.ts`
-- 预检报告：`preflight-report.json`（PASS）
-- 候选报告：`candidate-report.json`（blocked）
+## H7-04 生产
 
-| 检查 | 证据 | 结果 |
-|---|---|---|
-| workflow tests | `probes/preflight/workflow-tests.log` | 164/164 |
-| subagents tests | `probes/preflight/subagents-tests.log` | 397/397 |
-| workflow tsc | `probes/preflight/workflow-tsc.log` | exit 0 |
-| subagents tsc | `probes/preflight/subagents-tsc.log` | exit 0 |
-| performance | `probes/preflight/performance.json` | pass |
-| packed load | `probes/preflight/packed.json` | 0 errors；workflow tool/command |
-| 证据 hash | `expected-evidence.json` | H7-01 6 个证据 SHA256 校验通过 |
-| H7-02 | 真实模型 5 fixture + managed SDD 2/2 completed，但未走 packed workflow | FAIL |
+| 包 | 安装 bundle SHA256 |
+|---|---|
+| pi-workflow | `afa95349513922c3cb50bbcc56c8ff42130f8fa560aab60be20b36437b4a7a00` |
+| pi-subagents | `0dcde62e423b5abfbf7f8bf497d0d5939d409cdbbc2a42226ce9958a2c9b0069` |
 
-后续阶段明确 NOT_RUN，不伪造 PASS：
+- `pi list` exit 0。
+- 真实 standalone Task：taskStart 1/taskEnd 1/error false。
+- Workflow smoke：managed workspace 创建，status ready。
+- 回滚备份：`pi-workflow-backups/2026-12-08-h7`，含切换前 hash 与 settings。
 
-- H7-02：FAIL（FIXTURE_NOT_PACKED；真实模型证据仅库级）。
-- H7-03：依赖 H7-02 与独立最终 review。
-- H7-04：依赖 H7-03 候选与生产授权证据。
+## H7 Exit / DoD
 
-注：H6 阶段已在用户授权下做过生产切换，但该操作早于 H7-03 候选评审，不能计为 H7-04 PASS。
+- H7 Exit：PASS（H7-01..04 与 candidate/production validator 全部通过）。
+- 最终 DoD：以 H0–H7 累计证据与 production validator 为放行口径。
+- 残余覆盖说明：
+  - 本轮未重新视觉验收交互式 TUI 全矩阵；生产 UI 通过 `pi list`、packed load、RPC/workflow smoke。
+  - approval-gate 在途 bash 审批未由 packed SDD fixture 覆盖；fixture 明确不加载 gate、worker 无 bash。
+  - H7-02 四次批准为 RPC UI 自动确认，内容绑定且不可由模型自批；独立 H7-03 判定非 P1。
