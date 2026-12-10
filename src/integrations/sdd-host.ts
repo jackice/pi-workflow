@@ -134,7 +134,7 @@ export async function runSddFromConfig(input: {
       const last = packages[packages.length - 1];
       if (last === undefined) return { fresh: true, reused: false, cleanup: 'confirmed', verdict: 'fail', schemaValid: false, attempt: { runId: 'final', attemptId: 'final' } };
       const finalTask = { ...config.tasks[0]!, id: 'final', acceptance: config.tasks.flatMap((task) => task.acceptance) };
-      return delegateReview(finalTask, last.ref, last.digest, packageBodies.get(last.digest) ?? '');
+      return delegateReview(finalTask, last.ref, last.digest, packages.map((entry) => packageBodies.get(entry.digest) ?? '').join('\n\n--- cumulative package ---\n\n'));
     },
   };
 
