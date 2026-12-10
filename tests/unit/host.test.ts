@@ -815,6 +815,8 @@ test('[H2-06] select tool activates managed workflow and same-batch writes are b
     const selected = await tools.get('workflow')?.execute('select-1', { action: 'select', workflowId: 'bug-fix', goal: 'fix bug' }, undefined, undefined, ctx) as { isError?: boolean; content?: Array<{ text?: string }> };
     assert.equal(selected.isError, false);
     assert.equal((host.state as { pendingActivation?: unknown }).pendingActivation !== undefined, true);
+    const pendingEdit = handlers.get('tool_call')?.({ toolName: 'edit', input: { path: 'calc.js' } }, ctx) as { reason?: string } | undefined;
+    assert.match(pendingEdit?.reason ?? '', /WORKFLOW_ACTIVATION_PENDING/);
     await handlers.get('agent_settled')?.({}, ctx);
     assert.equal((host.state as { store?: { load(): { playbookId: string } } }).store?.load().playbookId, 'bug-fix-simple');
 
@@ -1062,6 +1064,30 @@ test('[H2-06] auto Bug Fix completion without evidence is blocked', async () => 
     await handlers.get('session_start')?.({}, ctx);
     await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix broken parser', systemPrompt: 'BASE' }, ctx);
     assert.equal((host.state as { store?: { load(): { status: string; blockReason?: string } } }).store?.load().status, 'blocked');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+
+test('[H2-06] throwing autoBugFix blocks the newly created run', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-autobug-throw-'));
+  try {
+    const { api, handlers } = fakePi();
+    const playbooks = new PlaybookRegistry(builtinPlaybooks());
+    const registry = new WorkflowRegistryV2({ playbooks, managed: [bugFixFixture()] });
+    const host = createWorkflowHost(api as never, {
+      agentDir: dir, playbooks, defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command',
+      registry, autoActivate: true,
+      autoBugFixAvailable: () => true,
+      autoBugFix: async () => { throw new Error('fixture io failure'); },
+    });
+    const { ctx } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix broken parser', systemPrompt: 'BASE' }, ctx);
+    const state = host.state as { store?: { load(): { status: string; blockReason?: string } } };
+    assert.equal(state.store?.load().status, 'blocked');
+    assert.match(state.store?.load().blockReason ?? '', /AUTO_BUGFIX_FAILED/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

@@ -798,7 +798,10 @@ Available workflows: ${catalog}`,
           apply({ type: 'COMPLETE', evidenceIds: executed.evidenceIds as readonly string[], completionProof: { gates: { G3: 'pass', G4: 'pass', G5: 'pass' }, packageDigest: executed.gateContext.snapshot.digest, tasks } }, ctx);
         } else apply({ type: 'BLOCK', reason: executed.reasons.join(',') || 'AUTO_BUGFIX_UNPROVEN' }, ctx);
       }
-    } catch {
+    } catch (error) {
+      if (state.store !== undefined && current()?.status === 'ready') {
+        apply({ type: 'BLOCK', reason: `AUTO_BUGFIX_FAILED:${error instanceof Error ? error.message : String(error)}` }, ctx);
+      }
       return undefined;
     }
     return {
@@ -867,6 +870,9 @@ Managed workflow activated. Available workflows: ${catalog}`,
     }
     if (state.executionConstraint === 'plan' && payload.toolName !== WORKFLOW_TOOL && !READ_ONLY_TOOLS.includes(payload.toolName)) {
       return block('SESSION_PLAN_READ_ONLY: session Plan constraint blocks writes');
+    }
+    if (state.pendingActivation !== undefined && payload.toolName !== WORKFLOW_TOOL && !READ_ONLY_TOOLS.includes(payload.toolName)) {
+      return block('WORKFLOW_ACTIVATION_PENDING: wait for activation before writing');
     }
     const run = current();
     if (run === undefined) return undefined;

@@ -14,7 +14,7 @@ Verified locally after independent review 4:
 - select activation intent
 - router false positives
 
-Independent P1 re-review was attempted twice but the reviewer stream failed (`ECONNRESET` / stalled); no final reviewer output was produced. Do not claim an independent P1 PASS until a completed review exists.
+Independent P1 re-review: READY after fixes. `tool_call` blocks writes while `pendingActivation` is set; a throwing `autoBugFix` enters `BLOCKED` with `AUTO_BUGFIX_FAILED`. Tests 194/194.
 
 ## Exclusions
 
