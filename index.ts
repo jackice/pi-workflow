@@ -42,7 +42,7 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
     repair: { maxRounds: 3 },
     ...(process.env.PI_WORKFLOW_AUTO_BUGFIX === '1' ? { autoBugFix: async (ctx: { cwd: string }, run: { id: string }) => {
       const evidenceDir = path.join(agentDir, 'auto-bugfix', run.id);
-      return runH2E2E({ root: ctx.cwd, evidenceDir, outputFile: path.join(evidenceDir, 'result.json') });
+      return runH2E2E({ root: ctx.cwd, evidenceDir, outputFile: path.join(evidenceDir, 'result.json'), run: run as never });
     } } : {}),
     ...(plan === undefined ? {} : { plan }),
     runtime: createSubagentsRuntimePorts(pi as never),

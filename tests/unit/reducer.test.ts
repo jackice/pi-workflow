@@ -119,7 +119,7 @@ test('[H6-03] SETTLE and CONSUME_HANDOFF preserve paused/blocked state', () => {
 
 test('[H2-06] COMPLETE advances a non-terminal run to completed', () => {
   const { run } = start();
-  const completed = reduce(run, { type: 'COMPLETE' }).run;
+  const completed = reduce(run, { type: 'COMPLETE', evidenceIds: ['proof'] }).run;
   assert.equal(completed.status, 'completed');
-  assert.throws(() => reduce(completed, { type: 'COMPLETE' }), (error: unknown) => error instanceof InvalidTransitionError && error.code === 'TERMINAL');
+  assert.throws(() => reduce(completed, { type: 'COMPLETE', evidenceIds: ['proof'] }), (error: unknown) => error instanceof InvalidTransitionError && error.code === 'TERMINAL');
 });

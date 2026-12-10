@@ -862,7 +862,7 @@ test('[H2-06] auto Bug Fix executes through the fixture port and completes', asy
     const host = createWorkflowHost(api as never, {
       agentDir: dir, playbooks, defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command',
       registry, autoActivate: true,
-      autoBugFix: async () => { executed += 1; return { status: 'completed', reasons: [] }; },
+      autoBugFix: async () => { executed += 1; return { status: 'completed', reasons: [], evidenceIds: ['e2e:review'] }; },
     });
     const { ctx } = context();
     await handlers.get('session_start')?.({}, ctx);
@@ -1028,6 +1028,26 @@ test('[V18] session switch does not carry the previous active run', async () => 
     await handlers.get('session_start')?.({}, second.ctx);
     await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix parser', systemPrompt: 'BASE' }, second.ctx);
     assert.equal(runDirs(dir).length, 2);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H2-06] auto Bug Fix completion without evidence is blocked', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-autobug-unproven-'));
+  try {
+    const { api, handlers } = fakePi();
+    const playbooks = new PlaybookRegistry(builtinPlaybooks());
+    const registry = new WorkflowRegistryV2({ playbooks, managed: [bugFixFixture()] });
+    const host = createWorkflowHost(api as never, {
+      agentDir: dir, playbooks, defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command',
+      registry, autoActivate: true,
+      autoBugFix: async () => ({ status: 'completed', reasons: [] }),
+    });
+    const { ctx } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix broken parser', systemPrompt: 'BASE' }, ctx);
+    assert.equal((host.state as { store?: { load(): { status: string; blockReason?: string } } }).store?.load().status, 'blocked');
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

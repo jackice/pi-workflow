@@ -8,8 +8,9 @@ import { runFreshReviewer, type ReviewDelegationResult } from '../execution/fres
 import { RepairLoop } from '../execution/repair-loop.ts';
 import { evaluateGate, type GateCheckEvidence, type GateContext } from '../core/gates.ts';
 import type { CheckDefinition } from '../evidence/check.ts';
-import type { EngineeringTask } from '../core/reducer.ts';
+import type { EngineeringTask, WorkflowRun } from '../core/reducer.ts';
 import { startRun } from '../core/reducer.ts';
+import { captureGitBaseline } from '../evidence/scope.ts';
 import { FEATURE_STANDARD } from '../playbooks/builtin.ts';
 
 export interface H2E2EResult {
@@ -21,6 +22,7 @@ export interface H2E2EResult {
   readonly review2?: string;
   readonly gates?: Record<string, string>;
   readonly packageDigest?: string;
+  readonly evidenceIds: readonly string[];
 }
 
 const FAIL_REPORT = {
@@ -37,7 +39,7 @@ const PASS_REPORT = {
 } as const;
 
 /** packed E2E：真实 Red/Green + immutable review package + fresh reviewer fail→repair→fresh pass + G3/G4/G5。 */
-export async function runH2E2E(input: { root: string; evidenceDir: string; outputFile: string }): Promise<H2E2EResult> {
+export async function runH2E2E(input: { root: string; evidenceDir: string; outputFile: string; run?: WorkflowRun }): Promise<H2E2EResult> {
   mkdirSync(input.evidenceDir, { recursive: true });
   const check: CheckDefinition = {
     id: 'unit', argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 20000,
@@ -92,7 +94,7 @@ export async function runH2E2E(input: { root: string; evidenceDir: string; outpu
   repair.record({ passed: true, improved: true });
   if (repair.next().action !== 'complete') reasons.push('REPAIR_NOT_COMPLETE');
 
-  const run = startRun({ id: 'e2e-run', sessionId: 'e2e-session', goal: 'fix add', mode: 'coding', risk: 'standard', playbook: FEATURE_STANDARD }).run;
+  const run = input.run ?? startRun({ id: 'e2e-run', sessionId: 'e2e-session', goal: 'fix add', mode: 'coding', risk: 'standard', playbook: FEATURE_STANDARD }).run;
   const task: EngineeringTask = {
     id: 'task-1', title: 'fix add', briefRef: 'brief.md', briefDigest: 'b'.repeat(64), acceptance: ['calc.test.js passes'],
     dependencies: [], ownedPaths: ['calc.js'], checkIds: ['unit'], status: 'done', round: 1, evidenceIds: [],
@@ -111,10 +113,10 @@ export async function runH2E2E(input: { root: string; evidenceDir: string; outpu
   };
   const context: GateContext = {
     run: { ...run, status: 'running', tasks: [task] },
-    scope: { revision: 1, digest: 's'.repeat(64), baseClean: true },
-    plan: { standardPlanDigest: 'p'.repeat(64) },
+    scope: { revision: 1, digest: captureGitBaseline(input.root).digest, baseClean: true },
+    plan: { standardPlanDigest: pkg.digest },
     checks: [red, green],
-    regression: { verification: { valid: true, reasons: [] }, binding: { logicalDigest: 'l', executionDigest: 'e' }, redEvidenceId: 'red', greenEvidenceId: 'green' },
+    regression: { verification: { valid: true, reasons: [] }, binding: { logicalDigest: inline.binding?.logicalRegressionDigest ?? pkg.digest, executionDigest: inline.binding?.executionIdentityDigest ?? pkg.digest }, redEvidenceId: 'red', greenEvidenceId: 'green' },
     ...(reviewEvidence === undefined ? {} : { review: reviewEvidence }),
     snapshot: { ref: pkg.dir, digest: pkg.digest },
     report: { snapshotRef: pkg.dir, snapshotDigest: pkg.digest },
@@ -135,6 +137,7 @@ export async function runH2E2E(input: { root: string; evidenceDir: string; outpu
     review2: second.status,
     gates: { G3: g3.status, G4: g4.status, G5: g5.status },
     packageDigest: pkg.digest,
+    evidenceIds: ['e2e:red', 'e2e:green', 'e2e:review', 'e2e:g3', 'e2e:g4', 'e2e:g5'],
   };
   writeFileSync(input.outputFile, `${JSON.stringify(result, null, 2)}\n`);
   return result;
