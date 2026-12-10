@@ -86,13 +86,13 @@ H2 现有实现复用 v2.4 资产；本轮先收口 H2-02 的 Gate 真实入口�
 
 | ID | 状态 | 证据 |
 |---|---|---|
-| A19 | 部分通过 | packed Plan 完成后真实 reload，同一 runId 恢复、controller lock 重新取得、无重复 run；证据 `packed-plan-reopen/result.json` |
+| A19 | 通过 | packed Plan 后 reload 恢复同 run；fork 不接管旧 run；双进程 controller 互斥；compaction 不改变 cursor；证据 `packed-plan-reopen/`、`a19-fork/`、`a19-two-process/`、`a19-compact/` |
 | A20 | 部分通过 | packed Plan 在非 Git、无 session、RPC 无 UI 下完成；主模型零回合；无 Gate 时显式 `GATE_*` blocked；packed child 期间输入漂移 → `INPUT_DRIFT` partial；证据 `packed-plan-drift/result.json` |
 | A34 | NOT_RUN | 依赖 H2-06 的 Chat/auto selection/阶段切换与 compaction 注入；当前不伪造产品证据 |
 
-A19 的 fork、双进程并发 start、compaction 仍未执行；A20 的 packed drift 已通过。
+A19 的 fork/双进程/compaction 已通过；A20 的 packed drift 已通过。
 
 ## 下一步（H2-02 剩余）
 
-1. A19 fork/双进程/compaction；A20 packed drift；A34 待 H2-06。
+1. A20 的命令 Plan guard 失败/refine/resume/cancel 与 A34（待 H2-06）。
 2. 随后 H2-04 packed A12/A15/A21，再进入 H2-06。

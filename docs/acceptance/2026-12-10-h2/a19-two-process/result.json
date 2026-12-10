@@ -1,0 +1,44 @@
+{
+  "generatedAt": "2026-12-10T06:43:37.496Z",
+  "packages": {
+    "workflow": "b87c5530000aeb875368b67f73677190ee6983935b4ab5b6baf34f06fcefced7",
+    "subagents": "0d061fc5e14704632adddf8fb6ec46ac387fac806dadc76410c95d6dfbabb0cd",
+    "gate": "f3211f25922814a4f89d3b15ccaa92557c320e1772f03ce9bf3597c50581ac63"
+  },
+  "checks": {
+    "secondProcessStarted": true,
+    "controllerExclusive": true,
+    "noDuplicateRun": true,
+    "commandAccepted": true,
+    "planCompleted": true,
+    "driftDetected": true,
+    "planSnapshot": true,
+    "leaseReleased": true,
+    "readOnlyChildSucceeded": true,
+    "mainModelZeroTurns": true
+  },
+  "allPassed": true,
+  "plan": {
+    "version": 1,
+    "runId": "f94695db-1888-4111-9e80-bb540db1e416",
+    "goal": "investigate the input",
+    "status": "completed",
+    "reasons": [],
+    "snapshotDigest": "be56a347fe142c67005ecde2eebf2f17c965270294cab9d91d1e8f3a7adb71b6",
+    "answers": {},
+    "summary": "H1_CHILD_OK",
+    "completedAt": 1796885015975
+  },
+  "a19": {
+    "checks": {
+      "secondProcessStarted": true,
+      "controllerExclusive": true,
+      "noDuplicateRun": true
+    }
+  },
+  "evidence": {
+    "log": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h2/a19-two-process/events.jsonl",
+    "stdout": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h2/a19-two-process/stdout.txt",
+    "spec": "/tmp/h2-packed-plan-3563-1796885013463/plan-spec.json"
+  }
+}

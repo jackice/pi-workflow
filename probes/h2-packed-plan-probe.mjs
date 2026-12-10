@@ -41,7 +41,7 @@ const work = path.join(root, 'work');
 mkdirSync(path.join(work, 'src'), { recursive: true });
 mkdirSync(agentDir, { recursive: true });
 writeFileSync(path.join(work, 'src', 'file.txt'), 'PLAN_INPUT\n');
-writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ approvalGate: { activity: true, mode: 'yolo' } }, null, 2));
+writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ approvalGate: { activity: true, mode: 'yolo' }, ...(process.env.H2_A19 === 'compact' ? { compaction: { keepRecentTokens: 1 } } : {}) }, null, 2));
 const spec = {
   version: 1,
   scopeDigest: sha('plan-scope'),
@@ -55,12 +55,13 @@ const reloadMode = process.env.H2_RELOAD === '1';
 const driftMode = process.env.H2_DRIFT === '1';
 const reopenMode = process.env.H2_REOPEN === '1';
 const noGateMode = process.env.H2_NO_GATE === '1';
+const a19Mode = process.env.H2_A19;
 const reloadLog = path.join(evidenceRoot, 'reload.jsonl');
 const log = path.join(evidenceRoot, 'events.jsonl');
 const childProvider = path.join(workflowRepo, 'probes/h1-child-provider-v251.mjs');
 const parentProbe = path.join(workflowRepo, 'probes/h1-parent-probe-v251.mjs');
 const child = spawn(pi, [
-  '--agent-dir', agentDir, ...(reopenMode ? ['--session-id', 'h2-plan-session', '--session-dir', path.join(root, 'sessions')] : ['--no-session']), '--no-extensions',
+  '--agent-dir', agentDir, ...(reopenMode || a19Mode !== undefined ? ['--session-id', 'h2-plan-session', '--session-dir', path.join(root, 'sessions')] : ['--no-session']), '--no-extensions',
   '-e', parentProbe,
   '-e', path.join(workflow.packageDir, 'bundle/index.js'),
   '-e', path.join(subagents.packageDir, 'bundle/index.js'),
@@ -82,6 +83,8 @@ const child = spawn(pi, [
     H1_LOG: log,
     H1_T0: String(now()),
     H1_CHILD_OUTPUT: 'H1_CHILD_OK',
+    ...(a19Mode === 'compact' ? { H1_RESPONSES: JSON.stringify([...Array(24)].map((_, index) => `H2_COMPACT_SEED_${index}_${'x'.repeat(4000)}`)) } : {}),
+    ...(a19Mode === 'fork' ? { H1_RESPONSES: JSON.stringify(['H2_FORK_ANCHOR']) } : {}),
     H1_CHILD_LOG: path.join(evidenceRoot, 'child.jsonl'),
     ...(driftMode ? { H1_CHILD_DELAY_MS: '1000', H2_DRIFT_PATH: path.join(work, 'src', 'file.txt') } : {}),
     ...(reloadMode ? { H1_CHILD_DELAY_MS: '5000', H2_RELOAD_LOG: reloadLog, H2_AUTO_RELOAD: '1', H2_RELOAD_STATE: path.join(root, 'reload-state.txt'), H2_ACTIVITY_FILE: path.join(agentDir, 'approval-gate', 'activity', 'activity.json') } : {}),
@@ -178,9 +181,63 @@ try {
       statusText: statusText.slice(0, 4000),
     };
   }
+  let a19Result;
+  if (a19Mode !== undefined) {
+    const runDirs = () => readdirSync(runsRoot);
+    const runId = readdirSync(runsRoot)[0];
+    const runDir = path.join(runsRoot, runId);
+    const lockFile = path.join(runDir, 'controller.lock');
+    const stateFile = path.join(runDir, 'state.json');
+    if (a19Mode === 'fork') {
+      await rpc({ type: 'prompt', message: 'fork anchor' });
+      await sleep(800);
+      const beforeRuns = runDirs().length;
+      const clone = await rpc({ type: 'clone' }, 30000);
+      await sleep(1200);
+      a19Result = { checks: {
+        forkAccepted: clone.success === true,
+        forkDidNotTakeover: !existsSync(lockFile),
+        noDuplicateRun: runDirs().length === beforeRuns,
+      } };
+    } else if (a19Mode === 'two-process') {
+      const beforeLock = existsSync(lockFile) ? readFileSync(lockFile, 'utf8') : '';
+      const beforeRuns = runDirs().length;
+      const second = spawn(pi, [
+        '--agent-dir', agentDir, '--session-id', 'h2-plan-session', '--session-dir', path.join(root, 'sessions'),
+        '--no-extensions', '-e', path.join(workflow.packageDir, 'bundle/index.js'),
+        '--offline', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--mode', 'rpc',
+      ], { cwd: work, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir }, stdio: ['pipe', 'pipe', 'pipe'] });
+      await sleep(1500);
+      const afterLock = existsSync(lockFile) ? readFileSync(lockFile, 'utf8') : '';
+      a19Result = { checks: {
+        secondProcessStarted: second.exitCode === null && second.signalCode === null,
+        controllerExclusive: beforeLock.length > 0 && afterLock === beforeLock,
+        noDuplicateRun: runDirs().length === beforeRuns,
+      } };
+      second.kill('SIGKILL');
+      await new Promise((resolve) => second.on('close', resolve));
+    } else if (a19Mode === 'compact') {
+      for (let index = 0; index < 8; index += 1) {
+        await rpc({ type: 'prompt', message: `compact seed ${index}` });
+        await sleep(250);
+      }
+      await sleep(500);
+      const beforeState = existsSync(stateFile) ? readFileSync(stateFile, 'utf8') : '';
+      const beforeRuns = runDirs().length;
+      const compact = await rpc({ type: 'compact' }, 30000);
+      await sleep(800);
+      const afterState = existsSync(stateFile) ? readFileSync(stateFile, 'utf8') : '';
+      a19Result = { checks: {
+        compactAccepted: compact.success === true,
+        cursorUnchanged: beforeState.length > 0 && afterState === beforeState,
+        noDuplicateRun: runDirs().length === beforeRuns,
+      }, compact };
+    }
+  }
   const checks = {
     ...(reloadResult === undefined ? {} : reloadResult.checks),
     ...(reopenResult === undefined ? {} : reopenResult.checks),
+    ...(a19Result === undefined ? {} : a19Result.checks),
     commandAccepted: prompt.success === true,
     planCompleted: reloadMode ? true : reopenMode ? true : noGateMode ? plan.status === 'blocked' : driftMode ? plan.status === 'partial' : plan.status === 'completed',
     driftDetected: driftMode ? plan.status === 'partial' && plan.reasons.includes('INPUT_DRIFT') : true,
@@ -197,6 +254,7 @@ try {
     allPassed: Object.values(checks).every(Boolean),
     plan,
     ...(reopenResult === undefined ? {} : { reopen: reopenResult }),
+    ...(a19Result === undefined ? {} : { a19: a19Result }),
     evidence: { log, stdout: path.join(evidenceRoot, 'stdout.txt'), spec: specPath },
   };
   writeFileSync(path.join(evidenceRoot, 'stdout.txt'), `${stdout}\n---STDERR---\n${stderr}`);
