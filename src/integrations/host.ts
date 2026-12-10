@@ -92,6 +92,9 @@ export interface WorkflowHostState {
   planResult?: CommandPlanResult | undefined;
   planGoal?: string | undefined;
   sameBatchBarrier?: boolean | undefined;
+  scopeAuthorized?: boolean | undefined;
+  scopeRequired?: boolean | undefined;
+  scopeDigest?: string | undefined;
   selection?: SelectionPolicy | undefined;
   explicitSelection?: string | undefined;
   enabled?: boolean | undefined;
@@ -156,6 +159,9 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       state.repairLoop = deps.repair === undefined ? undefined : new RepairLoop({ ...(deps.repair.maxRounds === undefined ? {} : { maxRounds: deps.repair.maxRounds }) });
       state.approvalStore = new ApprovalStore(runDir);
       state.approvals = state.approvalStore.list(run.id).filter((record) => record.status === 'approved').map((record) => ({ kind: record.kind as GateApproval['kind'], targetDigest: record.targetDigest }));
+      const scopeApproval = state.approvalStore.list(run.id).find((record) => record.kind === 'scope' && record.status === 'approved');
+      state.scopeAuthorized = scopeApproval !== undefined;
+      state.scopeDigest = scopeApproval?.targetDigest;
       const planFile = path.join(runDir, 'plan-result.json');
       if (existsSync(planFile)) {
         try { state.planResult = JSON.parse(readFileSync(planFile, 'utf8')) as CommandPlanResult; } catch { /* ignore malformed presentation cache */ }
@@ -295,6 +301,9 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     state.fanout = undefined;
     state.annotate = deps.annotate !== undefined && deps.annotate !== false && pi.events !== undefined ? new AnnotateReviewCoordinator({ store: state.approvalStore }) : undefined;
     state.approvals = [];
+    state.scopeAuthorized = false;
+    state.scopeRequired = false;
+    state.scopeDigest = undefined;
     state.consumedHandoff = undefined;
     render(ctx);
     return started.run;
@@ -456,7 +465,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
             : shown.decision === 'feedback' ? 'rejected'
             : 'rejected';
           const decided = state.approvalStore.decide({ requestId: record.requestId, decision, expected: record, source: 'native-confirm' });
-          if (decided.status === 'approved') state.approvals.push({ kind: record.kind as GateApproval['kind'], targetDigest: record.targetDigest });
+          if (decided.status === 'approved') {
+            state.approvals.push({ kind: record.kind as GateApproval['kind'], targetDigest: record.targetDigest });
+            if (record.kind === 'scope') { state.scopeAuthorized = true; state.scopeDigest = record.targetDigest; }
+          }
           ctx.ui?.notify?.(`approval ${decided.status}`, decided.status === 'approved' ? 'info' : 'error');
           return;
         }
@@ -482,6 +494,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         }
         if (command === 'off') {
           state.enabled = false;
+          state.scopeAuthorized = false;
           state.preferences?.save({ version: 1, sessionId: state.sessionId ?? 'unknown-session', enabled: false, selection: state.selection ?? { kind: 'auto' }, executionConstraint: 'default' });
           if (current()?.pendingHandoff !== undefined) throw new Error('pending handoff must settle before off');
           if (deps.runtime !== undefined && state.runtime !== undefined) {
@@ -539,6 +552,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         const goal = typeof params.goal === 'string' && params.goal.trim().length > 0 ? params.goal.trim() : 'workflow selection';
         try {
           const created = await create({ goal, plan: false, playbookId: definition.playbook.id }, ctx);
+          state.scopeRequired = true;
           return text(JSON.stringify({ status: 'activated', workflowId, runId: created.id, playbookId: created.playbookId }, null, 2), created);
         } catch (error) {
           return text(error instanceof Error ? error.message : String(error), null, true);
@@ -546,7 +560,16 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       }
       const run = current();
       if (run === undefined) return text('no active workflow', null, true);
-      if (action === 'status') return text(JSON.stringify({ run, handoffPending: run.pendingHandoff !== undefined, approvals: state.approvals, ...(state.runtime === undefined ? {} : { runtime: state.runtime }), ...(state.repairLoop === undefined ? {} : { repair: state.repairLoop.snapshot() }) }, null, 2), run);
+      if (action === 'status') return text(JSON.stringify({ run, handoffPending: run.pendingHandoff !== undefined, approvals: state.approvals, scopeAuthorized: state.scopeAuthorized === true, ...(state.runtime === undefined ? {} : { runtime: state.runtime }), ...(state.repairLoop === undefined ? {} : { repair: state.repairLoop.snapshot() }) }, null, 2), run);
+      if (action === 'submit_scope') {
+        if (state.approvalStore === undefined) return text('approvals are unavailable', null, true);
+        const content = typeof params.content === 'string' && params.content.trim().length > 0 ? params.content : JSON.stringify({ goal: run.goal, cwd: ctx.cwd, playbookId: run.playbookId });
+        if (Buffer.byteLength(content, 'utf8') > 256 * 1024) return text('scope exceeds 256KiB', null, true);
+        const digest = createHash('sha256').update(content).digest('hex');
+        state.scopeDigest = digest;
+        const record = state.approvalStore.request({ kind: 'scope', runId: run.id, sessionId: state.sessionId ?? 'unknown-session', generation: state.generation, revision: run.revision, targetDigest: digest, content, dependencyDigests: {} });
+        return text(JSON.stringify({ status: 'approval_pending', requestId: record.requestId, kind: 'scope', targetDigest: digest, displayedDigest: record.displayedDigest }, null, 2), record);
+      }
       if (action === 'advance' || action === 'verify' || action === 'request_review') {
         const stageId = run.cursor.stageId;
         const step = typeof params.step === 'string' ? params.step : action;
@@ -728,6 +751,7 @@ Available workflows: ${catalog}`,
     }
     try {
       await create({ goal, plan: false, playbookId: selection.definition.playbook.id }, ctx);
+      state.scopeRequired = true;
     } catch {
       return undefined;
     }
@@ -782,6 +806,9 @@ Managed workflow activated. Available workflows: ${catalog}`,
     if (run === undefined || payload?.toolName === undefined) return undefined;
     if (state.sameBatchBarrier === true && payload.toolName !== WORKFLOW_TOOL && !READ_ONLY_TOOLS.includes(payload.toolName)) {
       return { block: true, reason: 'SAME_BATCH_SELECT_WRITE_BLOCKED: select and write cannot run in the same tool batch' };
+    }
+    if (state.scopeRequired === true && run.mode === 'coding' && state.scopeAuthorized !== true && payload.toolName !== WORKFLOW_TOOL && !READ_ONLY_TOOLS.includes(payload.toolName)) {
+      return { block: true, reason: 'SCOPE_AUTHORIZATION_REQUIRED: submit and approve scope before writing' };
     }
     if (payload.toolName === 'task' && run.status === 'running' && state.runtime?.workspace !== undefined && payload.input !== undefined) {
       if (payload.input.deliveryId !== undefined) return { block: true, reason: 'LEGACY_SDD_DISABLED: use workspaceRef Task dispatch' };

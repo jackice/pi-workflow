@@ -809,3 +809,40 @@ test('[H2-06] select tool activates managed workflow and same-batch writes are b
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('[H2-06] scope approval is separate from phase writes and survives reopen', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-scope-'));
+  try {
+    const playbooks = new PlaybookRegistry(builtinPlaybooks());
+    const registry = new WorkflowRegistryV2({ playbooks, managed: [bugFixFixture()] });
+    const fake = fakePi();
+    const host = createWorkflowHost(fake.api as never, {
+      agentDir: dir, playbooks, defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command',
+      registry, autoActivate: true, approvalUI: async () => ({ decision: 'approve' }),
+    });
+    const { ctx, notes } = context();
+    (ctx as { ui?: { confirm?: () => Promise<boolean> } }).ui!.confirm = async () => true;
+    await fake.handlers.get('session_start')?.({}, ctx);
+    await fake.handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix broken parser', systemPrompt: 'BASE' }, ctx);
+    const blocked = fake.handlers.get('tool_call')?.({ toolName: 'edit', input: { path: 'calc.js' } }, ctx) as { block?: boolean; reason?: string } | undefined;
+    assert.match(blocked?.reason ?? '', /SCOPE_AUTHORIZATION_REQUIRED/);
+    const pending = await fake.tools.get('workflow')?.execute('scope-1', { action: 'submit_scope', content: 'scope: calc.js' }, undefined, undefined, ctx) as { isError?: boolean; content?: Array<{ text?: string }> };
+    assert.equal(pending.isError, false);
+    await fake.commands.get('workflow')?.('approve', ctx);
+    assert.equal((host.state as { scopeAuthorized?: boolean }).scopeAuthorized, true);
+    await fake.tools.get('workflow')?.execute('advance-1', { action: 'advance' }, undefined, undefined, ctx);
+    const allowed = fake.handlers.get('tool_call')?.({ toolName: 'edit', input: { path: 'calc.js' } }, ctx) as { reason?: string } | undefined;
+    assert.doesNotMatch(allowed?.reason ?? '', /SCOPE_AUTHORIZATION_REQUIRED/);
+    await fake.handlers.get('session_shutdown')?.({}, ctx);
+
+    const reopenedFake = fakePi();
+    const reopened = createWorkflowHost(reopenedFake.api as never, {
+      agentDir: dir, playbooks, defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command',
+      registry, autoActivate: true,
+    });
+    await reopenedFake.handlers.get('session_start')?.({}, ctx);
+    assert.equal((reopened.state as { scopeAuthorized?: boolean }).scopeAuthorized, true);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
