@@ -4,9 +4,11 @@ export async function register(runtime, manifest) {
   const { appendFileSync } = await import('node:fs');
   const faux = fauxProvider({ provider: manifest.model.provider, api: 'faux', models: [{ id: manifest.model.id, reasoning: false }] });
   runtime.registerNativeProvider(faux.provider);
-  const task = String(manifest.task ?? '');
-  const isReview = /review|Review|审查/u.test(task);
-  const isGreen = /\(green|green phase|Green/iu.test(task);
+  const promptOf = (context) => {
+    const messages = Array.isArray(context?.messages) ? context.messages : [];
+    const last = [...messages].reverse().find((message) => message?.role === 'user');
+    return Array.isArray(last?.content) ? last.content.map((item) => item?.text ?? '').join('\n') : '';
+  };
   let wrote = false;
   const report = {
     version: 1,
@@ -16,7 +18,10 @@ export async function register(runtime, manifest) {
     findings: [],
   };
   faux.setResponses(Array.from({ length: 8 }, () => async (context) => {
+    const task = String(manifest.task ?? '').length > 0 ? String(manifest.task) : promptOf(context);
     if (process.env.H3_CHILD_LOG) appendFileSync(process.env.H3_CHILD_LOG, `${JSON.stringify({ task, messages: context.messages?.map((message) => message.role) })}\n`);
+    const isReview = /review|Review|审查/u.test(task);
+    const isGreen = /\(green|green phase|Green|Fix calc|Add and export/iu.test(task);
     if (isReview) return fauxAssistantMessage(JSON.stringify(report));
     if (!isGreen && !wrote && task.includes('multiply')) {
       wrote = true;

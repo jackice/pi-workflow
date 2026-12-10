@@ -7,7 +7,7 @@ import { startRun, reduce, type EngineeringTask, type WorkflowRun, type Workflow
 import { WorkflowStore } from '../storage/store.ts';
 import { ControllerLock } from '../storage/controller-lock.ts';
 import { execFileSync } from 'node:child_process';
-import type { HostRuntimeOwner, HostRuntimePorts, HostRuntimeWorkspace, HostRuntimeWorkspaceClaim } from './runtime-ports.ts';
+import type { HostRuntimeOwner, HostRuntimePorts, HostRuntimeWorkspace } from './runtime-ports.ts';
 import type { PlanCoverageSpec } from '../plan/coverage.ts';
 import { runCommandPlan, type CommandPlanResult, type PlanDelegationPort, type PlanLeasePort } from '../plan/runner.ts';
 import { evaluateGates, type GateContext } from '../core/gates.ts';
@@ -116,7 +116,7 @@ export interface WorkflowHostState {
   annotate?: AnnotateReviewCoordinator | undefined;
   controller?: { readonly lock: ControllerLock; readonly token: string; readonly runDir: string } | undefined;
   sddActive?: boolean;
-  runtime?: { readonly owner: HostRuntimeOwner; readonly workspace?: HostRuntimeWorkspace; readonly claim?: HostRuntimeWorkspaceClaim; readonly ownerRef: string } | undefined;
+  runtime?: { readonly owner: HostRuntimeOwner; readonly workspace?: HostRuntimeWorkspace; readonly ownerRef: string } | undefined;
 }
 
 function text(value: string, details: unknown = null, isError = false) {
@@ -263,17 +263,13 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     const ownerRef = state.sessionId ?? 'unknown-session';
     let runtimeOwner: HostRuntimeOwner | undefined;
     let runtimeWorkspace: HostRuntimeWorkspace | undefined;
-    let runtimeClaim: HostRuntimeWorkspaceClaim | undefined;
     if (deps.runtime !== undefined && mode === 'coding') {
       let baseOid: string;
       try { baseOid = execFileSync('git', ['-C', ctx.cwd, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); }
       catch { throw new Error('RUNTIME_WORKSPACE_UNAVAILABLE: cwd is not a Git commit'); }
       runtimeOwner = await deps.runtime.openOwner({ ownerRef, operationId: runId, nonce: randomUUID() });
-      try { runtimeWorkspace = await deps.runtime.openWorkspace({ ownerRef, operationId: runId, baseOid });
-        runtimeClaim = await deps.runtime.acquireWorkspaceClaim({ ownerRef, operationId: `${runId}-claim`, ref: runtimeWorkspace.ref, access: 'write' });
-      } catch (error) {
-        try { if (runtimeClaim !== undefined && runtimeWorkspace !== undefined) await deps.runtime.releaseWorkspaceClaim({ operationId: `${runId}-claim-release`, ref: runtimeWorkspace.ref, claimToken: runtimeClaim.token }); } catch { /* best effort */ }
-        try { if (runtimeWorkspace !== undefined) await deps.runtime.closeWorkspace({ operationId: `${runId}-close`, ref: runtimeWorkspace.ref }); } catch { /* best effort */ }
+      try { runtimeWorkspace = await deps.runtime.openWorkspace({ ownerRef, operationId: runId, baseOid }); }
+      catch (error) {
         try { await deps.runtime.closeOwner({ ownerRef, token: runtimeOwner.token }); } catch { /* best effort */ }
         throw error;
       }
@@ -285,7 +281,6 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       controller = controllerLock.acquire({ sessionId: ownerRef, generation: state.generation });
     } catch (error) {
       if (deps.runtime !== undefined && runtimeOwner !== undefined) {
-        try { if (runtimeClaim !== undefined && runtimeWorkspace !== undefined) await deps.runtime.releaseWorkspaceClaim({ operationId: `${runId}-claim-release`, ref: runtimeWorkspace.ref, claimToken: runtimeClaim.token }); } catch { /* best effort */ }
         try { if (runtimeWorkspace !== undefined) await deps.runtime.closeWorkspace({ operationId: `${runId}-close`, ref: runtimeWorkspace.ref }); } catch { /* best effort */ }
         try { await deps.runtime.closeOwner({ ownerRef, token: runtimeOwner.token }); } catch { /* best effort */ }
       }
@@ -308,7 +303,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     state.repairFile = path.join(path.dirname(store.journal.file), 'repair.json');
     state.approvalStore = new ApprovalStore(path.dirname(store.journal.file));
     state.controller = { lock: controllerLock, token: controller.token, runDir };
-    state.runtime = runtimeOwner === undefined ? undefined : { owner: runtimeOwner, ...(runtimeWorkspace === undefined ? {} : { workspace: runtimeWorkspace }), ...(runtimeClaim === undefined ? {} : { claim: runtimeClaim }), ownerRef };
+    state.runtime = runtimeOwner === undefined ? undefined : { owner: runtimeOwner, ...(runtimeWorkspace === undefined ? {} : { workspace: runtimeWorkspace }), ownerRef };
     state.drafts = new ReadOnlyDrafts();
     state.fanout = undefined;
     state.annotate = deps.annotate !== undefined && deps.annotate !== false && pi.events !== undefined ? new AnnotateReviewCoordinator({ store: state.approvalStore }) : undefined;
@@ -516,7 +511,6 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           state.preferences?.save({ version: 1, sessionId: state.sessionId ?? 'unknown-session', enabled: false, selection: state.selection ?? { kind: 'auto' }, executionConstraint: state.executionConstraint ?? 'default' });
           if (current()?.pendingHandoff !== undefined) throw new Error('pending handoff must settle before off');
           if (deps.runtime !== undefined && state.runtime !== undefined) {
-            if (state.runtime.claim !== undefined && state.runtime.workspace !== undefined) await deps.runtime.releaseWorkspaceClaim({ operationId: `${current()?.id ?? 'run'}-claim-release`, ref: state.runtime.workspace.ref, claimToken: state.runtime.claim.token });
             if (state.runtime.workspace !== undefined) await deps.runtime.closeWorkspace({ operationId: `${current()?.id ?? 'run'}-close`, ref: state.runtime.workspace.ref });
             await deps.runtime.closeOwner({ ownerRef: state.runtime.ownerRef, token: state.runtime.owner.token });
           }
@@ -684,8 +678,9 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         state.sddActive = true;
         try {
           const leasePort = deps.plan?.gate;
-          const runtimeClaim = state.runtime?.claim;
-          const managedCheck = leasePort === undefined || runtimeClaim === undefined ? undefined : {
+          const runtimeWorkspace = state.runtime?.workspace;
+          const runtimePorts = deps.runtime;
+          const managedCheck = leasePort === undefined || runtimeWorkspace === undefined || runtimePorts === undefined ? undefined : {
             lease: {
               async acquire() {
                 const grant = await leasePort.tryAcquire({ ownerRef: state.runtime?.ownerRef ?? 'unknown-session', requestId: randomUUID() });
@@ -695,8 +690,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
               async release(input: { leaseId: string; token: string }) { await leasePort.release(input); },
             },
             claim: {
-              async acquire() { return { claimRef: runtimeClaim.claimRef, token: runtimeClaim.token }; },
-              async release() { /* run 持有的 write claim 由 run 生命周期释放 */ },
+              async acquire() { return await runtimePorts.acquireWorkspaceClaim({ ownerRef: state.runtime?.ownerRef ?? 'unknown-session', operationId: `sdd-check-${randomUUID()}`, ref: runtimeWorkspace.ref, access: 'write' }); },
+              async release(input: { claimRef: string; token: string }) { await runtimePorts.releaseWorkspaceClaim({ operationId: `sdd-check-release-${randomUUID()}`, ref: runtimeWorkspace.ref, claimToken: input.token }); },
             },
           };
           const result = await runSddFromConfig({ config, agentDir: deps.agentDir, runDir: state.controller?.runDir ?? deps.agentDir, approvals: prepared.approved, executeTask: (agent, task, name) => executeHostTask(ctx, agent, task, name), ...(managedCheck === undefined ? {} : { managedCheck }) });
@@ -746,7 +741,6 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
   pi.on('session_shutdown', () => {
     if (deps.runtime !== undefined && state.runtime !== undefined) {
       void (async () => {
-        try { if (state.runtime?.claim !== undefined && state.runtime.workspace !== undefined) await deps.runtime?.releaseWorkspaceClaim({ operationId: 'session-shutdown', ref: state.runtime.workspace.ref, claimToken: state.runtime.claim.token }); } catch { /* best effort */ }
         try { if (state.runtime?.workspace !== undefined) await deps.runtime?.closeWorkspace({ operationId: 'session-shutdown', ref: state.runtime.workspace.ref }); } catch { /* best effort */ }
         try { await deps.runtime?.closeOwner({ ownerRef: state.runtime?.ownerRef ?? 'unknown-session', token: state.runtime?.owner.token ?? '' }); } catch { /* best effort */ }
       })();
@@ -764,7 +758,6 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       const existing = current();
       if (existing !== undefined && existing.status !== 'completed' && existing.status !== 'cancelled') return undefined;
       if (deps.runtime !== undefined && state.runtime !== undefined) {
-        try { if (state.runtime.claim !== undefined && state.runtime.workspace !== undefined) await deps.runtime.releaseWorkspaceClaim({ operationId: `${existing?.id ?? 'terminal'}-claim-release`, ref: state.runtime.workspace.ref, claimToken: state.runtime.claim.token }); } catch { /* best effort */ }
         try { if (state.runtime.workspace !== undefined) await deps.runtime.closeWorkspace({ operationId: `${existing?.id ?? 'terminal'}-close`, ref: state.runtime.workspace.ref }); } catch { /* best effort */ }
         try { await deps.runtime.closeOwner({ ownerRef: state.runtime.ownerRef, token: state.runtime.owner.token }); } catch { /* best effort */ }
       }

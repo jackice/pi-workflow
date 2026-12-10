@@ -700,7 +700,7 @@ test('[H6-03] host opens owner/workspace before start and closes them on off', a
     const conflicting = { toolName: 'task', input: { action: 'run', goal: 'g', mode: 'foreground', tasks: [{ agent: 'worker', task: 't' }], workspaceRef: { workspaceId: 'other', generation: 1 } } };
     assert.equal((handlers.get('tool_call')?.(conflicting, ctx) as { block?: boolean }).block, true);
     await commands.get('workflow')?.('off', ctx);
-    assert.deepEqual(calls.slice(-3), ['workspace-release', 'workspace-close', 'owner-close']);
+    assert.deepEqual(calls.slice(-2), ['workspace-close', 'owner-close']);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
