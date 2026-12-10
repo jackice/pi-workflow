@@ -1,0 +1,41 @@
+# H2 启动状态（2026-12-10）
+
+## 基线
+
+H1 已推送：
+
+- pi-subagents `1b1c769..8385e44`
+- pi-workflow `a75648a..225d51b`
+
+H2 现有实现复用 v2.4 资产；本轮先收口 H2-02 的 Gate 真实入口。
+
+## 已完成（继承 v2.4，复跑确认）
+
+| 任务 | 状态 | 说明 |
+|---|---|---|
+| H2-01 | 完成 | reducer/journal/store/controller lock/doctor；现有测试通过 |
+| H2-02 Host/Plan/Gate client | 部分完成 | Host commands、单 workflow tool、Plan 只读委派、GateClient、PlanCoverageSpec 已有 |
+| H2-03 Inline Coding | 完成（单元） | Node/Bun/Python/Rust/Java 实测；Go NOT_RUN；packed 真实模型待 H2-05 |
+| H2-04 Review/审批/修复 | 完成（单元） | review package、fresh reviewer、G0–G5、repair loop、approval；packed A12/A15/A21 待做 |
+| H2-05 packed E2E | 首轮完成 | faux 闭环 3 次、重启/中断、RSS；真实模型留 H7 |
+| H2-06 | 未开始 | Registry v2/Chat+min Bug Fix/translate、auto selection、use/pin、same-batch barrier |
+
+## 本轮 H2-02 Gate 进展
+
+`probes/h2-gate-lease-probe.mjs` 使用 **npm packed pi-approval-gate 0.2.2**（tarball SHA-256 记录在 result）加载真实 Gate，验证：
+
+| 检查 | 结果 |
+|---|---|
+| Gate hello/tryAcquire 真实 grant | PASS |
+| 持 lease 时 user_bash 阻断（实际 RPC bash） | PASS |
+| 持 lease 时 tool_bash 阻断（真实模型 faux bash tool） | PASS |
+| release 回执可见 | PASS |
+| 释放后 user_bash 恢复执行 | PASS |
+
+证据：`gate-lease/result.json`、`gate-lease/events.jsonl`、`gate-lease/stdout.txt`。
+
+## 下一步（H2-02 剩余）
+
+1. 用真实 packed pi-workflow + Gate 执行命令 Plan：持 lease、只读 child、零主模型回合、release/失败收尾。
+2. Gate tool_bash 释放后允许执行、Gate reload/持权方 reload、丢 grant ACK、仅收尾 recoverRelease。
+3. A19/A20/A34 产品证据；随后 H2-04 packed A12/A15/A21，再进入 H2-06。

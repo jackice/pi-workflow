@@ -1,0 +1,44 @@
+{
+  "generatedAt": "2026-12-10T05:56:43.100Z",
+  "gate": {
+    "source": "/Users/jackice/dev/src/github.com/jackice/pi-approval-gate",
+    "tarballSha256": "f3211f25922814a4f89d3b15ccaa92557c320e1772f03ce9bf3597c50581ac63"
+  },
+  "checks": {
+    "leaseGranted": true,
+    "blockedWhileLeased": true,
+    "toolBlockedWhileLeased": true,
+    "releaseVisible": true,
+    "allowedAfterRelease": true,
+    "userBashSuccess": true
+  },
+  "allPassed": true,
+  "blocked": {
+    "id": "h2-2",
+    "type": "response",
+    "command": "bash",
+    "success": true,
+    "data": {
+      "output": "Blocked: managed quiescence lease is active; retry after it is released.",
+      "exitCode": 1,
+      "cancelled": true,
+      "truncated": false
+    }
+  },
+  "allowed": {
+    "id": "h2-3",
+    "type": "response",
+    "command": "bash",
+    "success": true,
+    "data": {
+      "output": "",
+      "exitCode": 0,
+      "cancelled": false,
+      "truncated": false
+    }
+  },
+  "evidence": {
+    "log": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h2/gate-lease/events.jsonl",
+    "stdout": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h2/gate-lease/stdout.txt"
+  }
+}
