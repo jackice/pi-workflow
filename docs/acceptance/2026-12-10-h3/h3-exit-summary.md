@@ -29,7 +29,7 @@
 - H2 Inline packed regression not rerun after H3 changes.
 - Finalize probe uses a synthetic delivery report, not the actual Complex SDD output.
 - Fixed since review: default managedCheck uses GateClient; check evidence persisted before claim release; packed SDD evidence regenerated; H2 Inline packed rerun.
-- Fixed all eight review P1s: GateClient managedCheck, durable check evidence before claim release, `workspace.recoverClaim`, packed identity/transcripts, H2 Inline packed rerun, finalize wired to SDD completion, red/green checks in review package, crash-safe finalize receipt. H3 Exit review rerun pending.
+- Fixed all eight review P1s: GateClient managedCheck, durable check evidence before claim release, `workspace.recoverClaim`, packed identity/transcripts, H2 Inline packed rerun, finalize wired to SDD completion, red/green checks in review package, crash-safe finalize receipt. H3 Exit review rerun pending. Packed evidence separated into `completed/result.json` and `a22/result.json` with candidateHead/transcript hashes; final review merges all package bodies.
 
 ## Verdict
 
