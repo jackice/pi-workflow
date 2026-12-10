@@ -55,6 +55,15 @@ async function waitFor(name, timeout = 10000) {
   }
   throw new Error(`timeout waiting for ${name}`);
 }
+async function waitForCount(name, count, timeout = 10000) {
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    const hits = events().filter((entry) => entry.event === name);
+    if (hits.length >= count) return hits[count - 1];
+    await sleep(50);
+  }
+  throw new Error(`timeout waiting for ${name} #${count}`);
+}
 let next = 0;
 function rpc(record, timeout = 15000) {
   const id = record.id ?? `h2-${++next}`;
@@ -99,7 +108,7 @@ try {
     const toolMarker = path.join(work, 'tool-bash-marker');
     const marker = path.join(work, 'user-bash-marker');
     await rpc({ type: 'prompt', message: 'run tool bash under lease' });
-    await waitFor('agent_settled', 10000);
+    await waitForCount('agent_settled', 1, 10000);
     const toolBlocked = existsSync(toolMarker) === false;
     blocked = await rpc({ type: 'bash', command: `echo H2_BASH > ${marker}` });
     const blockedMarker = existsSync(marker);
@@ -107,10 +116,14 @@ try {
     allowed = await rpc({ type: 'bash', command: `echo H2_BASH > ${marker}` });
     await sleep(300);
     const allowedMarker = existsSync(marker);
+    await rpc({ type: 'prompt', message: 'run tool bash after release' });
+    await waitForCount('agent_settled', 2, 10000);
+    const toolAllowed = existsSync(toolMarker);
     checks = {
       leaseGranted: granted.grant?.granted === true,
       blockedWhileLeased: blockedMarker === false && blocked.data?.cancelled === true && String(blocked.data?.output ?? '').includes('quiescence lease'),
       toolBlockedWhileLeased: toolBlocked,
+      toolAllowedAfterRelease: toolAllowed,
       releaseVisible: released.released?.released === true,
       allowedAfterRelease: allowedMarker === true,
       userBashSuccess: allowed.success === true,

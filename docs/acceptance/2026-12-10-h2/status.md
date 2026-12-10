@@ -31,6 +31,7 @@ H2 现有实现复用 v2.4 资产；本轮先收口 H2-02 的 Gate 真实入口�
 | 持 lease 时 tool_bash 阻断（真实模型 faux bash tool） | PASS |
 | release 回执可见 | PASS |
 | 释放后 user_bash 恢复执行 | PASS |
+| 释放后 tool_bash 恢复执行 | PASS |
 
 证据：`gate-lease/result.json`、`gate-lease/events.jsonl`、`gate-lease/stdout.txt`。
 
@@ -59,8 +60,20 @@ H2 现有实现复用 v2.4 资产；本轮先收口 H2-02 的 Gate 真实入口�
 
 证据：`gate-reload/result.json`。
 
+## Workflow 持权方丢失
+
+`probes/h2-holder-restart-probe.mjs`：命令 Plan 持有 Gate lease 时杀死 Workflow holder，再启动只读 Gate 查询进程。
+
+| 检查 | 结果 |
+|---|---|
+| 丢失前 lease active | PASS |
+| holder 被 SIGKILL | PASS |
+| 丢失后 Gate lease 仍 active/busy | PASS |
+| 无伪 plan completion | PASS |
+
+说明：Pi 的命令 reload 会等待活动 command 结束，无法在命令 Plan 运行中通过 `ctx.reload()` 中断持权方；因此本场景用进程丢失模拟“持权方 reload 丢 token”。证据：`holder-loss/result.json`。
+
 ## 下一步（H2-02 剩余）
 
-1. tool_bash 释放后允许执行（本轮已证阻断与 user_bash 恢复；tool_bash 恢复未断言）。
-2. Workflow 持权方 reload 丢 token、丢 grant ACK、仅收尾 recoverRelease。
-3. A19/A20/A34 产品证据；随后 H2-04 packed A12/A15/A21，再进入 H2-06。
+1. 丢 grant ACK、仅收尾 `recoverRelease` 的 packed 证据。
+2. A19/A20/A34 产品证据；随后 H2-04 packed A12/A15/A21，再进入 H2-06。

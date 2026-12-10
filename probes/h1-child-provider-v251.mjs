@@ -8,7 +8,8 @@ export async function register(runtime, manifest) {
     models: [{ id: manifest.model.id, reasoning: false }],
   });
   runtime.registerNativeProvider(faux.provider);
-  const delay = typeof manifest.task === 'string' && manifest.task.includes('H1_DELAY') ? 4000 : 0;
+  const configuredDelay = Number(process.env.H1_CHILD_DELAY_MS ?? '0');
+  const delay = Number.isFinite(configuredDelay) && configuredDelay > 0 ? configuredDelay : (typeof manifest.task === 'string' && manifest.task.includes('H1_DELAY') ? 4000 : 0);
   faux.setResponses([async (context) => {
     if (process.env.H1_CHILD_LOG) appendFileSync(process.env.H1_CHILD_LOG, `${JSON.stringify({ task: manifest.task, messages: context.messages })}\n`);
     if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
