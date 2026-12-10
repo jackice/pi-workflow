@@ -44,7 +44,7 @@ function rpcFor(agentDir, cwd, fixture) {
     '--mode', 'rpc', '--agent-dir', agentDir, '--session-dir', path.join(agentDir, 'sessions'),
     '--model', model, '--tools', 'workflow,task',
     '-e', parentProbe, '-e', gateDriver, '-e', gateBundle, '-e', workflowBundle, '-e', subagentsBundle,
-  ], { cwd, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir, PI_WORKFLOW_ANNOTATE: 'off', H1_FAUX: '1', H1_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', H1_LOG: path.join(agentDir, 'h1-events.jsonl'), H1_RESPONSES: JSON.stringify([{ calls: [{ name: 'workflow', args: { action: 'sdd_run', path: path.join(agentDir, 'h7-sdd-config.json') } }] }, 'DONE', { calls: [{ name: 'workflow', args: { action: 'sdd_run', path: path.join(agentDir, 'h7-sdd-config.json') } }] }, 'DONE']), H3_GATE_STATE: path.join(agentDir, 'gate-state.json'), H3_WORKFLOW_REPO: '/Users/jackice/dev/src/github.com/jackice/pi-workflow', PI_SUBAGENTS_TEST_HOOKS: '1', PI_SUBAGENTS_TEST_PROVIDER_MODULE: childProvider, H3_CHILD_LOG: path.join(agentDir, 'h3-child.jsonl') }, stdio: ['pipe', 'pipe', 'pipe'] });
+  ], { cwd, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir, PI_WORKFLOW_ANNOTATE: 'off', H1_FAUX: '1', H1_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', H1_LOG: path.join(agentDir, 'h1-events.jsonl'), H1_RESPONSES: JSON.stringify([{ calls: [{ name: 'workflow', args: { action: 'sdd_run', path: path.join(agentDir, 'h7-sdd-config.json') } }] }, 'DONE', { calls: [{ name: 'workflow', args: { action: 'sdd_run', path: path.join(agentDir, 'h7-sdd-config.json') } }] }, 'DONE']), H3_GATE_STATE: path.join(agentDir, 'gate-state.json'), H3_LOG: path.join(agentDir, 'h3-gate-events.jsonl'), H3_WORKFLOW_REPO: '/Users/jackice/dev/src/github.com/jackice/pi-workflow', PI_SUBAGENTS_TEST_HOOKS: '1', PI_SUBAGENTS_TEST_PROVIDER_MODULE: childProvider, H3_CHILD_LOG: path.join(agentDir, 'h3-child.jsonl') }, stdio: ['pipe', 'pipe', 'pipe'] });
   const pending = new Map();
   const notes = [];
   const events = [];
@@ -160,9 +160,10 @@ async function runFixture(name, tasks, checks, allowedPaths, integrationCheck) {
       await sleep(300);
     }
     await rpc.command('prompt', { message: '/h3-hold' }, 30000);
+    const workflowEndsBefore = rpc.events.filter((event) => event.type === 'tool_execution_end' && event.toolName === 'workflow').length;
     await rpc.command('prompt', { message: `Call the workflow tool exactly once with action "sdd_run" and path "${configFile}". Do not call any other tool. After it returns, reply DONE.` }, 60000);
-    await rpc.waitSettled();
-    const busyNote = rpc.events.filter((event) => event.type === 'tool_execution_end' && event.toolName === 'workflow').map((event) => event.result?.content?.map((item) => item.text ?? '').join('')).find((text) => typeof text === 'string' && text.includes('SDD_GATE_BUSY')) ?? '';
+    await sleep(1500);
+    const busyNote = rpc.events.filter((event) => event.type === 'tool_execution_end' && event.toolName === 'workflow').slice(workflowEndsBefore).map((event) => event.result?.content?.map((item) => item.text ?? '').join('')).find((text) => typeof text === 'string' && text.includes('SDD_GATE_BUSY')) ?? '';
     await rpc.command('prompt', { message: '/h3-release' }, 30000);
     await rpc.command('prompt', { message: `Call the workflow tool exactly once with action "sdd_run" and path "${configFile}". Do not call any other tool. After it returns, reply DONE.` }, 60000);
     await rpc.waitSettled();

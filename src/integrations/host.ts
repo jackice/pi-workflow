@@ -11,6 +11,7 @@ import type { HostRuntimeOwner, HostRuntimePorts, HostRuntimeWorkspace } from '.
 import type { PlanCoverageSpec } from '../plan/coverage.ts';
 import { runCommandPlan, type CommandPlanResult, type PlanDelegationPort, type PlanLeasePort } from '../plan/runner.ts';
 import { evaluateGates, type GateContext } from '../core/gates.ts';
+import { createGateClient } from './gate.ts';
 import { evaluateTransitionGates } from '../execution/gate-orchestration.ts';
 import { GateResultsStore } from '../storage/gate-results.ts';
 import { RepairLoop, type RepairSnapshot } from '../execution/repair-loop.ts';
@@ -695,7 +696,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
               async release(input: { claimRef: string; token: string }) { await runtimePorts.releaseWorkspaceClaim({ operationId: `sdd-check-release-${randomUUID()}`, ref: runtimeWorkspace.ref, claimToken: input.token }); },
             },
           };
-          const result = await runSddFromConfig({ config, agentDir: deps.agentDir, runDir: state.controller?.runDir ?? deps.agentDir, approvals: prepared.approved, executeTask: (agent, task, name) => executeHostTask(ctx, agent, task, name), ...(managedCheck === undefined ? {} : { managedCheck }), ...(deps.gate === undefined ? {} : { gate: deps.gate }) });
+          const sddGate = deps.gate ?? (() => { try { return createGateClient(pi as never); } catch { return undefined; } })();
+          const result = await runSddFromConfig({ config, agentDir: deps.agentDir, runDir: state.controller?.runDir ?? deps.agentDir, approvals: prepared.approved, executeTask: (agent, task, name) => executeHostTask(ctx, agent, task, name), ...(managedCheck === undefined ? {} : { managedCheck }), ...(sddGate === undefined ? {} : { gate: sddGate }) });
           const file = writeSddResult(state.controller?.runDir ?? deps.agentDir, result);
           return text(JSON.stringify({ ...result, evidenceFile: file }, null, 2), { ...result, evidenceFile: file }, result.status !== 'completed');
         } finally {

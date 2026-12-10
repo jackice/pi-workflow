@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "schema": "h7-packed-sdd@1",
+  "model": "faux-h1/faux-1",
+  "results": [
+    {
+      "name": "feature-simple",
+      "status": "blocked",
+      "reasons": [
+        "SDD_GATE_BUSY: approval or execution is still in flight"
+      ],
+      "a22GateBusyBlocked": true,
+      "completed": [],
+      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-LqSW1C/subagents/runtime-v2/worktrees/c0946e0c-9346-5f3c-b319-c06523a39b5d",
+      "resultFile": "result-1796911940513.json",
+      "result": {
+        "status": "blocked",
+        "reasons": [
+          "SDD_GATE_BUSY: approval or execution is still in flight"
+        ],
+        "completed": [],
+        "approvals": [
+          {
+            "kind": "scope",
+            "targetDigest": "73e13baaf61731b02a46d35f19fc905f8676096db46e6941f5fa13193fa624a5",
+            "revision": 1
+          },
+          {
+            "kind": "spec",
+            "targetDigest": "feb99a17765ec1c2f5092d14a777fccdbb7d8f5229d912755f9ad65b63e92be9",
+            "revision": 1
+          },
+          {
+            "kind": "plan",
+            "targetDigest": "9cc88957e94a00ae9e4018e49a22ac9f82ecd5d4a998621f8a2ceced91334e88",
+            "revision": 1
+          },
+          {
+            "kind": "check-manifest",
+            "targetDigest": "a43674c439bb7f01e4bc20775e5f016c20c912da41dc359ff5d83cf4b8919da4",
+            "revision": 1
+          }
+        ],
+        "evidence": {}
+      },
+      "usage": {
+        "mainModel": {
+          "input": 0,
+          "output": 34,
+          "cacheRead": 980,
+          "cacheWrite": 1254,
+          "totalTokens": 2268,
+          "cost": 0
+        },
+        "nestedTasks": {
+          "modelRequests": 0,
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0
+        }
+      },
+      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-LqSW1C"
+    },
+    {
+      "name": "complex-two-task",
+      "status": "blocked",
+      "reasons": [
+        "SDD_GATE_BUSY: approval or execution is still in flight"
+      ],
+      "a22GateBusyBlocked": true,
+      "completed": [],
+      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-mDMy21/subagents/runtime-v2/worktrees/664ec543-07fa-5d0f-9fbb-de005feefc49",
+      "resultFile": "result-1796911945710.json",
+      "result": {
+        "status": "blocked",
+        "reasons": [
+          "SDD_GATE_BUSY: approval or execution is still in flight"
+        ],
+        "completed": [],
+        "approvals": [
+          {
+            "kind": "scope",
+            "targetDigest": "da765c06ba857b4dbbcc8445db0a8b79461c57568793350a4db0aca8cbe605f4",
+            "revision": 1
+          },
+          {
+            "kind": "spec",
+            "targetDigest": "f16636c229b5239f77cf81702e4fd5ed08b997d80e705c032a89347eaf55c356",
+            "revision": 1
+          },
+          {
+            "kind": "plan",
+            "targetDigest": "24673362381af25d60d0b87b3b4ecf1eece31feab43dfc9f3eb5fc38ccbb92e6",
+            "revision": 1
+          },
+          {
+            "kind": "check-manifest",
+            "targetDigest": "37f11d43d119b2d0d6425e72f3d14564c13880a297027359bf4537ae9d4ed00b",
+            "revision": 1
+          }
+        ],
+        "evidence": {}
+      },
+      "usage": {
+        "mainModel": {
+          "input": 0,
+          "output": 34,
+          "cacheRead": 980,
+          "cacheWrite": 1254,
+          "totalTokens": 2268,
+          "cost": 0
+        },
+        "nestedTasks": {
+          "modelRequests": 0,
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0
+        }
+      },
+      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-mDMy21"
+    }
+  ],
+  "ok": false,
+  "generatedAt": "2026-12-10T14:12:28.417Z",
+  "builds": {
+    "workflowBundleSha256": "745e92ae20fe70c183b0ad74021ba789ef775d714e25c1725d6e5149f9201d31",
+    "subagentsBundleSha256": "c3264ff452ed0eb4748d157b4c562ddc19b5e395ab427f89e25f80874c9ed414",
+    "approvalGate": "not_loaded"
+  },
+  "versions": {
+    "pi": "1.9.0",
+    "node": "v25.9.0"
+  }
+}
