@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
 import { createWorkflowHost } from './src/integrations/host.ts';
@@ -40,7 +41,7 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
       ? { goalDigest: createHash('sha256').update(input.goal).digest('hex'), scopeDigest: createHash('sha256').update(input.goal).digest('hex') }
       : undefined,
     repair: { maxRounds: 3 },
-    ...(process.env.PI_WORKFLOW_AUTO_BUGFIX === '1' ? { autoBugFix: async (ctx: { cwd: string }, run: { id: string }) => {
+    ...(process.env.PI_WORKFLOW_AUTO_BUGFIX === '1' ? { autoBugFixAvailable: (ctx: { cwd: string }) => ['calc.js', 'calc.fixed.js', 'test.mjs'].every((file) => existsSync(path.join(ctx.cwd, file))), autoBugFix: async (ctx: { cwd: string }, run: { id: string }) => {
       const evidenceDir = path.join(agentDir, 'auto-bugfix', run.id);
       return runH2E2E({ root: ctx.cwd, evidenceDir, outputFile: path.join(evidenceDir, 'result.json'), run: run as never });
     } } : {}),

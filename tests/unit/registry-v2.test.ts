@@ -36,3 +36,11 @@ test('[H2-06] registry rejects unknown/duplicate and direct overrides are whole 
   const replaced = registry.get('translate');
   assert.equal(replaced?.kind === 'direct' ? replaced.instructions : '', 'custom translation instructions');
 });
+
+test('[V09] ordinary questions with fix/error do not auto-activate Bug Fix', () => {
+  assert.equal(autoWorkflowId('how do I fix my sleep schedule?'), 'chat');
+  assert.equal(autoWorkflowId('fix my sleep schedule'), 'chat');
+  assert.equal(autoWorkflowId('what does this error mean?'), 'chat');
+  assert.equal(autoWorkflowId('fix the broken parser'), 'bug-fix');
+  assert.equal(autoWorkflowId('修复解析错误'), 'bug-fix');
+});

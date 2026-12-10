@@ -63,6 +63,7 @@ export interface WorkflowHostDeps {
   annotate?: boolean | 'auto';
   runtime?: HostRuntimePorts | undefined;
   /** H2-06 fixture：自动 Bug Fix 的真实执行端口；缺省不伪造完成。 */
+  autoBugFixAvailable?: ((ctx: HostContext) => boolean) | undefined;
   autoBugFix?: ((ctx: HostContext, run: WorkflowRun) => Promise<{ status: 'completed' | 'failed'; reasons: readonly string[]; evidenceIds?: readonly string[]; gateContext?: GateContext }>) | undefined;
   approvalUI?: (ctx: HostContext, input: { requestId: string; kind: ApprovalKind; title: string; content: string; displayedDigest: string }) => Promise<{ decision: 'approve' } | { decision: 'reject' } | { decision: 'close' } | { decision: 'feedback'; text: string } | undefined>;
   plan?: {
@@ -96,6 +97,7 @@ export interface WorkflowHostState {
   planResult?: CommandPlanResult | undefined;
   planGoal?: string | undefined;
   sameBatchBarrier?: boolean | undefined;
+  pendingActivation?: { workflowId: string; goal: string } | undefined;
   scopeAuthorized?: boolean | undefined;
   scopeRequired?: boolean | undefined;
   scopeDigest?: string | undefined;
@@ -559,15 +561,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         const definition = deps.registry.get(workflowId);
         if (definition === undefined) return text(`unknown workflow: ${workflowId}`, null, true);
         if (definition.kind === 'direct') return text(JSON.stringify({ status: 'selected', workflowId, kind: 'direct', instructions: definition.instructions }, null, 2), definition);
-        if (state.store !== undefined) return text('an active workflow already exists', null, true);
+        if (state.store !== undefined || state.pendingActivation !== undefined) return text('an active workflow already exists', null, true);
         const goal = typeof params.goal === 'string' && params.goal.trim().length > 0 ? params.goal.trim() : 'workflow selection';
-        try {
-          const created = await create({ goal, plan: false, playbookId: definition.playbook.id }, ctx);
-          state.scopeRequired = true;
-          return text(JSON.stringify({ status: 'activated', workflowId, runId: created.id, playbookId: created.playbookId }, null, 2), created);
-        } catch (error) {
-          return text(error instanceof Error ? error.message : String(error), null, true);
-        }
+        state.pendingActivation = { workflowId, goal };
+        return text(JSON.stringify({ status: 'activation_pending', workflowId }, null, 2), null);
       }
       const run = current();
       if (run === undefined) return text('no active workflow', null, true);
@@ -780,6 +777,9 @@ ${selection.definition.instructions}
 Available workflows: ${catalog}`,
       };
     }
+    if (deps.autoBugFixAvailable !== undefined && !deps.autoBugFixAvailable(ctx)) {
+      return { systemPrompt: `${event.systemPrompt}\n\n## Workflow selection: chat (fallback)\n\nAuto bug-fix is unavailable in this workspace; answering without a managed run.` };
+    }
     try {
       const created = await create({ goal, plan: false, playbookId: selection.definition.playbook.id }, ctx);
       const autoInlineRoots = deps.autoInline?.roots ?? [];
@@ -890,6 +890,14 @@ Managed workflow activated. Available workflows: ${catalog}`,
 
   pi.on('agent_settled', async (_event, ctx) => {
     state.sameBatchBarrier = false;
+    if (state.pendingActivation !== undefined && state.store === undefined) {
+      const pending = state.pendingActivation;
+      state.pendingActivation = undefined;
+      const definition = deps.registry?.get(pending.workflowId);
+      if (definition?.kind === 'managed') {
+        try { await create({ goal: pending.goal, plan: false, playbookId: definition.playbook.id }, ctx); state.scopeRequired = true; } catch { /* activation failure stays unactivated */ }
+      }
+    }
     if (state.store === undefined || state.playbook === undefined) return;
     const run = current();
     const handoff = run?.pendingHandoff;

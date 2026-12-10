@@ -814,6 +814,8 @@ test('[H2-06] select tool activates managed workflow and same-batch writes are b
     await handlers.get('session_start')?.({}, ctx);
     const selected = await tools.get('workflow')?.execute('select-1', { action: 'select', workflowId: 'bug-fix', goal: 'fix bug' }, undefined, undefined, ctx) as { isError?: boolean; content?: Array<{ text?: string }> };
     assert.equal(selected.isError, false);
+    assert.equal((host.state as { pendingActivation?: unknown }).pendingActivation !== undefined, true);
+    await handlers.get('agent_settled')?.({}, ctx);
     assert.equal((host.state as { store?: { load(): { playbookId: string } } }).store?.load().playbookId, 'bug-fix-simple');
 
     await handlers.get('message_end')?.({ message: { role: 'assistant', content: [{ type: 'toolCall', name: 'workflow' }, { type: 'toolCall', name: 'edit' }] } }, ctx);
@@ -898,10 +900,10 @@ test('[H2-06] terminal run is cleared before a new auto activation', async () =>
     });
     const { ctx } = context();
     await handlers.get('session_start')?.({}, ctx);
-    await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix one', systemPrompt: 'BASE' }, ctx);
+    await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix broken parser', systemPrompt: 'BASE' }, ctx);
     const firstId = (host.state as { store?: { load(): { id: string } } }).store?.load().id;
     await commands.get('workflow')?.('cancel', ctx);
-    await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix two', systemPrompt: 'BASE' }, ctx);
+    await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix broken parser', systemPrompt: 'BASE' }, ctx);
     const secondId = (host.state as { store?: { load(): { id: string } } }).store?.load().id;
     assert.notEqual(secondId, firstId);
   } finally {
