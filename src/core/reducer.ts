@@ -68,6 +68,11 @@ export interface WorkflowRun {
   blockReason?: string;
 }
 
+export interface CompletionProof {
+  readonly gates: { readonly G3: 'pass'; readonly G4: 'pass'; readonly G5: 'pass' };
+  readonly packageDigest: string;
+}
+
 export type WorkflowEvent =
   | { type: 'DISPATCH'; operationId: string; members: number; requested: number; expectedRevision?: number }
   | { type: 'BIND_RECEIPT'; operationId: string; requestDigest: string; members: ReceiptRecord['members']; expectedRevision?: number }
@@ -79,7 +84,7 @@ export type WorkflowEvent =
   | { type: 'REQUEST_HANDOFF'; requestId: string; stageId: string; step: string; expectedRevision?: number }
   | { type: 'CONSUME_HANDOFF'; requestId: string; stageId: string; step: string; expectedRevision?: number }
   | { type: 'BLOCK'; reason: string; expectedRevision?: number }
-  | { type: 'COMPLETE'; evidenceIds: readonly string[]; expectedRevision?: number };
+  | { type: 'COMPLETE'; evidenceIds: readonly string[]; completionProof: CompletionProof; expectedRevision?: number };
 
 export interface Effect {
   readonly kind: 'delegate';
@@ -277,6 +282,8 @@ export function reduce(run: WorkflowRun, event: WorkflowEvent): { run: WorkflowR
     }
     case 'COMPLETE': {
       if (event.evidenceIds.length === 0) throw new InvalidTransitionError('INVALID_TRANSITION', 'completion requires evidence');
+      if (event.completionProof.gates.G3 !== 'pass' || event.completionProof.gates.G4 !== 'pass' || event.completionProof.gates.G5 !== 'pass') throw new InvalidTransitionError('INVALID_TRANSITION', 'completion requires passing G3/G4/G5');
+      if (!/^[0-9a-f]{64}$/u.test(event.completionProof.packageDigest)) throw new InvalidTransitionError('INVALID_TRANSITION', 'completion requires package digest');
       let current = run;
       for (const target of ['running', 'finalizing', 'completed'] as const) {
         if (current.status === target) continue;

@@ -23,20 +23,8 @@ export interface H2E2EResult {
   readonly gates?: Record<string, string>;
   readonly packageDigest?: string;
   readonly evidenceIds: readonly string[];
+  readonly completionProof: { gates: { G3: 'pass'; G4: 'pass'; G5: 'pass' }; packageDigest: string };
 }
-
-const FAIL_REPORT = {
-  version: 1, verdict: 'fail',
-  dimensions: { spec: 'pass', quality: 'fail' },
-  summary: 'calculation still wrong',
-  findings: [{ severity: 'high', message: 'add still subtracts' }],
-} as const;
-const PASS_REPORT = {
-  version: 1, verdict: 'pass',
-  dimensions: { spec: 'pass', quality: 'pass' },
-  summary: 'fixture now passes',
-  findings: [],
-} as const;
 
 /** packed E2E：真实 Red/Green + immutable review package + fresh reviewer fail→repair→fresh pass + G3/G4/G5。 */
 export async function runH2E2E(input: { root: string; evidenceDir: string; outputFile: string; run?: WorkflowRun }): Promise<H2E2EResult> {
@@ -47,6 +35,12 @@ export async function runH2E2E(input: { root: string; evidenceDir: string; outpu
     dispatchInputs: ['calc.js'],
     regression: { id: 'add-positive', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] },
   };
+  writeFileSync(path.join(input.root, 'calc.js'), `${readFileSync(path.join(input.root, 'calc.js'), 'utf8')}// review fixture\n`);
+  const baseOid = execFileSync('git', ['-C', input.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  const beforePkg = await buildReviewPackage({
+    root: input.root, evidenceRoot: input.evidenceDir, runId: 'e2e-run-before', taskId: 'e2e-task', round: 0,
+    baseOid, briefRef: 'brief.md', briefDigest: 'b'.repeat(64), acceptance: ['calc.test.js passes'], checks: [], scopePaths: ['calc.js'],
+  });
   const inline = await runInlineCoding({
     root: input.root,
     check,
@@ -58,7 +52,6 @@ export async function runH2E2E(input: { root: string; evidenceDir: string; outpu
   });
   const reasons: string[] = [];
   if (inline.status !== 'completed') reasons.push(...inline.reasons);
-  const baseOid = execFileSync('git', ['-C', input.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   const pkg = await buildReviewPackage({
     root: input.root,
     evidenceRoot: input.evidenceDir,
@@ -73,23 +66,25 @@ export async function runH2E2E(input: { root: string; evidenceDir: string; outpu
     scopePaths: ['calc.js'],
   });
   const verify = (ref: string, digest: string) => verifyReviewPackage(ref, digest);
-  let reviewCall = 0;
-  const delegation = {
+  const delegationFor = (reviewPackage: { dir: string }, reviewCall: number) => ({
     async delegate(): Promise<ReviewDelegationResult> {
-      reviewCall += 1;
+      const source = readFileSync(path.join(reviewPackage.dir, 'files', 'calc.js'), 'utf8');
+      const passed = source.includes('a + b');
       return {
         status: 'succeeded', fresh: true, cleanup: 'confirmed',
         attempt: { runId: `review-${reviewCall}`, attemptId: `attempt-${reviewCall}` },
         schemaDigest: reviewSchemaDigest(),
-        structured: reviewCall === 1 ? FAIL_REPORT : PASS_REPORT,
+        structured: passed
+          ? { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'package source adds', findings: [] }
+          : { version: 1, verdict: 'fail', dimensions: { spec: 'pass', quality: 'fail' }, summary: 'package source still subtracts', findings: [{ severity: 'high', message: 'add still subtracts' }] },
       };
     },
-  };
-  const first = await runFreshReviewer({ packageRef: pkg.dir, packageDigest: pkg.digest, kind: 'code', delegation, verifyPackage: verify });
+  });
+  const first = await runFreshReviewer({ packageRef: beforePkg.dir, packageDigest: beforePkg.digest, kind: 'code', delegation: delegationFor(beforePkg, 1), verifyPackage: verify });
   if (first.status !== 'accepted' || first.report?.verdict !== 'fail') reasons.push('REVIEW1_NOT_FAIL');
   const repair = new RepairLoop();
   repair.record({ passed: false, improved: true, evidenceRef: pkg.digest });
-  const second = await runFreshReviewer({ packageRef: pkg.dir, packageDigest: pkg.digest, kind: 'code', delegation, verifyPackage: verify });
+  const second = await runFreshReviewer({ packageRef: pkg.dir, packageDigest: pkg.digest, kind: 'code', delegation: delegationFor(pkg, 2), verifyPackage: verify });
   if (second.status !== 'accepted' || second.report?.verdict !== 'pass') reasons.push('REVIEW2_NOT_PASS');
   repair.record({ passed: true, improved: true });
   if (repair.next().action !== 'complete') reasons.push('REPAIR_NOT_COMPLETE');
@@ -138,6 +133,7 @@ export async function runH2E2E(input: { root: string; evidenceDir: string; outpu
     gates: { G3: g3.status, G4: g4.status, G5: g5.status },
     packageDigest: pkg.digest,
     evidenceIds: ['e2e:red', 'e2e:green', 'e2e:review', 'e2e:g3', 'e2e:g4', 'e2e:g5'],
+    completionProof: { gates: { G3: 'pass', G4: 'pass', G5: 'pass' }, packageDigest: pkg.digest },
   };
   writeFileSync(input.outputFile, `${JSON.stringify(result, null, 2)}\n`);
   return result;

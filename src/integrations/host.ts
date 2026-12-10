@@ -63,7 +63,7 @@ export interface WorkflowHostDeps {
   annotate?: boolean | 'auto';
   runtime?: HostRuntimePorts | undefined;
   /** H2-06 fixture：自动 Bug Fix 的真实执行端口；缺省不伪造完成。 */
-  autoBugFix?: ((ctx: HostContext, run: WorkflowRun) => Promise<{ status: 'completed' | 'failed'; reasons: readonly string[]; evidenceIds?: readonly string[] }>) | undefined;
+  autoBugFix?: ((ctx: HostContext, run: WorkflowRun) => Promise<{ status: 'completed' | 'failed'; reasons: readonly string[]; evidenceIds?: readonly string[]; completionProof?: { gates: { G3: 'pass'; G4: 'pass'; G5: 'pass' }; packageDigest: string } }>) | undefined;
   approvalUI?: (ctx: HostContext, input: { requestId: string; kind: ApprovalKind; title: string; content: string; displayedDigest: string }) => Promise<{ decision: 'approve' } | { decision: 'reject' } | { decision: 'close' } | { decision: 'feedback'; text: string } | undefined>;
   plan?: {
     spec: PlanCoverageSpec;
@@ -790,7 +790,7 @@ Available workflows: ${catalog}`,
       state.scopeAuthorized = preauthorized;
       if (deps.autoBugFix !== undefined && created.playbookId.startsWith('bug-fix')) {
         const executed = await deps.autoBugFix(ctx, created);
-        if (executed.status === 'completed' && (executed.evidenceIds?.length ?? 0) > 0) apply({ type: 'COMPLETE', evidenceIds: executed.evidenceIds as readonly string[] }, ctx);
+        if (executed.status === 'completed' && (executed.evidenceIds?.length ?? 0) > 0 && executed.completionProof !== undefined) apply({ type: 'COMPLETE', evidenceIds: executed.evidenceIds as readonly string[], completionProof: executed.completionProof }, ctx);
         else apply({ type: 'BLOCK', reason: executed.reasons.join(',') || 'AUTO_BUGFIX_UNPROVEN' }, ctx);
       }
     } catch {

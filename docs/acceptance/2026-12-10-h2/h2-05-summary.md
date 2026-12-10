@@ -2,6 +2,8 @@
 
 ## Environment
 - pi-workflow packed tarball: `jackice-pi-workflow-0.2.0.tgz`
+- tarball SHA-256: `8e4874e7cfe29f01ea0e9143a3e0fe5e3705c8c6f84e859ca646eaa33757aedc`
+- candidate HEAD: `d519eba`
 - model: faux (`packed E2E` command path makes no model request)
 - evidence: `packed-e2e/result.json`
 

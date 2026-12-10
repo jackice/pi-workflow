@@ -1,5 +1,6 @@
 import { spawn, spawnSync, execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +9,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '..');
 const subagents = path.resolve(repo, '../pi-subagents');
 const work = path.join(repo, '.h2');
-const evidence = path.join(repo, 'docs/acceptance/2026-12-08-h2/e2e');
+const evidence = path.join(repo, 'docs/acceptance/2026-12-10-h2/packed-e2e');
 const pi = '/Users/jackice/.bun/bin/pi';
 
 function preparePack() {
@@ -25,7 +26,7 @@ function preparePack() {
   rmSync(dest, { recursive: true, force: true });
   mkdirSync(path.dirname(dest), { recursive: true });
   cpSync(path.join(extract, 'package'), dest, { recursive: true });
-  return { tarball: path.join(packDir, name), entry: path.join(dest, 'bundle/index.js') };
+  return { tarball: path.join(packDir, name), entry: path.join(dest, 'bundle/index.js'), sha256: createHash('sha256').update(readFileSync(path.join(packDir, name))).digest('hex') };
 }
 
 function prepareTarget(name) {
@@ -102,6 +103,8 @@ async function main() {
   const summary = {
     generatedAt: new Date().toISOString(),
     tarball: path.basename(pack.tarball),
+    tarballSha256: pack.sha256,
+    head: execFileSync('git', ['-C', repo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
     runs,
     restarted,
     interrupted,
