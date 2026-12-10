@@ -16,6 +16,12 @@
 3. Wire managed check claim ordering: Gate lease -> workspace write claim -> spawn; reverse release.
 4. Add crash/restart recovery tests and old-token rejection.
 
+## Progress
+
+- Facade v2 exposes `workspace.inspect`, `workspace.claim`, `workspace.releaseClaim`.
+- Contract test covers inspect/claim/release before close.
+- pi-subagents tests: 579/579.
+
 ## Next
 
-Start with Facade v2 methods and contract tests; do not change worktree behavior yet.
+Add pi-workflow runtime ports and Gate lease ordering.
