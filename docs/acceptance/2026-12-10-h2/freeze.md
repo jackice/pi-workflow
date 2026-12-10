@@ -1,10 +1,10 @@
 # H2 Candidate Freeze
 
-- Code HEAD: `a542a82`
+- Code HEAD: `19064a03380e816336f73cb90afa09ace4415c01`
 - Docs/evidence HEAD: `a22a4f9` (later docs-only)
-- Packed tarball SHA-256: `a39ea1c8d1ace470254423365e80bc956d338d0663d9eb1cba314dc60eba412f`
-- packed head recorded in evidence: `a542a82`
-- Tests: `npm test` 193/193
+- Packed tarball SHA-256: `487cc796e00140da6812cb04ac9fb60ab4051e2a07be258c483f58f795a58202`
+- packed head recorded in evidence: `19064a03380e816336f73cb90afa09ace4415c01`
+- Tests: `npm test` 194/194
 - H2 Exit: PASS (H2 scope)
 
 ## P1 status
