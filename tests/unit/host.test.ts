@@ -891,3 +891,37 @@ test('[H2-06] terminal run is cleared before a new auto activation', async () =>
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('[H2-06] autoInline preauthorization is root-bound and can be disabled', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-inline-'));
+  try {
+    const playbooks = new PlaybookRegistry(builtinPlaybooks());
+    const registry = new WorkflowRegistryV2({ playbooks, managed: [bugFixFixture()] });
+    const create = (autoInline: { enabled: boolean; roots?: string[] } | undefined) => {
+      const fake = fakePi();
+      const host = createWorkflowHost(fake.api as never, {
+        agentDir: dir, playbooks, defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command',
+        registry, autoActivate: true, ...(autoInline === undefined ? {} : { autoInline }),
+      });
+      return { fake, host };
+    };
+    const { ctx } = context();
+    const enabled = create({ enabled: true, roots: ['/tmp/work'] });
+    await enabled.fake.handlers.get('session_start')?.({}, ctx);
+    await enabled.fake.handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix broken parser', systemPrompt: 'BASE' }, ctx);
+    assert.equal((enabled.host.state as { scopeAuthorized?: boolean }).scopeAuthorized, true);
+    const enabledEdit = enabled.fake.handlers.get('tool_call')?.({ toolName: 'edit', input: { path: 'x' } }, ctx) as { reason?: string } | undefined;
+    assert.doesNotMatch(enabledEdit?.reason ?? '', /SCOPE_AUTHORIZATION_REQUIRED/);
+
+    for (const autoInline of [undefined, { enabled: true, roots: ['/other/root'] }]) {
+      const blocked = create(autoInline as never);
+      await blocked.fake.handlers.get('session_start')?.({}, ctx);
+      await blocked.fake.handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix broken parser', systemPrompt: 'BASE' }, ctx);
+      assert.equal((blocked.host.state as { scopeAuthorized?: boolean }).scopeAuthorized, false);
+      const edit = blocked.fake.handlers.get('tool_call')?.({ toolName: 'edit', input: { path: 'x' } }, ctx) as { reason?: string } | undefined;
+      assert.match(edit?.reason ?? '', /SCOPE_AUTHORIZATION_REQUIRED/);
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

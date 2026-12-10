@@ -49,6 +49,8 @@ export interface WorkflowHostDeps {
   registry?: WorkflowRegistryV2;
   autoActivate?: boolean;
   selection?: SelectionPolicy;
+  /** H2-06/V11 fixture：预授权 autoInline 根；缺省不预授权写。 */
+  autoInline?: { enabled: boolean; roots?: readonly string[] };
   proposedRisk?: Risk;
   riskSignals?: RiskSignals | ((ctx: HostContext, input: { goal: string; plan: boolean }) => RiskSignals);
   /** 启动入口证据；返回 undefined 表示该启动不启用 H4 门禁。 */
@@ -768,7 +770,10 @@ Available workflows: ${catalog}`,
     }
     try {
       const created = await create({ goal, plan: false, playbookId: selection.definition.playbook.id }, ctx);
-      state.scopeRequired = true;
+      const autoInlineRoots = deps.autoInline?.roots ?? [];
+      const preauthorized = deps.autoInline?.enabled === true && (autoInlineRoots.length === 0 || autoInlineRoots.some((root) => path.resolve(ctx.cwd).startsWith(path.resolve(root))));
+      state.scopeRequired = !preauthorized;
+      state.scopeAuthorized = preauthorized;
       if (deps.autoBugFix !== undefined && created.playbookId.startsWith('bug-fix')) {
         const executed = await deps.autoBugFix(ctx, created);
         if (executed.status === 'completed') apply({ type: 'COMPLETE' }, ctx);
