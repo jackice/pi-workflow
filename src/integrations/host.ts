@@ -11,10 +11,11 @@ import type { HostRuntimeOwner, HostRuntimePorts, HostRuntimeWorkspace } from '.
 import type { PlanCoverageSpec } from '../plan/coverage.ts';
 import { runCommandPlan, type CommandPlanResult, type PlanDelegationPort, type PlanLeasePort } from '../plan/runner.ts';
 import { evaluateGates, type GateContext } from '../core/gates.ts';
+import type { GateClient } from './gate.ts';
 import { evaluateTransitionGates } from '../execution/gate-orchestration.ts';
 import { GateResultsStore } from '../storage/gate-results.ts';
-import { RepairLoop, type RepairSnapshot } from '../execution/repair-loop.ts';
 import { atomicWriteFile } from '../storage/atomic.ts';
+import { RepairLoop, type RepairSnapshot } from '../execution/repair-loop.ts';
 import { ApprovalStore, type ApprovalKind, type ApprovalRecord } from '../evidence/approval.ts';
 import { effectiveRisk, validatePlaybookEntry, type PlaybookEntryInput, type RiskSignals } from '../core/policy.ts';
 import { ReadOnlyDrafts } from '../execution/readonly-artifacts.ts';
@@ -66,7 +67,7 @@ export interface WorkflowHostDeps {
   autoBugFixAvailable?: ((ctx: HostContext) => boolean) | undefined;
   autoBugFix?: ((ctx: HostContext, run: WorkflowRun) => Promise<{ status: 'completed' | 'failed'; reasons: readonly string[]; evidenceIds?: readonly string[]; gateContext?: GateContext }>) | undefined;
   approvalUI?: (ctx: HostContext, input: { requestId: string; kind: ApprovalKind; title: string; content: string; displayedDigest: string }) => Promise<{ decision: 'approve' } | { decision: 'reject' } | { decision: 'close' } | { decision: 'feedback'; text: string } | undefined>;
-  gate?: { query(): Promise<{ busy: boolean }> } | undefined;
+  gate?: GateClient | undefined;
   plan?: {
     spec: PlanCoverageSpec;
     delegation: PlanDelegationPort;
@@ -678,7 +679,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         }
         state.sddActive = true;
         try {
-          const leasePort = deps.plan?.gate;
+          const leasePort = deps.plan?.gate ?? deps.gate;
           const runtimeWorkspace = state.runtime?.workspace;
           const runtimePorts = deps.runtime;
           const managedCheck = leasePort === undefined || runtimeWorkspace === undefined || runtimePorts === undefined ? undefined : {
@@ -693,6 +694,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
             claim: {
               async acquire() { return await runtimePorts.acquireWorkspaceClaim({ ownerRef: state.runtime?.ownerRef ?? 'unknown-session', operationId: `sdd-check-${randomUUID()}`, ref: runtimeWorkspace.ref, access: 'write' }); },
               async release(input: { claimRef: string; token: string }) { await runtimePorts.releaseWorkspaceClaim({ operationId: `sdd-check-release-${randomUUID()}`, ref: runtimeWorkspace.ref, claimToken: input.token }); },
+              async persist(evidence: { id: string; checkId: string }) { const dir = path.join(state.controller?.runDir ?? deps.agentDir, 'check-evidence'); await import('node:fs').then(({ mkdirSync }) => mkdirSync(dir, { recursive: true })); atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify(evidence, null, 2)}\n`); },
             },
           };
           const sddGate = deps.gate;

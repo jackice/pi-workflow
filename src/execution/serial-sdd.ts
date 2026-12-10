@@ -45,7 +45,7 @@ export interface SerialSddPorts {
   integrationCheck: CheckDefinition;
   finalReview(input: { round: number; packages: readonly SddPackageRef[] }): Promise<SddReviewOutcome>;
   /** H3-01：受管检查必须先 Gate lease，再 workspace claim，再 spawn。 */
-  managedCheck?: { lease: ManagedCheckLeasePort; claim: ManagedCheckClaimPort };
+  managedCheck?: { lease: ManagedCheckLeasePort; claim: ManagedCheckClaimPort; persist?: (evidence: CheckRunEvidence) => Promise<void> };
 }
 
 export interface SerialSddResult {
@@ -76,7 +76,7 @@ export async function runSerialSdd(input: {
 
   const runCheckPort = async (definition: CheckDefinition): Promise<CheckRunEvidence> => input.ports.managedCheck === undefined
     ? runCheck({ definition, root: input.root })
-    : runManagedCheck({ definition, root: input.root, lease: input.ports.managedCheck.lease, claim: input.ports.managedCheck.claim });
+    : runManagedCheck({ definition, root: input.root, lease: input.ports.managedCheck.lease, claim: input.ports.managedCheck.claim, ...(input.ports.managedCheck.persist === undefined ? {} : { persist: input.ports.managedCheck.persist }) });
   const baseline = captureGitBaseline(input.root);
   const baseOid = execFileSync('git', ['-C', input.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   const completed: string[] = [];

@@ -159,12 +159,15 @@ async function runFixture(name, tasks, checks, allowedPaths, integrationCheck) {
       await rpc.command('prompt', { message: '/workflow approve' }, 60000);
       await sleep(300);
     }
-    await rpc.command('prompt', { message: '/h3-hold' }, 30000);
-    const workflowEndsBefore = rpc.events.filter((event) => event.type === 'tool_execution_end' && event.toolName === 'workflow').length;
-    await rpc.command('prompt', { message: `Call the workflow tool exactly once with action "sdd_run" and path "${configFile}". Do not call any other tool. After it returns, reply DONE.` }, 60000);
-    await sleep(1500);
-    const busyNote = rpc.events.filter((event) => event.type === 'tool_execution_end' && event.toolName === 'workflow').slice(workflowEndsBefore).map((event) => event.result?.content?.map((item) => item.text ?? '').join('')).find((text) => typeof text === 'string' && text.includes('SDD_GATE_BUSY')) ?? '';
-    await rpc.command('prompt', { message: '/h3-release' }, 30000);
+    let busyNote = '';
+    if (process.env.H3_A22 !== '0') {
+      await rpc.command('prompt', { message: '/h3-hold' }, 30000);
+      const workflowEndsBefore = rpc.events.filter((event) => event.type === 'tool_execution_end' && event.toolName === 'workflow').length;
+      await rpc.command('prompt', { message: `Call the workflow tool exactly once with action "sdd_run" and path "${configFile}". Do not call any other tool. After it returns, reply DONE.` }, 60000);
+      await sleep(1500);
+      busyNote = rpc.events.filter((event) => event.type === 'tool_execution_end' && event.toolName === 'workflow').slice(workflowEndsBefore).map((event) => event.result?.content?.map((item) => item.text ?? '').join('')).find((text) => typeof text === 'string' && text.includes('SDD_GATE_BUSY')) ?? '';
+      await rpc.command('prompt', { message: '/h3-release' }, 30000);
+    }
     await rpc.command('prompt', { message: `Call the workflow tool exactly once with action "sdd_run" and path "${configFile}". Do not call any other tool. After it returns, reply DONE.` }, 60000);
     await rpc.waitSettled();
     const sddFiles = readdirSync(path.join(agentDir, 'workflows', 'v2', 'runs', runId, 'sdd')).filter((file) => file.startsWith('result-')).sort();

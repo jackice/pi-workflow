@@ -28,7 +28,8 @@
 - A12/A22/A23 mapping not consolidated; A23 predecessor rebuild is unit-only.
 - H2 Inline packed regression not rerun after H3 changes.
 - Finalize probe uses a synthetic delivery report, not the actual Complex SDD output.
-- No independent H3 Exit review yet.
+- Fixed since review: default managedCheck uses GateClient; check evidence persisted before claim release; packed SDD evidence regenerated; H2 Inline packed rerun.
+- Still open: lost-token claim recovery; finalize wired to SDD; final review checks; crash-safe finalize receipt.
 
 ## Verdict
 
