@@ -68,10 +68,12 @@ test('[H2-02] input drift forces partial and release failure remains blocked', a
     assert.equal(drift.status, 'partial');
     assert.equal(drift.reasons.includes('INPUT_DRIFT'), true);
 
-    await assert.rejects(runCommandPlan({
+    const releaseFailed = await runCommandPlan({
       root, goal: 'g', spec, ownerRef: 'flow', requestId: 'r2', gate: gate({ release: false }).port,
       delegation: { async delegate() { return { status: 'succeeded', cleanup: 'confirmed', answers: { q1: ['e'] } }; } },
-    }), /LEASE_RELEASE_UNKNOWN/);
+    });
+    assert.equal(releaseFailed.status, 'blocked');
+    assert.equal(releaseFailed.reasons.includes('LEASE_RELEASE_FAILED'), true);
 
     let delegated = false;
     const blocked = await runCommandPlan({
@@ -96,6 +98,42 @@ test('[H2-02] missing required coverage is partial, not completed', async () => 
     });
     assert.equal(result.status, 'partial');
     assert.match(result.reasons.join('\n'), /required question q1/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('[H2-02] lost grant ACK recovers only after a proven clean finish', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'plan-lost-ack-'));
+  try {
+    await (await import('node:fs/promises')).mkdir(path.join(root, 'src'), { recursive: true });
+    await writeFile(path.join(root, 'src/a.ts'), 'content');
+    const calls: string[] = [];
+    const lease = {
+      async tryAcquire() { calls.push('tryAcquire'); return { granted: true as const, leaseId: 'lease-lost', recovered: true }; },
+      async release() { calls.push('release'); return true; },
+      async recoverRelease() { calls.push('recoverRelease'); return { state: 'released' }; },
+    };
+    const completed = await runCommandPlan({
+      root, goal: 'g', spec, ownerRef: 'flow', requestId: 'r1', gate: lease,
+      delegation: { async delegate() { return { status: 'succeeded', cleanup: 'confirmed', answers: { q1: ['e'] } }; } },
+    });
+    assert.equal(completed.status, 'completed');
+    assert.deepEqual(calls, ['tryAcquire', 'recoverRelease']);
+
+    const failedCalls: string[] = [];
+    const failed = await runCommandPlan({
+      root, goal: 'g', spec, ownerRef: 'flow', requestId: 'r2',
+      gate: {
+        async tryAcquire() { failedCalls.push('tryAcquire'); return { granted: true as const, leaseId: 'lease-lost-2', recovered: true }; },
+        async release() { failedCalls.push('release'); return true; },
+        async recoverRelease() { failedCalls.push('recoverRelease'); return { state: 'released' }; },
+      },
+      delegation: { async delegate() { return { status: 'failed', cleanup: 'unknown' }; } },
+    });
+    assert.equal(failed.status, 'blocked');
+    assert.equal(failed.reasons.includes('LEASE_RECOVERY_UNPROVEN'), true);
+    assert.deepEqual(failedCalls, ['tryAcquire']);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

@@ -97,12 +97,21 @@ export function createPackedPlanPorts(pi: EventsApi, input: { specPath?: string;
         const granted = await gateClient.tryAcquire(request);
         return granted.granted ? { granted: true, leaseId: granted.leaseId, token: granted.token } : { granted: false, reason: granted.reason };
       } catch {
+        // 丢 grant ACK：查询同一 owner/request 的持久 active lease；不重新签发 token。
+        try {
+          const query = await gateClient.query();
+          const lease = query.leases.find((entry) => entry.state === 'active' && entry.ownerRef === request.ownerRef && entry.requestId === request.requestId);
+          if (lease !== undefined) return { granted: true, leaseId: lease.leaseId, recovered: true };
+        } catch { /* fall through corrupt */ }
         return { granted: false, reason: 'corrupt' };
       }
     },
     async release(request) {
       if (gateClient === undefined) return false;
-      try { return await gateClient.release(request); } catch { return false; }
+      try {
+        if (request.token === undefined) return false;
+        return await gateClient.release({ leaseId: request.leaseId, token: request.token });
+      } catch { return false; }
     },
     ...(gateClient === undefined ? {} : { async recoverRelease(request: { leaseId: string; requestId: string }) { return gateClient.recoverRelease(request); } }),
   };

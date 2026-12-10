@@ -54,6 +54,13 @@ export default async function h2GateLeaseDriver(pi) {
         if (stateFile !== undefined) writeFileSync(stateFile, 'granted\n');
         log('lease_granted', { hello, grant: { granted: grant?.granted, leaseId: grant?.leaseId, record: grant?.record } });
         if (process.env.H2_SCENARIO === 'reload') return;
+        if (process.env.H2_SCENARIO === 'recover') {
+          const before = await request('query');
+          const recovered = await request('recoverRelease', { leaseId: grant.leaseId, requestId: 'h2-request' });
+          const after = await request('query');
+          log('recover_completed', { before, recovered, after });
+          return;
+        }
         await new Promise((resolve) => setTimeout(resolve, 3000));
         const query = await request('query');
         const released = await request('release', { leaseId: grant.leaseId, token: grant.token });

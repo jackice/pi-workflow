@@ -94,7 +94,15 @@ try {
   let checks;
   let blocked;
   let allowed;
-  if (scenario === 'reload') {
+  if (scenario === 'recover') {
+    const recovered = await waitFor('recover_completed', 15000);
+    checks = {
+      leaseGranted: granted.grant?.granted === true,
+      querySawActive: recovered.before?.busy === true && recovered.before?.leases?.some((lease) => lease.state === 'active'),
+      recoverReleased: recovered.recovered?.state === 'released',
+      queryAfterClean: recovered.after?.busy === false && recovered.after?.leases?.every((lease) => lease.state === 'released'),
+    };
+  } else if (scenario === 'reload') {
     const reload = await rpc({ type: 'prompt', message: '/h2-reload' });
     const visible = await waitFor('reload_lease_visible', 20000);
     const shutdown = (await import('node:fs')).readFileSync(log, 'utf8').includes('"reason":"reload"');

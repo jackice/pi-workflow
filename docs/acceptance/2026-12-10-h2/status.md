@@ -73,7 +73,16 @@ H2 现有实现复用 v2.4 资产；本轮先收口 H2-02 的 Gate 真实入口�
 
 说明：Pi 的命令 reload 会等待活动 command 结束，无法在命令 Plan 运行中通过 `ctx.reload()` 中断持权方；因此本场景用进程丢失模拟“持权方 reload 丢 token”。证据：`holder-loss/result.json`。
 
+## 丢 grant ACK 与仅收尾 recovery
+
+- `packed-plan` 在 `tryAcquire` 超时/丢回包时查询同 owner/request 的 active lease，返回无 token 的 recovered grant。
+- `runCommandPlan` 对无 token 租约只在 `status=completed`（子任务 succeeded + cleanup confirmed + 无 drift/覆盖失败）时调用 `recoverRelease`；否则返回 `LEASE_RECOVERY_UNPROVEN` 并保留 lease。
+- packed Gate `recover` 场景：查询看到 active lease → `recoverRelease` → released → query busy=false。
+- 不安全 cleanup 拒绝路径由 `execution-activity.test.ts` 覆盖。
+
+证据：`gate-recover/result.json`；单元 `plan-runner`/`packed-plan` 新增测试。
+
 ## 下一步（H2-02 剩余）
 
-1. 丢 grant ACK、仅收尾 `recoverRelease` 的 packed 证据。
-2. A19/A20/A34 产品证据；随后 H2-04 packed A12/A15/A21，再进入 H2-06。
+1. A19/A20/A34 产品证据。
+2. 随后 H2-04 packed A12/A15/A21，再进入 H2-06。

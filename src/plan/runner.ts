@@ -25,10 +25,11 @@ export interface PlanDelegationPort {
 
 export interface PlanLeasePort {
   tryAcquire(input: { ownerRef: string; requestId: string }): Promise<
-    | { granted: true; leaseId: string; token: string }
+    | { granted: true; leaseId: string; token?: string; recovered?: boolean }
     | { granted: false; reason: 'busy' | 'lease_active' | 'corrupt' }
   >;
-  release(input: { leaseId: string; token: string }): Promise<boolean>;
+  /** token 缺省时只允许在收尾证明安全后调用 recoverRelease；由 runner 强制。 */
+  release(input: { leaseId: string; token?: string }): Promise<boolean>;
   recoverRelease?(input: { leaseId: string; requestId: string }): Promise<unknown>;
 }
 
@@ -57,7 +58,26 @@ export async function runCommandPlan(input: {
   const operationId = input.operationId ?? randomUUID();
   const granted = await input.gate.tryAcquire({ ownerRef: input.ownerRef, requestId: input.requestId });
   if (!granted.granted) return { status: 'blocked', reasons: [`GATE_${granted.reason.toUpperCase()}`] };
-  let released = false;
+
+  const settleLease = async (result: CommandPlanResult): Promise<CommandPlanResult> => {
+    // 丢失 token 的租约只允许在“已完成 + 清理已确认”的收尾路径用 recoverRelease。
+    const safeToRecover = result.status === 'completed';
+    if (granted.token === undefined) {
+      if (!safeToRecover) return { status: 'blocked', reasons: [...result.reasons, 'LEASE_RECOVERY_UNPROVEN'], ...(result.snapshotDigest === undefined ? {} : { snapshotDigest: result.snapshotDigest }) };
+      if (input.gate.recoverRelease === undefined) return { status: 'blocked', reasons: [...result.reasons, 'LEASE_RECOVERY_UNAVAILABLE'], ...(result.snapshotDigest === undefined ? {} : { snapshotDigest: result.snapshotDigest }) };
+      try {
+        await input.gate.recoverRelease({ leaseId: granted.leaseId, requestId: input.requestId });
+        return result;
+      } catch {
+        return { status: 'blocked', reasons: [...result.reasons, 'LEASE_CLEANUP_UNKNOWN'], ...(result.snapshotDigest === undefined ? {} : { snapshotDigest: result.snapshotDigest }) };
+      }
+    }
+    try {
+      if (await input.gate.release({ leaseId: granted.leaseId, token: granted.token })) return result;
+    } catch { /* fall through to blocked */ }
+    return { status: 'blocked', reasons: [...result.reasons, 'LEASE_RELEASE_FAILED'], ...(result.snapshotDigest === undefined ? {} : { snapshotDigest: result.snapshotDigest }) };
+  };
+
   try {
     const frozen = snapshotForSpec(input.root, input.spec);
     const result = await input.delegation.delegate({
@@ -67,36 +87,28 @@ export async function runCommandPlan(input: {
       inputs: frozen.snapshot.entries.map((entry) => ({ path: entry.path, sha256: entry.sha256 })),
       questions: input.spec.questions.map((question) => question.id),
     });
-    if (result.status !== 'succeeded') return { status: 'blocked', reasons: [`DELEGATION_${result.status.toUpperCase()}`], snapshotDigest: frozen.snapshot.digest };
-    if (result.cleanup !== 'confirmed') return { status: 'blocked', reasons: ['CLEANUP_UNKNOWN'], snapshotDigest: frozen.snapshot.digest };
+    if (result.status !== 'succeeded') return await settleLease({ status: 'blocked', reasons: [`DELEGATION_${result.status.toUpperCase()}`], snapshotDigest: frozen.snapshot.digest });
+    if (result.cleanup !== 'confirmed') return await settleLease({ status: 'blocked', reasons: ['CLEANUP_UNKNOWN'], snapshotDigest: frozen.snapshot.digest });
     const after = snapshotForSpec(input.root, input.spec);
     const drift = comparePlanSnapshots(frozen.snapshot, after.snapshot);
     if (drift.drift) {
-      return {
+      return await settleLease({
         status: 'partial',
         reasons: ['INPUT_DRIFT', ...drift.added.map((file) => `added:${file}`), ...drift.changed.map((file) => `changed:${file}`), ...drift.removed.map((file) => `removed:${file}`)],
         snapshotDigest: frozen.snapshot.digest,
-      };
+      });
     }
     const answers = result.answers ?? {};
     const coverage = evaluateCoverage({ spec: input.spec, snapshot: frozen.snapshot, bySource: frozen.bySource, answers });
-    if (!coverage.ok) return { status: 'partial', reasons: coverage.reasons, snapshotDigest: frozen.snapshot.digest, answers };
-    return {
+    if (!coverage.ok) return await settleLease({ status: 'partial', reasons: coverage.reasons, snapshotDigest: frozen.snapshot.digest, answers });
+    return await settleLease({
       status: 'completed',
       reasons: [],
       snapshotDigest: frozen.snapshot.digest,
       answers,
       ...(result.summary === undefined ? {} : { summary: result.summary }),
-    };
-  } finally {
-    try {
-      released = await input.gate.release({ leaseId: granted.leaseId, token: granted.token });
-    } catch {
-      released = false;
-    }
-    if (!released) {
-      // 释放失败/不明必须阻断完成；调用方根据 lease 状态转 reconcile。
-      throw new Error('LEASE_RELEASE_UNKNOWN');
-    }
+    });
+  } catch (error) {
+    return await settleLease({ status: 'blocked', reasons: [`PLAN_FAILED:${error instanceof Error ? error.message : String(error)}`] });
   }
 }

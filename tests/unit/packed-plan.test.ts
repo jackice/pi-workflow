@@ -64,3 +64,24 @@ test('[H6-03] plan delegation rejects missing or writable agents', async () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('[H2-02] packed plan recovers a lost grant ACK by owner/request query', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'packed-plan-lost-'));
+  try {
+    const file = path.join(dir, 'spec.json');
+    writeFileSync(file, JSON.stringify(spec));
+    const fake = bus((topic, payload) => {
+      if (!topic.startsWith('jackice:approval-gate:activity:v1:request')) return;
+      if (payload.method === 'query') {
+        fake.reply(`jackice:approval-gate:activity:v1:reply:${payload.id}`, { ok: true, result: { busy: true, executions: [], leases: [{ leaseId: 'lease-lost', ownerRef: 'owner', requestId: 'req', state: 'active' }] } });
+      }
+      // tryAcquire reply is intentionally dropped, simulating lost grant ACK.
+    });
+    const ports = createPackedPlanPorts(fake, { specPath: file, agentId: 'reviewer', timeoutMs: 30 });
+    assert.ok(ports);
+    const granted = await ports.gate.tryAcquire({ ownerRef: 'owner', requestId: 'req' });
+    assert.deepEqual(granted, { granted: true, leaseId: 'lease-lost', recovered: true });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
