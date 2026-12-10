@@ -39,7 +39,7 @@ const child = spawn(pi, ['--agent-dir', agentDir, '--session-id', 'h2-loop-sessi
   '-e', path.join(gate.packageDir, 'index.ts'),
   '-e', path.join(workflowRepo, 'probes/h2-payload-probe.mjs'),
   '--offline', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', 'faux-h1/faux-1', '--mode', 'rpc'],
-  { cwd: work, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir, PI_SUBAGENTS_TEST_HOOKS: '1', PI_SUBAGENTS_TEST_PROVIDER_MODULE: path.join(workflowRepo, 'probes/h1-child-provider-v251.mjs'), H1_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', H1_FAUX: '1', H1_LOG: log, H1_T0: String(Date.now()), H1_CHILD_OUTPUT: 'H1_CHILD_OK', H2_PAYLOAD_LOG: payloadLog, H1_RESPONSES: JSON.stringify(['CHAT_ONE', 'BUGFIX_DONE', 'CHAT_TWO']), PI_APPROVAL_ACTIVITY: '1', PI_WORKFLOW_AUTO_BUGFIX: '1' }, stdio: ['pipe', 'pipe', 'pipe'] });
+  { cwd: work, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir, PI_SUBAGENTS_TEST_HOOKS: '1', PI_SUBAGENTS_TEST_PROVIDER_MODULE: path.join(workflowRepo, 'probes/h1-child-provider-v251.mjs'), H1_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', H1_FAUX: '1', H1_LOG: log, H1_T0: String(Date.now()), H1_CHILD_OUTPUT: 'H1_CHILD_OK', H2_PAYLOAD_LOG: payloadLog, H1_RESPONSES: JSON.stringify(['CHAT_ONE', 'BUGFIX_DONE', 'CHAT_TWO']), PI_APPROVAL_ACTIVITY: '1' }, stdio: ['pipe', 'pipe', 'pipe'] });
 let stdout = ''; let stderr = '';
 child.stdout.on('data', (chunk) => { stdout += chunk; }); child.stderr.on('data', (chunk) => { stderr += chunk; });
 let next = 0;

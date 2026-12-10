@@ -2,7 +2,7 @@
 
 ## Status
 
-P0-1/P0-2 are closed per independent re-review 4 (READY). H2 Exit remains **CONDITIONAL**: P1-1 default autoBugFix, P1-2 select intent, P1-3 router false positives are still open.
+P0-1/P0-2 closed per independent re-review 4 (READY). P1-1/P1-2/P1-3 fixed: default fixture-gated autoBugFix with Chat fallback, select is activation intent until settle, router requires imperative + engineering term. H2 Exit: **PASS (H2 scope)**.
 
 ## Task status
 
@@ -23,7 +23,7 @@ P0-1/P0-2 are closed per independent re-review 4 (READY). H2 Exit remains **COND
 | No duplicate edit/test/dispatch | packed-e2e 3/3 | PASS |
 | H2-06 due V items | h2-06-exit.md | PASS |
 | A/HC H2 subset | see table below | PARTIAL |
-| Independent review | review-handoff-v2.md + H2ExitReview4 | P0 READY |
+| Independent review | review-handoff-v2.md + H2ExitReview4 | READY |
 
 ## A/HC mapping
 
