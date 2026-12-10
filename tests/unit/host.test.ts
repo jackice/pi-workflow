@@ -10,7 +10,12 @@ import { createWorkflowHost } from '../../src/integrations/host.ts';
 import { PlaybookRegistry } from '../../src/playbooks/schema.ts';
 import { gamePlaybook, planPlaybook } from '../fixtures/playbooks.ts';
 import { builtinPlaybooks } from '../../src/playbooks/builtin.ts';
-import { WorkflowRegistryV2, bugFixFixture } from '../../src/registry/v2.ts';
+import { CHAT_DIRECT, WorkflowRegistryV2, bugFixFixture } from '../../src/registry/v2.ts';
+
+function runDirs(agentDir: string): string[] {
+  const root = path.join(agentDir, 'workflows', 'v2', 'runs');
+  return existsSync(root) ? readdirSync(root) : [];
+}
 
 function fakePi() {
   const handlers = new Map<string, (event: unknown, ctx: never) => unknown>();
@@ -960,6 +965,49 @@ test('[H2-06] session Plan constraint blocks writes without an active run and pe
     await commands.get('workflow')?.('plan-off', ctx);
     assert.equal(handlers.get('tool_call')?.({ toolName: 'bash', input: { command: 'echo x' } }, ctx), undefined);
     assert.equal((host.state as { executionConstraint?: string }).executionConstraint, 'default');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[V18] non-user provenance never auto-activates and duplicate user requests stay single-run', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-v18-'));
+  try {
+    const { api, handlers } = fakePi();
+    const playbooks = new PlaybookRegistry(builtinPlaybooks());
+    const registry = new WorkflowRegistryV2({ playbooks, managed: [bugFixFixture()] });
+    createWorkflowHost(api as never, { agentDir: dir, playbooks, defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command', registry, autoActivate: true });
+    const { ctx } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    for (const messageType of ['system', 'tool', 'extension', 'child']) {
+      await handlers.get('before_agent_start')?.({ messageType, prompt: 'fix the parser', systemPrompt: 'BASE' }, ctx);
+    }
+    assert.equal(runDirs(dir).length, 0);
+    await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix the parser', systemPrompt: 'BASE' }, ctx);
+    await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix the parser', systemPrompt: 'BASE' }, ctx);
+    assert.equal(runDirs(dir).length, 1);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[V20] Chat keeps a bounded 8-entry catalog without inlining other instructions', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-v20-'));
+  try {
+    const { api, handlers } = fakePi();
+    const playbooks = new PlaybookRegistry(builtinPlaybooks());
+    const directs = Array.from({ length: 12 }, (_, index) => ({ version: 1 as const, kind: 'direct' as const, id: `helper-${index}`, name: `Helper ${index}`, readOnly: true as const, instructions: `SECRET_INSTRUCTIONS_${index}` }));
+    const registry = new WorkflowRegistryV2({ playbooks, directs: [CHAT_DIRECT, ...directs], managed: [bugFixFixture()] });
+    createWorkflowHost(api as never, { agentDir: dir, playbooks, defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command', registry, autoActivate: true });
+    const { ctx } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    const result = await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'hello there', systemPrompt: 'BASE' }, ctx) as { systemPrompt?: string } | undefined;
+    const prompt = result?.systemPrompt ?? '';
+    const visible = [...prompt.matchAll(/helper-(\d+) \(direct\)/g)].length;
+    assert.equal(visible, 6);
+    assert.match(prompt, /more; query workflow catalog/u);
+    assert.equal(prompt.includes('SECRET_INSTRUCTIONS_0'), false);
+    assert.ok((prompt.length - 'BASE'.length) < 1200, 'Chat context stays bounded');
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

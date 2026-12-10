@@ -766,7 +766,9 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     state.explicitSelection = undefined;
     try { selection = deps.registry.select({ selection: explicit === undefined ? (state.selection ?? deps.selection ?? { kind: 'auto' }) : { kind: 'explicit', workflowId: explicit }, goal }); }
     catch { return undefined; }
-    const catalog = deps.registry.catalog().map((entry) => `${entry.id} (${entry.kind})`).join(', ');
+    const entries = deps.registry.catalog();
+    const visible = entries.slice(0, 8);
+    const catalog = `${visible.map((entry) => `${entry.id} (${entry.kind})`).join(', ')}${entries.length > visible.length ? `; ${entries.length - visible.length} more; query workflow catalog` : ''}`;
     if (selection.kind === 'direct') {
       return {
         systemPrompt: `${event.systemPrompt}
