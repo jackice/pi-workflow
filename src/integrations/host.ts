@@ -22,6 +22,7 @@ import { FanoutRun, type FanoutMemberSpec, type FanoutMemberResult, type FanoutV
 import { AnnotateReviewCoordinator } from './annotate.ts';
 import type { GateApproval } from '../core/gates.ts';
 import type { SelectionPolicy, WorkflowRegistryV2 } from '../registry/v2.ts';
+import { SessionPreferenceStore } from '../storage/session-preferences.ts';
 import { freezeConfigManifests, readSddConfig, runSddFromConfig, scopeDigestOf, writeSddResult, type HostTaskOutcome, type SddHostConfig } from './sdd-host.ts';
 import type { SddApproval } from '../execution/sdd.ts';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -90,6 +91,10 @@ export interface WorkflowHostState {
   consumedHandoff?: string | undefined;
   planResult?: CommandPlanResult | undefined;
   planGoal?: string | undefined;
+  selection?: SelectionPolicy | undefined;
+  explicitSelection?: string | undefined;
+  enabled?: boolean | undefined;
+  preferences?: SessionPreferenceStore | undefined;
   gateResults?: GateResultsStore | undefined;
   repairLoop?: RepairLoop | undefined;
   repairFile?: string | undefined;
@@ -335,7 +340,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       const [command = 'status', ...rest] = rawArgs.trim().split(/\s+/).filter(Boolean);
       try {
         if (command === 'help' || (rawArgs.trim().length === 0)) {
-          ctx.ui?.notify?.('usage: /workflow status | status-json | start <goal> | plan <goal> | refine <goal> | sdd-prepare <config> | approve | repair <rounds> <hypothesis> <evidence> | pause | resume | cancel | off', 'info');
+          ctx.ui?.notify?.('usage: /workflow status | status-json | use <id> [goal] | pin <id> | unpin | start <goal> | plan <goal> | refine <goal> | sdd-prepare <config> | approve | repair <rounds> <hypothesis> <evidence> | pause | resume | cancel | off', 'info');
           return;
         }
         if (command === 'status') {
@@ -359,6 +364,42 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           atomicWriteFile(sddConfigFile(), `${JSON.stringify(config, null, 2)}\n`);
           const prepared = ensureSddApprovals(run, config);
           ctx.ui?.notify?.(JSON.stringify({ status: prepared.pending.length === 0 ? 'approvals_ready' : 'approval_pending', pending: prepared.pending.map((record) => ({ requestId: record.requestId, kind: record.kind, targetDigest: record.targetDigest })), approved: prepared.approved }, null, 2), 'info');
+          return;
+        }
+        if (command === 'use') {
+          if (rest.length === 0) throw new Error('usage: /workflow use <workflowId> [goal]');
+          const workflowId = rest[0] as string;
+          if (deps.registry === undefined) throw new Error('registry is unavailable');
+          const definition = deps.registry.get(workflowId);
+          if (definition === undefined) throw new Error(`unknown workflow: ${workflowId}`);
+          const goal = rest.slice(1).join(' ').trim();
+          if (goal.length > 0) {
+            if (definition.kind === 'managed') await create({ goal, plan: false, playbookId: definition.playbook.id }, ctx);
+            ctx.ui?.notify?.(`use ${workflowId}`, 'info');
+            return;
+          }
+          state.explicitSelection = workflowId;
+          ctx.ui?.notify?.(`use ${workflowId} for the next request`, 'info');
+          return;
+        }
+        if (command === 'pin') {
+          if (rest.length !== 1) throw new Error('usage: /workflow pin <workflowId>');
+          if (deps.registry === undefined) throw new Error('registry is unavailable');
+          const workflowId = rest[0] as string;
+          if (deps.registry.get(workflowId) === undefined) throw new Error(`unknown workflow: ${workflowId}`);
+          state.selection = { kind: 'pinned', workflowId };
+          state.explicitSelection = undefined;
+          state.enabled = true;
+          state.preferences?.save({ version: 1, sessionId: state.sessionId ?? 'unknown-session', enabled: true, selection: state.selection, executionConstraint: 'default' });
+          ctx.ui?.notify?.(`pinned ${workflowId}`, 'info');
+          return;
+        }
+        if (command === 'unpin') {
+          state.selection = { kind: 'auto' };
+          state.explicitSelection = undefined;
+          state.enabled = true;
+          state.preferences?.save({ version: 1, sessionId: state.sessionId ?? 'unknown-session', enabled: true, selection: state.selection, executionConstraint: 'default' });
+          ctx.ui?.notify?.('workflow selection: auto', 'info');
           return;
         }
         if (command === 'start') {
@@ -439,6 +480,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           return;
         }
         if (command === 'off') {
+          state.enabled = false;
+          state.preferences?.save({ version: 1, sessionId: state.sessionId ?? 'unknown-session', enabled: false, selection: state.selection ?? { kind: 'auto' }, executionConstraint: 'default' });
           if (current()?.pendingHandoff !== undefined) throw new Error('pending handoff must settle before off');
           if (deps.runtime !== undefined && state.runtime !== undefined) {
             if (state.runtime.workspace !== undefined) await deps.runtime.closeWorkspace({ operationId: `${current()?.id ?? 'run'}-close`, ref: state.runtime.workspace.ref });
@@ -644,12 +687,14 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
 
   pi.on('before_agent_start', async (rawEvent, ctx) => {
     const event = rawEvent as { messageType?: string; prompt?: string; systemPrompt?: string };
-    if (event.messageType !== 'user' || deps.registry === undefined || deps.autoActivate !== true) return undefined;
+    if (event.messageType !== 'user' || deps.registry === undefined || deps.autoActivate !== true || state.enabled === false) return undefined;
     if (state.store !== undefined) return undefined;
     const goal = (event.prompt ?? '').trim();
     if (goal.length === 0) return undefined;
     let selection;
-    try { selection = deps.registry.select({ selection: deps.selection ?? { kind: 'auto' }, goal }); }
+    const explicit = state.explicitSelection;
+    state.explicitSelection = undefined;
+    try { selection = deps.registry.select({ selection: explicit === undefined ? (state.selection ?? deps.selection ?? { kind: 'auto' }) : { kind: 'explicit', workflowId: explicit }, goal }); }
     catch { return undefined; }
     const catalog = deps.registry.catalog().map((entry) => `${entry.id} (${entry.kind})`).join(', ');
     if (selection.kind === 'direct') {
@@ -680,6 +725,17 @@ Managed workflow activated. Available workflows: ${catalog}`,
   pi.on('session_start', (_event, ctx) => {
     state.generation += 1;
     state.sessionId = ctx.sessionManager.getSessionId();
+    try {
+      const preferences = new SessionPreferenceStore(deps.agentDir, state.sessionId);
+      const loaded = preferences.load();
+      state.preferences = preferences;
+      state.enabled = loaded.enabled;
+      state.selection = loaded.selection;
+    } catch {
+      state.enabled = false;
+      state.selection = { kind: 'auto' };
+    }
+    state.explicitSelection = undefined;
     restoreRun(ctx);
     render(ctx);
     return undefined;

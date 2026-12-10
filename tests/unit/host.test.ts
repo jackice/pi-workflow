@@ -734,9 +734,50 @@ test('[H2-06] before_agent_start injects Chat and auto-activates Bug Fix', async
     const chat = await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'hello there', systemPrompt: 'BASE' }, ctx) as { systemPrompt?: string } | undefined;
     assert.match(chat?.systemPrompt ?? '', /Workflow selection: chat/);
     assert.match(chat?.systemPrompt ?? '', /Answer the user directly/);
-    assert.equal(host.state.store, undefined);
+    assert.equal((host.state as { store?: unknown }).store, undefined);
     await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix the broken parser', systemPrompt: 'BASE' }, ctx);
-    assert.equal(host.state.store?.load()?.playbookId, 'bug-fix-simple');
+    assert.equal((host.state as { store?: { load(): { playbookId: string } } }).store?.load().playbookId, 'bug-fix-simple');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H2-06] pin persists across host reopen, use is single-shot, off disables auto', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-selection-'));
+  try {
+    const playbooks = new PlaybookRegistry(builtinPlaybooks());
+    const registry = new WorkflowRegistryV2({ playbooks, managed: [bugFixFixture()] });
+    const makeHost = () => {
+      const fake = fakePi();
+      const host = createWorkflowHost(fake.api as never, {
+        agentDir: dir, playbooks, defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command',
+        registry, autoActivate: true,
+      });
+      return { ...fake, host };
+    };
+    const first = makeHost();
+    const { ctx } = context();
+    await first.handlers.get('session_start')?.({}, ctx);
+    await first.commands.get('workflow')?.('pin chat', ctx);
+    const reopened = makeHost();
+    await reopened.handlers.get('session_start')?.({}, ctx);
+    const pinned = await reopened.handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix the broken parser', systemPrompt: 'BASE' }, ctx) as { systemPrompt?: string } | undefined;
+    assert.match(pinned?.systemPrompt ?? '', /Workflow selection: chat \(pinned\)/);
+    assert.equal((reopened.host.state as { store?: unknown }).store, undefined);
+
+    await reopened.commands.get('workflow')?.('unpin', ctx);
+    await reopened.commands.get('workflow')?.('use translate', ctx);
+    const oneShot = await reopened.handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix the broken parser', systemPrompt: 'BASE' }, ctx) as { systemPrompt?: string } | undefined;
+    assert.match(oneShot?.systemPrompt ?? '', /Workflow selection: translate \(explicit\)/);
+    const next = await reopened.handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix the broken parser', systemPrompt: 'BASE' }, ctx);
+    assert.notEqual(next, undefined);
+    assert.equal((reopened.host.state as { store?: { load(): { playbookId: string } } }).store?.load().playbookId, 'bug-fix-simple');
+
+    const offHost = makeHost();
+    await offHost.handlers.get('session_start')?.({}, ctx);
+    await offHost.commands.get('workflow')?.('off', ctx);
+    const disabled = await offHost.handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix the broken parser', systemPrompt: 'BASE' }, ctx);
+    assert.equal(disabled, undefined);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
