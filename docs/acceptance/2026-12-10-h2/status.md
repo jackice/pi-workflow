@@ -18,7 +18,7 @@ H2 现有实现复用 v2.4 资产；本轮先收口 H2-02 的 Gate 真实入口�
 | H2-03 Inline Coding | 完成（单元） | Node/Bun/Python/Rust/Java 实测；Go NOT_RUN；packed 真实模型待 H2-05 |
 | H2-04 Review/审批/修复 | 完成（单元） | review package、fresh reviewer、G0–G5、repair loop、approval；packed A12/A15/A21 待做 |
 | H2-05 packed E2E | 首轮完成 | faux 闭环 3 次、重启/中断、RSS；真实模型留 H7 |
-| H2-06 | 进行中 | Registry v2 已落地：Chat/translate Direct + Bug Fix managed fixture、确定性 auto selection、pinned/explicit、同 ID 完整替换；Host 注入/use/pin/same-batch 仍待接入 |
+| H2-06 | 进行中 | Registry v2 + Host `before_agent_start` Chat/Catalog 注入 + 自然语言 auto activation 已落地；use/pin/scope/same-batch 与 packed V 仍待接入 |
 
 ## 本轮 H2-02 Gate 进展
 

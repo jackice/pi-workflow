@@ -10,6 +10,7 @@ import { createWorkflowHost } from '../../src/integrations/host.ts';
 import { PlaybookRegistry } from '../../src/playbooks/schema.ts';
 import { gamePlaybook, planPlaybook } from '../fixtures/playbooks.ts';
 import { builtinPlaybooks } from '../../src/playbooks/builtin.ts';
+import { WorkflowRegistryV2, bugFixFixture } from '../../src/registry/v2.ts';
 
 function fakePi() {
   const handlers = new Map<string, (event: unknown, ctx: never) => unknown>();
@@ -709,6 +710,33 @@ test('[H2-02] command plan resume reruns a non-completed plan with the same goal
     await commands.get('workflow')?.('resume', ctx);
     assert.equal(delegated, 2);
     assert.equal((host.state as { planResult?: { status?: string } }).planResult?.status, 'completed');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H2-06] before_agent_start injects Chat and auto-activates Bug Fix', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-auto-'));
+  try {
+    const { api, handlers } = fakePi();
+    const playbooks = new PlaybookRegistry(builtinPlaybooks());
+    const registry = new WorkflowRegistryV2({ playbooks, managed: [bugFixFixture()] });
+    const host = createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks,
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+      registry,
+      autoActivate: true,
+    });
+    const { ctx } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    const chat = await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'hello there', systemPrompt: 'BASE' }, ctx) as { systemPrompt?: string } | undefined;
+    assert.match(chat?.systemPrompt ?? '', /Workflow selection: chat/);
+    assert.match(chat?.systemPrompt ?? '', /Answer the user directly/);
+    assert.equal(host.state.store, undefined);
+    await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix the broken parser', systemPrompt: 'BASE' }, ctx);
+    assert.equal(host.state.store?.load()?.playbookId, 'bug-fix-simple');
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

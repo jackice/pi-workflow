@@ -21,6 +21,7 @@ import { ReadOnlyDrafts } from '../execution/readonly-artifacts.ts';
 import { FanoutRun, type FanoutMemberSpec, type FanoutMemberResult, type FanoutVerification } from '../execution/fanout.ts';
 import { AnnotateReviewCoordinator } from './annotate.ts';
 import type { GateApproval } from '../core/gates.ts';
+import type { SelectionPolicy, WorkflowRegistryV2 } from '../registry/v2.ts';
 import { freezeConfigManifests, readSddConfig, runSddFromConfig, scopeDigestOf, writeSddResult, type HostTaskOutcome, type SddHostConfig } from './sdd-host.ts';
 import type { SddApproval } from '../execution/sdd.ts';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -43,6 +44,10 @@ export interface WorkflowHostDeps {
   planPlaybookId: string;
   /** 按 family+risk 自动选择变体；缺省保持显式 playbookId。 */
   autoPlaybook?: boolean;
+  /** H2-06：同一 Registry 的 Direct/Managed 自动选择。 */
+  registry?: WorkflowRegistryV2;
+  autoActivate?: boolean;
+  selection?: SelectionPolicy;
   proposedRisk?: Risk;
   riskSignals?: RiskSignals | ((ctx: HostContext, input: { goal: string; plan: boolean }) => RiskSignals);
   /** 启动入口证据；返回 undefined 表示该启动不启用 H4 门禁。 */
@@ -216,16 +221,19 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       cleanup: first?.outcome?.result?.cleanup === 'confirmed' ? 'confirmed' : 'unknown',
     };
   };
-  const create = async (input: { goal: string; plan: boolean }, ctx: HostContext): Promise<WorkflowRun> => {
+  const create = async (input: { goal: string; plan: boolean; playbookId?: string }, ctx: HostContext): Promise<WorkflowRun> => {
     const playbookId = input.plan ? deps.planPlaybookId : deps.defaultPlaybookId;
     const mode = input.plan ? 'plan' : 'coding';
     const configuredRisk = /-(simple|standard|complex)$/u.exec(playbookId)?.[1] as Risk | undefined;
     const signals = typeof deps.riskSignals === 'function' ? deps.riskSignals(ctx, input) : deps.riskSignals ?? {};
     const { risk } = effectiveRisk(deps.proposedRisk ?? configuredRisk ?? 'standard', signals);
     const family = playbookId.replace(/-(simple|standard|complex)$/u, '');
-    const playbook = deps.autoPlaybook === true
-      ? deps.playbooks.selectVariant({ mode, playbook: family, risk })
-      : deps.playbooks.select({ mode, playbookId, risk });
+    const playbook = input.playbookId !== undefined
+      ? deps.playbooks.get(input.playbookId) ?? (() => { throw new Error(`playbook not found: ${input.playbookId}`); })()
+      : deps.autoPlaybook === true
+        ? deps.playbooks.selectVariant({ mode, playbook: family, risk })
+        : deps.playbooks.select({ mode, playbookId, risk });
+    if (playbook.mode !== mode) throw new Error(`playbook ${playbook.id} belongs to mode ${playbook.mode}`);
     const entry = deps.entry?.(ctx, { goal: input.goal, plan: input.plan, playbook, risk });
     if (entry !== undefined) {
       const validation = validatePlaybookEntry({ playbook, ...entry });
@@ -632,6 +640,41 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       state.controller.lock.release(state.controller.token);
       state.controller = undefined;
     }
+  });
+
+  pi.on('before_agent_start', async (rawEvent, ctx) => {
+    const event = rawEvent as { messageType?: string; prompt?: string; systemPrompt?: string };
+    if (event.messageType !== 'user' || deps.registry === undefined || deps.autoActivate !== true) return undefined;
+    if (state.store !== undefined) return undefined;
+    const goal = (event.prompt ?? '').trim();
+    if (goal.length === 0) return undefined;
+    let selection;
+    try { selection = deps.registry.select({ selection: deps.selection ?? { kind: 'auto' }, goal }); }
+    catch { return undefined; }
+    const catalog = deps.registry.catalog().map((entry) => `${entry.id} (${entry.kind})`).join(', ');
+    if (selection.kind === 'direct') {
+      return {
+        systemPrompt: `${event.systemPrompt}
+
+## Workflow selection: ${selection.definition.id} (${selection.source})
+
+${selection.definition.instructions}
+
+Available workflows: ${catalog}`,
+      };
+    }
+    try {
+      await create({ goal, plan: false, playbookId: selection.definition.playbook.id }, ctx);
+    } catch {
+      return undefined;
+    }
+    return {
+      systemPrompt: `${event.systemPrompt}
+
+## Workflow selection: ${selection.definition.id} (${selection.source})
+
+Managed workflow activated. Available workflows: ${catalog}`,
+    };
   });
 
   pi.on('session_start', (_event, ctx) => {
