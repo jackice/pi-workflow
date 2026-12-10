@@ -42,6 +42,17 @@
 - Restart claim reconciliation: new ManagedWorkspaces instance sees active claim; old token cannot release a new claim.
 - pi-workflow 197/197; pi-subagents 583/583.
 
+## Progress 5
+
+- packed managed-check probe: real Gate lease + real subagents workspace claim + real spawn.
+- Positive: spawn writes marker; lease released; claim released.
+- Negative: pre-held Gate lease -> `GATE_lease_active`; no spawn; no marker.
+- Evidence `managed-check/result.json`.
+
+## H3-01 status
+
+Core order (lease -> claim -> spawn -> reverse release) is packed-proven. Remaining: recoverRelease only-close path and restart reconciliation for a crashed check process.
+
 ## Next
 
-End-to-end managed check packed probe; strict Gate lease busy/recoverRelease paths.
+Implement managed-check `recoverRelease` after crash, then H3 Exit review.

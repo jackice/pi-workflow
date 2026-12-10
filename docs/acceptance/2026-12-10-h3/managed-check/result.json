@@ -1,0 +1,36 @@
+{
+  "generatedAt": "2026-12-10T13:17:09.801Z",
+  "packages": {
+    "workflow": "53f85d4508ff3e56a85b7b5dfda6f1150386e5aaf0bc4887861079d8e8678b6b",
+    "subagents": "6a0036bdcce14f84fca910173d923be710c8754f46289815ad5e92e50823430a",
+    "gate": "f3211f25922814a4f89d3b15ccaa92557c320e1772f03ce9bf3597c50581ac63"
+  },
+  "checks": {
+    "positiveSpawned": true,
+    "positiveLeaseReleased": true,
+    "positiveClaimReleased": true,
+    "positiveMarker": true,
+    "negativeBlocked": true,
+    "negativeNotSpawned": true
+  },
+  "allPassed": true,
+  "positive": {
+    "event": "result",
+    "scenario": "positive",
+    "spawned": true,
+    "gateBusy": false,
+    "activeLeases": 0,
+    "activeClaims": 0,
+    "marker": true
+  },
+  "negative": {
+    "event": "result",
+    "scenario": "negative",
+    "spawned": false,
+    "blocked": "GATE_lease_active",
+    "gateBusy": false,
+    "activeLeases": 0,
+    "activeClaims": 0,
+    "marker": false
+  }
+}
