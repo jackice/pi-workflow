@@ -2,7 +2,7 @@
 
 ## Status
 
-H2 Exit is **not yet declared PASS**; independent review is in progress.
+H2 Exit is **NOT_READY**; independent review found P0/P1 blockers. See `review/h2-exit-review.md`.
 
 ## Task status
 
