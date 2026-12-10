@@ -31,6 +31,7 @@ test('[H3-04] unknown retain does not close owner or persist success receipt', a
     let owners = 0;
     const result = await finalizeManaged({ runDir: dir, report: report(), ports: { async retainWorkspace() { return { state: 'unknown' as const }; }, async closeOwner() { owners += 1; } } });
     assert.equal(result.retained, false);
+    assert.equal(result.ownerClosed, false);
     assert.equal(owners, 0);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

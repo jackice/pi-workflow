@@ -117,8 +117,8 @@ export async function runSddFromConfig(input: {
       const outcome = await input.executeTask(config.implementer, prompt, `implement-${task.id}-${phase}-${round}`);
       return { cleanup: outcome.isError ? 'unknown' : outcome.cleanup, ...(outcome.ref === undefined ? {} : { evidenceRef: `${outcome.ref.runId}/${outcome.ref.attemptId}` }) };
     },
-    async packageFor({ task, round }) {
-      const built = await buildReviewPackage({ ...packageBase, taskId: task.id, round, acceptance: task.acceptance });
+    async packageFor({ task, round, checks }) {
+      const built = await buildReviewPackage({ ...packageBase, taskId: task.id, round, acceptance: task.acceptance, checks: checks ?? [] });
       const files = built.manifest.files.map((entry) => `--- ${entry.path} ---\n${readFileSync(path.join(built.dir, 'files', entry.path), 'utf8')}`).join('\n');
       const manifest = readFileSync(path.join(built.dir, 'manifest.json'), 'utf8');
       packageBodies.set(built.digest, `${manifest}\n${files}`);

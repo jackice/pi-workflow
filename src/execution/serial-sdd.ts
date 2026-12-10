@@ -9,6 +9,7 @@ import type { FileSnapshot } from './red-rebuild.ts';
 import type { EngineeringTask } from '../core/reducer.ts';
 import { RepairLoop } from './repair-loop.ts';
 import { runManagedCheck, type ManagedCheckClaimPort, type ManagedCheckLeasePort } from './managed-check.ts';
+import type { ReviewCheckSummary } from '../evidence/review-package.ts';
 
 export interface SddTaskInput {
   readonly task: EngineeringTask;
@@ -32,7 +33,7 @@ export interface SddReviewOutcome {
 
 export interface SerialSddPorts {
   implement(input: { task: EngineeringTask; phase: 'red' | 'green'; round: number }): Promise<{ cleanup: 'confirmed' | 'unknown'; evidenceRef?: string }>;
-  packageFor(input: { task: EngineeringTask; round: number }): Promise<SddPackageRef>;
+  packageFor(input: { task: EngineeringTask; round: number; checks?: readonly ReviewCheckSummary[] }): Promise<SddPackageRef>;
   review(input: { task: EngineeringTask; package: SddPackageRef; round: number }): Promise<SddReviewOutcome>;
   /** 有前置 Task 时，在临时树重建后继 Red；缺省退回当前树直接 Red。 */
   rebuildSuccessorRed?(input: {
@@ -121,7 +122,8 @@ export async function runSerialSdd(input: {
         if (decision.action === 'blocked') return { status: 'blocked', reasons: [`TASK_REPAIR_BLOCKED:${entry.task.id}:${decision.reasons.join(',')}`], completed, evidence };
         continue;
       }
-      const pkg = await input.ports.packageFor({ task: entry.task, round: repair.snapshot().attempts.length + 1 });
+      const summary = (value: CheckRunEvidence): ReviewCheckSummary => ({ id: value.id, checkId: value.checkId, exitCode: value.exitCode, stdoutHash: value.stdoutHash, stderrHash: value.stderrHash, cleanup: value.cleanup });
+      const pkg = await input.ports.packageFor({ task: entry.task, round: repair.snapshot().attempts.length + 1, checks: [summary(red), summary(green)] });
       const review = await input.ports.review({ task: entry.task, package: pkg, round: repair.snapshot().attempts.length + 1 });
       if (review.fresh !== true || review.reused || !review.schemaValid || review.cleanup !== 'confirmed') {
         return { status: 'failed', reasons: [`REVIEW_NOT_ELIGIBLE:${entry.task.id}`], completed, evidence };
