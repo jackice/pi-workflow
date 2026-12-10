@@ -8,6 +8,7 @@ import path from 'node:path';
 import type { FileSnapshot } from './red-rebuild.ts';
 import type { EngineeringTask } from '../core/reducer.ts';
 import { RepairLoop } from './repair-loop.ts';
+import { runManagedCheck, type ManagedCheckClaimPort, type ManagedCheckLeasePort } from './managed-check.ts';
 
 export interface SddTaskInput {
   readonly task: EngineeringTask;
@@ -43,6 +44,8 @@ export interface SerialSddPorts {
   }): Promise<{ exitCode: number | null; cleanup: 'confirmed' | 'unknown'; currentTreeUnchanged: boolean; stderr: string }>;
   integrationCheck: CheckDefinition;
   finalReview(input: { round: number; packages: readonly SddPackageRef[] }): Promise<SddReviewOutcome>;
+  /** H3-01：受管检查必须先 Gate lease，再 workspace claim，再 spawn。 */
+  managedCheck?: { lease: ManagedCheckLeasePort; claim: ManagedCheckClaimPort };
 }
 
 export interface SerialSddResult {
@@ -71,6 +74,9 @@ export async function runSerialSdd(input: {
   }
   if (reasons.length > 0) return { status: 'blocked', reasons, completed: [], evidence: {} };
 
+  const runCheckPort = async (definition: CheckDefinition): Promise<CheckRunEvidence> => input.ports.managedCheck === undefined
+    ? runCheck({ definition, root: input.root })
+    : runManagedCheck({ definition, root: input.root, lease: input.ports.managedCheck.lease, claim: input.ports.managedCheck.claim });
   const baseline = captureGitBaseline(input.root);
   const baseOid = execFileSync('git', ['-C', input.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   const completed: string[] = [];
@@ -98,7 +104,7 @@ export async function runSerialSdd(input: {
       if (rebuilt.exitCode === null || !expectedRed.includes(rebuilt.exitCode) || !rebuilt.stderr.includes(entry.redCheck.regression?.expectedFailure ?? '')) return { status: 'failed', reasons: [`RED_REBUILD_NOT_ASSERTION:${entry.task.id}`], completed, evidence };
       red = { id: `${entry.task.id}-rebuilt`, checkId: entry.redCheck.id, argv: entry.redCheck.argv, cwd: input.root, startedAt: 0, endedAt: 0, exitCode: rebuilt.exitCode, signal: null, timedOut: false, cleanup: 'confirmed', stdout: '', stderr: rebuilt.stderr, stdoutHash: createHash('sha256').update('').digest('hex'), stderrHash: createHash('sha256').update(rebuilt.stderr).digest('hex') };
     } else {
-      red = await runCheck({ definition: entry.redCheck, root: input.root });
+      red = await runCheckPort(entry.redCheck);
       if (red.cleanup !== 'confirmed' || red.exitCode === null || !expectedRed.includes(red.exitCode)
         || !red.stderr.includes(entry.redCheck.regression?.expectedFailure ?? '')) {
         return { status: 'failed', reasons: [`RED_NOT_ASSERTION:${entry.task.id}`], completed, evidence };
@@ -108,7 +114,7 @@ export async function runSerialSdd(input: {
     for (;;) {
       const greenPhase = await input.ports.implement({ task: entry.task, phase: 'green', round: repair.snapshot().attempts.length + 1 });
       if (greenPhase.cleanup !== 'confirmed') return { status: 'blocked', reasons: [`IMPLEMENT_GREEN_CLEANUP_UNKNOWN:${entry.task.id}`], completed, evidence };
-      const green = await runCheck({ definition: entry.greenCheck, root: input.root });
+      const green = await runCheckPort(entry.greenCheck);
       if (!checkPassed(green, entry.greenCheck.expectedExitCodes)) {
         repair.record({ passed: false, improved: false, failureReason: 'GREEN_NOT_PASSED' });
         const decision = repair.next();
@@ -131,7 +137,7 @@ export async function runSerialSdd(input: {
     }
   }
 
-  const integration = await runCheck({ definition: input.ports.integrationCheck, root: input.root });
+  const integration = await runCheckPort(input.ports.integrationCheck);
   if (!checkPassed(integration, input.ports.integrationCheck.expectedExitCodes)) {
     return { status: 'failed', reasons: ['INTEGRATION_NOT_PASSED'], completed, evidence };
   }

@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { runManagedCheck } from '../../src/execution/managed-check.ts';
+
+const definition = { id: 'unit', argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 1000, expectedExitCodes: [0], purpose: 'local-test' as const, phase: 'red-green' as const, dispatchInputs: [] };
+const evidence = { id: 'e', checkId: 'unit', argv: ['node', 'test.mjs'], cwd: '.', startedAt: 1, endedAt: 2, exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed' as const, stdout: '', stderr: '', stdoutHash: 'a'.repeat(64), stderrHash: 'b'.repeat(64) };
+
+test('[H3-01] managed check orders Gate lease -> claim -> spawn -> release claim -> release lease', async () => {
+  const calls: string[] = [];
+  const result = await runManagedCheck({
+    definition, root: '.',
+    lease: { async acquire() { calls.push('lease-acquire'); return { leaseId: 'l', token: 'lt' }; }, async release() { calls.push('lease-release'); } },
+    claim: { async acquire() { calls.push('claim-acquire'); return { claimRef: 'c', token: 'ct' }; }, async release() { calls.push('claim-release'); } },
+    spawn: async () => { calls.push('spawn'); return evidence; },
+  });
+  assert.equal(result, evidence);
+  assert.deepEqual(calls, ['lease-acquire', 'claim-acquire', 'spawn', 'claim-release', 'lease-release']);
+});
+
+test('[H3-01] claim acquisition failure releases the Gate lease without spawning', async () => {
+  const calls: string[] = [];
+  await assert.rejects(runManagedCheck({
+    definition, root: '.',
+    lease: { async acquire() { calls.push('lease-acquire'); return { leaseId: 'l', token: 'lt' }; }, async release() { calls.push('lease-release'); } },
+    claim: { async acquire() { calls.push('claim-acquire'); throw new Error('CLAIM_BUSY'); }, async release() { calls.push('claim-release'); } },
+    spawn: async () => { calls.push('spawn'); return evidence; },
+  }), /CLAIM_BUSY/u);
+  assert.deepEqual(calls, ['lease-acquire', 'claim-acquire', 'lease-release']);
+});

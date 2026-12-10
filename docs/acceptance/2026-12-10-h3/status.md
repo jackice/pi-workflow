@@ -28,6 +28,13 @@
 - Coding run acquires write claim after workspace open; releases before workspace close on off/shutdown/terminal/failure.
 - Tests: pi-workflow 194/194.
 
+## Progress 3
+
+- `runManagedCheck` implements Gate lease -> workspace claim -> spawn -> reverse release.
+- Claim failure releases only the Gate lease; no spawn.
+- `runSerialSdd` accepts optional `managedCheck` ports for red/green/integration checks.
+- Tests: pi-workflow 196/196.
+
 ## Next
 
-Managed check ordering: Gate quiescence lease -> workspace write claim -> spawn, reverse release; add crash/restart reconciliation tests.
+Inject GateClient + runtime claim ports from host into sdd-host/runtime; add crash/restart reconciliation tests.
