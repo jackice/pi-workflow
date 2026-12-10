@@ -11,6 +11,7 @@ import { buildReviewPackage, verifyReviewPackage } from '../evidence/review-pack
 import { reviewSchemaDigest } from '../evidence/review-schema.ts';
 import { createRedRebuildPort } from '../execution/red-rebuild.ts';
 import type { SerialSddPorts, SddReviewOutcome } from '../execution/serial-sdd.ts';
+import type { ManagedCheckClaimPort, ManagedCheckLeasePort } from '../execution/managed-check.ts';
 
 export interface SddHostConfig {
   readonly root: string;
@@ -71,6 +72,7 @@ export async function runSddFromConfig(input: {
   runDir: string;
   approvals: readonly SddApproval[];
   executeTask: (agent: string, task: string, name: string) => Promise<HostTaskOutcome>;
+  managedCheck?: { lease: ManagedCheckLeasePort; claim: ManagedCheckClaimPort };
 }): Promise<SddHostResult> {
   const { config } = input;
   const evidenceRoot = path.join(input.runDir, 'sdd-evidence');
@@ -126,6 +128,7 @@ export async function runSddFromConfig(input: {
     },
     rebuildSuccessorRed: createRedRebuildPort({ agentDir: input.agentDir }),
     integrationCheck: config.integrationCheck,
+    ...(input.managedCheck === undefined ? {} : { managedCheck: input.managedCheck }),
     async finalReview({ packages }) {
       const last = packages[packages.length - 1];
       if (last === undefined) return { fresh: true, reused: false, cleanup: 'confirmed', verdict: 'fail', schemaValid: false, attempt: { runId: 'final', attemptId: 'final' } };

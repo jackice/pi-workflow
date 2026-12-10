@@ -683,7 +683,23 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         }
         state.sddActive = true;
         try {
-          const result = await runSddFromConfig({ config, agentDir: deps.agentDir, runDir: state.controller?.runDir ?? deps.agentDir, approvals: prepared.approved, executeTask: (agent, task, name) => executeHostTask(ctx, agent, task, name) });
+          const leasePort = deps.plan?.gate;
+          const runtimeClaim = state.runtime?.claim;
+          const managedCheck = leasePort === undefined || runtimeClaim === undefined ? undefined : {
+            lease: {
+              async acquire() {
+                const grant = await leasePort.tryAcquire({ ownerRef: state.runtime?.ownerRef ?? 'unknown-session', requestId: randomUUID() });
+                if (!grant.granted || grant.token === undefined) throw new Error(`GATE_LEASE_${grant.granted ? 'TOKEN_MISSING' : grant.reason.toUpperCase()}`);
+                return { leaseId: grant.leaseId, token: grant.token };
+              },
+              async release(input: { leaseId: string; token: string }) { await leasePort.release(input); },
+            },
+            claim: {
+              async acquire() { return { claimRef: runtimeClaim.claimRef, token: runtimeClaim.token }; },
+              async release() { /* run 持有的 write claim 由 run 生命周期释放 */ },
+            },
+          };
+          const result = await runSddFromConfig({ config, agentDir: deps.agentDir, runDir: state.controller?.runDir ?? deps.agentDir, approvals: prepared.approved, executeTask: (agent, task, name) => executeHostTask(ctx, agent, task, name), ...(managedCheck === undefined ? {} : { managedCheck }) });
           const file = writeSddResult(state.controller?.runDir ?? deps.agentDir, result);
           return text(JSON.stringify({ ...result, evidenceFile: file }, null, 2), { ...result, evidenceFile: file }, result.status !== 'completed');
         } finally {

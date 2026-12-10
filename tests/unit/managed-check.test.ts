@@ -27,3 +27,14 @@ test('[H3-01] claim acquisition failure releases the Gate lease without spawning
   }), /CLAIM_BUSY/u);
   assert.deepEqual(calls, ['lease-acquire', 'claim-acquire', 'lease-release']);
 });
+
+test('[H3-01] spawn failure releases claim and lease in reverse order', async () => {
+  const calls: string[] = [];
+  await assert.rejects(runManagedCheck({
+    definition, root: '.',
+    lease: { async acquire() { calls.push('lease-acquire'); return { leaseId: 'l', token: 'lt' }; }, async release() { calls.push('lease-release'); } },
+    claim: { async acquire() { calls.push('claim-acquire'); return { claimRef: 'c', token: 'ct' }; }, async release() { calls.push('claim-release'); } },
+    spawn: async () => { calls.push('spawn'); throw new Error('SPAWN_FAILED'); },
+  }), /SPAWN_FAILED/u);
+  assert.deepEqual(calls, ['lease-acquire', 'claim-acquire', 'spawn', 'claim-release', 'lease-release']);
+});

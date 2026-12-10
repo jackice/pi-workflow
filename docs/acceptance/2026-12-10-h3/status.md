@@ -35,6 +35,13 @@
 - `runSerialSdd` accepts optional `managedCheck` ports for red/green/integration checks.
 - Tests: pi-workflow 196/196.
 
+## Progress 4
+
+- Host injects GateClient lease + runtime write claim into `runSddFromConfig`.
+- `serial-sdd` red/green/integration use managed check ordering.
+- Restart claim reconciliation: new ManagedWorkspaces instance sees active claim; old token cannot release a new claim.
+- pi-workflow 197/197; pi-subagents 583/583.
+
 ## Next
 
-Inject GateClient + runtime claim ports from host into sdd-host/runtime; add crash/restart reconciliation tests.
+End-to-end managed check packed probe; strict Gate lease busy/recoverRelease paths.
