@@ -32,4 +32,4 @@
 
 ## Verdict
 
-H3 task-level scopes are implemented, but H3 Exit is **NOT_READY** until the above gaps are closed or explicitly waived.
+Independent review verdict: **NOT_READY**, no P0, eight P1 blockers. H3 task scopes are implemented but Exit is blocked; see `review/h3-exit-review.md`.
