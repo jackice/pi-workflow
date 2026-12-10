@@ -22,6 +22,12 @@
 - Contract test covers inspect/claim/release before close.
 - pi-subagents tests: 579/579.
 
+## Progress 2
+
+- pi-workflow runtime ports: inspect/acquire/release workspace claim.
+- Coding run acquires write claim after workspace open; releases before workspace close on off/shutdown/terminal/failure.
+- Tests: pi-workflow 194/194.
+
 ## Next
 
-Add pi-workflow runtime ports and Gate lease ordering.
+Managed check ordering: Gate quiescence lease -> workspace write claim -> spawn, reverse release; add crash/restart reconciliation tests.

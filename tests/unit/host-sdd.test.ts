@@ -53,7 +53,7 @@ test('[H2-05] packed Host SDD requires approvals and executes with nested tasks'
     writeFileSync(configFile, JSON.stringify(config));
 
     const { api, handlers, commands, tools } = fakePi();
-    createWorkflowHost(api as never, { agentDir, playbooks: new PlaybookRegistry(builtinPlaybooks()), defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command', annotate: 'auto', runtime: { async openOwner() { return { token: 'owner-token', generation: 1 }; }, async closeOwner() {}, async openWorkspace() { return { ref: { workspaceId: 'ws-h7', generation: 1 }, root }; }, async closeWorkspace() {} } });
+    createWorkflowHost(api as never, { agentDir, playbooks: new PlaybookRegistry(builtinPlaybooks()), defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command', annotate: 'auto', runtime: { async openOwner() { return { token: 'owner-token', generation: 1 }; }, async closeOwner() {}, async openWorkspace() { return { ref: { workspaceId: 'ws-h7', generation: 1 }, root }; }, async inspectWorkspace() { return { state: 'ready', claims: [] }; }, async acquireWorkspaceClaim() { return { claimRef: 'claim-h7', token: 'claim-token' }; }, async releaseWorkspaceClaim() {}, async closeWorkspace() {} } });
     const ctx = {
       cwd: root, hasUI: true, sessionManager: { getSessionId: () => 'session-sdd' }, ui: { notify() {}, async confirm() { return true; } },
       async executeTool(_name: string, args: { tasks: Array<{ name: string }> }) {

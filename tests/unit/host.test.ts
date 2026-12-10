@@ -677,6 +677,9 @@ test('[H6-03] host opens owner/workspace before start and closes them on off', a
         async openOwner(input) { calls.push(`owner:${input.operationId}`); return { token: 'owner-token', generation: 1 }; },
         async closeOwner() { calls.push('owner-close'); },
         async openWorkspace(input) { calls.push(`workspace:${input.baseOid.length}`); return { ref: { workspaceId: 'ws-1', generation: 1 }, root: path.join(root, 'ws') }; },
+        async inspectWorkspace() { return { state: 'ready', claims: [] }; },
+        async acquireWorkspaceClaim() { calls.push('workspace-claim'); return { claimRef: 'claim-1', token: 'claim-token' }; },
+        async releaseWorkspaceClaim() { calls.push('workspace-release'); },
         async closeWorkspace() { calls.push('workspace-close'); },
       },
     });
@@ -697,7 +700,7 @@ test('[H6-03] host opens owner/workspace before start and closes them on off', a
     const conflicting = { toolName: 'task', input: { action: 'run', goal: 'g', mode: 'foreground', tasks: [{ agent: 'worker', task: 't' }], workspaceRef: { workspaceId: 'other', generation: 1 } } };
     assert.equal((handlers.get('tool_call')?.(conflicting, ctx) as { block?: boolean }).block, true);
     await commands.get('workflow')?.('off', ctx);
-    assert.deepEqual(calls.slice(-2), ['workspace-close', 'owner-close']);
+    assert.deepEqual(calls.slice(-3), ['workspace-release', 'workspace-close', 'owner-close']);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

@@ -10,10 +10,18 @@ export interface HostRuntimeWorkspace {
   readonly root: string;
 }
 
+export interface HostRuntimeWorkspaceClaim {
+  readonly claimRef: string;
+  readonly token: string;
+}
+
 export interface HostRuntimePorts {
   openOwner(input: { ownerRef: string; operationId: string; nonce: string }): Promise<HostRuntimeOwner>;
   closeOwner(input: { ownerRef: string; token: string }): Promise<void>;
   openWorkspace(input: { ownerRef: string; operationId: string; baseOid: string }): Promise<HostRuntimeWorkspace>;
+  inspectWorkspace(input: { ref: HostRuntimeWorkspace['ref'] }): Promise<{ state: string; claims: readonly { claimRef: string; access: string; state: string }[] }>;
+  acquireWorkspaceClaim(input: { ownerRef: string; operationId: string; ref: HostRuntimeWorkspace['ref']; access: 'read' | 'write' }): Promise<HostRuntimeWorkspaceClaim>;
+  releaseWorkspaceClaim(input: { operationId: string; ref: HostRuntimeWorkspace['ref']; claimToken: string }): Promise<void>;
   closeWorkspace(input: { operationId: string; ref: HostRuntimeWorkspace['ref'] }): Promise<void>;
 }
 
@@ -76,6 +84,22 @@ export function createSubagentsRuntimePorts(pi: EventsApi, options: { timeoutMs?
       const result = await request('workspace.open', { operationId: input.operationId, baseOid: input.baseOid }) as { workspaceRef?: { workspaceId?: string; generation?: number }; root?: string };
       if (result.workspaceRef?.workspaceId === undefined || !Number.isInteger(result.workspaceRef.generation) || typeof result.root !== 'string') throw new Error('WORKSPACE_OPEN_INVALID');
       return { ref: { workspaceId: result.workspaceRef.workspaceId, generation: result.workspaceRef.generation as number }, root: result.root };
+    },
+    async inspectWorkspace(input) {
+      await ensureEpoch();
+      const result = await request('workspace.inspect', { workspaceId: input.ref.workspaceId, generation: input.ref.generation }) as { state?: string; claims?: Array<{ claimRef?: string; access?: string; state?: string }> };
+      if (typeof result.state !== 'string' || !Array.isArray(result.claims)) throw new Error('WORKSPACE_INSPECT_INVALID');
+      return { state: result.state, claims: result.claims.filter((claim) => typeof claim.claimRef === 'string' && typeof claim.access === 'string' && typeof claim.state === 'string') as never };
+    },
+    async acquireWorkspaceClaim(input) {
+      await ensureEpoch();
+      const result = await request('workspace.claim', { operationId: input.operationId, workspaceId: input.ref.workspaceId, generation: input.ref.generation, access: input.access }) as { claim?: { claimRef?: string }; token?: string };
+      if (typeof result.token !== 'string' || typeof result.claim?.claimRef !== 'string') throw new Error('WORKSPACE_CLAIM_INVALID');
+      return { claimRef: result.claim.claimRef, token: result.token };
+    },
+    async releaseWorkspaceClaim(input) {
+      await ensureEpoch();
+      await request('workspace.releaseClaim', { operationId: input.operationId, workspaceId: input.ref.workspaceId, generation: input.ref.generation, claimToken: input.claimToken });
     },
     async closeWorkspace(input) {
       await ensureEpoch();
