@@ -82,7 +82,8 @@ const child = spawn(pi, [
     H1_LOG: log,
     H1_T0: String(now()),
     H1_CHILD_OUTPUT: 'H1_CHILD_OK',
-    ...(driftMode ? { H1_CHILD_DELAY_MS: '5000' } : {}),
+    H1_CHILD_LOG: path.join(evidenceRoot, 'child.jsonl'),
+    ...(driftMode ? { H1_CHILD_DELAY_MS: '1000', H2_DRIFT_PATH: path.join(work, 'src', 'file.txt') } : {}),
     ...(reloadMode ? { H1_CHILD_DELAY_MS: '5000', H2_RELOAD_LOG: reloadLog, H2_AUTO_RELOAD: '1', H2_RELOAD_STATE: path.join(root, 'reload-state.txt'), H2_ACTIVITY_FILE: path.join(agentDir, 'approval-gate', 'activity', 'activity.json') } : {}),
     ...(reopenMode ? { H2_RELOAD_LOG: reloadLog } : {}),
     PI_APPROVAL_ACTIVITY: '1',
@@ -121,52 +122,6 @@ let result;
 try {
   await sleep(1000);
   const prompt = await rpc({ type: 'prompt', message: '/workflow plan investigate the input' });
-  let driftMutation = false;
-  if (driftMode) {
-    const activityPath = path.join(agentDir, 'approval-gate', 'activity', 'activity.json');
-    for (let i = 0; i < 100; i += 1) {
-      if (existsSync(activityPath)) {
-        const activity = JSON.parse(readFileSync(activityPath, 'utf8'));
-        if (activity.leases?.some((lease) => lease.state === 'active')) break;
-      }
-      await sleep(50);
-    }
-    await sleep(2000);
-    writeFileSync(path.join(work, 'src', 'file.txt'), 'PLAN_INPUT_DRIFT\n');
-    driftMutation = true;
-  }
-  let reloadResult;
-  if (reloadMode) {
-    const activityPath = path.join(agentDir, 'approval-gate', 'activity', 'activity.json');
-    const activeDeadline = now() + 10000;
-    while (now() < activeDeadline) {
-      if (existsSync(activityPath)) {
-        const activity = JSON.parse(readFileSync(activityPath, 'utf8'));
-        if (Array.isArray(activity.leases) && activity.leases.some((lease) => lease.state === 'active')) break;
-      }
-      await sleep(50);
-    }
-    const reloadDeadline = now() + 15000;
-    while (now() < reloadDeadline) {
-      if (existsSync(reloadLog)) {
-        const text = readFileSync(reloadLog, 'utf8');
-        if (text.includes('auto_reload_start') && text.includes('session_shutdown') && (text.match(/session_start/g) ?? []).length >= 2) break;
-      }
-      await sleep(50);
-    }
-    await sleep(500);
-    const activity = existsSync(activityPath) ? JSON.parse(readFileSync(activityPath, 'utf8')) : undefined;
-    const reloadEvents = existsSync(reloadLog) ? readFileSync(reloadLog, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : [];
-    reloadResult = {
-      checks: {
-        reloadTriggered: reloadEvents.some((entry) => entry.event === 'auto_reload_start'),
-        reloaded: reloadEvents.some((entry) => entry.event === 'session_shutdown' && entry.reason === 'reload') && reloadEvents.filter((entry) => entry.event === 'session_start').length >= 2,
-        leaseStillActive: Array.isArray(activity?.leases) && activity.leases.some((lease) => lease.state === 'active'),
-        noFalseCompletion: !existsSync(path.join(agentDir, 'workflows', 'v2', 'runs')) || !readdirSync(path.join(agentDir, 'workflows', 'v2', 'runs')).some((runId) => existsSync(path.join(agentDir, 'workflows', 'v2', 'runs', runId, 'plan-result.json'))),
-      },
-      activity,
-    };
-  }
   const runsRoot = path.join(agentDir, 'workflows', 'v2', 'runs');
   let planFile;
   const deadline = now() + 30000;
@@ -194,6 +149,7 @@ try {
     }).filter(Boolean);
   });
   const events = existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : [];
+  let reloadResult;
   let reopenResult;
   if (reopenMode) {
     const runDirs = () => readdirSync(runsRoot);

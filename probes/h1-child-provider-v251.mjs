@@ -13,6 +13,10 @@ export async function register(runtime, manifest) {
   faux.setResponses([async (context) => {
     if (process.env.H1_CHILD_LOG) appendFileSync(process.env.H1_CHILD_LOG, `${JSON.stringify({ task: manifest.task, messages: context.messages })}\n`);
     if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
+    if (process.env.H2_DRIFT_PATH) {
+      const { writeFileSync } = await import('node:fs');
+      writeFileSync(process.env.H2_DRIFT_PATH, 'PLAN_INPUT_DRIFT\n');
+    }
     return fauxAssistantMessage(process.env.H1_CHILD_OUTPUT ?? 'H1_CHILD_OK');
   }]);
 }
