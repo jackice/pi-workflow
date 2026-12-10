@@ -782,3 +782,30 @@ test('[H2-06] pin persists across host reopen, use is single-shot, off disables 
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('[H2-06] select tool activates managed workflow and same-batch writes are blocked', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-select-'));
+  try {
+    const { api, handlers, tools } = fakePi();
+    const playbooks = new PlaybookRegistry(builtinPlaybooks());
+    const registry = new WorkflowRegistryV2({ playbooks, managed: [bugFixFixture()] });
+    const host = createWorkflowHost(api as never, {
+      agentDir: dir, playbooks, defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command',
+      registry, autoActivate: true,
+    });
+    const { ctx } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    const selected = await tools.get('workflow')?.execute('select-1', { action: 'select', workflowId: 'bug-fix', goal: 'fix bug' }, undefined, undefined, ctx) as { isError?: boolean; content?: Array<{ text?: string }> };
+    assert.equal(selected.isError, false);
+    assert.equal((host.state as { store?: { load(): { playbookId: string } } }).store?.load().playbookId, 'bug-fix-simple');
+
+    await handlers.get('message_end')?.({ message: { role: 'assistant', content: [{ type: 'toolCall', name: 'workflow' }, { type: 'toolCall', name: 'edit' }] } }, ctx);
+    const edit = handlers.get('tool_call')?.({ toolName: 'edit', input: { path: 'calc.js' } }, ctx) as { block?: boolean; reason?: string } | undefined;
+    assert.equal(edit?.block, true);
+    assert.match(edit?.reason ?? '', /SAME_BATCH_SELECT_WRITE_BLOCKED/);
+    const allowedSelect = handlers.get('tool_call')?.({ toolName: 'workflow', input: { action: 'select' } }, ctx);
+    assert.equal(allowedSelect, undefined);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

@@ -91,6 +91,7 @@ export interface WorkflowHostState {
   consumedHandoff?: string | undefined;
   planResult?: CommandPlanResult | undefined;
   planGoal?: string | undefined;
+  sameBatchBarrier?: boolean | undefined;
   selection?: SelectionPolicy | undefined;
   explicitSelection?: string | undefined;
   enabled?: boolean | undefined;
@@ -510,6 +511,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       type: 'object',
       properties: {
         action: { type: 'string' },
+        workflowId: { type: 'string' },
         goal: { type: 'string' },
         stageId: { type: 'string' },
         step: { type: 'string' },
@@ -525,9 +527,25 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       additionalProperties: false,
     },
     async execute(toolCallId, params, _signal, _onUpdate, ctx) {
+      const action = String(params.action ?? 'status');
+      if (action === 'select') {
+        if (deps.registry === undefined) return text('registry is unavailable', null, true);
+        const workflowId = typeof params.workflowId === 'string' ? params.workflowId : '';
+        if (workflowId.length === 0) return text('workflowId is required', null, true);
+        const definition = deps.registry.get(workflowId);
+        if (definition === undefined) return text(`unknown workflow: ${workflowId}`, null, true);
+        if (definition.kind === 'direct') return text(JSON.stringify({ status: 'selected', workflowId, kind: 'direct', instructions: definition.instructions }, null, 2), definition);
+        if (state.store !== undefined) return text('an active workflow already exists', null, true);
+        const goal = typeof params.goal === 'string' && params.goal.trim().length > 0 ? params.goal.trim() : 'workflow selection';
+        try {
+          const created = await create({ goal, plan: false, playbookId: definition.playbook.id }, ctx);
+          return text(JSON.stringify({ status: 'activated', workflowId, runId: created.id, playbookId: created.playbookId }, null, 2), created);
+        } catch (error) {
+          return text(error instanceof Error ? error.message : String(error), null, true);
+        }
+      }
       const run = current();
       if (run === undefined) return text('no active workflow', null, true);
-      const action = String(params.action ?? 'status');
       if (action === 'status') return text(JSON.stringify({ run, handoffPending: run.pendingHandoff !== undefined, approvals: state.approvals, ...(state.runtime === undefined ? {} : { runtime: state.runtime }), ...(state.repairLoop === undefined ? {} : { repair: state.repairLoop.snapshot() }) }, null, 2), run);
       if (action === 'advance' || action === 'verify' || action === 'request_review') {
         const stageId = run.cursor.stageId;
@@ -748,10 +766,23 @@ Managed workflow activated. Available workflows: ${catalog}`,
     state.playbook = undefined;
   });
 
+  pi.on('message_end', (raw) => {
+    const message = (raw as { message?: { role?: string; content?: Array<{ type?: string; name?: string }> } })?.message;
+    if (message?.role !== 'assistant' || !Array.isArray(message.content)) return undefined;
+    const names = message.content.filter((part) => part?.type === 'toolCall').map((part) => part.name ?? '');
+    if (names.includes(WORKFLOW_TOOL) && names.some((name) => !READ_ONLY_TOOLS.includes(name) && name !== WORKFLOW_TOOL)) {
+      state.sameBatchBarrier = true;
+    }
+    return undefined;
+  });
+
   pi.on('tool_call', (event, _ctx) => {
     const payload = event as { toolName?: string; input?: Record<string, unknown> } | null;
     const run = current();
     if (run === undefined || payload?.toolName === undefined) return undefined;
+    if (state.sameBatchBarrier === true && payload.toolName !== WORKFLOW_TOOL && !READ_ONLY_TOOLS.includes(payload.toolName)) {
+      return { block: true, reason: 'SAME_BATCH_SELECT_WRITE_BLOCKED: select and write cannot run in the same tool batch' };
+    }
     if (payload.toolName === 'task' && run.status === 'running' && state.runtime?.workspace !== undefined && payload.input !== undefined) {
       if (payload.input.deliveryId !== undefined) return { block: true, reason: 'LEGACY_SDD_DISABLED: use workspaceRef Task dispatch' };
       const existing = payload.input.workspaceRef as { workspaceId?: string; generation?: number } | undefined;
@@ -768,6 +799,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
   });
 
   pi.on('agent_settled', async (_event, ctx) => {
+    state.sameBatchBarrier = false;
     if (state.store === undefined || state.playbook === undefined) return;
     const run = current();
     const handoff = run?.pendingHandoff;
