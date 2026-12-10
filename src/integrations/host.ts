@@ -731,7 +731,22 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
   pi.on('before_agent_start', async (rawEvent, ctx) => {
     const event = rawEvent as { messageType?: string; prompt?: string; systemPrompt?: string };
     if (event.messageType !== 'user' || deps.registry === undefined || deps.autoActivate !== true || state.enabled === false) return undefined;
-    if (state.store !== undefined) return undefined;
+    if (state.store !== undefined) {
+      const existing = current();
+      if (existing !== undefined && existing.status !== 'completed' && existing.status !== 'cancelled') return undefined;
+      if (deps.runtime !== undefined && state.runtime !== undefined) {
+        try { if (state.runtime.workspace !== undefined) await deps.runtime.closeWorkspace({ operationId: `${existing?.id ?? 'terminal'}-close`, ref: state.runtime.workspace.ref }); } catch { /* best effort */ }
+        try { await deps.runtime.closeOwner({ ownerRef: state.runtime.ownerRef, token: state.runtime.owner.token }); } catch { /* best effort */ }
+      }
+      state.runtime = undefined;
+      state.controller?.lock.release(state.controller.token);
+      state.controller = undefined;
+      state.store = undefined;
+      state.playbook = undefined;
+      state.scopeAuthorized = false;
+      state.scopeRequired = false;
+      state.approvals = [];
+    }
     const goal = (event.prompt ?? '').trim();
     if (goal.length === 0) return undefined;
     let selection;

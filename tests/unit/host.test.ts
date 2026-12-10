@@ -868,3 +868,26 @@ test('[H2-06] auto Bug Fix executes through the fixture port and completes', asy
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('[H2-06] terminal run is cleared before a new auto activation', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-terminal-'));
+  try {
+    const { api, handlers, commands } = fakePi();
+    const playbooks = new PlaybookRegistry(builtinPlaybooks());
+    const registry = new WorkflowRegistryV2({ playbooks, managed: [bugFixFixture()] });
+    const host = createWorkflowHost(api as never, {
+      agentDir: dir, playbooks, defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command',
+      registry, autoActivate: true,
+    });
+    const { ctx } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix one', systemPrompt: 'BASE' }, ctx);
+    const firstId = (host.state as { store?: { load(): { id: string } } }).store?.load().id;
+    await commands.get('workflow')?.('cancel', ctx);
+    await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix two', systemPrompt: 'BASE' }, ctx);
+    const secondId = (host.state as { store?: { load(): { id: string } } }).store?.load().id;
+    assert.notEqual(secondId, firstId);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
