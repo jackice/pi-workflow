@@ -5,7 +5,7 @@ Verify whether P0-1/P0-2 are fixed and H2 Exit can be declared.
 
 ## Candidate
 - pi-workflow HEAD: `6391e75`
-- packed tarball: `jackice-pi-workflow-0.2.0.tgz`, SHA-256 b1dd2d8ce91e2ded82a8f5830257b28a7435be04e4a9006423b218135a3dcedd
+- packed tarball: `jackice-pi-workflow-0.2.0.tgz`, SHA-256 a39ea1c8d1ace470254423365e80bc956d338d0663d9eb1cba314dc60eba412f
 - pi-subagents packed from local working tree (version recorded by probe packages)
 
 ## Fixes since NOT_READY
