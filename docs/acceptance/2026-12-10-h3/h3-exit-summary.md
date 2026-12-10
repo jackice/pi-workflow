@@ -1,0 +1,35 @@
+# H3 Exit Summary (draft)
+
+## Task status
+
+| Task | Status | Evidence |
+|---|---|---|
+| H3-01 | PASS (scope) | managed-check/result.json |
+| H3-02 | PASS (scope) | h3-02-model/result.json |
+| H3-03 | PASS (scope) | h3-03-packed-sdd/result.json, a22-blocked-result.json |
+| H3-04 | PASS (scope) | h3-04/result.json |
+
+## Verified
+
+- Gate lease -> workspace claim -> spawn; reverse release; crash recoverRelease.
+- Real Task read/background with managed workspaceRef; claims released; parent tree unchanged.
+- Packed Complex SDD feature-simple and complex-two-task completed; A22 hold produced SDD_GATE_BUSY.
+- Finalize retain/owner close/cancel cleanup; duplicate finalize no-op.
+
+## Tests
+
+- pi-workflow: 200/200
+- pi-subagents: 583/583 (prior H3-02 run)
+
+## H3 Exit gaps
+
+- A22 blocked run and completed run use separate fixture instances; no single run "busy -> release -> complete" sequence.
+- A06-A09/HC06 packed capability matrix not collected in one H3 evidence set.
+- A12/A22/A23 mapping not consolidated; A23 predecessor rebuild is unit-only.
+- H2 Inline packed regression not rerun after H3 changes.
+- Finalize probe uses a synthetic delivery report, not the actual Complex SDD output.
+- No independent H3 Exit review yet.
+
+## Verdict
+
+H3 task-level scopes are implemented, but H3 Exit is **NOT_READY** until the above gaps are closed or explicitly waived.
