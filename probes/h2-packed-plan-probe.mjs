@@ -58,6 +58,7 @@ const noGateMode = process.env.H2_NO_GATE === '1';
 const a19Mode = process.env.H2_A19;
 const a20Mode = process.env.H2_A20 === '1';
 const a12Mode = process.env.H2_A12 === '1';
+const a12Confirm = process.env.H2_A12_CONFIRM === '1';
 const reloadLog = path.join(evidenceRoot, 'reload.jsonl');
 const log = path.join(evidenceRoot, 'events.jsonl');
 const childProvider = path.join(workflowRepo, 'probes/h1-child-provider-v251.mjs');
@@ -99,6 +100,7 @@ const child = spawn(pi, [
 });
 let stdout = '';
 let stderr = '';
+const uiMessages = [];
 child.stdout.on('data', (chunk) => { stdout += chunk; });
 child.stderr.on('data', (chunk) => { stderr += chunk; });
 child.stdout.on('data', (chunk) => {
@@ -106,7 +108,8 @@ child.stdout.on('data', (chunk) => {
     try {
       const entry = JSON.parse(line);
       if (entry?.type === 'extension_ui_request' && entry?.method === 'confirm') {
-        child.stdin.write(`${JSON.stringify({ type: 'extension_ui_response', id: entry.id, confirmed: false })}\n`);
+        uiMessages.push(entry.message);
+        child.stdin.write(`${JSON.stringify({ type: 'extension_ui_response', id: entry.id, confirmed: a12Confirm })}\n`);
       }
     } catch { /* partial line */ }
   }
@@ -291,41 +294,68 @@ try {
     const runId = readdirSync(runsRoot)[0];
     const runDir = path.join(runsRoot, runId);
     const approvalsDir = path.join(runDir, 'approvals');
-    const specContent = 'H2_SPEC';
-    const planContent = 'H2_PLAN';
-    const configPath = path.join(work, 'sdd-config.json');
     const check = { id: 'unit', argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 5000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['file.txt'], regression: { id: 'r', expectedFailure: 'fail', testInputs: ['test.mjs'] } };
-    writeFileSync(configPath, JSON.stringify({
-      root: work,
-      tasks: [],
-      checks: {},
-      specContent,
-      planContent,
-      spec: { ref: 'spec.md', digest: sha(specContent) },
-      plan: { ref: 'plan.md', digest: sha(planContent), dependencies: {} },
-      scope: { digest: '', revision: 1 },
-      allowedPaths: ['src'],
-      integrationCheck: check,
-      implementer: 'implementer',
-      reviewer: 'reviewer',
-      objective: 'h2-a12',
-    }, null, 2));
-    await rpc({ type: 'prompt', message: `/workflow sdd-prepare ${configPath}` });
+    const writeConfig = (specContent, planContent, name) => {
+      const configPath = path.join(work, name);
+      writeFileSync(configPath, JSON.stringify({
+        root: work, tasks: [], checks: {}, specContent, planContent,
+        spec: { ref: 'spec.md', digest: sha(specContent) },
+        plan: { ref: 'plan.md', digest: sha(planContent), dependencies: {} },
+        scope: { digest: '', revision: 1 }, allowedPaths: ['src'], integrationCheck: check,
+        implementer: 'implementer', reviewer: 'reviewer', objective: 'h2-a12',
+      }, null, 2));
+      return configPath;
+    };
+    const readRecords = () => existsSync(approvalsDir) ? readdirSync(approvalsDir).filter((name) => name.endsWith('.json')).map((name) => JSON.parse(readFileSync(path.join(approvalsDir, name), 'utf8'))) : [];
+    const specContent = 'H2_SPEC_FULL_BYTES\nline-2\n';
+    const planContent = 'H2_PLAN_FULL_BYTES\nline-2\n';
+    const config1 = writeConfig(specContent, planContent, 'sdd-config-1.json');
+    await rpc({ type: 'prompt', message: `/workflow sdd-prepare ${config1}` });
     await sleep(700);
-    await rpc({ type: 'prompt', message: '/workflow approve' });
-    await sleep(500);
-    const beforeReload = existsSync(approvalsDir) ? readdirSync(approvalsDir).filter((name) => name.endsWith('.json')) : [];
-    await rpc({ type: 'prompt', message: '/h2-reload' });
-    await sleep(1200);
-    const afterReload = existsSync(approvalsDir) ? readdirSync(approvalsDir).filter((name) => name.endsWith('.json')).map((name) => JSON.parse(readFileSync(path.join(approvalsDir, name), 'utf8'))) : [];
-    const pending = afterReload.filter((record) => record.status === 'pending');
-    const approved = afterReload.filter((record) => record.status === 'approved');
-    a12Result = { checks: {
-      approvalDenied: stdout.includes('approval rejected') || stdout.includes('approval closed'),
-      recordsDurable: beforeReload.length === 4 && afterReload.length === 4,
-      noFalseApproval: approved.length === 0,
-      reloadKeptApprovals: afterReload.length === 4,
-    }, approvals: afterReload.map((record) => ({ kind: record.kind, status: record.status })) };
+    if (a12Confirm) {
+      for (let index = 0; index < 4; index += 1) {
+        await rpc({ type: 'prompt', message: '/workflow approve' });
+        await sleep(400);
+      }
+      const countBeforeDuplicate = readRecords().length;
+      await rpc({ type: 'prompt', message: '/workflow approve' });
+      await sleep(300);
+      const duplicateStable = readRecords().length === countBeforeDuplicate;
+      const approvedRecords = readRecords();
+      const approvedKinds = approvedRecords.filter((record) => record.status === 'approved').map((record) => record.kind).sort();
+      const allApproved = ['check-manifest', 'plan', 'scope', 'spec'].every((kind) => approvedKinds.includes(kind));
+      const spec2 = 'H2_SPEC_CHANGED\n';
+      const config2 = writeConfig(spec2, planContent, 'sdd-config-2.json');
+      await rpc({ type: 'prompt', message: `/workflow sdd-prepare ${config2}` });
+      await sleep(700);
+      const afterChange = readRecords();
+      const pendingPlan = afterChange.find((record) => record.kind === 'plan' && record.status === 'pending');
+      const beforeReload = afterChange.length;
+      await rpc({ type: 'prompt', message: '/h2-reload' });
+      await sleep(1200);
+      const afterReload = readRecords();
+      a12Result = { checks: {
+        fullBytesShown: uiMessages.includes(specContent) && uiMessages.includes(planContent),
+        allFourApproved: allApproved,
+        duplicateApproveNoEffect: duplicateStable,
+        specChangeRevokesPlan: pendingPlan !== undefined && pendingPlan.dependencyDigests?.spec === sha(spec2),
+        reloadKeptApprovals: afterReload.length === beforeReload,
+        noFalsePlanApprovalAfterSpecChange: afterReload.some((record) => record.kind === 'plan' && record.status === 'pending'),
+      }, approvedKinds, pendingKinds: afterChange.filter((record) => record.status === 'pending').map((record) => record.kind), uiMessages: uiMessages.map((message) => message.slice(0, 40)) };
+    } else {
+      await rpc({ type: 'prompt', message: '/workflow approve' });
+      await sleep(500);
+      const beforeReload = readRecords();
+      await rpc({ type: 'prompt', message: '/h2-reload' });
+      await sleep(1200);
+      const afterReload = readRecords();
+      a12Result = { checks: {
+        approvalDenied: stdout.includes('approval rejected') || stdout.includes('approval closed'),
+        recordsDurable: beforeReload.length === 4 && afterReload.length === 4,
+        noFalseApproval: afterReload.every((record) => record.status !== 'approved'),
+        reloadKeptApprovals: afterReload.length === 4,
+      }, approvals: afterReload.map((record) => ({ kind: record.kind, status: record.status })) };
+    }
   }
   const checks = {
     ...(reloadResult === undefined ? {} : reloadResult.checks),

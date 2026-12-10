@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-10T06:55:48.079Z",
+  "generatedAt": "2026-12-10T07:10:24.421Z",
   "packages": {
-    "workflow": "1f6bf6091a03f37896590fc70af03c98f45a87f3812dd0e7c6512b43bd6329a2",
+    "workflow": "989a45917698f38cbb13b74db8fabf6d9ea02ddfee9f3d8ff4f94b163817bea9",
     "subagents": "0d061fc5e14704632adddf8fb6ec46ac387fac806dadc76410c95d6dfbabb0cd",
     "gate": "f3211f25922814a4f89d3b15ccaa92557c320e1772f03ce9bf3597c50581ac63"
   },
@@ -21,14 +21,14 @@
   "allPassed": true,
   "plan": {
     "version": 1,
-    "runId": "0367ddea-1cd9-4157-82d4-7e0bbd026d89",
+    "runId": "743fc66a-236a-4e49-8bc5-2a42666f561d",
     "goal": "investigate the input",
     "status": "completed",
     "reasons": [],
     "snapshotDigest": "be56a347fe142c67005ecde2eebf2f17c965270294cab9d91d1e8f3a7adb71b6",
     "answers": {},
     "summary": "H1_CHILD_OK",
-    "completedAt": 1796885745556
+    "completedAt": 1796886621904
   },
   "a12": {
     "checks": {
@@ -39,26 +39,26 @@
     },
     "approvals": [
       {
-        "kind": "plan",
-        "status": "pending"
-      },
-      {
-        "kind": "scope",
-        "status": "pending"
-      },
-      {
         "kind": "check-manifest",
         "status": "pending"
       },
       {
         "kind": "spec",
         "status": "rejected"
+      },
+      {
+        "kind": "plan",
+        "status": "pending"
+      },
+      {
+        "kind": "scope",
+        "status": "pending"
       }
     ]
   },
   "evidence": {
     "log": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h2/a12-approval/events.jsonl",
     "stdout": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h2/a12-approval/stdout.txt",
-    "spec": "/tmp/h2-packed-plan-73817-1796885742932/plan-spec.json"
+    "spec": "/tmp/h2-packed-plan-34561-1796886619307/plan-spec.json"
   }
 }

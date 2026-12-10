@@ -1,0 +1,68 @@
+{
+  "generatedAt": "2026-12-10T07:09:59.575Z",
+  "packages": {
+    "workflow": "989a45917698f38cbb13b74db8fabf6d9ea02ddfee9f3d8ff4f94b163817bea9",
+    "subagents": "0d061fc5e14704632adddf8fb6ec46ac387fac806dadc76410c95d6dfbabb0cd",
+    "gate": "f3211f25922814a4f89d3b15ccaa92557c320e1772f03ce9bf3597c50581ac63"
+  },
+  "checks": {
+    "fullBytesShown": true,
+    "allFourApproved": true,
+    "duplicateApproveNoEffect": true,
+    "specChangeRevokesPlan": true,
+    "reloadKeptApprovals": true,
+    "noFalsePlanApprovalAfterSpecChange": true,
+    "commandAccepted": true,
+    "planCompleted": true,
+    "driftDetected": true,
+    "planSnapshot": true,
+    "leaseReleased": true,
+    "readOnlyChildSucceeded": true,
+    "mainModelZeroTurns": true
+  },
+  "allPassed": true,
+  "plan": {
+    "version": 1,
+    "runId": "27e6d1c1-25b5-4190-b760-afb30fdc1fa8",
+    "goal": "investigate the input",
+    "status": "completed",
+    "reasons": [],
+    "snapshotDigest": "be56a347fe142c67005ecde2eebf2f17c965270294cab9d91d1e8f3a7adb71b6",
+    "answers": {},
+    "summary": "H1_CHILD_OK",
+    "completedAt": 1796886594874
+  },
+  "a12": {
+    "checks": {
+      "fullBytesShown": true,
+      "allFourApproved": true,
+      "duplicateApproveNoEffect": true,
+      "specChangeRevokesPlan": true,
+      "reloadKeptApprovals": true,
+      "noFalsePlanApprovalAfterSpecChange": true
+    },
+    "approvedKinds": [
+      "check-manifest",
+      "plan",
+      "scope",
+      "spec"
+    ],
+    "pendingKinds": [
+      "plan",
+      "scope",
+      "check-manifest",
+      "spec"
+    ],
+    "uiMessages": [
+      "H2_SPEC_FULL_BYTES\nline-2\n",
+      "H2_PLAN_FULL_BYTES\nline-2\n",
+      "{\"checksDigest\":\"44136fa355b3678a1146ad1",
+      "{\"root\":\"/tmp/h2-packed-plan-28011-17968"
+    ]
+  },
+  "evidence": {
+    "log": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h2/a12-full/events.jsonl",
+    "stdout": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h2/a12-full/stdout.txt",
+    "spec": "/tmp/h2-packed-plan-28011-1796886592288/plan-spec.json"
+  }
+}

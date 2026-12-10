@@ -1,0 +1,29 @@
+{"type":"extension_ui_request","id":"e8eaf9c3-1246-4e1a-b5ff-f1f958d6261a","method":"setStatus","statusKey":"workflow","statusText":"plan/standard ready @ collect"}
+{"type":"extension_ui_request","id":"c52e3548-eddc-4085-9b5c-a49776fc63db","method":"notify","message":"plan completed","notifyType":"info"}
+{"id":"h2-plan-1","type":"response","command":"prompt","success":true,"data":{"disposition":"handled"}}
+{"type":"extension_ui_request","id":"ff9bafa0-a6da-4741-ab32-4f67e52aa89f","method":"notify","message":"{\n  \"status\": \"approval_pending\",\n  \"pending\": [\n    {\n      \"requestId\": \"a4ced2c2-05d6-446f-ad62-9de37aab5942\",\n      \"kind\": \"scope\",\n      \"targetDigest\": \"9e44caf4c77117bf080244f09285ef38f8fc0197ddfd4664d3079017975bad6c\"\n    },\n    {\n      \"requestId\": \"92d02dd1-a57b-4d92-8ded-f5be7c2877aa\",\n      \"kind\": \"spec\",\n      \"targetDigest\": \"8e5f1c126961e10d0770efa0f99fb27da45fa1440ba80d8c12b42fde8e6223ef\"\n    },\n    {\n      \"requestId\": \"69f5a56a-8227-4f2a-a7ad-aa34d2374bcd\",\n      \"kind\": \"plan\",\n      \"targetDigest\": \"903ff7d1a30467b5e8a7d12e5041fdfa67261fc83774e2e5ec3473c0609082fa\"\n    },\n    {\n      \"requestId\": \"51670106-9b92-47ef-8e04-32f46c738687\",\n      \"kind\": \"check-manifest\",\n      \"targetDigest\": \"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"\n    }\n  ],\n  \"approved\": []\n}","notifyType":"info"}
+{"id":"h2-plan-2","type":"response","command":"prompt","success":true,"data":{"disposition":"handled"}}
+{"type":"extension_ui_request","id":"8011e5f3-2b96-4d9f-965e-47da14fc8a6c","method":"confirm","title":"Approve spec","message":"H2_SPEC_FULL_BYTES\nline-2\n"}
+{"type":"extension_ui_request","id":"8d70210f-9964-4e22-a545-ec7031d74058","method":"notify","message":"approval approved","notifyType":"info"}
+{"id":"h2-plan-3","type":"response","command":"prompt","success":true,"data":{"disposition":"handled"}}
+{"type":"extension_ui_request","id":"d9da48e8-8de6-4dfb-acd1-5685b17b533e","method":"confirm","title":"Approve plan","message":"H2_PLAN_FULL_BYTES\nline-2\n"}
+{"type":"extension_ui_request","id":"00779da4-2e44-4fd9-a2b7-bcebddfd248a","method":"notify","message":"approval approved","notifyType":"info"}
+{"id":"h2-plan-4","type":"response","command":"prompt","success":true,"data":{"disposition":"handled"}}
+{"type":"extension_ui_request","id":"81b7100d-7eb4-4625-bf93-11c6e301da04","method":"confirm","title":"Approve check-manifest","message":"{\"checksDigest\":\"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\",\"tasksDigest\":\"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\"}"}
+{"type":"extension_ui_request","id":"2ea3e3d1-8191-4421-adb9-e1db0ae985f6","method":"notify","message":"approval approved","notifyType":"info"}
+{"id":"h2-plan-5","type":"response","command":"prompt","success":true,"data":{"disposition":"handled"}}
+{"type":"extension_ui_request","id":"eb0972ae-0ca0-484d-839a-e944ac70ad91","method":"confirm","title":"Approve scope","message":"{\"root\":\"/tmp/h2-packed-plan-28011-1796886592288/work\",\"allowedPaths\":[\"src\"],\"integrationCheck\":{\"id\":\"unit\",\"argv\":[\"node\",\"test.mjs\"],\"cwd\":\".\",\"timeoutMs\":5000,\"expectedExitCodes\":[0],\"redExpectedExitCodes\":[1],\"purpose\":\"local-test\",\"phase\":\"red-green\",\"dispatchInputs\":[\"file.txt\"],\"regression\":{\"id\":\"r\",\"expectedFailure\":\"fail\",\"testInputs\":[\"test.mjs\"]}},\"implementer\":\"implementer\",\"reviewer\":\"reviewer\",\"tasks\":[],\"checks\":{},\"objective\":\"h2-a12\"}"}
+{"type":"extension_ui_request","id":"95cb996c-0740-45f9-a30d-b038f7c944bd","method":"notify","message":"approval approved","notifyType":"info"}
+{"id":"h2-plan-6","type":"response","command":"prompt","success":true,"data":{"disposition":"handled"}}
+{"type":"extension_ui_request","id":"44c4a4fc-fed7-4c67-8daa-397afd624554","method":"notify","message":"no pending approval","notifyType":"error"}
+{"id":"h2-plan-7","type":"response","command":"prompt","success":true,"data":{"disposition":"handled"}}
+{"type":"extension_ui_request","id":"4ba8a015-d166-431b-8252-659bbd272d09","method":"notify","message":"{\n  \"status\": \"approval_pending\",\n  \"pending\": [\n    {\n      \"requestId\": \"c2781a58-98d2-45c1-b8ba-b99f2d5aea9f\",\n      \"kind\": \"scope\",\n      \"targetDigest\": \"a7dc9963ac6de4e9ee27be9378bc4237db74cc9394cff0a9436dc13c8332107a\"\n    },\n    {\n      \"requestId\": \"f7eb520b-98fa-419b-8429-20c369805841\",\n      \"kind\": \"spec\",\n      \"targetDigest\": \"5a4b2df78daec9847d73159af02a69527e7a393795388da867d8791f2044109f\"\n    },\n    {\n      \"requestId\": \"0b1007f9-44bc-495b-941c-e8162f289712\",\n      \"kind\": \"plan\",\n      \"targetDigest\": \"903ff7d1a30467b5e8a7d12e5041fdfa67261fc83774e2e5ec3473c0609082fa\"\n    },\n    {\n      \"requestId\": \"d68d078a-08e6-4f8b-8fac-556fcf5e0fa9\",\n      \"kind\": \"check-manifest\",\n      \"targetDigest\": \"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"\n    }\n  ],\n  \"approved\": []\n}","notifyType":"info"}
+{"id":"h2-plan-8","type":"response","command":"prompt","success":true,"data":{"disposition":"handled"}}
+{"type":"extension_ui_request","id":"f86d6dab-1538-40a6-b353-3d3201b0b5ea","method":"setWidget","widgetKey":"subagents"}
+{"type":"extension_ui_request","id":"2ed4d80d-2ef6-4832-bcaa-f7111bb2a876","method":"setStatus","statusKey":"workflow","statusText":"plan/standard ready @ collect"}
+{"type":"extension_ui_request","id":"22734893-2666-4776-be42-27a7a6823bed","method":"setStatus","statusKey":"workflow","statusText":"plan/standard ready @ collect"}
+{"id":"h2-plan-9","type":"response","command":"prompt","success":true,"data":{"disposition":"handled"}}
+
+---STDERR---
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git

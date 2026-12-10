@@ -144,6 +144,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       state.repairFile = path.join(runDir, 'repair.json');
       state.repairLoop = deps.repair === undefined ? undefined : new RepairLoop({ ...(deps.repair.maxRounds === undefined ? {} : { maxRounds: deps.repair.maxRounds }) });
       state.approvalStore = new ApprovalStore(runDir);
+      state.approvals = state.approvalStore.list(run.id).filter((record) => record.status === 'approved').map((record) => ({ kind: record.kind as GateApproval['kind'], targetDigest: record.targetDigest }));
       const planFile = path.join(runDir, 'plan-result.json');
       if (existsSync(planFile)) {
         try { state.planResult = JSON.parse(readFileSync(planFile, 'utf8')) as CommandPlanResult; } catch { /* ignore malformed presentation cache */ }
@@ -165,27 +166,34 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
   const ensureSddApprovals = (run: WorkflowRun, config: SddHostConfig): { pending: ApprovalRecord[]; approved: SddApproval[] } => {
     if (state.approvalStore === undefined) throw new Error('approvals are unavailable');
     const manifests = freezeConfigManifests(config);
-    const requirements: Array<{ kind: SddApproval['kind']; digest: string; content: string }> = [
-      { kind: 'scope', digest: scopeDigestOf(config), content: JSON.stringify({ root: config.root, allowedPaths: config.allowedPaths, integrationCheck: config.integrationCheck, implementer: config.implementer, reviewer: config.reviewer, prompts: config.prompts, tasks: config.tasks, checks: config.checks, objective: config.objective }) },
-      { kind: 'spec', digest: createHash('sha256').update(config.specContent).digest('hex'), content: config.specContent },
-      { kind: 'plan', digest: createHash('sha256').update(config.planContent).digest('hex'), content: config.planContent },
-      { kind: 'check-manifest', digest: manifests.checksDigest, content: JSON.stringify({ checksDigest: manifests.checksDigest, tasksDigest: manifests.tasksDigest }) },
+    const specDigest = createHash('sha256').update(config.specContent).digest('hex');
+    const planDigest = createHash('sha256').update(config.planContent).digest('hex');
+    const requirements: Array<{ kind: SddApproval['kind']; digest: string; content: string; dependencyDigests: Record<string, string> }> = [
+      { kind: 'scope', digest: scopeDigestOf(config), content: JSON.stringify({ root: config.root, allowedPaths: config.allowedPaths, integrationCheck: config.integrationCheck, implementer: config.implementer, reviewer: config.reviewer, prompts: config.prompts, tasks: config.tasks, checks: config.checks, objective: config.objective }), dependencyDigests: {} },
+      { kind: 'spec', digest: specDigest, content: config.specContent, dependencyDigests: {} },
+      { kind: 'plan', digest: planDigest, content: config.planContent, dependencyDigests: { spec: specDigest } },
+      { kind: 'check-manifest', digest: manifests.checksDigest, content: JSON.stringify({ checksDigest: manifests.checksDigest, tasksDigest: manifests.tasksDigest }), dependencyDigests: { spec: specDigest, plan: planDigest } },
     ];
     const records = state.approvalStore.list(run.id);
+    const approvedRecord = (requirement: typeof requirements[number]): ApprovalRecord | undefined => {
+      const match = records.find((record) => record.kind === requirement.kind && record.targetDigest === requirement.digest && record.status === 'approved');
+      if (match === undefined) return undefined;
+      return Object.entries(requirement.dependencyDigests).every(([kind, digest]) => records.some((record) => record.kind === kind && record.targetDigest === digest && record.status === 'approved')) ? match : undefined;
+    };
     const pending: ApprovalRecord[] = [];
     for (const requirement of requirements) {
-      const approved = records.find((record) => record.kind === requirement.kind && record.targetDigest === requirement.digest && record.status === 'approved');
-      if (approved !== undefined) continue;
+      if (approvedRecord(requirement) !== undefined) continue;
       const existing = records.find((record) => record.kind === requirement.kind && record.targetDigest === requirement.digest && record.status === 'pending');
       if (existing !== undefined) { pending.push(existing); continue; }
       pending.push(state.approvalStore.request({
         kind: requirement.kind, runId: run.id, sessionId: state.sessionId ?? 'unknown-session',
-        generation: state.generation, revision: run.revision, targetDigest: requirement.digest, content: requirement.content, dependencyDigests: {},
+        generation: state.generation, revision: run.revision, targetDigest: requirement.digest, content: requirement.content, dependencyDigests: requirement.dependencyDigests,
       }));
     }
     const current = state.approvalStore.list(run.id);
+    state.approvals = current.filter((record) => record.status === 'approved').map((record) => ({ kind: record.kind as GateApproval['kind'], targetDigest: record.targetDigest }));
     const approved: SddApproval[] = requirements.flatMap((requirement) => {
-      const record = current.find((entry) => entry.kind === requirement.kind && entry.targetDigest === requirement.digest && entry.status === 'approved');
+      const record = approvedRecord(requirement);
       return record === undefined ? [] : [{ kind: requirement.kind, targetDigest: record.targetDigest, revision: record.revision }];
     });
     return { pending, approved };
@@ -375,17 +383,20 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           if (run === undefined || state.approvalStore === undefined) throw new Error('no active workflow');
           const pending = state.approvalStore.listPending(run.id);
           if (pending.length === 0) throw new Error('no pending approval');
-          if (state.annotate !== undefined && state.annotate.hasPending(pending[pending.length - 1]!.requestId)) {
+          const eligible = pending.find((entry) => Object.entries(entry.dependencyDigests).every(([kind, digest]) => state.approvals.some((approval) => approval.kind === kind && approval.targetDigest === digest))) ?? pending[pending.length - 1]!;
+          if (state.annotate !== undefined && state.annotate.hasPending(eligible.requestId)) {
             ctx.ui?.notify?.('approval is handled by the Annotate v2 review window', 'info');
             return;
           }
-          const record = pending[pending.length - 1] as NonNullable<(typeof pending)[number]>;
+          const record = eligible as NonNullable<(typeof pending)[number]>;
           if (ctx.hasUI !== true || ctx.ui?.confirm === undefined) throw new Error('APPROVAL_UI_REQUIRED: no interactive UI');
           const show = async (value: { requestId: string; kind: ApprovalKind; title: string; content: string; displayedDigest: string }) => {
             if (deps.approvalUI !== undefined) return await deps.approvalUI(ctx, value);
             const approved = await ctx.ui?.confirm?.(`Approve ${value.kind}`, value.content);
             return approved === true ? { decision: 'approve' as const } : { decision: 'reject' as const };
           };
+          const staleDependencies = Object.entries(record.dependencyDigests).filter(([kind, digest]) => !state.approvals.some((approval) => approval.kind === kind && approval.targetDigest === digest));
+          if (staleDependencies.length > 0) throw new Error(`APPROVAL_DEPENDENCY_STALE: ${staleDependencies.map(([kind]) => kind).join(',')}`);
           const shown = await show({
             requestId: record.requestId, kind: record.kind, title: `Approve ${record.kind}`,
             content: record.content, displayedDigest: record.displayedDigest,
