@@ -299,6 +299,19 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
               requestId: run.id,
               operationId: run.id,
             });
+            const planManifest = {
+              version: 1,
+              runId: run.id,
+              goal: rest.join(' '),
+              status: result.status,
+              reasons: result.reasons,
+              ...(result.snapshotDigest === undefined ? {} : { snapshotDigest: result.snapshotDigest }),
+              ...(result.answers === undefined ? {} : { answers: result.answers }),
+              ...(result.summary === undefined ? {} : { summary: result.summary }),
+              completedAt: Date.now(),
+            };
+            if (state.controller === undefined) throw new Error('PLAN_RESULT_PERSIST_FAILED: no controller run directory');
+            atomicWriteFile(path.join(state.controller.runDir, 'plan-result.json'), `${JSON.stringify(planManifest, null, 2)}\n`);
             state.planResult = result;
             ctx.ui?.notify?.(`plan ${result.status}${result.reasons.length === 0 ? '' : `: ${result.reasons.join(', ')}`}`, result.status === 'completed' ? 'info' : 'error');
             return;

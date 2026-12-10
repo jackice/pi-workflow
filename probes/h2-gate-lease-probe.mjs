@@ -6,6 +6,7 @@ import path from 'node:path';
 const workflow = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const gateRepo = '/Users/jackice/dev/src/github.com/jackice/pi-approval-gate';
 const evidenceRoot = process.env.H2_EVIDENCE ?? path.join(workflow, 'docs/acceptance/2026-12-10-h2/gate-lease');
+const scenario = process.env.H2_SCENARIO ?? 'lease';
 const root = path.join('/tmp', `h2-gate-lease-${process.pid}-${Date.now()}`);
 const agentDir = path.join(root, 'agent');
 const work = path.join(root, 'work');
@@ -36,7 +37,7 @@ const child = spawn(pi, [
   '--mode', 'rpc',
 ], {
   cwd: work,
-  env: { ...process.env, H2_LOG: log, H2_T0: String(Date.now()), H2_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', H2_TOOL_MARKER: path.join(work, 'tool-bash-marker'), PI_APPROVAL_ACTIVITY: '1' },
+  env: { ...process.env, H2_LOG: log, H2_T0: String(Date.now()), H2_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', H2_TOOL_MARKER: path.join(work, 'tool-bash-marker'), H2_SCENARIO: scenario, H2_STATE_FILE: path.join(root, 'lease-state.txt'), PI_APPROVAL_ACTIVITY: '1' },
   stdio: ['pipe', 'pipe', 'pipe'],
 });
 let stdout = '';
@@ -81,32 +82,48 @@ function rpc(record, timeout = 15000) {
 let result;
 try {
   const granted = await waitFor('lease_granted', 15000);
-  const toolMarker = path.join(work, 'tool-bash-marker');
-  const marker = path.join(work, 'user-bash-marker');
-  await rpc({ type: 'prompt', message: 'run tool bash under lease' });
-  await waitFor('agent_settled', 10000);
-  const toolBlocked = existsSync(toolMarker) === false;
-  const blocked = await rpc({ type: 'bash', command: `echo H2_BASH > ${marker}` });
-  const blockedMarker = existsSync(marker);
-  const released = await waitFor('lease_released');
-  const allowed = await rpc({ type: 'bash', command: `echo H2_BASH > ${marker}` });
-  await sleep(300);
-  const allowedMarker = existsSync(marker);
-  const checks = {
-    leaseGranted: granted.grant?.granted === true,
-    blockedWhileLeased: blockedMarker === false && blocked.data?.cancelled === true && String(blocked.data?.output ?? '').includes('quiescence lease'),
-    toolBlockedWhileLeased: toolBlocked,
-    releaseVisible: released.released?.released === true,
-    allowedAfterRelease: allowedMarker === true,
-    userBashSuccess: allowed.success === true,
-  };
+  let checks;
+  let blocked;
+  let allowed;
+  if (scenario === 'reload') {
+    const reload = await rpc({ type: 'prompt', message: '/h2-reload' });
+    const visible = await waitFor('reload_lease_visible', 20000);
+    const shutdown = (await import('node:fs')).readFileSync(log, 'utf8').includes('"reason":"reload"');
+    checks = {
+      leaseGranted: granted.grant?.granted === true,
+      reloadCommandAccepted: reload.success === true,
+      reloaded: shutdown,
+      leasePersisted: visible.query?.busy === true && Array.isArray(visible.query?.leases) && visible.query.leases.some((lease) => lease.state === 'active'),
+    };
+  } else {
+    const toolMarker = path.join(work, 'tool-bash-marker');
+    const marker = path.join(work, 'user-bash-marker');
+    await rpc({ type: 'prompt', message: 'run tool bash under lease' });
+    await waitFor('agent_settled', 10000);
+    const toolBlocked = existsSync(toolMarker) === false;
+    blocked = await rpc({ type: 'bash', command: `echo H2_BASH > ${marker}` });
+    const blockedMarker = existsSync(marker);
+    const released = await waitFor('lease_released');
+    allowed = await rpc({ type: 'bash', command: `echo H2_BASH > ${marker}` });
+    await sleep(300);
+    const allowedMarker = existsSync(marker);
+    checks = {
+      leaseGranted: granted.grant?.granted === true,
+      blockedWhileLeased: blockedMarker === false && blocked.data?.cancelled === true && String(blocked.data?.output ?? '').includes('quiescence lease'),
+      toolBlockedWhileLeased: toolBlocked,
+      releaseVisible: released.released?.released === true,
+      allowedAfterRelease: allowedMarker === true,
+      userBashSuccess: allowed.success === true,
+    };
+  }
   result = {
     generatedAt: new Date().toISOString(),
+    scenario,
     gate: { source: gateRepo, tarballSha256 },
     checks,
     allPassed: Object.values(checks).every(Boolean),
-    blocked,
-    allowed,
+    ...(blocked === undefined ? {} : { blocked }),
+    ...(allowed === undefined ? {} : { allowed }),
     evidence: { log, stdout: path.join(evidenceRoot, 'stdout.txt') },
   };
   writeFileSync(path.join(evidenceRoot, 'stdout.txt'), `${stdout}\n---STDERR---\n${stderr}`);

@@ -1,6 +1,6 @@
 // H2-02 Gate broker: acquire/release a real quiescence lease from the packed Gate.
 export default async function h2GateLeaseDriver(pi) {
-  const { appendFileSync } = process.getBuiltinModule('node:fs');
+  const { appendFileSync, existsSync, writeFileSync } = process.getBuiltinModule('node:fs');
   const logFile = process.env.H2_LOG;
   const t0 = Number(process.env.H2_T0 ?? Date.now());
   const log = (event, data = {}) => {
@@ -25,6 +25,9 @@ export default async function h2GateLeaseDriver(pi) {
   for (const event of ['tool_execution_start', 'tool_execution_end', 'tool_result', 'agent_settled']) {
     pi.on(event, (payload) => log(event, { toolName: payload?.toolName, isError: payload?.isError, text: Array.isArray(payload?.content) ? payload.content.map((item) => item?.text ?? '').join('').slice(0, 200) : undefined }));
   }
+  const stateFile = process.env.H2_STATE_FILE;
+  pi.registerCommand('h2-reload', { description: 'H2 reload probe', async handler(_args, ctx) { await ctx.reload(); } });
+  pi.on('session_shutdown', (payload) => log('session_shutdown', { reason: payload?.reason }));
   let call = 0;
   const request = (method, params = {}) => new Promise((resolve, reject) => {
     const id = `h2-gate-${++call}`;
@@ -41,9 +44,16 @@ export default async function h2GateLeaseDriver(pi) {
   pi.on('session_start', () => {
     setTimeout(() => void (async () => {
       try {
+        if (stateFile !== undefined && existsSync(stateFile)) {
+          const query = await request('query');
+          log('reload_lease_visible', { query });
+          return;
+        }
         const hello = await request('hello');
         const grant = await request('tryAcquire', { ownerRef: 'h2-probe', requestId: 'h2-request' });
+        if (stateFile !== undefined) writeFileSync(stateFile, 'granted\n');
         log('lease_granted', { hello, grant: { granted: grant?.granted, leaseId: grant?.leaseId, record: grant?.record } });
+        if (process.env.H2_SCENARIO === 'reload') return;
         await new Promise((resolve) => setTimeout(resolve, 3000));
         const query = await request('query');
         const released = await request('release', { leaseId: grant.leaseId, token: grant.token });

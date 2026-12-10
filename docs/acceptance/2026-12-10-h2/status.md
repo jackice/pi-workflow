@@ -34,8 +34,33 @@ H2 现有实现复用 v2.4 资产；本轮先收口 H2-02 的 Gate 真实入口�
 
 证据：`gate-lease/result.json`、`gate-lease/events.jsonl`、`gate-lease/stdout.txt`。
 
+## 本轮 packed 命令 Plan
+
+`probes/h2-packed-plan-probe.mjs` 使用真实打包的 pi-workflow、pi-subagents、pi-approval-gate 0.2.2，执行 `/workflow plan`：
+
+| 检查 | 结果 |
+|---|---|
+| 命令接受 | PASS |
+| plan 结果 completed 且 snapshotDigest 有效 | PASS |
+| Gate lease 收尾为 released | PASS |
+| 只读 oracle child succeeded/cleanup confirmed | PASS |
+| 主模型零回合（无 agent_settled/tool_execution_start） | PASS |
+
+结果持久化到 runDir `plan-result.json`，证据：`packed-plan/result.json`。
+
+## 本轮 Gate reload
+
+`probes/h2-gate-lease-probe.mjs` 的 `reload` 场景：持 lease 时真实 `ctx.reload()`，重新加载 packed Gate 与持权方：
+
+| 检查 | 结果 |
+|---|---|
+| reload 命令接受、session_shutdown reason=reload | PASS |
+| reload 后 Gate query 仍 busy 且 lease active | PASS |
+
+证据：`gate-reload/result.json`。
+
 ## 下一步（H2-02 剩余）
 
-1. 用真实 packed pi-workflow + Gate 执行命令 Plan：持 lease、只读 child、零主模型回合、release/失败收尾。
-2. Gate tool_bash 释放后允许执行、Gate reload/持权方 reload、丢 grant ACK、仅收尾 recoverRelease。
+1. tool_bash 释放后允许执行（本轮已证阻断与 user_bash 恢复；tool_bash 恢复未断言）。
+2. Workflow 持权方 reload 丢 token、丢 grant ACK、仅收尾 recoverRelease。
 3. A19/A20/A34 产品证据；随后 H2-04 packed A12/A15/A21，再进入 H2-06。

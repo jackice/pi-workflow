@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { writeFileSync } from 'node:fs';
@@ -134,6 +134,11 @@ test('[H2-02] command plan uses the injected read-only delegation and never wake
     assert.equal(delegated, 1);
     assert.equal(sent.length, 0, 'command plan must not wake the main model');
     assert.equal((host.state as { planResult?: { status?: string } }).planResult?.status, 'completed');
+    const runDir = path.join(dir, 'workflows', 'v2', 'runs', readdirSync(path.join(dir, 'workflows', 'v2', 'runs'))[0] as string);
+    const manifest = JSON.parse(readFileSync(path.join(runDir, 'plan-result.json'), 'utf8')) as { version: number; status: string; snapshotDigest?: string };
+    assert.equal(manifest.version, 1);
+    assert.equal(manifest.status, 'completed');
+    assert.match(manifest.snapshotDigest ?? '', /^[0-9a-f]{64}$/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
