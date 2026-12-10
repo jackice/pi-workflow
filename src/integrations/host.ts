@@ -66,6 +66,7 @@ export interface WorkflowHostDeps {
   autoBugFixAvailable?: ((ctx: HostContext) => boolean) | undefined;
   autoBugFix?: ((ctx: HostContext, run: WorkflowRun) => Promise<{ status: 'completed' | 'failed'; reasons: readonly string[]; evidenceIds?: readonly string[]; gateContext?: GateContext }>) | undefined;
   approvalUI?: (ctx: HostContext, input: { requestId: string; kind: ApprovalKind; title: string; content: string; displayedDigest: string }) => Promise<{ decision: 'approve' } | { decision: 'reject' } | { decision: 'close' } | { decision: 'feedback'; text: string } | undefined>;
+  gate?: { query(): Promise<{ busy: boolean }> } | undefined;
   plan?: {
     spec: PlanCoverageSpec;
     delegation: PlanDelegationPort;
@@ -694,7 +695,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
               async release(input: { claimRef: string; token: string }) { await runtimePorts.releaseWorkspaceClaim({ operationId: `sdd-check-release-${randomUUID()}`, ref: runtimeWorkspace.ref, claimToken: input.token }); },
             },
           };
-          const result = await runSddFromConfig({ config, agentDir: deps.agentDir, runDir: state.controller?.runDir ?? deps.agentDir, approvals: prepared.approved, executeTask: (agent, task, name) => executeHostTask(ctx, agent, task, name), ...(managedCheck === undefined ? {} : { managedCheck }) });
+          const result = await runSddFromConfig({ config, agentDir: deps.agentDir, runDir: state.controller?.runDir ?? deps.agentDir, approvals: prepared.approved, executeTask: (agent, task, name) => executeHostTask(ctx, agent, task, name), ...(managedCheck === undefined ? {} : { managedCheck }), ...(deps.gate === undefined ? {} : { gate: deps.gate }) });
           const file = writeSddResult(state.controller?.runDir ?? deps.agentDir, result);
           return text(JSON.stringify({ ...result, evidenceFile: file }, null, 2), { ...result, evidenceFile: file }, result.status !== 'completed');
         } finally {

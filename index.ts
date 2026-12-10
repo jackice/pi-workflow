@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto';
 import type { GateContext } from './src/core/gates.ts';
 import { createPackedPlanPorts } from './src/integrations/packed-plan.ts';
 import { createSubagentsRuntimePorts } from './src/integrations/runtime-ports.ts';
+import { createGateClient } from './src/integrations/gate.ts';
 import { runH2E2E } from './src/integrations/e2e.ts';
 
 export default function piWorkflowExtension(pi: ExtensionAPI): void {
@@ -31,6 +32,7 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
     playbooks,
     defaultPlaybookId: FEATURE_STANDARD.id,
     planPlaybookId: PLAN_COMMAND.id,
+    ...((): { gate?: { query(): Promise<{ busy: boolean }> } } => { try { return { gate: createGateClient(pi as never) }; } catch { return {}; } })(),
     autoPlaybook: true,
     registry,
     autoActivate: true,

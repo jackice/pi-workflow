@@ -73,6 +73,7 @@ export async function runSddFromConfig(input: {
   approvals: readonly SddApproval[];
   executeTask: (agent: string, task: string, name: string) => Promise<HostTaskOutcome>;
   managedCheck?: { lease: ManagedCheckLeasePort; claim: ManagedCheckClaimPort };
+  gate?: { query(): Promise<{ busy: boolean }> };
 }): Promise<SddHostResult> {
   const { config } = input;
   const evidenceRoot = path.join(input.runDir, 'sdd-evidence');
@@ -138,6 +139,9 @@ export async function runSddFromConfig(input: {
   };
 
   const manifests = freezeSddManifests(config.tasks, config.checks);
+  if (input.gate !== undefined && (await input.gate.query()).busy) {
+    return { status: 'blocked', reasons: ['SDD_GATE_BUSY: approval or execution is still in flight'], completed: [], approvals: input.approvals, evidence: {} };
+  }
   const result = await runComplexSdd({
     root: config.root,
     spec: { ref: config.spec.ref, digest: config.spec.digest },

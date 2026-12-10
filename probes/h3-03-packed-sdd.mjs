@@ -14,6 +14,8 @@ const productionAgent = process.env.PI_PRODUCTION_AGENT_DIR ?? '/Users/jackice/d
 const workflowBundle = path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-workflow/bundle/index.js');
 const parentProbe = path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-workflow/probes/h1-parent-probe-v251.mjs');
 const childProvider = path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-workflow/probes/h3-03-child-provider.mjs');
+const gateDriver = path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-workflow/probes/h3-03-gate-driver.mjs');
+const gateBundle = process.env.H3_GATE_BUNDLE ?? path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-approval-gate/index.ts');
 const subagentsBundle = process.env.PI_SUBAGENTS_BUNDLE ?? path.resolve('../pi-subagents/bundle/index.js');
 mkdirSync(outDir, { recursive: true });
 rmSync(path.join(outDir, 'sessions'), { recursive: true, force: true });
@@ -31,9 +33,9 @@ function prepareAgentDir() {
   mkdirSync(path.join(dir, 'npm'), { recursive: true });
   symlinkSync(path.join(productionAgent, 'npm/node_modules'), path.join(dir, 'npm/node_modules'), 'dir');
   const prod = JSON.parse(readFileSync(path.join(productionAgent, 'settings.json'), 'utf8'));
-  writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ theme: 'catppuccin-mocha', quietStartup: true, packages: [], subagents: prod.subagents }, null, 2));
+  writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ theme: 'catppuccin-mocha', quietStartup: true, packages: [], subagents: prod.subagents, approvalGate: { activity: true, mode: 'yolo' } }, null, 2));
   writeFileSync(path.join(dir, 'agents', 'h7-worker.md'), '---\nname: h7-worker\ndescription: H7 fixture implementer without bash\ntools: read, grep, find, ls, edit, write\nmodel: faux-h1/faux-1\n---\nImplement only the requested files. Do not create new files.\n');
-  writeFileSync(path.join(dir, 'agents', 'reviewer.md'), '---\nname: reviewer\ndescription: H7 fixture reviewer\ntools: read, grep, find, ls\nmodel: faux-h1/faux-1\n---\nReview only.\n');
+  writeFileSync(path.join(dir, 'agents', 'h7-reviewer.md'), '---\nname: h7-reviewer\ndescription: H7 fixture reviewer\ntools: read, grep, find, ls\nmodel: faux-h1/faux-1\n---\nReview only.\n');
   return dir;
 }
 
@@ -41,8 +43,8 @@ function rpcFor(agentDir, cwd, fixture) {
   const child = spawn('pi', [
     '--mode', 'rpc', '--agent-dir', agentDir, '--session-dir', path.join(agentDir, 'sessions'),
     '--model', model, '--tools', 'workflow,task',
-    '-e', parentProbe, '-e', workflowBundle, '-e', subagentsBundle,
-  ], { cwd, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir, PI_WORKFLOW_ANNOTATE: 'off', H1_FAUX: '1', H1_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', H1_LOG: path.join(agentDir, 'h1-events.jsonl'), H1_RESPONSES: JSON.stringify([{ calls: [{ name: 'workflow', args: { action: 'sdd_run', path: path.join(agentDir, 'h7-sdd-config.json') } }] }, 'DONE']), PI_SUBAGENTS_TEST_HOOKS: '1', PI_SUBAGENTS_TEST_PROVIDER_MODULE: childProvider, H3_CHILD_LOG: path.join(agentDir, 'h3-child.jsonl') }, stdio: ['pipe', 'pipe', 'pipe'] });
+    '-e', parentProbe, '-e', gateDriver, '-e', gateBundle, '-e', workflowBundle, '-e', subagentsBundle,
+  ], { cwd, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir, PI_WORKFLOW_ANNOTATE: 'off', H1_FAUX: '1', H1_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', H1_LOG: path.join(agentDir, 'h1-events.jsonl'), H1_RESPONSES: JSON.stringify([{ calls: [{ name: 'workflow', args: { action: 'sdd_run', path: path.join(agentDir, 'h7-sdd-config.json') } }] }, 'DONE', { calls: [{ name: 'workflow', args: { action: 'sdd_run', path: path.join(agentDir, 'h7-sdd-config.json') } }] }, 'DONE']), H3_GATE_STATE: path.join(agentDir, 'gate-state.json'), H3_WORKFLOW_REPO: '/Users/jackice/dev/src/github.com/jackice/pi-workflow', PI_SUBAGENTS_TEST_HOOKS: '1', PI_SUBAGENTS_TEST_PROVIDER_MODULE: childProvider, H3_CHILD_LOG: path.join(agentDir, 'h3-child.jsonl') }, stdio: ['pipe', 'pipe', 'pipe'] });
   const pending = new Map();
   const notes = [];
   const events = [];
@@ -146,7 +148,7 @@ async function runFixture(name, tasks, checks, allowedPaths, integrationCheck) {
       spec: { ref: 'spec', digest: createHash('sha256').update(specContent).digest('hex') },
       plan: { ref: 'plan', digest: createHash('sha256').update(planContent).digest('hex'), dependencies: { spec: createHash('sha256').update(specContent).digest('hex') } },
       scope: { digest: '0'.repeat(64), revision: 1 }, allowedPaths, integrationCheck,
-      implementer: 'h7-worker', reviewer: 'reviewer', prompts, objective: 'packed H7 fixture',
+      implementer: 'h7-worker', reviewer: 'h7-reviewer', prompts, objective: 'packed H7 fixture',
     };
     config.plan.dependencies['check-manifest'] = freezeConfigManifests(config).checksDigest;
     config.scope.digest = scopeDigestOf(config);
@@ -157,12 +159,18 @@ async function runFixture(name, tasks, checks, allowedPaths, integrationCheck) {
       await rpc.command('prompt', { message: '/workflow approve' }, 60000);
       await sleep(300);
     }
+    await rpc.command('prompt', { message: '/h3-hold' }, 30000);
+    await rpc.command('prompt', { message: `Call the workflow tool exactly once with action "sdd_run" and path "${configFile}". Do not call any other tool. After it returns, reply DONE.` }, 60000);
+    await rpc.waitSettled();
+    const busyNote = rpc.events.filter((event) => event.type === 'tool_execution_end' && event.toolName === 'workflow').map((event) => event.result?.content?.map((item) => item.text ?? '').join('')).find((text) => typeof text === 'string' && text.includes('SDD_GATE_BUSY')) ?? '';
+    await rpc.command('prompt', { message: '/h3-release' }, 30000);
     await rpc.command('prompt', { message: `Call the workflow tool exactly once with action "sdd_run" and path "${configFile}". Do not call any other tool. After it returns, reply DONE.` }, 60000);
     await rpc.waitSettled();
     const sddFiles = readdirSync(path.join(agentDir, 'workflows', 'v2', 'runs', runId, 'sdd')).filter((file) => file.startsWith('result-')).sort();
     const resultFile = sddFiles[sddFiles.length - 1];
     if (resultFile === undefined) throw new Error('SDD_RESULT_MISSING');
     const result = JSON.parse(readFileSync(path.join(agentDir, 'workflows', 'v2', 'runs', runId, 'sdd', resultFile), 'utf8'));
+    fixture.a22GateBusyBlocked = busyNote.includes('SDD_GATE_BUSY');
     fixture.status = result.status === 'completed' ? 'completed' : result.status;
     fixture.reasons = result.reasons;
     fixture.completed = result.completed;
