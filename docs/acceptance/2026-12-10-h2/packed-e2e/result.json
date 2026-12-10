@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-10T09:50:05.907Z",
+  "generatedAt": "2026-12-10T10:02:17.999Z",
   "tarball": "jackice-pi-workflow-0.2.0.tgz",
-  "tarballSha256": "8e4874e7cfe29f01ea0e9143a3e0fe5e3705c8c6f84e859ca646eaa33757aedc",
-  "head": "d519eba70a43e1bcc5170abd7300f1fd7bc054d8",
+  "tarballSha256": "332f83204c1cbbf6c1aea9c33ca3b8d26763cfbaa927c5abdb419ac2cfc0ef2e",
+  "head": "69fe2603b683f4261277db51a6b989503ddf2f14",
   "runs": [
     {
       "index": 0,
       "code": 0,
-      "durationMs": 298,
+      "durationMs": 291,
       "target": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/.h2/target-0",
       "result": {
         "status": "completed",
@@ -27,7 +27,7 @@
           "G4": "pass",
           "G5": "pass"
         },
-        "packageDigest": "b5273a24e4bbe8293c448f79a8e77f62a902f9450279b0d64d69ea61c5cf30e5",
+        "packageDigest": "294b4c480e96156ca30f6ac49a2972705e0dcebcea2dae0351c895ef2ef227ab",
         "evidenceIds": [
           "e2e:red",
           "e2e:green",
@@ -42,7 +42,28 @@
             "G4": "pass",
             "G5": "pass"
           },
-          "packageDigest": "b5273a24e4bbe8293c448f79a8e77f62a902f9450279b0d64d69ea61c5cf30e5"
+          "packageDigest": "294b4c480e96156ca30f6ac49a2972705e0dcebcea2dae0351c895ef2ef227ab",
+          "tasks": [
+            {
+              "id": "task-1",
+              "title": "fix add",
+              "briefRef": "brief.md",
+              "briefDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "acceptance": [
+                "calc.test.js passes"
+              ],
+              "dependencies": [],
+              "ownedPaths": [
+                "calc.js"
+              ],
+              "checkIds": [
+                "unit"
+              ],
+              "status": "done",
+              "round": 1,
+              "evidenceIds": []
+            }
+          ]
         }
       },
       "stdout": "",
@@ -51,7 +72,7 @@
     {
       "index": 1,
       "code": 0,
-      "durationMs": 281,
+      "durationMs": 276,
       "target": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/.h2/target-1",
       "result": {
         "status": "completed",
@@ -71,7 +92,7 @@
           "G4": "pass",
           "G5": "pass"
         },
-        "packageDigest": "e59ef54dde51103255cad1f3c6e7031956981adfc1ad3c7ee53032092cf7d6bf",
+        "packageDigest": "294b4c480e96156ca30f6ac49a2972705e0dcebcea2dae0351c895ef2ef227ab",
         "evidenceIds": [
           "e2e:red",
           "e2e:green",
@@ -86,7 +107,28 @@
             "G4": "pass",
             "G5": "pass"
           },
-          "packageDigest": "e59ef54dde51103255cad1f3c6e7031956981adfc1ad3c7ee53032092cf7d6bf"
+          "packageDigest": "294b4c480e96156ca30f6ac49a2972705e0dcebcea2dae0351c895ef2ef227ab",
+          "tasks": [
+            {
+              "id": "task-1",
+              "title": "fix add",
+              "briefRef": "brief.md",
+              "briefDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "acceptance": [
+                "calc.test.js passes"
+              ],
+              "dependencies": [],
+              "ownedPaths": [
+                "calc.js"
+              ],
+              "checkIds": [
+                "unit"
+              ],
+              "status": "done",
+              "round": 1,
+              "evidenceIds": []
+            }
+          ]
         }
       },
       "stdout": "",
@@ -95,7 +137,7 @@
     {
       "index": 2,
       "code": 0,
-      "durationMs": 286,
+      "durationMs": 273,
       "target": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/.h2/target-2",
       "result": {
         "status": "completed",
@@ -115,7 +157,7 @@
           "G4": "pass",
           "G5": "pass"
         },
-        "packageDigest": "e59ef54dde51103255cad1f3c6e7031956981adfc1ad3c7ee53032092cf7d6bf",
+        "packageDigest": "294b4c480e96156ca30f6ac49a2972705e0dcebcea2dae0351c895ef2ef227ab",
         "evidenceIds": [
           "e2e:red",
           "e2e:green",
@@ -130,7 +172,28 @@
             "G4": "pass",
             "G5": "pass"
           },
-          "packageDigest": "e59ef54dde51103255cad1f3c6e7031956981adfc1ad3c7ee53032092cf7d6bf"
+          "packageDigest": "294b4c480e96156ca30f6ac49a2972705e0dcebcea2dae0351c895ef2ef227ab",
+          "tasks": [
+            {
+              "id": "task-1",
+              "title": "fix add",
+              "briefRef": "brief.md",
+              "briefDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "acceptance": [
+                "calc.test.js passes"
+              ],
+              "dependencies": [],
+              "ownedPaths": [
+                "calc.js"
+              ],
+              "checkIds": [
+                "unit"
+              ],
+              "status": "done",
+              "round": 1,
+              "evidenceIds": []
+            }
+          ]
         }
       },
       "stdout": "",
@@ -140,7 +203,7 @@
   "restarted": {
     "index": 10,
     "code": 0,
-    "durationMs": 288,
+    "durationMs": 289,
     "target": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/.h2/target-0",
     "result": {
       "status": "completed",
@@ -160,7 +223,7 @@
         "G4": "pass",
         "G5": "pass"
       },
-      "packageDigest": "b5273a24e4bbe8293c448f79a8e77f62a902f9450279b0d64d69ea61c5cf30e5",
+      "packageDigest": "294b4c480e96156ca30f6ac49a2972705e0dcebcea2dae0351c895ef2ef227ab",
       "evidenceIds": [
         "e2e:red",
         "e2e:green",
@@ -175,7 +238,28 @@
           "G4": "pass",
           "G5": "pass"
         },
-        "packageDigest": "b5273a24e4bbe8293c448f79a8e77f62a902f9450279b0d64d69ea61c5cf30e5"
+        "packageDigest": "294b4c480e96156ca30f6ac49a2972705e0dcebcea2dae0351c895ef2ef227ab",
+        "tasks": [
+          {
+            "id": "task-1",
+            "title": "fix add",
+            "briefRef": "brief.md",
+            "briefDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "acceptance": [
+              "calc.test.js passes"
+            ],
+            "dependencies": [],
+            "ownedPaths": [
+              "calc.js"
+            ],
+            "checkIds": [
+              "unit"
+            ],
+            "status": "done",
+            "round": 1,
+            "evidenceIds": []
+          }
+        ]
       }
     },
     "stdout": "",
@@ -188,7 +272,7 @@
   "afterInterrupt": {
     "index": 11,
     "code": 0,
-    "durationMs": 282,
+    "durationMs": 283,
     "target": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/.h2/target-11",
     "result": {
       "status": "completed",
@@ -208,7 +292,7 @@
         "G4": "pass",
         "G5": "pass"
       },
-      "packageDigest": "c05d2d4a9ddc6f62e8aa3303457dc3929a20d75e629b53915bcb24532c67219a",
+      "packageDigest": "b80023ee9434157493affdbbb83433c44b5de3ad4c593093663074192404572b",
       "evidenceIds": [
         "e2e:red",
         "e2e:green",
@@ -223,14 +307,35 @@
           "G4": "pass",
           "G5": "pass"
         },
-        "packageDigest": "c05d2d4a9ddc6f62e8aa3303457dc3929a20d75e629b53915bcb24532c67219a"
+        "packageDigest": "b80023ee9434157493affdbbb83433c44b5de3ad4c593093663074192404572b",
+        "tasks": [
+          {
+            "id": "task-1",
+            "title": "fix add",
+            "briefRef": "brief.md",
+            "briefDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "acceptance": [
+              "calc.test.js passes"
+            ],
+            "dependencies": [],
+            "ownedPaths": [
+              "calc.js"
+            ],
+            "checkIds": [
+              "unit"
+            ],
+            "status": "done",
+            "round": 1,
+            "evidenceIds": []
+          }
+        ]
       }
     },
     "stdout": "",
     "stderr": "Warning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/docs/providers.md\n  /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/docs/models.md\n"
   },
   "measured": {
-    "rssBytes": 143130624,
+    "rssBytes": 143179776,
     "ok": true
   },
   "tokens": {
