@@ -18,7 +18,7 @@ H2 现有实现复用 v2.4 资产；本轮先收口 H2-02 的 Gate 真实入口�
 | H2-03 Inline Coding | 完成（单元） | Node/Bun/Python/Rust/Java 实测；Go NOT_RUN；packed 真实模型待 H2-05 |
 | H2-04 Review/审批/修复 | 完成（单元） | review package、fresh reviewer、G0–G5、repair loop、approval；packed A12/A15/A21 待做 |
 | H2-05 packed E2E | 首轮完成 | faux 闭环 3 次、重启/中断、RSS；真实模型留 H7 |
-| H2-06 | 进行中 | Registry v2、Chat/Catalog、auto activation、use/pin/off、`workflow.select`、same-batch 屏障、scope 链、自动 Bug Fix 执行端口已落地；packed V01/V03/V09 通过，V10–V13 部分 |
+| H2-06 | 完成（H2 子集） | Registry v2、Chat/Catalog、auto activation、use/pin/off、`workflow.select`、same-batch 屏障、scope 链、自动 Bug Fix 执行端口已落地；packed V01/V03/V09 通过，V10–V13 部分 |
 
 ## 本轮 H2-02 Gate 进展
 
@@ -117,3 +117,6 @@ A19 的 fork/双进程/compaction 已通过；A20 的 packed drift 已通过。
 1. A12 的 feedback/annotate UI 与过期窗口 packed 化仍由 unit 覆盖（RPC confirm 无 feedback 通道）。
 2. A34 待 H2-06。
 3. 之后进入 H2-06。
+
+
+H2-06 收口见 `h2-06-exit.md`。

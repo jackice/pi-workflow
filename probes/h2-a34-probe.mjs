@@ -39,6 +39,7 @@ const child = spawn(pi, ['--agent-dir', agentDir, '--session-id', 'h2-a34-sessio
   '-e', path.join(workflow.packageDir, 'bundle/index.js'),
   '-e', path.join(subagents.packageDir, 'bundle/index.js'),
   '-e', path.join(gate.packageDir, 'index.ts'),
+  '-e', path.join(workflowRepo, 'probes/h2-doc-inject.mjs'),
   '-e', path.join(workflowRepo, 'probes/h2-payload-probe.mjs'),
   '-e', path.join(workflowRepo, 'probes/h2-holder-reload.mjs'),
   '--offline', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', 'faux-h1/faux-1', '--mode', 'rpc'],
@@ -79,6 +80,7 @@ try {
     stageSwitchActivated: afterStage === 1 && String(stagePayload?.systemPrompt ?? '').includes('Managed workflow activated'),
     reloadAccepted: reload.success === true && reloads.some((entry) => entry.event === 'session_shutdown' && entry.reason === 'reload'),
     noClassifierPrompt: payload.every((entry) => chat.includes(entry.prompt) || entry.prompt === 'fix the broken parser'),
+    docInjectionPreserved: chatPayloads.every((entry) => String(entry.systemPrompt ?? '').includes('DOC_INJECTION_FIXTURE')),
   };
   result = { generatedAt: new Date().toISOString(), packages: { workflow: workflow.sha256, subagents: subagents.sha256, gate: gate.sha256 }, checks, counts: { payloads: payload.length, chatPayloads: chatPayloads.length, runsBeforeStage: beforeStage, runsAfterStage: afterStage }, allPassed: Object.values(checks).every(Boolean), evidence: { log, payload: payloadLog, reload: reloadLog, stdout: path.join(evidenceRoot, 'stdout.txt') } };
   writeFileSync(path.join(evidenceRoot, 'stdout.txt'), `${stdout}\n---STDERR---\n${stderr}`);
