@@ -60,6 +60,8 @@ export interface WorkflowHostDeps {
   /** true=始终 Annotate；'auto'=按风险/内容复杂度；缺省 native。 */
   annotate?: boolean | 'auto';
   runtime?: HostRuntimePorts | undefined;
+  /** H2-06 fixture：自动 Bug Fix 的真实执行端口；缺省不伪造完成。 */
+  autoBugFix?: ((ctx: HostContext, run: WorkflowRun) => Promise<{ status: 'completed' | 'failed'; reasons: readonly string[] }>) | undefined;
   approvalUI?: (ctx: HostContext, input: { requestId: string; kind: ApprovalKind; title: string; content: string; displayedDigest: string }) => Promise<{ decision: 'approve' } | { decision: 'reject' } | { decision: 'close' } | { decision: 'feedback'; text: string } | undefined>;
   plan?: {
     spec: PlanCoverageSpec;
@@ -750,8 +752,13 @@ Available workflows: ${catalog}`,
       };
     }
     try {
-      await create({ goal, plan: false, playbookId: selection.definition.playbook.id }, ctx);
+      const created = await create({ goal, plan: false, playbookId: selection.definition.playbook.id }, ctx);
       state.scopeRequired = true;
+      if (deps.autoBugFix !== undefined && created.playbookId.startsWith('bug-fix')) {
+        const executed = await deps.autoBugFix(ctx, created);
+        if (executed.status === 'completed') apply({ type: 'COMPLETE' }, ctx);
+        else apply({ type: 'BLOCK', reason: executed.reasons.join(',') || 'AUTO_BUGFIX_FAILED' }, ctx);
+      }
     } catch {
       return undefined;
     }

@@ -846,3 +846,25 @@ test('[H2-06] scope approval is separate from phase writes and survives reopen',
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('[H2-06] auto Bug Fix executes through the fixture port and completes', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-autobug-'));
+  try {
+    const { api, handlers } = fakePi();
+    const playbooks = new PlaybookRegistry(builtinPlaybooks());
+    const registry = new WorkflowRegistryV2({ playbooks, managed: [bugFixFixture()] });
+    let executed = 0;
+    const host = createWorkflowHost(api as never, {
+      agentDir: dir, playbooks, defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command',
+      registry, autoActivate: true,
+      autoBugFix: async () => { executed += 1; return { status: 'completed', reasons: [] }; },
+    });
+    const { ctx } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix broken parser', systemPrompt: 'BASE' }, ctx);
+    assert.equal(executed, 1);
+    assert.equal((host.state as { store?: { load(): { status: string } } }).store?.load().status, 'completed');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

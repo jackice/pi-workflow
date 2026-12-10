@@ -78,7 +78,8 @@ export type WorkflowEvent =
   | { type: 'BUDGET_INCREASE'; amount: number; expectedRevision?: number }
   | { type: 'REQUEST_HANDOFF'; requestId: string; stageId: string; step: string; expectedRevision?: number }
   | { type: 'CONSUME_HANDOFF'; requestId: string; stageId: string; step: string; expectedRevision?: number }
-  | { type: 'BLOCK'; reason: string; expectedRevision?: number };
+  | { type: 'BLOCK'; reason: string; expectedRevision?: number }
+  | { type: 'COMPLETE'; expectedRevision?: number };
 
 export interface Effect {
   readonly kind: 'delegate';
@@ -273,6 +274,15 @@ export function reduce(run: WorkflowRun, event: WorkflowEvent): { run: WorkflowR
       transition(run, 'blocked');
       if (event.reason.trim().length === 0) throw new InvalidTransitionError('INVALID_TRANSITION', 'block reason is required');
       return { run: { ...nextRevision(run), status: 'blocked', blockReason: event.reason }, effects: [] };
+    }
+    case 'COMPLETE': {
+      let current = run;
+      for (const target of ['running', 'finalizing', 'completed'] as const) {
+        if (current.status === target) continue;
+        transition(current, target);
+        current = { ...current, status: target };
+      }
+      return { run: { ...nextRevision(current), status: 'completed' }, effects: [] };
     }
     case 'BUDGET_INCREASE': {
       if (!Number.isInteger(event.amount) || event.amount < 1) throw new InvalidTransitionError('INVALID_TRANSITION', 'budget increase must be a positive integer');
