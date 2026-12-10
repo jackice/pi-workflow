@@ -13,6 +13,7 @@ import { runCommandPlan, type CommandPlanResult, type PlanDelegationPort, type P
 import { evaluateGates, type GateContext } from '../core/gates.ts';
 import type { GateClient } from './gate.ts';
 import { evaluateTransitionGates } from '../execution/gate-orchestration.ts';
+import { finalizeManaged } from '../execution/finalize.ts';
 import { GateResultsStore } from '../storage/gate-results.ts';
 import { atomicWriteFile } from '../storage/atomic.ts';
 import { RepairLoop, type RepairSnapshot } from '../execution/repair-loop.ts';
@@ -699,8 +700,35 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           };
           const sddGate = deps.gate;
           const result = await runSddFromConfig({ config, agentDir: deps.agentDir, runDir: state.controller?.runDir ?? deps.agentDir, approvals: prepared.approved, executeTask: (agent, task, name) => executeHostTask(ctx, agent, task, name), ...(managedCheck === undefined ? {} : { managedCheck }), ...(sddGate === undefined ? {} : { gate: sddGate }) });
-          const file = writeSddResult(state.controller?.runDir ?? deps.agentDir, result);
-          return text(JSON.stringify({ ...result, evidenceFile: file }, null, 2), { ...result, evidenceFile: file }, result.status !== 'completed');
+          const runDir = state.controller?.runDir ?? deps.agentDir;
+          const file = writeSddResult(runDir, result);
+          let finalResult = result;
+          if (result.status === 'completed' && state.runtime?.workspace !== undefined && deps.runtime !== undefined) {
+            const workspace = state.runtime.workspace;
+            const baseOid = execFileSync('git', ['-C', workspace.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+            const headOid = baseOid;
+            const evidenceDigest = createHash('sha256').update(JSON.stringify(result.evidence)).digest('hex');
+            const report = {
+              runId: run.id,
+              workspace: { ...workspace.ref, root: workspace.root, baseOid, headOid },
+              tasks: result.completed,
+              checksDigest: evidenceDigest,
+              reviewDigest: evidenceDigest,
+              snapshot: { ref: file, digest: createHash('sha256').update(JSON.stringify(result)).digest('hex') },
+              changedPaths: config.allowedPaths,
+              retained: true,
+            };
+            try {
+              await finalizeManaged({ runDir, report, ports: {
+                async retainWorkspace(input) { await deps.runtime?.closeWorkspace({ operationId: `sdd-final-retain-${run.id}`, ref: input }); return { state: 'closed' as const }; },
+                async closeOwner() { await deps.runtime?.closeOwner({ ownerRef: state.runtime?.ownerRef ?? 'unknown-session', token: state.runtime?.owner.token ?? '' }); },
+              } });
+              state.runtime = undefined;
+            } catch (error) {
+              finalResult = { ...result, status: 'blocked', reasons: [...result.reasons, `FINALIZE_FAILED:${error instanceof Error ? error.message : String(error)}`] };
+            }
+          }
+          return text(JSON.stringify({ ...finalResult, evidenceFile: file }, null, 2), { ...finalResult, evidenceFile: file }, finalResult.status !== 'completed');
         } finally {
           state.sddActive = false;
         }
