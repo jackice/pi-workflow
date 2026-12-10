@@ -104,7 +104,16 @@ A19 的 fork/双进程/compaction 已通过；A20 的 packed drift 已通过。
 
 证据：`a20-plan-commands/result.json`。
 
-## 下一步（H2-02 剩余）
+## H2-04 packed A12/A15/A21
 
-1. A34（待 H2-06）。
-2. 随后 H2-04 packed A12/A15/A21，再进入 H2-06。
+| ID | 结果 | 证据 |
+|---|---|---|
+| A12 | 部分通过（packed） | 真实 `sdd-prepare` 生成 4 个 durable pending；`approve` 被 UI 拒绝后无 approved；reload 后记录保留；全字节/过期/i18n 等负测由 unit 覆盖 | `a12-approval/result.json` |
+| A15 | 部分通过（packed） | 真实 packed E2E：fresh reviewer fail → repair → fresh pass；G3/G4/G5 pass；stale/schema/reuse 等负测由 unit 覆盖 | `packed-e2e/result.json` |
+| A21 | 通过（packed） | Simple 行为修复：真实 Red/Green、双维 reviewer、完成闭环；3 次 + 重启/中断后完成 | `packed-e2e/result.json` |
+
+## 下一步
+
+1. A12 的完整审批字节/过期/fail-closed 负测 packed 化（当前 unit）。
+2. A34 待 H2-06。
+3. 之后进入 H2-06。

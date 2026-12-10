@@ -57,6 +57,7 @@ const reopenMode = process.env.H2_REOPEN === '1';
 const noGateMode = process.env.H2_NO_GATE === '1';
 const a19Mode = process.env.H2_A19;
 const a20Mode = process.env.H2_A20 === '1';
+const a12Mode = process.env.H2_A12 === '1';
 const reloadLog = path.join(evidenceRoot, 'reload.jsonl');
 const log = path.join(evidenceRoot, 'events.jsonl');
 const childProvider = path.join(workflowRepo, 'probes/h1-child-provider-v251.mjs');
@@ -67,7 +68,7 @@ const child = spawn(pi, [
   '-e', path.join(workflow.packageDir, 'bundle/index.js'),
   '-e', path.join(subagents.packageDir, 'bundle/index.js'),
   ...(noGateMode ? [] : ['-e', path.join(gate.packageDir, 'index.ts')]),
-  ...(reloadMode || reopenMode ? ['-e', path.join(workflowRepo, 'probes/h2-holder-reload.mjs')] : []),
+  ...(reloadMode || reopenMode || a12Mode ? ['-e', path.join(workflowRepo, 'probes/h2-holder-reload.mjs')] : []),
   '--offline', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files',
   '--model', 'faux-h1/faux-1', '--mode', 'rpc',
 ], {
@@ -87,6 +88,7 @@ const child = spawn(pi, [
     ...(a19Mode === 'compact' ? { H1_RESPONSES: JSON.stringify([...Array(24)].map((_, index) => `H2_COMPACT_SEED_${index}_${'x'.repeat(4000)}`)) } : {}),
     ...(a19Mode === 'fork' ? { H1_RESPONSES: JSON.stringify(['H2_FORK_ANCHOR']) } : {}),
     ...(a20Mode ? { H1_RESPONSES: JSON.stringify([{ calls: [{ name: 'bash', args: { command: `echo H2_A20_SHOULD_NOT > ${path.join(work, 'a20-guard-marker')}` } }] }, 'H2_A20_DONE', 'H2_A20_NORMAL', 'H2_A20_NORMAL_DONE']) } : {}),
+    ...(a12Mode ? { H2_RELOAD_LOG: reloadLog } : {}),
     H1_CHILD_LOG: path.join(evidenceRoot, 'child.jsonl'),
     ...(driftMode ? { H1_CHILD_DELAY_MS: '1000', H2_DRIFT_PATH: path.join(work, 'src', 'file.txt') } : {}),
     ...(reloadMode ? { H1_CHILD_DELAY_MS: '5000', H2_RELOAD_LOG: reloadLog, H2_AUTO_RELOAD: '1', H2_RELOAD_STATE: path.join(root, 'reload-state.txt'), H2_ACTIVITY_FILE: path.join(agentDir, 'approval-gate', 'activity', 'activity.json') } : {}),
@@ -99,6 +101,16 @@ let stdout = '';
 let stderr = '';
 child.stdout.on('data', (chunk) => { stdout += chunk; });
 child.stderr.on('data', (chunk) => { stderr += chunk; });
+child.stdout.on('data', (chunk) => {
+  for (const line of String(chunk).split('\n')) {
+    try {
+      const entry = JSON.parse(line);
+      if (entry?.type === 'extension_ui_request' && entry?.method === 'confirm') {
+        child.stdin.write(`${JSON.stringify({ type: 'extension_ui_response', id: entry.id, confirmed: false })}\n`);
+      }
+    } catch { /* partial line */ }
+  }
+});
 let next = 0;
 function rpc(record, timeout = 30000) {
   const id = record.id ?? `h2-plan-${++next}`;
@@ -274,11 +286,53 @@ try {
       cancelApplied: cancelVisible,
     }, guardEvents: guardEvents.filter((entry) => entry.toolName === 'bash').slice(-3) };
   }
+  let a12Result;
+  if (a12Mode) {
+    const runId = readdirSync(runsRoot)[0];
+    const runDir = path.join(runsRoot, runId);
+    const approvalsDir = path.join(runDir, 'approvals');
+    const specContent = 'H2_SPEC';
+    const planContent = 'H2_PLAN';
+    const configPath = path.join(work, 'sdd-config.json');
+    const check = { id: 'unit', argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 5000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['file.txt'], regression: { id: 'r', expectedFailure: 'fail', testInputs: ['test.mjs'] } };
+    writeFileSync(configPath, JSON.stringify({
+      root: work,
+      tasks: [],
+      checks: {},
+      specContent,
+      planContent,
+      spec: { ref: 'spec.md', digest: sha(specContent) },
+      plan: { ref: 'plan.md', digest: sha(planContent), dependencies: {} },
+      scope: { digest: '', revision: 1 },
+      allowedPaths: ['src'],
+      integrationCheck: check,
+      implementer: 'implementer',
+      reviewer: 'reviewer',
+      objective: 'h2-a12',
+    }, null, 2));
+    await rpc({ type: 'prompt', message: `/workflow sdd-prepare ${configPath}` });
+    await sleep(700);
+    await rpc({ type: 'prompt', message: '/workflow approve' });
+    await sleep(500);
+    const beforeReload = existsSync(approvalsDir) ? readdirSync(approvalsDir).filter((name) => name.endsWith('.json')) : [];
+    await rpc({ type: 'prompt', message: '/h2-reload' });
+    await sleep(1200);
+    const afterReload = existsSync(approvalsDir) ? readdirSync(approvalsDir).filter((name) => name.endsWith('.json')).map((name) => JSON.parse(readFileSync(path.join(approvalsDir, name), 'utf8'))) : [];
+    const pending = afterReload.filter((record) => record.status === 'pending');
+    const approved = afterReload.filter((record) => record.status === 'approved');
+    a12Result = { checks: {
+      approvalDenied: stdout.includes('approval rejected') || stdout.includes('approval closed'),
+      recordsDurable: beforeReload.length === 4 && afterReload.length === 4,
+      noFalseApproval: approved.length === 0,
+      reloadKeptApprovals: afterReload.length === 4,
+    }, approvals: afterReload.map((record) => ({ kind: record.kind, status: record.status })) };
+  }
   const checks = {
     ...(reloadResult === undefined ? {} : reloadResult.checks),
     ...(reopenResult === undefined ? {} : reopenResult.checks),
     ...(a19Result === undefined ? {} : a19Result.checks),
     ...(a20Result === undefined ? {} : a20Result.checks),
+    ...(a12Result === undefined ? {} : a12Result.checks),
     commandAccepted: prompt.success === true,
     planCompleted: reloadMode ? true : reopenMode ? true : noGateMode ? plan.status === 'blocked' : driftMode ? plan.status === 'partial' : plan.status === 'completed',
     driftDetected: driftMode ? plan.status === 'partial' && plan.reasons.includes('INPUT_DRIFT') : true,
@@ -297,6 +351,7 @@ try {
     ...(reopenResult === undefined ? {} : { reopen: reopenResult }),
     ...(a19Result === undefined ? {} : { a19: a19Result }),
     ...(a20Result === undefined ? {} : { a20: a20Result }),
+    ...(a12Result === undefined ? {} : { a12: a12Result }),
     evidence: { log, stdout: path.join(evidenceRoot, 'stdout.txt'), spec: specPath },
   };
   writeFileSync(path.join(evidenceRoot, 'stdout.txt'), `${stdout}\n---STDERR---\n${stderr}`);

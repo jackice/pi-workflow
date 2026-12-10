@@ -1,0 +1,64 @@
+{
+  "generatedAt": "2026-12-10T06:55:48.079Z",
+  "packages": {
+    "workflow": "1f6bf6091a03f37896590fc70af03c98f45a87f3812dd0e7c6512b43bd6329a2",
+    "subagents": "0d061fc5e14704632adddf8fb6ec46ac387fac806dadc76410c95d6dfbabb0cd",
+    "gate": "f3211f25922814a4f89d3b15ccaa92557c320e1772f03ce9bf3597c50581ac63"
+  },
+  "checks": {
+    "approvalDenied": true,
+    "recordsDurable": true,
+    "noFalseApproval": true,
+    "reloadKeptApprovals": true,
+    "commandAccepted": true,
+    "planCompleted": true,
+    "driftDetected": true,
+    "planSnapshot": true,
+    "leaseReleased": true,
+    "readOnlyChildSucceeded": true,
+    "mainModelZeroTurns": true
+  },
+  "allPassed": true,
+  "plan": {
+    "version": 1,
+    "runId": "0367ddea-1cd9-4157-82d4-7e0bbd026d89",
+    "goal": "investigate the input",
+    "status": "completed",
+    "reasons": [],
+    "snapshotDigest": "be56a347fe142c67005ecde2eebf2f17c965270294cab9d91d1e8f3a7adb71b6",
+    "answers": {},
+    "summary": "H1_CHILD_OK",
+    "completedAt": 1796885745556
+  },
+  "a12": {
+    "checks": {
+      "approvalDenied": true,
+      "recordsDurable": true,
+      "noFalseApproval": true,
+      "reloadKeptApprovals": true
+    },
+    "approvals": [
+      {
+        "kind": "plan",
+        "status": "pending"
+      },
+      {
+        "kind": "scope",
+        "status": "pending"
+      },
+      {
+        "kind": "check-manifest",
+        "status": "pending"
+      },
+      {
+        "kind": "spec",
+        "status": "rejected"
+      }
+    ]
+  },
+  "evidence": {
+    "log": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h2/a12-approval/events.jsonl",
+    "stdout": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h2/a12-approval/stdout.txt",
+    "spec": "/tmp/h2-packed-plan-73817-1796885742932/plan-spec.json"
+  }
+}

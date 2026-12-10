@@ -1,0 +1,16 @@
+{"type":"extension_ui_request","id":"94b5693c-4ab5-4936-b6ac-655427625777","method":"setStatus","statusKey":"workflow","statusText":"plan/standard ready @ collect"}
+{"type":"extension_ui_request","id":"e65f2eae-ca57-40bd-99fa-e609b5a9465e","method":"notify","message":"plan completed","notifyType":"info"}
+{"id":"h2-plan-1","type":"response","command":"prompt","success":true,"data":{"disposition":"handled"}}
+{"type":"extension_ui_request","id":"3912c86f-a371-44fc-8adb-5c1674d76bf7","method":"notify","message":"{\n  \"status\": \"approval_pending\",\n  \"pending\": [\n    {\n      \"requestId\": \"2b8c0889-88fd-441f-a346-b563f4c1c9ad\",\n      \"kind\": \"scope\",\n      \"targetDigest\": \"59e2d8def2d4a0b38c3617eab0ef5114f2790f61069aa1ba7cbff7d01cfd9fc7\"\n    },\n    {\n      \"requestId\": \"cb415f09-ab9e-4c79-bc96-009a5d7d7554\",\n      \"kind\": \"spec\",\n      \"targetDigest\": \"2e9bf475dac3adbffedc6840f1edfb4fdf0c0ed4c58ed91bf4572c6102283c0b\"\n    },\n    {\n      \"requestId\": \"1051a83b-2d13-4a68-a5a1-eb32bd223f14\",\n      \"kind\": \"plan\",\n      \"targetDigest\": \"0673340292f2d117bb0aa9e1ff6352def0495b995845ada8ac783b31702f37fa\"\n    },\n    {\n      \"requestId\": \"41bdd633-59c6-4b00-922e-db600dd11c0c\",\n      \"kind\": \"check-manifest\",\n      \"targetDigest\": \"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"\n    }\n  ],\n  \"approved\": []\n}","notifyType":"info"}
+{"id":"h2-plan-2","type":"response","command":"prompt","success":true,"data":{"disposition":"handled"}}
+{"type":"extension_ui_request","id":"7bef7d0c-ae98-4a6a-8c20-8f14b4872113","method":"confirm","title":"Approve spec","message":"H2_SPEC"}
+{"type":"extension_ui_request","id":"46f4ca97-87c5-45ce-997f-2ffef1d8c041","method":"notify","message":"approval rejected","notifyType":"error"}
+{"id":"h2-plan-3","type":"response","command":"prompt","success":true,"data":{"disposition":"handled"}}
+{"type":"extension_ui_request","id":"19041a51-963a-45fd-9bed-5e1badc23f04","method":"setWidget","widgetKey":"subagents"}
+{"type":"extension_ui_request","id":"777d25c8-e056-4372-9eaa-cedb3414c53f","method":"setStatus","statusKey":"workflow","statusText":"plan/standard ready @ collect"}
+{"type":"extension_ui_request","id":"f2d2b804-38cf-4115-94aa-6b0d8e7d2e56","method":"setStatus","statusKey":"workflow","statusText":"plan/standard ready @ collect"}
+{"id":"h2-plan-4","type":"response","command":"prompt","success":true,"data":{"disposition":"handled"}}
+
+---STDERR---
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
