@@ -1,0 +1,56 @@
+[
+  {
+    "runId": "1ffecc4b-b500-5fcd-bb0d-24447fba197c",
+    "attemptId": "19463351-022b-51a8-96ea-693344e9092b",
+    "agentId": "oracle",
+    "task": "H1_TASK_OK",
+    "mode": "foreground",
+    "state": "succeeded",
+    "cwd": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h1-minified/trace/candidate-2",
+    "tools": [
+      "read",
+      "grep",
+      "find",
+      "ls"
+    ],
+    "queuedAt": 1796876058730,
+    "sessionId": "01a25e28-bf28-74c1-addc-3af57911b1bc",
+    "branchId": "e399e52c",
+    "genericSchema": true,
+    "usage": {
+      "completeness": "complete",
+      "modelRequests": 1,
+      "input": 0,
+      "output": 3,
+      "cacheWrite": 798
+    },
+    "cleanup": "confirmed",
+    "revision": 18,
+    "reservation": {
+      "slot": 0,
+      "token": "e6ca621d-d810-4411-8aa1-a6ea5c4d6d79"
+    },
+    "startedAt": 1796876058822,
+    "observation": {
+      "sessionPath": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h1-minified/trace/agents/candidate-2/subagents/sessions/2026-12-10T04-14-18-908Z_01a25e28-c11c-73c0-b2c2-36caefefa978.jsonl",
+      "nativeSessionId": "01a25e28-c11c-73c0-b2c2-36caefefa978",
+      "startAnchor": "98c47104",
+      "coverage": "exact",
+      "endAnchor": "eba3a131"
+    },
+    "sessionPath": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h1-minified/trace/agents/candidate-2/subagents/sessions/2026-12-10T04-14-18-908Z_01a25e28-c11c-73c0-b2c2-36caefefa978.jsonl",
+    "output": "H1_CHILD_OK",
+    "endedAt": 1796876059125,
+    "modelInfo": {
+      "resolved": {
+        "provider": "faux-h1",
+        "modelId": "faux-1",
+        "thinkingLevel": "off"
+      },
+      "observed": {
+        "provider": "faux-h1",
+        "modelId": "faux-1"
+      }
+    }
+  }
+]

@@ -1,0 +1,9 @@
+{"ms":128,"event":"extension_load","pid":2607}
+{"ms":137,"event":"faux_registered","responses":2}
+{"ms":395,"event":"session_start","reason":"startup"}
+{"ms":400,"event":"tool_execution_start","toolName":"task","toolCallId":"tool:1796876432687:70kmohq75it","args":{"action":"list"}}
+{"ms":401,"event":"tool_call","toolName":"task","toolCallId":"tool:1796876432687:70kmohq75it"}
+{"ms":403,"event":"tool_result","toolName":"task","isError":false,"toolCallId":"tool:1796876432687:70kmohq75it","text":"{\n  \"agents\": [\n    {\n      \"id\": \"evidence-auditor\",\n      \"description\": \"Audit evidence completeness and reproducibility.\",\n      \"tools\": [\n        \"read\",\n        \"grep\",\n        \"find\",\n        \"ls\"\n      ],\n      \"mutating\": false\n    },\n    {\n      \"id\": \"oracle\",\n      \"description\": \"Read-only architectural analysis and tradeoff review.\",\n      \"tools\": [\n        \"read\",\n        \"grep\",\n        \"find\",\n        \"ls\"\n      ],\n      \"mutating\": false\n    },\n    {\n      \"id\": \"reviewer\",\n      \"description\": \"Independent read-only code and spec review.\",\n      \"tools\": [\n        \"read\",\n        \"grep\",\n        \"find\",\n        \"ls\"\n      ],\n      \"mutating\": false\n    }\n  ]\n}"}
+{"ms":403,"event":"tool_execution_end","toolName":"task","toolCallId":"tool:1796876432687:70kmohq75it","isError":false}
+{"ms":404,"event":"agent_settled","aborted":false}
+{"ms":405,"event":"session_shutdown","reason":"quit"}

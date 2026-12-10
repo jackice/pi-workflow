@@ -1,0 +1,24 @@
+
+--- Startup Timings: main ---
+  parseArgs: 15ms
+  runMigrations: 0ms
+  createSessionManager: 1ms
+  createRuntime: 0ms
+  createAgentSessionRuntime: 283ms
+  readPipedStdin: 1ms
+  prepareInitialMessage: 0ms
+  initTheme: 10ms
+  resolveModelScope: 0ms
+  createAgentSession: 0ms
+  TOTAL: 310ms
+-----------------------------
+
+
+--- Startup Timings: extensions ---
+  /Users/jackice/dev/src/github.com/jackice/pi-workflow/probes/h1-parent-probe-v251.mjs module import: 6ms
+  /Users/jackice/dev/src/github.com/jackice/pi-workflow/probes/h1-parent-probe-v251.mjs factory: 9ms
+  /Users/jackice/dev/src/github.com/jackice/pi-subagents/.h1-minified-perf/candidate/extract/package/bundle/index.js module import: 238ms
+  /Users/jackice/dev/src/github.com/jackice/pi-subagents/.h1-minified-perf/candidate/extract/package/bundle/index.js factory: 11ms
+  TOTAL: 264ms
+-----------------------------------
+

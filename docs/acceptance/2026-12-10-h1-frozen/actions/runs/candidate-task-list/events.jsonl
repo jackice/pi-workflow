@@ -1,0 +1,9 @@
+{"ms":131,"event":"extension_load","pid":84872}
+{"ms":159,"event":"faux_registered","responses":2}
+{"ms":441,"event":"session_start","reason":"startup"}
+{"ms":445,"event":"tool_execution_start","toolName":"task","toolCallId":"tool:1796873618618:h4udojkskt8","args":{"action":"list"}}
+{"ms":446,"event":"tool_call","toolName":"task","toolCallId":"tool:1796873618618:h4udojkskt8"}
+{"ms":448,"event":"tool_result","toolName":"task","isError":false,"toolCallId":"tool:1796873618618:h4udojkskt8","text":"{\n  \"agents\": [\n    {\n      \"id\": \"evidence-auditor\",\n      \"description\": \"Audit evidence completeness and reproducibility.\",\n      \"tools\": [\n        \"read\",\n        \"grep\",\n        \"find\",\n        \"ls\"\n      ],\n      \"mutating\": false\n    },\n    {\n      \"id\": \"implementer\",\n      \"description\": \"General implementation role for scoped, approved engineering tasks.\",\n      \"tools\": [\n        \"read\",\n        \"grep\",\n        \"find\",\n        \"ls\",\n        \"edit\",\n        \"write\",\n        \"bash\"\n      ],\n      \"mutating\": true\n    },\n    {\n      \"id\": \"oracle\",\n      \"description\": \"Read-only architectural analysis and tradeoff review.\",\n      \"tools\": [\n        \"read\",\n        \"grep\",\n        \"find\",\n        \"ls\"\n      ],\n      \"mutating\": false\n    },\n    {\n      \"id\": \"reviewer\",\n      \"description\": \"Independent read-only code and spec review.\",\n      \"tools\": [\n        \"read\",\n        \"grep\",\n        \"find\",\n        \"ls\"\n      ],\n      \"mutating\": false\n    }\n  ]\n}"}
+{"ms":448,"event":"tool_execution_end","toolName":"task","toolCallId":"tool:1796873618618:h4udojkskt8","isError":false}
+{"ms":449,"event":"agent_settled","aborted":false}
+{"ms":450,"event":"session_shutdown","reason":"quit"}

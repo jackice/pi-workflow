@@ -1,0 +1,156 @@
+{
+  "generatedAt": "2026-12-10T03:33:38.456Z",
+  "variants": {
+    "candidate": {
+      "commit": "4484ac1d0826a3e1fdcfcf9c03f55c4ad0c88ada",
+      "tarball": "jackice-pi-subagents-0.3.7.tgz",
+      "samples": [
+        2312,
+        2172,
+        1763,
+        1368,
+        947,
+        969,
+        986,
+        925,
+        847,
+        889
+      ],
+      "p50": 986,
+      "p95": 2312
+    },
+    "baseline": {
+      "commit": "d992029",
+      "tarball": "jackice-pi-subagents-0.1.2.tgz",
+      "samples": [
+        736,
+        721,
+        736,
+        723,
+        723,
+        739,
+        732,
+        721,
+        722,
+        742
+      ],
+      "p50": 732,
+      "p95": 742
+    }
+  },
+  "scenarioResults": [
+    {
+      "variant": "candidate",
+      "scenario": "task-list",
+      "code": 0,
+      "toolError": false,
+      "listed": true
+    },
+    {
+      "variant": "candidate",
+      "scenario": "task-run",
+      "code": 0,
+      "toolError": false,
+      "childStarted": true,
+      "childOutput": true
+    },
+    {
+      "variant": "candidate",
+      "scenario": "facade",
+      "hello": true,
+      "ownerOpen": true,
+      "spawn": true,
+      "wait": true,
+      "backgroundWait": true,
+      "delegate": true,
+      "getByOperation": true,
+      "agentDigest": true,
+      "done": true
+    },
+    {
+      "variant": "candidate",
+      "scenario": "task-actions",
+      "actions": [
+        "list",
+        "run",
+        "status",
+        "wait",
+        "follow_up",
+        "steer",
+        "cancel",
+        "resume"
+      ],
+      "results": [
+        {
+          "isError": false,
+          "text": "{\n  \"agents\": [\n    {\n      \"id\": \"evidence-auditor\",\n      \"description\": \"Audit evidence completeness and reproducibility.\",\n      \"tools\": [\n        \"read\",\n        \"grep\",\n        \"find\",\n        \"ls\"\n      ],\n      \"mutating\": false\n    },\n    {\n      \"id\": \"implementer\",\n      \"description\": \"General implementation role for scoped, approved engineering tasks.\",\n      \"tools\": [\n        \"read\",\n        \"grep\",\n        \"find\",\n        \"ls\",\n        \"edit\",\n        \"write\",\n        \"bash\"\n      ],\n      \"mutating\": true\n    },\n    {\n      \"id\": \"oracle\",\n      \"description\": \"Read-only architectural analysis and tradeoff review.\",\n      \"tools\": [\n        \"read\",\n        \"grep\",\n        \"find\",\n        \"ls\"\n      ],\n      \"mutating\": false\n    },\n    {\n      \"id\": \"reviewer\",\n      \"description\": \"Independent read-only code and spec review.\",\n      \"tools\": [\n        \"read\",\n        \"grep\",\n        \"find\",\n        \"ls\"\n      ],\n      \"mutating\": false\n    }\n  ]\n}"
+        },
+        {
+          "isError": false,
+          "text": "{\n  \"version\": 1,\n  \"delegationId\": \"eb7080b9-2c8a-55b7-bcb6-32766c9cc128\",\n  \"goal\": \"H1 task actions\",\n  \"mode\": \"foreground\",\n  \"items\": [\n    {\n      \"index\": 0,\n      \"agentId\": \"oracle\",\n      \"ref\": {\n        \"runId\": \"ee9a3adc-d934-5b1c-b264-5048b7a84401\",\n        \"attemptId\": \"635ab752-d0b4-581f-a828-e651909bb424\"\n      },\n      \"outcome\": {\n        \"kind\": \"terminal\",\n        \"result\": {\n          \"runId\": \"ee9a3adc-d934-5b1c-b264-5048b7a84401\",\n          \"attemptId\": \"635ab752-d0b4-581f-a828-e651909bb424\",\n          \"agentId\": \"oracle\",\n          \"task\": \"H1_TASK_OK\",\n          \"mode\": \"foreground\",\n          \"state\": \"succeeded\",\n          \"cwd\": \"/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h1-frozen/actions/runs/candidate-task-actions\",\n          \"tools\": [\n            \"read\",\n            \"grep\",\n            \"find\",\n            \"ls\"\n          ],\n          \"queuedAt\": 1796873623399,\n          \"sessionId\": \"01a25e03-961e-760c-9dd5-b72c03bbb485\",\n          \"branchId\": \"42c356af\",\n          \"genericSchema\": true,\n          \"usage\": {\n            \"completeness\": \"complete\",\n            \"modelRequests\": 1,\n            \"input\": 0,\n            \"output\": 3,\n            \"cacheWrite\": 802\n          },\n          \"cleanup\": \"confirmed\",\n          \"revision\": 18,\n          \"reservation\": {\n            \"slot\": 0,\n            \"token\": \"4cdbc94f-ad00-48cc-afcb-e10675e1e64b\"\n          },\n          \"startedAt\": 1796873623484,\n          \"observation\": {\n            \"sessionPath\": \"/Users/jackice/dev/src/github.com/jackice/pi-subagents/.h1-frozen-actions/agents/candidate-task-actions/subagents/sessions/2026-12-10T03-33-43-561Z_01a25e03-9809-717f-ab8b-26dff081c79c.jsonl\",\n            \"nativeSessionId\": \"01a25e03-9809-717f-ab8b-26dff081c79c\",\n            \"startAnchor\": \"fe8db47e\",\n            \"coverage\": \"exact\",\n            \"endAnchor\": \"a7da70cd\"\n          },\n          \"sessionPath\": \"/Users/jackice/dev/src/github.com/jackice/pi-subagents/.h1-frozen-actions/agents/candidate-task-actions/subagents/sessions/2026-12-10T03-33-43-561Z_01a25e03-9809-717f-ab8b-26dff081c79c.jsonl\",\n          \"output\": \"H1_CHILD_OK\",\n          \"endedAt\": 1796873623755\n        }\n      }\n    }\n  ]\n}"
+        },
+        {
+          "isError": false,
+          "text": "{\n  \"runId\": \"ee9a3adc-d934-5b1c-b264-5048b7a84401\",\n  \"attemptId\": \"635ab752-d0b4-581f-a828-e651909bb424\",\n  \"agent\": \"oracle\",\n  \"mode\": \"foreground\",\n  \"state\": \"succeeded\",\n  \"output\": \"H1_CHILD_OK\",\n  \"sessionPath\": \"/Users/jackice/dev/src/github.com/jackice/pi-subagents/.h1-frozen-actions/agents/candidate-task-actions/subagents/sessions/2026-12-10T03-33-43-561Z_01a25e03-9809-717f-ab8b-26dff081c79c.jsonl\",\n  \"usage\": {\n    \"completeness\": \"complete\",\n    \"modelRequests\": 1,\n    \"input\": 0,\n    \"output\": 3,\n    \"cacheWrite\": 802\n  },\n  \"cleanup\": \"confirmed\"\n}"
+        },
+        {
+          "isError": false,
+          "text": "{\n  \"runId\": \"ee9a3adc-d934-5b1c-b264-5048b7a84401\",\n  \"attemptId\": \"635ab752-d0b4-581f-a828-e651909bb424\",\n  \"agent\": \"oracle\",\n  \"mode\": \"foreground\",\n  \"state\": \"succeeded\",\n  \"output\": \"H1_CHILD_OK\",\n  \"sessionPath\": \"/Users/jackice/dev/src/github.com/jackice/pi-subagents/.h1-frozen-actions/agents/candidate-task-actions/subagents/sessions/2026-12-10T03-33-43-561Z_01a25e03-9809-717f-ab8b-26dff081c79c.jsonl\",\n  \"usage\": {\n    \"completeness\": \"complete\",\n    \"modelRequests\": 1,\n    \"input\": 0,\n    \"output\": 3,\n    \"cacheWrite\": 802\n  },\n  \"cleanup\": \"confirmed\"\n}"
+        },
+        {
+          "isError": false,
+          "text": "{\n  \"runId\": \"ee9a3adc-d934-5b1c-b264-5048b7a84401\",\n  \"attemptId\": \"60096cb5-ec9b-4854-a52a-cc5aafa10f70\",\n  \"agent\": \"oracle\",\n  \"mode\": \"foreground\",\n  \"state\": \"succeeded\",\n  \"output\": \"H1_CHILD_OK\",\n  \"sessionPath\": \"/Users/jackice/dev/src/github.com/jackice/pi-subagents/.h1-frozen-actions/agents/candidate-task-actions/subagents/sessions/2026-12-10T03-33-43-561Z_01a25e03-9809-717f-ab8b-26dff081c79c.jsonl\",\n  \"usage\": {\n    \"completeness\": \"complete\",\n    \"modelRequests\": 1,\n    \"input\": 0,\n    \"output\": 3,\n    \"cacheWrite\": 812\n  },\n  \"cleanup\": \"confirmed\"\n}"
+        },
+        {
+          "isError": false,
+          "text": "{\n  \"version\": 1,\n  \"delegationId\": \"afe6e784-e9dd-54e7-a1d2-effd33192e28\",\n  \"goal\": \"H1 delayed\",\n  \"mode\": \"background\",\n  \"items\": [\n    {\n      \"index\": 0,\n      \"agentId\": \"oracle\",\n      \"ref\": {\n        \"runId\": \"c3903405-c768-55ee-9db0-a1f18fef289b\",\n        \"attemptId\": \"0868a1d5-f7e0-5846-9836-a1de56531cb7\"\n      },\n      \"outcome\": {\n        \"kind\": \"admitted\"\n      }\n    }\n  ]\n}"
+        },
+        {
+          "isError": false,
+          "text": "{\n  \"version\": 1,\n  \"commandId\": \"8f9f6b08-8281-5982-9fa4-8690881256e7\",\n  \"ref\": {\n    \"runId\": \"c3903405-c768-55ee-9db0-a1f18fef289b\",\n    \"attemptId\": \"0868a1d5-f7e0-5846-9836-a1de56531cb7\"\n  },\n  \"action\": \"steer\",\n  \"state\": \"delivered\"\n}"
+        },
+        {
+          "isError": false,
+          "text": "{\n  \"version\": 1,\n  \"commandId\": \"c11d982b-a67a-5b5f-928f-49a052d966ef\",\n  \"ref\": {\n    \"runId\": \"c3903405-c768-55ee-9db0-a1f18fef289b\",\n    \"attemptId\": \"0868a1d5-f7e0-5846-9836-a1de56531cb7\"\n  },\n  \"action\": \"cancel\",\n  \"state\": \"delivered\"\n}"
+        },
+        {
+          "isError": true,
+          "text": "{\n  \"runId\": \"c3903405-c768-55ee-9db0-a1f18fef289b\",\n  \"attemptId\": \"0868a1d5-f7e0-5846-9836-a1de56531cb7\",\n  \"agent\": \"oracle\",\n  \"mode\": \"background\",\n  \"state\": \"cancelled\",\n  \"output\": \"\",\n  \"error\": \"cancelled\",\n  \"sessionPath\": \"/Users/jackice/dev/src/github.com/jackice/pi-subagents/.h1-frozen-actions/agents/candidate-task-actions/subagents/sessions/2026-12-10T03-33-44-708Z_01a25e03-9c84-74d8-bcb4-f2e0ef0f1d88.jsonl\",\n  \"usage\": {\n    \"completeness\": \"unknown\"\n  },\n  \"cleanup\": \"unknown\"\n}"
+        },
+        {
+          "isError": false,
+          "text": "{\n  \"runId\": \"c3903405-c768-55ee-9db0-a1f18fef289b\",\n  \"attemptId\": \"9b1020bd-80d3-415a-857a-2c7f400e8f07\",\n  \"agent\": \"oracle\",\n  \"mode\": \"background\",\n  \"state\": \"queued\",\n  \"sessionPath\": \"/Users/jackice/dev/src/github.com/jackice/pi-subagents/.h1-frozen-actions/agents/candidate-task-actions/subagents/sessions/2026-12-10T03-33-44-708Z_01a25e03-9c84-74d8-bcb4-f2e0ef0f1d88.jsonl\",\n  \"usage\": {\n    \"completeness\": \"unknown\"\n  },\n  \"cleanup\": \"pending\"\n}"
+        }
+      ],
+      "done": true
+    },
+    {
+      "variant": "baseline",
+      "scenario": "task-list",
+      "code": 0,
+      "toolError": false,
+      "listed": true
+    },
+    {
+      "variant": "baseline",
+      "scenario": "task-run",
+      "code": 0,
+      "toolError": true,
+      "childStarted": true,
+      "childOutput": true
+    },
+    {
+      "variant": "baseline",
+      "scenario": "facade",
+      "hello": false,
+      "ownerOpen": false,
+      "spawn": false,
+      "wait": false,
+      "backgroundWait": false,
+      "delegate": false,
+      "getByOperation": false,
+      "agentDigest": false,
+      "done": false
+    }
+  ]
+}
