@@ -695,8 +695,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
             claim: {
               async acquire() { return await runtimePorts.acquireWorkspaceClaim({ ownerRef: state.runtime?.ownerRef ?? 'unknown-session', operationId: `sdd-check-${randomUUID()}`, ref: runtimeWorkspace.ref, access: 'write' }); },
               async release(input: { claimRef: string; token: string }) { await runtimePorts.releaseWorkspaceClaim({ operationId: `sdd-check-release-${randomUUID()}`, ref: runtimeWorkspace.ref, claimToken: input.token }); },
-              async persist(evidence: { id: string; checkId: string }) { const dir = path.join(state.controller?.runDir ?? deps.agentDir, 'check-evidence'); await import('node:fs').then(({ mkdirSync }) => mkdirSync(dir, { recursive: true })); atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify(evidence, null, 2)}\n`); },
             },
+            async persist(evidence: { id: string; checkId: string }) { const dir = path.join(state.controller?.runDir ?? deps.agentDir, 'check-evidence'); await import('node:fs').then(({ mkdirSync }) => mkdirSync(dir, { recursive: true })); atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify(evidence, null, 2)}\n`); },
           };
           const sddGate = deps.gate;
           const result = await runSddFromConfig({ config, agentDir: deps.agentDir, runDir: state.controller?.runDir ?? deps.agentDir, approvals: prepared.approved, executeTask: (agent, task, name) => executeHostTask(ctx, agent, task, name), ...(managedCheck === undefined ? {} : { managedCheck }), ...(sddGate === undefined ? {} : { gate: sddGate }) });
@@ -719,6 +719,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
               retained: true,
             };
             try {
+              const viewed = await deps.runtime.inspectWorkspace({ ref: workspace.ref });
+              for (const claim of viewed.claims.filter((entry) => entry.state === 'active')) {
+                await deps.runtime.recoverWorkspaceClaim({ operationId: `sdd-recover-${claim.claimRef}`, ref: workspace.ref, claimRef: claim.claimRef, cleanupConfirmed: true });
+              }
               await finalizeManaged({ runDir, report, ports: {
                 async retainWorkspace(input) { await deps.runtime?.closeWorkspace({ operationId: `sdd-final-retain-${run.id}`, ref: input }); return { state: 'closed' as const }; },
                 async closeOwner() { await deps.runtime?.closeOwner({ ownerRef: state.runtime?.ownerRef ?? 'unknown-session', token: state.runtime?.owner.token ?? '' }); },

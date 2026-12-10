@@ -9,7 +9,7 @@ import { freezeConfigManifests, scopeDigestOf } from '../src/integrations/sdd-ho
 import { createHash } from 'node:crypto';
 
 const model = process.argv[2] ?? 'openai-codex/gpt-6-luna';
-const outDir = path.resolve(process.argv[3] ?? 'docs/acceptance/2026-12-10-h3/h3-03-packed-sdd');
+const outDir = path.resolve(process.env.H3_OUT ?? process.argv[3] ?? 'docs/acceptance/2026-12-10-h3/h3-03-packed-sdd');
 const productionAgent = process.env.PI_PRODUCTION_AGENT_DIR ?? '/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent';
 const workflowBundle = path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-workflow/bundle/index.js');
 const parentProbe = path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-workflow/probes/h1-parent-probe-v251.mjs');

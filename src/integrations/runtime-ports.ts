@@ -22,6 +22,7 @@ export interface HostRuntimePorts {
   inspectWorkspace(input: { ref: HostRuntimeWorkspace['ref'] }): Promise<{ state: string; claims: readonly { claimRef: string; access: string; state: string }[] }>;
   acquireWorkspaceClaim(input: { ownerRef: string; operationId: string; ref: HostRuntimeWorkspace['ref']; access: 'read' | 'write' }): Promise<HostRuntimeWorkspaceClaim>;
   releaseWorkspaceClaim(input: { operationId: string; ref: HostRuntimeWorkspace['ref']; claimToken: string }): Promise<void>;
+  recoverWorkspaceClaim(input: { operationId: string; ref: HostRuntimeWorkspace['ref']; claimRef: string; cleanupConfirmed: boolean }): Promise<void>;
   closeWorkspace(input: { operationId: string; ref: HostRuntimeWorkspace['ref'] }): Promise<void>;
 }
 
@@ -100,6 +101,10 @@ export function createSubagentsRuntimePorts(pi: EventsApi, options: { timeoutMs?
     async releaseWorkspaceClaim(input) {
       await ensureEpoch();
       await request('workspace.releaseClaim', { operationId: input.operationId, workspaceId: input.ref.workspaceId, generation: input.ref.generation, claimToken: input.claimToken });
+    },
+    async recoverWorkspaceClaim(input) {
+      await ensureEpoch();
+      await request('workspace.recoverClaim', { operationId: input.operationId, workspaceId: input.ref.workspaceId, generation: input.ref.generation, claimRef: input.claimRef, cleanupConfirmed: input.cleanupConfirmed });
     },
     async closeWorkspace(input) {
       await ensureEpoch();

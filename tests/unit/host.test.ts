@@ -680,6 +680,7 @@ test('[H6-03] host opens owner/workspace before start and closes them on off', a
         async inspectWorkspace() { return { state: 'ready', claims: [] }; },
         async acquireWorkspaceClaim() { calls.push('workspace-claim'); return { claimRef: 'claim-1', token: 'claim-token' }; },
         async releaseWorkspaceClaim() { calls.push('workspace-release'); },
+        async recoverWorkspaceClaim() {},
         async closeWorkspace() { calls.push('workspace-close'); },
       },
     });
