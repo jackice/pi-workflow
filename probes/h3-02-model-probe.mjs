@@ -1,0 +1,43 @@
+import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
+const subagents = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
+const gate = '/Users/jackice/dev/src/github.com/jackice/pi-approval-gate';
+const evidence = path.join(repo, 'docs/acceptance/2026-12-10-h3/h3-02-model');
+const work = `/tmp/h3-02m-${process.pid}-${Date.now()}`;
+const pi = '/Users/jackice/.bun/bin/pi';
+const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+const sha = (v) => createHash('sha256').update(v).digest('hex');
+function pack(name, dir, build = false) {
+  const out = path.join(work, name); mkdirSync(out, { recursive: true });
+  if (build) run('bun', ['run', 'build'], dir);
+  const line = run('npm', ['pack', '--pack-destination', out], dir).trim().split('\n').pop();
+  const tarball = path.join(out, line); const extract = path.join(work, `${name}-extract`); mkdirSync(extract, { recursive: true });
+  run('tar', ['-xzf', tarball, '-C', extract], out);
+  const packageDir = path.join(extract, 'package'); symlinkSync(path.join(dir, 'node_modules'), path.join(packageDir, 'node_modules'), 'dir');
+  return { packageDir, sha256: sha(readFileSync(tarball)) };
+}
+rmSync(evidence, { recursive: true, force: true }); rmSync(work, { recursive: true, force: true }); mkdirSync(evidence, { recursive: true }); mkdirSync(work, { recursive: true });
+const sa = pack('subagents', subagents, true); const gt = pack('gate', gate);
+const agentDir = path.join(work, 'agent'); const project = path.join(work, 'project'); mkdirSync(agentDir, { recursive: true }); mkdirSync(project, { recursive: true });
+writeFileSync(path.join(project, 'a.txt'), 'base'); run('git', ['init', '-q', '-b', 'main'], project); run('git', ['config', 'user.email', 'h3@example.com'], project); run('git', ['config', 'user.name', 'H3'], project); run('git', ['add', '-A'], project); run('git', ['commit', '-qm', 'base'], project);
+mkdirSync(path.join(agentDir, 'agents'), { recursive: true });
+writeFileSync(path.join(agentDir, 'agents', 'writer.md'), '---\nname: writer\ndescription: Writer\ntools: read, write\n---\nWrite.\n');
+writeFileSync(path.join(agentDir, 'settings.json'), '{}');
+const log = path.join(evidence, 'events.jsonl');
+const child = spawn(pi, ['--agent-dir', agentDir, '--session-id', 'h3-02-model', '--session-dir', path.join(agentDir, 'sessions'), '--no-extensions', '-e', path.join(repo, 'probes/h3-02-model-driver.mjs'), '-e', path.join(gt.packageDir, 'index.ts'), '-e', path.join(sa.packageDir, 'bundle/index.js'), '--offline', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', 'faux-h1/faux-1', '--mode', 'rpc'], { cwd: project, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir, H3_LOG: log, H1_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', PI_SUBAGENTS_TEST_HOOKS: '1', PI_SUBAGENTS_TEST_PROVIDER_MODULE: path.join(repo, 'probes/h1-child-provider-v251.mjs'), H1_CHILD_OUTPUT: 'H3_CHILD_OK' }, stdio: ['pipe', 'pipe', 'pipe'] });
+let out = ''; let err = ''; child.stdout.on('data', (chunk) => { out += chunk; }); child.stderr.on('data', (chunk) => { err += chunk; });
+const rpc = new Promise((resolve, reject) => { const id = 'h3-model'; let buffer = ''; const onData = (chunk) => { buffer += chunk; for (const line of buffer.split('\n')) { try { const parsed = JSON.parse(line); if (parsed?.type === 'response' && parsed.id === id) { child.stdout.off('data', onData); clearTimeout(timer); resolve(parsed); return; } } catch { /* partial */ } } }; const timer = setTimeout(() => { child.stdout.off('data', onData); reject(new Error('timeout')); }, 60000); child.stdout.on('data', onData); setTimeout(() => child.stdin.write(`${JSON.stringify({ type: 'prompt', message: 'run h3 model probe', id })}\n`), 900); });
+try { await rpc; await new Promise((r) => setTimeout(r, 9000)); } catch (error) { err += `\n${String(error)}`; }
+child.stdin.end(); await new Promise((resolve) => { const t = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2000); child.on('close', () => { clearTimeout(t); resolve(); }); });
+writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
+const entries = existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : [];
+const result = entries.find((entry) => entry.event === 'result'); const pre = entries.filter((entry) => entry.event === 'pre_writer').pop();
+const checks = { workspaceOpened: entries.some((entry) => entry.event === 'workspace_open' && entry.opened?.ok === true), foregroundBackgroundClaimsReleased: pre?.activeClaims === 0, noParentMutation: readFileSync(path.join(project, 'a.txt'), 'utf8') === 'base' };
+const summary = { generatedAt: new Date().toISOString(), packages: { subagents: sa.sha256, gate: gt.sha256 }, checks, result, allPassed: Object.values(checks).every(Boolean) };
+writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(summary, null, 2)}\n`);
+console.log(JSON.stringify({ checks, result, allPassed: summary.allPassed }, null, 2));
+rmSync(work, { recursive: true, force: true });
+if (!summary.allPassed) process.exitCode = 1;
