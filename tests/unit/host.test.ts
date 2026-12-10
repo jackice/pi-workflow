@@ -942,3 +942,25 @@ test('[H2-06] same-batch barrier applies even when no run exists yet', async () 
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('[H2-06] session Plan constraint blocks writes without an active run and persists', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-session-plan-'));
+  try {
+    const { api, handlers, commands } = fakePi();
+    const playbooks = new PlaybookRegistry(builtinPlaybooks());
+    const registry = new WorkflowRegistryV2({ playbooks, managed: [bugFixFixture()] });
+    const host = createWorkflowHost(api as never, { agentDir: dir, playbooks, defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command', registry, autoActivate: true });
+    const { ctx } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('plan-on', ctx);
+    const blocked = handlers.get('tool_call')?.({ toolName: 'bash', input: { command: 'echo x' } }, ctx) as { reason?: string } | undefined;
+    assert.match(blocked?.reason ?? '', /SESSION_PLAN_READ_ONLY/);
+    const injected = await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'implement this', systemPrompt: 'BASE' }, ctx) as { systemPrompt?: string } | undefined;
+    assert.match(injected?.systemPrompt ?? '', /Session Plan: read-only/);
+    await commands.get('workflow')?.('plan-off', ctx);
+    assert.equal(handlers.get('tool_call')?.({ toolName: 'bash', input: { command: 'echo x' } }, ctx), undefined);
+    assert.equal((host.state as { executionConstraint?: string }).executionConstraint, 'default');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

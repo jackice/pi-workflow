@@ -102,6 +102,7 @@ export interface WorkflowHostState {
   selection?: SelectionPolicy | undefined;
   explicitSelection?: string | undefined;
   enabled?: boolean | undefined;
+  executionConstraint?: 'default' | 'plan' | undefined;
   preferences?: SessionPreferenceStore | undefined;
   gateResults?: GateResultsStore | undefined;
   repairLoop?: RepairLoop | undefined;
@@ -354,7 +355,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       const [command = 'status', ...rest] = rawArgs.trim().split(/\s+/).filter(Boolean);
       try {
         if (command === 'help' || (rawArgs.trim().length === 0)) {
-          ctx.ui?.notify?.('usage: /workflow status | status-json | use <id> [goal] | pin <id> | unpin | start <goal> | plan <goal> | refine <goal> | sdd-prepare <config> | approve | repair <rounds> <hypothesis> <evidence> | pause | resume | cancel | off', 'info');
+          ctx.ui?.notify?.('usage: /workflow status | status-json | plan-on | plan-off | use <id> [goal] | pin <id> | unpin | start <goal> | plan <goal> | refine <goal> | sdd-prepare <config> | approve | repair <rounds> <hypothesis> <evidence> | pause | resume | cancel | off', 'info');
           return;
         }
         if (command === 'status') {
@@ -378,6 +379,12 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           atomicWriteFile(sddConfigFile(), `${JSON.stringify(config, null, 2)}\n`);
           const prepared = ensureSddApprovals(run, config);
           ctx.ui?.notify?.(JSON.stringify({ status: prepared.pending.length === 0 ? 'approvals_ready' : 'approval_pending', pending: prepared.pending.map((record) => ({ requestId: record.requestId, kind: record.kind, targetDigest: record.targetDigest })), approved: prepared.approved }, null, 2), 'info');
+          return;
+        }
+        if (command === 'plan-on' || command === 'plan-off') {
+          state.executionConstraint = command === 'plan-on' ? 'plan' : 'default';
+          state.preferences?.save({ version: 1, sessionId: state.sessionId ?? 'unknown-session', enabled: state.enabled !== false, selection: state.selection ?? { kind: 'auto' }, executionConstraint: state.executionConstraint });
+          ctx.ui?.notify?.(`session constraint: ${state.executionConstraint}`, 'info');
           return;
         }
         if (command === 'use') {
@@ -404,7 +411,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           state.selection = { kind: 'pinned', workflowId };
           state.explicitSelection = undefined;
           state.enabled = true;
-          state.preferences?.save({ version: 1, sessionId: state.sessionId ?? 'unknown-session', enabled: true, selection: state.selection, executionConstraint: 'default' });
+          state.preferences?.save({ version: 1, sessionId: state.sessionId ?? 'unknown-session', enabled: true, selection: state.selection, executionConstraint: state.executionConstraint ?? 'default' });
           ctx.ui?.notify?.(`pinned ${workflowId}`, 'info');
           return;
         }
@@ -412,7 +419,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           state.selection = { kind: 'auto' };
           state.explicitSelection = undefined;
           state.enabled = true;
-          state.preferences?.save({ version: 1, sessionId: state.sessionId ?? 'unknown-session', enabled: true, selection: state.selection, executionConstraint: 'default' });
+          state.preferences?.save({ version: 1, sessionId: state.sessionId ?? 'unknown-session', enabled: true, selection: state.selection, executionConstraint: state.executionConstraint ?? 'default' });
           ctx.ui?.notify?.('workflow selection: auto', 'info');
           return;
         }
@@ -499,7 +506,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         if (command === 'off') {
           state.enabled = false;
           state.scopeAuthorized = false;
-          state.preferences?.save({ version: 1, sessionId: state.sessionId ?? 'unknown-session', enabled: false, selection: state.selection ?? { kind: 'auto' }, executionConstraint: 'default' });
+          state.preferences?.save({ version: 1, sessionId: state.sessionId ?? 'unknown-session', enabled: false, selection: state.selection ?? { kind: 'auto' }, executionConstraint: state.executionConstraint ?? 'default' });
           if (current()?.pendingHandoff !== undefined) throw new Error('pending handoff must settle before off');
           if (deps.runtime !== undefined && state.runtime !== undefined) {
             if (state.runtime.workspace !== undefined) await deps.runtime.closeWorkspace({ operationId: `${current()?.id ?? 'run'}-close`, ref: state.runtime.workspace.ref });
@@ -751,6 +758,9 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     }
     const goal = (event.prompt ?? '').trim();
     if (goal.length === 0) return undefined;
+    if (state.executionConstraint === 'plan') {
+      return { systemPrompt: `${event.systemPrompt}\n\n## Session Plan: read-only\n\nDo not edit files, run mutating commands, or create a managed coding run. Produce analysis only.` };
+    }
     let selection;
     const explicit = state.explicitSelection;
     state.explicitSelection = undefined;
@@ -800,6 +810,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
       state.preferences = preferences;
       state.enabled = loaded.enabled;
       state.selection = loaded.selection;
+      state.executionConstraint = loaded.executionConstraint;
     } catch {
       state.enabled = false;
       state.selection = { kind: 'auto' };
@@ -832,6 +843,9 @@ Managed workflow activated. Available workflows: ${catalog}`,
     if (payload?.toolName === undefined) return undefined;
     if (state.sameBatchBarrier === true && payload.toolName !== WORKFLOW_TOOL && !READ_ONLY_TOOLS.includes(payload.toolName)) {
       return { block: true, reason: 'SAME_BATCH_SELECT_WRITE_BLOCKED: select and write cannot run in the same tool batch' };
+    }
+    if (state.executionConstraint === 'plan' && payload.toolName !== WORKFLOW_TOOL && !READ_ONLY_TOOLS.includes(payload.toolName)) {
+      return { block: true, reason: 'SESSION_PLAN_READ_ONLY: session Plan constraint blocks writes' };
     }
     const run = current();
     if (run === undefined) return undefined;
