@@ -1,0 +1,16 @@
+{"ms":117,"event":"extension_load","pid":48238}
+{"ms":147,"event":"faux_registered","responses":7}
+{"ms":553,"event":"session_start","reason":"startup"}
+{"ms":1009,"event":"agent_settled","aborted":false}
+{"ms":1639,"event":"tool_execution_start","toolName":"workflow","toolCallId":"tool:1796891427309:szbkum5c65","args":{"action":"select","workflowId":"bug-fix","goal":"fix calc"}}
+{"ms":1640,"event":"tool_call","toolName":"workflow","toolCallId":"tool:1796891427309:szbkum5c65"}
+{"ms":1640,"event":"tool_execution_start","toolName":"edit","toolCallId":"tool:1796891427309:7e8l7db2a3v","args":{"path":"calc.js","oldString":"module.exports = 1;","newString":"module.exports = 2;"}}
+{"ms":1641,"event":"tool_execution_end","toolName":"edit","toolCallId":"tool:1796891427309:7e8l7db2a3v","isError":true}
+{"ms":1642,"event":"tool_result","toolName":"workflow","isError":true,"toolCallId":"tool:1796891427309:szbkum5c65","text":"an active workflow already exists"}
+{"ms":1642,"event":"tool_execution_end","toolName":"workflow","toolCallId":"tool:1796891427309:szbkum5c65","isError":true}
+{"ms":1643,"event":"agent_settled","aborted":false}
+{"ms":2846,"event":"agent_settled","aborted":false}
+{"ms":5855,"event":"tool_execution_start","toolName":"edit","toolCallId":"tool:1796891427309:46amgyr4qvv","args":{"path":"calc.js","oldString":"module.exports = 1;","newString":"module.exports = 3;"}}
+{"ms":5855,"event":"tool_execution_end","toolName":"edit","toolCallId":"tool:1796891427309:46amgyr4qvv","isError":true}
+{"ms":5856,"event":"agent_settled","aborted":false}
+{"ms":9364,"event":"session_shutdown","reason":"quit"}

@@ -58,14 +58,18 @@ export function createSubagentsRuntimePorts(pi: EventsApi, options: { timeoutMs?
   return {
     async openOwner(input) {
       await ensureEpoch();
-      const result = await request('owner.open', { operationId: input.operationId, nonce: input.nonce }) as { token?: string; generation?: number };
-      if (typeof result.token !== 'string' || !Number.isInteger(result.generation)) throw new Error('OWNER_OPEN_INVALID');
-      return { token: result.token, generation: result.generation as number };
+      const result = await request('owner.open', { operationId: input.operationId, nonce: input.nonce }) as { token?: string; generation?: number; state?: string };
+      if (typeof result.token === 'string' && Number.isInteger(result.generation)) return { token: result.token, generation: result.generation as number };
+      if (result.state === 'released') {
+        const acquired = await request('owner.acquire', { operationId: input.operationId, nonce: input.nonce }) as { token?: string; generation?: number };
+        if (typeof acquired.token === 'string' && Number.isInteger(acquired.generation)) return { token: acquired.token, generation: acquired.generation as number };
+      }
+      throw new Error('OWNER_OPEN_INVALID');
     },
     async closeOwner(input) {
       await ensureEpoch();
+      // Workflow 同一 session 的后续 run 需要重新 acquire；这里只 release，不把 owner 置为 terminal。
       await request('owner.release', { token: input.token });
-      await request('owner.close', { token: input.token });
     },
     async openWorkspace(input) {
       await ensureEpoch();
