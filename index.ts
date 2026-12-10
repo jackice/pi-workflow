@@ -40,6 +40,10 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
       ? { goalDigest: createHash('sha256').update(input.goal).digest('hex'), scopeDigest: createHash('sha256').update(input.goal).digest('hex') }
       : undefined,
     repair: { maxRounds: 3 },
+    ...(process.env.PI_WORKFLOW_AUTO_BUGFIX === '1' ? { autoBugFix: async (ctx: { cwd: string }, run: { id: string }) => {
+      const evidenceDir = path.join(agentDir, 'auto-bugfix', run.id);
+      return runH2E2E({ root: ctx.cwd, evidenceDir, outputFile: path.join(evidenceDir, 'result.json') });
+    } } : {}),
     ...(plan === undefined ? {} : { plan }),
     runtime: createSubagentsRuntimePorts(pi as never),
   });

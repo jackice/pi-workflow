@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-12-10T09:23:46.871Z",
+  "packages": {
+    "workflow": "21164fe2caf4af7dfe407f6e156076efd1c22e6aa15e5dbf2287aa7f792a3c2e",
+    "subagents": "20db3eb66c832aab30835dd95d2110d40661352d5b530ed9b4b4fa60a46b56e5",
+    "gate": "f3211f25922814a4f89d3b15ccaa92557c320e1772f03ce9bf3597c50581ac63"
+  },
+  "checks": {
+    "chatBeforeNoRun": true,
+    "bugFixCreatedRun": true,
+    "bugFixCompleted": true,
+    "chatAfterNoNewRun": true,
+    "chatAfterInjected": true
+  },
+  "counts": {
+    "chatBefore": 0,
+    "afterFix": 1,
+    "chatAfter": 1
+  },
+  "e2e": {
+    "status": "completed",
+    "reasons": [],
+    "red": {
+      "exitCode": 1,
+      "cleanup": "confirmed"
+    },
+    "green": {
+      "exitCode": 0,
+      "cleanup": "confirmed"
+    },
+    "review1": "accepted",
+    "review2": "accepted",
+    "gates": {
+      "G3": "pass",
+      "G4": "pass",
+      "G5": "pass"
+    },
+    "packageDigest": "de9304f91de7cc5fe31ac5ddce4e42b2a4272510ceb600ff97aae99b9ce80ba2"
+  },
+  "allPassed": true,
+  "evidence": {
+    "log": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h2/chat-bugfix-chat/events.jsonl",
+    "payload": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h2/chat-bugfix-chat/payload.jsonl",
+    "stdout": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h2/chat-bugfix-chat/stdout.txt"
+  }
+}
