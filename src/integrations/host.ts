@@ -829,11 +829,12 @@ Managed workflow activated. Available workflows: ${catalog}`,
 
   pi.on('tool_call', (event, _ctx) => {
     const payload = event as { toolName?: string; input?: Record<string, unknown> } | null;
-    const run = current();
-    if (run === undefined || payload?.toolName === undefined) return undefined;
+    if (payload?.toolName === undefined) return undefined;
     if (state.sameBatchBarrier === true && payload.toolName !== WORKFLOW_TOOL && !READ_ONLY_TOOLS.includes(payload.toolName)) {
       return { block: true, reason: 'SAME_BATCH_SELECT_WRITE_BLOCKED: select and write cannot run in the same tool batch' };
     }
+    const run = current();
+    if (run === undefined) return undefined;
     if (state.scopeRequired === true && run.mode === 'coding' && state.scopeAuthorized !== true && payload.toolName !== WORKFLOW_TOOL && !READ_ONLY_TOOLS.includes(payload.toolName)) {
       return { block: true, reason: 'SCOPE_AUTHORIZATION_REQUIRED: submit and approve scope before writing' };
     }

@@ -925,3 +925,20 @@ test('[H2-06] autoInline preauthorization is root-bound and can be disabled', as
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('[H2-06] same-batch barrier applies even when no run exists yet', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-reverse-'));
+  try {
+    const { api, handlers } = fakePi();
+    const playbooks = new PlaybookRegistry(builtinPlaybooks());
+    const registry = new WorkflowRegistryV2({ playbooks, managed: [bugFixFixture()] });
+    createWorkflowHost(api as never, { agentDir: dir, playbooks, defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command', registry, autoActivate: true });
+    const { ctx } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    await handlers.get('message_end')?.({ message: { role: 'assistant', content: [{ type: 'toolCall', name: 'bash' }, { type: 'toolCall', name: 'workflow' }] } }, ctx);
+    const blocked = handlers.get('tool_call')?.({ toolName: 'bash', input: { command: 'echo x' } }, ctx) as { reason?: string } | undefined;
+    assert.match(blocked?.reason ?? '', /SAME_BATCH_SELECT_WRITE_BLOCKED/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
