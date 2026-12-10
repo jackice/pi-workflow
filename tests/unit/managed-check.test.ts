@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { runManagedCheck } from '../../src/execution/managed-check.ts';
+import { recoverManagedCheckLease, runManagedCheck } from '../../src/execution/managed-check.ts';
 
 const definition = { id: 'unit', argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 1000, expectedExitCodes: [0], purpose: 'local-test' as const, phase: 'red-green' as const, dispatchInputs: [] };
 const evidence = { id: 'e', checkId: 'unit', argv: ['node', 'test.mjs'], cwd: '.', startedAt: 1, endedAt: 2, exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed' as const, stdout: '', stderr: '', stdoutHash: 'a'.repeat(64), stderrHash: 'b'.repeat(64) };
@@ -37,4 +37,17 @@ test('[H3-01] spawn failure releases claim and lease in reverse order', async ()
     spawn: async () => { calls.push('spawn'); throw new Error('SPAWN_FAILED'); },
   }), /SPAWN_FAILED/u);
   assert.deepEqual(calls, ['lease-acquire', 'claim-acquire', 'spawn', 'claim-release', 'lease-release']);
+});
+
+test('[H3-01] recoverRelease only runs with confirmed cleanup and matching owner/request', async () => {
+  const calls: string[] = [];
+  const gate = {
+    async query() { return { leases: [{ leaseId: 'lease-1', ownerRef: 'owner', requestId: 'req', state: 'active' as const }] }; },
+    async recoverRelease(input: { leaseId: string; requestId: string }) { calls.push(`recover:${input.leaseId}:${input.requestId}`); },
+  };
+  await assert.rejects(recoverManagedCheckLease({ gate, ownerRef: 'owner', requestId: 'req', cleanupConfirmed: false }), /RECOVERY_UNPROVEN/u);
+  assert.deepEqual(calls, []);
+  assert.deepEqual(await recoverManagedCheckLease({ gate, ownerRef: 'owner', requestId: 'req', cleanupConfirmed: true }), { recovered: true, leaseId: 'lease-1' });
+  assert.deepEqual(calls, ['recover:lease-1:req']);
+  assert.deepEqual(await recoverManagedCheckLease({ gate, ownerRef: 'other', requestId: 'req', cleanupConfirmed: true }), { recovered: false });
 });

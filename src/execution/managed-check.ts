@@ -30,3 +30,23 @@ export async function runManagedCheck(input: {
     await input.lease.release({ leaseId: lease.leaseId, token: lease.token });
   }
 }
+
+export interface ManagedCheckRecoveryGate {
+  query(): Promise<{ leases: readonly { leaseId: string; ownerRef: string; requestId: string; state: 'active' | 'released' }[] }>;
+  recoverRelease(input: { leaseId: string; requestId: string }): Promise<unknown>;
+}
+
+/** 仅收尾恢复：只有 cleanup 已证实且找到同一 owner/request 的 active lease 才 recoverRelease。 */
+export async function recoverManagedCheckLease(input: {
+  gate: ManagedCheckRecoveryGate;
+  ownerRef: string;
+  requestId: string;
+  cleanupConfirmed: boolean;
+}): Promise<{ recovered: boolean; leaseId?: string }> {
+  if (!input.cleanupConfirmed) throw new Error('RECOVERY_UNPROVEN: cleanup is not confirmed');
+  const query = await input.gate.query();
+  const lease = query.leases.find((entry) => entry.state === 'active' && entry.ownerRef === input.ownerRef && entry.requestId === input.requestId);
+  if (lease === undefined) return { recovered: false };
+  await input.gate.recoverRelease({ leaseId: lease.leaseId, requestId: input.requestId });
+  return { recovered: true, leaseId: lease.leaseId };
+}

@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-10T13:17:09.801Z",
+  "generatedAt": "2026-12-10T13:19:09.737Z",
   "packages": {
-    "workflow": "53f85d4508ff3e56a85b7b5dfda6f1150386e5aaf0bc4887861079d8e8678b6b",
-    "subagents": "6a0036bdcce14f84fca910173d923be710c8754f46289815ad5e92e50823430a",
+    "workflow": "f3189ad237e26ebc74e80903b048914c2aaa61b90d7bfd728e1ae0d08fd109e3",
+    "subagents": "373c4fe08a9fe69e8e3a4fa1c28852b1194a58da950c63e884a529bd823dfd3d",
     "gate": "f3211f25922814a4f89d3b15ccaa92557c320e1772f03ce9bf3597c50581ac63"
   },
   "checks": {
@@ -11,7 +11,9 @@
     "positiveClaimReleased": true,
     "positiveMarker": true,
     "negativeBlocked": true,
-    "negativeNotSpawned": true
+    "negativeNotSpawned": true,
+    "crashLeaseRecovered": true,
+    "crashClaimRetainedUnknown": true
   },
   "allPassed": true,
   "positive": {
@@ -32,5 +34,15 @@
     "activeLeases": 0,
     "activeClaims": 0,
     "marker": false
+  },
+  "recovered": {
+    "event": "result",
+    "scenario": "recover",
+    "recovered": {
+      "recovered": true,
+      "leaseId": "3321cf5e-874b-49bb-8800-6117415ff8c7"
+    },
+    "gateBusy": false,
+    "activeClaims": 1
   }
 }

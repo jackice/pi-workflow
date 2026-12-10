@@ -51,8 +51,10 @@
 
 ## H3-01 status
 
-Core order (lease -> claim -> spawn -> reverse release) is packed-proven. Remaining: recoverRelease only-close path and restart reconciliation for a crashed check process.
+PASS (H3-01 scope). Packed positive/negative and crash/restart:
 
-## Next
+- Gate lease -> workspace claim -> spawn -> reverse release.
+- Busy Gate lease blocks before spawn.
+- Crashed process: Gate lease recovered via `recoverRelease`; workspace claim retained `unknown` because token was lost, so it is not silently released.
 
-Implement managed-check `recoverRelease` after crash, then H3 Exit review.
+Residual: offline repair for an unknown workspace claim token remains a maintenance path, not an automatic release.
