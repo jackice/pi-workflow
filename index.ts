@@ -33,7 +33,7 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
     autoPlaybook: true,
     registry,
     autoActivate: true,
-    ...(process.env.PI_WORKFLOW_AUTOINLINE === '1' ? { autoInline: { enabled: true, roots: [process.cwd()] } } : {}),
+    ...(process.env.PI_WORKFLOW_AUTOINLINE === '1' ? { autoInline: { enabled: true, roots: [process.env.PI_WORKFLOW_AUTOINLINE_ROOT ?? process.cwd()] } } : {}),
     annotate: process.env.PI_WORKFLOW_ANNOTATE === 'off' ? false : 'auto',
     evidence,
     entry: (_ctx, input) => input.risk === 'complex'

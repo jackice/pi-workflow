@@ -28,13 +28,18 @@ const subagents = pack('subagents', subagentsRepo, true);
 const gate = pack('gate', gateRepo);
 const agentDir = path.join(root, 'agent'); const work = path.join(root, 'work');
 mkdirSync(agentDir, { recursive: true }); mkdirSync(work, { recursive: true });
-writeFileSync(path.join(work, 'a.txt'), 'a');
+writeFileSync(path.join(work, 'a.txt'), 'a'); writeFileSync(path.join(work, 'calc.js'), 'module.exports = 1;\n');
 run('git', ['init', '-q', '-b', 'main'], work); run('git', ['config', 'user.email', 'h2@example.com'], work); run('git', ['config', 'user.name', 'H2'], work); run('git', ['add', '-A'], work); run('git', ['commit', '-qm', 'base'], work);
 writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ approvalGate: { activity: true, mode: 'yolo' } }, null, 2));
 const log = path.join(evidenceRoot, 'events.jsonl');
 const responses = [{ calls: [
   { name: 'bash', args: { command: 'echo REVERSE > reverse-marker' } },
   { name: 'workflow', args: { action: 'select', workflowId: 'chat' } },
+] }, 'DONE', { calls: [
+  { name: 'workflow', args: { action: 'select', workflowId: 'bug-fix', goal: 'fix calc' } },
+  { name: 'task', args: { action: 'run', goal: 'g', mode: 'foreground', tasks: [{ agent: 'oracle', task: 'x' }] } },
+  { name: 'bash', args: { command: 'echo MANAGED > managed-marker' } },
+  { name: 'edit', args: { path: 'calc.js', edits: [{ oldText: 'module.exports = 1;', newText: 'module.exports = 2;' }] } },
 ] }, 'DONE'];
 const child = spawn(pi, ['--agent-dir', agentDir, '--session-id', 'h2-v12r', '--session-dir', path.join(root, 'sessions'), '--no-extensions',
   '-e', path.join(workflowRepo, 'probes/h1-parent-probe-v251.mjs'),
@@ -62,7 +67,11 @@ try {
   await sleep(1200);
   const events = existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : [];
   const bashEnd = events.find((entry) => entry.event === 'tool_execution_end' && entry.toolName === 'bash');
-  const checks = { bashBlocked: bashEnd?.isError === true, markerAbsent: !existsSync(path.join(work, 'reverse-marker')), workflowSelectSucceeded: events.some((entry) => entry.event === 'tool_execution_end' && entry.toolName === 'workflow' && entry.isError === false) };
+  await rpc({ type: 'prompt', message: 'managed batch' });
+  await sleep(1500);
+  const all = existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : [];
+  const managed = all.filter((entry) => entry.event === 'tool_execution_end');
+  const checks = { bashBlocked: bashEnd?.isError === true, markerAbsent: !existsSync(path.join(work, 'reverse-marker')), workflowSelectSucceeded: events.some((entry) => entry.event === 'tool_execution_end' && entry.toolName === 'workflow' && entry.isError === false), managedTaskBlocked: managed.some((entry) => entry.toolName === 'task' && entry.isError === true), managedBashBlocked: managed.filter((entry) => entry.toolName === 'bash' && entry.isError === true).length >= 2, managedEditBlocked: managed.some((entry) => entry.toolName === 'edit' && entry.isError === true), managedMarkerAbsent: !existsSync(path.join(work, 'managed-marker')) };
   result = { generatedAt: new Date().toISOString(), packages: { workflow: workflow.sha256, subagents: subagents.sha256, gate: gate.sha256 }, checks, allPassed: Object.values(checks).every(Boolean), evidence: { log, stdout: path.join(evidenceRoot, 'stdout.txt') } };
   writeFileSync(path.join(evidenceRoot, 'stdout.txt'), `${stdout}\n---STDERR---\n${stderr}`);
   writeFileSync(path.join(evidenceRoot, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);

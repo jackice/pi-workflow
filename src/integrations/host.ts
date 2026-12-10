@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import path from 'node:path';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, realpathSync } from 'node:fs';
 import type { PlaybookDefinition, Risk } from '../playbooks/schema.ts';
 import { PlaybookRegistry, digestPlaybook } from '../playbooks/schema.ts';
 import { startRun, reduce, type WorkflowRun, type WorkflowEvent } from '../core/reducer.ts';
@@ -781,7 +781,9 @@ Available workflows: ${catalog}`,
     try {
       const created = await create({ goal, plan: false, playbookId: selection.definition.playbook.id }, ctx);
       const autoInlineRoots = deps.autoInline?.roots ?? [];
-      const preauthorized = deps.autoInline?.enabled === true && (autoInlineRoots.length === 0 || autoInlineRoots.some((root) => path.resolve(ctx.cwd).startsWith(path.resolve(root))));
+      const real = (value: string): string => { try { return realpathSync(value); } catch { return path.resolve(value); } };
+      const cwdReal = real(ctx.cwd);
+      const preauthorized = deps.autoInline?.enabled === true && (autoInlineRoots.length === 0 || autoInlineRoots.some((root) => cwdReal === real(root) || cwdReal.startsWith(`${real(root)}${path.sep}`)));
       state.scopeRequired = !preauthorized;
       state.scopeAuthorized = preauthorized;
       if (deps.autoBugFix !== undefined && created.playbookId.startsWith('bug-fix')) {
@@ -841,22 +843,23 @@ Managed workflow activated. Available workflows: ${catalog}`,
   pi.on('tool_call', (event, _ctx) => {
     const payload = event as { toolName?: string; input?: Record<string, unknown> } | null;
     if (payload?.toolName === undefined) return undefined;
+    const block = (reason: string) => { if (process.env.PI_WORKFLOW_DEBUG === '1') console.error(`[workflow-block] ${payload.toolName} ${reason}`); return { block: true, reason }; };
     if (state.sameBatchBarrier === true && payload.toolName !== WORKFLOW_TOOL && !READ_ONLY_TOOLS.includes(payload.toolName)) {
-      return { block: true, reason: 'SAME_BATCH_SELECT_WRITE_BLOCKED: select and write cannot run in the same tool batch' };
+      return block('SAME_BATCH_SELECT_WRITE_BLOCKED: select and write cannot run in the same tool batch');
     }
     if (state.executionConstraint === 'plan' && payload.toolName !== WORKFLOW_TOOL && !READ_ONLY_TOOLS.includes(payload.toolName)) {
-      return { block: true, reason: 'SESSION_PLAN_READ_ONLY: session Plan constraint blocks writes' };
+      return block('SESSION_PLAN_READ_ONLY: session Plan constraint blocks writes');
     }
     const run = current();
     if (run === undefined) return undefined;
     if (state.scopeRequired === true && run.mode === 'coding' && state.scopeAuthorized !== true && payload.toolName !== WORKFLOW_TOOL && !READ_ONLY_TOOLS.includes(payload.toolName)) {
-      return { block: true, reason: 'SCOPE_AUTHORIZATION_REQUIRED: submit and approve scope before writing' };
+      return block('SCOPE_AUTHORIZATION_REQUIRED: submit and approve scope before writing');
     }
     if (payload.toolName === 'task' && run.status === 'running' && state.runtime?.workspace !== undefined && payload.input !== undefined) {
-      if (payload.input.deliveryId !== undefined) return { block: true, reason: 'LEGACY_SDD_DISABLED: use workspaceRef Task dispatch' };
+      if (payload.input.deliveryId !== undefined) return block('LEGACY_SDD_DISABLED: use workspaceRef Task dispatch');
       const existing = payload.input.workspaceRef as { workspaceId?: string; generation?: number } | undefined;
       if (existing !== undefined && (existing.workspaceId !== state.runtime.workspace.ref.workspaceId || existing.generation !== state.runtime.workspace.ref.generation)) {
-        return { block: true, reason: 'WORKSPACE_REF_MISMATCH: Task must use the workflow-managed workspace' };
+        return block('WORKSPACE_REF_MISMATCH: Task must use the workflow-managed workspace');
       }
       payload.input.workspaceRef = { ...state.runtime.workspace.ref };
     }
@@ -864,7 +867,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
     const guarded = run.mode === 'plan' || run.status === 'waiting_approval' || run.status === 'ready';
     if (!guarded || payload.toolName === WORKFLOW_TOOL) return undefined;
     if (READ_ONLY_TOOLS.includes(payload.toolName)) return undefined;
-    return { block: true, reason: `workflow ${run.mode} phase only allows read-only tools; ${payload.toolName} is blocked` };
+    return block(`workflow ${run.mode} phase only allows read-only tools; ${payload.toolName} is blocked`);
   });
 
   pi.on('agent_settled', async (_event, ctx) => {

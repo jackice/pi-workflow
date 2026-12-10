@@ -36,11 +36,11 @@ const responses = [
   'CHAT_REPLY',
   { calls: [
     { name: 'workflow', args: { action: 'select', workflowId: 'bug-fix', goal: 'fix calc' } },
-    { name: 'edit', args: { path: 'calc.js', oldString: 'module.exports = 1;', newString: 'module.exports = 2;' } },
+    { name: 'edit', args: { path: 'calc.js', edits: [{ oldText: 'module.exports = 1;', newText: 'module.exports = 2;' }] } },
   ] },
   'BATCH_DONE',
   'ORDINARY_REPLY',
-  { calls: [{ name: 'edit', args: { path: 'calc.js', oldString: 'module.exports = 1;', newString: 'module.exports = 3;' } }] },
+  { calls: [{ name: 'edit', args: { path: 'calc.js', edits: [{ oldText: 'module.exports = 1;', newText: 'module.exports = 3;' }] } }] },
   'SCOPE_BLOCKED_DONE',
   'NEW_RUN_REPLY',
 ];
