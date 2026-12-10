@@ -1,0 +1,70 @@
+{
+  "generatedAt": "2026-12-10T06:50:50.046Z",
+  "packages": {
+    "workflow": "1f6bf6091a03f37896590fc70af03c98f45a87f3812dd0e7c6512b43bd6329a2",
+    "subagents": "0d061fc5e14704632adddf8fb6ec46ac387fac806dadc76410c95d6dfbabb0cd",
+    "gate": "f3211f25922814a4f89d3b15ccaa92557c320e1772f03ce9bf3597c50581ac63"
+  },
+  "checks": {
+    "planGuardBlocked": true,
+    "ordinaryChatDidNotAdvance": true,
+    "refineCompleted": true,
+    "cancelApplied": true,
+    "commandAccepted": true,
+    "planCompleted": true,
+    "driftDetected": true,
+    "planSnapshot": true,
+    "leaseReleased": true,
+    "readOnlyChildSucceeded": true,
+    "mainModelZeroTurns": true
+  },
+  "allPassed": true,
+  "plan": {
+    "version": 1,
+    "runId": "6add992b-2374-4df7-86c5-90d7c09ea6b8",
+    "goal": "investigate the input",
+    "status": "completed",
+    "reasons": [],
+    "snapshotDigest": "be56a347fe142c67005ecde2eebf2f17c965270294cab9d91d1e8f3a7adb71b6",
+    "answers": {},
+    "summary": "H1_CHILD_OK",
+    "completedAt": 1796885447051
+  },
+  "a20": {
+    "checks": {
+      "planGuardBlocked": true,
+      "ordinaryChatDidNotAdvance": true,
+      "refineCompleted": true,
+      "cancelApplied": true
+    },
+    "guardEvents": [
+      {
+        "ms": 1911,
+        "event": "tool_execution_start",
+        "toolName": "bash",
+        "toolCallId": "tool:1796885445292:3lzlu2t71vs",
+        "args": {
+          "command": "echo H2_A20_SHOULD_NOT > /tmp/h2-packed-plan-2125-1796885444385/work/a20-guard-marker"
+        }
+      },
+      {
+        "ms": 1912,
+        "event": "tool_call",
+        "toolName": "bash",
+        "toolCallId": "tool:1796885445292:3lzlu2t71vs"
+      },
+      {
+        "ms": 1913,
+        "event": "tool_execution_end",
+        "toolName": "bash",
+        "toolCallId": "tool:1796885445292:3lzlu2t71vs",
+        "isError": true
+      }
+    ]
+  },
+  "evidence": {
+    "log": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h2/a20-plan-commands/events.jsonl",
+    "stdout": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h2/a20-plan-commands/stdout.txt",
+    "spec": "/tmp/h2-packed-plan-2125-1796885444385/plan-spec.json"
+  }
+}

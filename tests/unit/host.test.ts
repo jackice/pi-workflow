@@ -684,3 +684,32 @@ test('[H6-03] host opens owner/workspace before start and closes them on off', a
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('[H2-02] command plan resume reruns a non-completed plan with the same goal', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-plan-resume-'));
+  try {
+    const { api, handlers, commands } = fakePi();
+    let delegated = 0;
+    const host = createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+      plan: {
+        root: dir,
+        spec: { version: 1, scopeDigest: 'a'.repeat(64), scopeRevision: 1, questions: [], sources: [] },
+        delegation: { async delegate() { delegated += 1; return delegated === 1 ? { status: 'failed', cleanup: 'unknown' } : { status: 'succeeded', cleanup: 'confirmed', answers: {} }; } },
+        gate: { async tryAcquire() { return { granted: true as const, leaseId: 'l1', token: 't1' }; }, async release() { return true; } },
+      },
+    });
+    const { ctx } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('plan investigate the bug', ctx);
+    assert.equal((host.state as { planResult?: { status?: string } }).planResult?.status, 'blocked');
+    await commands.get('workflow')?.('resume', ctx);
+    assert.equal(delegated, 2);
+    assert.equal((host.state as { planResult?: { status?: string } }).planResult?.status, 'completed');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

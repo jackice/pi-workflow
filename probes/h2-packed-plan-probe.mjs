@@ -56,6 +56,7 @@ const driftMode = process.env.H2_DRIFT === '1';
 const reopenMode = process.env.H2_REOPEN === '1';
 const noGateMode = process.env.H2_NO_GATE === '1';
 const a19Mode = process.env.H2_A19;
+const a20Mode = process.env.H2_A20 === '1';
 const reloadLog = path.join(evidenceRoot, 'reload.jsonl');
 const log = path.join(evidenceRoot, 'events.jsonl');
 const childProvider = path.join(workflowRepo, 'probes/h1-child-provider-v251.mjs');
@@ -85,6 +86,7 @@ const child = spawn(pi, [
     H1_CHILD_OUTPUT: 'H1_CHILD_OK',
     ...(a19Mode === 'compact' ? { H1_RESPONSES: JSON.stringify([...Array(24)].map((_, index) => `H2_COMPACT_SEED_${index}_${'x'.repeat(4000)}`)) } : {}),
     ...(a19Mode === 'fork' ? { H1_RESPONSES: JSON.stringify(['H2_FORK_ANCHOR']) } : {}),
+    ...(a20Mode ? { H1_RESPONSES: JSON.stringify([{ calls: [{ name: 'bash', args: { command: `echo H2_A20_SHOULD_NOT > ${path.join(work, 'a20-guard-marker')}` } }] }, 'H2_A20_DONE', 'H2_A20_NORMAL', 'H2_A20_NORMAL_DONE']) } : {}),
     H1_CHILD_LOG: path.join(evidenceRoot, 'child.jsonl'),
     ...(driftMode ? { H1_CHILD_DELAY_MS: '1000', H2_DRIFT_PATH: path.join(work, 'src', 'file.txt') } : {}),
     ...(reloadMode ? { H1_CHILD_DELAY_MS: '5000', H2_RELOAD_LOG: reloadLog, H2_AUTO_RELOAD: '1', H2_RELOAD_STATE: path.join(root, 'reload-state.txt'), H2_ACTIVITY_FILE: path.join(agentDir, 'approval-gate', 'activity', 'activity.json') } : {}),
@@ -234,10 +236,49 @@ try {
       }, compact };
     }
   }
+  let a20Result;
+  if (a20Mode) {
+    const runId = readdirSync(runsRoot)[0];
+    const runDir = path.join(runsRoot, runId);
+    const stateFile = path.join(runDir, 'state.json');
+    const planFile = path.join(runDir, 'plan-result.json');
+    const markerFile = path.join(work, 'a20-guard-marker');
+    await rpc({ type: 'prompt', message: 'try to run bash under plan guard' });
+    await sleep(1000);
+    const guardEvents = existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : [];
+    const guardBlocked = !existsSync(markerFile) && guardEvents.some((entry) => entry.event === 'tool_execution_end' && entry.toolName === 'bash' && entry.isError === true);
+    const beforeState = existsSync(stateFile) ? readFileSync(stateFile, 'utf8') : '';
+    await rpc({ type: 'prompt', message: 'ordinary chat input' });
+    await sleep(500);
+    const afterChatState = existsSync(stateFile) ? readFileSync(stateFile, 'utf8') : '';
+    const ordinaryChatDidNotAdvance = beforeState.length > 0 && afterChatState === beforeState;
+    const beforePlan = existsSync(planFile) ? JSON.parse(readFileSync(planFile, 'utf8')) : undefined;
+    await rpc({ type: 'prompt', message: '/workflow refine refined goal' });
+    let refined;
+    for (let i = 0; i < 100; i += 1) {
+      if (existsSync(planFile)) {
+        refined = JSON.parse(readFileSync(planFile, 'utf8'));
+        if (refined.goal === 'refined goal') break;
+      }
+      await sleep(100);
+    }
+    const refineChanged = refined?.goal === 'refined goal' && refined?.status === 'completed' && (beforePlan?.completedAt !== refined?.completedAt);
+    await rpc({ type: 'prompt', message: '/workflow cancel' });
+    await sleep(500);
+    const cancelled = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, 'utf8')) : undefined;
+    const cancelVisible = stdout.includes('cancelled @') || cancelled?.status === 'cancelled';
+    a20Result = { checks: {
+      planGuardBlocked: guardBlocked,
+      ordinaryChatDidNotAdvance,
+      refineCompleted: refineChanged,
+      cancelApplied: cancelVisible,
+    }, guardEvents: guardEvents.filter((entry) => entry.toolName === 'bash').slice(-3) };
+  }
   const checks = {
     ...(reloadResult === undefined ? {} : reloadResult.checks),
     ...(reopenResult === undefined ? {} : reopenResult.checks),
     ...(a19Result === undefined ? {} : a19Result.checks),
+    ...(a20Result === undefined ? {} : a20Result.checks),
     commandAccepted: prompt.success === true,
     planCompleted: reloadMode ? true : reopenMode ? true : noGateMode ? plan.status === 'blocked' : driftMode ? plan.status === 'partial' : plan.status === 'completed',
     driftDetected: driftMode ? plan.status === 'partial' && plan.reasons.includes('INPUT_DRIFT') : true,
@@ -255,6 +296,7 @@ try {
     plan,
     ...(reopenResult === undefined ? {} : { reopen: reopenResult }),
     ...(a19Result === undefined ? {} : { a19: a19Result }),
+    ...(a20Result === undefined ? {} : { a20: a20Result }),
     evidence: { log, stdout: path.join(evidenceRoot, 'stdout.txt'), spec: specPath },
   };
   writeFileSync(path.join(evidenceRoot, 'stdout.txt'), `${stdout}\n---STDERR---\n${stderr}`);

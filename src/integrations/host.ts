@@ -84,6 +84,7 @@ export interface WorkflowHostState {
   playbook?: PlaybookDefinition | undefined;
   consumedHandoff?: string | undefined;
   planResult?: CommandPlanResult | undefined;
+  planGoal?: string | undefined;
   gateResults?: GateResultsStore | undefined;
   repairLoop?: RepairLoop | undefined;
   repairFile?: string | undefined;
@@ -277,13 +278,48 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     return started.run;
   };
 
+  const persistPlan = (run: WorkflowRun, goal: string, result: CommandPlanResult): void => {
+    if (state.controller === undefined) throw new Error('PLAN_RESULT_PERSIST_FAILED: no controller run directory');
+    const planManifest = {
+      version: 1,
+      runId: run.id,
+      goal,
+      status: result.status,
+      reasons: result.reasons,
+      ...(result.snapshotDigest === undefined ? {} : { snapshotDigest: result.snapshotDigest }),
+      ...(result.answers === undefined ? {} : { answers: result.answers }),
+      ...(result.summary === undefined ? {} : { summary: result.summary }),
+      completedAt: Date.now(),
+    };
+    atomicWriteFile(path.join(state.controller.runDir, 'plan-result.json'), `${JSON.stringify(planManifest, null, 2)}\n`);
+    state.planResult = result;
+    state.planGoal = goal;
+  };
+
+  const runPlan = async (ctx: HostContext, run: WorkflowRun, goal: string): Promise<CommandPlanResult> => {
+    if (deps.plan === undefined) throw new Error('PLAN_PORTS_UNAVAILABLE');
+    const result = await runCommandPlan({
+      root: deps.plan.root ?? ctx.cwd,
+      goal,
+      spec: deps.plan.spec,
+      delegation: deps.plan.delegation,
+      gate: deps.plan.gate,
+      ownerRef: state.sessionId ?? 'unknown-session',
+      requestId: `${run.id}-${Date.now()}`,
+      operationId: run.id,
+    });
+    persistPlan(run, goal, result);
+    ctx.ui?.notify?.(`plan ${result.status}${result.reasons.length === 0 ? '' : `: ${result.reasons.join(', ')}`}`, result.status === 'completed' ? 'info' : 'error');
+    return result;
+  };
+
   pi.registerCommand('workflow', {
     description: 'Workflow status/start/pause/resume/cancel/plan/off',
     async handler(rawArgs, ctx) {
       const [command = 'status', ...rest] = rawArgs.trim().split(/\s+/).filter(Boolean);
       try {
         if (command === 'help' || (rawArgs.trim().length === 0)) {
-          ctx.ui?.notify?.('usage: /workflow status | status-json | start <goal> | plan <goal> | sdd-prepare <config> | approve | repair <rounds> <hypothesis> <evidence> | pause | resume | cancel | off', 'info');
+          ctx.ui?.notify?.('usage: /workflow status | status-json | start <goal> | plan <goal> | refine <goal> | sdd-prepare <config> | approve | repair <rounds> <hypothesis> <evidence> | pause | resume | cancel | off', 'info');
           return;
         }
         if (command === 'status') {
@@ -294,7 +330,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         if (command === 'status-json') {
           const run = current();
           if (run === undefined) throw new Error('no active workflow');
-          ctx.ui?.notify?.(JSON.stringify({ run, runtime: state.runtime, approvals: state.approvals, repair: state.repairLoop?.snapshot() }, null, 2), 'info');
+          ctx.ui?.notify?.(JSON.stringify({ run, runtime: state.runtime, approvals: state.approvals, repair: state.repairLoop?.snapshot(), planResult: state.planResult, planGoal: state.planGoal }, null, 2), 'info');
           return;
         }
         if (command === 'sdd-prepare') {
@@ -318,36 +354,20 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         if (command === 'plan') {
           if (rest.length === 0) throw new Error('usage: /workflow plan <goal>');
           if (state.store !== undefined) throw new Error('a workflow run is already active; finish or off first');
-          const run = await create({ goal: rest.join(' '), plan: true }, ctx);
+          const goal = rest.join(' ');
+          const run = await create({ goal, plan: true }, ctx);
           if (deps.plan !== undefined) {
-            const result = await runCommandPlan({
-              root: deps.plan.root ?? ctx.cwd,
-              goal: rest.join(' '),
-              spec: deps.plan.spec,
-              delegation: deps.plan.delegation,
-              gate: deps.plan.gate,
-              ownerRef: state.sessionId ?? 'unknown-session',
-              requestId: run.id,
-              operationId: run.id,
-            });
-            const planManifest = {
-              version: 1,
-              runId: run.id,
-              goal: rest.join(' '),
-              status: result.status,
-              reasons: result.reasons,
-              ...(result.snapshotDigest === undefined ? {} : { snapshotDigest: result.snapshotDigest }),
-              ...(result.answers === undefined ? {} : { answers: result.answers }),
-              ...(result.summary === undefined ? {} : { summary: result.summary }),
-              completedAt: Date.now(),
-            };
-            if (state.controller === undefined) throw new Error('PLAN_RESULT_PERSIST_FAILED: no controller run directory');
-            atomicWriteFile(path.join(state.controller.runDir, 'plan-result.json'), `${JSON.stringify(planManifest, null, 2)}\n`);
-            state.planResult = result;
-            ctx.ui?.notify?.(`plan ${result.status}${result.reasons.length === 0 ? '' : `: ${result.reasons.join(', ')}`}`, result.status === 'completed' ? 'info' : 'error');
+            await runPlan(ctx, run, goal);
             return;
           }
           ctx.ui?.notify?.('command plan run started (read-only child; main session unmanaged)', 'info');
+          return;
+        }
+        if (command === 'refine') {
+          const run = current();
+          if (run === undefined || run.mode !== 'plan') throw new Error('refine requires an active plan run');
+          if (rest.length === 0) throw new Error('usage: /workflow refine <goal>');
+          await runPlan(ctx, run, rest.join(' '));
           return;
         }
         if (command === 'approve') {
@@ -388,6 +408,11 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           saveRepair();
           if (current()?.status === 'blocked') apply({ type: 'RESUME' }, ctx);
           ctx.ui?.notify?.(`repair extended by ${rounds} round(s)`, 'info');
+          return;
+        }
+        if (command === 'resume' && current()?.mode === 'plan' && state.planResult?.status !== 'completed' && deps.plan !== undefined) {
+          const run = current();
+          if (run !== undefined) await runPlan(ctx, run, state.planGoal ?? run.goal);
           return;
         }
         if (command === 'pause' || command === 'resume' || command === 'cancel') {
