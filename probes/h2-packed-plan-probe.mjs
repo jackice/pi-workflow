@@ -52,17 +52,20 @@ const spec = {
 const specPath = path.join(root, 'plan-spec.json');
 writeFileSync(specPath, JSON.stringify(spec, null, 2));
 const reloadMode = process.env.H2_RELOAD === '1';
+const driftMode = process.env.H2_DRIFT === '1';
+const reopenMode = process.env.H2_REOPEN === '1';
+const noGateMode = process.env.H2_NO_GATE === '1';
 const reloadLog = path.join(evidenceRoot, 'reload.jsonl');
 const log = path.join(evidenceRoot, 'events.jsonl');
 const childProvider = path.join(workflowRepo, 'probes/h1-child-provider-v251.mjs');
 const parentProbe = path.join(workflowRepo, 'probes/h1-parent-probe-v251.mjs');
 const child = spawn(pi, [
-  '--agent-dir', agentDir, '--no-session', '--no-extensions',
+  '--agent-dir', agentDir, ...(reopenMode ? ['--session-id', 'h2-plan-session', '--session-dir', path.join(root, 'sessions')] : ['--no-session']), '--no-extensions',
   '-e', parentProbe,
   '-e', path.join(workflow.packageDir, 'bundle/index.js'),
   '-e', path.join(subagents.packageDir, 'bundle/index.js'),
-  '-e', path.join(gate.packageDir, 'index.ts'),
-  ...(reloadMode ? ['-e', path.join(workflowRepo, 'probes/h2-holder-reload.mjs')] : []),
+  ...(noGateMode ? [] : ['-e', path.join(gate.packageDir, 'index.ts')]),
+  ...(reloadMode || reopenMode ? ['-e', path.join(workflowRepo, 'probes/h2-holder-reload.mjs')] : []),
   '--offline', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files',
   '--model', 'faux-h1/faux-1', '--mode', 'rpc',
 ], {
@@ -79,7 +82,9 @@ const child = spawn(pi, [
     H1_LOG: log,
     H1_T0: String(now()),
     H1_CHILD_OUTPUT: 'H1_CHILD_OK',
+    ...(driftMode ? { H1_CHILD_DELAY_MS: '5000' } : {}),
     ...(reloadMode ? { H1_CHILD_DELAY_MS: '5000', H2_RELOAD_LOG: reloadLog, H2_AUTO_RELOAD: '1', H2_RELOAD_STATE: path.join(root, 'reload-state.txt'), H2_ACTIVITY_FILE: path.join(agentDir, 'approval-gate', 'activity', 'activity.json') } : {}),
+    ...(reopenMode ? { H2_RELOAD_LOG: reloadLog } : {}),
     PI_APPROVAL_ACTIVITY: '1',
   },
   stdio: ['pipe', 'pipe', 'pipe'],
@@ -116,6 +121,20 @@ let result;
 try {
   await sleep(1000);
   const prompt = await rpc({ type: 'prompt', message: '/workflow plan investigate the input' });
+  let driftMutation = false;
+  if (driftMode) {
+    const activityPath = path.join(agentDir, 'approval-gate', 'activity', 'activity.json');
+    for (let i = 0; i < 100; i += 1) {
+      if (existsSync(activityPath)) {
+        const activity = JSON.parse(readFileSync(activityPath, 'utf8'));
+        if (activity.leases?.some((lease) => lease.state === 'active')) break;
+      }
+      await sleep(50);
+    }
+    await sleep(2000);
+    writeFileSync(path.join(work, 'src', 'file.txt'), 'PLAN_INPUT_DRIFT\n');
+    driftMutation = true;
+  }
   let reloadResult;
   if (reloadMode) {
     const activityPath = path.join(agentDir, 'approval-gate', 'activity', 'activity.json');
@@ -175,14 +194,45 @@ try {
     }).filter(Boolean);
   });
   const events = existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : [];
+  let reopenResult;
+  if (reopenMode) {
+    const runDirs = () => readdirSync(runsRoot);
+    const beforeRuns = runDirs();
+    const reload = await rpc({ type: 'prompt', message: '/h2-reload' });
+    let reloaded = false;
+    for (let i = 0; i < 100; i += 1) {
+      if (existsSync(reloadLog)) {
+        const text = readFileSync(reloadLog, 'utf8');
+        if (text.includes('session_shutdown') && (text.match(/session_start/g) ?? []).length >= 2) { reloaded = true; break; }
+      }
+      await sleep(50);
+    }
+    await sleep(500);
+    await rpc({ type: 'prompt', message: '/workflow status-json' });
+    await sleep(500);
+    const notifications = stdout.split('\n').filter(Boolean).map((line) => { try { return JSON.parse(line); } catch { return undefined; } }).filter((entry) => entry?.type === 'extension_ui_request' && entry?.method === 'notify');
+    const statusText = notifications.map((entry) => typeof entry.message === 'string' ? entry.message : '').find((text) => text.includes('"run"')) ?? '';
+    reopenResult = {
+      checks: {
+        reopenReloaded: reloaded,
+        reopenCommandAccepted: reload.success === true,
+        restoredRun: statusText.includes(plan.runId),
+        noDuplicateRun: runDirs().length === beforeRuns.length && runDirs().length === 1,
+      },
+      statusText: statusText.slice(0, 4000),
+    };
+  }
   const checks = {
     ...(reloadResult === undefined ? {} : reloadResult.checks),
+    ...(reopenResult === undefined ? {} : reopenResult.checks),
     commandAccepted: prompt.success === true,
-    planCompleted: reloadMode ? true : plan.status === 'completed',
-    planSnapshot: /^[0-9a-f]{64}$/u.test(plan.snapshotDigest ?? ''),
-    leaseReleased: reloadMode ? true : (Array.isArray(activity?.leases) && activity.leases.length === 1 && activity.leases[0].state === 'released'),
-    readOnlyChildSucceeded: subagentResults.some((entry) => entry.agentId === 'oracle' && entry.state === 'succeeded' && entry.cleanup === 'confirmed'),
-    mainModelZeroTurns: reloadMode ? true : events.filter((entry) => entry.event === 'agent_settled' || entry.event === 'tool_execution_start').length === 0,
+    planCompleted: reloadMode ? true : reopenMode ? true : noGateMode ? plan.status === 'blocked' : driftMode ? plan.status === 'partial' : plan.status === 'completed',
+    driftDetected: driftMode ? plan.status === 'partial' && plan.reasons.includes('INPUT_DRIFT') : true,
+    ...(noGateMode ? { gateMissingBlocked: plan.status === 'blocked' && plan.reasons.some((reason) => reason.includes('GATE_')) } : {}),
+    planSnapshot: noGateMode ? true : /^[0-9a-f]{64}$/u.test(plan.snapshotDigest ?? ''),
+    leaseReleased: (reloadMode || reopenMode || noGateMode) ? true : (Array.isArray(activity?.leases) && activity.leases.length === 1 && activity.leases[0].state === 'released'),
+    readOnlyChildSucceeded: noGateMode ? true : subagentResults.some((entry) => entry.agentId === 'oracle' && entry.state === 'succeeded' && entry.cleanup === 'confirmed'),
+    mainModelZeroTurns: (reloadMode || reopenMode) ? true : events.filter((entry) => entry.event === 'agent_settled' || entry.event === 'tool_execution_start').length === 0,
   };
   result = {
     generatedAt: new Date().toISOString(),
@@ -190,6 +240,7 @@ try {
     checks,
     allPassed: Object.values(checks).every(Boolean),
     plan,
+    ...(reopenResult === undefined ? {} : { reopen: reopenResult }),
     evidence: { log, stdout: path.join(evidenceRoot, 'stdout.txt'), spec: specPath },
   };
   writeFileSync(path.join(evidenceRoot, 'stdout.txt'), `${stdout}\n---STDERR---\n${stderr}`);

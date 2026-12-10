@@ -1,0 +1,14 @@
+{"type":"extension_ui_request","id":"0c231693-de8c-4369-96af-2352fc612a99","method":"setStatus","statusKey":"workflow","statusText":"plan/standard ready @ collect"}
+{"type":"extension_ui_request","id":"e1a05139-a9f2-4a04-94e4-c04e3c5e19ca","method":"notify","message":"plan completed","notifyType":"info"}
+{"id":"h2-plan-1","type":"response","command":"prompt","success":true,"data":{"disposition":"handled"}}
+{"type":"extension_ui_request","id":"8d1d05ec-efe1-4172-b1bc-eea693603e10","method":"setWidget","widgetKey":"subagents"}
+{"type":"extension_ui_request","id":"ee4dddb3-e286-48cf-9dc5-319ec680fbde","method":"setStatus","statusKey":"workflow","statusText":"plan/standard ready @ collect"}
+{"type":"extension_ui_request","id":"7e40c276-9e99-44e7-8ebb-49cb00d5f77d","method":"setStatus","statusKey":"workflow","statusText":"plan/standard ready @ collect"}
+{"id":"h2-plan-2","type":"response","command":"prompt","success":true,"data":{"disposition":"handled"}}
+{"type":"extension_ui_request","id":"7aabbd75-f698-4785-a313-aef4046d848d","method":"notify","message":"{\n  \"run\": {\n    \"version\": 1,\n    \"id\": \"2ab7f350-a79c-4eaa-9220-9e5d411c6f21\",\n    \"sessionId\": \"h2-plan-session\",\n    \"revision\": 1,\n    \"status\": \"ready\",\n    \"mode\": \"plan\",\n    \"risk\": \"standard\",\n    \"playbookId\": \"investigation-standard\",\n    \"playbookDigest\": \"7714cf02699df5e0388056a01f44744a4bc0024b9cfbb0eb5f4d340aeb116f53\",\n    \"goal\": \"investigate the input\",\n    \"cursor\": {\n      \"stageId\": \"collect\",\n      \"step\": \"enter\",\n      \"round\": 0\n    },\n    \"tasks\": [],\n    \"approvals\": [],\n    \"evidenceIds\": [],\n    \"intents\": [],\n    \"receipts\": [],\n    \"maxAgentAttempts\": 64,\n    \"budget\": {\n      \"admitted\": 0,\n      \"reserved\": 0\n    }\n  },\n  \"approvals\": [],\n  \"repair\": {\n    \"version\": 1,\n    \"maxRounds\": 3,\n    \"extensionsUsed\": 0,\n    \"attempts\": [],\n    \"noProgress\": 0,\n    \"status\": \"repairing\"\n  }\n}","notifyType":"info"}
+{"id":"h2-plan-3","type":"response","command":"prompt","success":true,"data":{"disposition":"handled"}}
+
+---STDERR---
+Warning: No project session found with id 'h2-plan-session'; creating a new session with that id.
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git

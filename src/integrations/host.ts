@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { mkdirSync } from 'node:fs';
 import type { PlaybookDefinition, Risk } from '../playbooks/schema.ts';
-import { PlaybookRegistry } from '../playbooks/schema.ts';
+import { PlaybookRegistry, digestPlaybook } from '../playbooks/schema.ts';
 import { startRun, reduce, type WorkflowRun, type WorkflowEvent } from '../core/reducer.ts';
 import { WorkflowStore } from '../storage/store.ts';
 import { ControllerLock } from '../storage/controller-lock.ts';
@@ -23,7 +23,7 @@ import { AnnotateReviewCoordinator } from './annotate.ts';
 import type { GateApproval } from '../core/gates.ts';
 import { freezeConfigManifests, readSddConfig, runSddFromConfig, scopeDigestOf, writeSddResult, type HostTaskOutcome, type SddHostConfig } from './sdd-host.ts';
 import type { SddApproval } from '../execution/sdd.ts';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 const READ_ONLY_TOOLS: readonly string[] = ['read', 'grep', 'find', 'ls'];
 const WORKFLOW_TOOL = 'workflow';
@@ -119,6 +119,37 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
   const saveRepair = (): void => {
     if (state.repairLoop === undefined || state.repairFile === undefined) return;
     atomicWriteFile(state.repairFile, `${JSON.stringify(state.repairLoop.snapshot(), null, 2)}\n`);
+  };
+
+  const restoreRun = (ctx: HostContext): void => {
+    if (state.store !== undefined) return;
+    const runsRoot = path.join(deps.agentDir, 'workflows', 'v2', 'runs');
+    if (!existsSync(runsRoot)) return;
+    for (const runId of readdirSync(runsRoot).sort().reverse()) {
+      const runDir = path.join(runsRoot, runId);
+      const store = new WorkflowStore(runDir);
+      let run: WorkflowRun | undefined;
+      try { run = store.load(); } catch { continue; }
+      if (run === undefined || run.sessionId !== state.sessionId || run.status === 'completed' || run.status === 'cancelled') continue;
+      const playbook = deps.playbooks.get(run.playbookId);
+      if (playbook === undefined || digestPlaybook(playbook) !== run.playbookDigest) continue;
+      let controller;
+      try { controller = new ControllerLock(runDir).acquire({ sessionId: state.sessionId ?? 'unknown-session', generation: state.generation }); }
+      catch { continue; }
+      state.store = store;
+      state.playbook = playbook;
+      state.controller = { lock: new ControllerLock(runDir), token: controller.token, runDir };
+      state.gateResults = new GateResultsStore(runDir);
+      state.repairFile = path.join(runDir, 'repair.json');
+      state.repairLoop = deps.repair === undefined ? undefined : new RepairLoop({ ...(deps.repair.maxRounds === undefined ? {} : { maxRounds: deps.repair.maxRounds }) });
+      state.approvalStore = new ApprovalStore(runDir);
+      const planFile = path.join(runDir, 'plan-result.json');
+      if (existsSync(planFile)) {
+        try { state.planResult = JSON.parse(readFileSync(planFile, 'utf8')) as CommandPlanResult; } catch { /* ignore malformed presentation cache */ }
+      }
+      render(ctx);
+      return;
+    }
   };
 
   const sddDir = (): string => {
@@ -570,8 +601,16 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
   pi.on('session_start', (_event, ctx) => {
     state.generation += 1;
     state.sessionId = ctx.sessionManager.getSessionId();
+    restoreRun(ctx);
     render(ctx);
     return undefined;
+  });
+
+  pi.on('session_shutdown', () => {
+    state.controller?.lock.release(state.controller.token);
+    state.controller = undefined;
+    state.store = undefined;
+    state.playbook = undefined;
   });
 
   pi.on('tool_call', (event, _ctx) => {

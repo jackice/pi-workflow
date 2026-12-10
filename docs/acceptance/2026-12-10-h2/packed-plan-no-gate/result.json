@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-10T06:26:17.611Z",
+  "packages": {
+    "workflow": "b87c5530000aeb875368b67f73677190ee6983935b4ab5b6baf34f06fcefced7",
+    "subagents": "0d061fc5e14704632adddf8fb6ec46ac387fac806dadc76410c95d6dfbabb0cd",
+    "gate": "f3211f25922814a4f89d3b15ccaa92557c320e1772f03ce9bf3597c50581ac63"
+  },
+  "checks": {
+    "commandAccepted": true,
+    "planCompleted": true,
+    "driftDetected": true,
+    "gateMissingBlocked": true,
+    "planSnapshot": true,
+    "leaseReleased": true,
+    "readOnlyChildSucceeded": true,
+    "mainModelZeroTurns": true
+  },
+  "allPassed": true,
+  "plan": {
+    "version": 1,
+    "runId": "d1855921-7a95-49e5-a345-4af52841c29b",
+    "goal": "investigate the input",
+    "status": "blocked",
+    "reasons": [
+      "GATE_CORRUPT"
+    ],
+    "completedAt": 1796883977600
+  },
+  "evidence": {
+    "log": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h2/packed-plan-no-gate/events.jsonl",
+    "stdout": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-10-h2/packed-plan-no-gate/stdout.txt",
+    "spec": "/tmp/h2-packed-plan-4457-1796883965917/plan-spec.json"
+  }
+}
