@@ -147,8 +147,8 @@ export class WorkflowRegistryV2 {
 /** 确定性最小路由：不增加分类模型请求；未命中工程意图时回退 Chat。 */
 export function autoWorkflowId(goal: string): string {
   const text = goal.normalize('NFKC').toLowerCase();
-  const imperative = /^(fix|debug|repair|resolve|address|修复|修|排查|解决)/u.test(text.trim());
-  const engineering = /(bug|error|exception|failure|regression|crash|parser|test|code|build|repo|function|api|报错|错误|失败|回归|崩溃|解析|测试|代码|编译|函数|接口)/u.test(text);
+  const imperative = /^(?:fix|debug|repair|resolve|address)\b|^(?:修复|修|排查|解决)/u.test(text.trim());
+  const engineering = /\b(?:bug|error|exception|failure|regression|crash|parser|test|code|build|repo|function|api)\b|报错|错误|失败|回归|崩溃|解析|测试|代码|编译|函数|接口/u.test(text);
   if (imperative && engineering) return 'bug-fix';
   if (/translate|translation|翻译|i18n/u.test(text)) return 'translate';
   return 'chat';

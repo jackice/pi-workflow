@@ -41,6 +41,9 @@ test('[V09] ordinary questions with fix/error do not auto-activate Bug Fix', () 
   assert.equal(autoWorkflowId('how do I fix my sleep schedule?'), 'chat');
   assert.equal(autoWorkflowId('fix my sleep schedule'), 'chat');
   assert.equal(autoWorkflowId('what does this error mean?'), 'chat');
+  assert.equal(autoWorkflowId('repair the building roof'), 'chat');
+  assert.equal(autoWorkflowId('address the capital budget'), 'chat');
+  assert.equal(autoWorkflowId('resolve the latest test failure'), 'bug-fix');
   assert.equal(autoWorkflowId('fix the broken parser'), 'bug-fix');
   assert.equal(autoWorkflowId('修复解析错误'), 'bug-fix');
 });
