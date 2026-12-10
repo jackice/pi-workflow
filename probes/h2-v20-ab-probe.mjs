@@ -6,6 +6,7 @@ import path from 'node:path';
 const workflowRepo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const subagentsRepo = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
 const gateRepo = '/Users/jackice/dev/src/github.com/jackice/pi-approval-gate';
+const rounds = Number(process.env.H2_V20_ROUNDS ?? '20');
 const evidenceRoot = process.env.H2_V20_EVIDENCE ?? path.join(workflowRepo, 'docs/acceptance/2026-12-10-h2/v20-ab');
 const root = path.join('/tmp', `h2-v20-${process.pid}-${Date.now()}`);
 const pi = '/Users/jackice/.bun/bin/pi';
@@ -29,7 +30,7 @@ async function measure(name, withWorkflow) {
   mkdirSync(agentDir, { recursive: true }); mkdirSync(work, { recursive: true }); writeFileSync(path.join(work, 'a.txt'), 'a');
   run('git', ['init', '-q', '-b', 'main'], work); run('git', ['config', 'user.email', 'ab@example.com'], work); run('git', ['config', 'user.name', 'AB'], work); run('git', ['add', '-A'], work); run('git', ['commit', '-qm', 'base'], work);
   const payload = path.join(evidenceRoot, `${name}-payload.jsonl`); const log = path.join(evidenceRoot, `${name}-events.jsonl`);
-  const prompts = Array.from({ length: 20 }, (_, index) => `hello round ${index + 1}`);
+  const prompts = Array.from({ length: rounds }, (_, index) => `hello round ${index + 1}`);
   const extensions = ['-e', path.join(workflowRepo, 'probes/h1-parent-probe-v251.mjs')];
   if (withWorkflow) extensions.push('-e', path.join(workflow.packageDir, 'bundle/index.js'), '-e', path.join(subagents.packageDir, 'bundle/index.js'), '-e', path.join(gate.packageDir, 'index.ts'));
   extensions.push('-e', path.join(workflowRepo, 'probes/h2-payload-probe.mjs'));
@@ -58,8 +59,8 @@ try {
   const baseLengths = lengths(baseline.entries); const wfLengths = lengths(workflow.entries);
   const overhead = wfLengths.map((value, index) => value - (baseLengths[index] ?? value));
   const checks = {
-    baselineRounds: baseline.entries.length === 20,
-    workflowRounds: workflow.entries.length === 20,
+    baselineRounds: baseline.entries.length === rounds,
+    workflowRounds: workflow.entries.length === rounds,
     noManagedRuns: !workflow.runs,
     noExtraPrompt: workflow.entries.every((entry) => entry.prompt.startsWith('hello round')),
     boundedOverhead: overhead.every((value) => value > 0 && value < 1200),

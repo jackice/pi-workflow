@@ -806,8 +806,19 @@ Managed workflow activated. Available workflows: ${catalog}`,
   });
 
   pi.on('session_start', (_event, ctx) => {
+    const nextSessionId = ctx.sessionManager.getSessionId();
+    if (state.sessionId !== undefined && state.sessionId !== nextSessionId) {
+      state.controller?.lock.release(state.controller.token);
+      state.controller = undefined;
+      state.runtime = undefined;
+      state.store = undefined;
+      state.playbook = undefined;
+      state.scopeAuthorized = false;
+      state.scopeRequired = false;
+      state.approvals = [];
+    }
     state.generation += 1;
-    state.sessionId = ctx.sessionManager.getSessionId();
+    state.sessionId = nextSessionId;
     try {
       const preferences = new SessionPreferenceStore(deps.agentDir, state.sessionId);
       const loaded = preferences.load();

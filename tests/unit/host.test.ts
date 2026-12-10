@@ -979,7 +979,7 @@ test('[V18] non-user provenance never auto-activates and duplicate user requests
     createWorkflowHost(api as never, { agentDir: dir, playbooks, defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command', registry, autoActivate: true });
     const { ctx } = context();
     await handlers.get('session_start')?.({}, ctx);
-    for (const messageType of ['system', 'tool', 'extension', 'child']) {
+    for (const messageType of ['system', 'tool', 'extension', 'child', 'queued']) {
       await handlers.get('before_agent_start')?.({ messageType, prompt: 'fix the parser', systemPrompt: 'BASE' }, ctx);
     }
     assert.equal(runDirs(dir).length, 0);
@@ -1008,6 +1008,26 @@ test('[V20] Chat keeps a bounded 8-entry catalog without inlining other instruct
     assert.match(prompt, /more; query workflow catalog/u);
     assert.equal(prompt.includes('SECRET_INSTRUCTIONS_0'), false);
     assert.ok((prompt.length - 'BASE'.length) < 1200, 'Chat context stays bounded');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+
+test('[V18] session switch does not carry the previous active run', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-switch-'));
+  try {
+    const { api, handlers } = fakePi();
+    const playbooks = new PlaybookRegistry(builtinPlaybooks());
+    const registry = new WorkflowRegistryV2({ playbooks, managed: [bugFixFixture()] });
+    createWorkflowHost(api as never, { agentDir: dir, playbooks, defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command', registry, autoActivate: true });
+    const first = context('switch-a');
+    await handlers.get('session_start')?.({}, first.ctx);
+    await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix parser', systemPrompt: 'BASE' }, first.ctx);
+    const second = context('switch-b');
+    await handlers.get('session_start')?.({}, second.ctx);
+    await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix parser', systemPrompt: 'BASE' }, second.ctx);
+    assert.equal(runDirs(dir).length, 2);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
