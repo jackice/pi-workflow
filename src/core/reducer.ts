@@ -69,8 +69,9 @@ export interface WorkflowRun {
 }
 
 export interface CompletionProof {
-  readonly gates: { readonly G3: 'pass'; readonly G4: 'pass'; readonly G5: 'pass' };
+  readonly gates: { readonly G3: 'pass' | 'fail' | 'blocked' | 'not_applicable'; readonly G4: 'pass' | 'fail' | 'blocked' | 'not_applicable'; readonly G5: 'pass' | 'fail' | 'blocked' | 'not_applicable' };
   readonly packageDigest: string;
+  readonly tasks: readonly EngineeringTask[];
 }
 
 export type WorkflowEvent =
@@ -284,13 +285,14 @@ export function reduce(run: WorkflowRun, event: WorkflowEvent): { run: WorkflowR
       if (event.evidenceIds.length === 0) throw new InvalidTransitionError('INVALID_TRANSITION', 'completion requires evidence');
       if (event.completionProof.gates.G3 !== 'pass' || event.completionProof.gates.G4 !== 'pass' || event.completionProof.gates.G5 !== 'pass') throw new InvalidTransitionError('INVALID_TRANSITION', 'completion requires passing G3/G4/G5');
       if (!/^[0-9a-f]{64}$/u.test(event.completionProof.packageDigest)) throw new InvalidTransitionError('INVALID_TRANSITION', 'completion requires package digest');
+      if (event.completionProof.tasks.length === 0 || event.completionProof.tasks.some((task) => task.status !== 'done')) throw new InvalidTransitionError('INVALID_TRANSITION', 'completion requires all proof tasks done');
       let current = run;
       for (const target of ['running', 'finalizing', 'completed'] as const) {
         if (current.status === target) continue;
         transition(current, target);
         current = { ...current, status: target };
       }
-      return { run: { ...nextRevision(current), status: 'completed', evidenceIds: [...new Set([...run.evidenceIds, ...event.evidenceIds])] }, effects: [] };
+      return { run: { ...nextRevision(current), status: 'completed', evidenceIds: [...new Set([...run.evidenceIds, ...event.evidenceIds])], tasks: [...event.completionProof.tasks] }, effects: [] };
     }
     case 'BUDGET_INCREASE': {
       if (!Number.isInteger(event.amount) || event.amount < 1) throw new InvalidTransitionError('INVALID_TRANSITION', 'budget increase must be a positive integer');

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { mkdirSync, realpathSync } from 'node:fs';
 import type { PlaybookDefinition, Risk } from '../playbooks/schema.ts';
 import { PlaybookRegistry, digestPlaybook } from '../playbooks/schema.ts';
-import { startRun, reduce, type WorkflowRun, type WorkflowEvent } from '../core/reducer.ts';
+import { startRun, reduce, type EngineeringTask, type WorkflowRun, type WorkflowEvent } from '../core/reducer.ts';
 import { WorkflowStore } from '../storage/store.ts';
 import { ControllerLock } from '../storage/controller-lock.ts';
 import { execFileSync } from 'node:child_process';
@@ -63,7 +63,7 @@ export interface WorkflowHostDeps {
   annotate?: boolean | 'auto';
   runtime?: HostRuntimePorts | undefined;
   /** H2-06 fixture：自动 Bug Fix 的真实执行端口；缺省不伪造完成。 */
-  autoBugFix?: ((ctx: HostContext, run: WorkflowRun) => Promise<{ status: 'completed' | 'failed'; reasons: readonly string[]; evidenceIds?: readonly string[]; completionProof?: { gates: { G3: 'pass'; G4: 'pass'; G5: 'pass' }; packageDigest: string } }>) | undefined;
+  autoBugFix?: ((ctx: HostContext, run: WorkflowRun) => Promise<{ status: 'completed' | 'failed'; reasons: readonly string[]; evidenceIds?: readonly string[]; completionProof?: { gates: { G3: 'pass' | 'fail' | 'blocked' | 'not_applicable'; G4: 'pass' | 'fail' | 'blocked' | 'not_applicable'; G5: 'pass' | 'fail' | 'blocked' | 'not_applicable' }; packageDigest: string; tasks: readonly EngineeringTask[] } }>) | undefined;
   approvalUI?: (ctx: HostContext, input: { requestId: string; kind: ApprovalKind; title: string; content: string; displayedDigest: string }) => Promise<{ decision: 'approve' } | { decision: 'reject' } | { decision: 'close' } | { decision: 'feedback'; text: string } | undefined>;
   plan?: {
     spec: PlanCoverageSpec;
@@ -790,7 +790,14 @@ Available workflows: ${catalog}`,
       state.scopeAuthorized = preauthorized;
       if (deps.autoBugFix !== undefined && created.playbookId.startsWith('bug-fix')) {
         const executed = await deps.autoBugFix(ctx, created);
-        if (executed.status === 'completed' && (executed.evidenceIds?.length ?? 0) > 0 && executed.completionProof !== undefined) apply({ type: 'COMPLETE', evidenceIds: executed.evidenceIds as readonly string[], completionProof: executed.completionProof }, ctx);
+        if (executed.status === 'completed' && (executed.evidenceIds?.length ?? 0) > 0 && executed.completionProof !== undefined) {
+          state.gateResults?.save({ runRevision: created.revision, results: [
+            { gate: 'G3', status: executed.completionProof.gates.G3, reasons: [] },
+            { gate: 'G4', status: executed.completionProof.gates.G4, reasons: [] },
+            { gate: 'G5', status: executed.completionProof.gates.G5, reasons: [] },
+          ] });
+          apply({ type: 'COMPLETE', evidenceIds: executed.evidenceIds as readonly string[], completionProof: executed.completionProof }, ctx);
+        }
         else apply({ type: 'BLOCK', reason: executed.reasons.join(',') || 'AUTO_BUGFIX_UNPROVEN' }, ctx);
       }
     } catch {

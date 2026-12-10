@@ -119,7 +119,7 @@ test('[H6-03] SETTLE and CONSUME_HANDOFF preserve paused/blocked state', () => {
 
 test('[H2-06] COMPLETE advances a non-terminal run to completed', () => {
   const { run } = start();
-  const completed = reduce(run, { type: 'COMPLETE', evidenceIds: ['proof'], completionProof: { gates: { G3: 'pass', G4: 'pass', G5: 'pass' }, packageDigest: 'a'.repeat(64) } }).run;
+  const completed = reduce(run, { type: 'COMPLETE', evidenceIds: ['proof'], completionProof: { gates: { G3: 'pass', G4: 'pass', G5: 'pass' }, packageDigest: 'a'.repeat(64), tasks: [{ id: 't', title: 't', briefRef: 'b', briefDigest: 'a'.repeat(64), acceptance: [], dependencies: [], ownedPaths: [], checkIds: [], status: 'done', round: 1, evidenceIds: [] }] } }).run;
   assert.equal(completed.status, 'completed');
-  assert.throws(() => reduce(completed, { type: 'COMPLETE', evidenceIds: ['proof'], completionProof: { gates: { G3: 'pass', G4: 'pass', G5: 'pass' }, packageDigest: 'a'.repeat(64) } }), (error: unknown) => error instanceof InvalidTransitionError && error.code === 'TERMINAL');
+  assert.throws(() => reduce(completed, { type: 'COMPLETE', evidenceIds: ['proof'], completionProof: { gates: { G3: 'pass', G4: 'pass', G5: 'pass' }, packageDigest: 'a'.repeat(64), tasks: [{ id: 't', title: 't', briefRef: 'b', briefDigest: 'a'.repeat(64), acceptance: [], dependencies: [], ownedPaths: [], checkIds: [], status: 'done', round: 1, evidenceIds: [] }] } }), (error: unknown) => error instanceof InvalidTransitionError && error.code === 'TERMINAL');
 });

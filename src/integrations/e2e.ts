@@ -23,7 +23,7 @@ export interface H2E2EResult {
   readonly gates?: Record<string, string>;
   readonly packageDigest?: string;
   readonly evidenceIds: readonly string[];
-  readonly completionProof: { gates: { G3: 'pass'; G4: 'pass'; G5: 'pass' }; packageDigest: string };
+  readonly completionProof: { gates: { G3: 'pass' | 'fail' | 'blocked' | 'not_applicable'; G4: 'pass' | 'fail' | 'blocked' | 'not_applicable'; G5: 'pass' | 'fail' | 'blocked' | 'not_applicable' }; packageDigest: string; tasks: readonly EngineeringTask[] };
 }
 
 /** packed E2E：真实 Red/Green + immutable review package + fresh reviewer fail→repair→fresh pass + G3/G4/G5。 */
@@ -133,7 +133,7 @@ export async function runH2E2E(input: { root: string; evidenceDir: string; outpu
     gates: { G3: g3.status, G4: g4.status, G5: g5.status },
     packageDigest: pkg.digest,
     evidenceIds: ['e2e:red', 'e2e:green', 'e2e:review', 'e2e:g3', 'e2e:g4', 'e2e:g5'],
-    completionProof: { gates: { G3: 'pass', G4: 'pass', G5: 'pass' }, packageDigest: pkg.digest },
+    completionProof: { gates: { G3: g3.status, G4: g4.status, G5: g5.status }, packageDigest: pkg.digest, tasks: [task] },
   };
   writeFileSync(input.outputFile, `${JSON.stringify(result, null, 2)}\n`);
   return result;

@@ -862,7 +862,7 @@ test('[H2-06] auto Bug Fix executes through the fixture port and completes', asy
     const host = createWorkflowHost(api as never, {
       agentDir: dir, playbooks, defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command',
       registry, autoActivate: true,
-      autoBugFix: async () => { executed += 1; return { status: 'completed', reasons: [], evidenceIds: ['e2e:review'], completionProof: { gates: { G3: 'pass', G4: 'pass', G5: 'pass' }, packageDigest: 'a'.repeat(64) } }; },
+      autoBugFix: async () => { executed += 1; return { status: 'completed', reasons: [], evidenceIds: ['e2e:review'], completionProof: { gates: { G3: 'pass', G4: 'pass', G5: 'pass' }, packageDigest: 'a'.repeat(64), tasks: [{ id: 't', title: 't', briefRef: 'b', briefDigest: 'a'.repeat(64), acceptance: [], dependencies: [], ownedPaths: [], checkIds: [], status: 'done', round: 1, evidenceIds: [] }] } }; },
     });
     const { ctx } = context();
     await handlers.get('session_start')?.({}, ctx);
