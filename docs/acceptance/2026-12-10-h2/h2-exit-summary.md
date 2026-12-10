@@ -2,7 +2,7 @@
 
 ## Status
 
-H2 Exit is **NOT_READY**; independent review found P0/P1 blockers. See `review/h2-exit-review.md`.
+P0-1/P0-2 are closed per independent re-review 4 (READY). H2 Exit remains **CONDITIONAL**: P1-1 default autoBugFix, P1-2 select intent, P1-3 router false positives are still open.
 
 ## Task status
 
@@ -23,7 +23,7 @@ H2 Exit is **NOT_READY**; independent review found P0/P1 blockers. See `review/h
 | No duplicate edit/test/dispatch | packed-e2e 3/3 | PASS |
 | H2-06 due V items | h2-06-exit.md | PASS |
 | A/HC H2 subset | see table below | PARTIAL |
-| Independent review | review-handoff.md | PENDING |
+| Independent review | review-handoff-v2.md + H2ExitReview4 | P0 READY |
 
 ## A/HC mapping
 

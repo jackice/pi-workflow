@@ -17,7 +17,7 @@
 | Gates | G3/G4/G5 pass |
 | SIGTERM interrupt | recorded |
 | Restart after interrupt | completed |
-| RSS peak | 141,950,976 B |
+| RSS peak | 143,507,456 B |
 | Tokens | 0 provider tokens; command path does not call model |
 
 ## Limits

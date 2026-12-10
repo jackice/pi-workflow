@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-10T09:23:46.871Z",
+  "generatedAt": "2026-12-10T10:19:08.814Z",
   "packages": {
-    "workflow": "21164fe2caf4af7dfe407f6e156076efd1c22e6aa15e5dbf2287aa7f792a3c2e",
-    "subagents": "20db3eb66c832aab30835dd95d2110d40661352d5b530ed9b4b4fa60a46b56e5",
+    "workflow": "b1dd2d8ce91e2ded82a8f5830257b28a7435be04e4a9006423b218135a3dcedd",
+    "subagents": "2e9209bdbcccbea19884f38d55259b99b40f18ae0d0a56353d34b93182a85791",
     "gate": "f3211f25922814a4f89d3b15ccaa92557c320e1772f03ce9bf3597c50581ac63"
   },
   "checks": {
@@ -35,7 +35,163 @@
       "G4": "pass",
       "G5": "pass"
     },
-    "packageDigest": "de9304f91de7cc5fe31ac5ddce4e42b2a4272510ceb600ff97aae99b9ce80ba2"
+    "packageDigest": "0c44e062d3075ef2d079ab45a86e9f2acf409b8984b814ecb57ebd6554462d83",
+    "evidenceIds": [
+      "e2e:red",
+      "e2e:green",
+      "e2e:review",
+      "e2e:g3",
+      "e2e:g4",
+      "e2e:g5"
+    ],
+    "gateContext": {
+      "run": {
+        "version": 1,
+        "id": "6b8197a7-779f-4b77-8fdb-f736a9182ef0",
+        "sessionId": "h2-loop-session",
+        "revision": 1,
+        "status": "running",
+        "mode": "coding",
+        "risk": "standard",
+        "playbookId": "bug-fix-simple",
+        "playbookDigest": "34f630d3975a820570ca929d4973c136c54463867ed8fc01e102b29d9b57f343",
+        "goal": "fix the broken add function",
+        "cursor": {
+          "stageId": "reproduce",
+          "step": "enter",
+          "round": 0
+        },
+        "tasks": [
+          {
+            "id": "task-1",
+            "title": "fix add",
+            "briefRef": "brief.md",
+            "briefDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "acceptance": [
+              "calc.test.js passes"
+            ],
+            "dependencies": [],
+            "ownedPaths": [
+              "calc.js"
+            ],
+            "checkIds": [
+              "unit"
+            ],
+            "status": "done",
+            "round": 1,
+            "evidenceIds": []
+          }
+        ],
+        "approvals": [],
+        "evidenceIds": [],
+        "intents": [],
+        "receipts": [],
+        "maxAgentAttempts": 64,
+        "budget": {
+          "admitted": 0,
+          "reserved": 0
+        }
+      },
+      "scope": {
+        "revision": 1,
+        "digest": "e904cb031c9c5dac99d84dbd9b203bb6ebcd46c8f0435bd7bca518dfbc80f9b3",
+        "baseClean": true
+      },
+      "plan": {
+        "standardPlanDigest": "0c44e062d3075ef2d079ab45a86e9f2acf409b8984b814ecb57ebd6554462d83"
+      },
+      "checks": [
+        {
+          "id": "red",
+          "checkId": "unit",
+          "phase": "red",
+          "exitCode": 1,
+          "signal": null,
+          "timedOut": false,
+          "cleanup": "confirmed",
+          "assertionFailure": true
+        },
+        {
+          "id": "green",
+          "checkId": "unit",
+          "phase": "green",
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "cleanup": "confirmed"
+        }
+      ],
+      "regression": {
+        "verification": {
+          "valid": true,
+          "reasons": []
+        },
+        "binding": {
+          "logicalDigest": "0e4e17e61fd4fd722066b5432a5d1d60acee82dbbe25460cdca2ea05fb31d215",
+          "executionDigest": "7a8404a85f0d047a7d8c1bff18323d805ced597c518ba15daaa1da9ff5bf07e2"
+        },
+        "redEvidenceId": "red",
+        "greenEvidenceId": "green"
+      },
+      "review": {
+        "verdict": "pass",
+        "dimensions": {
+          "spec": "pass",
+          "quality": "pass"
+        },
+        "fresh": true,
+        "reused": false,
+        "attempt": {
+          "runId": "review-2",
+          "attemptId": "attempt-2"
+        },
+        "packageDigest": "0c44e062d3075ef2d079ab45a86e9f2acf409b8984b814ecb57ebd6554462d83",
+        "currentPackageDigest": "0c44e062d3075ef2d079ab45a86e9f2acf409b8984b814ecb57ebd6554462d83",
+        "schemaValid": true
+      },
+      "snapshot": {
+        "ref": "/tmp/h2-loop-39269-1796897941740/agent/auto-bugfix/6b8197a7-779f-4b77-8fdb-f736a9182ef0/926ffa7e-60f1-4033-b156-a0abe0af9c02",
+        "digest": "0c44e062d3075ef2d079ab45a86e9f2acf409b8984b814ecb57ebd6554462d83"
+      },
+      "report": {
+        "snapshotRef": "/tmp/h2-loop-39269-1796897941740/agent/auto-bugfix/6b8197a7-779f-4b77-8fdb-f736a9182ef0/926ffa7e-60f1-4033-b156-a0abe0af9c02",
+        "snapshotDigest": "0c44e062d3075ef2d079ab45a86e9f2acf409b8984b814ecb57ebd6554462d83"
+      },
+      "handoff": {
+        "permitted": true,
+        "reasons": []
+      },
+      "tasks": [
+        {
+          "id": "task-1",
+          "title": "fix add",
+          "briefRef": "brief.md",
+          "briefDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "acceptance": [
+            "calc.test.js passes"
+          ],
+          "dependencies": [],
+          "ownedPaths": [
+            "calc.js"
+          ],
+          "checkIds": [
+            "unit"
+          ],
+          "status": "done",
+          "round": 1,
+          "evidenceIds": []
+        }
+      ],
+      "integration": {
+        "id": "green",
+        "checkId": "unit",
+        "phase": "green",
+        "exitCode": 0,
+        "signal": null,
+        "timedOut": false,
+        "cleanup": "confirmed"
+      }
+    }
   },
   "allPassed": true,
   "evidence": {
