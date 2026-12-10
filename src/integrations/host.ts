@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import type { HostRuntimeOwner, HostRuntimePorts, HostRuntimeWorkspace } from './runtime-ports.ts';
 import type { PlanCoverageSpec } from '../plan/coverage.ts';
 import { runCommandPlan, type CommandPlanResult, type PlanDelegationPort, type PlanLeasePort } from '../plan/runner.ts';
-import type { GateContext } from '../core/gates.ts';
+import { evaluateGates, type GateContext } from '../core/gates.ts';
 import { evaluateTransitionGates } from '../execution/gate-orchestration.ts';
 import { GateResultsStore } from '../storage/gate-results.ts';
 import { RepairLoop, type RepairSnapshot } from '../execution/repair-loop.ts';
@@ -63,7 +63,7 @@ export interface WorkflowHostDeps {
   annotate?: boolean | 'auto';
   runtime?: HostRuntimePorts | undefined;
   /** H2-06 fixture：自动 Bug Fix 的真实执行端口；缺省不伪造完成。 */
-  autoBugFix?: ((ctx: HostContext, run: WorkflowRun) => Promise<{ status: 'completed' | 'failed'; reasons: readonly string[]; evidenceIds?: readonly string[]; completionProof?: { gates: { G3: 'pass' | 'fail' | 'blocked' | 'not_applicable'; G4: 'pass' | 'fail' | 'blocked' | 'not_applicable'; G5: 'pass' | 'fail' | 'blocked' | 'not_applicable' }; packageDigest: string; tasks: readonly EngineeringTask[] } }>) | undefined;
+  autoBugFix?: ((ctx: HostContext, run: WorkflowRun) => Promise<{ status: 'completed' | 'failed'; reasons: readonly string[]; evidenceIds?: readonly string[]; gateContext?: GateContext }>) | undefined;
   approvalUI?: (ctx: HostContext, input: { requestId: string; kind: ApprovalKind; title: string; content: string; displayedDigest: string }) => Promise<{ decision: 'approve' } | { decision: 'reject' } | { decision: 'close' } | { decision: 'feedback'; text: string } | undefined>;
   plan?: {
     spec: PlanCoverageSpec;
@@ -790,15 +790,13 @@ Available workflows: ${catalog}`,
       state.scopeAuthorized = preauthorized;
       if (deps.autoBugFix !== undefined && created.playbookId.startsWith('bug-fix')) {
         const executed = await deps.autoBugFix(ctx, created);
-        if (executed.status === 'completed' && (executed.evidenceIds?.length ?? 0) > 0 && executed.completionProof !== undefined) {
-          state.gateResults?.save({ runRevision: created.revision, results: [
-            { gate: 'G3', status: executed.completionProof.gates.G3, reasons: [] },
-            { gate: 'G4', status: executed.completionProof.gates.G4, reasons: [] },
-            { gate: 'G5', status: executed.completionProof.gates.G5, reasons: [] },
-          ] });
-          apply({ type: 'COMPLETE', evidenceIds: executed.evidenceIds as readonly string[], completionProof: executed.completionProof }, ctx);
-        }
-        else apply({ type: 'BLOCK', reason: executed.reasons.join(',') || 'AUTO_BUGFIX_UNPROVEN' }, ctx);
+        const evaluated = executed.gateContext === undefined ? undefined : evaluateGates(executed.gateContext);
+        const gates = evaluated === undefined ? undefined : { G3: evaluated.G3.status, G4: evaluated.G4.status, G5: evaluated.G5.status };
+        const tasks = executed.gateContext?.tasks ?? executed.gateContext?.run.tasks ?? [];
+        if (executed.status === 'completed' && (executed.evidenceIds?.length ?? 0) > 0 && evaluated !== undefined && gates !== undefined && gates.G3 === 'pass' && gates.G4 === 'pass' && gates.G5 === 'pass' && tasks.length > 0 && tasks.every((task) => task.status === 'done') && executed.gateContext?.snapshot !== undefined) {
+          state.gateResults?.save({ runRevision: created.revision, results: [evaluated.G3, evaluated.G4, evaluated.G5] });
+          apply({ type: 'COMPLETE', evidenceIds: executed.evidenceIds as readonly string[], completionProof: { gates: { G3: 'pass', G4: 'pass', G5: 'pass' }, packageDigest: executed.gateContext.snapshot.digest, tasks } }, ctx);
+        } else apply({ type: 'BLOCK', reason: executed.reasons.join(',') || 'AUTO_BUGFIX_UNPROVEN' }, ctx);
       }
     } catch {
       return undefined;

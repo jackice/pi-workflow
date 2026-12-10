@@ -12,6 +12,18 @@ import { gamePlaybook, planPlaybook } from '../fixtures/playbooks.ts';
 import { builtinPlaybooks } from '../../src/playbooks/builtin.ts';
 import { CHAT_DIRECT, WorkflowRegistryV2, bugFixFixture } from '../../src/registry/v2.ts';
 
+function passGateContext(run: import('../../src/core/reducer.ts').WorkflowRun): import('../../src/core/gates.ts').GateContext {
+  const task = { id: 't', title: 't', briefRef: 'b', briefDigest: 'a'.repeat(64), acceptance: [], dependencies: [], ownedPaths: [], checkIds: [], status: 'done' as const, round: 1, evidenceIds: [] };
+  const red = { id: 'r', checkId: 'unit', phase: 'red' as const, exitCode: 1, signal: null, timedOut: false, cleanup: 'confirmed' as const, assertionFailure: true };
+  const green = { id: 'g', checkId: 'unit', phase: 'green' as const, exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed' as const };
+  return {
+    run: { ...run, status: 'running', tasks: [task] }, scope: { revision: 1, digest: 's'.repeat(64), baseClean: true }, plan: { standardPlanDigest: 'p'.repeat(64) },
+    checks: [red, green], regression: { verification: { valid: true, reasons: [] }, binding: { logicalDigest: 'l', executionDigest: 'e' }, redEvidenceId: 'r', greenEvidenceId: 'g' },
+    review: { verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, fresh: true, reused: false, attempt: { runId: 'rv', attemptId: 'ra' }, packageDigest: 'p', currentPackageDigest: 'p', schemaValid: true },
+    snapshot: { ref: 's', digest: 'd'.repeat(64) }, report: { snapshotRef: 's', snapshotDigest: 'd'.repeat(64) }, handoff: { permitted: true, reasons: [] }, tasks: [task], integration: green,
+  };
+}
+
 function runDirs(agentDir: string): string[] {
   const root = path.join(agentDir, 'workflows', 'v2', 'runs');
   return existsSync(root) ? readdirSync(root) : [];
@@ -862,7 +874,7 @@ test('[H2-06] auto Bug Fix executes through the fixture port and completes', asy
     const host = createWorkflowHost(api as never, {
       agentDir: dir, playbooks, defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command',
       registry, autoActivate: true,
-      autoBugFix: async () => { executed += 1; return { status: 'completed', reasons: [], evidenceIds: ['e2e:review'], completionProof: { gates: { G3: 'pass', G4: 'pass', G5: 'pass' }, packageDigest: 'a'.repeat(64), tasks: [{ id: 't', title: 't', briefRef: 'b', briefDigest: 'a'.repeat(64), acceptance: [], dependencies: [], ownedPaths: [], checkIds: [], status: 'done', round: 1, evidenceIds: [] }] } }; },
+      autoBugFix: async (_ctx, run) => { executed += 1; return { status: 'completed', reasons: [], evidenceIds: ['e2e:review'], gateContext: passGateContext(run) }; },
     });
     const { ctx } = context();
     await handlers.get('session_start')?.({}, ctx);
