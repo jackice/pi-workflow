@@ -51,6 +51,18 @@ function record(name, result, kind, extra = {}) {
   writeFileSync(path.join(dir, 'matrix-run.log'), `${result.stdout ?? ''}\n---STDERR---\n${result.stderr ?? ''}`);
   record('workspace-claims-close', result, 'packed', { evidence: dir, summary: existsSync(path.join(dir, 'result.json')) ? JSON.parse(readFileSync(path.join(dir, 'result.json'), 'utf8')) : undefined });
 }
+{
+  const dir = path.join(evidence, 'two-runtime');
+  const result = run('node', [path.join(repo, 'probes/h5-02-two-runtime-probe.mjs')], { cwd: repo, timeout: 120000 });
+  writeFileSync(path.join(dir, 'matrix-run.log'), `${result.stdout ?? ''}\n---STDERR---\n${result.stderr ?? ''}`);
+  record('two-runtime-claims', result, 'packed', { evidence: dir, summary: existsSync(path.join(dir, 'result.json')) ? JSON.parse(readFileSync(path.join(dir, 'result.json'), 'utf8')) : undefined });
+}
+{
+  const dir = path.join(evidence, 'a23-packed');
+  const result = run('node', [path.join(repo, 'probes/h3-03-packed-sdd.mjs'), 'faux-h1/faux-1', dir], { cwd: repo, env: { ...process.env, H3_A22: '0', H3_REVIEW_FAIL_ONCE: '1', H3_REVIEW_FAIL_MARKER: path.join(work, 'a23-review-marker'), H3_OUT: dir }, timeout: 180000 });
+  writeFileSync(path.join(dir, 'matrix-run.log'), `${result.stdout ?? ''}\n---STDERR---\n${result.stderr ?? ''}`);
+  record('a23-packed-fail-replay', result, 'packed', { evidence: dir, summary: existsSync(path.join(dir, 'result.json')) ? JSON.parse(readFileSync(path.join(dir, 'result.json'), 'utf8')) : undefined });
+}
 const checks = {
   inventoryAllHashes: Object.values(inventory.packages).every((entry) => /^[0-9a-f]{64}$/u.test(entry.sha256)),
   h1ParentCrash: scenarios[0]?.exitCode === 0 && scenarios[0]?.summary?.allPassed === true,
@@ -59,6 +71,8 @@ const checks = {
   combinedOfflineRecovery: scenarios[3]?.exitCode === 0 && scenarios[3]?.summary?.allPassed === true,
   a03A05Packed: scenarios[4]?.exitCode === 0 && scenarios[4]?.summary?.allPassed === true,
   workspaceClaims: scenarios[5]?.exitCode === 0 && scenarios[5]?.summary?.allPassed === true,
+  twoRuntimeClaims: scenarios[6]?.exitCode === 0 && scenarios[6]?.summary?.allPassed === true,
+  a23PackedFailReplay: scenarios[7]?.exitCode === 0 && scenarios[7]?.summary?.ok === true,
 };
 const result = { generatedAt: new Date().toISOString(), inventory: 'inventory.json', scenarios, checks, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'matrix.json'), `${JSON.stringify(result, null, 2)}\n`);

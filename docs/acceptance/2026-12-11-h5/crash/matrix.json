@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T05:18:17.902Z",
+  "generatedAt": "2026-12-11T05:42:27.541Z",
   "inventory": "inventory.json",
   "scenarios": [
     {
@@ -7,11 +7,11 @@
       "kind": "packed",
       "exitCode": 0,
       "signal": null,
-      "stdout": "{\n  \"generatedAt\": \"2026-12-11T05:17:38.990Z\",\n  \"candidate\": \"working-tree\",\n  \"ref\": {\n    \"runId\": \"36ecfe48-3509-52a8-93f1-13f66528f81d\",\n    \"attemptId\": \"e901f965-805b-554b-80a5-48abecd0ee15\"\n  },\n  \"checks\": {\n    \"exactInspect\": true,\n    \"runTerminal\": true,\n    \"outputPreserved\": true,\n    \"singleRun\": true,\n    \"cleanupConfirmed\": true,\n    \"ownerClosed\": true\n  },\n  \"allPassed\": true,\n  \"evidence\": {\n    \"parent1\": \"/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/h1-parent-crash/parent-1.jsonl\",\n    \"parent2\": \"/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/h1-parent-crash/parent-2.jsonl\",\n    \"tarball\": \"/tmp/h5-02-matrix-24426-1796966251077/h1/candidate/pack/jackice-pi-subagents-0.3.15.tgz\"\n  }\n}\n",
+      "stdout": "{\n  \"generatedAt\": \"2026-12-11T05:41:34.831Z\",\n  \"candidate\": \"working-tree\",\n  \"ref\": {\n    \"runId\": \"36ecfe48-3509-52a8-93f1-13f66528f81d\",\n    \"attemptId\": \"e901f965-805b-554b-80a5-48abecd0ee15\"\n  },\n  \"checks\": {\n    \"exactInspect\": true,\n    \"runTerminal\": true,\n    \"outputPreserved\": true,\n    \"singleRun\": true,\n    \"cleanupConfirmed\": true,\n    \"ownerClosed\": true\n  },\n  \"allPassed\": true,\n  \"evidence\": {\n    \"parent1\": \"/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/h1-parent-crash/parent-1.jsonl\",\n    \"parent2\": \"/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/h1-parent-crash/parent-2.jsonl\",\n    \"tarball\": \"/tmp/h5-02-matrix-49499-1796967686853/h1/candidate/pack/jackice-pi-subagents-0.3.15.tgz\"\n  }\n}\n",
       "stderr": "",
       "evidence": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/h1-parent-crash",
       "summary": {
-        "generatedAt": "2026-12-11T05:17:38.990Z",
+        "generatedAt": "2026-12-11T05:41:34.831Z",
         "candidate": "working-tree",
         "ref": {
           "runId": "36ecfe48-3509-52a8-93f1-13f66528f81d",
@@ -29,7 +29,7 @@
         "evidence": {
           "parent1": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/h1-parent-crash/parent-1.jsonl",
           "parent2": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/h1-parent-crash/parent-2.jsonl",
-          "tarball": "/tmp/h5-02-matrix-24426-1796966251077/h1/candidate/pack/jackice-pi-subagents-0.3.15.tgz"
+          "tarball": "/tmp/h5-02-matrix-49499-1796967686853/h1/candidate/pack/jackice-pi-subagents-0.3.15.tgz"
         }
       }
     },
@@ -42,7 +42,7 @@
       "stderr": "",
       "evidence": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/managed-check",
       "summary": {
-        "generatedAt": "2026-12-11T05:17:54.341Z",
+        "generatedAt": "2026-12-11T05:41:50.172Z",
         "packages": {
           "workflow": "073bc5bd261eb8756598220fbcfba6ad880044bdc4d2a1fc20590b30d0898b3d",
           "subagents": "4e09d7fa25b06491c0d84e651aa3f45e7ff2ea4d844e8291f1702d739ae58f39",
@@ -83,7 +83,7 @@
           "scenario": "recover",
           "recovered": {
             "recovered": true,
-            "leaseId": "8c033123-3e37-4555-82c9-680bbd1b4485"
+            "leaseId": "d62cd459-7c7a-49c0-a5fb-83cae0ec6189"
           },
           "gateBusy": false,
           "activeClaims": 1
@@ -95,7 +95,7 @@
       "kind": "source-tests",
       "exitCode": 0,
       "signal": null,
-      "stdout": "✔ [H5-02] module load order does not change journal behavior or durable state (175.941541ms)\n✔ [H5-02] parent SIGKILL leaves a live detached runner fenced until evidenced cleanup (949.0205ms)\n✔ [H5-02] SIGKILLed detached runner leaves a claimed slot that only evidenced cleanup releases (845.795208ms)\n✔ [H5-02] orphaned accepted cancel is settled unknown offline and never replayed (35.23975ms)\n✔ [H5-02] live or unverified control targets block offline recovery (18.54875ms)\n✔ [H5-02] prepared operation without receipt is reported and never rewritten (17.262917ms)\n✔ [H5-02] claimed slot is released only with explicit cleanup evidence (73.720334ms)\n✔ [H5-02] offline confirmation is mandatory (0.656166ms)\n✔ [H6-03] active workspace claims are reported as recovery blockers (0.999875ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2574.313083\n",
+      "stdout": "✔ [H5-02] module load order does not change journal behavior or durable state (180.543333ms)\n✔ [H5-02] parent SIGKILL leaves a live detached runner fenced until evidenced cleanup (948.59825ms)\n✔ [H5-02] SIGKILLed detached runner leaves a claimed slot that only evidenced cleanup releases (844.652125ms)\n✔ [H5-02] orphaned accepted cancel is settled unknown offline and never replayed (33.216542ms)\n✔ [H5-02] live or unverified control targets block offline recovery (17.491959ms)\n✔ [H5-02] prepared operation without receipt is reported and never rewritten (17.3975ms)\n✔ [H5-02] claimed slot is released only with explicit cleanup evidence (73.003042ms)\n✔ [H5-02] offline confirmation is mandatory (0.478458ms)\n✔ [H6-03] active workspace claims are reported as recovery blockers (1.027167ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2576.986167\n",
       "stderr": "",
       "evidence": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/subagents-crash-tests.log"
     },
@@ -108,12 +108,12 @@
       "stderr": "",
       "evidence": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/combined",
       "summary": {
-        "generatedAt": "2026-12-11T05:18:07.283Z",
+        "generatedAt": "2026-12-11T05:42:03.111Z",
         "packages": {
-          "subagents": "/tmp/h5-02-combined-32139-1796966276985/subagents/jackice-pi-subagents-0.3.15.tgz",
-          "workflow": "/tmp/h5-02-combined-32139-1796966276985/workflow/jackice-pi-workflow-0.2.0.tgz"
+          "subagents": "/tmp/h5-02-combined-56911-1796967712812/subagents/jackice-pi-subagents-0.3.15.tgz",
+          "workflow": "/tmp/h5-02-combined-56911-1796967712812/workflow/jackice-pi-workflow-0.2.0.tgz"
         },
-        "runId": "h5-journal-1796966286665",
+        "runId": "h5-journal-1796967722497",
         "checks": {
           "parentCrashLeftState": true,
           "journalTailRepaired": true,
@@ -123,7 +123,7 @@
         },
         "allPassed": true,
         "repairPlan": {
-          "agentDir": "/tmp/h5-02-combined-32139-1796966276985/h1/agent",
+          "agentDir": "/tmp/h5-02-combined-56911-1796967712812/h1/agent",
           "lock": {
             "exists": false,
             "readable": false,
@@ -147,15 +147,15 @@
         },
         "recoverDry": {
           "mode": "dry-run",
-          "runId": "h5-journal-1796966286665",
+          "runId": "h5-journal-1796967722497",
           "doctor": {
-            "runId": "h5-journal-1796966286665",
-            "dir": "/tmp/h5-02-combined-32139-1796966276985/h1/agent/workflows/v2/runs/h5-journal-1796966286665",
+            "runId": "h5-journal-1796967722497",
+            "dir": "/tmp/h5-02-combined-56911-1796967712812/h1/agent/workflows/v2/runs/h5-journal-1796967722497",
             "ok": false,
             "issues": [
               "JOURNAL_CHECKPOINT_MISMATCH: checkpoint does not match the journal tail"
             ],
-            "records": 1394
+            "records": 1388
           },
           "lock": {
             "exists": false,
@@ -165,7 +165,7 @@
         },
         "recoverApply": {
           "mode": "apply",
-          "runId": "h5-journal-1796966286665",
+          "runId": "h5-journal-1796967722497",
           "result": {
             "status": "recovered",
             "reasons": [
@@ -182,21 +182,21 @@
               ],
               "receipt": {
                 "version": 1,
-                "journalDigest": "4f6dd57503873bfa8623b1cf7ef9c50bb68a1ea7e05baf7c9e1f8a876c564158",
-                "recoveredAt": 1796966287068,
-                "runId": "h5-journal-1796966286665",
+                "journalDigest": "e8fec67e65c0b08a340faa8533fefdc3a821393841916884939d2208fcab3928",
+                "recoveredAt": 1796967722899,
+                "runId": "h5-journal-1796967722497",
                 "kind": "checkpoint",
-                "lastSeq": 1394,
-                "checkpointSeq": 1394,
+                "lastSeq": 1388,
+                "checkpointSeq": 1388,
                 "reasons": [
                   "CHECKPOINT_REBUILT"
                 ]
               },
               "run": {
                 "version": 1,
-                "id": "h5-journal-1796966286665",
+                "id": "h5-journal-1796967722497",
                 "sessionId": "h5-journal",
-                "revision": 1394,
+                "revision": 1388,
                 "status": "ready",
                 "mode": "coding",
                 "risk": "standard",
@@ -224,7 +224,7 @@
         },
         "recoverSecond": {
           "mode": "apply",
-          "runId": "h5-journal-1796966286665",
+          "runId": "h5-journal-1796967722497",
           "result": {
             "status": "clean",
             "reasons": [],
@@ -237,19 +237,19 @@
               "reasons": [],
               "receipt": {
                 "version": 1,
-                "journalDigest": "4f6dd57503873bfa8623b1cf7ef9c50bb68a1ea7e05baf7c9e1f8a876c564158",
-                "recoveredAt": 1796966287227,
-                "runId": "h5-journal-1796966286665",
+                "journalDigest": "e8fec67e65c0b08a340faa8533fefdc3a821393841916884939d2208fcab3928",
+                "recoveredAt": 1796967723057,
+                "runId": "h5-journal-1796967722497",
                 "kind": "clean",
-                "lastSeq": 1394,
-                "checkpointSeq": 1394,
+                "lastSeq": 1388,
+                "checkpointSeq": 1388,
                 "reasons": []
               },
               "run": {
                 "version": 1,
-                "id": "h5-journal-1796966286665",
+                "id": "h5-journal-1796967722497",
                 "sessionId": "h5-journal",
-                "revision": 1394,
+                "revision": 1388,
                 "status": "ready",
                 "mode": "coding",
                 "risk": "standard",
@@ -282,11 +282,11 @@
       "kind": "packed",
       "exitCode": 0,
       "signal": null,
-      "stdout": "lots\": true,\n    \"a05TwoQueuedRuns\": true\n  },\n  \"details\": {\n    \"a03\": {\n      \"accepted\": true,\n      \"replayAccepted\": true,\n      \"sameRefs\": true,\n      \"conflictRejected\": true,\n      \"refs\": [\n        \"63c8ba8e-e797-5798-90f0-20cf495611b4/7f753561-20e2-5e91-af83-4b6ad3c3cbdd\",\n        \"e9fc80b0-3a4e-5161-bb94-ef410f0a41ab/c891490a-3a7e-5f65-a369-56ae324f101e\"\n      ]\n    },\n    \"errors\": {\n      \"conflict\": {\n        \"code\": \"CONFLICT\",\n        \"message\": \"same request id with a different request\"\n      }\n    }\n  },\n  \"slots\": [\n    {\n      \"version\": 1,\n      \"ref\": {\n        \"runId\": \"36c056c0-f43c-56af-8f16-f3cb7835174e\",\n        \"attemptId\": \"d2cde9e1-9aa9-54c0-b11b-9ed956e9b2e0\"\n      },\n      \"token\": \"db47a353-ac47-4a35-b1fe-78f041f11151\",\n      \"slot\": 0,\n      \"state\": \"claimed\",\n      \"pid\": 38519,\n      \"start\": \"Fri Dec 11 13:18:15 2026\",\n      \"createdAt\": 1796966295087,\n      \"updatedAt\": 1796966295610\n    },\n    {\n      \"version\": 1,\n      \"ref\": {\n        \"runId\": \"06e150cc-b631-5d6d-8f9a-827540345636\",\n        \"attemptId\": \"2f8f4b48-dd01-56c0-a348-0103ec77b3e0\"\n      },\n      \"token\": \"62fef23b-02eb-40bc-b6f2-0924fea0a4de\",\n      \"slot\": 1,\n      \"state\": \"claimed\",\n      \"pid\": 38499,\n      \"start\": \"Fri Dec 11 13:18:15 2026\",\n      \"createdAt\": 1796966295156,\n      \"updatedAt\": 1796966295591\n    }\n  ],\n  \"runStates\": [\n    {\n      \"runId\": \"36c056c0-f43c-56af-8f16-f3cb7835174e\",\n      \"attemptId\": \"d2cde9e1-9aa9-54c0-b11b-9ed956e9b2e0\",\n      \"state\": \"running\"\n    },\n    {\n      \"runId\": \"06e150cc-b631-5d6d-8f9a-827540345636\",\n      \"attemptId\": \"2f8f4b48-dd01-56c0-a348-0103ec77b3e0\",\n      \"state\": \"running\"\n    },\n    {\n      \"runId\": \"72e4afdd-b604-55f5-9846-24f34e327432\",\n      \"attemptId\": \"ece5017d-97ac-52af-af4e-c8c0459ffa55\",\n      \"state\": \"queued\"\n    },\n    {\n      \"runId\": \"22ab8f81-deea-5942-8543-95a36db48e0f\",\n      \"attemptId\": \"555acd2e-b764-5e4a-a845-3ffa45882465\",\n      \"state\": \"queued\"\n    }\n  ],\n  \"allPassed\": true\n}\n",
+      "stdout": "ots\": true,\n    \"a05TwoQueuedRuns\": true\n  },\n  \"details\": {\n    \"a03\": {\n      \"accepted\": true,\n      \"replayAccepted\": true,\n      \"sameRefs\": true,\n      \"conflictRejected\": true,\n      \"refs\": [\n        \"63c8ba8e-e797-5798-90f0-20cf495611b4/7f753561-20e2-5e91-af83-4b6ad3c3cbdd\",\n        \"e9fc80b0-3a4e-5161-bb94-ef410f0a41ab/c891490a-3a7e-5f65-a369-56ae324f101e\"\n      ]\n    },\n    \"errors\": {\n      \"conflict\": {\n        \"code\": \"CONFLICT\",\n        \"message\": \"same request id with a different request\"\n      }\n    }\n  },\n  \"slots\": [\n    {\n      \"version\": 1,\n      \"ref\": {\n        \"runId\": \"f474298f-bf5f-5629-80fa-518fa670051d\",\n        \"attemptId\": \"84256c50-fe92-5620-974d-d704c14f1bd2\"\n      },\n      \"token\": \"37b4c00e-9e6d-4492-8f9d-49d7d6adfc41\",\n      \"slot\": 0,\n      \"state\": \"claimed\",\n      \"pid\": 63124,\n      \"start\": \"Fri Dec 11 13:42:11 2026\",\n      \"createdAt\": 1796967730939,\n      \"updatedAt\": 1796967731504\n    },\n    {\n      \"version\": 1,\n      \"ref\": {\n        \"runId\": \"a86758ad-7bfb-5374-85f3-5cd08eb92c66\",\n        \"attemptId\": \"a716b8ec-99f7-5568-adb2-818addb551f3\"\n      },\n      \"token\": \"0d65947d-9d4e-4c7f-92ad-f4ab58448ea0\",\n      \"slot\": 1,\n      \"state\": \"claimed\",\n      \"pid\": 63145,\n      \"start\": \"Fri Dec 11 13:42:11 2026\",\n      \"createdAt\": 1796967731024,\n      \"updatedAt\": 1796967731484\n    }\n  ],\n  \"runStates\": [\n    {\n      \"runId\": \"f474298f-bf5f-5629-80fa-518fa670051d\",\n      \"attemptId\": \"84256c50-fe92-5620-974d-d704c14f1bd2\",\n      \"state\": \"running\"\n    },\n    {\n      \"runId\": \"a86758ad-7bfb-5374-85f3-5cd08eb92c66\",\n      \"attemptId\": \"a716b8ec-99f7-5568-adb2-818addb551f3\",\n      \"state\": \"starting\"\n    },\n    {\n      \"runId\": \"d2d469cb-ed44-560d-9631-76d7a73237f8\",\n      \"attemptId\": \"5d6f3489-a2e4-522d-916a-4dfbae389a1c\",\n      \"state\": \"queued\"\n    },\n    {\n      \"runId\": \"738de233-e853-5ab9-8097-02363ecb0fc6\",\n      \"attemptId\": \"c9cd9654-4160-504b-961e-a52c69dc203f\",\n      \"state\": \"queued\"\n    }\n  ],\n  \"allPassed\": true\n}\n",
       "stderr": "",
       "evidence": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/a03-a05",
       "summary": {
-        "generatedAt": "2026-12-11T05:18:15.754Z",
+        "generatedAt": "2026-12-11T05:42:11.588Z",
         "package": {
           "tarball": "jackice-pi-subagents-0.3.15.tgz",
           "sha256": "4e09d7fa25b06491c0d84e651aa3f45e7ff2ea4d844e8291f1702d739ae58f39",
@@ -322,51 +322,51 @@
           {
             "version": 1,
             "ref": {
-              "runId": "36c056c0-f43c-56af-8f16-f3cb7835174e",
-              "attemptId": "d2cde9e1-9aa9-54c0-b11b-9ed956e9b2e0"
+              "runId": "f474298f-bf5f-5629-80fa-518fa670051d",
+              "attemptId": "84256c50-fe92-5620-974d-d704c14f1bd2"
             },
-            "token": "db47a353-ac47-4a35-b1fe-78f041f11151",
+            "token": "37b4c00e-9e6d-4492-8f9d-49d7d6adfc41",
             "slot": 0,
             "state": "claimed",
-            "pid": 38519,
-            "start": "Fri Dec 11 13:18:15 2026",
-            "createdAt": 1796966295087,
-            "updatedAt": 1796966295610
+            "pid": 63124,
+            "start": "Fri Dec 11 13:42:11 2026",
+            "createdAt": 1796967730939,
+            "updatedAt": 1796967731504
           },
           {
             "version": 1,
             "ref": {
-              "runId": "06e150cc-b631-5d6d-8f9a-827540345636",
-              "attemptId": "2f8f4b48-dd01-56c0-a348-0103ec77b3e0"
+              "runId": "a86758ad-7bfb-5374-85f3-5cd08eb92c66",
+              "attemptId": "a716b8ec-99f7-5568-adb2-818addb551f3"
             },
-            "token": "62fef23b-02eb-40bc-b6f2-0924fea0a4de",
+            "token": "0d65947d-9d4e-4c7f-92ad-f4ab58448ea0",
             "slot": 1,
             "state": "claimed",
-            "pid": 38499,
-            "start": "Fri Dec 11 13:18:15 2026",
-            "createdAt": 1796966295156,
-            "updatedAt": 1796966295591
+            "pid": 63145,
+            "start": "Fri Dec 11 13:42:11 2026",
+            "createdAt": 1796967731024,
+            "updatedAt": 1796967731484
           }
         ],
         "runStates": [
           {
-            "runId": "36c056c0-f43c-56af-8f16-f3cb7835174e",
-            "attemptId": "d2cde9e1-9aa9-54c0-b11b-9ed956e9b2e0",
+            "runId": "f474298f-bf5f-5629-80fa-518fa670051d",
+            "attemptId": "84256c50-fe92-5620-974d-d704c14f1bd2",
             "state": "running"
           },
           {
-            "runId": "06e150cc-b631-5d6d-8f9a-827540345636",
-            "attemptId": "2f8f4b48-dd01-56c0-a348-0103ec77b3e0",
-            "state": "running"
+            "runId": "a86758ad-7bfb-5374-85f3-5cd08eb92c66",
+            "attemptId": "a716b8ec-99f7-5568-adb2-818addb551f3",
+            "state": "starting"
           },
           {
-            "runId": "72e4afdd-b604-55f5-9846-24f34e327432",
-            "attemptId": "ece5017d-97ac-52af-af4e-c8c0459ffa55",
+            "runId": "d2d469cb-ed44-560d-9631-76d7a73237f8",
+            "attemptId": "5d6f3489-a2e4-522d-916a-4dfbae389a1c",
             "state": "queued"
           },
           {
-            "runId": "22ab8f81-deea-5942-8543-95a36db48e0f",
-            "attemptId": "555acd2e-b764-5e4a-a845-3ffa45882465",
+            "runId": "738de233-e853-5ab9-8097-02363ecb0fc6",
+            "attemptId": "c9cd9654-4160-504b-961e-a52c69dc203f",
             "state": "queued"
           }
         ],
@@ -378,11 +378,11 @@
       "kind": "packed",
       "exitCode": 0,
       "signal": null,
-      "stdout": "{\n  \"generatedAt\": \"2026-12-11T05:18:17.848Z\",\n  \"package\": {\n    \"tarball\": \"jackice-pi-subagents-0.3.15.tgz\",\n    \"sha256\": \"4e09d7fa25b06491c0d84e651aa3f45e7ff2ea4d844e8291f1702d739ae58f39\",\n    \"gitHead\": \"eb992615050ecf0cbea842a47bf2a98b757544e1\"\n  },\n  \"checks\": {\n    \"opened\": true,\n    \"readRead\": true,\n    \"readBlocksWrite\": true,\n    \"writeWriteBlocked\": true,\n    \"activeClaimBlocksClose\": true,\n    \"closeRetain\": true,\n    \"removeCleanRejected\": true,\n    \"parentDirtyPreserved\": true\n  },\n  \"details\": {\n    \"checks\": {\n      \"opened\": true,\n      \"readRead\": true,\n      \"readBlocksWrite\": true,\n      \"writeWriteBlocked\": true,\n      \"activeClaimBlocksClose\": true,\n      \"closeRetain\": true,\n      \"removeCleanRejected\": true,\n      \"parentDirtyPreserved\": true\n    },\n    \"errors\": {\n      \"writeBlocked\": {\n        \"code\": \"INTERNAL_ERROR\",\n        \"message\": \"write access requires an exclusive workspace\"\n      },\n      \"write2\": {\n        \"code\": \"INTERNAL_ERROR\",\n        \"message\": \"write access requires an exclusive workspace\"\n      },\n      \"closeWithClaim\": {\n        \"code\": \"INTERNAL_ERROR\",\n        \"message\": \"workspace still has active claims\"\n      },\n      \"removeClean\": {\n        \"code\": \"INVALID_REQUEST\",\n        \"message\": \"only retain disposition is supported over the API\"\n      }\n    }\n  },\n  \"allPassed\": true\n}\n",
+      "stdout": "{\n  \"generatedAt\": \"2026-12-11T05:42:13.677Z\",\n  \"package\": {\n    \"tarball\": \"jackice-pi-subagents-0.3.15.tgz\",\n    \"sha256\": \"4e09d7fa25b06491c0d84e651aa3f45e7ff2ea4d844e8291f1702d739ae58f39\",\n    \"gitHead\": \"eb992615050ecf0cbea842a47bf2a98b757544e1\"\n  },\n  \"checks\": {\n    \"opened\": true,\n    \"readRead\": true,\n    \"readBlocksWrite\": true,\n    \"writeWriteBlocked\": true,\n    \"activeClaimBlocksClose\": true,\n    \"closeRetain\": true,\n    \"removeCleanRejected\": true,\n    \"parentDirtyPreserved\": true\n  },\n  \"details\": {\n    \"checks\": {\n      \"opened\": true,\n      \"readRead\": true,\n      \"readBlocksWrite\": true,\n      \"writeWriteBlocked\": true,\n      \"activeClaimBlocksClose\": true,\n      \"closeRetain\": true,\n      \"removeCleanRejected\": true,\n      \"parentDirtyPreserved\": true\n    },\n    \"errors\": {\n      \"writeBlocked\": {\n        \"code\": \"INTERNAL_ERROR\",\n        \"message\": \"write access requires an exclusive workspace\"\n      },\n      \"write2\": {\n        \"code\": \"INTERNAL_ERROR\",\n        \"message\": \"write access requires an exclusive workspace\"\n      },\n      \"closeWithClaim\": {\n        \"code\": \"INTERNAL_ERROR\",\n        \"message\": \"workspace still has active claims\"\n      },\n      \"removeClean\": {\n        \"code\": \"INVALID_REQUEST\",\n        \"message\": \"only retain disposition is supported over the API\"\n      }\n    }\n  },\n  \"allPassed\": true\n}\n",
       "stderr": "",
       "evidence": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/workspace",
       "summary": {
-        "generatedAt": "2026-12-11T05:18:17.848Z",
+        "generatedAt": "2026-12-11T05:42:13.677Z",
         "package": {
           "tarball": "jackice-pi-subagents-0.3.15.tgz",
           "sha256": "4e09d7fa25b06491c0d84e651aa3f45e7ff2ea4d844e8291f1702d739ae58f39",
@@ -430,6 +430,237 @@
         },
         "allPassed": true
       }
+    },
+    {
+      "name": "two-runtime-claims",
+      "kind": "packed",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "{\n  \"generatedAt\": \"2026-12-11T05:42:15.374Z\",\n  \"package\": {\n    \"tarball\": \"jackice-pi-subagents-0.3.15.tgz\",\n    \"sha256\": \"4e09d7fa25b06491c0d84e651aa3f45e7ff2ea4d844e8291f1702d739ae58f39\",\n    \"gitHead\": \"eb992615050ecf0cbea842a47bf2a98b757544e1\"\n  },\n  \"checks\": {\n    \"separateProcesses\": true,\n    \"readReadAcrossRuntimes\": true,\n    \"writeBlockedByPeerRead\": true,\n    \"writeAfterPeerRelease\": true,\n    \"heldClaimReleased\": true\n  },\n  \"ready\": {\n    \"read\": true,\n    \"writeWhileRead\": true,\n    \"writeWhilePeerRead\": true\n  },\n  \"peer\": {\n    \"read\": true,\n    \"writeWhileRead\": true,\n    \"writeWhilePeerRead\": true,\n    \"writeAfterPeerRelease\": true\n  },\n  \"allPassed\": true\n}\n",
+      "stderr": "",
+      "evidence": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/two-runtime",
+      "summary": {
+        "generatedAt": "2026-12-11T05:42:15.374Z",
+        "package": {
+          "tarball": "jackice-pi-subagents-0.3.15.tgz",
+          "sha256": "4e09d7fa25b06491c0d84e651aa3f45e7ff2ea4d844e8291f1702d739ae58f39",
+          "gitHead": "eb992615050ecf0cbea842a47bf2a98b757544e1"
+        },
+        "checks": {
+          "separateProcesses": true,
+          "readReadAcrossRuntimes": true,
+          "writeBlockedByPeerRead": true,
+          "writeAfterPeerRelease": true,
+          "heldClaimReleased": true
+        },
+        "ready": {
+          "read": true,
+          "writeWhileRead": true,
+          "writeWhilePeerRead": true
+        },
+        "peer": {
+          "read": true,
+          "writeWhileRead": true,
+          "writeWhilePeerRead": true,
+          "writeAfterPeerRelease": true
+        },
+        "allPassed": true
+      }
+    },
+    {
+      "name": "a23-packed-fail-replay",
+      "kind": "packed",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "{\n  \"ok\": true,\n  \"results\": [\n    {\n      \"name\": \"feature-simple\",\n      \"status\": \"completed\",\n      \"reasons\": [],\n      \"completed\": [\n        \"task-a\"\n      ]\n    },\n    {\n      \"name\": \"complex-two-task\",\n      \"status\": \"completed\",\n      \"reasons\": [],\n      \"completed\": [\n        \"task-a\",\n        \"task-b\"\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "evidence": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/a23-packed",
+      "summary": {
+        "version": 1,
+        "schema": "h7-packed-sdd@1",
+        "model": "faux-h1/faux-1",
+        "results": [
+          {
+            "name": "feature-simple",
+            "status": "completed",
+            "reasons": [],
+            "a22GateBusyBlocked": false,
+            "completed": [
+              "task-a"
+            ],
+            "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-RDTRTG/subagents/runtime-v2/worktrees/1b52679a-5762-5a1e-b497-90ad3fc3e70e",
+            "resultFile": "result-1796967740149.json",
+            "result": {
+              "status": "completed",
+              "reasons": [],
+              "completed": [
+                "task-a"
+              ],
+              "approvals": [
+                {
+                  "kind": "scope",
+                  "targetDigest": "e8e8024186d3a9bea1e6969220bb0c043e5dac977739708d3e8c4f41f84939f9",
+                  "revision": 1
+                },
+                {
+                  "kind": "spec",
+                  "targetDigest": "feb99a17765ec1c2f5092d14a777fccdbb7d8f5229d912755f9ad65b63e92be9",
+                  "revision": 1
+                },
+                {
+                  "kind": "plan",
+                  "targetDigest": "9cc88957e94a00ae9e4018e49a22ac9f82ecd5d4a998621f8a2ceced91334e88",
+                  "revision": 1
+                },
+                {
+                  "kind": "check-manifest",
+                  "targetDigest": "a43674c439bb7f01e4bc20775e5f016c20c912da41dc359ff5d83cf4b8919da4",
+                  "revision": 1
+                }
+              ],
+              "evidence": {
+                "task-a": {
+                  "red": {
+                    "exitCode": 1,
+                    "stderrHash": "fa82bb604a0c2200d8dd8ac82975b58cb8ae48f85e4190e2551ec0c953b50c15",
+                    "stderr": "{\"case\":\"add-positive\",\"status\":\"fail\",\"message\":\"Expected values to be strictly equal:\\n\\n-1 !== 5\\n\"}\n"
+                  },
+                  "green": {
+                    "exitCode": 0
+                  },
+                  "package": {
+                    "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-RDTRTG/workflows/v2/runs/fa0a2c23-3a79-4d7a-b1f8-8db3e24b8df5/sdd-evidence/18b64e31-d480-4337-bf28-61d7287c7d75",
+                    "digest": "10407401373f07dde19d02b62441413d188e11eb6ce56259f07fcaa19b2d0423"
+                  }
+                }
+              }
+            },
+            "usage": {
+              "mainModel": {
+                "input": 0,
+                "output": 34,
+                "cacheRead": 1001,
+                "cacheWrite": 1428,
+                "totalTokens": 2463,
+                "cost": 0
+              },
+              "nestedTasks": {
+                "modelRequests": 8,
+                "input": 0,
+                "output": 164,
+                "cacheRead": 2464
+              }
+            },
+            "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-RDTRTG"
+          },
+          {
+            "name": "complex-two-task",
+            "status": "completed",
+            "reasons": [],
+            "a22GateBusyBlocked": false,
+            "completed": [
+              "task-a",
+              "task-b"
+            ],
+            "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-OcKi87/subagents/runtime-v2/worktrees/3e67aeea-b3c6-5002-9497-bd05848f2ccf",
+            "resultFile": "result-1796967746261.json",
+            "result": {
+              "status": "completed",
+              "reasons": [],
+              "completed": [
+                "task-a",
+                "task-b"
+              ],
+              "approvals": [
+                {
+                  "kind": "scope",
+                  "targetDigest": "c7c899213df8e0905eb21834cc084c33d19be5c8735c4d8d3995c982d7f723f3",
+                  "revision": 1
+                },
+                {
+                  "kind": "spec",
+                  "targetDigest": "f16636c229b5239f77cf81702e4fd5ed08b997d80e705c032a89347eaf55c356",
+                  "revision": 1
+                },
+                {
+                  "kind": "plan",
+                  "targetDigest": "24673362381af25d60d0b87b3b4ecf1eece31feab43dfc9f3eb5fc38ccbb92e6",
+                  "revision": 1
+                },
+                {
+                  "kind": "check-manifest",
+                  "targetDigest": "37f11d43d119b2d0d6425e72f3d14564c13880a297027359bf4537ae9d4ed00b",
+                  "revision": 1
+                }
+              ],
+              "evidence": {
+                "task-a": {
+                  "red": {
+                    "exitCode": 1,
+                    "stderrHash": "fa82bb604a0c2200d8dd8ac82975b58cb8ae48f85e4190e2551ec0c953b50c15",
+                    "stderr": "{\"case\":\"add-positive\",\"status\":\"fail\",\"message\":\"Expected values to be strictly equal:\\n\\n-1 !== 5\\n\"}\n"
+                  },
+                  "green": {
+                    "exitCode": 0
+                  },
+                  "package": {
+                    "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-OcKi87/workflows/v2/runs/a79fcc82-cd7e-4755-8130-42555a9e0c61/sdd-evidence/03580ddd-6082-4430-b1e2-8893453b94ee",
+                    "digest": "a8a8214e3aec74fc11d0cbecd87ad09523384b0746b6da8eab83e073d7e245cb"
+                  }
+                },
+                "task-b": {
+                  "red": {
+                    "exitCode": 1,
+                    "stderrHash": "05acbac078f31349a6fba50f9c42f67ab76222d1d8576e325c63c75920b0e995",
+                    "stderr": "MULTIPLY_MISSING\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n\n"
+                  },
+                  "green": {
+                    "exitCode": 0
+                  },
+                  "package": {
+                    "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-OcKi87/workflows/v2/runs/a79fcc82-cd7e-4755-8130-42555a9e0c61/sdd-evidence/f4917b3c-bcef-4cc5-8471-6854da4f17b4",
+                    "digest": "2da9f86f48db065bb366b95eb1f9c67babe954d4e3c8bbf5d20b3f7fc2c3ba48"
+                  }
+                }
+              }
+            },
+            "usage": {
+              "mainModel": {
+                "input": 0,
+                "output": 34,
+                "cacheRead": 1002,
+                "cacheWrite": 1584,
+                "totalTokens": 2620,
+                "cost": 0
+              },
+              "nestedTasks": {
+                "modelRequests": 10,
+                "input": 0,
+                "output": 304,
+                "cacheRead": 3831
+              }
+            },
+            "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-OcKi87"
+          }
+        ],
+        "ok": true,
+        "generatedAt": "2026-12-11T05:42:27.413Z",
+        "builds": {
+          "workflowBundleSha256": "6fdc4c45f50cfb2ee711cadc9b8ea1e5472929e40477e314a21748238935d6bf",
+          "subagentsBundleSha256": "20aea53489db2267b6758e3543bd00f6741a03b1e1311f5448605c609b5e25b6",
+          "gateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+          "approvalGate": "packed"
+        },
+        "candidateHead": "0fecfafb06be31a37d3114ddee53a84f9050d669",
+        "transcripts": {
+          "feature-simple": "2b18a3c37ad3c9d2ea7a145a4610e0ecdb7653894dc287c7a2c9812a2854aefd",
+          "complex-two-task": "6ba885b72a565f959e4c391560ba91cee55b18a05576f296c85d7879ea9a2eca"
+        },
+        "versions": {
+          "pi": "1.9.1",
+          "node": "v25.9.0"
+        }
+      }
     }
   ],
   "checks": {
@@ -439,7 +670,9 @@
     "receiptClaimCancelRepairTests": true,
     "combinedOfflineRecovery": true,
     "a03A05Packed": true,
-    "workspaceClaims": true
+    "workspaceClaims": true,
+    "twoRuntimeClaims": true,
+    "a23PackedFailReplay": true
   },
   "allPassed": true
 }

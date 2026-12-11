@@ -1,7 +1,7 @@
 // H3-03 scripted child provider: implement real green writes and review JSON.
 export async function register(runtime, manifest) {
   const { fauxProvider, fauxAssistantMessage, fauxToolCall } = await import(process.env.H1_PI_AI);
-  const { appendFileSync } = await import('node:fs');
+  const { appendFileSync, existsSync, writeFileSync } = await import('node:fs');
   const faux = fauxProvider({ provider: manifest.model.provider, api: 'faux', models: [{ id: manifest.model.id, reasoning: false }] });
   runtime.registerNativeProvider(faux.provider);
   const promptOf = (context) => {
@@ -10,6 +10,7 @@ export async function register(runtime, manifest) {
     return Array.isArray(last?.content) ? last.content.map((item) => item?.text ?? '').join('\n') : '';
   };
   let wrote = false;
+  const reviewMarker = process.env.H3_REVIEW_FAIL_MARKER;
   const report = {
     version: 1,
     verdict: 'pass',
@@ -22,7 +23,13 @@ export async function register(runtime, manifest) {
     if (process.env.H3_CHILD_LOG) appendFileSync(process.env.H3_CHILD_LOG, `${JSON.stringify({ task, messages: context.messages?.map((message) => message.role) })}\n`);
     const isReview = /review|Review|审查/u.test(task);
     const isGreen = /\(green|green phase|Green|Fix calc|Add and export/iu.test(task);
-    if (isReview) return fauxAssistantMessage(JSON.stringify(report));
+    if (isReview) {
+      if (process.env.H3_REVIEW_FAIL_ONCE === '1' && reviewMarker !== undefined && !existsSync(reviewMarker)) {
+        writeFileSync(reviewMarker, 'failed-once\n');
+        return fauxAssistantMessage(JSON.stringify({ ...report, verdict: 'fail', dimensions: { spec: 'fail', quality: 'fail' }, summary: 'scripted first review failure', findings: [{ severity: 'high', message: 'A23 forced review failure' }] }));
+      }
+      return fauxAssistantMessage(JSON.stringify(report));
+    }
     if (!isGreen && !wrote && task.includes('multiply')) {
       wrote = true;
       return fauxAssistantMessage([
