@@ -6,7 +6,7 @@ Decide H5-04 readiness from packed combination evidence, cross-extension regress
 ## Scope
 - `docs/acceptance/2026-12-11-h5/h5-04/`
 - `packed-combinations.log`, `extension-load.log`
-- `../../../2026-12-08-h5/ux-review.md`
+- `../../2026-12-08-h5/ux-review.md`
 - `../crash/matrix.json`
 
 ## Claims

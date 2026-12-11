@@ -23,7 +23,7 @@ All combinations: 0 loader errors/warnings; `workflow` tool/command present; no 
 
 ## UX review
 
-Prior real-user review: `../../../2026-12-08-h5/ux-review.md`.
+Prior real-user review: `../../2026-12-08-h5/ux-review.md`.
 
 Current automated checks:
 - one-line status at 40/64/80/120/240.
