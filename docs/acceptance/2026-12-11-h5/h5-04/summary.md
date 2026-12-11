@@ -16,14 +16,14 @@ All combinations: 0 loader errors/warnings; `workflow` tool/command present; no 
 
 ## Cross-extension regression
 
-- LSP/DAP coexistence: `../h4/../capabilities/result.json` (H4-04).
-- Annotate rendered approval: `../h4/../h4-03/`.
-- Project trust/V08: `../h4/../project-trust/result.json`.
-- H5-02 crash matrix: `crash/matrix.json`.
+- LSP/DAP coexistence: `../../2026-12-11-h4/capabilities/result.json` (H4-04).
+- Annotate rendered approval: `../../2026-12-11-h4/h4-03/`.
+- Project trust/V08: `../../2026-12-11-h4/project-trust/result.json`.
+- H5-02 crash matrix: `../crash/matrix.json`.
 
 ## UX review
 
-Prior real-user review: `2026-12-08-h5/ux-review.md`.
+Prior real-user review: `../../../2026-12-08-h5/ux-review.md`.
 
 Current automated checks:
 - one-line status at 40/64/80/120/240.
