@@ -1,0 +1,59 @@
+{
+  "model": "openai-codex/gpt-6.1-sol",
+  "response": {
+    "id": "smoke-1",
+    "type": "response",
+    "command": "prompt",
+    "success": true,
+    "data": {
+      "disposition": "started"
+    }
+  },
+  "assistant": {
+    "role": "assistant",
+    "content": [],
+    "api": "openai-codex-responses",
+    "provider": "openai-codex",
+    "model": "gpt-6.1-sol",
+    "providerThinkingLevel": "medium",
+    "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "totalTokens": 0,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0
+      }
+    },
+    "stopReason": "error",
+    "timestamp": 1796977298764,
+    "diagnostics": [
+      {
+        "type": "provider_transport_failure",
+        "timestamp": 1796977309283,
+        "error": {
+          "name": "Error",
+          "message": "WebSocket error",
+          "stack": "Error: WebSocket error\n    at extractWebSocketError (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/openai-codex-responses-S5C3EIFO.js:2:29141)\n    at WebSocket.onError (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/openai-codex-responses-S5C3EIFO.js:2:25835)\n    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:843:20)\n    at WebSocket.dispatchEvent (node:internal/event_target:776:26)\n    at fireEvent (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:106552)\n    at #onSocketClose (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:138034)\n    at Object.onSocketClose (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:131014)\n    at failWebsocketConnection (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:117067)\n    at failHandshake (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:116804)\n    at Object.processResponse (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:113401)"
+        },
+        "details": {
+          "configuredTransport": "auto",
+          "fallbackTransport": "sse",
+          "eventsEmitted": false,
+          "phase": "before_message_stream_start",
+          "requestBytes": 2225
+        }
+      }
+    ],
+    "errorMessage": "fetch failed: Connect Timeout Error (attempted addresses: 104.244.46.244:443, 2001::6ca0:a593:443, timeout: 10000ms) (UND_ERR_CONNECT_TIMEOUT)",
+    "durationMs": 21023,
+    "thinkingLevel": "medium"
+  },
+  "stdout": "/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:117067)\\n    at failHandshake (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:116804)\\n    at Object.processResponse (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:113401)\"},\"details\":{\"configuredTransport\":\"auto\",\"fallbackTransport\":\"sse\",\"eventsEmitted\":false,\"phase\":\"before_message_stream_start\",\"requestBytes\":2225}}],\"errorMessage\":\"fetch failed: Connect Timeout Error (attempted addresses: 104.244.46.244:443, 2001::6ca0:a593:443, timeout: 10000ms) (UND_ERR_CONNECT_TIMEOUT)\",\"durationMs\":21023,\"thinkingLevel\":\"medium\"}}\n{\"type\":\"turn_end\",\"message\":{\"role\":\"assistant\",\"content\":[],\"api\":\"openai-codex-responses\",\"provider\":\"openai-codex\",\"model\":\"gpt-6.1-sol\",\"providerThinkingLevel\":\"medium\",\"usage\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"totalTokens\":0,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"error\",\"timestamp\":1796977298764,\"diagnostics\":[{\"type\":\"provider_transport_failure\",\"timestamp\":1796977309283,\"error\":{\"name\":\"Error\",\"message\":\"WebSocket error\",\"stack\":\"Error: WebSocket error\\n    at extractWebSocketError (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/openai-codex-responses-S5C3EIFO.js:2:29141)\\n    at WebSocket.onError (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/openai-codex-responses-S5C3EIFO.js:2:25835)\\n    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:843:20)\\n    at WebSocket.dispatchEvent (node:internal/event_target:776:26)\\n    at fireEvent (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:106552)\\n    at #onSocketClose (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:138034)\\n    at Object.onSocketClose (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:131014)\\n    at failWebsocketConnection (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:117067)\\n    at failHandshake (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:116804)\\n    at Object.processResponse (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:113401)\"},\"details\":{\"configuredTransport\":\"auto\",\"fallbackTransport\":\"sse\",\"eventsEmitted\":false,\"phase\":\"before_message_stream_start\",\"requestBytes\":2225}}],\"errorMessage\":\"fetch failed: Connect Timeout Error (attempted addresses: 104.244.46.244:443, 2001::6ca0:a593:443, timeout: 10000ms) (UND_ERR_CONNECT_TIMEOUT)\",\"durationMs\":21023,\"thinkingLevel\":\"medium\"},\"toolResults\":[]}\n{\"type\":\"agent_end\",\"messages\":[{\"role\":\"system\",\"content\":\"\",\"sections\":{\"preamble\":\"You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\",\"tools\":\"<tools>\\n(none)\\n\\nAdditional tools may be available.\\n</tools>\",\"rules\":\"<rules>\\n- Be concise in your responses\\n- Show file paths clearly when working with files\\n</rules>\",\"docs\":\"<docs>\\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\\n- Main documentation: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/README.md\\n- Additional docs: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/docs\\n- Examples: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\\n</docs>\",\"model\":\"<model>\\nYou are powered by the model GPT-6.1 Sol (id: gpt-6.1-sol, provider: openai-codex).\\n</model>\",\"cwd\":\"<cwd>\\n/private/tmp/h7-smoke-18482-1796977297536-openai-codex-gpt-6-1-sol\\n</cwd>\"},\"timestamp\":1796977298744},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Reply exactly H7_SMOKE_OK and nothing else.\"}],\"timestamp\":1796977298742},{\"role\":\"assistant\",\"content\":[],\"api\":\"openai-codex-responses\",\"provider\":\"openai-codex\",\"model\":\"gpt-6.1-sol\",\"providerThinkingLevel\":\"medium\",\"usage\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"totalTokens\":0,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"error\",\"timestamp\":1796977298764,\"diagnostics\":[{\"type\":\"provider_transport_failure\",\"timestamp\":1796977309283,\"error\":{\"name\":\"Error\",\"message\":\"WebSocket error\",\"stack\":\"Error: WebSocket error\\n    at extractWebSocketError (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/openai-codex-responses-S5C3EIFO.js:2:29141)\\n    at WebSocket.onError (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/openai-codex-responses-S5C3EIFO.js:2:25835)\\n    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:843:20)\\n    at WebSocket.dispatchEvent (node:internal/event_target:776:26)\\n    at fireEvent (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:106552)\\n    at #onSocketClose (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:138034)\\n    at Object.onSocketClose (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:131014)\\n    at failWebsocketConnection (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:117067)\\n    at failHandshake (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:116804)\\n    at Object.processResponse (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:113401)\"},\"details\":{\"configuredTransport\":\"auto\",\"fallbackTransport\":\"sse\",\"eventsEmitted\":false,\"phase\":\"before_message_stream_start\",\"requestBytes\":2225}}],\"errorMessage\":\"fetch failed: Connect Timeout Error (attempted addresses: 104.244.46.244:443, 2001::6ca0:a593:443, timeout: 10000ms) (UND_ERR_CONNECT_TIMEOUT)\",\"durationMs\":21023,\"thinkingLevel\":\"medium\"}],\"willRetry\":true}\n{\"type\":\"auto_retry_start\",\"attempt\":1,\"maxAttempts\":3,\"delayMs\":2000,\"errorMessage\":\"fetch failed: Connect Timeout Error (attempted addresses: 104.244.46.244:443, 2001::6ca0:a593:443, timeout: 10000ms) (UND_ERR_CONNECT_TIMEOUT)\"}\n{\"type\":\"entry_appended\",\"entry\":{\"type\":\"context_edit\",\"id\":\"aebe9bdc\",\"parentId\":\"4566e2ef\",\"timestamp\":\"2026-12-11T08:21:59.796Z\",\"targetId\":\"4566e2ef\",\"replacement\":null}}\n",
+  "stderr": "Warning: No project session found with id 'h7-smoke-1796977297538'; creating a new session with that id.\n"
+}
