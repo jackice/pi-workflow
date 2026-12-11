@@ -1,0 +1,19 @@
+version: 1
+id: refactoring-standard
+mode: coding
+risk: standard
+stages:
+  - id: discover
+    kind: skill
+    skill: brainstorming
+  - id: baseline
+    kind: skill
+    skill: test-driven-development
+  - id: implement
+    kind: task-loop
+    strategy: inline
+  - id: verify
+    kind: verify
+    scope: integration
+  - id: done
+    kind: complete

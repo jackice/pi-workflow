@@ -1,0 +1,14 @@
+version: 1
+id: writing-simple
+mode: writing
+risk: simple
+stages:
+  - id: draft
+    kind: artifact
+    skill: writing-plans
+    produces: draft
+  - id: check
+    kind: verify
+    scope: integration
+  - id: done
+    kind: complete

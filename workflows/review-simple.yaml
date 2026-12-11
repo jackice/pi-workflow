@@ -1,0 +1,13 @@
+version: 1
+id: review-simple
+mode: plan
+risk: simple
+stages:
+  - id: scope
+    kind: skill
+    skill: review-handoff
+  - id: review
+    kind: review
+    target: changeset
+  - id: done
+    kind: complete

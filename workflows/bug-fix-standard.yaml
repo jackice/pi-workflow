@@ -1,0 +1,19 @@
+version: 1
+id: bug-fix-standard
+mode: coding
+risk: standard
+stages:
+  - id: discover
+    kind: skill
+    skill: brainstorming
+  - id: reproduce
+    kind: skill
+    skill: systematic-debugging
+  - id: implement
+    kind: task-loop
+    strategy: inline
+  - id: verify
+    kind: verify
+    scope: integration
+  - id: done
+    kind: complete

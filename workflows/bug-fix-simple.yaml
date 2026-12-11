@@ -1,0 +1,16 @@
+version: 1
+id: bug-fix-simple
+mode: coding
+risk: simple
+stages:
+  - id: reproduce
+    kind: skill
+    skill: systematic-debugging
+  - id: implement
+    kind: task-loop
+    strategy: inline
+  - id: verify
+    kind: verify
+    scope: integration
+  - id: done
+    kind: complete

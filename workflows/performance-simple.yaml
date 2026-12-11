@@ -1,0 +1,19 @@
+version: 1
+id: performance-simple
+mode: coding
+risk: simple
+stages:
+  - id: metrics
+    kind: skill
+    skill: systematic-debugging
+  - id: benchmark
+    kind: skill
+    skill: verification-before-completion
+  - id: implement
+    kind: task-loop
+    strategy: inline
+  - id: verify
+    kind: verify
+    scope: integration
+  - id: done
+    kind: complete

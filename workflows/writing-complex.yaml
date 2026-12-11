@@ -1,0 +1,20 @@
+version: 1
+id: writing-complex
+mode: writing
+risk: complex
+stages:
+  - id: draft
+    kind: artifact
+    skill: writing-plans
+    produces: draft
+  - id: draft-review
+    kind: review
+    target: draft
+  - id: draft-approval
+    kind: approval
+    target: draft
+  - id: check
+    kind: verify
+    scope: integration
+  - id: done
+    kind: complete

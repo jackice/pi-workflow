@@ -1,0 +1,42 @@
+version: 1
+id: refactoring-complex
+mode: coding
+risk: complex
+stages:
+  - id: discover
+    kind: skill
+    skill: brainstorming
+  - id: baseline
+    kind: skill
+    skill: test-driven-development
+  - id: spec
+    kind: artifact
+    skill: brainstorming
+    produces: spec
+  - id: spec-review
+    kind: review
+    target: spec
+  - id: spec-approval
+    kind: approval
+    target: spec
+  - id: plan
+    kind: artifact
+    skill: writing-plans
+    produces: plan
+  - id: plan-review
+    kind: review
+    target: plan
+  - id: plan-approval
+    kind: approval
+    target: plan
+  - id: implement
+    kind: task-loop
+    strategy: serial-sdd
+  - id: verify
+    kind: verify
+    scope: integration
+  - id: final-review
+    kind: review
+    target: changeset
+  - id: done
+    kind: complete

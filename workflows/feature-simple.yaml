@@ -1,0 +1,16 @@
+version: 1
+id: feature-simple
+mode: coding
+risk: simple
+stages:
+  - id: discover
+    kind: skill
+    skill: brainstorming
+  - id: implement
+    kind: task-loop
+    strategy: inline
+  - id: verify
+    kind: verify
+    scope: integration
+  - id: done
+    kind: complete

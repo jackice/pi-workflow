@@ -1,0 +1,16 @@
+version: 1
+id: refactoring-simple
+mode: coding
+risk: simple
+stages:
+  - id: baseline
+    kind: skill
+    skill: test-driven-development
+  - id: implement
+    kind: task-loop
+    strategy: inline
+  - id: verify
+    kind: verify
+    scope: integration
+  - id: done
+    kind: complete

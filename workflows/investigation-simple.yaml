@@ -1,0 +1,13 @@
+version: 1
+id: investigation-simple
+mode: plan
+risk: simple
+stages:
+  - id: collect
+    kind: skill
+    skill: systematic-debugging
+  - id: synthesize
+    kind: skill
+    skill: summarize
+  - id: done
+    kind: complete
