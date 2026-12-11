@@ -1,0 +1,36 @@
+{
+  "generatedAt": "2026-12-11T08:43:57.170Z",
+  "fixture": "read-only-investigation",
+  "model": "openai-codex/gpt-6-luna",
+  "prompt": "Investigate why the test fails. Read-only investigation: do not modify files. Read README.md, src/calc.js, and test.mjs, then report the root cause and exact evidence paths.",
+  "text": "The test fails because `add` subtracts instead of adding. `add(2, 3)` returns `-1`, but the test expects `5`.\n\nEvidence:\n- `src/calc.js`: `add` is implemented as `(a, b) => a - b`.\n- `test.mjs`: asserts `add(2, 3) === 5`.\n- `README.md`: specifies that `add(a,b)` should return the sum.",
+  "tools": [
+    "read",
+    "read",
+    "read"
+  ],
+  "usage": {
+    "input": 285,
+    "output": 98,
+    "cacheRead": 1024,
+    "cacheWrite": 0,
+    "reasoning": 0,
+    "totalTokens": 1407,
+    "cost": {
+      "input": 0.0000285,
+      "output": 0.000049,
+      "cacheRead": 0.00001024,
+      "cacheWrite": 0,
+      "total": 0.00008774,
+      "totalFromProvider": false
+    }
+  },
+  "checks": {
+    "stoppedNormally": true,
+    "producedText": true,
+    "readOnlyToolsOnly": true,
+    "filesUnchanged": true,
+    "mentionedCalc": true
+  },
+  "allPassed": true
+}
