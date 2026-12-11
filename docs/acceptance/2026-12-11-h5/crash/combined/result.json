@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-11T05:12:47.271Z",
+  "generatedAt": "2026-12-11T05:18:07.283Z",
   "packages": {
-    "subagents": "/tmp/h5-02-combined-60443-1796965956960/subagents/jackice-pi-subagents-0.3.15.tgz",
-    "workflow": "/tmp/h5-02-combined-60443-1796965956960/workflow/jackice-pi-workflow-0.2.0.tgz"
+    "subagents": "/tmp/h5-02-combined-32139-1796966276985/subagents/jackice-pi-subagents-0.3.15.tgz",
+    "workflow": "/tmp/h5-02-combined-32139-1796966276985/workflow/jackice-pi-workflow-0.2.0.tgz"
   },
-  "runId": "h5-journal-1796965966641",
+  "runId": "h5-journal-1796966286665",
   "checks": {
     "parentCrashLeftState": true,
     "journalTailRepaired": true,
@@ -14,7 +14,7 @@
   },
   "allPassed": true,
   "repairPlan": {
-    "agentDir": "/tmp/h5-02-combined-60443-1796965956960/h1/agent",
+    "agentDir": "/tmp/h5-02-combined-32139-1796966276985/h1/agent",
     "lock": {
       "exists": false,
       "readable": false,
@@ -38,15 +38,15 @@
   },
   "recoverDry": {
     "mode": "dry-run",
-    "runId": "h5-journal-1796965966641",
+    "runId": "h5-journal-1796966286665",
     "doctor": {
-      "runId": "h5-journal-1796965966641",
-      "dir": "/tmp/h5-02-combined-60443-1796965956960/h1/agent/workflows/v2/runs/h5-journal-1796965966641",
+      "runId": "h5-journal-1796966286665",
+      "dir": "/tmp/h5-02-combined-32139-1796966276985/h1/agent/workflows/v2/runs/h5-journal-1796966286665",
       "ok": false,
       "issues": [
         "JOURNAL_CHECKPOINT_MISMATCH: checkpoint does not match the journal tail"
       ],
-      "records": 1430
+      "records": 1394
     },
     "lock": {
       "exists": false,
@@ -56,7 +56,7 @@
   },
   "recoverApply": {
     "mode": "apply",
-    "runId": "h5-journal-1796965966641",
+    "runId": "h5-journal-1796966286665",
     "result": {
       "status": "recovered",
       "reasons": [
@@ -73,21 +73,21 @@
         ],
         "receipt": {
           "version": 1,
-          "journalDigest": "cde66de8b75ec24a5604c4c3a50ee35f43c104f1676e37fa38c886ed70ced89c",
-          "recoveredAt": 1796965967046,
-          "runId": "h5-journal-1796965966641",
+          "journalDigest": "4f6dd57503873bfa8623b1cf7ef9c50bb68a1ea7e05baf7c9e1f8a876c564158",
+          "recoveredAt": 1796966287068,
+          "runId": "h5-journal-1796966286665",
           "kind": "checkpoint",
-          "lastSeq": 1430,
-          "checkpointSeq": 1430,
+          "lastSeq": 1394,
+          "checkpointSeq": 1394,
           "reasons": [
             "CHECKPOINT_REBUILT"
           ]
         },
         "run": {
           "version": 1,
-          "id": "h5-journal-1796965966641",
+          "id": "h5-journal-1796966286665",
           "sessionId": "h5-journal",
-          "revision": 1430,
+          "revision": 1394,
           "status": "ready",
           "mode": "coding",
           "risk": "standard",
@@ -115,7 +115,7 @@
   },
   "recoverSecond": {
     "mode": "apply",
-    "runId": "h5-journal-1796965966641",
+    "runId": "h5-journal-1796966286665",
     "result": {
       "status": "clean",
       "reasons": [],
@@ -128,19 +128,19 @@
         "reasons": [],
         "receipt": {
           "version": 1,
-          "journalDigest": "cde66de8b75ec24a5604c4c3a50ee35f43c104f1676e37fa38c886ed70ced89c",
-          "recoveredAt": 1796965967216,
-          "runId": "h5-journal-1796965966641",
+          "journalDigest": "4f6dd57503873bfa8623b1cf7ef9c50bb68a1ea7e05baf7c9e1f8a876c564158",
+          "recoveredAt": 1796966287227,
+          "runId": "h5-journal-1796966286665",
           "kind": "clean",
-          "lastSeq": 1430,
-          "checkpointSeq": 1430,
+          "lastSeq": 1394,
+          "checkpointSeq": 1394,
           "reasons": []
         },
         "run": {
           "version": 1,
-          "id": "h5-journal-1796965966641",
+          "id": "h5-journal-1796966286665",
           "sessionId": "h5-journal",
-          "revision": 1430,
+          "revision": 1394,
           "status": "ready",
           "mode": "coding",
           "risk": "standard",

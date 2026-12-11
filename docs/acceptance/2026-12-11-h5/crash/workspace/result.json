@@ -1,0 +1,49 @@
+{
+  "generatedAt": "2026-12-11T05:18:17.848Z",
+  "package": {
+    "tarball": "jackice-pi-subagents-0.3.15.tgz",
+    "sha256": "4e09d7fa25b06491c0d84e651aa3f45e7ff2ea4d844e8291f1702d739ae58f39",
+    "gitHead": "eb992615050ecf0cbea842a47bf2a98b757544e1"
+  },
+  "checks": {
+    "opened": true,
+    "readRead": true,
+    "readBlocksWrite": true,
+    "writeWriteBlocked": true,
+    "activeClaimBlocksClose": true,
+    "closeRetain": true,
+    "removeCleanRejected": true,
+    "parentDirtyPreserved": true
+  },
+  "details": {
+    "checks": {
+      "opened": true,
+      "readRead": true,
+      "readBlocksWrite": true,
+      "writeWriteBlocked": true,
+      "activeClaimBlocksClose": true,
+      "closeRetain": true,
+      "removeCleanRejected": true,
+      "parentDirtyPreserved": true
+    },
+    "errors": {
+      "writeBlocked": {
+        "code": "INTERNAL_ERROR",
+        "message": "write access requires an exclusive workspace"
+      },
+      "write2": {
+        "code": "INTERNAL_ERROR",
+        "message": "write access requires an exclusive workspace"
+      },
+      "closeWithClaim": {
+        "code": "INTERNAL_ERROR",
+        "message": "workspace still has active claims"
+      },
+      "removeClean": {
+        "code": "INVALID_REQUEST",
+        "message": "only retain disposition is supported over the API"
+      }
+    }
+  },
+  "allPassed": true
+}
