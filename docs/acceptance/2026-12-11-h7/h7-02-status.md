@@ -20,4 +20,6 @@ Evidence: `h7-02/smoke.json`, per-model session JSON.
 
 H7-02: **IN_PROGRESS**.
 
-Smoke transport is healthy; fixed fixtures and 60×2 routing evaluation have not run yet. Next step is Feature Simple/Complex real-model SDD, then Bug Fix/Writing/Investigation, then routing matrix.
+Feature Simple/Complex real-model SDD completed: `h7-02/feature-sdd/result.json`.
+
+Remaining: Bug Fix, Writing, Investigation, routing matrix, Chat/Plan/Dual-Pass.
