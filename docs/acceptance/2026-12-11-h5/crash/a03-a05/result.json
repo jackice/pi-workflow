@@ -1,0 +1,87 @@
+{
+  "generatedAt": "2026-12-11T05:12:55.741Z",
+  "package": {
+    "tarball": "jackice-pi-subagents-0.3.15.tgz",
+    "sha256": "4e09d7fa25b06491c0d84e651aa3f45e7ff2ea4d844e8291f1702d739ae58f39",
+    "gitHead": "eb992615050ecf0cbea842a47bf2a98b757544e1"
+  },
+  "checks": {
+    "a03Accepted": true,
+    "a03ReplaySameRefs": true,
+    "a03ConflictRejected": true,
+    "a05BatchAccepted": true,
+    "a05TwoClaimedSlots": true,
+    "a05TwoQueuedRuns": true
+  },
+  "details": {
+    "a03": {
+      "accepted": true,
+      "replayAccepted": true,
+      "sameRefs": true,
+      "conflictRejected": true,
+      "refs": [
+        "63c8ba8e-e797-5798-90f0-20cf495611b4/7f753561-20e2-5e91-af83-4b6ad3c3cbdd",
+        "e9fc80b0-3a4e-5161-bb94-ef410f0a41ab/c891490a-3a7e-5f65-a369-56ae324f101e"
+      ]
+    },
+    "errors": {
+      "conflict": {
+        "code": "CONFLICT",
+        "message": "same request id with a different request"
+      }
+    }
+  },
+  "slots": [
+    {
+      "version": 1,
+      "ref": {
+        "runId": "50d840af-720f-5dfe-9623-e9b5ff4436df",
+        "attemptId": "595005f4-631c-52f9-8200-258d5c4c7ca4"
+      },
+      "token": "31acaa19-5578-4559-9095-3a447e7c6264",
+      "slot": 0,
+      "state": "claimed",
+      "pid": 66864,
+      "start": "Fri Dec 11 13:12:55 2026",
+      "createdAt": 1796965975089,
+      "updatedAt": 1796965975606
+    },
+    {
+      "version": 1,
+      "ref": {
+        "runId": "8d73dd84-af3f-595a-885f-a91d087dea71",
+        "attemptId": "a7da0aae-f6e0-51e4-8262-4b05068715ea"
+      },
+      "token": "224cd52f-232e-4d66-bcd6-e0cd3558318a",
+      "slot": 1,
+      "state": "claimed",
+      "pid": 66841,
+      "start": "Fri Dec 11 13:12:55 2026",
+      "createdAt": 1796965975177,
+      "updatedAt": 1796965975586
+    }
+  ],
+  "runStates": [
+    {
+      "runId": "50d840af-720f-5dfe-9623-e9b5ff4436df",
+      "attemptId": "595005f4-631c-52f9-8200-258d5c4c7ca4",
+      "state": "running"
+    },
+    {
+      "runId": "8d73dd84-af3f-595a-885f-a91d087dea71",
+      "attemptId": "a7da0aae-f6e0-51e4-8262-4b05068715ea",
+      "state": "running"
+    },
+    {
+      "runId": "8d980a62-facc-5561-af99-928172b6b217",
+      "attemptId": "9a124afe-ccd0-55ce-9424-0c15d330caa5",
+      "state": "queued"
+    },
+    {
+      "runId": "e910696b-f216-5837-bb29-f8a9a3018ba6",
+      "attemptId": "5827c747-1f8e-5bc5-ae68-5b54ae815059",
+      "state": "queued"
+    }
+  ],
+  "allPassed": true
+}

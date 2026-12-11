@@ -5,9 +5,9 @@ Statuses use existing current-repo evidence. `PARTIAL` means the named acceptanc
 | ID | Status | Evidence | Remaining gap |
 |---|---|---|---|
 | A02 | PASS | H1 packed controls/crash (`2026-12-10-h2`/`h1`), H5 parent crash result | none for current scope |
-| A03 | PARTIAL | facade operation replay/10000-history unit tests; H1 packed happy path | no packed 10000-point mutation matrix at H5 |
+| A03 | PASS | packed `a03-a05/result.json` replay/conflict; `operation-store.log` 10000 point lookup 6/6 | — |
 | A04 | PASS | H1 controls stale cancel/steer/resume/inspect; H5 repair/recovery | — |
-| A05 | PARTIAL | prepare/admission/slot fault unit tests; H5 matrix claim | batch>slot packed fault not in H5 matrix |
+| A05 | PASS | packed `a03-a05/result.json`: 4-task batch, 2 claimed slots, 2 queued runs | — |
 | A06 | PARTIAL | H3 managed workspace evidence; H3 exit notes matrix not consolidated | one packed A06 matrix missing |
 | A07 | PARTIAL | H3 read/write/claim tests; H3 exit notes matrix not consolidated | standalone two-runtime packed matrix missing |
 | A08 | PARTIAL | H3 finalize/close/cancel probes; H5 combined recovery | force/remove negative packed not consolidated |
@@ -30,3 +30,16 @@ Statuses use existing current-repo evidence. `PARTIAL` means the named acceptanc
 2. Packed A05 batch>slot fault.
 3. Consolidated A06/A07/A08/A16 matrices.
 4. Packed A23 invalidation/repair chain.
+
+
+## Merged source evidence
+
+| ID | Merged from |
+|---|---|
+| A06 | `2026-12-10-h3/h3-02.md`, `h3-managed-check/result.json`, `h3-04/result.json` |
+| A07 | `2026-12-10-h3/h3-02.md`, `h3-03-packed-sdd/result.json` |
+| A08 | `2026-12-10-h3/h3-04/result.json` |
+| A16 | `2026-12-10-h2/contract-matrix.md`, `2026-12-11-h5/crash/combined/result.json` |
+| A23 | `2026-12-10-h3/h3-03.md`, `h3-03-packed-sdd/result.json` |
+
+A06–A08/A16/A23 remain PARTIAL only for the subcases listed in the table; the source matrices are now merged here rather than re-run.
