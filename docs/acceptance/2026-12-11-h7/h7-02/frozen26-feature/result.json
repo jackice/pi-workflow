@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "schema": "h7-packed-sdd@1",
+  "model": "faux-h1/faux-1",
+  "results": [
+    {
+      "name": "feature-simple",
+      "status": "completed",
+      "reasons": [],
+      "playbookId": "feature-standard",
+      "a22GateBusyBlocked": false,
+      "completed": [
+        "task-a"
+      ],
+      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-0GtAq7/subagents/runtime-v2/worktrees/fa50ca07-bf48-52d8-8c68-670160bd45c4",
+      "resultFile": "result-1797005021641.json",
+      "result": {
+        "status": "completed",
+        "reasons": [],
+        "completed": [
+          "task-a"
+        ],
+        "approvals": [
+          {
+            "kind": "scope",
+            "targetDigest": "76f1d7390c3107df0211f0a481ab5ff97855855325bfd1ac5eecf7dc394c4639",
+            "revision": 1
+          },
+          {
+            "kind": "spec",
+            "targetDigest": "feb99a17765ec1c2f5092d14a777fccdbb7d8f5229d912755f9ad65b63e92be9",
+            "revision": 1
+          },
+          {
+            "kind": "plan",
+            "targetDigest": "9cc88957e94a00ae9e4018e49a22ac9f82ecd5d4a998621f8a2ceced91334e88",
+            "revision": 1
+          },
+          {
+            "kind": "check-manifest",
+            "targetDigest": "a43674c439bb7f01e4bc20775e5f016c20c912da41dc359ff5d83cf4b8919da4",
+            "revision": 1
+          }
+        ],
+        "evidence": {
+          "task-a": {
+            "red": {
+              "exitCode": 1,
+              "stderrHash": "fa82bb604a0c2200d8dd8ac82975b58cb8ae48f85e4190e2551ec0c953b50c15",
+              "stderr": "{\"case\":\"add-positive\",\"status\":\"fail\",\"message\":\"Expected values to be strictly equal:\\n\\n-1 !== 5\\n\"}\n"
+            },
+            "green": {
+              "exitCode": 0
+            },
+            "package": {
+              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-0GtAq7/workflows/v2/runs/5b95ec1f-8434-41e8-91bf-60cd889cd985/sdd-evidence/b1e9a7fc-ba29-4f4a-8ea3-574e06d74c3c",
+              "digest": "0d79844be541b506c490c08f1bb66bcb93e1a0c82c8bf89db11aa23b829bc85d"
+            }
+          }
+        }
+      },
+      "usage": {
+        "mainModel": {
+          "input": 0,
+          "output": 34,
+          "cacheRead": 1016,
+          "cacheWrite": 1443,
+          "totalTokens": 2493,
+          "cost": 0
+        },
+        "nestedTasks": {
+          "modelRequests": 12,
+          "input": 10614,
+          "output": 474,
+          "cacheRead": 5888
+        }
+      },
+      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-0GtAq7"
+    },
+    {
+      "name": "complex-two-task",
+      "status": "completed",
+      "reasons": [],
+      "playbookId": "feature-standard",
+      "a22GateBusyBlocked": false,
+      "completed": [
+        "task-a",
+        "task-b"
+      ],
+      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-pnvVBz/subagents/runtime-v2/worktrees/37dd6043-850b-5076-bb61-0c9c600fab9d",
+      "resultFile": "result-1797005097059.json",
+      "result": {
+        "status": "completed",
+        "reasons": [],
+        "completed": [
+          "task-a",
+          "task-b"
+        ],
+        "approvals": [
+          {
+            "kind": "scope",
+            "targetDigest": "0cd70fe66b4c49e7e2cc053a48876cb076ba9c9467ede4faa4eaa766868d0c1d",
+            "revision": 1
+          },
+          {
+            "kind": "spec",
+            "targetDigest": "f16636c229b5239f77cf81702e4fd5ed08b997d80e705c032a89347eaf55c356",
+            "revision": 1
+          },
+          {
+            "kind": "plan",
+            "targetDigest": "24673362381af25d60d0b87b3b4ecf1eece31feab43dfc9f3eb5fc38ccbb92e6",
+            "revision": 1
+          },
+          {
+            "kind": "check-manifest",
+            "targetDigest": "37f11d43d119b2d0d6425e72f3d14564c13880a297027359bf4537ae9d4ed00b",
+            "revision": 1
+          }
+        ],
+        "evidence": {
+          "task-a": {
+            "red": {
+              "exitCode": 1,
+              "stderrHash": "fa82bb604a0c2200d8dd8ac82975b58cb8ae48f85e4190e2551ec0c953b50c15",
+              "stderr": "{\"case\":\"add-positive\",\"status\":\"fail\",\"message\":\"Expected values to be strictly equal:\\n\\n-1 !== 5\\n\"}\n"
+            },
+            "green": {
+              "exitCode": 0
+            },
+            "package": {
+              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-pnvVBz/workflows/v2/runs/d088a492-5c1b-4d91-8f16-7f74d06b528e/sdd-evidence/bfee57be-4922-4e8a-8ebc-7e22e6b37fb1",
+              "digest": "0f8e7b6e63e9b5beba2bd3e69d0335303d8df8868539bb27e5ae80e9b5801ce0"
+            }
+          },
+          "task-b": {
+            "red": {
+              "exitCode": 1,
+              "stderrHash": "05acbac078f31349a6fba50f9c42f67ab76222d1d8576e325c63c75920b0e995",
+              "stderr": "MULTIPLY_MISSING\n+ actual - expected\n\n+ 'undefined'\n- 'function'\n\n"
+            },
+            "green": {
+              "exitCode": 0
+            },
+            "package": {
+              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-pnvVBz/workflows/v2/runs/d088a492-5c1b-4d91-8f16-7f74d06b528e/sdd-evidence/ceb8723f-6fe2-454c-b107-9ce729e8971e",
+              "digest": "33e5a27798c77f6ee79e811c704fb3cb3e12481138bb762b1b47198de358aeed"
+            }
+          }
+        }
+      },
+      "usage": {
+        "mainModel": {
+          "input": 0,
+          "output": 34,
+          "cacheRead": 1016,
+          "cacheWrite": 1599,
+          "totalTokens": 2649,
+          "cost": 0
+        },
+        "nestedTasks": {
+          "modelRequests": 22,
+          "input": 25119,
+          "output": 1063,
+          "cacheRead": 9088
+        }
+      },
+      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-pnvVBz"
+    }
+  ],
+  "ok": true,
+  "generatedAt": "2026-12-11T16:04:58.230Z",
+  "builds": {
+    "workflowBundleSha256": "cf3889d4b765448e95425b6673a671b3dea16ecf4ad259c1ed895ed217669ad3",
+    "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
+    "gateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "approvalGate": "packed"
+  },
+  "candidateHead": "26f939ab8f38210ce604a3cccd0570aaa4466244",
+  "transcripts": {
+    "feature-simple": "abb5870bffc1fea6145e517110de6d6558495cfd63664117d4f754dfc37a7f25",
+    "complex-two-task": "b143c27bdfb871d4203808cf92bd3985fa24d5aed42e02a84d292cbe1bf53062"
+  }
+}

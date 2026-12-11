@@ -8,7 +8,7 @@ const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02/managed-in
 const root = `/tmp/h7-managed-write-${process.pid}-${Date.now()}`; const agentDir = path.join(root, 'agent'); const project = path.join(root, 'project'); mkdirSync(agentDir, { recursive: true }); mkdirSync(project, { recursive: true });
 for (const file of ['auth.json', 'models.json', 'models-store.json']) if (existsSync(path.join(production, file))) cpSync(path.join(production, file), path.join(agentDir, file));
 mkdirSync(path.join(agentDir, 'workflows'), { recursive: true });
-writeFileSync(path.join(agentDir, 'settings.json'), '{}\n');
+writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ approvalGate: { activity: true } }, null, 2));
 writeFileSync(path.join(agentDir, 'workflows', 'checks.json'), JSON.stringify({ 'writing-check': { id: 'writing-check', argv: ['node', '-e', 'process.exit(0)'], cwd: '.', timeoutMs: 10000, expectedExitCodes: [0], purpose: 'smoke', phase: 'integration', dispatchInputs: [] } }, null, 2)); writeFileSync(path.join(project, 'README.md'), '# fixture\n');
 const { execFileSync } = await import('node:child_process'); execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: project }); execFileSync('git', ['config', 'user.email', 'h7@example.test'], { cwd: project }); execFileSync('git', ['config', 'user.name', 'h7'], { cwd: project }); execFileSync('git', ['add', '.'], { cwd: project }); execFileSync('git', ['commit', '-qm', 'base'], { cwd: project });
 const child = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agentDir, '--session-id', 'h7-managed-investigation', '--session-dir', path.join(agentDir, 'sessions'), '--no-extensions', '-e', process.env.H7_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js'), '-e', process.env.H7_SUBAGENTS_BUNDLE ?? path.join(repo, '../pi-subagents/bundle/index.js'), '-e', process.env.H7_GATE_BUNDLE ?? path.join(repo, '../pi-approval-gate/index.ts'), '--tools', 'workflow', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna', '--mode', 'rpc'], { cwd: project, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir }, stdio: ['pipe', 'pipe', 'pipe'] });
@@ -20,6 +20,10 @@ const steps = [];
 try {
   await new Promise((resolve) => setTimeout(resolve, 700)); await rpc('/workflow use investigation'); await new Promise((resolve) => setTimeout(resolve, 300)); await rpc('/workflow start investigate the offline recovery failure'); await waitSettled();
   steps.push({ name: 'start', runs: runCount() });
+  await rpc('Call the workflow tool exactly once with action "submit_artifact", kind "investigation", content "# Offline Recovery Investigation\n\nRoot cause: recovery replay reached an unknown execution because offline confirmation was missing. Evidence: the execution journal records no explicit offline approval before replay. Recommendation: require an explicit offline confirmation and make recovery idempotent.". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
+  steps.push({ name: 'artifact' });
+  await rpc(`Call the workflow tool exactly once with arguments {"action":"review_artifact","reviewer":"primary","verdict":"pass"}. Use exactly these fields. Do not call other tools. After it returns, reply DONE.`); await waitSettled();
+  steps.push({ name: 'review' });
   for (let i = 0; i < 4; i += 1) {
     await rpc('Call the workflow tool exactly once with action "advance". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
     steps.push({ name: `advance-${i + 1}` });

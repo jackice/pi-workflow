@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-11T15:10:45.241Z",
+  "generatedAt": "2026-12-11T16:26:14.776Z",
   "model": "openai-codex/gpt-6-luna",
-  "runId": "765a6474-8df6-49a9-a273-fa6575dfb31f",
+  "runId": "b3a40191-9ce3-4899-8546-d8bea84ce9ab",
   "primary": {
     "model": "openai-codex/gpt-6-luna",
     "verdict": "fail"
@@ -11,14 +11,15 @@
     "verdict": "fail"
   },
   "toolResults": [
-    "{\n  \"status\": \"approval_pending\",\n  \"requestId\": \"1ca71789-449f-422f-995c-42c771b7b9f6\",\n  \"kind\": \"writing\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\",\n  \"displayedDigest\": \"2e491d7d3ed84a3c6782f4469abe24bfea16fae3781580e65990977268d07d6a\"\n}",
-    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"765a6474-8df6-49a9-a273-fa6575dfb31f:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}",
-    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"765a6474-8df6-49a9-a273-fa6575dfb31f:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}"
+    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"b3a40191-9ce3-4899-8546-d8bea84ce9ab:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
+    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"b3a40191-9ce3-4899-8546-d8bea84ce9ab:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}",
+    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"b3a40191-9ce3-4899-8546-d8bea84ce9ab:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}"
   ],
   "state": {
     "status": "ready",
     "stage": "draft",
-    "mode": "writing"
+    "mode": "writing",
+    "risk": "complex"
   },
   "checks": {
     "runCreated": true,
@@ -26,7 +27,8 @@
     "independentVerdict": true,
     "hostPrimaryRecorded": true,
     "hostIndependentRecorded": true,
-    "distinctReviewers": true
+    "distinctReviewers": true,
+    "complexRisk": true
   },
   "allPassed": true,
   "stderr": "Warning: No project session found with id 'h7-host-dual'; creating a new session with that id.\n"

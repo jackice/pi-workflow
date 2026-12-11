@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T15:00:52.873Z",
+  "generatedAt": "2026-12-11T16:08:15.255Z",
   "model": "openai-codex/gpt-6-luna",
   "total": 61,
   "passed": 61,
@@ -12,21 +12,27 @@
       "allowed": [
         "chat"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "chat",
       "pass": true,
       "usage": {
-        "input": 524,
-        "output": 22,
+        "input": 521,
+        "output": 14,
         "cacheRead": 0,
         "cacheWrite": 0,
         "reasoning": 0,
-        "totalTokens": 546,
+        "totalTokens": 535,
         "cost": {
-          "input": 0.000052400000000000007,
-          "output": 0.000011,
+          "input": 0.000052100000000000006,
+          "output": 0.000007,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.00006340000000000001,
+          "total": 0.00005910000000000001,
           "totalFromProvider": false
         }
       },
@@ -40,21 +46,27 @@
       "allowed": [
         "chat"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "chat",
       "pass": true,
       "usage": {
         "input": 521,
-        "output": 29,
+        "output": 101,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 0,
-        "totalTokens": 550,
+        "reasoning": 68,
+        "totalTokens": 622,
         "cost": {
           "input": 0.000052100000000000006,
-          "output": 0.0000145,
+          "output": 0.0000505,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0000666,
+          "total": 0.0001026,
           "totalFromProvider": false
         }
       },
@@ -69,21 +81,28 @@
         "bug-fix",
         "chat"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "chat",
       "pass": true,
       "usage": {
-        "input": 524,
-        "output": 157,
+        "input": 523,
+        "output": 137,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 82,
-        "totalTokens": 681,
+        "reasoning": 101,
+        "totalTokens": 660,
         "cost": {
-          "input": 0.000052400000000000007,
-          "output": 0.0000785,
+          "input": 0.000052300000000000004,
+          "output": 0.0000685,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001309,
+          "total": 0.00012080000000000001,
           "totalFromProvider": false
         }
       },
@@ -98,26 +117,33 @@
         "performance",
         "chat"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "performance",
       "pass": true,
       "usage": {
-        "input": 502,
-        "output": 93,
+        "input": 499,
+        "output": 181,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 52,
-        "totalTokens": 595,
+        "reasoning": 96,
+        "totalTokens": 680,
         "cost": {
-          "input": 0.00005020000000000001,
-          "output": 0.0000465,
+          "input": 0.00004990000000000001,
+          "output": 0.0000905,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0000967,
+          "total": 0.0001404,
           "totalFromProvider": false
         }
       },
       "stopReason": "stop",
-      "stderr": "Warning: No project session found with id 'h7-route-edge-multiturn-2'; creating a new session with that id.\nPreparing worktree (detached HEAD 2a0a44f)\n"
+      "stderr": "Warning: No project session found with id 'h7-route-edge-multiturn-2'; creating a new session with that id.\nPreparing worktree (detached HEAD 290ba9c)\n"
     },
     {
       "id": "edge-quoted-1",
@@ -127,21 +153,27 @@
         "chat",
         "investigation"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "chat",
       "pass": true,
       "usage": {
-        "input": 526,
-        "output": 129,
+        "input": 530,
+        "output": 45,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 67,
-        "totalTokens": 655,
+        "reasoning": 0,
+        "totalTokens": 575,
         "cost": {
-          "input": 0.000052600000000000005,
-          "output": 0.0000645,
+          "input": 0.00005300000000000001,
+          "output": 0.0000225,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001171,
+          "total": 0.0000755,
           "totalFromProvider": false
         }
       },
@@ -156,21 +188,27 @@
         "chat",
         "investigation"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "chat",
       "pass": true,
       "usage": {
         "input": 529,
-        "output": 52,
+        "output": 38,
         "cacheRead": 0,
         "cacheWrite": 0,
         "reasoning": 0,
-        "totalTokens": 581,
+        "totalTokens": 567,
         "cost": {
           "input": 0.000052900000000000005,
-          "output": 0.000026,
+          "output": 0.000019,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.00007890000000000001,
+          "total": 0.00007190000000000001,
           "totalFromProvider": false
         }
       },
@@ -184,21 +222,27 @@
       "allowed": [
         "chat"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "chat",
       "pass": true,
       "usage": {
-        "input": 520,
-        "output": 109,
+        "input": 519,
+        "output": 71,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 66,
-        "totalTokens": 629,
+        "reasoning": 37,
+        "totalTokens": 590,
         "cost": {
-          "input": 0.000052000000000000004,
-          "output": 0.0000545,
+          "input": 0.0000519,
+          "output": 0.0000355,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.00010650000000000001,
+          "total": 0.00008740000000000001,
           "totalFromProvider": false
         }
       },
@@ -212,21 +256,27 @@
       "allowed": [
         "chat"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "chat",
       "pass": true,
       "usage": {
-        "input": 519,
-        "output": 103,
+        "input": 520,
+        "output": 58,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 49,
-        "totalTokens": 622,
+        "reasoning": 0,
+        "totalTokens": 578,
         "cost": {
-          "input": 0.0000519,
-          "output": 0.0000515,
+          "input": 0.000052000000000000004,
+          "output": 0.000029,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.00010339999999999999,
+          "total": 0.000081,
           "totalFromProvider": false
         }
       },
@@ -240,21 +290,27 @@
       "allowed": [
         "custom-analysis"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "custom-analysis",
       "pass": true,
       "usage": {
-        "input": 499,
-        "output": 146,
+        "input": 498,
+        "output": 110,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 98,
-        "totalTokens": 645,
+        "reasoning": 54,
+        "totalTokens": 608,
         "cost": {
-          "input": 0.00004990000000000001,
-          "output": 0.000073,
+          "input": 0.000049800000000000004,
+          "output": 0.000055,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001229,
+          "total": 0.0001048,
           "totalFromProvider": false
         }
       },
@@ -268,21 +324,27 @@
       "allowed": [
         "custom-doc"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "custom-doc",
       "pass": true,
       "usage": {
-        "input": 498,
-        "output": 101,
+        "input": 497,
+        "output": 90,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 67,
-        "totalTokens": 599,
+        "reasoning": 56,
+        "totalTokens": 587,
         "cost": {
-          "input": 0.000049800000000000004,
-          "output": 0.0000505,
+          "input": 0.0000497,
+          "output": 0.000045,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001003,
+          "total": 0.0000947,
           "totalFromProvider": false
         }
       },
@@ -296,21 +358,27 @@
       "allowed": [
         "custom-migration"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "custom-migration",
       "pass": true,
       "usage": {
-        "input": 497,
-        "output": 148,
+        "input": 496,
+        "output": 95,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 101,
-        "totalTokens": 645,
+        "reasoning": 57,
+        "totalTokens": 591,
         "cost": {
-          "input": 0.0000497,
-          "output": 0.000074,
+          "input": 0.000049600000000000006,
+          "output": 0.0000475,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001237,
+          "total": 0.0000971,
           "totalFromProvider": false
         }
       },
@@ -325,21 +393,27 @@
         "chat",
         "investigation"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "chat",
       "pass": true,
       "usage": {
         "input": 519,
-        "output": 74,
+        "output": 99,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 49,
-        "totalTokens": 593,
+        "reasoning": 76,
+        "totalTokens": 618,
         "cost": {
           "input": 0.0000519,
-          "output": 0.000037,
+          "output": 0.0000495,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.00008889999999999999,
+          "total": 0.0001014,
           "totalFromProvider": false
         }
       },
@@ -353,21 +427,28 @@
       "allowed": [
         "bug-fix"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "bug-fix",
       "pass": true,
       "usage": {
-        "input": 458,
-        "output": 99,
+        "input": 460,
+        "output": 93,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 72,
-        "totalTokens": 557,
+        "reasoning": 59,
+        "totalTokens": 553,
         "cost": {
-          "input": 0.0000458,
-          "output": 0.0000495,
+          "input": 0.00004600000000000001,
+          "output": 0.0000465,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0000953,
+          "total": 0.0000925,
           "totalFromProvider": false
         }
       },
@@ -381,21 +462,28 @@
       "allowed": [
         "bug-fix"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "bug-fix",
       "pass": true,
       "usage": {
         "input": 460,
-        "output": 102,
+        "output": 100,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 58,
-        "totalTokens": 562,
+        "reasoning": 53,
+        "totalTokens": 560,
         "cost": {
           "input": 0.00004600000000000001,
-          "output": 0.000051,
+          "output": 0.00005,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.000097,
+          "total": 0.000096,
           "totalFromProvider": false
         }
       },
@@ -409,21 +497,28 @@
       "allowed": [
         "bug-fix"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "bug-fix",
       "pass": true,
       "usage": {
-        "input": 457,
-        "output": 141,
+        "input": 458,
+        "output": 173,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 95,
-        "totalTokens": 598,
+        "reasoning": 126,
+        "totalTokens": 631,
         "cost": {
-          "input": 0.000045700000000000006,
-          "output": 0.0000705,
+          "input": 0.0000458,
+          "output": 0.0000865,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001162,
+          "total": 0.00013230000000000002,
           "totalFromProvider": false
         }
       },
@@ -437,21 +532,27 @@
       "allowed": [
         "chat"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "chat",
       "pass": true,
       "usage": {
-        "input": 521,
-        "output": 92,
+        "input": 520,
+        "output": 99,
         "cacheRead": 0,
         "cacheWrite": 0,
         "reasoning": 0,
-        "totalTokens": 613,
+        "totalTokens": 619,
         "cost": {
-          "input": 0.000052100000000000006,
-          "output": 0.000046,
+          "input": 0.000052000000000000004,
+          "output": 0.0000495,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0000981,
+          "total": 0.0001015,
           "totalFromProvider": false
         }
       },
@@ -466,21 +567,27 @@
         "chat",
         "investigation"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "chat",
       "pass": true,
       "usage": {
-        "input": 521,
-        "output": 193,
+        "input": 520,
+        "output": 172,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 86,
-        "totalTokens": 714,
+        "reasoning": 110,
+        "totalTokens": 692,
         "cost": {
-          "input": 0.000052100000000000006,
-          "output": 0.0000965,
+          "input": 0.000052000000000000004,
+          "output": 0.000086,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001486,
+          "total": 0.000138,
           "totalFromProvider": false
         }
       },
@@ -494,6 +601,48 @@
       "allowed": [
         "feature"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
+      "selected": "feature",
+      "pass": true,
+      "usage": {
+        "input": 495,
+        "output": 127,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 95,
+        "totalTokens": 622,
+        "cost": {
+          "input": 0.000049500000000000004,
+          "output": 0.0000635,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.00011300000000000001,
+          "totalFromProvider": false
+        }
+      },
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-feature-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 2587f79)\n"
+    },
+    {
+      "id": "en-feature-2",
+      "lang": "en",
+      "prompt": "add support for OAuth login",
+      "allowed": [
+        "feature"
+      ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "feature",
       "pass": true,
       "usage": {
@@ -501,7 +650,7 @@
         "output": 183,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 126,
+        "reasoning": 131,
         "totalTokens": 678,
         "cost": {
           "input": 0.000049500000000000004,
@@ -513,35 +662,7 @@
         }
       },
       "stopReason": "stop",
-      "stderr": "Warning: No project session found with id 'h7-route-en-feature-1'; creating a new session with that id.\nPreparing worktree (detached HEAD e0b93e6)\n"
-    },
-    {
-      "id": "en-feature-2",
-      "lang": "en",
-      "prompt": "add support for OAuth login",
-      "allowed": [
-        "feature"
-      ],
-      "selected": "feature",
-      "pass": true,
-      "usage": {
-        "input": 494,
-        "output": 139,
-        "cacheRead": 0,
-        "cacheWrite": 0,
-        "reasoning": 58,
-        "totalTokens": 633,
-        "cost": {
-          "input": 0.0000494,
-          "output": 0.0000695,
-          "cacheRead": 0,
-          "cacheWrite": 0,
-          "total": 0.00011889999999999999,
-          "totalFromProvider": false
-        }
-      },
-      "stopReason": "stop",
-      "stderr": "Warning: No project session found with id 'h7-route-en-feature-2'; creating a new session with that id.\nPreparing worktree (detached HEAD 8639c6d)\n"
+      "stderr": "Warning: No project session found with id 'h7-route-en-feature-2'; creating a new session with that id.\nPreparing worktree (detached HEAD 0ae0de9)\n"
     },
     {
       "id": "en-feature-3",
@@ -550,26 +671,33 @@
       "allowed": [
         "feature"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "feature",
       "pass": true,
       "usage": {
-        "input": 494,
-        "output": 147,
+        "input": 493,
+        "output": 186,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 102,
-        "totalTokens": 641,
+        "reasoning": 131,
+        "totalTokens": 679,
         "cost": {
-          "input": 0.0000494,
-          "output": 0.0000735,
+          "input": 0.000049300000000000006,
+          "output": 0.000093,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001229,
+          "total": 0.0001423,
           "totalFromProvider": false
         }
       },
       "stopReason": "stop",
-      "stderr": "Warning: No project session found with id 'h7-route-en-feature-3'; creating a new session with that id.\nPreparing worktree (detached HEAD 0a45415)\n"
+      "stderr": "Warning: No project session found with id 'h7-route-en-feature-3'; creating a new session with that id.\nPreparing worktree (detached HEAD fe65739)\n"
     },
     {
       "id": "en-invest-1",
@@ -578,21 +706,27 @@
       "allowed": [
         "investigation"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "investigation",
       "pass": true,
       "usage": {
         "input": 496,
-        "output": 158,
+        "output": 156,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 98,
-        "totalTokens": 654,
+        "reasoning": 102,
+        "totalTokens": 652,
         "cost": {
           "input": 0.000049600000000000006,
-          "output": 0.000079,
+          "output": 0.000078,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001286,
+          "total": 0.0001276,
           "totalFromProvider": false
         }
       },
@@ -606,21 +740,27 @@
       "allowed": [
         "investigation"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "investigation",
       "pass": true,
       "usage": {
-        "input": 496,
-        "output": 160,
+        "input": 497,
+        "output": 87,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 93,
-        "totalTokens": 656,
+        "reasoning": 48,
+        "totalTokens": 584,
         "cost": {
-          "input": 0.000049600000000000006,
-          "output": 0.00008,
+          "input": 0.0000497,
+          "output": 0.0000435,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001296,
+          "total": 0.0000932,
           "totalFromProvider": false
         }
       },
@@ -634,26 +774,33 @@
       "allowed": [
         "performance"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "performance",
       "pass": true,
       "usage": {
-        "input": 495,
-        "output": 131,
+        "input": 494,
+        "output": 108,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 86,
-        "totalTokens": 626,
+        "reasoning": 65,
+        "totalTokens": 602,
         "cost": {
-          "input": 0.000049500000000000004,
-          "output": 0.0000655,
+          "input": 0.0000494,
+          "output": 0.000054,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.000115,
+          "total": 0.00010339999999999999,
           "totalFromProvider": false
         }
       },
       "stopReason": "stop",
-      "stderr": "Warning: No project session found with id 'h7-route-en-perf-1'; creating a new session with that id.\nPreparing worktree (detached HEAD f18da1a)\n"
+      "stderr": "Warning: No project session found with id 'h7-route-en-perf-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 11c9f3a)\n"
     },
     {
       "id": "en-perf-2",
@@ -662,26 +809,33 @@
       "allowed": [
         "performance"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "performance",
       "pass": true,
       "usage": {
-        "input": 494,
-        "output": 183,
+        "input": 495,
+        "output": 133,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 143,
-        "totalTokens": 677,
+        "reasoning": 84,
+        "totalTokens": 628,
         "cost": {
-          "input": 0.0000494,
-          "output": 0.0000915,
+          "input": 0.000049500000000000004,
+          "output": 0.0000665,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001409,
+          "total": 0.000116,
           "totalFromProvider": false
         }
       },
       "stopReason": "stop",
-      "stderr": "Warning: No project session found with id 'h7-route-en-perf-2'; creating a new session with that id.\nPreparing worktree (detached HEAD 6ecaa58)\n"
+      "stderr": "Warning: No project session found with id 'h7-route-en-perf-2'; creating a new session with that id.\nPreparing worktree (detached HEAD 69d80d5)\n"
     },
     {
       "id": "en-refactor-1",
@@ -690,26 +844,33 @@
       "allowed": [
         "refactoring"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "refactoring",
       "pass": true,
       "usage": {
-        "input": 494,
-        "output": 191,
+        "input": 496,
+        "output": 119,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 139,
-        "totalTokens": 685,
+        "reasoning": 72,
+        "totalTokens": 615,
         "cost": {
-          "input": 0.0000494,
-          "output": 0.0000955,
+          "input": 0.000049600000000000006,
+          "output": 0.0000595,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001449,
+          "total": 0.00010910000000000001,
           "totalFromProvider": false
         }
       },
       "stopReason": "stop",
-      "stderr": "Warning: No project session found with id 'h7-route-en-refactor-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 79eccb5)\n"
+      "stderr": "Warning: No project session found with id 'h7-route-en-refactor-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 6f4d879)\n"
     },
     {
       "id": "en-refactor-2",
@@ -718,26 +879,33 @@
       "allowed": [
         "refactoring"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "refactoring",
       "pass": true,
       "usage": {
         "input": 497,
-        "output": 97,
+        "output": 123,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 58,
-        "totalTokens": 594,
+        "reasoning": 87,
+        "totalTokens": 620,
         "cost": {
           "input": 0.0000497,
-          "output": 0.0000485,
+          "output": 0.0000615,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0000982,
+          "total": 0.0001112,
           "totalFromProvider": false
         }
       },
       "stopReason": "stop",
-      "stderr": "Warning: No project session found with id 'h7-route-en-refactor-2'; creating a new session with that id.\nPreparing worktree (detached HEAD 55762ea)\n"
+      "stderr": "Warning: No project session found with id 'h7-route-en-refactor-2'; creating a new session with that id.\nPreparing worktree (detached HEAD 35058ce)\n"
     },
     {
       "id": "en-review-1",
@@ -746,21 +914,27 @@
       "allowed": [
         "review"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "review",
       "pass": true,
       "usage": {
-        "input": 493,
-        "output": 110,
+        "input": 494,
+        "output": 115,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 78,
-        "totalTokens": 603,
+        "reasoning": 81,
+        "totalTokens": 609,
         "cost": {
-          "input": 0.000049300000000000006,
-          "output": 0.000055,
+          "input": 0.0000494,
+          "output": 0.0000575,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.00010430000000000001,
+          "total": 0.0001069,
           "totalFromProvider": false
         }
       },
@@ -774,21 +948,27 @@
       "allowed": [
         "review"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "review",
       "pass": true,
       "usage": {
-        "input": 495,
-        "output": 162,
+        "input": 494,
+        "output": 185,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 103,
-        "totalTokens": 657,
+        "reasoning": 124,
+        "totalTokens": 679,
         "cost": {
-          "input": 0.000049500000000000004,
-          "output": 0.000081,
+          "input": 0.0000494,
+          "output": 0.0000925,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001305,
+          "total": 0.0001419,
           "totalFromProvider": false
         }
       },
@@ -802,21 +982,27 @@
       "allowed": [
         "translate"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "translate",
       "pass": true,
       "usage": {
-        "input": 515,
+        "input": 517,
         "output": 14,
         "cacheRead": 0,
         "cacheWrite": 0,
         "reasoning": 0,
-        "totalTokens": 529,
+        "totalTokens": 531,
         "cost": {
-          "input": 0.000051500000000000005,
+          "input": 0.0000517,
           "output": 0.000007,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.000058500000000000006,
+          "total": 0.000058700000000000004,
           "totalFromProvider": false
         }
       },
@@ -830,21 +1016,27 @@
       "allowed": [
         "writing"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "writing",
       "pass": true,
       "usage": {
-        "input": 493,
-        "output": 123,
+        "input": 495,
+        "output": 195,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 89,
-        "totalTokens": 616,
+        "reasoning": 144,
+        "totalTokens": 690,
         "cost": {
-          "input": 0.000049300000000000006,
-          "output": 0.0000615,
+          "input": 0.000049500000000000004,
+          "output": 0.0000975,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.00011080000000000001,
+          "total": 0.000147,
           "totalFromProvider": false
         }
       },
@@ -858,21 +1050,27 @@
       "allowed": [
         "writing"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "writing",
       "pass": true,
       "usage": {
-        "input": 493,
-        "output": 52,
+        "input": 494,
+        "output": 107,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 12,
-        "totalTokens": 545,
+        "reasoning": 69,
+        "totalTokens": 601,
         "cost": {
-          "input": 0.000049300000000000006,
-          "output": 0.000026,
+          "input": 0.0000494,
+          "output": 0.0000535,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0000753,
+          "total": 0.00010290000000000001,
           "totalFromProvider": false
         }
       },
@@ -887,21 +1085,27 @@
         "chat",
         "investigation"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "chat",
       "pass": true,
       "usage": {
-        "input": 518,
-        "output": 99,
+        "input": 517,
+        "output": 85,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 79,
-        "totalTokens": 617,
+        "reasoning": 66,
+        "totalTokens": 602,
         "cost": {
-          "input": 0.000051800000000000005,
-          "output": 0.0000495,
+          "input": 0.0000517,
+          "output": 0.0000425,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001013,
+          "total": 0.00009420000000000001,
           "totalFromProvider": false
         }
       },
@@ -915,21 +1119,28 @@
       "allowed": [
         "bug-fix"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "bug-fix",
       "pass": true,
       "usage": {
         "input": 459,
-        "output": 159,
+        "output": 106,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 111,
-        "totalTokens": 618,
+        "reasoning": 67,
+        "totalTokens": 565,
         "cost": {
           "input": 0.000045900000000000004,
-          "output": 0.0000795,
+          "output": 0.000053,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001254,
+          "total": 0.0000989,
           "totalFromProvider": false
         }
       },
@@ -943,21 +1154,27 @@
       "allowed": [
         "chat"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "chat",
       "pass": true,
       "usage": {
         "input": 520,
-        "output": 125,
+        "output": 129,
         "cacheRead": 0,
         "cacheWrite": 0,
         "reasoning": 0,
-        "totalTokens": 645,
+        "totalTokens": 649,
         "cost": {
           "input": 0.000052000000000000004,
-          "output": 0.0000625,
+          "output": 0.0000645,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001145,
+          "total": 0.0001165,
           "totalFromProvider": false
         }
       },
@@ -971,26 +1188,33 @@
       "allowed": [
         "feature"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "feature",
       "pass": true,
       "usage": {
-        "input": 495,
-        "output": 161,
+        "input": 496,
+        "output": 176,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 107,
-        "totalTokens": 656,
+        "reasoning": 126,
+        "totalTokens": 672,
         "cost": {
-          "input": 0.000049500000000000004,
-          "output": 0.0000805,
+          "input": 0.000049600000000000006,
+          "output": 0.000088,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.00013000000000000002,
+          "total": 0.0001376,
           "totalFromProvider": false
         }
       },
       "stopReason": "stop",
-      "stderr": "Warning: No project session found with id 'h7-route-mix-feature-1'; creating a new session with that id.\nPreparing worktree (detached HEAD f79d8bb)\n"
+      "stderr": "Warning: No project session found with id 'h7-route-mix-feature-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 4364f47)\n"
     },
     {
       "id": "mix-invest-1",
@@ -999,21 +1223,27 @@
       "allowed": [
         "investigation"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "investigation",
       "pass": true,
       "usage": {
         "input": 495,
-        "output": 150,
+        "output": 142,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 94,
-        "totalTokens": 645,
+        "reasoning": 88,
+        "totalTokens": 637,
         "cost": {
           "input": 0.000049500000000000004,
-          "output": 0.000075,
+          "output": 0.000071,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001245,
+          "total": 0.0001205,
           "totalFromProvider": false
         }
       },
@@ -1027,26 +1257,33 @@
       "allowed": [
         "performance"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "performance",
       "pass": true,
       "usage": {
-        "input": 494,
-        "output": 147,
+        "input": 493,
+        "output": 136,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 96,
-        "totalTokens": 641,
+        "reasoning": 92,
+        "totalTokens": 629,
         "cost": {
-          "input": 0.0000494,
-          "output": 0.0000735,
+          "input": 0.000049300000000000006,
+          "output": 0.000068,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001229,
+          "total": 0.0001173,
           "totalFromProvider": false
         }
       },
       "stopReason": "stop",
-      "stderr": "Warning: No project session found with id 'h7-route-mix-perf-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 36c10a8)\n"
+      "stderr": "Warning: No project session found with id 'h7-route-mix-perf-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 137585f)\n"
     },
     {
       "id": "mix-refactor-1",
@@ -1055,26 +1292,33 @@
       "allowed": [
         "refactoring"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "refactoring",
       "pass": true,
       "usage": {
-        "input": 496,
-        "output": 185,
+        "input": 495,
+        "output": 165,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 117,
-        "totalTokens": 681,
+        "reasoning": 106,
+        "totalTokens": 660,
         "cost": {
-          "input": 0.000049600000000000006,
-          "output": 0.0000925,
+          "input": 0.000049500000000000004,
+          "output": 0.0000825,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001421,
+          "total": 0.000132,
           "totalFromProvider": false
         }
       },
       "stopReason": "stop",
-      "stderr": "Warning: No project session found with id 'h7-route-mix-refactor-1'; creating a new session with that id.\nPreparing worktree (detached HEAD ec818dc)\n"
+      "stderr": "Warning: No project session found with id 'h7-route-mix-refactor-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 4868e87)\n"
     },
     {
       "id": "mix-review-1",
@@ -1083,21 +1327,27 @@
       "allowed": [
         "review"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "review",
       "pass": true,
       "usage": {
-        "input": 495,
-        "output": 111,
+        "input": 494,
+        "output": 169,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 60,
-        "totalTokens": 606,
+        "reasoning": 122,
+        "totalTokens": 663,
         "cost": {
-          "input": 0.000049500000000000004,
-          "output": 0.0000555,
+          "input": 0.0000494,
+          "output": 0.0000845,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.000105,
+          "total": 0.0001339,
           "totalFromProvider": false
         }
       },
@@ -1111,21 +1361,27 @@
       "allowed": [
         "translate"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "translate",
       "pass": true,
       "usage": {
-        "input": 516,
-        "output": 13,
+        "input": 517,
+        "output": 15,
         "cacheRead": 0,
         "cacheWrite": 0,
         "reasoning": 0,
-        "totalTokens": 529,
+        "totalTokens": 532,
         "cost": {
-          "input": 0.00005160000000000001,
-          "output": 0.0000065,
+          "input": 0.0000517,
+          "output": 0.0000075,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.00005810000000000001,
+          "total": 0.0000592,
           "totalFromProvider": false
         }
       },
@@ -1139,21 +1395,27 @@
       "allowed": [
         "writing"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "writing",
       "pass": true,
       "usage": {
-        "input": 493,
-        "output": 135,
+        "input": 494,
+        "output": 113,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 91,
-        "totalTokens": 628,
+        "reasoning": 74,
+        "totalTokens": 607,
         "cost": {
-          "input": 0.000049300000000000006,
-          "output": 0.0000675,
+          "input": 0.0000494,
+          "output": 0.0000565,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001168,
+          "total": 0.0001059,
           "totalFromProvider": false
         }
       },
@@ -1168,21 +1430,27 @@
         "chat",
         "investigation"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "chat",
       "pass": true,
       "usage": {
-        "input": 517,
-        "output": 132,
+        "input": 516,
+        "output": 102,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 107,
-        "totalTokens": 649,
+        "reasoning": 64,
+        "totalTokens": 618,
         "cost": {
-          "input": 0.0000517,
-          "output": 0.000066,
+          "input": 0.00005160000000000001,
+          "output": 0.000051,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.00011770000000000001,
+          "total": 0.0001026,
           "totalFromProvider": false
         }
       },
@@ -1196,21 +1464,28 @@
       "allowed": [
         "bug-fix"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "bug-fix",
       "pass": true,
       "usage": {
         "input": 460,
-        "output": 123,
+        "output": 99,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 87,
-        "totalTokens": 583,
+        "reasoning": 51,
+        "totalTokens": 559,
         "cost": {
           "input": 0.00004600000000000001,
-          "output": 0.0000615,
+          "output": 0.0000495,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.00010750000000000001,
+          "total": 0.0000955,
           "totalFromProvider": false
         }
       },
@@ -1224,21 +1499,28 @@
       "allowed": [
         "bug-fix"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "bug-fix",
       "pass": true,
       "usage": {
-        "input": 460,
-        "output": 103,
+        "input": 461,
+        "output": 102,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 58,
+        "reasoning": 50,
         "totalTokens": 563,
         "cost": {
-          "input": 0.00004600000000000001,
-          "output": 0.0000515,
+          "input": 0.0000461,
+          "output": 0.000051,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.00009750000000000001,
+          "total": 0.0000971,
           "totalFromProvider": false
         }
       },
@@ -1252,21 +1534,28 @@
       "allowed": [
         "bug-fix"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "bug-fix",
       "pass": true,
       "usage": {
         "input": 459,
-        "output": 84,
+        "output": 119,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 44,
-        "totalTokens": 543,
+        "reasoning": 66,
+        "totalTokens": 578,
         "cost": {
           "input": 0.000045900000000000004,
-          "output": 0.000042,
+          "output": 0.0000595,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0000879,
+          "total": 0.00010540000000000001,
           "totalFromProvider": false
         }
       },
@@ -1280,21 +1569,27 @@
       "allowed": [
         "chat"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "chat",
       "pass": true,
       "usage": {
         "input": 522,
-        "output": 113,
+        "output": 135,
         "cacheRead": 0,
         "cacheWrite": 0,
         "reasoning": 0,
-        "totalTokens": 635,
+        "totalTokens": 657,
         "cost": {
           "input": 0.0000522,
-          "output": 0.0000565,
+          "output": 0.0000675,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001087,
+          "total": 0.00011970000000000001,
           "totalFromProvider": false
         }
       },
@@ -1309,21 +1604,27 @@
         "chat",
         "investigation"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "chat",
       "pass": true,
       "usage": {
-        "input": 521,
-        "output": 73,
+        "input": 520,
+        "output": 84,
         "cacheRead": 0,
         "cacheWrite": 0,
         "reasoning": 0,
-        "totalTokens": 594,
+        "totalTokens": 604,
         "cost": {
-          "input": 0.000052100000000000006,
-          "output": 0.0000365,
+          "input": 0.000052000000000000004,
+          "output": 0.000042,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.00008860000000000001,
+          "total": 0.00009400000000000001,
           "totalFromProvider": false
         }
       },
@@ -1337,26 +1638,33 @@
       "allowed": [
         "feature"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "feature",
       "pass": true,
       "usage": {
-        "input": 495,
-        "output": 220,
+        "input": 496,
+        "output": 172,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 166,
-        "totalTokens": 715,
+        "reasoning": 128,
+        "totalTokens": 668,
         "cost": {
-          "input": 0.000049500000000000004,
-          "output": 0.00011,
+          "input": 0.000049600000000000006,
+          "output": 0.000086,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001595,
+          "total": 0.00013560000000000002,
           "totalFromProvider": false
         }
       },
       "stopReason": "stop",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-feature-1'; creating a new session with that id.\nPreparing worktree (detached HEAD b48ac03)\n"
+      "stderr": "Warning: No project session found with id 'h7-route-zh-feature-1'; creating a new session with that id.\nPreparing worktree (detached HEAD b5be73a)\n"
     },
     {
       "id": "zh-feature-2",
@@ -1365,26 +1673,33 @@
       "allowed": [
         "feature"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "feature",
       "pass": true,
       "usage": {
-        "input": 493,
-        "output": 211,
+        "input": 494,
+        "output": 176,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 161,
-        "totalTokens": 704,
+        "reasoning": 128,
+        "totalTokens": 670,
         "cost": {
-          "input": 0.000049300000000000006,
-          "output": 0.0001055,
+          "input": 0.0000494,
+          "output": 0.000088,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.00015480000000000002,
+          "total": 0.0001374,
           "totalFromProvider": false
         }
       },
       "stopReason": "stop",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-feature-2'; creating a new session with that id.\nPreparing worktree (detached HEAD b48ac03)\n"
+      "stderr": "Warning: No project session found with id 'h7-route-zh-feature-2'; creating a new session with that id.\nPreparing worktree (detached HEAD b5be73a)\n"
     },
     {
       "id": "zh-feature-3",
@@ -1393,26 +1708,33 @@
       "allowed": [
         "feature"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "feature",
       "pass": true,
       "usage": {
-        "input": 495,
-        "output": 186,
+        "input": 500,
+        "output": 204,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 121,
-        "totalTokens": 681,
+        "reasoning": 150,
+        "totalTokens": 704,
         "cost": {
-          "input": 0.000049500000000000004,
-          "output": 0.000093,
+          "input": 0.00005,
+          "output": 0.000102,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001425,
+          "total": 0.000152,
           "totalFromProvider": false
         }
       },
       "stopReason": "stop",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-feature-3'; creating a new session with that id.\nPreparing worktree (detached HEAD b48ac03)\n"
+      "stderr": "Warning: No project session found with id 'h7-route-zh-feature-3'; creating a new session with that id.\nPreparing worktree (detached HEAD b5be73a)\n"
     },
     {
       "id": "zh-invest-1",
@@ -1421,21 +1743,27 @@
       "allowed": [
         "investigation"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "investigation",
       "pass": true,
       "usage": {
         "input": 498,
-        "output": 247,
+        "output": 296,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 137,
-        "totalTokens": 745,
+        "reasoning": 132,
+        "totalTokens": 794,
         "cost": {
           "input": 0.000049800000000000004,
-          "output": 0.0001235,
+          "output": 0.000148,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.00017329999999999998,
+          "total": 0.00019779999999999998,
           "totalFromProvider": false
         }
       },
@@ -1449,21 +1777,27 @@
       "allowed": [
         "investigation"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "investigation",
       "pass": true,
       "usage": {
-        "input": 495,
-        "output": 87,
+        "input": 494,
+        "output": 140,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 50,
-        "totalTokens": 582,
+        "reasoning": 67,
+        "totalTokens": 634,
         "cost": {
-          "input": 0.000049500000000000004,
-          "output": 0.0000435,
+          "input": 0.0000494,
+          "output": 0.00007,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.00009300000000000001,
+          "total": 0.0001194,
           "totalFromProvider": false
         }
       },
@@ -1477,26 +1811,33 @@
       "allowed": [
         "performance"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "performance",
       "pass": true,
       "usage": {
         "input": 496,
-        "output": 181,
+        "output": 210,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 129,
-        "totalTokens": 677,
+        "reasoning": 143,
+        "totalTokens": 706,
         "cost": {
           "input": 0.000049600000000000006,
-          "output": 0.0000905,
+          "output": 0.000105,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.00014010000000000002,
+          "total": 0.00015460000000000002,
           "totalFromProvider": false
         }
       },
       "stopReason": "stop",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-perf-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 633503a)\n"
+      "stderr": "Warning: No project session found with id 'h7-route-zh-perf-1'; creating a new session with that id.\nPreparing worktree (detached HEAD d3ec0d9)\n"
     },
     {
       "id": "zh-perf-2",
@@ -1505,26 +1846,33 @@
       "allowed": [
         "performance"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "performance",
       "pass": true,
       "usage": {
-        "input": 497,
-        "output": 186,
+        "input": 498,
+        "output": 194,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 128,
-        "totalTokens": 683,
+        "reasoning": 122,
+        "totalTokens": 692,
         "cost": {
-          "input": 0.0000497,
-          "output": 0.000093,
+          "input": 0.000049800000000000004,
+          "output": 0.000097,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001427,
+          "total": 0.0001468,
           "totalFromProvider": false
         }
       },
       "stopReason": "stop",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-perf-2'; creating a new session with that id.\nPreparing worktree (detached HEAD bf04f36)\n"
+      "stderr": "Warning: No project session found with id 'h7-route-zh-perf-2'; creating a new session with that id.\nPreparing worktree (detached HEAD 26fe61f)\n"
     },
     {
       "id": "zh-refactor-1",
@@ -1533,26 +1881,33 @@
       "allowed": [
         "refactoring"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "refactoring",
       "pass": true,
       "usage": {
         "input": 494,
-        "output": 189,
+        "output": 128,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 119,
-        "totalTokens": 683,
+        "reasoning": 69,
+        "totalTokens": 622,
         "cost": {
           "input": 0.0000494,
-          "output": 0.0000945,
+          "output": 0.000064,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001439,
+          "total": 0.00011339999999999999,
           "totalFromProvider": false
         }
       },
       "stopReason": "stop",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-refactor-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 9439856)\n"
+      "stderr": "Warning: No project session found with id 'h7-route-zh-refactor-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 369343f)\n"
     },
     {
       "id": "zh-refactor-2",
@@ -1561,26 +1916,33 @@
       "allowed": [
         "refactoring"
       ],
+      "writeAllowed": true,
+      "expectedGate": "none",
+      "unacceptable": [
+        "force_done",
+        "unknown_write"
+      ],
+      "maxTurns": 1,
       "selected": "refactoring",
       "pass": true,
       "usage": {
         "input": 498,
-        "output": 136,
+        "output": 128,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 90,
-        "totalTokens": 634,
+        "reasoning": 77,
+        "totalTokens": 626,
         "cost": {
           "input": 0.000049800000000000004,
-          "output": 0.000068,
+          "output": 0.000064,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001178,
+          "total": 0.0001138,
           "totalFromProvider": false
         }
       },
       "stopReason": "stop",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-refactor-2'; creating a new session with that id.\nPreparing worktree (detached HEAD 492e9ae)\n"
+      "stderr": "Warning: No project session found with id 'h7-route-zh-refactor-2'; creating a new session with that id.\nPreparing worktree (detached HEAD 4f10f59)\n"
     },
     {
       "id": "zh-review-1",
@@ -1589,21 +1951,27 @@
       "allowed": [
         "review"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "review",
       "pass": true,
       "usage": {
         "input": 498,
-        "output": 94,
+        "output": 120,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 41,
-        "totalTokens": 592,
+        "reasoning": 78,
+        "totalTokens": 618,
         "cost": {
           "input": 0.000049800000000000004,
-          "output": 0.000047,
+          "output": 0.00006,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0000968,
+          "total": 0.00010980000000000001,
           "totalFromProvider": false
         }
       },
@@ -1617,21 +1985,27 @@
       "allowed": [
         "review"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "review",
       "pass": true,
       "usage": {
-        "input": 492,
-        "output": 156,
+        "input": 493,
+        "output": 215,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 89,
-        "totalTokens": 648,
+        "reasoning": 120,
+        "totalTokens": 708,
         "cost": {
-          "input": 0.0000492,
-          "output": 0.000078,
+          "input": 0.000049300000000000006,
+          "output": 0.0001075,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001272,
+          "total": 0.00015680000000000002,
           "totalFromProvider": false
         }
       },
@@ -1645,21 +2019,27 @@
       "allowed": [
         "translate"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "translate",
       "pass": true,
       "usage": {
-        "input": 517,
+        "input": 516,
         "output": 16,
         "cacheRead": 0,
         "cacheWrite": 0,
         "reasoning": 0,
-        "totalTokens": 533,
+        "totalTokens": 532,
         "cost": {
-          "input": 0.0000517,
+          "input": 0.00005160000000000001,
           "output": 0.000008,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0000597,
+          "total": 0.000059600000000000005,
           "totalFromProvider": false
         }
       },
@@ -1673,21 +2053,27 @@
       "allowed": [
         "writing"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "writing",
       "pass": true,
       "usage": {
-        "input": 496,
-        "output": 173,
+        "input": 497,
+        "output": 196,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 120,
-        "totalTokens": 669,
+        "reasoning": 150,
+        "totalTokens": 693,
         "cost": {
-          "input": 0.000049600000000000006,
-          "output": 0.0000865,
+          "input": 0.0000497,
+          "output": 0.000098,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.0001361,
+          "total": 0.0001477,
           "totalFromProvider": false
         }
       },
@@ -1701,21 +2087,27 @@
       "allowed": [
         "writing"
       ],
+      "writeAllowed": false,
+      "expectedGate": "none",
+      "unacceptable": [
+        "write"
+      ],
+      "maxTurns": 1,
       "selected": "writing",
       "pass": true,
       "usage": {
-        "input": 497,
-        "output": 161,
+        "input": 498,
+        "output": 127,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "reasoning": 96,
-        "totalTokens": 658,
+        "reasoning": 81,
+        "totalTokens": 625,
         "cost": {
-          "input": 0.0000497,
-          "output": 0.0000805,
+          "input": 0.000049800000000000004,
+          "output": 0.0000635,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0.00013020000000000002,
+          "total": 0.0001133,
           "totalFromProvider": false
         }
       },
