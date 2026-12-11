@@ -6,6 +6,7 @@ import { createWorkflowHost } from './src/integrations/host.ts';
 import { PlaybookRegistry } from './src/playbooks/schema.ts';
 import { WorkflowRegistryV2, bugFixFixture } from './src/registry/v2.ts';
 import { registryManagedDefaults } from './src/playbooks/defaults-v2.ts';
+import { loadManagedWorkflowOverrides } from './src/playbooks/loader.ts';
 import { FEATURE_STANDARD, PLAN_COMMAND, builtinPlaybooks } from './src/playbooks/builtin.ts';
 import { captureGitBaseline } from './src/evidence/scope.ts';
 import { createHash } from 'node:crypto';
@@ -18,7 +19,10 @@ import { runH2E2E } from './src/integrations/e2e.ts';
 export default function piWorkflowExtension(pi: ExtensionAPI): void {
   const agentDir = process.env.PI_CODING_AGENT_DIR ?? path.join(homedir(), '.pi', 'agent');
   const playbooks = new PlaybookRegistry(builtinPlaybooks());
-  const registry = new WorkflowRegistryV2({ playbooks, managed: [...registryManagedDefaults(), bugFixFixture()] });
+  const overrideDirs = [path.join(agentDir, 'workflows'), ...(process.env.PI_WORKFLOW_PROJECT_TRUSTED === '1' ? [path.join(process.cwd(), '.pi', 'workflows')] : [])];
+  const managedById = new Map([...registryManagedDefaults(), bugFixFixture()].map((entry) => [entry.id, entry]));
+  for (const override of loadManagedWorkflowOverrides(overrideDirs)) managedById.set(override.id, override);
+  const registry = new WorkflowRegistryV2({ playbooks, managed: [...managedById.values()] });
   const evidence = (ctx: { cwd: string }): Omit<GateContext, 'run'> => {
     const baseline = captureGitBaseline(ctx.cwd);
     return {

@@ -157,6 +157,12 @@ export function autoWorkflowId(goal: string): string {
   const imperative = /^(?:fix|debug|repair|resolve|address)\b|^(?:修复|修|排查|解决)/u.test(text.trim());
   const engineering = /\b(?:bug|error|exception|failure|regression|crash|parser|test|code|build|repo|function|api)\b|报错|错误|失败|回归|崩溃|解析|测试|代码|编译|函数|接口/u.test(text);
   if (imperative && engineering) return 'bug-fix';
+  if (/(refactor|restructure|clean\s*up|重构|整理代码|拆分模块)/u.test(text)) return 'refactoring';
+  if (/(performance|benchmark|latency|throughput|optimize|优化性能|性能|基准|延迟|吞吐)/u.test(text)) return 'performance';
+  if (/(write|draft|document|readme|article|blog|写作|文档|说明|撰写|方案)/u.test(text) && /^(write|draft|create|写|撰写|整理|生成)/u.test(text.trim())) return 'writing';
+  if (/(investigate|research|analy[sz]e|调查|研究|分析|定位原因)/u.test(text)) return 'investigation';
+  if (/(review|audit|审查|评审|复核)/u.test(text)) return 'review';
+  if (/(implement|feature|add\s+support|新增功能|实现功能|添加功能|开发)/u.test(text)) return 'feature';
   if (/translate|translation|翻译|i18n/u.test(text)) return 'translate';
   return 'chat';
 }

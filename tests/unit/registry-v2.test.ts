@@ -47,3 +47,12 @@ test('[V09] ordinary questions with fix/error do not auto-activate Bug Fix', () 
   assert.equal(autoWorkflowId('fix the broken parser'), 'bug-fix');
   assert.equal(autoWorkflowId('修复解析错误'), 'bug-fix');
 });
+
+test('[H4-05] auto router selects the six non-chat managed families', () => {
+  assert.equal(autoWorkflowId('implement a new feature for export'), 'feature');
+  assert.equal(autoWorkflowId('refactor the parser module'), 'refactoring');
+  assert.equal(autoWorkflowId('optimize performance and benchmark latency'), 'performance');
+  assert.equal(autoWorkflowId('write a README document'), 'writing');
+  assert.equal(autoWorkflowId('investigate the root cause'), 'investigation');
+  assert.equal(autoWorkflowId('review this changeset'), 'review');
+});
