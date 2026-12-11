@@ -1,10 +1,81 @@
 {
-  "generatedAt": "2026-12-11T08:15:51.230Z",
-  "workflowHead": "b637182c3848b2aa37eb9787c19d93e8a9180216",
+  "generatedAt": "2026-12-11T09:51:49.406Z",
+  "workflowHead": "ce181cf56af8dddf9fbc62fb4cfea365e08b6ea8",
   "subagentsHead": "b784955ef5e19fea212cd0d581052db330ad70a8",
   "bundles": {
-    "workflow": "60712dc84d77b973c9d02e18d6f05a306979a0173ceb81e4b0a847e64c6b4cb7",
-    "subagents": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451"
+    "workflow": "c73fa81b0eb5d7c52ca0654b025388ce8cd1022937a06e774699fe1438b72670",
+    "subagents": "ccb276fda6133614c990ea555b72ab1308a55f1a41650eb7f7d55ee00bf5b349"
+  },
+  "candidate": {
+    "generatedAt": "2026-12-11T09:49:44.472Z",
+    "packages": {
+      "workflow": {
+        "version": "0.2.0",
+        "gitHead": "ce181cf56af8dddf9fbc62fb4cfea365e08b6ea8",
+        "sha256": "c73fa81b0eb5d7c52ca0654b025388ce8cd1022937a06e774699fe1438b72670",
+        "tarball": "jackice-pi-workflow-0.2.0.tgz"
+      },
+      "subagents": {
+        "version": "0.3.15",
+        "gitHead": "b784955ef5e19fea212cd0d581052db330ad70a8",
+        "sha256": "ccb276fda6133614c990ea555b72ab1308a55f1a41650eb7f7d55ee00bf5b349",
+        "tarball": "jackice-pi-subagents-0.3.15.tgz"
+      },
+      "gate": {
+        "version": "0.2.3",
+        "gitHead": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
+        "sha256": "a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d",
+        "tarball": "jackice-pi-approval-gate-0.2.3.tgz"
+      },
+      "todo": {
+        "version": "0.1.4",
+        "gitHead": "232f5f600a6dd20c2e1db0de64221ef03a4d4c30",
+        "sha256": "82b59e0e4005d4f4119328185f9d57b35d065cf052f912c0896d8ccf7685401d",
+        "tarball": "jackice-pi-session-todo-0.1.4.tgz"
+      }
+    },
+    "entries": [
+      "/tmp/h6-03-82976-1796982581160/workflow-extract/package/bundle/index.js",
+      "/tmp/h6-03-82976-1796982581160/subagents-extract/package/bundle/index.js",
+      "/tmp/h6-03-82976-1796982581160/gate-extract/package/index.ts",
+      "/tmp/h6-03-82976-1796982581160/todo-extract/package/index.ts"
+    ],
+    "commands": [
+      "session-todo",
+      "subagents",
+      "workflow"
+    ],
+    "toolNames": [
+      "bash",
+      "session_todo",
+      "task",
+      "workflow"
+    ],
+    "taskProperties": [
+      "action",
+      "agent",
+      "attemptId",
+      "delegationId",
+      "goal",
+      "message",
+      "mode",
+      "runId",
+      "task",
+      "tasks",
+      "workspaceRef"
+    ],
+    "checks": {
+      "noLoadErrors": true,
+      "noLoadWarnings": true,
+      "workflowTool": true,
+      "workflowCommand": true,
+      "subagentsCommand": true,
+      "sessionTodoTool": true,
+      "noLegacyTaskFields": true,
+      "isolatedAgentDir": true,
+      "statusAccepted": true
+    },
+    "allPassed": true
   },
   "tests": {
     "workflow": "0",
@@ -14,73 +85,67 @@
   },
   "evidence": [
     {
-      "id": "workflowTests",
-      "path": "docs/acceptance/2026-12-11-h7/preflight/workflow-tests.log",
-      "sha256": "c6c923cdec22b87f9e130eeb80e12510a23c38ac0a0a080402cbe9f17f491dda"
+      "path": "2026-12-11-h7/preflight/preflight.json",
+      "sha256": "3f414c16ad50e9d4a303067c6e5963042b4e42a0af491c81bdbbe5ea6fd14886"
     },
     {
-      "id": "workflowTestsExit",
-      "path": "docs/acceptance/2026-12-11-h7/preflight/workflow-tests.exit",
+      "path": "2026-12-11-h7/preflight/architecture.json",
+      "sha256": "cbc7bdb3aece2daa9c7a57af3e35277204a7d142f484f8813c5df37a9aa8d69b"
+    },
+    {
+      "path": "2026-12-11-h7/preflight/workflow-tests.log",
+      "sha256": "9f911680af7bed5f6e172493e22260ed86b388a6d3b7688869c9ccb242cefb69"
+    },
+    {
+      "path": "2026-12-11-h7/preflight/workflow-tests.exit",
       "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
     },
     {
-      "id": "workflowTsc",
-      "path": "docs/acceptance/2026-12-11-h7/preflight/workflow-tsc.log",
+      "path": "2026-12-11-h7/preflight/workflow-tsc.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "id": "workflowTscExit",
-      "path": "docs/acceptance/2026-12-11-h7/preflight/workflow-tsc.exit",
+      "path": "2026-12-11-h7/preflight/workflow-tsc.exit",
       "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
     },
     {
-      "id": "subagentsTests",
-      "path": "docs/acceptance/2026-12-11-h7/preflight/subagents-tests.log",
-      "sha256": "56e1771efad5876763a8e3dcaa8a6e40bcd5983c280f82be2593c516b2b259db"
+      "path": "2026-12-11-h7/preflight/subagents-tests.log",
+      "sha256": "256c0dcbbb5b0ed8c659054053d8ad73d6f8ee1dcf1b7cf0b53a1613c2d629a3"
     },
     {
-      "id": "subagentsTestsExit",
-      "path": "docs/acceptance/2026-12-11-h7/preflight/subagents-tests.exit",
+      "path": "2026-12-11-h7/preflight/subagents-tests.exit",
       "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
     },
     {
-      "id": "subagentsTsc",
-      "path": "docs/acceptance/2026-12-11-h7/preflight/subagents-tsc.log",
+      "path": "2026-12-11-h7/preflight/subagents-tsc.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "id": "subagentsTscExit",
-      "path": "docs/acceptance/2026-12-11-h7/preflight/subagents-tsc.exit",
+      "path": "2026-12-11-h7/preflight/subagents-tsc.exit",
       "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
     },
     {
-      "id": "performance",
-      "path": "docs/acceptance/2026-12-11-h7/preflight/performance.json",
-      "sha256": "33a93cf90c9efb7e7c8a2443c24526c46df8c774c48e979d817569df946e7306"
+      "path": "2026-12-11-h7/preflight/performance.json",
+      "sha256": "d5cd1be30d1cae9d70bb1ff51549b3ecba41bff0b00823cafcee2b1e3eecb246"
     },
     {
-      "id": "performanceExit",
-      "path": "docs/acceptance/2026-12-11-h7/preflight/performance.exit",
+      "path": "2026-12-11-h7/preflight/performance.exit",
       "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
     },
     {
-      "id": "candidate",
-      "path": "docs/acceptance/2026-12-11-h6/h6-03/result.json",
-      "sha256": "5bd7b5cac59d7babfbd1ef2a0b87ab3f3b5e7231e5d71329559b8442f5e3bb43"
+      "path": "2026-12-11-h7/candidate/result.json",
+      "sha256": "49dabee8eb5ad5f201b9a05028d05d54792fe3c16a4ea811431c98b9303dfe47"
     },
     {
-      "id": "crashMatrix",
-      "path": "docs/acceptance/2026-12-11-h5/crash/matrix.json",
+      "path": "2026-12-11-h5/crash/matrix.json",
       "sha256": "7573b56d704e7d85e59f070fcbc91277995aca08c28d36b1d43bde5f807cfb5b"
     },
     {
-      "id": "ui",
-      "path": "docs/acceptance/2026-12-11-h5/ui/result.json",
+      "path": "2026-12-11-h5/ui/result.json",
       "sha256": "d17c35e6558fe7652392a309d8cfcc8680d6d1939a85376ec983888717f23016"
     },
     {
-      "id": "longTask",
-      "path": "docs/acceptance/2026-12-11-h5/performance/long-300.json",
+      "path": "2026-12-11-h5/performance/long-300.json",
       "sha256": "7078355ededafe038d7ac2e0aeacada2739701c94552857a5cf9252c3788f43a"
     }
   ]
