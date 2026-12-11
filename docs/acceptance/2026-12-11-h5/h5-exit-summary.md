@@ -29,6 +29,10 @@
 - CI run `48723826094`: macOS + Ubuntu success
 - H5-04/H5-05 independent reviews: READY
 
+## Review
+
+Independent final review: **READY**, no remaining P0/P1. See `review/h5-exit-review.md`.
+
 ## Residuals outside H5 Exit
 
 - Real token usage/cost needs H7-02 model authorization.
