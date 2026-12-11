@@ -1,0 +1,74 @@
+{
+  "generatedAt": "2026-12-11T07:39:16.219Z",
+  "production": "/Users/jackice/.pi/agent",
+  "candidate": {
+    "workflow": {
+      "version": "0.2.0",
+      "sha256": "c874258165f0d3b26c3646cea58671841de2092969008df009abb3ea3ed9463d",
+      "tarball": "jackice-pi-workflow-0.2.0.tgz"
+    },
+    "subagents": {
+      "version": "0.3.15",
+      "sha256": "ccb276fda6133614c990ea555b72ab1308a55f1a41650eb7f7d55ee00bf5b349",
+      "tarball": "jackice-pi-subagents-0.3.15.tgz"
+    },
+    "gate": {
+      "version": "0.2.3",
+      "sha256": "a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d",
+      "tarball": "jackice-pi-approval-gate-0.2.3.tgz"
+    },
+    "todo": {
+      "version": "0.1.4",
+      "sha256": "82b59e0e4005d4f4119328185f9d57b35d065cf052f912c0896d8ccf7685401d",
+      "tarball": "jackice-pi-session-todo-0.1.4.tgz"
+    }
+  },
+  "candidateInspect": {
+    "errors": 0,
+    "warnings": 0,
+    "properties": [
+      "action",
+      "agent",
+      "attemptId",
+      "delegationId",
+      "goal",
+      "message",
+      "mode",
+      "runId",
+      "task",
+      "tasks",
+      "workspaceRef"
+    ],
+    "errorMessages": [],
+    "warningsMessages": []
+  },
+  "oldInspect": {
+    "errors": 0,
+    "warnings": 0,
+    "properties": [
+      "action",
+      "agent",
+      "attemptId",
+      "delegationId",
+      "deliveryId",
+      "goal",
+      "message",
+      "mode",
+      "runId",
+      "task",
+      "tasks",
+      "workspaceRef"
+    ],
+    "errorMessages": [],
+    "warningsMessages": []
+  },
+  "checks": {
+    "candidateHasNoLegacyFields": true,
+    "candidateLoadsClean": true,
+    "oldHasLegacyFields": true,
+    "oldLoadsClean": true,
+    "v2DataPreserved": true,
+    "newTreePreserved": true
+  },
+  "allPassed": true
+}
