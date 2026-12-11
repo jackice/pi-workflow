@@ -1,0 +1,69 @@
+{
+  "generatedAt": "2026-12-11T09:34:03.742Z",
+  "model": "openai-codex/gpt-6-luna",
+  "steps": [
+    {
+      "name": "chat-default",
+      "before": 0,
+      "after": 0,
+      "responses": [
+        true
+      ]
+    },
+    {
+      "name": "use-translate",
+      "before": 0,
+      "after": 0,
+      "responses": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "pin-translate",
+      "before": 0,
+      "after": 0,
+      "responses": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "plan-on",
+      "before": 0,
+      "after": 0,
+      "responses": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "override-chat",
+      "before": 0,
+      "after": 0,
+      "responses": [
+        true
+      ]
+    }
+  ],
+  "selections": [
+    "chat",
+    "chat",
+    "translate",
+    "translate",
+    "chat"
+  ],
+  "checks": {
+    "chatNoRun": true,
+    "translateExplicit": true,
+    "pinTranslate": true,
+    "planNoRun": true,
+    "planInjected": true,
+    "overrideChatInjected": true,
+    "noRuns": true
+  },
+  "allPassed": true,
+  "stderr": "Warning: No project session found with id 'h7-chat-plan'; creating a new session with that id.\n"
+}

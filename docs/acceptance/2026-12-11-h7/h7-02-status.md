@@ -22,4 +22,4 @@ H7-02: **IN_PROGRESS**.
 
 Feature Simple/Complex, Bug Fix, Writing content+review, Investigation, and 61×2 routing completed.
 
-Remaining: Chat/Plan/Dual-Pass; managed Writing workflow not re-run.
+Chat/override/use/pin/Plan real-host fixture completed. Dual-Pass Review remains blocked by missing executable orchestration; managed Writing workflow not re-run.
