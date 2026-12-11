@@ -51,4 +51,4 @@ Evidence: `offline-close.json`.
 
 ## Status
 
-H6-01 preflight unblocked. Production package/config switch is not performed; that remains H6-03/H6-04.
+H6-01 baseline frozen; production package/config switch remains H6-03/H6-04.

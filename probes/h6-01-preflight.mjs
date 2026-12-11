@@ -7,7 +7,8 @@ const settings = read(path.join(agentDir, 'settings.json')) ?? {};
 const packages = [];
 for (const source of settings.packages ?? []) {
   if (!String(source).startsWith('npm:')) continue;
-  const name = String(source).slice(4);
+  const spec = String(source).slice(4);
+  const name = spec.startsWith('@') ? spec.split('@').slice(0, 2).join('@') : spec.split('@')[0];
   const pkg = read(path.join(agentDir, 'npm/node_modules', name, 'package.json'));
   packages.push({ source, name, version: pkg?.version ?? 'missing' });
 }
