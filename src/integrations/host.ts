@@ -138,7 +138,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     state.todoBridge?.apply(event);
   });
 
-  const sourceOf = (workflowId: string): 'package' | 'global' | 'project' => deps.definitionSources?.get(workflowId) ?? 'package';
+  const sourceOf = (workflowId: string): 'package' | 'global' | 'project' => deps.definitionSources?.get(workflowId) ?? deps.definitionSources?.get(workflowId.replace(/-(?:simple|standard|complex)$/u, '')) ?? 'package';
   const describe = (run: WorkflowRun): string => `${run.mode}/${run.risk} ${run.status} @ ${run.cursor.stageId} · source=${sourceOf(run.playbookId)}`;
   const publishProjection = (ctx: HostContext): void => {
     if (state.store === undefined || state.playbook === undefined || pi.events === undefined) return;

@@ -1206,7 +1206,7 @@ test('[H5-05/V21] status and projection show definition source', async () => {
     playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
     defaultPlaybookId: 'feature-standard',
     planPlaybookId: 'plan-command',
-    definitionSources: new Map([['feature-standard', 'project']]),
+    definitionSources: new Map([['feature', 'project']]),
   });
   const ctx = { cwd: '/tmp/work', hasUI: true, sessionManager: { getSessionId: () => 'source-session' }, ui: { setStatus: (key: string, text: string | undefined) => statuses.push([key, text]), notify: () => {} } } as never;
   try {
