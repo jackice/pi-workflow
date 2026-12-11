@@ -481,7 +481,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           state.explicitSelection = undefined;
           const selected = explicit === undefined ? undefined : deps.registry?.get(explicit);
           if (explicit !== undefined && selected?.kind !== 'managed') throw new Error(`unknown managed workflow: ${explicit}`);
-          await create({ goal: rest.join(' ').trim() || 'unspecified goal', plan: false, ...(selected?.kind === 'managed' ? { playbookId: selected.playbook.id } : {}) }, ctx);
+          await create({ goal: rest.join(' ').trim() || 'unspecified goal', plan: false, ...(selected?.kind === 'managed' ? { playbookId: selected.playbook.id, modeOverride: selected.playbook.mode } : {}) }, ctx);
           ctx.ui?.notify?.('workflow started', 'info');
           return;
         }

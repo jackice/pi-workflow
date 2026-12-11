@@ -1,0 +1,63 @@
+{
+  "generatedAt": "2026-12-11T11:17:40.919Z",
+  "model": "openai-codex/gpt-6-luna",
+  "steps": [
+    {
+      "name": "start",
+      "runs": 1
+    },
+    {
+      "name": "artifact"
+    },
+    {
+      "name": "advance-1"
+    },
+    {
+      "name": "advance-2"
+    }
+  ],
+  "runId": "0e7a52be-4856-4e96-839b-3fabcf9cecbc",
+  "state": {
+    "version": 1,
+    "id": "0e7a52be-4856-4e96-839b-3fabcf9cecbc",
+    "sessionId": "h7-managed-writing",
+    "revision": 3,
+    "status": "blocked",
+    "mode": "writing",
+    "risk": "standard",
+    "playbookId": "writing-standard",
+    "playbookDigest": "8e1a323ddf87f724d3950fb82c7773fc7f0ea3c5f500c644ceba4d070889f132",
+    "goal": "draft an offline recovery note",
+    "cursor": {
+      "stageId": "draft",
+      "step": "enter",
+      "round": 0
+    },
+    "tasks": [],
+    "approvals": [],
+    "evidenceIds": [],
+    "intents": [],
+    "receipts": [],
+    "maxAgentAttempts": 64,
+    "budget": {
+      "admitted": 0,
+      "reserved": 0
+    },
+    "pendingHandoff": {
+      "requestId": "call_185bbd64420444b295f7bcf509b7ef21|fc_04c31712410ac525016b1bdbd105ac87d286ca89ab7327cad0",
+      "stageId": "draft",
+      "step": "advance",
+      "originRevision": 1
+    },
+    "blockReason": "G3:blocked:SNAPSHOT_MISSING;repair:round-2"
+  },
+  "artifacts": [],
+  "checks": {
+    "runCreated": true,
+    "writingMode": true,
+    "artifactWritten": false,
+    "advanced": false
+  },
+  "allPassed": false,
+  "stderr": "Warning: No project session found with id 'h7-managed-writing'; creating a new session with that id.\n"
+}

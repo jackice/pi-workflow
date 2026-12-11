@@ -24,4 +24,4 @@ Feature Simple/Complex, Bug Fix, Writing content+review, Investigation, and 61×
 
 All H7-02 fixtures completed: Feature, Bug Fix, Writing content+review, Investigation, 61×2 routing, Chat/override/use/pin/Plan, Dual-Pass state + real reviewers.
 
-Frozen candidate Feature/Bug/Routing/Chat-Plan rerun: PASS. Remaining: managed Writing, managed Investigation, host Dual-Pass.
+Frozen candidate Feature/Bug/Routing/Chat-Plan rerun: PASS. Managed Writing attempted but blocked at draft check gate; managed Investigation and host Dual-Pass remain open.
