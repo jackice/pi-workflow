@@ -47,7 +47,7 @@
         },
         {
           "path": "2026-12-11-h7/preflight/workflow-tests.log",
-          "sha256": "9f911680af7bed5f6e172493e22260ed86b388a6d3b7688869c9ccb242cefb69"
+          "sha256": "8d12017835805c018c5657f4d99b7ed43c251b14a135ecd7f37ad0a7d6297d40"
         },
         {
           "path": "2026-12-11-h7/preflight/workflow-tests.exit",
@@ -87,7 +87,7 @@
         },
         {
           "path": "2026-12-11-h7/candidate/result.json",
-          "sha256": "f3c7d4941518dce6587153e7633a342e2d34488dd4c8998112064b0611bb55e8"
+          "sha256": "f17535950aee8346be8802829edfa9aeb988b559d5f4fc13157a5cda1ea2d87f"
         },
         {
           "path": "2026-12-11-h5/crash/matrix.json",
@@ -107,8 +107,45 @@
       "id": "H7-02",
       "phase": "candidate",
       "requiredAt": "H7-02",
-      "status": "NOT_RUN",
-      "reason": "candidate_rebind_required"
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "2026-12-11-h7/h7-02/final-feature/result.json",
+          "sha256": "cc75ba4b987e46d1c30ed633ec584a841da2ca9f7b75b9cb247088da302279d8"
+        },
+        {
+          "path": "2026-12-11-h7/h7-02/final-bug/result.json",
+          "sha256": "950f745f7e58971cc5198d9ed0d0d0b92b2b5979b348d60a84f6c0b6825c510d"
+        },
+        {
+          "path": "2026-12-11-h7/h7-02/routing/openai-codex-gpt-6-luna.json",
+          "sha256": "e8fc587e9210e7f85b8506c6496c59f90f5d0c902c790f23334fce5d22a52c79"
+        },
+        {
+          "path": "2026-12-11-h7/h7-02/routing/openai-codex-gpt-6-1-sol.json",
+          "sha256": "8c05ff9e8b2e831935f199e7147cd1635948d013750a6845228258fc44ba7c7e"
+        },
+        {
+          "path": "2026-12-11-h7/h7-02/chat-plan/result.json",
+          "sha256": "a6fbd0cadc1614835f1dfae1330dd156a9d76456cb884855a14b0f03d44cb41f"
+        },
+        {
+          "path": "2026-12-11-h7/h7-02/managed-writing/result.json",
+          "sha256": "20db0e46459c31424bf125f88526ae1be2e44caea9443a480daea361b3204aab"
+        },
+        {
+          "path": "2026-12-11-h7/h7-02/managed-investigation/result.json",
+          "sha256": "bde2cf1389dcb60f71fad4955ebb1a4dbd67db8ed335968f6241942e18c0334d"
+        },
+        {
+          "path": "2026-12-11-h7/h7-02/host-dual-pass/result.json",
+          "sha256": "9e30e4c56d8b0b9791f13d4b29056121acc0ba087b4b88274bb7e3c57abe5590"
+        },
+        {
+          "path": "2026-12-11-h7/h7-02/dual-pass/result.json",
+          "sha256": "4539c90a5a38ecdb5be97ceef05ff07fe2ddc90739da2281bc958af6fbd76f2b"
+        }
+      ]
     },
     {
       "id": "H7-03",

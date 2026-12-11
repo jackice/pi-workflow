@@ -2,20 +2,20 @@
   "model": "openai-codex/gpt-6.1-sol",
   "role": "independent",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks the safeguards and operational detail required for a safe production migration.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No pre-production validation, backup, or verified restore procedure is specified before changing production.\"},{\"severity\":\"high\",\"message\":\"Rollback by reversing migration order is not sufficient: schema changes may be irreversible or destroy data. Define and test explicit rollback or recovery steps.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are stopped or in-flight transactions are drained. Specify how writes are quiesced and consistency maintained.\"},{\"severity\":\"high\",\"message\":\"No migration success checks, data-integrity validation, or criteria for safely restarting workers are defined.\"},{\"severity\":\"medium\",\"message\":\"The plan does not assess migration duration, database locking, application compatibility, or acceptable downtime.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production migration and a reliable rollback strategy.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No staging validation, backup with tested restoration, or assessment of data loss, locking, and migration duration is specified before changing production.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are stopped or in-flight work is drained; application traffic and other writers remain unaddressed.\"},{\"severity\":\"high\",\"message\":\"Reversing migration steps is not a sufficient rollback strategy: operations may be irreversible or lose data, and partial failures require explicit recovery procedures.\"},{\"severity\":\"medium\",\"message\":\"No schema/application compatibility checks, post-migration validation, monitoring, or criteria for safely restarting workers are defined.\"}]}",
   "usage": {
     "input": 503,
-    "output": 177,
+    "output": 163,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 680,
+    "totalTokens": 666,
     "cost": {
       "input": 0.001006,
-      "output": 0.00177,
+      "output": 0.00163,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.002776,
+      "total": 0.002636,
       "totalFromProvider": false
     }
   },
