@@ -25,6 +25,7 @@ import { AnnotateReviewCoordinator } from './annotate.ts';
 import type { GateApproval } from '../core/gates.ts';
 import type { SelectionPolicy, WorkflowRegistryV2 } from '../registry/v2.ts';
 import { buildWorkflowProjection } from './projection-v2.ts';
+import { SessionTodoBridge } from './todo-bridge.ts';
 import { SessionPreferenceStore } from '../storage/session-preferences.ts';
 import { freezeConfigManifests, readSddConfig, runSddFromConfig, scopeDigestOf, writeSddResult, type HostTaskOutcome, type SddHostConfig } from './sdd-host.ts';
 import type { SddApproval } from '../execution/sdd.ts';
@@ -122,6 +123,7 @@ export interface WorkflowHostState {
   controller?: { readonly lock: ControllerLock; readonly token: string; readonly runDir: string } | undefined;
   sddActive?: boolean;
   runtime?: { readonly owner: HostRuntimeOwner; readonly workspace?: HostRuntimeWorkspace; readonly ownerRef: string } | undefined;
+  todoBridge?: SessionTodoBridge | undefined;
 }
 
 function text(value: string, details: unknown = null, isError = false) {
@@ -130,6 +132,9 @@ function text(value: string, details: unknown = null, isError = false) {
 
 export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
   const state: WorkflowHostState = { generation: 0, approvals: [] };
+  pi.events?.on('jackice:session-todo:snapshot:v1', (event: unknown) => {
+    state.todoBridge?.apply(event);
+  });
 
   const describe = (run: WorkflowRun): string => `${run.mode}/${run.risk} ${run.status} @ ${run.cursor.stageId}`;
   const publishProjection = (ctx: HostContext): void => {
@@ -392,7 +397,11 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         if (command === 'status-json') {
           const run = current();
           if (run === undefined) throw new Error('no active workflow');
-          ctx.ui?.notify?.(JSON.stringify({ run, runtime: state.runtime, approvals: state.approvals, repair: state.repairLoop?.snapshot(), planResult: state.planResult, planGoal: state.planGoal }, null, 2), 'info');
+          ctx.ui?.notify?.(JSON.stringify({ run, runtime: state.runtime, approvals: state.approvals, repair: state.repairLoop?.snapshot(), planResult: state.planResult, planGoal: state.planGoal, manualTodo: state.todoBridge?.state }, null, 2), 'info');
+          return;
+        }
+        if (command === 'todo-status') {
+          ctx.ui?.notify?.(JSON.stringify({ manualTodo: state.todoBridge?.state }, null, 2), 'info');
           return;
         }
         if (command === 'sdd-prepare') {
@@ -937,6 +946,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
     }
     state.generation += 1;
     state.sessionId = nextSessionId;
+    state.todoBridge = new SessionTodoBridge(nextSessionId);
     try {
       const preferences = new SessionPreferenceStore(deps.agentDir, state.sessionId);
       const loaded = preferences.load();

@@ -30,9 +30,25 @@ export function createWorkflowUiModel(input: { run: WorkflowRun; todo?: { phases
   return model;
 }
 
-/** 单一 status 行；Todo 仅通过真实 pi-ui TodoView 渲染，避免重复卡片。 */
-export function renderWorkflowUi(model: WorkflowUiModel, port: UiPort, width: number): { status: string; todo: readonly string[] } {
-  port.setStatus(model.status.key, model.status.text);
-  const todo = model.todo !== undefined && port.renderTodo !== undefined ? port.renderTodo(model.todo, width) : [];
-  return { status: model.status.text, todo };
+/** 有界详情页：只切展示，不改变投影或状态。 */
+export function paginateTodoModel(model: TodoViewModelV1, options: { page?: number; pageSize?: number } = {}): { page: number; totalPages: number; totalTasks: number; phases: TodoViewModelV1['phases']; currentTaskId?: string } {
+  const size = Math.max(1, Math.floor(options.pageSize ?? 50));
+  const tasks = model.phases.flatMap((phase) => phase.tasks.map((task) => ({ phase, task })));
+  const totalPages = Math.max(1, Math.ceil(tasks.length / size));
+  const page = Math.min(Math.max(0, Math.floor(options.page ?? 0)), totalPages - 1);
+  const slice = tasks.slice(page * size, page * size + size);
+  const phases = model.phases.map((phase) => ({ ...phase, tasks: slice.filter((entry) => entry.phase.id === phase.id).map((entry) => entry.task) })).filter((phase) => phase.tasks.length > 0);
+  const visible = new Set(slice.map((entry) => entry.task.id));
+  return { page, totalPages, totalTasks: tasks.length, phases, ...(model.currentTaskId !== undefined && visible.has(model.currentTaskId) ? { currentTaskId: model.currentTaskId } : {}) };
+}
+
+/** 单一 status 行;Todo 仅通过真实 pi-ui TodoView 渲染,避免重复卡片。 */
+export function renderWorkflowUi(model: WorkflowUiModel, port: UiPort, width: number): { status: string; todo: readonly string[]; errors: readonly string[] } {
+  const errors: string[] = [];
+  try { port.setStatus(model.status.key, model.status.text); } catch (error) { errors.push(`status: ${error instanceof Error ? error.message : String(error)}`); }
+  let todo: readonly string[] = [];
+  if (model.todo !== undefined && port.renderTodo !== undefined) {
+    try { todo = port.renderTodo(model.todo, width); } catch (error) { errors.push(`todo: ${error instanceof Error ? error.message : String(error)}`); }
+  }
+  return { status: model.status.text, todo, errors };
 }

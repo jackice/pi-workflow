@@ -33,3 +33,29 @@ test('[H5-01] Todo projection becomes a read-only HUD model without duplicate ca
   assert.deepEqual(statuses, [['workflow', model.status.text]]);
   assert.deepEqual(rendered.todo, ['w=80:1']);
 });
+
+test('[H5-01/A35] detail pagination is bounded and UI failure never mutates state', async () => {
+  const { paginateTodoModel } = await import('../../src/integrations/ui-model.ts');
+  const model = {
+    mode: 'serial' as const,
+    phases: [{ id: 'p1', name: 'P', tasks: Array.from({ length: 100 }, (_, index) => ({ id: `t${index}`, content: `task ${index}`, status: 'pending' as const })) }],
+    currentTaskId: 't75',
+  };
+  const page = paginateTodoModel(model, { page: 3, pageSize: 25 });
+  assert.equal(page.page, 3);
+  assert.equal(page.totalPages, 4);
+  assert.equal(page.totalTasks, 100);
+  assert.deepEqual(page.phases[0]?.tasks.map((task) => task.id), Array.from({ length: 25 }, (_, index) => `t${75 + index}`));
+  assert.equal(page.currentTaskId, 't75');
+  assert.equal(model.phases[0]?.tasks.length, 100);
+
+  const failures: string[] = [];
+  const rendered = renderWorkflowUi(createWorkflowUiModel({ run: run(), todo: { phases: [{ id: 'p1', name: 'P', tasks: [{ id: 't1', content: 'x', status: 'pending' }] }] } }), {
+    setStatus: () => { throw new Error('status down'); },
+    renderTodo: () => { throw new Error('todo down'); },
+  }, 80);
+  failures.push(...rendered.errors);
+  assert.equal(rendered.status.includes('coding/standard'), true);
+  assert.deepEqual(rendered.todo, []);
+  assert.deepEqual(failures, ['status: status down', 'todo: todo down']);
+});

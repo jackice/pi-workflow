@@ -1,0 +1,17 @@
+{"ms":0,"event":"extension_load","pid":44257}
+{"ms":20,"event":"faux_registered","responses":2}
+{"ms":384,"event":"session_start","reason":"startup"}
+{"ms":797,"event":"tool_execution_start","toolName":"h5_manual_todo","toolCallId":"tool:1796964567638:dg09g5l5nd7","args":{}}
+{"ms":798,"event":"tool_call","toolName":"h5_manual_todo","toolCallId":"tool:1796964567638:dg09g5l5nd7"}
+{"ms":798,"event":"tool_execution_start","toolName":"session_todo","toolCallId":"tool:1796964567638:dg09g5l5nd7/1","args":{"action":"init","phases":[{"name":"Phase","tasks":[{"content":"manual task"}]}]}}
+{"ms":800,"event":"tool_call","toolName":"session_todo","toolCallId":"tool:1796964567638:dg09g5l5nd7/1"}
+{"ms":800,"event":"tool_result","toolName":"session_todo","isError":false,"toolCallId":"tool:1796964567638:dg09g5l5nd7/1","text":"initialized session todo (1 tasks)\nPhase (0/1) [p-3d6e9ce2]\n  ○ t-01c38b55 manual task\ntotal=1 pending=1 in_progress=0 completed=0 abandoned=0 revision=1"}
+{"ms":801,"event":"tool_execution_end","toolName":"session_todo","toolCallId":"tool:1796964567638:dg09g5l5nd7/1","isError":false}
+{"ms":801,"event":"tool_execution_start","toolName":"session_todo","toolCallId":"tool:1796964567638:dg09g5l5nd7/2","args":{"action":"done","taskId":"t-01c38b55"}}
+{"ms":801,"event":"tool_call","toolName":"session_todo","toolCallId":"tool:1796964567638:dg09g5l5nd7/2"}
+{"ms":801,"event":"tool_result","toolName":"session_todo","isError":false,"toolCallId":"tool:1796964567638:dg09g5l5nd7/2","text":"completed t-01c38b55\nPhase (1/1) [p-3d6e9ce2]\n  ✓ t-01c38b55 manual task\ntotal=1 pending=0 in_progress=0 completed=1 abandoned=0 revision=2"}
+{"ms":801,"event":"tool_execution_end","toolName":"session_todo","toolCallId":"tool:1796964567638:dg09g5l5nd7/2","isError":false}
+{"ms":801,"event":"tool_result","toolName":"h5_manual_todo","isError":false,"toolCallId":"tool:1796964567638:dg09g5l5nd7","text":"manual t-01c38b55 done=true"}
+{"ms":802,"event":"tool_execution_end","toolName":"h5_manual_todo","toolCallId":"tool:1796964567638:dg09g5l5nd7","isError":false}
+{"ms":804,"event":"agent_settled","aborted":false}
+{"ms":1114,"event":"session_shutdown","reason":"quit"}
