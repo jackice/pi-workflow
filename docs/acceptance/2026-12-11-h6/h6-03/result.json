@@ -1,0 +1,72 @@
+{
+  "generatedAt": "2026-12-11T07:29:54.510Z",
+  "packages": {
+    "workflow": {
+      "version": "0.2.0",
+      "gitHead": "26f015b2f86edcfe265bbc72289ec6427536505a",
+      "sha256": "c874258165f0d3b26c3646cea58671841de2092969008df009abb3ea3ed9463d",
+      "tarball": "jackice-pi-workflow-0.2.0.tgz"
+    },
+    "subagents": {
+      "version": "0.3.15",
+      "gitHead": "b784955ef5e19fea212cd0d581052db330ad70a8",
+      "sha256": "ccb276fda6133614c990ea555b72ab1308a55f1a41650eb7f7d55ee00bf5b349",
+      "tarball": "jackice-pi-subagents-0.3.15.tgz"
+    },
+    "gate": {
+      "version": "0.2.3",
+      "gitHead": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
+      "sha256": "a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d",
+      "tarball": "jackice-pi-approval-gate-0.2.3.tgz"
+    },
+    "todo": {
+      "version": "0.1.4",
+      "gitHead": "232f5f600a6dd20c2e1db0de64221ef03a4d4c30",
+      "sha256": "82b59e0e4005d4f4119328185f9d57b35d065cf052f912c0896d8ccf7685401d",
+      "tarball": "jackice-pi-session-todo-0.1.4.tgz"
+    }
+  },
+  "entries": [
+    "/tmp/h6-03-4814-1796974191600/workflow-extract/package/bundle/index.js",
+    "/tmp/h6-03-4814-1796974191600/subagents-extract/package/bundle/index.js",
+    "/tmp/h6-03-4814-1796974191600/gate-extract/package/index.ts",
+    "/tmp/h6-03-4814-1796974191600/todo-extract/package/index.ts"
+  ],
+  "commands": [
+    "h2-e2e",
+    "session-todo",
+    "subagents",
+    "workflow"
+  ],
+  "toolNames": [
+    "bash",
+    "session_todo",
+    "task",
+    "workflow"
+  ],
+  "taskProperties": [
+    "action",
+    "agent",
+    "attemptId",
+    "delegationId",
+    "goal",
+    "message",
+    "mode",
+    "runId",
+    "task",
+    "tasks",
+    "workspaceRef"
+  ],
+  "checks": {
+    "noLoadErrors": true,
+    "noLoadWarnings": true,
+    "workflowTool": true,
+    "workflowCommand": true,
+    "subagentsCommand": true,
+    "sessionTodoTool": true,
+    "noLegacyTaskFields": true,
+    "isolatedAgentDir": true,
+    "statusAccepted": true
+  },
+  "allPassed": true
+}
