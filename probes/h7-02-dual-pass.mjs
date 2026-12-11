@@ -22,11 +22,11 @@ async function review(model, role) {
   const text = Array.isArray(assistant?.content) ? assistant.content.map((item) => item.text ?? '').join('') : '';
   writeFileSync(path.join(evidence, `${role}.json`), JSON.stringify({ model, role, artifactDigest: digest, text, usage: assistant?.usage, stopReason: assistant?.stopReason, stderr: err.slice(-1000) }, null, 2));
   rmSync(root, { recursive: true, force: true });
-  return { model, role, text, usage: assistant?.usage, stopReason: assistant?.stopReason };
+  return { model, role, text, usage: assistant?.usage, stopReason: assistant?.stopReason, artifactDigest: digest };
 }
 const primary = await review('openai-codex/gpt-6-luna', 'primary');
 const independent = await review('openai-codex/gpt-6.1-sol', 'independent');
-const checks = { sameArtifact: digest.length === 64, distinctModels: primary.model !== independent.model, bothStopped: primary.stopReason === 'stop' && independent.stopReason === 'stop', bothVerdicts: /"verdict"\s*:/u.test(primary.text) && /"verdict"\s*:/u.test(independent.text) };
+const checks = { sameArtifact: primary.artifactDigest === independent.artifactDigest, distinctModels: primary.model !== independent.model, bothStopped: primary.stopReason === 'stop' && independent.stopReason === 'stop', bothVerdicts: /"verdict"\s*:/u.test(primary.text) && /"verdict"\s*:/u.test(independent.text) };
 const report = { generatedAt: new Date().toISOString(), artifact, artifactDigest: digest, primary, independent, checks, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
 console.log(JSON.stringify({ checks, primary: primary.text.slice(0, 500), independent: independent.text.slice(0, 500) }, null, 2));

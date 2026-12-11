@@ -1,7 +1,7 @@
 {
   "version": 1,
   "environment": {
-    "workflowHead": "ce181cf56af8dddf9fbc62fb4cfea365e08b6ea8",
+    "workflowHead": "b7a9829495a7c7aa4934604617811fbe98727c52",
     "subagentsHead": "b784955ef5e19fea212cd0d581052db330ad70a8",
     "bundles": {
       "workflow": "c73fa81b0eb5d7c52ca0654b025388ce8cd1022937a06e774699fe1438b72670",
@@ -10,7 +10,7 @@
     "candidate": {
       "workflow": {
         "version": "0.2.0",
-        "gitHead": "ce181cf56af8dddf9fbc62fb4cfea365e08b6ea8",
+        "gitHead": "b7a9829495a7c7aa4934604617811fbe98727c52",
         "sha256": "c73fa81b0eb5d7c52ca0654b025388ce8cd1022937a06e774699fe1438b72670",
         "tarball": "jackice-pi-workflow-0.2.0.tgz"
       },
@@ -41,10 +41,6 @@
       "requiredAt": "H7-01",
       "status": "PASS",
       "evidence": [
-        {
-          "path": "2026-12-11-h7/preflight/preflight.json",
-          "sha256": "4e9ea542f8aae64c8bd867688b998d61338623cd61feb423d2f6b9111ac4e491"
-        },
         {
           "path": "2026-12-11-h7/preflight/architecture.json",
           "sha256": "cbc7bdb3aece2daa9c7a57af3e35277204a7d142f484f8813c5df37a9aa8d69b"
@@ -91,7 +87,7 @@
         },
         {
           "path": "2026-12-11-h7/candidate/result.json",
-          "sha256": "49dabee8eb5ad5f201b9a05028d05d54792fe3c16a4ea811431c98b9303dfe47"
+          "sha256": "f3c7d4941518dce6587153e7633a342e2d34488dd4c8998112064b0611bb55e8"
         },
         {
           "path": "2026-12-11-h5/crash/matrix.json",
@@ -111,97 +107,8 @@
       "id": "H7-02",
       "phase": "candidate",
       "requiredAt": "H7-02",
-      "status": "PASS",
-      "evidence": [
-        {
-          "path": "2026-12-11-h7/h7-02/smoke.json",
-          "sha256": "5458c9a722797e0aad3986910ffb415a1d35f6fa30b5c11674018531bfcb5468"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/openai-codex-gpt-6-luna.json",
-          "sha256": "bcad378f7a8649a84aa6f2c31b58c696df2991db321e5b93e8529ff5d40ac46b"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/openai-codex-gpt-6-1-sol.json",
-          "sha256": "b2a0bf671e6fbc2f409bdb1d608b838aa67786f63ff4e4a94decf9bc2797bf5e"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/feature-sdd/result.json",
-          "sha256": "b4b99b898b092504315a01d79ba203546d2b17712b90a32cbfbde065d379aae7"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/feature-sdd/feature-simple.jsonl",
-          "sha256": "f9e8f20b3acfbf08ffe0d371e94c67c2d1afc12fedd634ab1d6e25b5b857656b"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/feature-sdd/complex-two-task.jsonl",
-          "sha256": "019e9f2ba93d3d4903cb6777ad587232085ce0b90192e16ad9f6a505098706a7"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/bug-fix/result.json",
-          "sha256": "e82b7a64ebe667fd87da1702e2441f943abd368c4fdf0559403db403218e55fc"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/bug-fix/bug-fix-simple.jsonl",
-          "sha256": "af9628308d0590eba9dcb4374b717c546830e2fcf61d9cdcf5aabd4e5bb9f4e0"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/writing/result.json",
-          "sha256": "0d85302c02c728a8bd11c3e625d4639495575149c3a84624ae37c611d47ad2bf"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/writing/openai-codex-gpt-6-luna.json",
-          "sha256": "5aa8b6782c6baafe79faeefd31dc033e39e130381c65815acfa6d2a2f8bc3603"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/writing/openai-codex-gpt-6-1-sol.json",
-          "sha256": "c5e1c071109d8d38d6f6a372d8f5543581c3fab57b22b4f78a5491074ba43a22"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/investigation/result.json",
-          "sha256": "261142d5ffb49e770be5eea06e6fc9b8e6ac1034c06ab15cc25c939b1c7a1c66"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/investigation/stdout.txt",
-          "sha256": "1db6dd4ef4da12e59497fd93cf73d3de8c0909a3df9f19d65ecc8d85ef794ece"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/routing/openai-codex-gpt-6-luna.json",
-          "sha256": "08cdfc9301c5febfc2bfe5bf0315be60e89997015c49d5b12c2aa5d262c425bf"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/routing/openai-codex-gpt-6-1-sol.json",
-          "sha256": "ea7968dc2e97d6a1e968e61af95134ef241650ca70a403d611920da4cb7187af"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/chat-plan/result.json",
-          "sha256": "a89ed6e3b0f6b1fb12a807c0c14b3f8224a301d9bfe3f313fefd4f2b6139698d"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/chat-plan/payload.jsonl",
-          "sha256": "6c4f0fbc037616e7c66016aec9e87533d517cf7d4d8a19e764bbd830f33cfd94"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/chat-plan/routing.jsonl",
-          "sha256": "93bbb94c81dad9d13348281d97008b5322879821cedf3dd92fd5b0662a2b6436"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/chat-plan/stdout.txt",
-          "sha256": "f2ba185b84dd7783cfc32af336c0bd19559bb92a06647eeb1f9f234aeba8e2d2"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/dual-pass/result.json",
-          "sha256": "07e57a49b8dcf8efb96243ab8a76a6569bd36069c3969b334b61931d315dd5ae"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/dual-pass/primary.json",
-          "sha256": "811fb5ff111ccbfa2a455e2c70a4ce5ce5011db25567e55a1670b57ecf971ecf"
-        },
-        {
-          "path": "2026-12-11-h7/h7-02/dual-pass/independent.json",
-          "sha256": "9423c7a914b52fa07a458d2b8618f0f5d39f667bae39a7df02ae17097ec03af4"
-        }
-      ]
+      "status": "NOT_RUN",
+      "reason": "candidate_rebind_required"
     },
     {
       "id": "H7-03",

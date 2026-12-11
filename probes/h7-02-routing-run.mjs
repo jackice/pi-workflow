@@ -24,7 +24,7 @@ function prepare(root) {
   mkdirSync(path.join(agentDir, 'workflows'), { recursive: true });
   for (const [id, name] of [['custom-doc', 'Custom Doc'], ['custom-analysis', 'Custom Analysis'], ['custom-migration', 'Custom Migration']]) writeFileSync(path.join(agentDir, 'workflows', `${id}.yaml`), customYaml(id, name, `Handle ${name} requests.`));
   writeFileSync(path.join(project, 'README.md'), '# fixture\n');
-  try { const { execFileSync } = require('node:child_process'); execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: project }); execFileSync('git', ['config', 'user.email', 'h7@example.test'], { cwd: project }); execFileSync('git', ['config', 'user.name', 'h7'], { cwd: project }); execFileSync('git', ['add', '.'], { cwd: project }); execFileSync('git', ['commit', '-qm', 'base'], { cwd: project }); } catch {}
+  try { const { execFileSync } = process.getBuiltinModule('node:child_process'); execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: project }); execFileSync('git', ['config', 'user.email', 'h7@example.test'], { cwd: project }); execFileSync('git', ['config', 'user.name', 'h7'], { cwd: project }); execFileSync('git', ['add', '.'], { cwd: project }); execFileSync('git', ['commit', '-qm', 'base'], { cwd: project }); } catch {}
   return { agentDir, project };
 }
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

@@ -23,12 +23,14 @@ await new Promise((resolve) => { let buffer = ''; const timer = setTimeout(resol
 await new Promise((resolve) => { const started = Date.now(); const timer = setInterval(() => { if (out.includes('"type":"agent_end"') || Date.now() - started > 240000) { clearInterval(timer); resolve(); } }, 200); });
 child.stdin.end(); await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 3000); child.on('close', () => { clearTimeout(timer); resolve(); }); });
 const records = out.split('\n').filter(Boolean).flatMap((line) => { try { return [JSON.parse(line)]; } catch { return []; } });
-const assistant = records.filter((record) => record?.type === 'message_end' && record.message?.role === 'assistant').at(-1)?.message;
+const assistants = records.filter((record) => record?.type === 'message_end' && record.message?.role === 'assistant').map((record) => record.message);
+const assistant = assistants.at(-1);
+const usage = assistants.reduce((sum, value) => { const u = value?.usage ?? {}; return { input: sum.input + (u.input ?? 0), output: sum.output + (u.output ?? 0), cacheRead: sum.cacheRead + (u.cacheRead ?? 0), cacheWrite: sum.cacheWrite + (u.cacheWrite ?? 0), reasoning: sum.reasoning + (u.reasoning ?? 0), totalTokens: sum.totalTokens + (u.totalTokens ?? 0), cost: { total: sum.cost.total + (u.cost?.total ?? 0) } }; }, { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, reasoning: 0, totalTokens: 0, cost: { total: 0 } });
 const text = Array.isArray(assistant?.content) ? assistant.content.map((item) => item.text ?? '').join('') : '';
 const tools = records.filter((record) => record?.type === 'tool_execution_start').map((record) => record.toolName);
 const after = fileHashes();
 const checks = { stoppedNormally: assistant?.stopReason === 'stop', producedText: text.trim().length > 40, readOnlyToolsOnly: tools.every((name) => ['read', 'grep', 'find', 'ls'].includes(name)), filesUnchanged: JSON.stringify(before) === JSON.stringify(after), mentionedCalc: /calc\.js/iu.test(text) };
-const report = { generatedAt: new Date().toISOString(), fixture: 'read-only-investigation', model: 'openai-codex/gpt-6-luna', prompt, text, tools, usage: assistant?.usage, checks, allPassed: Object.values(checks).every(Boolean) };
+const report = { generatedAt: new Date().toISOString(), fixture: 'read-only-investigation', model: 'openai-codex/gpt-6-luna', prompt, text, tools, usage, checks, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
 writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
 console.log(JSON.stringify({ checks, text: text.slice(0, 600), tools, usage: assistant?.usage }, null, 2));
