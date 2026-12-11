@@ -830,7 +830,7 @@ ${selection.definition.instructions}
 Available workflows: ${catalog}`,
       };
     }
-    if (deps.autoBugFixAvailable !== undefined && !deps.autoBugFixAvailable(ctx)) {
+    if (selection.definition.id.startsWith('bug-fix') && deps.autoBugFixAvailable !== undefined && !deps.autoBugFixAvailable(ctx)) {
       return { systemPrompt: `${event.systemPrompt}\n\n## Workflow selection: chat (fallback)\n\nAuto bug-fix is unavailable in this workspace; answering without a managed run.` };
     }
     try {

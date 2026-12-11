@@ -9,7 +9,7 @@ import test from 'node:test';
 import { createWorkflowHost } from '../../src/integrations/host.ts';
 import { PlaybookRegistry } from '../../src/playbooks/schema.ts';
 import { gamePlaybook, planPlaybook } from '../fixtures/playbooks.ts';
-import { builtinPlaybooks } from '../../src/playbooks/builtin.ts';
+import { builtinPlaybook, builtinPlaybooks } from '../../src/playbooks/builtin.ts';
 import { CHAT_DIRECT, WorkflowRegistryV2, bugFixFixture } from '../../src/registry/v2.ts';
 
 function passGateContext(run: import('../../src/core/reducer.ts').WorkflowRun): import('../../src/core/gates.ts').GateContext {
@@ -1095,4 +1095,20 @@ test('[H2-06] throwing autoBugFix blocks the newly created run', async () => {
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('[H4-05] explicit writing workflow creates a managed writing run without runtime', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-writing-'));
+  try {
+    const { api, handlers, commands } = fakePi();
+    const playbooks = new PlaybookRegistry(builtinPlaybooks());
+    const registry = new WorkflowRegistryV2({ playbooks, managed: [{ version: 1, kind: 'managed', id: 'writing', name: 'Writing', playbook: builtinPlaybook('writing', 'simple') }] });
+    const host = createWorkflowHost(api as never, { agentDir: dir, playbooks, defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command', registry, autoActivate: true });
+    const { ctx } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('use writing', ctx);
+    const selected = await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'write a document', systemPrompt: 'BASE' }, ctx) as { systemPrompt?: string } | undefined;
+    assert.match(selected?.systemPrompt ?? '', /Workflow selection: writing \(explicit\)/);
+    assert.equal((host.state as { store?: { load(): { mode: string } } }).store?.load().mode, 'writing');
+  } finally { await rm(dir, { recursive: true, force: true }); }
 });
