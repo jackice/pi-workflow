@@ -243,9 +243,9 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       cleanup: first?.outcome?.result?.cleanup === 'confirmed' ? 'confirmed' : 'unknown',
     };
   };
-  const create = async (input: { goal: string; plan: boolean; playbookId?: string }, ctx: HostContext): Promise<WorkflowRun> => {
+  const create = async (input: { goal: string; plan: boolean; playbookId?: string; modeOverride?: 'coding' | 'writing' | 'plan' }, ctx: HostContext): Promise<WorkflowRun> => {
     const playbookId = input.plan ? deps.planPlaybookId : deps.defaultPlaybookId;
-    const mode = input.plan ? 'plan' : 'coding';
+    const mode = input.modeOverride ?? (input.plan ? 'plan' : 'coding');
     const configuredRisk = /-(simple|standard|complex)$/u.exec(playbookId)?.[1] as Risk | undefined;
     const signals = typeof deps.riskSignals === 'function' ? deps.riskSignals(ctx, input) : deps.riskSignals ?? {};
     const { risk } = effectiveRisk(deps.proposedRisk ?? configuredRisk ?? 'standard', signals);
@@ -834,7 +834,7 @@ Available workflows: ${catalog}`,
       return { systemPrompt: `${event.systemPrompt}\n\n## Workflow selection: chat (fallback)\n\nAuto bug-fix is unavailable in this workspace; answering without a managed run.` };
     }
     try {
-      const created = await create({ goal, plan: false, playbookId: selection.definition.playbook.id }, ctx);
+      const created = await create({ goal, plan: false, playbookId: selection.definition.playbook.id, modeOverride: selection.definition.playbook.mode }, ctx);
       const autoInlineRoots = deps.autoInline?.roots ?? [];
       const real = (value: string): string => { try { return realpathSync(value); } catch { return path.resolve(value); } };
       const cwdReal = real(ctx.cwd);
