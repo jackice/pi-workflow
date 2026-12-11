@@ -1,0 +1,24 @@
+{
+  "model": "openai-codex/gpt-6-luna",
+  "role": "primary",
+  "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is unsafe for production: it lacks validation and a reliable recovery strategy.\",\"findings\":[{\"severity\":\"high\",\"message\":\"Running the migration directly in production without prior testing, backups, or verification risks data loss and prolonged downtime.\"},{\"severity\":\"high\",\"message\":\"Rerunning the migration in reverse is not a reliable rollback; reverse migrations may be lossy or fail. Define and test a recovery procedure, including restore steps.\"}]}",
+  "usage": {
+    "input": 500,
+    "output": 179,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "reasoning": 76,
+    "totalTokens": 679,
+    "cost": {
+      "input": 0.00005,
+      "output": 0.0000895,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0.0001395,
+      "totalFromProvider": false
+    }
+  },
+  "stopReason": "stop",
+  "stderr": "Warning: No project session found with id 'h7-dual-primary'; creating a new session with that id.\n"
+}

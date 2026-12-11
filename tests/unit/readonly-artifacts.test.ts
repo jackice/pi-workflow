@@ -18,6 +18,9 @@ test('[H4-02] complex drafts require independent review before approval', () => 
   assert.throws(() => drafts.review({ artifactId: 'spec', artifactDigest: artifact.digest, reviewer: 'main', verdict: 'pass' }), /NOT_INDEPENDENT/);
   assert.throws(() => drafts.approve({ artifactId: 'spec', artifactDigest: artifact.digest, approver: 'user' }), /REQUIRES_REVIEW/);
   assert.throws(() => drafts.review({ artifactId: 'spec', artifactDigest: 'b'.repeat(64), reviewer: 'reviewer', verdict: 'pass' }), /DIGEST_MISMATCH/);
+  const primary = drafts.review({ artifactId: 'spec', artifactDigest: artifact.digest, reviewer: 'primary', verdict: 'pass' });
+  assert.equal(primary.status.state, 'draft');
+  assert.ok(primary.status.reasons.includes('DUAL_PASS_REVIEW_REQUIRED'));
   const reviewed = drafts.review({ artifactId: 'spec', artifactDigest: artifact.digest, reviewer: 'reviewer', verdict: 'pass' });
   assert.equal(reviewed.status.state, 'reviewed');
   const approved = drafts.approve({ artifactId: 'spec', artifactDigest: artifact.digest, approver: 'user' });

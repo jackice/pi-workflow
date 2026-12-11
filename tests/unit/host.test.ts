@@ -437,7 +437,10 @@ test('[H4-02] host gates complex drafts behind independent review before approva
     assert.equal(JSON.parse(first.content[0]?.text as string).status, 'review_required');
     const self = (await tools.get('workflow')?.execute('a-2', { action: 'review_artifact', reviewer: 'session-main' }, undefined, undefined, ctx)) as { isError?: boolean };
     assert.equal(self.isError, true);
-    const reviewed = (await tools.get('workflow')?.execute('a-3', { action: 'review_artifact', reviewer: 'fresh-reviewer' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+    const primary = (await tools.get('workflow')?.execute('a-3', { action: 'review_artifact', reviewer: 'primary-reviewer' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+    assert.equal(JSON.parse(primary.content[0]?.text as string).status, 'draft');
+    assert.match(JSON.parse(primary.content[0]?.text as string).reasons[0], /DUAL_PASS_REVIEW_REQUIRED/);
+    const reviewed = (await tools.get('workflow')?.execute('a-4', { action: 'review_artifact', reviewer: 'fresh-reviewer' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
     assert.equal(JSON.parse(reviewed.content[0]?.text as string).status, 'reviewed');
     const approved = (await tools.get('workflow')?.execute('a-4', { action: 'submit_artifact', kind: 'spec', content: 'SPEC' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
     assert.equal(JSON.parse(approved.content[0]?.text as string).status, 'approval_pending');

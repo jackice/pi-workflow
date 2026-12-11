@@ -36,7 +36,7 @@ export interface DraftStatus {
 /** 只读写作/Plan/Investigation 产物：不进入 Git 写范围，复杂草稿必须独立评审。 */
 export class ReadOnlyDrafts {
   readonly #artifacts = new Map<string, DraftArtifact>();
-  readonly #reviews = new Map<string, DraftReview>();
+  readonly #reviews = new Map<string, DraftReview[]>();
   readonly #approvals = new Map<string, DraftApproval>();
 
   get(id: string): DraftArtifact | undefined {
@@ -62,12 +62,13 @@ export class ReadOnlyDrafts {
     const artifact = this.#artifact(input.artifactId);
     if (artifact.digest !== input.artifactDigest) throw new Error('DRAFT_REVIEW_DIGEST_MISMATCH');
     if (artifact.risk === 'complex' && input.reviewer === artifact.author) throw new Error('DRAFT_REVIEW_NOT_INDEPENDENT');
-    const existing = this.#reviews.get(input.artifactId);
-    if (existing !== undefined && existing.artifactDigest === input.artifactDigest) {
-      if (existing.reviewer === input.reviewer && existing.verdict === input.verdict) return { status: this.status(input.artifactId), replay: true };
+    const existing = (this.#reviews.get(input.artifactId) ?? []).filter((review) => review.artifactDigest === input.artifactDigest);
+    const same = existing.find((review) => review.reviewer === input.reviewer);
+    if (same !== undefined) {
+      if (same.verdict === input.verdict) return { status: this.status(input.artifactId), replay: true };
       throw new Error('DRAFT_REVIEW_CONFLICT');
     }
-    this.#reviews.set(input.artifactId, input);
+    this.#reviews.set(input.artifactId, [...existing, input]);
     return { status: this.status(input.artifactId), replay: false };
   }
 
@@ -87,15 +88,14 @@ export class ReadOnlyDrafts {
 
   status(artifactId: string): DraftStatus {
     const artifact = this.#artifact(artifactId);
-    const review = this.#reviews.get(artifactId);
+    const reviews = (this.#reviews.get(artifactId) ?? []).filter((review) => review.artifactDigest === artifact.digest);
     const approval = this.#approvals.get(artifactId);
-    if (review !== undefined && review.artifactDigest === artifact.digest && review.verdict === 'fail') {
-      return { state: 'blocked', reasons: ['DRAFT_REVIEW_FAILED'] };
-    }
+    if (reviews.some((review) => review.verdict === 'fail')) return { state: 'blocked', reasons: ['DRAFT_REVIEW_FAILED'] };
     const requiresReview = artifact.risk === 'complex';
-    const reviewed = review !== undefined && review.artifactDigest === artifact.digest;
+    const requiredReviews = requiresReview ? 2 : 1;
+    const reviewed = new Set(reviews.filter((review) => review.verdict === 'pass').map((review) => review.reviewer)).size >= requiredReviews;
     if (!reviewed && !requiresReview) return approval === undefined ? { state: 'draft', reasons: [] } : { state: 'approved', reasons: [] };
-    if (!reviewed) return { state: 'draft', reasons: ['DRAFT_REVIEW_MISSING'] };
+    if (!reviewed) return { state: 'draft', reasons: [requiresReview && reviews.length > 0 ? 'DUAL_PASS_REVIEW_REQUIRED' : 'DRAFT_REVIEW_MISSING'] };
     if (approval === undefined) return { state: 'reviewed', reasons: [] };
     if (approval.artifactDigest !== artifact.digest) return { state: 'blocked', reasons: ['DRAFT_APPROVAL_STALE'] };
     return { state: 'approved', reasons: [] };
