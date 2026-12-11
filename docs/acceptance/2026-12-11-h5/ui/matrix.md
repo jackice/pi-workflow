@@ -24,5 +24,5 @@ No pi-tui/pi-ui dependency in pi-workflow.
 ## Visual artifacts
 
 - `gallery-ansi.txt`: rendered ANSI for mocha/latte at 40/80/240.
-- `tmux-capture.txt`: actual tmux pane capture.
+- `tmux/`: real Pi TUI captures (help/status/paused).
 - `result.json`: overflow/background checks.

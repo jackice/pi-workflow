@@ -2,7 +2,7 @@
 
 ## Scope
 - `h5-05.md`, `h5-05/paired-bench.json`, `h5-05/selection/result.json`
-- `ui/gallery-ansi.txt`, `ui/ghostty.png`, `ui/tmux-capture.txt`
+- `ui/gallery-ansi.txt`, `ui/ghostty.png`, `ui/tmux/status.txt`
 - V09–V13/V18/V20–V22 references
 - selector/source implementation in `host.ts` + `index.ts` tests
 
