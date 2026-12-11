@@ -18,7 +18,7 @@ No pi-tui/pi-ui dependency in pi-workflow.
 | UI11 | PASS | UI model is synchronous/event-driven; no timers/polling in workflow UI path. |
 | UI12 | PASS | UI consumes projection/model only; does not read workflow/runtime stores. |
 | UI13 | PASS | UI port optional; without UI no fabricated approval (H4-03). |
-| UI14 | PASS (scope) | tmux `tmux-capture.txt`; Ghostty 1.4.0 window `ghostty.png`; RPC/print fixture. |
+| UI14 | PASS (scope) | real Pi TUI in tmux 120x32: `tmux/help.txt`, `tmux/status.txt`, `tmux/paused.txt`; Ghostty 1.4.0 window `ghostty.png`. |
 | UI15 | PASS | Reuses pi-ui StatusLine/TodoView; no second design system. |
 
 ## Visual artifacts

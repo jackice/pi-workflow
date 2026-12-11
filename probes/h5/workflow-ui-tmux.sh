@@ -5,6 +5,12 @@ REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 ROOT="$(mktemp -d "${TMPDIR:-/tmp}/h5-workflow-ui-XXXXXX")"
 WORK="$ROOT/work"; AGENT="$ROOT/agent"; SESSIONS="$ROOT/sessions"
 mkdir -p "$WORK" "$AGENT" "$SESSIONS"
+printf 'base\n' > "$WORK/README.md"
+git -C "$WORK" init -q -b main
+git -C "$WORK" config user.email h5@example.test
+git -C "$WORK" config user.name h5
+git -C "$WORK" add .
+git -C "$WORK" commit -qm base
 printf '{"faux-workflow":{"type":"api_key","key":"faux"}}\n' > "$AGENT/auth.json"
 SESSION="h5-workflow-$$"
 cleanup() { tmux kill-session -t "$SESSION" 2>/dev/null || true; }
@@ -12,7 +18,7 @@ trap cleanup EXIT
 
 tmux new-session -d -s "$SESSION" -x 120 -y 32 -c "$WORK" \
   env PI_CODING_AGENT_DIR="$AGENT" PI_CODING_AGENT_SESSION_DIR="$SESSIONS" PI_OFFLINE=1 TERM=xterm-256color \
-  pi --no-extensions -e "$REPO/probes/h5/workflow-faux-extension.mjs" -e "${PI_WORKFLOW_EXTENSION:-$REPO/bundle/index.js}" \
+  pi --no-extensions -e "$REPO/probes/h5/workflow-faux-extension.mjs" -e "${PI_SUBAGENTS_EXTENSION:-$REPO/../pi-subagents/bundle/index.js}" -e "${PI_WORKFLOW_EXTENSION:-$REPO/bundle/index.js}" \
   --no-skills --no-prompt-templates --no-themes --no-context-files --no-mcp --no-mcp \
   --tui-mode regular --model faux-workflow/faux-1
 

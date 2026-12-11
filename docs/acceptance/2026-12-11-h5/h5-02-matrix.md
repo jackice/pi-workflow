@@ -40,4 +40,4 @@ Dirty repos also record `dirtyPaths` and `diffSha256` in `inventory.json`.
 
 - Workflow journal segment crash under real process kill not yet re-run.
 - No single combined workflow+subagents offline recovery fixture.
-- A02–A10/A16–A19/A23 mapping still incomplete.
+- A02–A10/A16–A19/A23 mapping closed in `h5-02-mapping.md`.
