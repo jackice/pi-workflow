@@ -36,8 +36,7 @@ Dirty repos also record `dirtyPaths` and `diffSha256` in `inventory.json`.
 - Managed check: crash leaves lease/claim; restart recovers lease; claim retained unknown.
 - Subagents tests: orphan cancel→unknown, prepared receipt never rewritten, cleanup evidence required, real detached runner crash, parent crash, load order.
 
-## Remaining gaps
+## Closure
 
-- Workflow journal segment crash under real process kill not yet re-run.
-- No single combined workflow+subagents offline recovery fixture.
-- A02–A10/A16–A19/A23 mapping closed in `h5-02-mapping.md`.
+- Workflow journal real-process kill and combined offline recovery: `crash/combined/result.json`.
+- A02–A10/A16–A19/A23 mapping: `h5-02-mapping.md`.
