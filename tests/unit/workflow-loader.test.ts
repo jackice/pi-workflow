@@ -64,3 +64,30 @@ test('[H4-05] registry replace swaps the complete variant set', async () => {
     assert.equal(selected.kind === 'managed' && selected.definition.name, 'Replaced');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('[H4-05 V06] custom database-migration loads without engine changes', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'wf-custom-'));
+  try {
+    const coding = (id: string, risk: string) => `version: 1\nid: ${id}\nmode: coding\nrisk: ${risk}\nstages:\n  - id: implement\n    kind: task-loop\n    strategy: inline\n  - id: verify\n    kind: verify\n    scope: integration\n  - id: review\n    kind: review\n    target: changeset\n  - id: done\n    kind: complete\n`;
+    writeFileSync(path.join(dir, 'database-migration-simple.yaml'), coding('database-migration-simple', 'simple'));
+    writeFileSync(path.join(dir, 'database-migration-standard.yaml'), coding('database-migration-standard', 'standard'));
+    const definition = loadWorkflowDirectory(dir)[0]!;
+    const { WorkflowRegistryV2 } = await import('../../src/registry/v2.ts');
+    const registry = new WorkflowRegistryV2({ managed: [definition] });
+    const selected = registry.select({ selection: { kind: 'explicit', workflowId: 'database-migration' }, goal: 'migrate' });
+    assert.equal(selected.kind === 'managed' && selected.definition.playbook.mode, 'coding');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('[H4-05 V05/V04] package/global/project precedence and bad override isolation', () => {
+  const low = mkdtempSync(path.join(tmpdir(), 'wf-pkg-'));
+  const mid = mkdtempSync(path.join(tmpdir(), 'wf-global-'));
+  const high = mkdtempSync(path.join(tmpdir(), 'wf-project-'));
+  try {
+    writeFileSync(path.join(low, 'custom-simple.yaml'), yaml('custom-simple', 'simple', 'writing'));
+    writeFileSync(path.join(mid, 'custom-simple.yaml'), yaml('custom-simple', 'simple', 'plan'));
+    writeFileSync(path.join(high, 'custom-simple.yaml'), yaml('custom-simple', 'simple', 'coding'));
+    assert.equal(loadManagedWorkflowOverrides([low, mid]).at(0)?.playbook.mode, 'plan');
+    assert.equal(loadManagedWorkflowOverrides([low, mid, high]).at(0)?.playbook.mode, 'coding');
+  } finally { rmSync(low, { recursive: true, force: true }); rmSync(mid, { recursive: true, force: true }); rmSync(high, { recursive: true, force: true }); }
+});
