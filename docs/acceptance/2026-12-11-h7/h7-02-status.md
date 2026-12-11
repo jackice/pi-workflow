@@ -24,4 +24,4 @@ Feature Simple/Complex, Bug Fix, Writing content+review, Investigation, and 61×
 
 All H7-02 fixtures completed: Feature, Bug Fix, Writing content+review, Investigation, 61×2 routing, Chat/override/use/pin/Plan, Dual-Pass state + real reviewers.
 
-Residual: managed Writing workflow was not re-run in this pass (H4 packed evidence exists).
+Frozen candidate Feature/Bug rerun: PASS. Remaining H7-02 evidence must be rebound to frozen candidate; managed Writing/Investigation and host Dual-Pass still unresolved.

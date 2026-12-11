@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
@@ -17,10 +17,11 @@ function pack(name, dir, build = false) {
   const line = run('npm', ['pack', '--pack-destination', out], dir).trim().split('\n').pop();
   const tarball = path.join(out, line); const extract = path.join(work, `${name}-extract`); mkdirSync(extract, { recursive: true });
   run('tar', ['-xzf', tarball, '-C', extract], out);
-  const packageDir = path.join(extract, 'package'); symlinkSync(path.join(dir, 'node_modules'), path.join(packageDir, 'node_modules'), 'dir');
+  const packageDir = path.join(extract, 'package');
+  cpSync(tarball, path.join(evidence, 'packages', path.basename(tarball))); symlinkSync(path.join(dir, 'node_modules'), path.join(packageDir, 'node_modules'), 'dir');
   return { packageDir, tarball, sha256: sha(readFileSync(tarball)), gitHead: run('git', ['rev-parse', 'HEAD'], dir).trim(), version: JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')).version };
 }
-rmSync(evidence, { recursive: true, force: true }); rmSync(work, { recursive: true, force: true }); mkdirSync(evidence, { recursive: true }); mkdirSync(work, { recursive: true });
+rmSync(evidence, { recursive: true, force: true }); rmSync(work, { recursive: true, force: true }); mkdirSync(path.join(evidence, 'packages'), { recursive: true }); mkdirSync(work, { recursive: true });
 const packages = { workflow: pack('workflow', repo, true), subagents: pack('subagents', subagents, true), gate: pack('gate', gate), todo: pack('todo', todo) };
 const entries = [path.join(packages.workflow.packageDir, 'bundle/index.js'), path.join(packages.subagents.packageDir, 'bundle/index.js'), path.join(packages.gate.packageDir, 'index.ts'), path.join(packages.todo.packageDir, 'index.ts')];
 const agentDir = path.join(work, 'agent'); mkdirSync(agentDir, { recursive: true }); writeFileSync(path.join(agentDir, 'settings.json'), '{}\n');

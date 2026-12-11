@@ -12,12 +12,12 @@ const model = process.argv[2] ?? 'faux-h1/faux-1';
 const childModel = process.env.H7_CHILD_MODEL ?? 'openai-codex/gpt-6-luna';
 const outDir = path.resolve(process.env.H3_OUT ?? process.argv[3] ?? 'docs/acceptance/2026-12-10-h3/h3-03-packed-sdd');
 const productionAgent = process.env.PI_PRODUCTION_AGENT_DIR ?? '/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent';
-const workflowBundle = path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-workflow/bundle/index.js');
+const workflowBundle = process.env.H7_WORKFLOW_BUNDLE ?? path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-workflow/bundle/index.js');
 const parentProbe = path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-workflow/probes/h1-parent-probe-v251.mjs');
 const childProvider = path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-workflow/probes/h3-03-child-provider.mjs');
 const gateDriver = path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-workflow/probes/h3-03-gate-driver.mjs');
-const gateBundle = process.env.H3_GATE_BUNDLE ?? path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-approval-gate/index.ts');
-const subagentsBundle = process.env.PI_SUBAGENTS_BUNDLE ?? path.resolve('../pi-subagents/bundle/index.js');
+const gateBundle = process.env.H7_GATE_BUNDLE ?? process.env.H3_GATE_BUNDLE ?? path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-approval-gate/index.ts');
+const subagentsBundle = process.env.H7_SUBAGENTS_BUNDLE ?? process.env.PI_SUBAGENTS_BUNDLE ?? path.resolve('../pi-subagents/bundle/index.js');
 mkdirSync(outDir, { recursive: true });
 rmSync(path.join(outDir, 'sessions'), { recursive: true, force: true });
 
