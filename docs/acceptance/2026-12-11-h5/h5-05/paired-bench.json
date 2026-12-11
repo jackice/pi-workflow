@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-12-11T06:15:17.380Z",
+  "rounds": 10000,
+  "definitions": {
+    "base": 9,
+    "large": 1009
+  },
+  "registryDigest": {
+    "base": "98f6596fc5edf411f37ad184df2bf86b280aa26d94de03db9e87b724df3cf8d7",
+    "large": "5465b59cc92e9bce36ad9de1c53c9c331490204a23e9236025204509b6af461f"
+  },
+  "metrics": {
+    "defaultChatMs": 0.0002682333,
+    "managedAutoMs": 0.00010899160000000023,
+    "pinnedMs": 0.00002299160000000029,
+    "largeCatalogChatMs": 0.00016192920000000015,
+    "largeCatalogManagedMs": 0.00008322920000000024,
+    "largeCatalogPinnedMs": 0.00003097500000000011
+  },
+  "checks": {
+    "chatNoSlowdown": true,
+    "largeCatalogNoSlowdown": true,
+    "managedBounded": true
+  },
+  "allPassed": true
+}

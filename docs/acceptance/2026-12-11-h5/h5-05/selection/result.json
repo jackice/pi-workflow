@@ -1,0 +1,39 @@
+{
+  "generatedAt": "2026-12-11T06:16:27.256Z",
+  "packages": {
+    "workflow": "8684215c3e0e4dfe42def7f52cd9b4778efd932a356a7306f4347d655cf55dd2",
+    "subagents": "4e09d7fa25b06491c0d84e651aa3f45e7ff2ea4d844e8291f1702d739ae58f39",
+    "gate": "a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d"
+  },
+  "checks": {
+    "chatNoRun": true,
+    "chatPayloadInjected": true,
+    "explicitTranslateNoRun": true,
+    "pinnedChatNoRun": true,
+    "autoBugFixRun": true
+  },
+  "allPassed": true,
+  "payloads": [
+    {
+      "prompt": "hello, explain this API",
+      "selected": "chat"
+    },
+    {
+      "prompt": "fix the broken parser",
+      "selected": "translate"
+    },
+    {
+      "prompt": "fix the broken parser",
+      "selected": "chat"
+    },
+    {
+      "prompt": "fix the broken parser",
+      "selected": "bug-fix"
+    }
+  ],
+  "evidence": {
+    "log": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/h5-05/selection/events.jsonl",
+    "payload": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/h5-05/selection/payload.jsonl",
+    "stdout": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/h5-05/selection/stdout.txt"
+  }
+}
