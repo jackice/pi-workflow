@@ -46,6 +46,11 @@
 6. **Repair CLI cross-runtime**: workflow recovery and subagents repair are separate; no combined offline recovery fixture.
 7. **Workflow journal segment crash** under real process kill (not only synthetic tail) not re-run at current HEAD.
 
+## Completed in this pass
+
+- Inventory frozen: `crash/inventory.json`.
+- Packed matrix: `crash/matrix.json` (H1 parent crash, managed-check crash/recover, subagents crash suites).
+
 ## Recommended order
 
 1. Freeze source/version inventory for packed workflow + subagents + gate.

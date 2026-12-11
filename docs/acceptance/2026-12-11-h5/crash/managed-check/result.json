@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-12-11T04:56:15.370Z",
+  "packages": {
+    "workflow": "073bc5bd261eb8756598220fbcfba6ad880044bdc4d2a1fc20590b30d0898b3d",
+    "subagents": "4e09d7fa25b06491c0d84e651aa3f45e7ff2ea4d844e8291f1702d739ae58f39",
+    "gate": "a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d"
+  },
+  "checks": {
+    "positiveSpawned": true,
+    "positiveLeaseReleased": true,
+    "positiveClaimReleased": true,
+    "positiveMarker": true,
+    "negativeBlocked": true,
+    "negativeNotSpawned": true,
+    "crashLeaseRecovered": true,
+    "crashClaimRetainedUnknown": true
+  },
+  "allPassed": true,
+  "positive": {
+    "event": "result",
+    "scenario": "positive",
+    "spawned": true,
+    "gateBusy": false,
+    "activeLeases": 0,
+    "activeClaims": 0,
+    "marker": true
+  },
+  "negative": {
+    "event": "result",
+    "scenario": "negative",
+    "spawned": false,
+    "blocked": "GATE_lease_active",
+    "gateBusy": false,
+    "activeLeases": 0,
+    "activeClaims": 0,
+    "marker": false
+  },
+  "recovered": {
+    "event": "result",
+    "scenario": "recover",
+    "recovered": {
+      "recovered": true,
+      "leaseId": "0996b8bd-2189-4da8-a41d-0b11027b4eb2"
+    },
+    "gateBusy": false,
+    "activeClaims": 1
+  }
+}

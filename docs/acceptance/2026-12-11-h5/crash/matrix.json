@@ -1,0 +1,110 @@
+{
+  "generatedAt": "2026-12-11T04:56:17.982Z",
+  "inventory": "inventory.json",
+  "scenarios": [
+    {
+      "name": "h1-parent-crash",
+      "kind": "packed",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "{\n  \"generatedAt\": \"2026-12-11T04:56:00.016Z\",\n  \"candidate\": \"working-tree\",\n  \"ref\": {\n    \"runId\": \"36ecfe48-3509-52a8-93f1-13f66528f81d\",\n    \"attemptId\": \"e901f965-805b-554b-80a5-48abecd0ee15\"\n  },\n  \"checks\": {\n    \"exactInspect\": true,\n    \"runTerminal\": true,\n    \"outputPreserved\": true,\n    \"singleRun\": true,\n    \"cleanupConfirmed\": true,\n    \"ownerClosed\": true\n  },\n  \"allPassed\": true,\n  \"evidence\": {\n    \"parent1\": \"/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/h1-parent-crash/parent-1.jsonl\",\n    \"parent2\": \"/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/h1-parent-crash/parent-2.jsonl\",\n    \"tarball\": \"/tmp/h5-02-matrix-29261-1796964952093/h1/candidate/pack/jackice-pi-subagents-0.3.15.tgz\"\n  }\n}\n",
+      "stderr": "",
+      "evidence": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/h1-parent-crash",
+      "summary": {
+        "generatedAt": "2026-12-11T04:56:00.016Z",
+        "candidate": "working-tree",
+        "ref": {
+          "runId": "36ecfe48-3509-52a8-93f1-13f66528f81d",
+          "attemptId": "e901f965-805b-554b-80a5-48abecd0ee15"
+        },
+        "checks": {
+          "exactInspect": true,
+          "runTerminal": true,
+          "outputPreserved": true,
+          "singleRun": true,
+          "cleanupConfirmed": true,
+          "ownerClosed": true
+        },
+        "allPassed": true,
+        "evidence": {
+          "parent1": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/h1-parent-crash/parent-1.jsonl",
+          "parent2": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/h1-parent-crash/parent-2.jsonl",
+          "tarball": "/tmp/h5-02-matrix-29261-1796964952093/h1/candidate/pack/jackice-pi-subagents-0.3.15.tgz"
+        }
+      }
+    },
+    {
+      "name": "managed-check-crash-recover",
+      "kind": "packed",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "{\n  \"checks\": {\n    \"positiveSpawned\": true,\n    \"positiveLeaseReleased\": true,\n    \"positiveClaimReleased\": true,\n    \"positiveMarker\": true,\n    \"negativeBlocked\": true,\n    \"negativeNotSpawned\": true,\n    \"crashLeaseRecovered\": true,\n    \"crashClaimRetainedUnknown\": true\n  },\n  \"positive\": {\n    \"event\": \"result\",\n    \"scenario\": \"positive\",\n    \"spawned\": true,\n    \"gateBusy\": false,\n    \"activeLeases\": 0,\n    \"activeClaims\": 0,\n    \"marker\": true\n  },\n  \"negative\": {\n    \"event\": \"result\",\n    \"scenario\": \"negative\",\n    \"spawned\": false,\n    \"blocked\": \"GATE_lease_active\",\n    \"gateBusy\": false,\n    \"activeLeases\": 0,\n    \"activeClaims\": 0,\n    \"marker\": false\n  },\n  \"allPassed\": true\n}\n",
+      "stderr": "",
+      "evidence": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/managed-check",
+      "summary": {
+        "generatedAt": "2026-12-11T04:56:15.370Z",
+        "packages": {
+          "workflow": "073bc5bd261eb8756598220fbcfba6ad880044bdc4d2a1fc20590b30d0898b3d",
+          "subagents": "4e09d7fa25b06491c0d84e651aa3f45e7ff2ea4d844e8291f1702d739ae58f39",
+          "gate": "a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d"
+        },
+        "checks": {
+          "positiveSpawned": true,
+          "positiveLeaseReleased": true,
+          "positiveClaimReleased": true,
+          "positiveMarker": true,
+          "negativeBlocked": true,
+          "negativeNotSpawned": true,
+          "crashLeaseRecovered": true,
+          "crashClaimRetainedUnknown": true
+        },
+        "allPassed": true,
+        "positive": {
+          "event": "result",
+          "scenario": "positive",
+          "spawned": true,
+          "gateBusy": false,
+          "activeLeases": 0,
+          "activeClaims": 0,
+          "marker": true
+        },
+        "negative": {
+          "event": "result",
+          "scenario": "negative",
+          "spawned": false,
+          "blocked": "GATE_lease_active",
+          "gateBusy": false,
+          "activeLeases": 0,
+          "activeClaims": 0,
+          "marker": false
+        },
+        "recovered": {
+          "event": "result",
+          "scenario": "recover",
+          "recovered": {
+            "recovered": true,
+            "leaseId": "0996b8bd-2189-4da8-a41d-0b11027b4eb2"
+          },
+          "gateBusy": false,
+          "activeClaims": 1
+        }
+      }
+    },
+    {
+      "name": "subagents-receipt-claim-cancel-repair",
+      "kind": "source-tests",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "✔ [H5-02] module load order does not change journal behavior or durable state (175.213ms)\n✔ [H5-02] parent SIGKILL leaves a live detached runner fenced until evidenced cleanup (948.587334ms)\n✔ [H5-02] SIGKILLed detached runner leaves a claimed slot that only evidenced cleanup releases (840.828708ms)\n✔ [H5-02] orphaned accepted cancel is settled unknown offline and never replayed (33.7265ms)\n✔ [H5-02] live or unverified control targets block offline recovery (16.528ms)\n✔ [H5-02] prepared operation without receipt is reported and never rewritten (16.906916ms)\n✔ [H5-02] claimed slot is released only with explicit cleanup evidence (70.940125ms)\n✔ [H5-02] offline confirmation is mandatory (0.45875ms)\n✔ [H6-03] active workspace claims are reported as recovery blockers (1.187916ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2560.06375\n",
+      "stderr": "",
+      "evidence": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-11-h5/crash/subagents-crash-tests.log"
+    }
+  ],
+  "checks": {
+    "inventoryAllHashes": true,
+    "h1ParentCrash": true,
+    "managedCheckCrash": true,
+    "receiptClaimCancelRepairTests": true
+  },
+  "allPassed": true
+}

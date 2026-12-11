@@ -1,0 +1,45 @@
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
+const subagents = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
+const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h5/crash');
+const work = `/tmp/h5-02-matrix-${process.pid}-${Date.now()}`;
+mkdirSync(evidence, { recursive: true }); mkdirSync(work, { recursive: true });
+const inventory = JSON.parse(readFileSync(path.join(evidence, 'inventory.json'), 'utf8'));
+const run = (command, args, options = {}) => spawnSync(command, args, { encoding: 'utf8', ...options });
+const scenarios = [];
+
+function record(name, result, kind, extra = {}) {
+  scenarios.push({ name, kind, exitCode: result.status, signal: result.signal ?? null, stdout: (result.stdout ?? '').slice(-2000), stderr: (result.stderr ?? '').slice(-4000), ...extra });
+}
+
+{
+  const dir = path.join(evidence, 'h1-parent-crash');
+  const result = run('node', [path.join(repo, 'probes/h1-crash-probe-v251.mjs')], { cwd: repo, env: { ...process.env, H1_CRASH_EVIDENCE: dir, H1_CRASH_WORK: path.join(work, 'h1') }, timeout: 120000 });
+  writeFileSync(path.join(dir, 'matrix-run.log'), `${result.stdout ?? ''}\n---STDERR---\n${result.stderr ?? ''}`);
+  record('h1-parent-crash', result, 'packed', { evidence: dir, summary: existsSync(path.join(dir, 'result.json')) ? JSON.parse(readFileSync(path.join(dir, 'result.json'), 'utf8')) : undefined });
+}
+{
+  const dir = path.join(evidence, 'managed-check');
+  const result = run('node', [path.join(repo, 'probes/h3-managed-check-probe.mjs')], { cwd: repo, env: { ...process.env, H3_EVIDENCE: dir, H3_WORK: path.join(work, 'h3') }, timeout: 180000 });
+  writeFileSync(path.join(dir, 'matrix-run.log'), `${result.stdout ?? ''}\n---STDERR---\n${result.stderr ?? ''}`);
+  record('managed-check-crash-recover', result, 'packed', { evidence: dir, summary: existsSync(path.join(dir, 'result.json')) ? JSON.parse(readFileSync(path.join(dir, 'result.json'), 'utf8')) : undefined });
+}
+{
+  const files = ['tests/unit/runtime-recovery.test.ts', 'tests/integration/real-crash-recovery.test.ts', 'tests/integration/parent-crash-recovery.test.ts', 'tests/integration/load-order.test.ts'].map((file) => path.join(subagents, file));
+  const result = run('node', ['--test', '--test-concurrency=1', ...files], { cwd: subagents, env: { ...process.env, PI_SUBAGENTS_TEST_HOOKS: '1' }, timeout: 180000 });
+  const log = path.join(evidence, 'subagents-crash-tests.log');
+  writeFileSync(log, `${result.stdout ?? ''}\n---STDERR---\n${result.stderr ?? ''}`);
+  record('subagents-receipt-claim-cancel-repair', result, 'source-tests', { evidence: log });
+}
+const checks = {
+  inventoryAllHashes: Object.values(inventory.packages).every((entry) => /^[0-9a-f]{64}$/u.test(entry.sha256)),
+  h1ParentCrash: scenarios[0]?.exitCode === 0 && scenarios[0]?.summary?.allPassed === true,
+  managedCheckCrash: scenarios[1]?.exitCode === 0 && scenarios[1]?.summary?.allPassed === true,
+  receiptClaimCancelRepairTests: scenarios[2]?.exitCode === 0,
+};
+const result = { generatedAt: new Date().toISOString(), inventory: 'inventory.json', scenarios, checks, allPassed: Object.values(checks).every(Boolean) };
+writeFileSync(path.join(evidence, 'matrix.json'), `${JSON.stringify(result, null, 2)}\n`);
+console.log(JSON.stringify({ checks, scenarios: scenarios.map((entry) => ({ name: entry.name, kind: entry.kind, exitCode: entry.exitCode })) }, null, 2));
+if (!result.allPassed) process.exitCode = 1;
