@@ -7,7 +7,7 @@ import { createWorkflowHost } from './src/integrations/host.ts';
 import { PlaybookRegistry } from './src/playbooks/schema.ts';
 import { WorkflowRegistryV2, bugFixFixture } from './src/registry/v2.ts';
 import { registryManagedDefaults } from './src/playbooks/defaults-v2.ts';
-import { loadManagedWorkflowOverrides, loadWorkflowDirectory } from './src/playbooks/loader.ts';
+import { loadWorkflowDirectories } from './src/playbooks/loader.ts';
 import { FEATURE_STANDARD, PLAN_COMMAND, builtinPlaybooks } from './src/playbooks/builtin.ts';
 import { captureGitBaseline } from './src/evidence/scope.ts';
 import { createHash } from 'node:crypto';
@@ -22,8 +22,16 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
   const playbooks = new PlaybookRegistry(builtinPlaybooks());
   const managedById = new Map([...registryManagedDefaults(), bugFixFixture()].map((entry) => [entry.id, entry]));
   const packageWorkflows = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'workflows');
-  for (const override of loadManagedWorkflowOverrides([packageWorkflows, path.join(agentDir, 'workflows')])) managedById.set(override.id, override);
+  const loadedOverrides = loadWorkflowDirectories([packageWorkflows, path.join(agentDir, 'workflows')]);
+  for (const override of loadedOverrides) if (override.kind === 'managed') managedById.set(override.id, override);
   const registry = new WorkflowRegistryV2({ playbooks, managed: [...managedById.values()] });
+  const applyDirects = (entries: readonly typeof loadedOverrides[number][]) => {
+    for (const override of entries) {
+      if (override.kind !== 'direct') continue;
+      try { registry.replace(override); } catch { try { registry.add(override); } catch { /* isolate invalid override */ } }
+    }
+  };
+  applyDirects(loadedOverrides);
   const evidence = (ctx: { cwd: string }): Omit<GateContext, 'run'> => {
     const baseline = captureGitBaseline(ctx.cwd);
     return {

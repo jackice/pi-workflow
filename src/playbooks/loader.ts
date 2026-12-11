@@ -2,11 +2,26 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parsePlaybookYaml } from './yaml.ts';
 import { validatePlaybook, type PlaybookDefinition, type Risk } from './schema.ts';
-import type { ManagedDefinition } from '../registry/v2.ts';
+import type { DirectDefinition, ManagedDefinition, RegistryDefinition } from '../registry/v2.ts';
 
 const RISK_SUFFIX = /^(.*)-(simple|standard|complex)$/u;
 
 /** 从目录读取 <family>-<risk>.yaml；同 ID 的完整 variant 集整体替换，不拼接字段。 */
+export function loadDirectDirectory(directory: string): DirectDefinition[] {
+  let files: string[];
+  try { files = readdirSync(directory).filter((file) => file.endsWith('.yaml')).sort(); } catch { return []; }
+  const directs: DirectDefinition[] = [];
+  for (const file of files) {
+    try {
+      const parsed = parsePlaybookYaml(readFileSync(path.join(directory, file), 'utf8')) as unknown as { version?: number; kind?: string; id?: string; name?: string; instructions?: string; readOnly?: boolean };
+      if (parsed.kind !== 'direct' || typeof parsed.id !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/u.test(parsed.id)) continue;
+      if (typeof parsed.instructions !== 'string' || parsed.instructions.trim().length === 0 || parsed.readOnly !== true) continue;
+      directs.push({ version: 1, kind: 'direct', id: parsed.id, name: typeof parsed.name === 'string' ? parsed.name : parsed.id, instructions: parsed.instructions, readOnly: true });
+    } catch { continue; }
+  }
+  return directs;
+}
+
 export function loadWorkflowDirectory(directory: string): ManagedDefinition[] {
   let files: string[];
   try { files = readdirSync(directory).filter((file) => file.endsWith('.yaml')).sort(); } catch { return []; }
@@ -36,4 +51,14 @@ export function loadManagedWorkflowOverrides(directories: readonly string[]): Ma
   const merged = new Map<string, ManagedDefinition>();
   for (const directory of directories) for (const definition of loadWorkflowDirectory(directory)) merged.set(definition.id, definition);
   return [...merged.values()];
+}
+
+export function loadWorkflowDirectories(directories: readonly string[]): RegistryDefinition[] {
+  const managed = new Map<string, ManagedDefinition>();
+  const directs = new Map<string, DirectDefinition>();
+  for (const directory of directories) {
+    for (const definition of loadWorkflowDirectory(directory)) managed.set(definition.id, definition);
+    for (const definition of loadDirectDirectory(directory)) directs.set(definition.id, definition);
+  }
+  return [...managed.values(), ...directs.values()];
 }

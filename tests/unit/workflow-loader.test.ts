@@ -91,3 +91,17 @@ test('[H4-05 V05/V04] package/global/project precedence and bad override isolati
     assert.equal(loadManagedWorkflowOverrides([low, mid, high]).at(0)?.playbook.mode, 'coding');
   } finally { rmSync(low, { recursive: true, force: true }); rmSync(mid, { recursive: true, force: true }); rmSync(high, { recursive: true, force: true }); }
 });
+
+test('[H4-05] custom translate Direct YAML replaces the bundled Direct definition', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'wf-direct-'));
+  try {
+    writeFileSync(path.join(dir, 'translate.yaml'), 'version: 2\nkind: direct\nid: translate\nname: Translate Custom\nreadOnly: true\ninstructions: Translate with project glossary.\n');
+    const { WorkflowRegistryV2 } = await import('../../src/registry/v2.ts');
+    const { loadWorkflowDirectories } = await import('../../src/playbooks/loader.ts');
+    const overrides = loadWorkflowDirectories([dir]);
+    const registry = new WorkflowRegistryV2();
+    for (const override of overrides) if (override.kind === 'direct') registry.replace(override);
+    const selected = registry.select({ selection: { kind: 'explicit', workflowId: 'translate' }, goal: 'x' });
+    assert.equal(selected.kind === 'direct' && selected.definition.instructions, 'Translate with project glossary.');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
