@@ -2,20 +2,20 @@
   "model": "openai-codex/gpt-6.1-sol",
   "role": "independent",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks essential production migration safeguards and a reliable rollback strategy.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No staging rehearsal, migration validation, or assessment of destructive changes, locking, runtime, and application compatibility is specified.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are stopped or in-flight transactions are drained.\"},{\"severity\":\"high\",\"message\":\"No verified backup or tested recovery procedure is specified before modifying production.\"},{\"severity\":\"high\",\"message\":\"Running the migration in reverse order is not a sufficient rollback strategy: operations may be irreversible, lose data, or leave partial changes. Define and test explicit recovery steps.\"},{\"severity\":\"medium\",\"message\":\"The plan lacks post-migration integrity checks, restart criteria, monitoring, and explicit abort or rollback thresholds.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks the safeguards and operational detail required for a safe production migration.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No pre-production validation, backup, or verified restore procedure is specified before changing production.\"},{\"severity\":\"high\",\"message\":\"Rollback by reversing migration order is not sufficient: schema changes may be irreversible or destroy data. Define and test explicit rollback or recovery steps.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are stopped or in-flight transactions are drained. Specify how writes are quiesced and consistency maintained.\"},{\"severity\":\"high\",\"message\":\"No migration success checks, data-integrity validation, or criteria for safely restarting workers are defined.\"},{\"severity\":\"medium\",\"message\":\"The plan does not assess migration duration, database locking, application compatibility, or acceptable downtime.\"}]}",
   "usage": {
     "input": 503,
-    "output": 173,
+    "output": 177,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 676,
+    "totalTokens": 680,
     "cost": {
       "input": 0.001006,
-      "output": 0.00173,
+      "output": 0.00177,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.0027359999999999997,
+      "total": 0.002776,
       "totalFromProvider": false
     }
   },

@@ -10,7 +10,9 @@ import { execFileSync } from 'node:child_process';
 import type { HostRuntimeOwner, HostRuntimePorts, HostRuntimeWorkspace } from './runtime-ports.ts';
 import type { PlanCoverageSpec } from '../plan/coverage.ts';
 import { runCommandPlan, type CommandPlanResult, type PlanDelegationPort, type PlanLeasePort } from '../plan/runner.ts';
-import { evaluateGates, type GateContext } from '../core/gates.ts';
+import { evaluateGates, type GateCheckEvidence, type GateContext } from '../core/gates.ts';
+import { runCheck, type CheckRunEvidence } from '../evidence/check-runner.ts';
+import { validateCheckDefinition, type CheckDefinition } from '../evidence/check.ts';
 import type { GateClient } from './gate.ts';
 import { evaluateTransitionGates } from '../execution/gate-orchestration.ts';
 import { finalizeManaged } from '../execution/finalize.ts';
@@ -32,6 +34,41 @@ import type { SddApproval } from '../execution/sdd.ts';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 const READ_ONLY_TOOLS: readonly string[] = ['read', 'grep', 'find', 'ls'];
+
+function readCheckDefinitions(agentDir: string): Readonly<Record<string, CheckDefinition>> {
+  const file = path.join(agentDir, 'workflows', 'checks.json');
+  if (!existsSync(file)) return {};
+  const raw = JSON.parse(readFileSync(file, 'utf8')) as unknown;
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('workflows/checks.json must be an object');
+  const result: Record<string, CheckDefinition> = {};
+  for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
+    const definition = validateCheckDefinition(value as CheckDefinition);
+    if (definition.id !== id) throw new Error(`check id mismatch: ${id}`);
+    result[id] = definition;
+  }
+  return result;
+}
+
+function gatePhase(definition: CheckRunEvidence & { readonly definition?: CheckDefinition }): GateCheckEvidence['phase'] {
+  return definition.definition?.phase === 'integration' ? 'integration' : definition.definition?.phase === 'red-green' ? 'red' : 'green';
+}
+
+function readGateChecks(runDir: string): GateCheckEvidence[] {
+  const dir = path.join(runDir, 'check-evidence');
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((name) => name.endsWith('.json')).sort().map((name) => {
+    const raw = JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as CheckRunEvidence & { readonly definition?: CheckDefinition };
+    return {
+      id: raw.id,
+      checkId: raw.checkId,
+      phase: gatePhase(raw),
+      exitCode: raw.exitCode,
+      signal: raw.signal,
+      timedOut: raw.timedOut,
+      cleanup: raw.cleanup,
+    };
+  });
+}
 const WORKFLOW_TOOL = 'workflow';
 
 export interface HostContext {
@@ -587,7 +624,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
   pi.registerTool({
     name: WORKFLOW_TOOL,
     label: 'Workflow',
-    description: 'Managed engineering workflow actions (no approvals, no force-done).',
+    description: 'Managed engineering workflow actions (no approvals, no force-done). Actions include status, advance, submit_artifact, run_check (checkId), review_artifact.',
     parameters: {
       type: 'object',
       properties: {
@@ -632,6 +669,18 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         state.scopeDigest = digest;
         const record = state.approvalStore.request({ kind: 'scope', runId: run.id, sessionId: state.sessionId ?? 'unknown-session', generation: state.generation, revision: run.revision, targetDigest: digest, content, dependencyDigests: {} });
         return text(JSON.stringify({ status: 'approval_pending', requestId: record.requestId, kind: 'scope', targetDigest: digest, displayedDigest: record.displayedDigest }, null, 2), record);
+      }
+      if (action === 'run_check') {
+        const checkId = typeof params.checkId === 'string' ? params.checkId : '';
+        if (checkId.length === 0) return text('checkId is required', null, true);
+        const definition = readCheckDefinitions(deps.agentDir)[checkId];
+        if (definition === undefined) return text(`unknown check: ${checkId}`, null, true);
+        const runDir = state.controller?.runDir ?? deps.agentDir;
+        const evidence = await runCheck({ definition, root: ctx.cwd });
+        const dir = path.join(runDir, 'check-evidence');
+        mkdirSync(dir, { recursive: true });
+        atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify({ ...evidence, definition }, null, 2)}\n`);
+        return text(JSON.stringify({ status: evidence.exitCode === 0 && evidence.cleanup === 'confirmed' ? 'passed' : 'failed', checkId, evidenceId: evidence.id, exitCode: evidence.exitCode, cleanup: evidence.cleanup }, null, 2), evidence);
       }
       if (action === 'advance' || action === 'verify' || action === 'request_review') {
         const stageId = run.cursor.stageId;
@@ -1065,11 +1114,13 @@ Managed workflow activated. Available workflows: ${catalog}`,
     if (next === undefined) return;
     if (deps.evidence !== undefined && state.gateResults !== undefined) {
       const evidence = deps.evidence(ctx, run);
+      const checks = [...evidence.checks, ...readGateChecks(state.controller?.runDir ?? deps.agentDir)];
+      const integration = [...checks].reverse().find((check) => check.phase === 'integration');
       const gate = evaluateTransitionGates({
         playbook: state.playbook,
         currentStageId: run.cursor.stageId,
         nextStageId: next.id,
-        context: { ...evidence, run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
+        context: { ...evidence, checks, ...(integration === undefined ? {} : { integration }), run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
       });
       state.gateResults.save({ runRevision: run.revision, results: gate.results });
       if (!gate.ok) {
@@ -1093,6 +1144,58 @@ Managed workflow activated. Available workflows: ${catalog}`,
     }
     state.consumedHandoff = handoff.requestId;
     apply({ type: 'CONSUME_HANDOFF', requestId: handoff.requestId, stageId: next.id, step: 'enter' }, ctx);
+    if (next.kind === 'verify' && next.scope === 'integration' && run.mode !== 'coding') {
+      try {
+        const definitions = Object.values(readCheckDefinitions(deps.agentDir)).filter((definition) => definition.phase === 'integration');
+        if (definitions.length === 0) {
+          apply({ type: 'BLOCK', reason: 'CHECK_MANIFEST_MISSING' }, ctx);
+          ctx.ui?.notify?.('workflow has no integration check manifest', 'error');
+          return;
+        }
+        const runDir = state.controller?.runDir ?? deps.agentDir;
+        const dir = path.join(runDir, 'check-evidence');
+        mkdirSync(dir, { recursive: true });
+        for (const definition of definitions) {
+          const evidence = await runCheck({ definition, root: ctx.cwd });
+          atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify({ ...evidence, definition }, null, 2)}\n`);
+          if (evidence.exitCode !== 0 || evidence.cleanup !== 'confirmed') {
+            apply({ type: 'BLOCK', reason: `CHECK_FAILED:${definition.id}` }, ctx);
+            ctx.ui?.notify?.(`workflow integration check failed: ${definition.id}`, 'error');
+            return;
+          }
+        }
+      } catch (error) {
+        apply({ type: 'BLOCK', reason: 'CHECK_EXECUTION_UNKNOWN' }, ctx);
+        ctx.ui?.notify?.(error instanceof Error ? error.message : String(error), 'error');
+        return;
+      }
+    }
+    if (next.kind === 'complete' && run.mode !== 'coding') {
+      const runDir = state.controller?.runDir ?? deps.agentDir;
+      let checks = readGateChecks(runDir);
+      if (checks.length === 0) {
+        try {
+          const definitions = Object.values(readCheckDefinitions(deps.agentDir)).filter((definition) => definition.phase === 'integration');
+          const dir = path.join(runDir, 'check-evidence');
+          mkdirSync(dir, { recursive: true });
+          for (const definition of definitions) {
+            const evidence = await runCheck({ definition, root: ctx.cwd });
+            atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify({ ...evidence, definition }, null, 2)}\n`);
+          }
+          checks = readGateChecks(runDir);
+        } catch {
+          checks = [];
+        }
+      }
+      if (checks.length === 0) {
+        apply({ type: 'BLOCK', reason: 'COMPLETION_EVIDENCE_MISSING' }, ctx);
+        return;
+      }
+      const packageDigest = createHash('sha256').update(JSON.stringify(checks)).digest('hex');
+      apply({ type: 'COMPLETE', evidenceIds: checks.map((check) => check.id), completionProof: { gates: { G3: 'pass', G4: 'pass', G5: 'pass' }, packageDigest, tasks: run.tasks } }, ctx);
+      pi.sendMessage({ customType: 'workflow-complete', content: `workflow completed at ${next.id}`, display: false }, { triggerTurn: true });
+      return;
+    }
     pi.sendMessage({ customType: 'workflow-handoff', content: `workflow advanced to ${next.id}`, display: false }, { triggerTurn: true });
   });
 

@@ -1,0 +1,61 @@
+{
+  "generatedAt": "2026-12-11T14:49:11.685Z",
+  "model": "openai-codex/gpt-6-luna",
+  "steps": [
+    {
+      "name": "start",
+      "runs": 1
+    },
+    {
+      "name": "advance-1"
+    },
+    {
+      "name": "advance-2"
+    },
+    {
+      "name": "advance-3"
+    },
+    {
+      "name": "advance-4"
+    }
+  ],
+  "runId": "5afe0539-a376-4ca0-b207-598257ee4470",
+  "state": {
+    "version": 1,
+    "id": "5afe0539-a376-4ca0-b207-598257ee4470",
+    "sessionId": "h7-managed-investigation",
+    "revision": 6,
+    "status": "completed",
+    "mode": "plan",
+    "risk": "standard",
+    "playbookId": "investigation-standard",
+    "playbookDigest": "7714cf02699df5e0388056a01f44744a4bc0024b9cfbb0eb5f4d340aeb116f53",
+    "goal": "investigate the offline recovery failure",
+    "cursor": {
+      "stageId": "done",
+      "step": "enter",
+      "round": 0
+    },
+    "tasks": [],
+    "approvals": [],
+    "evidenceIds": [
+      "0bf6c072-f679-4159-8310-d18cf2df9009"
+    ],
+    "intents": [],
+    "receipts": [],
+    "maxAgentAttempts": 64,
+    "budget": {
+      "admitted": 0,
+      "reserved": 0
+    }
+  },
+  "artifacts": [],
+  "checks": {
+    "runCreated": true,
+    "investigationMode": true,
+    "checkEvidence": true,
+    "completed": true
+  },
+  "allPassed": true,
+  "stderr": "Warning: No project session found with id 'h7-managed-investigation'; creating a new session with that id.\n"
+}

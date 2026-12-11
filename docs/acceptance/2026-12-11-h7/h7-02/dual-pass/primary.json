@@ -2,20 +2,20 @@
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is unsafe for production: it lacks validation and a reliable recovery strategy.\",\"findings\":[{\"severity\":\"high\",\"message\":\"Running the migration directly in production without prior testing, backups, or verification risks data loss and prolonged downtime.\"},{\"severity\":\"high\",\"message\":\"Rerunning the migration in reverse is not a reliable rollback; reverse migrations may be lossy or fail. Define and test a recovery procedure, including restore steps.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is too underspecified and provides no safe production rollout or verified rollback strategy.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"Running a schema migration directly against production without staging validation, backups, or a defined execution and verification procedure risks data loss or an outage.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers without a drain, timeout, or availability plan can interrupt in-flight work and cause downtime.\"},{\"severity\":\"high\",\"message\":\"Rerunning the migration in reverse is not a reliable rollback unless reversibility and data preservation are explicitly verified; migrations may be destructive or irreversible.\"}]}",
   "usage": {
     "input": 500,
-    "output": 179,
+    "output": 132,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 76,
-    "totalTokens": 679,
+    "reasoning": 0,
+    "totalTokens": 632,
     "cost": {
       "input": 0.00005,
-      "output": 0.0000895,
+      "output": 0.000066,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.0001395,
+      "total": 0.000116,
       "totalFromProvider": false
     }
   },

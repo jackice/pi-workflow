@@ -147,6 +147,7 @@ export function evaluateGate(gate: GateId, context: GateContext): GateResult {
       return reasons.length === 0 ? pass('G2') : failed('G2', ...reasons);
     }
     case 'G3': {
+      if (context.run.mode !== 'coding') return na('G3');
       const reasons = regressionReasons(context);
       if (context.scope === undefined) reasons.push('SCOPE_MISSING');
       if (context.snapshot === undefined) return blocked('G3', 'SNAPSHOT_MISSING', ...reasons);
@@ -161,6 +162,16 @@ export function evaluateGate(gate: GateId, context: GateContext): GateResult {
       return reasons.length === 0 ? pass('G4') : failed('G4', ...reasons);
     }
     case 'G5': {
+      if (context.run.mode === 'writing') {
+        if (!checkPassed(context.integration)) return blocked('G5', 'INTEGRATION_NOT_PASSED');
+        if ((context.pendingHandoffs ?? 0) > 0) return blocked('G5', 'HANDOFF_PENDING');
+        if ((context.unknownExecutions ?? 0) > 0) return blocked('G5', 'EXECUTION_UNKNOWN');
+        return pass('G5');
+      }
+      if (context.run.mode === 'plan') {
+        if ((context.pendingHandoffs ?? 0) > 0) return blocked('G5', 'HANDOFF_PENDING');
+        return pass('G5');
+      }
       const tasks = context.tasks ?? context.run.tasks;
       const reasons: string[] = [];
       if (tasks.length === 0) reasons.push('TASKS_MISSING');

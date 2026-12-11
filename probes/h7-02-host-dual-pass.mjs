@@ -1,0 +1,49 @@
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
+const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
+const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02/host-dual-pass'); mkdirSync(evidence, { recursive: true });
+const direct = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02/dual-pass');
+const primary = JSON.parse(readFileSync(path.join(direct, 'primary.json'), 'utf8'));
+const independent = JSON.parse(readFileSync(path.join(direct, 'independent.json'), 'utf8'));
+const verdict = (record) => { const match = /"verdict"\s*:\s*"([^"]+)"/u.exec(record.text ?? ''); return match?.[1] === 'pass' ? 'pass' : 'fail'; };
+const root = `/tmp/h7-host-dual-${process.pid}-${Date.now()}`; const agentDir = path.join(root, 'agent'); const project = path.join(root, 'project'); mkdirSync(agentDir, { recursive: true }); mkdirSync(project, { recursive: true });
+for (const file of ['auth.json', 'models.json', 'models-store.json']) if (existsSync(path.join(production, file))) cpSync(path.join(production, file), path.join(agentDir, file));
+mkdirSync(path.join(agentDir, 'workflows'), { recursive: true });
+writeFileSync(path.join(agentDir, 'settings.json'), '{}\n'); writeFileSync(path.join(project, 'README.md'), '# fixture\n');
+const { execFileSync } = await import('node:child_process'); execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: project }); execFileSync('git', ['config', 'user.email', 'h7@example.test'], { cwd: project }); execFileSync('git', ['config', 'user.name', 'h7'], { cwd: project }); execFileSync('git', ['add', '.'], { cwd: project }); execFileSync('git', ['commit', '-qm', 'base'], { cwd: project });
+const model = process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna';
+const child = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agentDir, '--session-id', 'h7-host-dual', '--session-dir', path.join(agentDir, 'sessions'), '--no-extensions', '-e', path.join(repo, 'bundle/index.js'), '-e', path.join(repo, '../pi-subagents/bundle/index.js'), '-e', path.join(repo, '../pi-approval-gate/index.ts'), '--tools', 'workflow', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', model, '--mode', 'rpc'], { cwd: project, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir }, stdio: ['pipe', 'pipe', 'pipe'] });
+let out = ''; let err = ''; child.stdout.on('data', (chunk) => { out += chunk; }); child.stderr.on('data', (chunk) => { err += chunk; }); let seq = 0;
+const rpc = (message) => new Promise((resolve) => { const id = `d-${++seq}`; let buffer = ''; const timer = setTimeout(() => { child.stdout.off('data', onData); resolve(undefined); }, 120000); const onData = (chunk) => { buffer += chunk; for (const line of buffer.split('\n')) { try { const parsed = JSON.parse(line); if (parsed?.type === 'response' && parsed.id === id) { clearTimeout(timer); child.stdout.off('data', onData); resolve(parsed); return; } } catch { /* partial */ } } }; child.stdout.on('data', onData); child.stdin.write(`${JSON.stringify({ id, type: 'prompt', message })}\n`); });
+const waitSettled = () => new Promise((resolve) => { const before = (out.match(/"type":"agent_settled"/g) ?? []).length; const started = Date.now(); const timer = setInterval(() => { if ((out.match(/"type":"agent_settled"/g) ?? []).length > before || Date.now() - started > 120000) { clearInterval(timer); resolve(); } }, 200); });
+const runsRoot = path.join(agentDir, 'workflows/v2/runs'); const runCount = () => existsSync(runsRoot) ? readdirSync(runsRoot).length : 0;
+const steps = [];
+try {
+  await new Promise((resolve) => setTimeout(resolve, 700)); await rpc('/workflow use writing'); await new Promise((resolve) => setTimeout(resolve, 300)); await rpc('/workflow start draft an offline recovery note'); await waitSettled();
+  const runId = readdirSync(runsRoot)[0];
+  steps.push({ name: 'start', runs: runCount() });
+  await rpc('Call the workflow tool exactly once with action "submit_artifact", kind "writing", content "# Offline Recovery\\n\\nBack up local state. Require explicit offline confirmation before recovery.". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
+  steps.push({ name: 'artifact', artifactId: `${runId}:draft` });
+  await rpc(`Call the workflow tool exactly once with arguments {"action":"review_artifact","artifactId":"${runId}:draft","reviewer":"primary","verdict":"${verdict(primary)}"}. Use exactly these fields. Do not call other tools. After it returns, reply DONE.`); await waitSettled();
+  steps.push({ name: 'review-primary' });
+  await rpc(`Call the workflow tool exactly once with arguments {"action":"review_artifact","artifactId":"${runId}:draft","reviewer":"independent","verdict":"${verdict(independent)}"}. Use exactly these fields. Do not call other tools. After it returns, reply DONE.`); await waitSettled();
+  steps.push({ name: 'review-independent' });
+  const state = JSON.parse(readFileSync(path.join(runsRoot, runId, 'state.json'), 'utf8')).state;
+  const toolResults = out.split('\n').filter(Boolean).flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'tool_execution_end' && record.toolName === 'workflow' ? [String(record.result?.content?.[0]?.text ?? '')] : []; } catch { return []; } });
+  const checks = {
+    runCreated: runId !== undefined,
+    primaryVerdict: verdict(primary) !== undefined,
+    independentVerdict: verdict(independent) !== undefined,
+    hostPrimaryRecorded: toolResults.some((text) => text.includes('"status"') && text.includes('targetDigest')),
+    hostIndependentRecorded: toolResults.filter((text) => text.includes('"status"')).length >= 2,
+    distinctReviewers: primary.model !== independent.model,
+  };
+  const report = { generatedAt: new Date().toISOString(), model, runId, primary: { model: primary.model, verdict: verdict(primary) }, independent: { model: independent.model, verdict: verdict(independent) }, toolResults, state: { status: state.status, stage: state.cursor.stageId, mode: state.mode }, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-2000) };
+  writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`); writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
+  console.log(JSON.stringify({ checks, state: report.state, toolResults: toolResults.slice(-3) }, null, 2));
+  if (!report.allPassed) process.exitCode = 1;
+} finally { child.stdin.end(); await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 3000); child.on('close', () => { clearTimeout(timer); resolve(); }); }); rmSync(root, { recursive: true, force: true }); }
