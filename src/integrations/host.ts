@@ -24,6 +24,7 @@ import { FanoutRun, type FanoutMemberSpec, type FanoutMemberResult, type FanoutV
 import { AnnotateReviewCoordinator } from './annotate.ts';
 import type { GateApproval } from '../core/gates.ts';
 import type { SelectionPolicy, WorkflowRegistryV2 } from '../registry/v2.ts';
+import { buildWorkflowProjection } from './projection-v2.ts';
 import { SessionPreferenceStore } from '../storage/session-preferences.ts';
 import { freezeConfigManifests, readSddConfig, runSddFromConfig, scopeDigestOf, writeSddResult, type HostTaskOutcome, type SddHostConfig } from './sdd-host.ts';
 import type { SddApproval } from '../execution/sdd.ts';
@@ -131,9 +132,25 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
   const state: WorkflowHostState = { generation: 0, approvals: [] };
 
   const describe = (run: WorkflowRun): string => `${run.mode}/${run.risk} ${run.status} @ ${run.cursor.stageId}`;
+  const publishProjection = (ctx: HostContext): void => {
+    if (state.store === undefined || state.playbook === undefined || pi.events === undefined) return;
+    const run = state.store.load();
+    if (run === undefined) return;
+    const projection = buildWorkflowProjection({
+      run,
+      playbook: state.playbook,
+      generation: state.generation,
+      selection: state.selection?.kind ?? 'auto',
+      executionConstraint: state.executionConstraint ?? 'default',
+      definitionSource: 'package',
+      gateRequired: run.mode === 'coding',
+    });
+    pi.events.emit('jackice:workflow:projection:v2', projection);
+  };
   const render = (ctx: HostContext): void => {
     if (state.store === undefined) return;
     ctx.ui?.setStatus?.('workflow', describe(state.store.load() as WorkflowRun));
+    publishProjection(ctx);
   };
   const current = (): WorkflowRun | undefined => state.store?.load();
   const apply = (event: WorkflowEvent, ctx?: HostContext): WorkflowRun => {
@@ -527,6 +544,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           state.store = undefined;
           state.playbook = undefined;
           ctx.ui?.setStatus?.('workflow', undefined);
+          publishProjection(ctx);
           return;
         }
         throw new Error(`unknown workflow command: ${command}`);

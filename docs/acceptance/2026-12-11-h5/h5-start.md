@@ -11,7 +11,7 @@ H5 depends on H3 (recovery/claims) and H4 (registry/UI model).
 |---|---|---|
 | H5-01 Todo projection consumer | read-only, owner/generation/revision, fail-closed | `todo-projection.test.ts` |
 | H5-01 UI model | one-line status, optional Todo HUD, no duplicate cards | `ui-model.test.ts` |
-| H5-01 live source wiring | **missing**: no `projection:v2` listener/event bridge in `index.ts` | grep |
+| H5-01 live source wiring | `jackice:workflow:projection:v2` emitted; consumer rejects stale owner/generation/revision; packed fixture PASS | `projection-v2.ts`, `projection/result.json` |
 | H5-02 journal recovery | tail truncation, checkpoint rebuild, mid-corruption refusal | `recovery.test.ts` |
 | H5-02 CLI recovery | dry-run/apply/offline confirmation/live-lock refusal | `recovery-cli.test.ts` |
 | H5-02 journal rotation | segments + hash chain/checkpoint | `journal.test.ts` |

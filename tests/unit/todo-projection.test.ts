@@ -39,3 +39,18 @@ test('[H5-01] duplicate ids and missing current task fail closed', () => {
   assert.equal(consumer.apply({ ...duplicate, phases: [duplicate.phases[0], duplicate.phases[0]] }).accepted, false);
   assert.equal(consumer.apply({ ...projection(), protocolVersion: 2 }).accepted, false);
 });
+
+test('[H5-01] live workflow projection consumer rejects stale owner/generation/revision', async () => {
+  const { buildWorkflowProjection, WorkflowProjectionConsumer } = await import('../../src/integrations/projection-v2.ts');
+  const { startRun } = await import('../../src/core/reducer.ts');
+  const { gamePlaybook } = await import('../fixtures/playbooks.ts');
+  const run = startRun({ id: 'r-proj', sessionId: 's-proj', goal: 'goal', mode: 'coding', risk: 'standard', playbook: gamePlaybook }).run;
+  const base = buildWorkflowProjection({ run, playbook: gamePlaybook, generation: 1, selection: 'auto', executionConstraint: 'default', definitionSource: 'package', gateRequired: true });
+  const consumer = new WorkflowProjectionConsumer('s-proj');
+  assert.equal(consumer.apply(base).accepted, true);
+  assert.equal(consumer.apply({ ...base, generation: 0 }).accepted, false);
+  assert.equal(consumer.apply({ ...base, revision: run.revision - 1 }).accepted, false);
+  assert.equal(consumer.apply({ ...base, sessionId: 'other' }).accepted, false);
+  assert.equal(consumer.apply({ ...base, generation: 1, revision: run.revision + 1 }).accepted, true);
+  assert.equal(consumer.state?.runId, 'r-proj');
+});

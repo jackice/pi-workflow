@@ -66,7 +66,7 @@ function context(sessionId = 'session-1') {
 
 async function setup() {
   const dir = await mkdtemp(path.join(tmpdir(), 'host-'));
-  const { api, handlers, commands, tools, sent } = fakePi();
+  const { api, handlers, commands, tools, sent, events } = fakePi();
   createWorkflowHost(api as never, {
     agentDir: dir,
     playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
@@ -75,7 +75,7 @@ async function setup() {
   });
   const { ctx } = context();
   await handlers.get('session_start')?.({}, ctx);
-  return { dir, handlers, commands, tools, sent, ctx, cleanup: () => rm(dir, { recursive: true, force: true }) };
+  return { dir, handlers, commands, tools, sent, events, ctx, cleanup: () => rm(dir, { recursive: true, force: true }) };
 }
 
 test('[H2-02] commands create a run and guard managed phase tools', async () => {
@@ -165,7 +165,7 @@ test('[H2-02] command plan uses the injected read-only delegation and never wake
 test('[H2-04] gates block handoff consumption and persist results', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'host-gates-'));
   try {
-    const { api, handlers, commands, tools, sent } = fakePi();
+    const { api, handlers, commands, tools, sent, events } = fakePi();
     const host = createWorkflowHost(api as never, {
       agentDir: dir,
       playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
@@ -201,7 +201,7 @@ test('[H2-04] gates block handoff consumption and persist results', async () => 
 test('[H2-04] passing gates allow the handoff wake', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'host-gates-ok-'));
   try {
-    const { api, handlers, commands, tools, sent } = fakePi();
+    const { api, handlers, commands, tools, sent, events } = fakePi();
     createWorkflowHost(api as never, {
       agentDir: dir,
       playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
@@ -1151,4 +1151,21 @@ test('[H4-02] fan-out dispatch uses real read-only Task delegation', async () =>
     const synthesis = await tools.get('workflow')?.execute('d-3', { action: 'fanout_synthesize' }, undefined, undefined, ctx) as { content: Array<{ text: string }> };
     assert.equal(JSON.parse(synthesis.content[0]?.text as string).findings.length, 2);
   } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+
+test('[H5-01] live projection:v2 is emitted and read-only', async () => {
+  const env = await setup();
+  try {
+    await env.commands.get('workflow')?.('start implement the feature', env.ctx);
+    const projection = env.events.filter((entry) => entry.name === 'jackice:workflow:projection:v2').at(-1)?.data;
+    assert.equal(projection?.protocolVersion, 2);
+    assert.equal(projection?.sessionId, 'session-1');
+    assert.equal(projection?.runId, env.events.find((entry) => entry.name === 'jackice:workflow:projection:v2')?.data?.runId);
+    assert.equal(projection?.terminal, false);
+    assert.ok(Array.isArray(projection?.phases));
+    assert.ok(projection.phases.some((phase: { status: string }) => phase.status === 'active'));
+  } finally {
+    await env.cleanup();
+  }
 });
