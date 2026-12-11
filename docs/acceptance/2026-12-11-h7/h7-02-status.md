@@ -20,6 +20,6 @@ Evidence: `h7-02/smoke.json`, per-model session JSON.
 
 H7-02: **IN_PROGRESS**.
 
-Feature Simple/Complex real-model SDD completed: `h7-02/feature-sdd/result.json`.
+Feature Simple/Complex and Bug Fix real-model SDD completed.
 
-Remaining: Bug Fix, Writing, Investigation, routing matrix, Chat/Plan/Dual-Pass.
+Remaining: Writing, Investigation, routing matrix, Chat/Plan/Dual-Pass.

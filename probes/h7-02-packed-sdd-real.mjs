@@ -134,7 +134,11 @@ async function runFixture(name, tasks, checks, allowedPaths, integrationCheck) {
   const rpc = rpcFor(agentDir, repoRoot, name);
   const fixture = { name, status: 'failed', reasons: [] };
   try {
-    let response = await rpc.command('prompt', { message: '/workflow start packed H7 fixture', streamingBehavior: 'followUp' }, 60000);
+    if (process.env.H7_USE !== undefined) {
+      await rpc.command('prompt', { message: `/workflow use ${process.env.H7_USE}` }, 30000);
+    }
+    const startMessage = process.env.H7_GOAL === undefined ? '/workflow start packed H7 fixture' : `/workflow start ${process.env.H7_GOAL}`;
+    let response = await rpc.command('prompt', { message: startMessage, streamingBehavior: 'followUp' }, 60000);
     if (response.success !== true) throw new Error(`START_FAILED:${JSON.stringify(response)}`);
     await sleep(500);
     await rpc.command('prompt', { message: '/workflow status-json' }, 30000);
@@ -142,6 +146,7 @@ async function runFixture(name, tasks, checks, allowedPaths, integrationCheck) {
     if (statusIndex === undefined) throw new Error('WORKSPACE_ROOT_UNAVAILABLE');
     const workspaceRoot = statusIndex.runtime.workspace.root;
     const runId = statusIndex.run.id;
+    fixture.playbookId = statusIndex.run.playbookId;
     const specContent = `# Spec: ${name}\nTasks: ${tasks.map((task) => task.id).join(', ')}\nAcceptance: ${tasks.flatMap((task) => task.acceptance).join('; ')}\n`;
     const planContent = `# Plan: ${name}\nOrder: ${tasks.map((task) => task.id).join(' -> ')}\n`;
     const config = {
@@ -214,9 +219,10 @@ async function runFixture(name, tasks, checks, allowedPaths, integrationCheck) {
 }
 
 const results = [];
-results.push(await runFixture('feature-simple', [taskA], { add: addCheck('add') }, ['calc.js'], featureIntegration));
-results.push(await runFixture('complex-two-task', [taskA, taskB], { add: addCheck('add'), multiply: multiplyCheck('multiply') }, ['calc.js', 'multiply.test.mjs', 'all-tests.mjs'], complexIntegration));
-const report = { version: 1, schema: 'h7-packed-sdd@1', model, results, ok: results.every((entry) => entry.status === 'completed'), generatedAt: new Date().toISOString(), builds: { workflowBundleSha256: createHash('sha256').update(readFileSync(workflowBundle)).digest('hex'), subagentsBundleSha256: createHash('sha256').update(readFileSync(subagentsBundle)).digest('hex'), gateBundleSha256: createHash('sha256').update(readFileSync(gateBundle)).digest('hex'), approvalGate: 'packed' }, candidateHead: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), transcripts: { 'feature-simple': createHash('sha256').update(readFileSync(path.join(outDir, 'feature-simple.jsonl'))).digest('hex'), 'complex-two-task': createHash('sha256').update(readFileSync(path.join(outDir, 'complex-two-task.jsonl'))).digest('hex') }, versions: { pi: execFileSync('pi', ['--version'], { encoding: 'utf8' }).trim(), node: process.version } };
+const only = process.env.H7_ONLY ?? 'all';
+if (only !== 'complex') results.push(await runFixture(process.env.H7_FIXTURE_NAME ?? 'feature-simple', [taskA], { add: addCheck('add') }, ['calc.js'], featureIntegration));
+if (only !== 'simple') results.push(await runFixture('complex-two-task', [taskA, taskB], { add: addCheck('add'), multiply: multiplyCheck('multiply') }, ['calc.js', 'multiply.test.mjs', 'all-tests.mjs'], complexIntegration));
+const report = { version: 1, schema: 'h7-packed-sdd@1', model, results, ok: results.every((entry) => entry.status === 'completed'), generatedAt: new Date().toISOString(), builds: { workflowBundleSha256: createHash('sha256').update(readFileSync(workflowBundle)).digest('hex'), subagentsBundleSha256: createHash('sha256').update(readFileSync(subagentsBundle)).digest('hex'), gateBundleSha256: createHash('sha256').update(readFileSync(gateBundle)).digest('hex'), approvalGate: 'packed' }, candidateHead: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), transcripts: Object.fromEntries(results.map((entry) => [entry.name, createHash('sha256').update(readFileSync(path.join(outDir, `${entry.name}.jsonl`))).digest('hex')])) };
 writeFileSync(path.join(outDir, 'result.json'), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify({ ok: report.ok, results: results.map((entry) => ({ name: entry.name, status: entry.status, reasons: entry.reasons, completed: entry.completed })) }, null, 2));
 process.exit(report.ok ? 0 : 1);

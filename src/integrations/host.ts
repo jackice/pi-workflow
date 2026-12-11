@@ -477,7 +477,11 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         }
         if (command === 'start') {
           if (state.store !== undefined) throw new Error('a workflow run is already active; cancel or off first');
-          await create({ goal: rest.join(' ').trim() || 'unspecified goal', plan: false }, ctx);
+          const explicit = state.explicitSelection;
+          state.explicitSelection = undefined;
+          const selected = explicit === undefined ? undefined : deps.registry?.get(explicit);
+          if (explicit !== undefined && selected?.kind !== 'managed') throw new Error(`unknown managed workflow: ${explicit}`);
+          await create({ goal: rest.join(' ').trim() || 'unspecified goal', plan: false, ...(selected?.kind === 'managed' ? { playbookId: selected.playbook.id } : {}) }, ctx);
           ctx.ui?.notify?.('workflow started', 'info');
           return;
         }
