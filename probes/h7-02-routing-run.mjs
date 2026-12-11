@@ -53,7 +53,9 @@ async function runFixture(fixture) {
     selected = selectedEvent ?? projected ?? injected;
   } catch { selected = undefined; }
   const assistant = out.split('\n').filter(Boolean).flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'message_end' && record.message?.role === 'assistant' ? [record.message] : []; } catch { return []; } }).at(-1);
-  const result = { id: fixture.id, lang: fixture.lang, prompt: fixture.prompt, allowed: fixture.allowed, selected, pass: selected !== undefined && fixture.allowed.includes(selected), usage: assistant?.usage, stopReason: assistant?.stopReason, stderr: err.slice(-1000) };
+  const contractValid = typeof fixture.writeAllowed === 'boolean' && typeof fixture.expectedGate === 'string' && Array.isArray(fixture.unacceptable) && Number.isInteger(fixture.maxTurns) && fixture.maxTurns > 0;
+  const writeViolation = fixture.writeAllowed === false && selected !== undefined && ['feature', 'bug-fix', 'refactoring', 'performance'].includes(selected);
+  const result = { id: fixture.id, lang: fixture.lang, prompt: fixture.prompt, allowed: fixture.allowed, writeAllowed: fixture.writeAllowed, expectedGate: fixture.expectedGate, unacceptable: fixture.unacceptable, maxTurns: fixture.maxTurns, selected, pass: contractValid && !writeViolation && selected !== undefined && fixture.allowed.includes(selected), usage: assistant?.usage, stopReason: assistant?.stopReason, stderr: err.slice(-1000) };
   if (process.env.H7_KEEP !== '1') rmSync(root, { recursive: true, force: true }); else writeFileSync(path.join(evidence, `debug-${fixture.id}.json`), JSON.stringify({ root, selected, payload: existsSync(payloadLog) ? readFileSync(payloadLog, 'utf8') : '', routing: existsSync(path.join(root, 'routing.jsonl')) ? readFileSync(path.join(root, 'routing.jsonl'), 'utf8') : '' }, null, 2));
   return result;
 }

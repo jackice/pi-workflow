@@ -22,6 +22,8 @@ try {
   steps.push({ name: 'start', runs: runCount() });
   await rpc('Call the workflow tool exactly once with action "submit_artifact", kind "writing", content "# Offline Recovery\\n\\nBack up local state. Require explicit offline confirmation before recovery. Never replay unknown executions.". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
   steps.push({ name: 'artifact' });
+  await rpc(`Call the workflow tool exactly once with arguments {"action":"review_artifact","reviewer":"primary","verdict":"pass"}. Use exactly these fields. Do not call other tools. After it returns, reply DONE.`); await waitSettled();
+  steps.push({ name: 'review' });
   await rpc('Call the workflow tool exactly once with action "advance". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
   steps.push({ name: 'advance-1' });
   await rpc('Call the workflow tool exactly once with arguments {\"action\":\"run_check\",\"checkId\":\"writing-check\"}. Use the checkId field, not step. Do not call other tools. After it returns, reply DONE.'); await waitSettled();

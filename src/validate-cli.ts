@@ -12,9 +12,11 @@ const usage = (message?: string): never => {
 const rawPhase = value('--phase');
 if (rawPhase !== 'preflight' && rawPhase !== 'candidate' && rawPhase !== 'production') usage('--phase is required');
 const phase = rawPhase as ReleasePhase;
-const manifestPath = value('--manifest') ?? path.resolve('docs/acceptance/2026-12-08-h7/expected-evidence.json');
+const manifestPath = value('--manifest');
+if (manifestPath === undefined) usage('--manifest is required');
+const requiredManifestPath = manifestPath as string;
 const docsRoot = value('--docs-root') ?? path.resolve('docs/acceptance');
-const manifest = loadReleaseManifest(path.resolve(manifestPath));
+const manifest = loadReleaseManifest(path.resolve(requiredManifestPath));
 const result = validateRelease({ manifest, docsRoot, phase });
 console.log(JSON.stringify(result, null, 2));
 process.exit(result.ok ? 0 : 1);

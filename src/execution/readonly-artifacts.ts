@@ -43,6 +43,10 @@ export class ReadOnlyDrafts {
     return this.#artifacts.get(id);
   }
 
+  list(): readonly DraftArtifact[] {
+    return [...this.#artifacts.values()];
+  }
+
   submit(input: { id: string; kind: DraftKind; risk: DraftRisk; author: string; content: string; sourceDigest: string; revision?: number }): { artifact: DraftArtifact; replay: boolean } {
     const digest = createHash('sha256').update(canonicalJson({ kind: input.kind, content: input.content, sourceDigest: input.sourceDigest })).digest('hex');
     const existing = this.#artifacts.get(input.id);

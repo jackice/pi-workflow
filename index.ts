@@ -76,7 +76,7 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
     annotate: process.env.PI_WORKFLOW_ANNOTATE === 'off' ? false : 'auto',
     evidence,
     entry: (_ctx, input) => input.risk === 'complex'
-      ? { goalDigest: createHash('sha256').update(input.goal).digest('hex'), scopeDigest: createHash('sha256').update(input.goal).digest('hex') }
+      ? { goalDigest: createHash('sha256').update(input.goal).digest('hex'), scopeDigest: createHash('sha256').update(input.goal).digest('hex'), shortPlanDigest: createHash('sha256').update(`plan:${input.goal}`).digest('hex') }
       : undefined,
     repair: { maxRounds: 3 },
     autoBugFixAvailable: (ctx: { cwd: string }) => ['calc.js', 'calc.fixed.js', 'test.mjs'].every((file) => existsSync(path.join(ctx.cwd, file))),

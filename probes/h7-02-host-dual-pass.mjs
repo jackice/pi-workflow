@@ -23,8 +23,8 @@ const waitSettled = () => new Promise((resolve) => { const before = (out.match(/
 const runsRoot = path.join(agentDir, 'workflows/v2/runs'); const runCount = () => existsSync(runsRoot) ? readdirSync(runsRoot).length : 0;
 const steps = [];
 try {
-  await new Promise((resolve) => setTimeout(resolve, 700)); await rpc('/workflow use writing'); await new Promise((resolve) => setTimeout(resolve, 300)); await rpc('/workflow start draft an offline recovery note'); await waitSettled();
-  const runId = readdirSync(runsRoot)[0];
+  await new Promise((resolve) => setTimeout(resolve, 700)); await rpc('/workflow use writing'); await new Promise((resolve) => setTimeout(resolve, 300)); await rpc('/workflow start risk:complex draft an offline recovery note'); await waitSettled();
+  const runIds = readdirSync(runsRoot); const complex = runIds.map((id) => ({ id, state: JSON.parse(readFileSync(path.join(runsRoot, id, 'state.json'), 'utf8')).state })).find((entry) => entry.state.risk === 'complex'); const runId = complex?.id ?? runIds[0];
   steps.push({ name: 'start', runs: runCount() });
   await rpc('Call the workflow tool exactly once with action "submit_artifact", kind "writing", content "# Offline Recovery\\n\\nBack up local state. Require explicit offline confirmation before recovery.". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
   steps.push({ name: 'artifact', artifactId: `${runId}:draft` });
@@ -33,6 +33,7 @@ try {
   await rpc(`Call the workflow tool exactly once with arguments {"action":"review_artifact","artifactId":"${runId}:draft","reviewer":"independent","verdict":"${verdict(independent)}"}. Use exactly these fields. Do not call other tools. After it returns, reply DONE.`); await waitSettled();
   steps.push({ name: 'review-independent' });
   const state = JSON.parse(readFileSync(path.join(runsRoot, runId, 'state.json'), 'utf8')).state;
+  if (state.risk !== 'complex') { writeFileSync(path.join(evidence, 'failed-stdout.txt'), `${out}\n---STDERR---\n${err}`); throw new Error(`EXPECTED_COMPLEX_RISK: ${String(state.risk)}`); }
   const toolResults = out.split('\n').filter(Boolean).flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'tool_execution_end' && record.toolName === 'workflow' ? [String(record.result?.content?.[0]?.text ?? '')] : []; } catch { return []; } });
   const checks = {
     runCreated: runId !== undefined,
@@ -41,8 +42,9 @@ try {
     hostPrimaryRecorded: toolResults.some((text) => text.includes('"status"') && text.includes('targetDigest')),
     hostIndependentRecorded: toolResults.filter((text) => text.includes('"status"')).length >= 2,
     distinctReviewers: primary.model !== independent.model,
+    complexRisk: state.risk === 'complex',
   };
-  const report = { generatedAt: new Date().toISOString(), model, runId, primary: { model: primary.model, verdict: verdict(primary) }, independent: { model: independent.model, verdict: verdict(independent) }, toolResults, state: { status: state.status, stage: state.cursor.stageId, mode: state.mode }, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-2000) };
+  const report = { generatedAt: new Date().toISOString(), model, runId, primary: { model: primary.model, verdict: verdict(primary) }, independent: { model: independent.model, verdict: verdict(independent) }, toolResults, state: { status: state.status, stage: state.cursor.stageId, mode: state.mode, risk: state.risk }, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-2000) };
   writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`); writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
   console.log(JSON.stringify({ checks, state: report.state, toolResults: toolResults.slice(-3) }, null, 2));
   if (!report.allPassed) process.exitCode = 1;

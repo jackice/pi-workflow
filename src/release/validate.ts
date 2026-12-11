@@ -55,6 +55,22 @@ export function loadReleaseManifest(file: string): ReleaseManifest {
   return parsed as ReleaseManifest;
 }
 
+function validateEnvironmentIdentity(manifest: ReleaseManifest, docsRoot: string): string[] {
+  const environment = manifest.environment as unknown as { workflowHead?: unknown; bundles?: { workflow?: unknown }; candidate?: { workflow?: { gitHead?: unknown; sha256?: unknown } } };
+  if (environment.workflowHead === undefined && environment.bundles === undefined && environment.candidate === undefined) return [];
+  const candidateFile = path.join(docsRoot, '2026-12-11-h7/candidate/result.json');
+  if (typeof environment.workflowHead !== 'string' || !/^[0-9a-f]{40}$/u.test(environment.workflowHead)) return ['ENVIRONMENT_WORKFLOW_HEAD_INVALID'];
+  if (typeof environment.bundles?.workflow !== 'string' || !/^[0-9a-f]{64}$/u.test(environment.bundles.workflow)) return ['ENVIRONMENT_BUNDLE_INVALID'];
+  if (typeof environment.candidate?.workflow?.gitHead !== 'string' || environment.candidate.workflow.gitHead !== environment.workflowHead) return ['ENVIRONMENT_GIT_HEAD_MISMATCH'];
+  if (typeof environment.candidate.workflow.sha256 !== 'string' || !/^[0-9a-f]{64}$/u.test(environment.candidate.workflow.sha256)) return ['ENVIRONMENT_TARBALL_INVALID'];
+  if (!existsSync(candidateFile)) return ['CANDIDATE_RESULT_MISSING'];
+  const candidate = JSON.parse(readFileSync(candidateFile, 'utf8')) as { packages?: { workflow?: { gitHead?: unknown; sha256?: unknown } } };
+  const reasons: string[] = [];
+  if (candidate.packages?.workflow?.gitHead !== environment.workflowHead) reasons.push('CANDIDATE_GIT_HEAD_MISMATCH');
+  if (candidate.packages?.workflow?.sha256 !== environment.candidate.workflow.sha256) reasons.push('CANDIDATE_TARBALL_MISMATCH');
+  return reasons;
+}
+
 function hashFile(file: string): string {
   return createHash('sha256').update(readFileSync(file)).digest('hex');
 }
@@ -68,7 +84,7 @@ const REQUIRED: Readonly<Record<ReleasePhase, readonly string[]>> = {
 export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: string; phase: ReleasePhase }): ValidationResult {
   const included = input.manifest.items.filter((item) => PHASES.indexOf(item.phase) <= PHASES.indexOf(input.phase));
   const excluded = input.manifest.items.filter((item) => PHASES.indexOf(item.phase) > PHASES.indexOf(input.phase));
-  const blockers: string[] = [];
+  const blockers: string[] = [...validateEnvironmentIdentity(input.manifest, input.docsRoot)];
   for (const id of REQUIRED[input.phase]) {
     const matches = input.manifest.items.filter((item) => item.id === id);
     if (matches.length === 0) blockers.push(`${id}:MISSING`);

@@ -50,6 +50,7 @@ export interface GateContext {
   readonly planReview?: (GateReviewEvidence & { readonly digest: string; readonly currentDigest: string }) | undefined;
   readonly tasks?: readonly EngineeringTask[] | undefined;
   readonly integration?: GateCheckEvidence | undefined;
+  readonly deliverable?: { readonly digest: string; readonly state: 'draft' | 'reviewed' | 'approved' | 'blocked' } | undefined;
   readonly finalReview?: GateReviewEvidence | undefined;
   readonly pendingHandoffs?: number | undefined;
   readonly unknownExecutions?: number | undefined;
@@ -164,11 +165,15 @@ export function evaluateGate(gate: GateId, context: GateContext): GateResult {
     case 'G5': {
       if (context.run.mode === 'writing') {
         if (!checkPassed(context.integration)) return blocked('G5', 'INTEGRATION_NOT_PASSED');
+        if (context.deliverable === undefined) return blocked('G5', 'DELIVERABLE_MISSING');
+        if (context.deliverable.state !== 'reviewed' && context.deliverable.state !== 'approved') return blocked('G5', 'DELIVERABLE_NOT_REVIEWED');
         if ((context.pendingHandoffs ?? 0) > 0) return blocked('G5', 'HANDOFF_PENDING');
         if ((context.unknownExecutions ?? 0) > 0) return blocked('G5', 'EXECUTION_UNKNOWN');
         return pass('G5');
       }
       if (context.run.mode === 'plan') {
+        if (context.deliverable === undefined) return blocked('G5', 'DELIVERABLE_MISSING');
+        if (context.deliverable.state !== 'reviewed' && context.deliverable.state !== 'approved') return blocked('G5', 'DELIVERABLE_NOT_REVIEWED');
         if ((context.pendingHandoffs ?? 0) > 0) return blocked('G5', 'HANDOFF_PENDING');
         return pass('G5');
       }
