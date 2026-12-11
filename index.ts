@@ -15,6 +15,7 @@ import type { GateContext } from './src/core/gates.ts';
 import { createPackedPlanPorts } from './src/integrations/packed-plan.ts';
 import { createSubagentsRuntimePorts } from './src/integrations/runtime-ports.ts';
 import { createGateClient } from './src/integrations/gate.ts';
+import { runH2E2E } from './src/integrations/e2e.ts';
 
 export default function piWorkflowExtension(pi: ExtensionAPI): void {
   const agentDir = process.env.PI_CODING_AGENT_DIR ?? path.join(homedir(), '.pi', 'agent');
