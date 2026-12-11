@@ -33,3 +33,34 @@ test('[H4-05] higher-priority directory replaces the whole family', () => {
     assert.equal(loaded[0]?.playbook.mode, 'plan');
   } finally { rmSync(low, { recursive: true, force: true }); rmSync(high, { recursive: true, force: true }); }
 });
+
+test('[H4-05] duplicate variant and malformed YAML fail closed or isolate', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'wf-bad-'));
+  try {
+    writeFileSync(path.join(dir, 'feature-simple.yaml'), yaml('feature-simple', 'simple', 'coding'));
+    writeFileSync(path.join(dir, 'feature-standard.yaml'), yaml('feature-standard', 'standard', 'coding'));
+    writeFileSync(path.join(dir, 'feature-complex.yaml'), yaml('feature-complex', 'complex', 'coding'));
+    writeFileSync(path.join(dir, 'broken.yaml'), 'not: [valid');
+    const loaded = loadWorkflowDirectory(dir);
+    assert.equal(loaded.length, 1);
+    assert.equal(loaded[0]?.id, 'feature');
+    writeFileSync(path.join(dir, 'feature-simple.yaml'), yaml('feature-simple', 'standard', 'coding'));
+    assert.throws(() => loadWorkflowDirectory(dir), /RISK_MISMATCH|DUPLICATE/u);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('[H4-05] registry replace swaps the complete variant set', async () => {
+  const { WorkflowRegistryV2 } = await import('../../src/registry/v2.ts');
+  const dir = mkdtempSync(path.join(tmpdir(), 'wf-replace-'));
+  try {
+    writeFileSync(path.join(dir, 'feature-simple.yaml'), yaml('feature-simple', 'simple', 'coding'));
+    writeFileSync(path.join(dir, 'feature-standard.yaml'), yaml('feature-standard', 'standard', 'coding'));
+    writeFileSync(path.join(dir, 'feature-complex.yaml'), yaml('feature-complex', 'complex', 'coding'));
+    const definition = loadWorkflowDirectory(dir)[0]!;
+    const registry = new WorkflowRegistryV2({ managed: [definition] });
+    const replacement = { ...definition, name: 'Replaced', playbook: { ...definition.playbook, mode: 'writing' as const } };
+    registry.replace(replacement);
+    const selected = registry.select({ selection: { kind: 'explicit', workflowId: 'feature' }, goal: 'x' });
+    assert.equal(selected.kind === 'managed' && selected.definition.name, 'Replaced');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

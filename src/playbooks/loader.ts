@@ -18,6 +18,7 @@ export function loadWorkflowDirectory(directory: string): ManagedDefinition[] {
     if (match === null) continue;
     const family = match[1] as string;
     const risk = match[2] as Risk;
+    if (playbook.risk !== risk) throw new Error(`WORKFLOW_VARIANT_RISK_MISMATCH: ${playbook.id}`);
     const variants = families.get(family) ?? {};
     if (variants[risk] !== undefined) throw new Error(`DUPLICATE_WORKFLOW_VARIANT: ${family}-${risk}`);
     variants[risk] = playbook;
