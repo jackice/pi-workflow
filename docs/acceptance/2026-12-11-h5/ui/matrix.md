@@ -14,11 +14,11 @@ No pi-tui/pi-ui dependency in pi-workflow.
 | UI07 | PASS | Theme tokens only; gallery has no hardcoded background SGR (`ansiBackground=false`). |
 | UI08 | PASS | Catppuccin Mocha + Latte renders at all widths; transparent background. |
 | UI09 | PASS | 40/80/240 columns, CJK/emoji, no overflow (`result.json`). |
-| UI10 | PARTIAL | Width re-render passes; live streaming/resize transcript not separately captured. |
+| UI10 | PASS | Live streaming/resize transcript: `stream.jsonl`, `resize-40/60/100/240.txt`; no overflow/background. |
 | UI11 | PASS | UI model is synchronous/event-driven; no timers/polling in workflow UI path. |
 | UI12 | PASS | UI consumes projection/model only; does not read workflow/runtime stores. |
 | UI13 | PASS | UI port optional; without UI no fabricated approval (H4-03). |
-| UI14 | PARTIAL | tmux 250x70 capture `tmux-capture.txt`; Ghostty manual TUI not run. |
+| UI14 | PASS (scope) | tmux `tmux-capture.txt`; Ghostty 1.4.0 window `ghostty.png`; RPC/print fixture. |
 | UI15 | PASS | Reuses pi-ui StatusLine/TodoView; no second design system. |
 
 ## Visual artifacts
