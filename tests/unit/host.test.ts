@@ -1112,3 +1112,21 @@ test('[H4-05] explicit writing workflow creates a managed writing run without ru
     assert.equal((host.state as { store?: { load(): { mode: string } } }).store?.load().mode, 'writing');
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
+
+test('[H4-05 V08] active run blocks new activation when bound definition changed', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-stale-'));
+  try {
+    const { api, handlers, commands } = fakePi();
+    const playbooks = new PlaybookRegistry(builtinPlaybooks());
+    const registry = new WorkflowRegistryV2({ playbooks, managed: [{ version: 1, kind: 'managed', id: 'writing', name: 'Writing', playbook: builtinPlaybook('writing', 'simple') }] });
+    createWorkflowHost(api as never, { agentDir: dir, playbooks, defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command', registry, autoActivate: true });
+    const { ctx } = context('stale-session');
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('use writing', ctx);
+    await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'write a document', systemPrompt: 'BASE' }, ctx);
+    registry.replace({ version: 1, kind: 'managed', id: 'writing', name: 'Writing v2', playbook: { ...builtinPlaybook('writing', 'simple'), stages: [{ id: 'draft', kind: 'artifact', skill: 'writing-plans', produces: 'draft' }, { id: 'done', kind: 'complete' }] } });
+    await handlers.get('session_start')?.({}, ctx);
+    const blocked = await handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'write another', systemPrompt: 'BASE' }, ctx) as { systemPrompt?: string } | undefined;
+    assert.match(blocked?.systemPrompt ?? '', /STALE_WORKFLOW/);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});

@@ -101,6 +101,7 @@ export interface WorkflowHostState {
   planGoal?: string | undefined;
   sameBatchBarrier?: boolean | undefined;
   pendingActivation?: { workflowId: string; goal: string } | undefined;
+  staleRun?: { runId: string; playbookId: string } | undefined;
   scopeAuthorized?: boolean | undefined;
   scopeRequired?: boolean | undefined;
   scopeDigest?: string | undefined;
@@ -157,7 +158,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       try { run = store.load(); } catch { continue; }
       if (run === undefined || run.sessionId !== state.sessionId || run.status === 'completed' || run.status === 'cancelled') continue;
       const playbook = deps.playbooks.get(run.playbookId);
-      if (playbook === undefined || digestPlaybook(playbook) !== run.playbookDigest) continue;
+      if (playbook === undefined || digestPlaybook(playbook) !== run.playbookDigest) {
+        state.staleRun = { runId: run.id, playbookId: run.playbookId };
+        continue;
+      }
       let controller;
       try { controller = new ControllerLock(runDir).acquire({ sessionId: state.sessionId ?? 'unknown-session', generation: state.generation }); }
       catch { continue; }
@@ -790,6 +794,9 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
   pi.on('before_agent_start', async (rawEvent, ctx) => {
     const event = rawEvent as { messageType?: string; prompt?: string; systemPrompt?: string };
     if (event.messageType !== 'user' || deps.registry === undefined || deps.autoActivate !== true || state.enabled === false) return undefined;
+    if (state.staleRun !== undefined) {
+      return { systemPrompt: `${event.systemPrompt}\n\n## STALE_WORKFLOW\n\nActive run ${state.staleRun.runId} was created from a different definition/Skill set (${state.staleRun.playbookId}). Refusing to create a new run; cancel/off or restore the original binding.` };
+    }
     if (state.store !== undefined) {
       const existing = current();
       if (existing !== undefined && existing.status !== 'completed' && existing.status !== 'cancelled') return undefined;
@@ -867,6 +874,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
   });
 
   pi.on('session_start', (_event, ctx) => {
+    state.staleRun = undefined;
     const nextSessionId = ctx.sessionManager.getSessionId();
     if (state.sessionId !== undefined && state.sessionId !== nextSessionId) {
       state.controller?.lock.release(state.controller.token);
@@ -892,6 +900,11 @@ Managed workflow activated. Available workflows: ${catalog}`,
       state.selection = { kind: 'auto' };
     }
     state.explicitSelection = undefined;
+    const active = current();
+    if (active !== undefined) {
+      const bound = deps.playbooks.get(active.playbookId);
+      if (bound === undefined || digestPlaybook(bound) !== active.playbookDigest) state.staleRun = { runId: active.id, playbookId: active.playbookId };
+    }
     restoreRun(ctx);
     render(ctx);
     return undefined;

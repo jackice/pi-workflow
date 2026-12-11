@@ -116,6 +116,12 @@ export class PlaybookRegistry {
     this.playbooks.set(validated.id, validated);
   }
 
+  replace(playbook: PlaybookDefinition): void {
+    const validated = validatePlaybook(playbook);
+    if (!this.playbooks.has(validated.id)) throw new Error(`playbook not registered: ${validated.id}`);
+    this.playbooks.set(validated.id, validated);
+  }
+
   get(id: string): PlaybookDefinition | undefined {
     return this.playbooks.get(id);
   }

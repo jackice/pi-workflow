@@ -109,8 +109,10 @@ export class WorkflowRegistryV2 {
   add(definition: RegistryDefinition): void {
     const validated = definition.kind === 'direct' ? validateDirect(definition) : validateManaged(definition);
     if (this.definitions.has(validated.id)) fail(`definition already registered: ${validated.id}`);
-    if (validated.kind === 'managed' && this.playbooks.get(validated.playbook.id) === undefined) this.playbooks.add(validated.playbook);
-    if (validated.kind === 'managed') for (const playbook of Object.values(validated.variants ?? {})) if (this.playbooks.get(playbook.id) === undefined) this.playbooks.add(playbook);
+    if (validated.kind === 'managed') {
+      if (this.playbooks.get(validated.playbook.id) === undefined) this.playbooks.add(validated.playbook); else this.playbooks.replace(validated.playbook);
+      for (const playbook of Object.values(validated.variants ?? {})) if (this.playbooks.get(playbook.id) === undefined) this.playbooks.add(playbook); else this.playbooks.replace(playbook);
+    }
     this.definitions.set(validated.id, validated);
     this.revisionValue += 1;
   }
@@ -118,8 +120,10 @@ export class WorkflowRegistryV2 {
   replace(definition: RegistryDefinition): void {
     const validated = definition.kind === 'direct' ? validateDirect(definition) : validateManaged(definition);
     if (!this.definitions.has(validated.id)) fail(`definition not registered: ${validated.id}`);
-    if (validated.kind === 'managed' && this.playbooks.get(validated.playbook.id) === undefined) this.playbooks.add(validated.playbook);
-    if (validated.kind === 'managed') for (const playbook of Object.values(validated.variants ?? {})) if (this.playbooks.get(playbook.id) === undefined) this.playbooks.add(playbook);
+    if (validated.kind === 'managed') {
+      if (this.playbooks.get(validated.playbook.id) === undefined) this.playbooks.add(validated.playbook); else this.playbooks.replace(validated.playbook);
+      for (const playbook of Object.values(validated.variants ?? {})) if (this.playbooks.get(playbook.id) === undefined) this.playbooks.add(playbook); else this.playbooks.replace(playbook);
+    }
     this.definitions.set(validated.id, validated);
     this.revisionValue += 1;
   }
