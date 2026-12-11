@@ -28,6 +28,10 @@
 - rollback drill: all checks true
 - production active runs/owners/workspaces: 0
 
+## Review
+
+Independent final review: **READY**, no remaining P0/P1. See `review/h6-exit-review.md`.
+
 ## Residuals
 
 - Production package switch was not performed; it requires explicit user authorization and belongs to H7-04.
