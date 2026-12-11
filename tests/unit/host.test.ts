@@ -474,6 +474,7 @@ test('[H4-02] host fan-out collect/verify/synthesize reports complete without to
     const parsed = JSON.parse(synthesis.content[0]?.text as string);
     assert.equal(parsed.status, 'complete');
     assert.equal(synthesis.isError, false);
+    assert.equal(existsSync(parsed.evidenceFile), true, `fanout report is persisted: ${JSON.stringify(parsed)}`);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

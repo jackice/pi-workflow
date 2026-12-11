@@ -771,7 +771,11 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       if (action === 'fanout_synthesize') {
         if (state.fanout === undefined) return text('no active fanout', null, true);
         const synthesis = state.fanout.synthesize();
-        return text(JSON.stringify(synthesis, null, 2), synthesis, synthesis.status !== 'complete');
+        const runDir = state.controller?.runDir ?? deps.agentDir;
+        const evidenceFile = path.join(runDir, 'fanout-report.json');
+        mkdirSync(runDir, { recursive: true });
+        atomicWriteFile(evidenceFile, `${JSON.stringify(synthesis, null, 2)}\n`);
+        return text(JSON.stringify({ ...synthesis, evidenceFile }, null, 2), { ...synthesis, evidenceFile }, synthesis.status !== 'complete');
       }
       if (action === 'escalate') return text('escalated', null, true);
       return text(`unsupported workflow action: ${action}`, null, true);
