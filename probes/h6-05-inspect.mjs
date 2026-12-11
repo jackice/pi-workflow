@@ -1,0 +1,11 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { inspectV24Migration } from '../src/migration/v24.ts';
+import { registryManagedDefaults } from '../src/playbooks/defaults-v2.ts';
+const agentDir = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
+const settings = JSON.parse(readFileSync(path.join(agentDir, 'settings.json'), 'utf8'));
+const catalogIds = registryManagedDefaults().map((entry) => entry.id).concat(['chat', 'translate']);
+const inspection = inspectV24Migration({ agentDir, settings, catalogIds });
+const result = { generatedAt: new Date().toISOString(), agentDir, catalogIds, inspection };
+writeFileSync(path.resolve('docs/acceptance/2026-12-11-h6/h6-05-inspect.json'), `${JSON.stringify(result, null, 2)}\n`);
+console.log(JSON.stringify(result, null, 2));
