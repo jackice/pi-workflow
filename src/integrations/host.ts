@@ -761,12 +761,15 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
             action: 'run', goal: member.question, mode: 'foreground',
             tasks: [{ agent, task: member.question }],
           });
-          const textOutput = outcome.result?.content?.map((item) => item.text ?? '').join('\n') ?? '';
+          const details = outcome.result?.details as { items?: Array<{ outcome?: { result?: { state?: string; output?: string; cleanup?: string } } }> } | undefined;
+          const memberOutcome = details?.items?.[0]?.outcome?.result;
+          const textOutput = memberOutcome?.output ?? outcome.result?.content?.map((item) => item.text ?? '').join('\n') ?? '';
+          const completed = !outcome.isError && (memberOutcome === undefined || (memberOutcome.state === 'succeeded' && memberOutcome.cleanup === 'confirmed'));
           const result: FanoutMemberResult = {
             memberId: member.id,
-            status: outcome.isError ? 'failed' : 'completed',
+            status: completed ? 'completed' : 'failed',
             sourceDigest: member.sourceDigest,
-            findings: outcome.isError || textOutput.trim().length === 0 ? [] : [{ localId: 'main', text: textOutput.slice(0, 4000) }],
+            findings: !completed || textOutput.trim().length === 0 ? [] : [{ localId: 'main', text: textOutput.slice(0, 4000) }],
           };
           results.push(result);
           state.fanout.collect(result);

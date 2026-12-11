@@ -40,6 +40,23 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
       handoff: { permitted: false, reasons: ['HANDOFF_PORT_UNAVAILABLE'] },
     };
   };
+  pi.on('session_start', (_event, ctx) => {
+    if (typeof (ctx as { isProjectTrusted?: unknown }).isProjectTrusted !== 'function' || !(ctx as { isProjectTrusted(): boolean }).isProjectTrusted()) return undefined;
+    let projectRoots: string[] = [];
+    try {
+      const settings = JSON.parse(readFileSync(path.join(agentDir, 'workflows', 'settings.json'), 'utf8')) as { projectRoots?: unknown };
+      if (Array.isArray(settings.projectRoots)) projectRoots = settings.projectRoots.filter((root): root is string => typeof root === 'string');
+    } catch { return undefined; }
+    let cwd: string;
+    try { cwd = realpathSync(ctx.cwd); } catch { return undefined; }
+    if (!projectRoots.some((root) => { try { return realpathSync(root) === cwd; } catch { return false; } })) return undefined;
+    const loadedOverrides = loadWorkflowDirectories([path.join(cwd, '.pi', 'workflows')]);
+    for (const override of loadedOverrides) {
+      try { registry.replace(override); } catch { try { registry.add(override); } catch { /* invalid duplicate stays isolated */ } }
+    }
+    return undefined;
+  });
+
   const plan = createPackedPlanPorts(pi as never, { specPath: process.env.PI_WORKFLOW_PLAN_SPEC });
   createWorkflowHost(pi as never, {
     agentDir,
@@ -65,26 +82,6 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
     ...(plan === undefined ? {} : { plan }),
     runtime: createSubagentsRuntimePorts(pi as never),
   });
-  pi.on('session_start', (_event, ctx) => {
-    if (process.env.PI_WORKFLOW_DEBUG_TRUST === '1') console.error(`[h4-trust] trusted=${(ctx as { isProjectTrusted?(): boolean }).isProjectTrusted?.()} cwd=${ctx.cwd}`);
-    if (typeof (ctx as { isProjectTrusted?: unknown }).isProjectTrusted !== 'function' || !(ctx as { isProjectTrusted(): boolean }).isProjectTrusted()) return undefined;
-    let projectRoots: string[] = [];
-    try {
-      const settings = JSON.parse(readFileSync(path.join(agentDir, 'workflows', 'settings.json'), 'utf8')) as { projectRoots?: unknown };
-      if (Array.isArray(settings.projectRoots)) projectRoots = settings.projectRoots.filter((root): root is string => typeof root === 'string');
-    } catch { return undefined; }
-    let cwd: string;
-    try { cwd = realpathSync(ctx.cwd); } catch { return undefined; }
-    if (process.env.PI_WORKFLOW_DEBUG_TRUST === '1') console.error(`[h4-trust] roots=${JSON.stringify(projectRoots)} cwd=${cwd}`);
-    if (!projectRoots.some((root) => { try { return realpathSync(root) === cwd; } catch { return false; } })) return undefined;
-    const loadedOverrides = loadWorkflowDirectory(path.join(cwd, '.pi', 'workflows'));
-    if (process.env.PI_WORKFLOW_DEBUG_TRUST === '1') console.error(`[h4-trust] overrides=${loadedOverrides.map((entry) => entry.id).join(',')}`);
-    for (const override of loadedOverrides) {
-      try { registry.replace(override); } catch { try { registry.add(override); } catch { /* invalid duplicate stays isolated */ } }
-    }
-    return undefined;
-  });
-
   pi.registerCommand('h2-e2e', {
     description: 'Run the packed H2-05 end-to-end fixture',
     async handler(_args, ctx) {

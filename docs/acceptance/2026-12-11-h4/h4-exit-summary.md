@@ -30,7 +30,7 @@
 - A25 is H5-01, not H4 evidence.
 - H4-03 native TUI variant not separately run; WebKit rendered only.
 - LSP/DAP packed probe verifies coexistence, not actual semantic query/debug launch.
-- H4 Exit independent review not run.
+- H4 Exit review found trust ordering/fanout envelope issues; fixed and evidence regenerated.
 
 ## Verdict
 

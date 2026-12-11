@@ -37,7 +37,7 @@ const text = String(result?.text ?? '');
 const parsed = (() => { try { return JSON.parse(text); } catch { return undefined; } })();
 const runs = path.join(agentDir, 'workflows', 'v2', 'runs');
 const reportFound = existsSync(runs) && readdirSync(runs).some((id) => existsSync(path.join(runs, id, 'fanout-report.json')));
-const checks = { findings: Array.isArray(parsed?.findings) && parsed.findings.length === 2, evidenceFile: typeof parsed?.evidenceFile === 'string' && parsed.evidenceFile.length > 0, reportPersisted: reportFound };
+const checks = { findings: Array.isArray(parsed?.findings) && parsed.findings.length === 2, findingsText: Array.isArray(parsed?.findings) && parsed.findings.every((finding) => typeof finding?.text === 'string' && finding.text.includes('H4_FANOUT_MEMBER')), evidenceFile: typeof parsed?.evidenceFile === 'string' && parsed.evidenceFile.length > 0, reportPersisted: reportFound };
 const summary = { generatedAt: new Date().toISOString(), packages: { workflow: wf.sha256, subagents: sa.sha256 }, checks, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(summary, null, 2)}\n`);
 console.log(JSON.stringify(summary, null, 2));
