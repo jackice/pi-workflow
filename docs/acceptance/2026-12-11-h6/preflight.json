@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T07:06:46.463Z",
+  "generatedAt": "2026-12-11T07:13:52.748Z",
   "agentDir": "/Users/jackice/.pi/agent",
   "packages": [
     {
@@ -105,167 +105,65 @@
   ],
   "workflows": {
     "total": 7,
-    "active": [
-      {
-        "id": "086153ae-d6e1-44ec-bcb5-e84e10041411",
-        "status": "ready",
-        "sessionId": "01a255c8-83b0-75bc-a904-bbac01d270f7",
-        "revision": 1,
-        "stage": "discover"
-      },
-      {
-        "id": "0c93f507-1101-41f7-b9f5-3f4b2c578fae",
-        "status": "ready",
-        "sessionId": "01a255dd-88e1-723f-8a3b-c953d49ee4c2",
-        "revision": 1,
-        "stage": "discover"
-      },
-      {
-        "id": "178c06ec-49cf-4533-8007-a6b4f81a8832",
-        "status": "ready",
-        "sessionId": "01a255e2-8298-76f0-9e96-c2c7c106bae5",
-        "revision": 1,
-        "stage": "discover"
-      },
-      {
-        "id": "995c2656-58a2-41a8-b2d3-775a1c5e3f39",
-        "status": "ready",
-        "sessionId": "01a255f1-385e-779b-aae2-a1f4ea84ffb1",
-        "revision": 1,
-        "stage": "discover"
-      },
-      {
-        "id": "c5c41f7a-10eb-4c72-bb30-5d05d4d715cc",
-        "status": "ready",
-        "sessionId": "01a254ea-6851-7656-8386-c51bb25afe52",
-        "revision": 1,
-        "stage": "discover"
-      },
-      {
-        "id": "ee3d3e69-572b-470d-b285-4ac27516098d",
-        "status": "ready",
-        "sessionId": "01a254b7-d4c8-7728-93df-325fcd907b2a",
-        "revision": 1,
-        "stage": "discover"
-      },
-      {
-        "id": "fd0c8ce2-a1ce-495e-b978-3e0a57384554",
-        "status": "ready",
-        "sessionId": "01a254ed-60e9-712c-8777-7a1261f1e248",
-        "revision": 1,
-        "stage": "discover"
-      }
-    ],
+    "active": [],
     "all": [
       {
         "id": "086153ae-d6e1-44ec-bcb5-e84e10041411",
-        "status": "ready",
+        "status": "cancelled",
         "sessionId": "01a255c8-83b0-75bc-a904-bbac01d270f7",
-        "revision": 1,
+        "revision": 2,
         "stage": "discover"
       },
       {
         "id": "0c93f507-1101-41f7-b9f5-3f4b2c578fae",
-        "status": "ready",
+        "status": "cancelled",
         "sessionId": "01a255dd-88e1-723f-8a3b-c953d49ee4c2",
-        "revision": 1,
+        "revision": 2,
         "stage": "discover"
       },
       {
         "id": "178c06ec-49cf-4533-8007-a6b4f81a8832",
-        "status": "ready",
+        "status": "cancelled",
         "sessionId": "01a255e2-8298-76f0-9e96-c2c7c106bae5",
-        "revision": 1,
+        "revision": 2,
         "stage": "discover"
       },
       {
         "id": "995c2656-58a2-41a8-b2d3-775a1c5e3f39",
-        "status": "ready",
+        "status": "cancelled",
         "sessionId": "01a255f1-385e-779b-aae2-a1f4ea84ffb1",
-        "revision": 1,
+        "revision": 2,
         "stage": "discover"
       },
       {
         "id": "c5c41f7a-10eb-4c72-bb30-5d05d4d715cc",
-        "status": "ready",
+        "status": "cancelled",
         "sessionId": "01a254ea-6851-7656-8386-c51bb25afe52",
-        "revision": 1,
+        "revision": 2,
         "stage": "discover"
       },
       {
         "id": "ee3d3e69-572b-470d-b285-4ac27516098d",
-        "status": "ready",
+        "status": "cancelled",
         "sessionId": "01a254b7-d4c8-7728-93df-325fcd907b2a",
-        "revision": 1,
+        "revision": 2,
         "stage": "discover"
       },
       {
         "id": "fd0c8ce2-a1ce-495e-b978-3e0a57384554",
-        "status": "ready",
+        "status": "cancelled",
         "sessionId": "01a254ed-60e9-712c-8777-7a1261f1e248",
-        "revision": 1,
+        "revision": 2,
         "stage": "discover"
       }
     ]
   },
   "runtime": {
     "owners": 7,
-    "activeOwners": [
-      {
-        "ownerRef": "01a254b7-d4c8-7728-93df-325fcd907b2a",
-        "state": "active",
-        "operationId": "ee3d3e69-572b-470d-b285-4ac27516098d",
-        "generation": 1
-      },
-      {
-        "ownerRef": "01a254ed-60e9-712c-8777-7a1261f1e248",
-        "state": "active",
-        "operationId": "fd0c8ce2-a1ce-495e-b978-3e0a57384554",
-        "generation": 1
-      },
-      {
-        "ownerRef": "01a254ea-6851-7656-8386-c51bb25afe52",
-        "state": "active",
-        "operationId": "c5c41f7a-10eb-4c72-bb30-5d05d4d715cc",
-        "generation": 1
-      }
-    ],
+    "activeOwners": [],
     "workspaces": 7,
-    "activeWorkspaces": [
-      {
-        "workspaceId": "1d1f60f2-358b-592a-b768-114344272499",
-        "state": "ready",
-        "ownerRef": "01a254ed-60e9-712c-8777-7a1261f1e248",
-        "generation": 1
-      },
-      {
-        "workspaceId": "6e21eff9-738b-555c-88ae-99131eaed228",
-        "state": "ready",
-        "ownerRef": "01a254ea-6851-7656-8386-c51bb25afe52",
-        "generation": 1
-      },
-      {
-        "workspaceId": "dd9d5120-0d90-55bf-8f4b-46a83d097c39",
-        "state": "ready",
-        "ownerRef": "01a254b7-d4c8-7728-93df-325fcd907b2a",
-        "generation": 1
-      }
-    ]
+    "activeWorkspaces": []
   },
-  "blockers": [
-    "ACTIVE_RUN:086153ae-d6e1-44ec-bcb5-e84e10041411:ready",
-    "ACTIVE_RUN:0c93f507-1101-41f7-b9f5-3f4b2c578fae:ready",
-    "ACTIVE_RUN:178c06ec-49cf-4533-8007-a6b4f81a8832:ready",
-    "ACTIVE_RUN:995c2656-58a2-41a8-b2d3-775a1c5e3f39:ready",
-    "ACTIVE_RUN:c5c41f7a-10eb-4c72-bb30-5d05d4d715cc:ready",
-    "ACTIVE_RUN:ee3d3e69-572b-470d-b285-4ac27516098d:ready",
-    "ACTIVE_RUN:fd0c8ce2-a1ce-495e-b978-3e0a57384554:ready",
-    "ACTIVE_OWNER:01a254b7-d4c8-7728-93df-325fcd907b2a",
-    "ACTIVE_OWNER:01a254ed-60e9-712c-8777-7a1261f1e248",
-    "ACTIVE_OWNER:01a254ea-6851-7656-8386-c51bb25afe52",
-    "ACTIVE_WORKSPACE:1d1f60f2-358b-592a-b768-114344272499:ready",
-    "ACTIVE_WORKSPACE:6e21eff9-738b-555c-88ae-99131eaed228:ready",
-    "ACTIVE_WORKSPACE:dd9d5120-0d90-55bf-8f4b-46a83d097c39:ready"
-  ],
-  "readyForMigration": false
+  "blockers": [],
+  "readyForMigration": true
 }

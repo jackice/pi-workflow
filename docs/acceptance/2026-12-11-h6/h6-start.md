@@ -11,7 +11,7 @@
 - 3 active runtime owners
 - 3 active workspaces
 
-`readyForMigration=false`.
+`readyForMigration=false` (before cleanup).
 
 ## Blockers
 
@@ -36,6 +36,19 @@ Blocking IDs are in `preflight.json` under `blockers`:
 - `SddStore` remains imported by `index.ts` for status/report.
 - read-only history must remain; no new delivery writes.
 
+## Offline cleanup
+
+User authorized offline cleanup. `scripts/h6-offline-close.mjs --apply` backed up runs/owners/workspaces to `~/.pi/agent/backups/h6-offline-*` and:
+
+- cancelled 7 stale ready runs
+- closed 3 residual owners
+- closed 3 workspaces with `retain`
+- 0 errors
+
+Re-run preflight: `readyForMigration=true`.
+
+Evidence: `offline-close.json`.
+
 ## Status
 
-H6-01 BLOCKED on production active runs/owners/workspaces. No production files were modified.
+H6-01 preflight unblocked. Production package/config switch is not performed; that remains H6-03/H6-04.
