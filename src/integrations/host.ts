@@ -759,7 +759,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         for (const member of state.fanout.members) {
           const outcome = await ctx.executeTool('task', {
             action: 'run', goal: member.question, mode: 'foreground',
-            tasks: [{ agent, task: member.question, access: 'read' }],
+            tasks: [{ agent, task: member.question }],
           });
           const textOutput = outcome.result?.content?.map((item) => item.text ?? '').join('\n') ?? '';
           const result: FanoutMemberResult = {
@@ -982,6 +982,11 @@ Managed workflow activated. Available workflows: ${catalog}`,
       payload.input.workspaceRef = { ...state.runtime.workspace.ref };
     }
     if (state.sddActive === true && payload.toolName === 'task') return undefined;
+    if (state.fanout !== undefined && payload.toolName === 'task') {
+      const tasks = (payload.input as { tasks?: Array<{ agent?: string }> } | undefined)?.tasks;
+      const readOnlyAgents = ['oracle', 'reviewer', 'evidence-auditor'];
+      if (Array.isArray(tasks) && tasks.length > 0 && tasks.every((entry) => typeof entry.agent === 'string' && readOnlyAgents.includes(entry.agent))) return undefined;
+    }
     const guarded = run.mode === 'plan' || run.status === 'waiting_approval' || run.status === 'ready';
     if (!guarded || payload.toolName === WORKFLOW_TOOL) return undefined;
     if (READ_ONLY_TOOLS.includes(payload.toolName)) return undefined;
