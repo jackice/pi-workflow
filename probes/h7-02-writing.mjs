@@ -1,0 +1,32 @@
+import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
+const evidence = path.resolve('docs/acceptance/2026-12-11-h7/h7-02/writing');
+mkdirSync(evidence, { recursive: true });
+async function call(model, prompt) {
+  const root = `/tmp/h7-writing-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const agentDir = path.join(root, 'agent'); mkdirSync(agentDir, { recursive: true });
+  for (const file of ['auth.json', 'models.json', 'models-store.json']) if (existsSync(path.join(production, file))) cpSync(path.join(production, file), path.join(agentDir, file));
+  writeFileSync(path.join(agentDir, 'settings.json'), '{}\n');
+  const child = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agentDir, '--session-id', `h7-writing-${Date.now()}`, '--session-dir', path.join(agentDir, 'sessions'), '--no-extensions', '--no-tools', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', model, '--mode', 'rpc'], { cwd: root, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir }, stdio: ['pipe', 'pipe', 'pipe'] });
+  let out = ''; let err = ''; child.stdout.on('data', (chunk) => { out += chunk; }); child.stderr.on('data', (chunk) => { err += chunk; });
+  const id = 'writing-1';
+  await new Promise((resolve) => { let buffer = ''; const timer = setTimeout(resolve, 240000); const onData = (chunk) => { buffer += chunk; for (const line of buffer.split('\n')) { try { const parsed = JSON.parse(line); if (parsed?.type === 'response' && parsed.id === id) { clearTimeout(timer); child.stdout.off('data', onData); resolve(); } } catch { /* partial */ } } }; child.stdout.on('data', onData); setTimeout(() => child.stdin.write(`${JSON.stringify({ id, type: 'prompt', message: prompt })}\n`), 1000); });
+  await new Promise((resolve) => { const started = Date.now(); const timer = setInterval(() => { if (out.includes('"type":"agent_end"') || Date.now() - started > 240000) { clearInterval(timer); resolve(); } }, 200); });
+  child.stdin.end(); await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 3000); child.on('close', () => { clearTimeout(timer); resolve(); }); });
+  const assistant = out.split('\n').filter(Boolean).flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'message_end' && record.message?.role === 'assistant' ? [record.message] : []; } catch { return []; } }).at(-1);
+  const text = Array.isArray(assistant?.content) ? assistant.content.map((item) => item.text ?? '').join('') : '';
+  const result = { model, text, usage: assistant?.usage, stopReason: assistant?.stopReason, stderr: err.slice(-2000) };
+  writeFileSync(path.join(evidence, `${model.replace(/[^a-z0-9]+/giu, '-')}.json`), `${JSON.stringify({ ...result, stdout: out.slice(-12000) }, null, 2)}\n`);
+  rmSync(root, { recursive: true, force: true });
+  return result;
+}
+const writer = await call('openai-codex/gpt-6-luna', 'Write a concise 120-180 word Markdown section titled "Offline Recovery". Explain that local state is backed up, recovery requires an explicit offline confirmation, and unknown executions are never replayed. Output only Markdown, no preamble.');
+const reviewer = await call('openai-codex/gpt-6.1-sol', `Review this Markdown section for clarity and factual consistency. Return JSON only with keys verdict (pass|fail), summary, findings (array).\n\n${writer.text}`);
+const checks = { writerText: writer.text.trim().length > 80, writerStopped: writer.stopReason !== 'error', reviewerStopped: reviewer.stopReason !== 'error', reviewerJson: /"verdict"\s*:/u.test(reviewer.text) };
+const report = { generatedAt: new Date().toISOString(), fixture: 'writing-content-and-independent-review', writer: { model: writer.model, chars: writer.text.length, usage: writer.usage, stopReason: writer.stopReason }, reviewer: { model: reviewer.model, text: reviewer.text, usage: reviewer.usage, stopReason: reviewer.stopReason }, checks, allPassed: Object.values(checks).every(Boolean) };
+writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
+console.log(JSON.stringify({ checks, writerChars: writer.text.length, reviewer: reviewer.text.slice(0, 300), usage: { writer: writer.usage, reviewer: reviewer.usage } }, null, 2));
+if (!report.allPassed) process.exitCode = 1;

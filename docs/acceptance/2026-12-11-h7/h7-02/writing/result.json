@@ -1,0 +1,53 @@
+{
+  "generatedAt": "2026-12-11T08:42:24.414Z",
+  "fixture": "writing-content-and-independent-review",
+  "writer": {
+    "model": "openai-codex/gpt-6-luna",
+    "chars": 1051,
+    "usage": {
+      "input": 475,
+      "output": 173,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "reasoning": 0,
+      "totalTokens": 648,
+      "cost": {
+        "input": 0.0000475,
+        "output": 0.0000865,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0.000134,
+        "totalFromProvider": false
+      }
+    },
+    "stopReason": "stop"
+  },
+  "reviewer": {
+    "model": "openai-codex/gpt-6.1-sol",
+    "text": "{\n  \"verdict\": \"pass\",\n  \"summary\": \"The section clearly and consistently describes operator-confirmed recovery, state restoration, and conservative handling of executions with unknown outcomes.\",\n  \"findings\": []\n}",
+    "usage": {
+      "input": 625,
+      "output": 133,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "reasoning": 83,
+      "totalTokens": 758,
+      "cost": {
+        "input": 0.00125,
+        "output": 0.00133,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0.00258,
+        "totalFromProvider": false
+      }
+    },
+    "stopReason": "stop"
+  },
+  "checks": {
+    "writerText": true,
+    "writerStopped": true,
+    "reviewerStopped": true,
+    "reviewerJson": true
+  },
+  "allPassed": true
+}
