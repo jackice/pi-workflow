@@ -20,6 +20,6 @@ Evidence: `h7-02/smoke.json`, per-model session JSON.
 
 H7-02: **IN_PROGRESS**.
 
-Feature Simple/Complex, Bug Fix, Writing content+review, and Investigation real-model fixtures completed.
+Feature Simple/Complex, Bug Fix, Writing content+review, Investigation, and 61×2 routing completed.
 
-Remaining: 60×2 routing matrix and Chat/Plan/Dual-Pass; managed Writing workflow not re-run.
+Remaining: Chat/Plan/Dual-Pass; managed Writing workflow not re-run.

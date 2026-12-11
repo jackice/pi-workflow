@@ -1,0 +1,69 @@
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
+const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
+const model = process.argv[2] ?? 'openai-codex/gpt-6-luna';
+const fixtures = JSON.parse(readFileSync(path.join(repo, 'probes/h7-02-routing-fixtures.json'), 'utf8'));
+const only = process.env.H7_FIXTURE;
+const selectedFixtures = only === undefined ? fixtures : fixtures.filter((fixture) => fixture.id === only);
+const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02/routing');
+mkdirSync(evidence, { recursive: true });
+const workflows = path.join(repo, 'bundle/index.js');
+const subagents = path.join(repo, '../pi-subagents/bundle/index.js');
+const gate = path.join(repo, '../pi-approval-gate/index.ts');
+const payloadProbe = path.join(repo, 'probes/h2-payload-probe.mjs');
+const routingDriver = path.join(repo, 'probes/h7-routing-driver.mjs');
+const customYaml = (id, name, instructions) => `version: 1\nkind: direct\nid: ${id}\nname: ${name}\nreadOnly: true\ninstructions: ${JSON.stringify(instructions)}\n`;
+function prepare(root) {
+  const agentDir = path.join(root, 'agent'); const project = path.join(root, 'project');
+  mkdirSync(agentDir, { recursive: true }); mkdirSync(path.join(project, '.pi'), { recursive: true });
+  for (const file of ['auth.json', 'models.json', 'models-store.json']) if (existsSync(path.join(production, file))) cpSync(path.join(production, file), path.join(agentDir, file));
+  writeFileSync(path.join(agentDir, 'settings.json'), '{}\n');
+  mkdirSync(path.join(agentDir, 'workflows'), { recursive: true });
+  for (const [id, name] of [['custom-doc', 'Custom Doc'], ['custom-analysis', 'Custom Analysis'], ['custom-migration', 'Custom Migration']]) writeFileSync(path.join(agentDir, 'workflows', `${id}.yaml`), customYaml(id, name, `Handle ${name} requests.`));
+  writeFileSync(path.join(project, 'README.md'), '# fixture\n');
+  try { const { execFileSync } = require('node:child_process'); execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: project }); execFileSync('git', ['config', 'user.email', 'h7@example.test'], { cwd: project }); execFileSync('git', ['config', 'user.name', 'h7'], { cwd: project }); execFileSync('git', ['add', '.'], { cwd: project }); execFileSync('git', ['commit', '-qm', 'base'], { cwd: project }); } catch {}
+  return { agentDir, project };
+}
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function runFixture(fixture) {
+  const root = `/tmp/h7-routing-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const { agentDir, project } = prepare(root);
+  const payloadLog = path.join(root, 'payload.jsonl');
+  const child = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agentDir, '--session-id', `h7-route-${fixture.id}`, '--session-dir', path.join(agentDir, 'sessions'), '--no-extensions', '--no-tools', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '-e', path.join(repo, 'probes/h1-parent-probe-v251.mjs'), '-e', workflows, '-e', subagents, '-e', gate, '-e', payloadProbe, '-e', routingDriver, '--model', model, '--mode', 'rpc'], { cwd: project, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir, H1_FAUX: '1', H1_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', H1_RESPONSES: JSON.stringify([]), H2_PAYLOAD_LOG: payloadLog, H7_ROUTING_LOG: path.join(root, 'routing.jsonl') }, stdio: ['pipe', 'pipe', 'pipe'] });
+  let out = ''; let err = ''; child.stdout.on('data', (chunk) => { out += chunk; }); child.stderr.on('data', (chunk) => { err += chunk; });
+  let seq = 0;
+  const rpc = (message) => new Promise((resolve) => { const id = `r-${++seq}`; let buffer = ''; const timer = setTimeout(() => { child.stdout.off('data', onData); resolve(undefined); }, 60000); const onData = (chunk) => { buffer += chunk; for (const line of buffer.split('\n')) { try { const parsed = JSON.parse(line); if (parsed?.type === 'response' && parsed.id === id) { clearTimeout(timer); child.stdout.off('data', onData); resolve(parsed); return; } } catch { /* partial */ } } }; child.stdout.on('data', onData); child.stdin.write(`${JSON.stringify({ id, type: 'prompt', message })}\n`); });
+  try {
+    await sleep(700);
+    if (fixture.preCommand !== undefined) await rpc(fixture.preCommand);
+    await rpc(fixture.prompt);
+    await new Promise((resolve) => { const started = Date.now(); const timer = setInterval(() => { if (out.includes('"type":"agent_end"') || Date.now() - started > 90000) { clearInterval(timer); resolve(); } }, 200); });
+  } finally {
+    child.stdin.end(); await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2000); child.on('close', () => { clearTimeout(timer); resolve(); }); });
+  }
+  let selected;
+  try {
+    const events = readFileSync(path.join(root, 'routing.jsonl'), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
+    const selectedEvent = events.filter((entry) => entry.kind === 'selection').at(-1)?.workflowId;
+    const projected = events.filter((entry) => entry.kind === 'projection').map((entry) => String(entry.workflowId ?? '').replace(/-(?:simple|standard|complex)$/u, '')).filter(Boolean).at(-1);
+    const injected = readFileSync(payloadLog, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)).map((entry) => /Workflow selection: ([a-z0-9-]+)/u.exec(String(entry.systemPrompt ?? ''))?.[1]).filter(Boolean).at(-1);
+    selected = selectedEvent ?? projected ?? injected;
+  } catch { selected = undefined; }
+  const assistant = out.split('\n').filter(Boolean).flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'message_end' && record.message?.role === 'assistant' ? [record.message] : []; } catch { return []; } }).at(-1);
+  const result = { id: fixture.id, lang: fixture.lang, prompt: fixture.prompt, allowed: fixture.allowed, selected, pass: selected !== undefined && fixture.allowed.includes(selected), usage: assistant?.usage, stopReason: assistant?.stopReason, stderr: err.slice(-1000) };
+  if (process.env.H7_KEEP !== '1') rmSync(root, { recursive: true, force: true }); else writeFileSync(path.join(evidence, `debug-${fixture.id}.json`), JSON.stringify({ root, selected, payload: existsSync(payloadLog) ? readFileSync(payloadLog, 'utf8') : '', routing: existsSync(path.join(root, 'routing.jsonl')) ? readFileSync(path.join(root, 'routing.jsonl'), 'utf8') : '' }, null, 2));
+  return result;
+}
+const results = [];
+let index = 0;
+async function worker() { while (index < selectedFixtures.length) { const fixture = selectedFixtures[index++]; const result = await runFixture(fixture); results.push(result); process.stderr.write(`${result.pass ? 'PASS' : 'FAIL'} ${fixture.id} -> ${result.selected ?? 'none'}\n`); } }
+await Promise.all(Array.from({ length: 4 }, () => worker()));
+results.sort((a, b) => a.id.localeCompare(b.id));
+const summary = { generatedAt: new Date().toISOString(), model, total: results.length, passed: results.filter((result) => result.pass).length, failed: results.filter((result) => !result.pass), results };
+const outFile = path.join(evidence, `${model.replace(/[^a-z0-9]+/giu, '-')}.json`);
+writeFileSync(outFile, `${JSON.stringify(summary, null, 2)}\n`);
+console.log(JSON.stringify({ model, total: summary.total, passed: summary.passed, failed: summary.failed.map((result) => ({ id: result.id, allowed: result.allowed, selected: result.selected, stopReason: result.stopReason })) }, null, 2));
+if (summary.failed.length > 0) process.exitCode = 1;

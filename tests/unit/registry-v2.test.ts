@@ -15,6 +15,9 @@ test('[H2-06] auto selection is deterministic and chat is the fallback', () => {
   assert.equal(autoWorkflowId('hello, explain this API'), 'chat');
   assert.equal(autoWorkflowId('修复登录失败的 bug'), 'bug-fix');
   assert.equal(autoWorkflowId('fix the broken parser'), 'bug-fix');
+  assert.equal(autoWorkflowId('build a CLI argument parser'), 'feature');
+  assert.equal(autoWorkflowId('实现一个导出 CSV 的功能'), 'feature');
+  assert.equal(autoWorkflowId('新增用户登录功能'), 'feature');
   assert.equal(autoWorkflowId('translate this paragraph into Chinese'), 'translate');
   assert.equal(autoWorkflowId('翻译这段文字'), 'translate');
   const registry = new WorkflowRegistryV2({ managed: [bugFixFixture()] });
@@ -45,6 +48,9 @@ test('[V09] ordinary questions with fix/error do not auto-activate Bug Fix', () 
   assert.equal(autoWorkflowId('address the capital budget'), 'chat');
   assert.equal(autoWorkflowId('resolve the latest test failure'), 'bug-fix');
   assert.equal(autoWorkflowId('fix the broken parser'), 'bug-fix');
+  assert.equal(autoWorkflowId('build a CLI argument parser'), 'feature');
+  assert.equal(autoWorkflowId('实现一个导出 CSV 的功能'), 'feature');
+  assert.equal(autoWorkflowId('新增用户登录功能'), 'feature');
   assert.equal(autoWorkflowId('修复解析错误'), 'bug-fix');
 });
 
