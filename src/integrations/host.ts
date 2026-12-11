@@ -902,6 +902,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     state.explicitSelection = undefined;
     try { selection = deps.registry.select({ selection: explicit === undefined ? (state.selection ?? deps.selection ?? { kind: 'auto' }) : { kind: 'explicit', workflowId: explicit }, goal }); }
     catch { return undefined; }
+    pi.events?.emit('jackice:workflow:selection:v1', { workflowId: selection.definition.id, kind: selection.kind, source: selection.source });
     const entries = deps.registry.catalog();
     const visible = entries.slice(0, 8);
     const catalog = `${visible.map((entry) => `${entry.id} (${entry.kind})`).join(', ')}${entries.length > visible.length ? `; ${entries.length - visible.length} more; query workflow catalog` : ''}`;
