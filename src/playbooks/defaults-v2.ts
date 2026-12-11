@@ -18,7 +18,7 @@ function familyEvidence(family: string, risk: string): EvidenceRequirement[] {
 }
 
 export function registryManagedDefaults(): ManagedDefinition[] {
-  return bundledWorkflowsV2().filter((workflow): workflow is ManagedWorkflowV2 => workflow.kind === 'managed' && workflow.id !== 'bug-fix').map((workflow) => ({
+  return bundledWorkflowsV2().filter((workflow): workflow is ManagedWorkflowV2 => workflow.kind === 'managed').map((workflow) => ({
     version: 1 as const,
     kind: 'managed' as const,
     id: workflow.id,

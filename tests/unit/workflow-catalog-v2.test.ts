@@ -28,7 +28,7 @@ test('[H4-05] production managed defaults load feature/refactor/performance/writ
   const { registryManagedDefaults } = await import('../../src/playbooks/defaults-v2.ts');
   const { WorkflowRegistryV2 } = await import('../../src/registry/v2.ts');
   const defaults = registryManagedDefaults();
-  assert.deepEqual(defaults.map((entry) => entry.id).sort(), ['feature', 'investigation', 'performance', 'refactoring', 'review', 'writing']);
+  assert.deepEqual(defaults.map((entry) => entry.id).sort(), ['bug-fix', 'feature', 'investigation', 'performance', 'refactoring', 'review', 'writing']);
   const registry = new WorkflowRegistryV2({ managed: defaults });
   const selected = registry.select({ selection: { kind: 'explicit', workflowId: 'writing' }, goal: 'write a doc' });
   assert.equal(selected.kind, 'managed');
