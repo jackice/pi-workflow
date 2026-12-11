@@ -1131,3 +1131,24 @@ test('[H4-05 V08] active run blocks new activation when bound definition changed
     assert.match(blocked?.systemPrompt ?? '', /STALE_WORKFLOW/);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
+
+test('[H4-02] fan-out dispatch uses real read-only Task delegation', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-fanout-dispatch-'));
+  try {
+    const { api, handlers, commands, tools } = fakePi();
+    createWorkflowHost(api as never, {
+      agentDir: dir, playbooks: new PlaybookRegistry(builtinPlaybooks()), defaultPlaybookId: 'feature-standard', planPlaybookId: 'investigation-standard', autoPlaybook: true,
+    });
+    const { ctx } = context();
+    (ctx as unknown as { executeTool?: unknown }).executeTool = async (_name: string, args: { goal: string }) => ({ isError: false, result: { content: [{ type: 'text', text: `finding for ${args.goal}` }] } });
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('plan investigate', ctx);
+    const source = 'a'.repeat(64);
+    await tools.get('workflow')?.execute('d-1', { action: 'fanout_start', data: { budget: 10, members: [{ id: 'm1', question: 'q1', sourceDigest: source, required: true }, { id: 'm2', question: 'q2', sourceDigest: source, required: true }] } }, undefined, undefined, ctx);
+    const dispatched = await tools.get('workflow')?.execute('d-2', { action: 'fanout_dispatch', data: { agent: 'oracle' } }, undefined, undefined, ctx) as { content: Array<{ text: string }>; isError?: boolean };
+    assert.equal(dispatched.isError, false);
+    assert.equal(JSON.parse(dispatched.content[0]?.text as string).status, 'dispatched');
+    const synthesis = await tools.get('workflow')?.execute('d-3', { action: 'fanout_synthesize' }, undefined, undefined, ctx) as { content: Array<{ text: string }> };
+    assert.equal(JSON.parse(synthesis.content[0]?.text as string).findings.length, 2);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});

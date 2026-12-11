@@ -64,6 +64,8 @@ export class FanoutRun {
     this.specDigest = createHash('sha256').update(canonicalJson(members)).digest('hex');
   }
 
+  get members(): readonly FanoutMemberSpec[] { return this.#members; }
+
   static start(input: { members: readonly FanoutMemberSpec[]; budget: number }): FanoutRun {
     if (input.members.length < 1 || input.members.length > 4) throw new Error('FANOUT_MEMBER_COUNT');
     if (new Set(input.members.map((member) => member.id)).size !== input.members.length) throw new Error('FANOUT_DUPLICATE_MEMBER');

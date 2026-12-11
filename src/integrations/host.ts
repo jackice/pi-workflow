@@ -750,6 +750,29 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           return text(error instanceof Error ? error.message : String(error), null, true);
         }
       }
+      if (action === 'fanout_dispatch') {
+        if (state.fanout === undefined) return text('no active fanout', null, true);
+        if (ctx.executeTool === undefined) return text('FANOUT_DELEGATION_UNAVAILABLE: nested task tool required', null, true);
+        const data = (params.data ?? {}) as { agent?: string };
+        const agent = typeof data.agent === 'string' && data.agent.length > 0 ? data.agent : 'oracle';
+        const results: FanoutMemberResult[] = [];
+        for (const member of state.fanout.members) {
+          const outcome = await ctx.executeTool('task', {
+            action: 'run', goal: member.question, mode: 'foreground',
+            tasks: [{ agent, task: member.question, access: 'read' }],
+          });
+          const textOutput = outcome.result?.content?.map((item) => item.text ?? '').join('\n') ?? '';
+          const result: FanoutMemberResult = {
+            memberId: member.id,
+            status: outcome.isError ? 'failed' : 'completed',
+            sourceDigest: member.sourceDigest,
+            findings: outcome.isError || textOutput.trim().length === 0 ? [] : [{ localId: 'main', text: textOutput.slice(0, 4000) }],
+          };
+          results.push(result);
+          state.fanout.collect(result);
+        }
+        return text(JSON.stringify({ status: 'dispatched', members: results.map((result) => ({ memberId: result.memberId, status: result.status })) }, null, 2), results, results.some((result) => result.status !== 'completed'));
+      }
       if (action === 'fanout_collect') {
         if (state.fanout === undefined) return text('no active fanout', null, true);
         try {
