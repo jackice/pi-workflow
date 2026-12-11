@@ -1,6 +1,6 @@
 import { PLAYBOOK_FAMILIES, RISK_VARIANTS, builtinPlaybook } from './builtin.ts';
 import { validateWorkflowV2, type EvidenceRequirement, type ManagedWorkflowV2, type WorkflowV2 } from './schema-v2.ts';
-import { CHAT_DIRECT } from '../registry/v2.ts';
+import { CHAT_DIRECT, type ManagedDefinition } from '../registry/v2.ts';
 
 const commonEvidence = (family: string): EvidenceRequirement[] => [
   { id: 'scope', kind: 'scope', required: true, description: `${family} scope authorization` },
@@ -15,6 +15,17 @@ function familyEvidence(family: string, risk: string): EvidenceRequirement[] {
   if (family === 'performance') evidence.push({ id: 'target', kind: 'performance', required: true, description: 'performance target and measured experiment' });
   if (risk === 'complex') evidence.push({ id: 'approvals', kind: 'approval', required: true, description: 'spec and plan approvals' });
   return evidence;
+}
+
+export function registryManagedDefaults(): ManagedDefinition[] {
+  return bundledWorkflowsV2().filter((workflow): workflow is ManagedWorkflowV2 => workflow.kind === 'managed' && workflow.id !== 'bug-fix').map((workflow) => ({
+    version: 1 as const,
+    kind: 'managed' as const,
+    id: workflow.id,
+    name: workflow.name,
+    playbook: workflow.variants.standard as ManagedDefinition['playbook'],
+    variants: workflow.variants,
+  }));
 }
 
 export function bundledWorkflowsV2(): WorkflowV2[] {

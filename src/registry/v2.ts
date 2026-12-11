@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { canonicalJson } from '../core/digest.ts';
-import { PlaybookRegistry, digestPlaybook, validatePlaybook, type PlaybookDefinition } from '../playbooks/schema.ts';
+import { PlaybookRegistry, digestPlaybook, validatePlaybook, type PlaybookDefinition, type Risk } from '../playbooks/schema.ts';
 
 export type SelectionPolicy = { readonly kind: 'auto' } | { readonly kind: 'pinned'; readonly workflowId: string };
 
@@ -19,6 +19,7 @@ export interface ManagedDefinition {
   readonly id: string;
   readonly name: string;
   readonly playbook: PlaybookDefinition;
+  readonly variants?: Partial<Record<Risk, PlaybookDefinition>>;
 }
 
 export type RegistryDefinition = DirectDefinition | ManagedDefinition;
@@ -51,6 +52,10 @@ export function validateManaged(input: ManagedDefinition): ManagedDefinition {
   if (typeof input.id !== 'string' || !ID.test(input.id)) fail('id must be lowercase kebab-case');
   if (typeof input.name !== 'string' || input.name.trim().length === 0) fail('name is required');
   validatePlaybook(input.playbook);
+  for (const [risk, playbook] of Object.entries(input.variants ?? {})) {
+    validatePlaybook(playbook);
+    if (playbook.risk !== risk) fail(`variant ${playbook.id} risk mismatch`);
+  }
   return input;
 }
 
@@ -105,6 +110,7 @@ export class WorkflowRegistryV2 {
     const validated = definition.kind === 'direct' ? validateDirect(definition) : validateManaged(definition);
     if (this.definitions.has(validated.id)) fail(`definition already registered: ${validated.id}`);
     if (validated.kind === 'managed' && this.playbooks.get(validated.playbook.id) === undefined) this.playbooks.add(validated.playbook);
+    if (validated.kind === 'managed') for (const playbook of Object.values(validated.variants ?? {})) if (this.playbooks.get(playbook.id) === undefined) this.playbooks.add(playbook);
     this.definitions.set(validated.id, validated);
     this.revisionValue += 1;
   }
@@ -113,6 +119,7 @@ export class WorkflowRegistryV2 {
     const validated = definition.kind === 'direct' ? validateDirect(definition) : validateManaged(definition);
     if (!this.definitions.has(validated.id)) fail(`definition not registered: ${validated.id}`);
     if (validated.kind === 'managed' && this.playbooks.get(validated.playbook.id) === undefined) this.playbooks.add(validated.playbook);
+    if (validated.kind === 'managed') for (const playbook of Object.values(validated.variants ?? {})) if (this.playbooks.get(playbook.id) === undefined) this.playbooks.add(playbook);
     this.definitions.set(validated.id, validated);
     this.revisionValue += 1;
   }

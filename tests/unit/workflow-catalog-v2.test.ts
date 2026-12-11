@@ -23,3 +23,14 @@ test('[H4-01] every managed default YAML parses and covers the bundled variants'
   assert.equal(ids.length, 21);
   assert.deepEqual([...new Set(ids.map((id) => id.replace(/-(simple|standard|complex)$/u, '')))].sort(), ['bug-fix', 'feature', 'investigation', 'performance', 'refactoring', 'review', 'writing']);
 });
+
+test('[H4-05] production managed defaults load feature/refactor/performance/writing/investigation/review', async () => {
+  const { registryManagedDefaults } = await import('../../src/playbooks/defaults-v2.ts');
+  const { WorkflowRegistryV2 } = await import('../../src/registry/v2.ts');
+  const defaults = registryManagedDefaults();
+  assert.deepEqual(defaults.map((entry) => entry.id).sort(), ['feature', 'investigation', 'performance', 'refactoring', 'review', 'writing']);
+  const registry = new WorkflowRegistryV2({ managed: defaults });
+  const selected = registry.select({ selection: { kind: 'explicit', workflowId: 'writing' }, goal: 'write a doc' });
+  assert.equal(selected.kind, 'managed');
+  assert.equal(selected.definition.playbook.id, 'writing-standard');
+});
