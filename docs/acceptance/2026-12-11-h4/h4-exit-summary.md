@@ -34,4 +34,4 @@
 
 ## Verdict
 
-Not ready to declare H4 Exit until A24/A25 ownership and the residual scope limits are accepted or closed.
+Independent final review: **READY**, no remaining P0/P1. H4 Exit PASS (H4 scope). See `review/h4-exit-review.md`.
