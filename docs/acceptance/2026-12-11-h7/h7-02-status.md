@@ -2,30 +2,22 @@
 
 ## Authorization
 
-User authorized:
-
 - `openai-codex/gpt-6-luna`
 - `openai-codex/gpt-6.1-sol`
 
-## Smoke attempt
+## Smoke
 
-Evidence: `h7-02/smoke.json`, per-model session output.
+Retry succeeded for both models.
 
-Both RPC prompts were accepted, but both model responses ended with:
+| Model | Reply | Tokens | Cost |
+|---|---|---|---|
+| gpt-6-luna | H7_SMOKE_OK | 453 | $0.0000489 |
+| gpt-6.1-sol | H7_SMOKE_OK | 457 | $0.000986 |
 
-- `stopReason: error`
-- `provider_transport_failure`
-- `WebSocket error`
-- connect timeout to `104.244.46.244:443` / `2001::6ca0:a593:443`
-
-No assistant text, zero usage/cost recorded.
-
-## Fixture execution
-
-No H7-02 fixed fixture or routing evaluation was run, because the provider transport check failed before a model response.
+Evidence: `h7-02/smoke.json`, per-model session JSON.
 
 ## Status
 
-H7-02: **NOT_RUN** (`provider_transport_failure`).
+H7-02: **IN_PROGRESS**.
 
-Do not reduce the fixture denominator or treat the RPC acceptance as model success. Retry requires provider connectivity/proxy/auth repair; then rerun smoke before the real fixtures.
+Smoke transport is healthy; fixed fixtures and 60×2 routing evaluation have not run yet. Next step is Feature Simple/Complex real-model SDD, then Bug Fix/Writing/Investigation, then routing matrix.

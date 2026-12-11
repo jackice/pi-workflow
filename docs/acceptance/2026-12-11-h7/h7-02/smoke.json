@@ -1,90 +1,56 @@
 {
-  "generatedAt": "2026-12-11T08:22:21.808Z",
+  "generatedAt": "2026-12-11T08:24:25.297Z",
   "authorizedModels": [
     "openai-codex/gpt-6-luna",
     "openai-codex/gpt-6.1-sol"
   ],
   "results": [
     {
-      "model": "openai-codex/gpt-6.1-sol",
-      "responseOk": true,
-      "assistantText": "",
-      "stopReason": "error",
-      "diagnostics": [
-        {
-          "type": "provider_transport_failure",
-          "timestamp": 1796977309283,
-          "error": {
-            "name": "Error",
-            "message": "WebSocket error",
-            "stack": "Error: WebSocket error\n    at extractWebSocketError (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/openai-codex-responses-S5C3EIFO.js:2:29141)\n    at WebSocket.onError (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/openai-codex-responses-S5C3EIFO.js:2:25835)\n    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:843:20)\n    at WebSocket.dispatchEvent (node:internal/event_target:776:26)\n    at fireEvent (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:106552)\n    at #onSocketClose (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:138034)\n    at Object.onSocketClose (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:131014)\n    at failWebsocketConnection (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:117067)\n    at failHandshake (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:116804)\n    at Object.processResponse (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:113401)"
-          },
-          "details": {
-            "configuredTransport": "auto",
-            "fallbackTransport": "sse",
-            "eventsEmitted": false,
-            "phase": "before_message_stream_start",
-            "requestBytes": 2225
-          }
-        }
-      ],
-      "usage": {
-        "input": 0,
-        "output": 0,
-        "cacheRead": 0,
-        "cacheWrite": 0,
-        "totalTokens": 0,
-        "cost": {
-          "input": 0,
-          "output": 0,
-          "cacheRead": 0,
-          "cacheWrite": 0,
-          "total": 0
-        }
-      },
-      "stderr": "Warning: No project session found with id 'h7-smoke-1796977297538'; creating a new session with that id.\n"
-    },
-    {
       "model": "openai-codex/gpt-6-luna",
       "responseOk": true,
-      "assistantText": "",
-      "stopReason": "error",
-      "diagnostics": [
-        {
-          "type": "provider_transport_failure",
-          "timestamp": 1796977286944,
-          "error": {
-            "name": "Error",
-            "message": "WebSocket error",
-            "stack": "Error: WebSocket error\n    at extractWebSocketError (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/openai-codex-responses-S5C3EIFO.js:2:29141)\n    at WebSocket.onError (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/openai-codex-responses-S5C3EIFO.js:2:25835)\n    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:843:20)\n    at WebSocket.dispatchEvent (node:internal/event_target:776:26)\n    at fireEvent (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:106552)\n    at #onSocketClose (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:138034)\n    at Object.onSocketClose (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:131014)\n    at failWebsocketConnection (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:117067)\n    at failHandshake (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:116804)\n    at Object.processResponse (file:///Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/bundle/chunks/chunk-6RC3ZVZ7.js:135:113401)"
-          },
-          "details": {
-            "configuredTransport": "auto",
-            "fallbackTransport": "sse",
-            "eventsEmitted": false,
-            "phase": "before_message_stream_start",
-            "requestBytes": 2221
-          }
-        }
-      ],
+      "assistantText": "H7_SMOKE_OK",
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 444,
+        "output": 9,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 0,
+        "totalTokens": 453,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0000444,
+          "output": 0.0000045,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.0000489,
+          "totalFromProvider": false
         }
       },
-      "stderr": "Warning: No project session found with id 'h7-smoke-1796977275213'; creating a new session with that id.\n"
+      "stderr": "Warning: No project session found with id 'h7-smoke-1796977453396'; creating a new session with that id.\n"
+    },
+    {
+      "model": "openai-codex/gpt-6.1-sol",
+      "responseOk": true,
+      "assistantText": "H7_SMOKE_OK",
+      "usage": {
+        "input": 448,
+        "output": 9,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "reasoning": 0,
+        "totalTokens": 457,
+        "cost": {
+          "input": 0.000896,
+          "output": 0.00009,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0.000986,
+          "totalFromProvider": false
+        }
+      },
+      "stderr": "Warning: No project session found with id 'h7-smoke-1796977460066'; creating a new session with that id.\n"
     }
   ],
-  "assistantCompleted": false,
-  "reason": "provider_transport_failure",
-  "allResponded": false
+  "allResponded": true,
+  "assistantCompleted": true,
+  "retriedAt": "2026-12-11T08:24:45.852Z"
 }
