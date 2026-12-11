@@ -51,6 +51,8 @@ export interface WorkflowHostDeps {
   autoPlaybook?: boolean;
   /** H2-06：同一 Registry 的 Direct/Managed 自动选择。 */
   registry?: WorkflowRegistryV2;
+  /** 定义来源:package/global/project，用于状态与投影。 */
+  definitionSources?: ReadonlyMap<string, 'package' | 'global' | 'project'>;
   autoActivate?: boolean;
   selection?: SelectionPolicy;
   /** H2-06/V11 fixture：预授权 autoInline 根；缺省不预授权写。 */
@@ -136,7 +138,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     state.todoBridge?.apply(event);
   });
 
-  const describe = (run: WorkflowRun): string => `${run.mode}/${run.risk} ${run.status} @ ${run.cursor.stageId}`;
+  const sourceOf = (workflowId: string): 'package' | 'global' | 'project' => deps.definitionSources?.get(workflowId) ?? 'package';
+  const describe = (run: WorkflowRun): string => `${run.mode}/${run.risk} ${run.status} @ ${run.cursor.stageId} · source=${sourceOf(run.playbookId)}`;
   const publishProjection = (ctx: HostContext): void => {
     if (state.store === undefined || state.playbook === undefined || pi.events === undefined) return;
     const run = state.store.load();
@@ -147,7 +150,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       generation: state.generation,
       selection: state.selection?.kind ?? 'auto',
       executionConstraint: state.executionConstraint ?? 'default',
-      definitionSource: 'package',
+      definitionSource: sourceOf(run.playbookId),
       gateRequired: run.mode === 'coding',
     });
     pi.events.emit('jackice:workflow:projection:v2', projection);
@@ -411,7 +414,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         if (command === 'status-json') {
           const run = current();
           if (run === undefined) throw new Error('no active workflow');
-          ctx.ui?.notify?.(JSON.stringify({ run, runtime: state.runtime, approvals: state.approvals, repair: state.repairLoop?.snapshot(), planResult: state.planResult, planGoal: state.planGoal, manualTodo: state.todoBridge?.state }, null, 2), 'info');
+          ctx.ui?.notify?.(JSON.stringify({ run, definitionSource: run === undefined ? undefined : sourceOf(run.playbookId), runtime: state.runtime, approvals: state.approvals, repair: state.repairLoop?.snapshot(), planResult: state.planResult, planGoal: state.planGoal, manualTodo: state.todoBridge?.state }, null, 2), 'info');
           return;
         }
         if (command === 'todo-status') {

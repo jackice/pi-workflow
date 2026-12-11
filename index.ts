@@ -22,6 +22,9 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
   const playbooks = new PlaybookRegistry(builtinPlaybooks());
   const managedById = new Map(registryManagedDefaults().map((entry) => [entry.id, entry]));
   const packageWorkflows = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'workflows');
+  const definitionSources = new Map<string, 'package' | 'global' | 'project'>();
+  for (const entry of loadWorkflowDirectories([packageWorkflows])) definitionSources.set(entry.id, 'package');
+  for (const entry of loadWorkflowDirectories([path.join(agentDir, 'workflows')])) definitionSources.set(entry.id, 'global');
   const loadedOverrides = loadWorkflowDirectories([packageWorkflows, path.join(agentDir, 'workflows')]);
   for (const override of loadedOverrides) if (override.kind === 'managed') managedById.set(override.id, override);
   const registry = new WorkflowRegistryV2({ playbooks, managed: [...managedById.values()] });
@@ -52,6 +55,7 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
     if (!projectRoots.some((root) => { try { return realpathSync(root) === cwd; } catch { return false; } })) return undefined;
     const loadedOverrides = loadWorkflowDirectories([path.join(cwd, '.pi', 'workflows')]);
     for (const override of loadedOverrides) {
+      definitionSources.set(override.id, 'project');
       try { registry.replace(override); } catch { try { registry.add(override); } catch { /* invalid duplicate stays isolated */ } }
     }
     return undefined;
@@ -66,6 +70,7 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
     ...((): { gate?: { query(): Promise<{ busy: boolean }> } } => { try { return { gate: createGateClient(pi as never) }; } catch { return {}; } })(),
     autoPlaybook: true,
     registry,
+    definitionSources,
     autoActivate: true,
     ...(process.env.PI_WORKFLOW_AUTOINLINE === '1' ? { autoInline: { enabled: true, roots: [process.env.PI_WORKFLOW_AUTOINLINE_ROOT ?? process.cwd()] } } : {}),
     annotate: process.env.PI_WORKFLOW_ANNOTATE === 'off' ? false : 'auto',

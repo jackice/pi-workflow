@@ -1196,3 +1196,26 @@ test('[H5-05/V09] selector pins the chosen workflow without starting a run', asy
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('[H5-05/V21] status and projection show definition source', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-source-'));
+  const { api, handlers, commands, events } = fakePi();
+  const statuses: Array<[string, string | undefined]> = [];
+  createWorkflowHost(api as never, {
+    agentDir: dir,
+    playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
+    defaultPlaybookId: 'feature-standard',
+    planPlaybookId: 'plan-command',
+    definitionSources: new Map([['feature-standard', 'project']]),
+  });
+  const ctx = { cwd: '/tmp/work', hasUI: true, sessionManager: { getSessionId: () => 'source-session' }, ui: { setStatus: (key: string, text: string | undefined) => statuses.push([key, text]), notify: () => {} } } as never;
+  try {
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement source', ctx);
+    assert.ok(statuses.some(([, text]) => text?.includes('source=project')));
+    const projection = events.filter((entry) => entry.name === 'jackice:workflow:projection:v2').at(-1)?.data;
+    assert.equal(projection?.definitionSource, 'project');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

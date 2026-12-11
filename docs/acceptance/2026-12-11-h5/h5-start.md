@@ -43,7 +43,7 @@ H5 depends on H3 (recovery/claims) and H4 (registry/UI model).
 
 ### H5-04/H5-05
 - No full packed support matrix with optional extensions missing.
-- V09–V13/V18/V20/V22 and paired performance collected; selector/current-source rendered TUI remains V21 gap.
+- H5-05 V09–V13/V18/V20–V22 collected; selector and source status implemented.
 - No paired default Chat/managed performance comparison.
 
 ## Recommended order
