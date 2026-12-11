@@ -1,14 +1,15 @@
 {
-  "generatedAt": "2026-12-11T01:03:56.474Z",
+  "generatedAt": "2026-12-11T01:13:26.092Z",
   "packages": {
-    "workflow": "27345d61fcb987caf9de6432d69e88ecf91a501e95cb6874ac5d9e66610b3938",
+    "workflow": "f0f611b0908da6c0381139dd684bccf9bb281f388fa30e0c75148e07f2b636d9",
     "subagents": "9de1e045dbb2f389bb0160265d20e4551e9cc9a8b3941d2fbc7c4688b6915969"
   },
   "checks": {
-    "untrustedRejected": true,
-    "trustedNoOptInRejected": true,
-    "trustedOptInLoaded": true,
-    "revocationRejected": true
+    "untrustedUsesGlobalPlan": true,
+    "trustedNoOptInUsesGlobalPlan": true,
+    "trustedOptInUsesProjectWriting": true,
+    "revokedUsesGlobalPlan": true,
+    "v08ReloadBlocked": false
   },
-  "allPassed": true
+  "allPassed": false
 }
