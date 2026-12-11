@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "schema": "h5-performance@1",
+  "generatedAt": 1796968187560,
+  "environment": {
+    "node": "v25.9.0",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "metrics": [
+    {
+      "name": "journalAppend1000Ms",
+      "value": 3631.4022910000003,
+      "budget": 10000,
+      "pass": true,
+      "unit": "ms"
+    },
+    {
+      "name": "journalReplay1000Ms",
+      "value": 4.347375000000284,
+      "budget": 500,
+      "pass": true,
+      "unit": "ms"
+    },
+    {
+      "name": "replayRecords",
+      "value": 1000,
+      "budget": 1000,
+      "pass": true,
+      "unit": "count"
+    },
+    {
+      "name": "workflowStartLoadMs",
+      "value": 12.179834000000028,
+      "budget": 500,
+      "pass": true,
+      "unit": "ms"
+    },
+    {
+      "name": "reduce100TasksMs",
+      "value": 0.31816600000001927,
+      "budget": 200,
+      "pass": true,
+      "unit": "ms"
+    },
+    {
+      "name": "projection1000Ms",
+      "value": 1.5213340000000244,
+      "budget": 200,
+      "pass": true,
+      "unit": "ms"
+    },
+    {
+      "name": "cycles100Ms",
+      "value": 0.02587500000026921,
+      "budget": 1000,
+      "pass": true,
+      "unit": "ms"
+    },
+    {
+      "name": "contextSummary1000Ms",
+      "value": 0.035713319999995295,
+      "budget": 200,
+      "pass": true,
+      "unit": "ms"
+    },
+    {
+      "name": "contextBytes",
+      "value": 473,
+      "budget": 8192,
+      "pass": true,
+      "unit": "bytes"
+    },
+    {
+      "name": "longTaskMs",
+      "value": 300000.920917,
+      "pass": true,
+      "unit": "ms"
+    },
+    {
+      "name": "longTaskOvershootMs",
+      "value": 0.9035419999854639,
+      "budget": 1000,
+      "pass": true,
+      "unit": "ms"
+    },
+    {
+      "name": "extraHandles",
+      "value": 0,
+      "budget": 0,
+      "pass": true,
+      "unit": "count"
+    },
+    {
+      "name": "rssDeltaBytes",
+      "value": 9306112,
+      "pass": true,
+      "unit": "bytes"
+    }
+  ],
+  "pass": true
+}

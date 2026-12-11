@@ -13,7 +13,7 @@ No pi-tui/pi-ui dependency in pi-workflow.
 | UI06 | PASS | Approval uses Annotate/pi-ui; no custom generic dialog (H4-03 rendered approval). |
 | UI07 | PASS | Theme tokens only; gallery has no hardcoded background SGR (`ansiBackground=false`). |
 | UI08 | PASS | Catppuccin Mocha + Latte renders at all widths; transparent background. |
-| UI09 | PASS | 40/80/240 columns, CJK/emoji, no overflow (`result.json`). |
+| UI09 | PASS | 40/64/80/120/240 columns, CJK/emoji, no overflow (`result.json`). |
 | UI10 | PASS | Live streaming/resize transcript: `stream.jsonl`, `resize-40/60/100/240.txt`; no overflow/background. |
 | UI11 | PASS | UI model is synchronous/event-driven; no timers/polling in workflow UI path. |
 | UI12 | PASS | UI consumes projection/model only; does not read workflow/runtime stores. |

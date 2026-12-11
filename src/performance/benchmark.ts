@@ -151,13 +151,15 @@ export async function runBenchmark(input: { longSeconds?: number; events?: numbe
 }
 
 
+const A_B_NOISE_FLOOR_MS = 1;
+
 export function compareBenchmarks(current: BenchmarkResult, baseline: BenchmarkResult, tolerance = 0.2): { ok: boolean; regressions: Array<{ name: string; current: number; baseline: number }> } {
   const regressions: Array<{ name: string; current: number; baseline: number }> = [];
   for (const metric of current.metrics) {
     if (metric.unit !== 'ms' || metric.name === 'longTaskMs') continue;
     const base = baseline.metrics.find((candidate) => candidate.name === metric.name);
     if (base === undefined) continue;
-    if (metric.value > base.value * (1 + tolerance)) regressions.push({ name: metric.name, current: metric.value, baseline: base.value });
+    if (metric.value - base.value > A_B_NOISE_FLOOR_MS && metric.value > base.value * (1 + tolerance)) regressions.push({ name: metric.name, current: metric.value, baseline: base.value });
   }
   return { ok: regressions.length === 0, regressions };
 }

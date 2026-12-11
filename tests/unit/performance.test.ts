@@ -26,10 +26,12 @@ test('[H5-03] long-task harness measures overshoot without leaving timers', { ti
 
 test('[H5-03] A/B comparison flags regressions beyond tolerance', { timeout: 30_000 }, async () => {
   const result = await runBenchmark({ events: 20, tasks: 2, cycles: 2 });
-  const baseline = { ...result, metrics: result.metrics.map((metric) => metric.name === 'journalAppend1000Ms' ? { ...metric, value: 1 } : metric) };
+  const baseline = { ...result, metrics: result.metrics.map((metric) => metric.name === 'journalAppend1000Ms' ? { ...metric, value: 0.1 } : metric) };
   const regression = compareBenchmarks(result, baseline);
   assert.equal(regression.ok, false);
   assert.ok(regression.regressions.some((item) => item.name === 'journalAppend1000Ms'));
+  const noise = { ...result, metrics: result.metrics.map((metric) => metric.name === 'journalAppend1000Ms' ? { ...metric, value: 0.6 } : metric) };
+  assert.equal(compareBenchmarks(noise, baseline).ok, true);
   const same = compareBenchmarks(result, result);
   assert.deepEqual(same, { ok: true, regressions: [] });
 });

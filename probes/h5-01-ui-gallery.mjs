@@ -35,7 +35,7 @@ const todo = {
   ],
   currentTaskId: 't3',
 };
-const widths = [40, 80, 240];
+const widths = [40, 64, 80, 120, 240];
 const renders = [];
 for (const [name, palette] of Object.entries(palettes)) {
   const current = theme(palette);
