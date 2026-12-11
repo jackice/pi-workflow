@@ -22,7 +22,8 @@ for (const entry of execFileSync('ls', [path.join(production, 'npm/node_modules'
     }
   } else { try { symlinkSync(source, path.join(agentDir, 'npm/node_modules', entry), 'dir'); } catch {} }
 }
-writeFileSync(path.join(agentDir, 'settings.json'), readFileSync(path.join(production, 'settings.json')));
+const productionSettings = readFileSync(path.join(production, 'settings.json'));
+writeFileSync(path.join(agentDir, 'settings.json'), productionSettings);
 for (const name of packages) {
   const source = path.join(production, 'npm/node_modules', name);
   const dest = path.join(agentDir, 'npm/node_modules', name);
@@ -53,6 +54,7 @@ function pack(name, dir, build = true) {
   if (existsSync(path.join(dir, 'node_modules'))) { try { symlinkSync(path.join(dir, 'node_modules'), path.join(agentDir, 'npm/node_modules', name, 'node_modules'), 'dir'); } catch {} }
   return { tarball: path.join(out, line), sha256: sha(readFileSync(path.join(out, line))), packageDir, version: JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')).version };
 }
+writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ ...JSON.parse(productionSettings.toString('utf8')), candidateSettingsMarker: true }, null, 2));
 const candidate = {
   workflow: pack('@jackice/pi-workflow', repo),
   subagents: pack('@jackice/pi-subagents', '/Users/jackice/dev/src/github.com/jackice/pi-subagents'),
@@ -72,7 +74,7 @@ for (const name of packages) {
   const source = path.join(production, 'npm/node_modules', name);
   if (existsSync(path.join(source, 'node_modules'))) { try { symlinkSync(path.join(source, 'node_modules'), path.join(agentDir, 'npm/node_modules', name, 'node_modules'), 'dir'); } catch {} }
 }
-writeFileSync(path.join(agentDir, 'settings.json'), readFileSync(path.join(production, 'settings.json')));
+writeFileSync(path.join(agentDir, 'settings.json'), productionSettings);
 const oldInspect = inspectBundle(path.join(agentDir, 'npm/node_modules/@jackice/pi-subagents/bundle/index.js'));
 const v2HashAfter = copiedRun === undefined ? undefined : hashFile(path.join(v2Dest, copiedRun, 'state.json'));
 const newTreeHashAfter = hashFile(path.join(agentDir, 'worktrees/rollback-new/keep.txt'));
@@ -83,6 +85,7 @@ const checks = {
   oldLoadsClean: oldInspect.errors === 0 && oldInspect.warnings === 0,
   v2DataPreserved: v2HashBefore !== undefined && v2HashBefore === v2HashAfter,
   newTreePreserved: newTreeHashBefore === newTreeHashAfter,
+  settingsRestored: hashFile(path.join(agentDir, 'settings.json')) === sha(productionSettings),
 };
 const result = { generatedAt: new Date().toISOString(), production, candidate: Object.fromEntries(Object.entries(candidate).map(([name, value]) => [name, { version: value.version, sha256: value.sha256, tarball: path.basename(value.tarball) }])), candidateInspect, oldInspect, checks, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);

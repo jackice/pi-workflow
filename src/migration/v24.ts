@@ -44,7 +44,7 @@ export function inspectV24Migration(input: { agentDir: string; settings: Record<
   const activeRuns = existsSync(runsRoot) ? readdirSync(runsRoot).flatMap((id) => {
     try {
       const state = JSON.parse(readFileSync(path.join(runsRoot, id, 'state.json'), 'utf8')) as { state?: { status?: string } };
-      return ['ready', 'running', 'waiting_approval', 'waiting_subagent', 'verifying', 'blocked'].includes(state.state?.status ?? '') ? [`${id}:${state.state?.status}`] : [];
+      return state.state?.status !== 'completed' && state.state?.status !== 'cancelled' ? [`${id}:${state.state?.status ?? 'unknown'}`] : [];
     } catch { return []; }
   }) : [];
   const owners = listJson(path.join(input.agentDir, 'subagents/runtime-v2/owners')) as Array<{ ownerRef?: string; state?: string }>;

@@ -15,7 +15,6 @@ import type { GateContext } from './src/core/gates.ts';
 import { createPackedPlanPorts } from './src/integrations/packed-plan.ts';
 import { createSubagentsRuntimePorts } from './src/integrations/runtime-ports.ts';
 import { createGateClient } from './src/integrations/gate.ts';
-import { runH2E2E } from './src/integrations/e2e.ts';
 
 export default function piWorkflowExtension(pi: ExtensionAPI): void {
   const agentDir = process.env.PI_CODING_AGENT_DIR ?? path.join(homedir(), '.pi', 'agent');
@@ -86,17 +85,5 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
     },
     ...(plan === undefined ? {} : { plan }),
     runtime: createSubagentsRuntimePorts(pi as never),
-  });
-  pi.registerCommand('h2-e2e', {
-    description: 'Run the packed H2-05 end-to-end fixture',
-    async handler(_args, ctx) {
-      try {
-        const output = path.join(agentDir, 'h2-e2e.json');
-        const result = await runH2E2E({ root: ctx.cwd, evidenceDir: path.join(agentDir, 'h2-e2e-evidence'), outputFile: output });
-        ctx.ui.notify(`h2-e2e ${result.status}${result.reasons.length === 0 ? '' : `: ${result.reasons.join(', ')}`}`, result.status === 'completed' ? 'info' : 'error');
-      } catch (error) {
-        ctx.ui.notify(`h2-e2e failed: ${error instanceof Error ? error.message : String(error)}`, 'error');
-      }
-    },
   });
 }

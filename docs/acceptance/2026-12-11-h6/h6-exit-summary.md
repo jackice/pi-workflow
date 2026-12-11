@@ -20,7 +20,9 @@
 
 ## Verification
 
-- pi-workflow: 222/222
+- pi-workflow: 223/223
+- h2-e2e production fixture command removed
+- rollback settings restore verified
 - pi-subagents: 588/588
 - candidate isolated load: 0 loader errors/warnings
 - rollback drill: all checks true

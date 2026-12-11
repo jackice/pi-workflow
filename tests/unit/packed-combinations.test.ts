@@ -89,7 +89,7 @@ test('[H5-04] packed workflow loads alone and with real extension combinations',
     }
     const packedOnly = surfaces(await load([bundle], isolated));
     assert.deepEqual(packedOnly.tools, ['workflow'], 'workflow core has no optional tool dependency');
-    assert.equal(packedOnly.commands.includes('h2-e2e'), true);
+    assert.equal(packedOnly.commands.includes('h2-e2e'), false);
   } finally {
     rmSync(isolated, { recursive: true, force: true });
   }

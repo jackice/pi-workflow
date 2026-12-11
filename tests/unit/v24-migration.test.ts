@@ -21,9 +21,12 @@ function setup() {
 test('[H6-05] v2.4 inventory detects blockers/stale pin/listener without writing', () => {
   const env = setup();
   try {
+    mkdirSync(path.join(env.agentDir, 'workflows/v2/runs/run-paused'), { recursive: true });
+    writeFileSync(path.join(env.agentDir, 'workflows/v2/runs/run-paused/state.json'), JSON.stringify({ state: { status: 'paused' } }));
     const inspection = inspectV24Migration({ agentDir: env.agentDir, settings: { workflow: {}, playbook: 'old' }, catalogIds: ['feature'] });
     assert.equal(inspection.canUpgrade, false);
     assert.ok(inspection.activeRuns.includes('run-1:ready'));
+    assert.ok(inspection.activeRuns.includes('run-paused:paused'));
     assert.ok(inspection.activeOwners.includes('o'));
     assert.deepEqual(inspection.legacyKeys, ['workflow', 'playbook']);
     assert.deepEqual(inspection.legacyListeners, ['workflow-projection.ts']);
