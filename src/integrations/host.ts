@@ -795,6 +795,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     const event = rawEvent as { messageType?: string; prompt?: string; systemPrompt?: string };
     if (event.messageType !== 'user' || deps.registry === undefined || deps.autoActivate !== true || state.enabled === false) return undefined;
     if (state.staleRun !== undefined) {
+      ctx.ui?.notify?.(`STALE_WORKFLOW: active run ${state.staleRun.runId} was created from a different definition; cancel/off or restore the binding.`, 'error');
       return { systemPrompt: `${event.systemPrompt}\n\n## STALE_WORKFLOW\n\nActive run ${state.staleRun.runId} was created from a different definition/Skill set (${state.staleRun.playbookId}). Refusing to create a new run; cancel/off or restore the original binding.` };
     }
     if (state.store !== undefined) {
