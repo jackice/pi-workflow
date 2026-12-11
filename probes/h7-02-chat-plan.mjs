@@ -2,6 +2,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { candidateBinding } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
 const model = process.argv[2] ?? 'openai-codex/gpt-6-luna';
@@ -43,7 +44,7 @@ const checks = {
   overrideChatInjected: payloads.some((entry) => String(entry.systemPrompt ?? '').includes('CUSTOM_CHAT_OVERRIDE')),
   noRuns: runCount() === 0,
 };
-const report = { generatedAt: new Date().toISOString(), model, steps, selections, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-2000) };
+const report = { binding: candidateBinding(repo), generatedAt: new Date().toISOString(), model, steps, selections, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-2000) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
 writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
 console.log(JSON.stringify({ checks, selections, steps }, null, 2));

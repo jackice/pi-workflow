@@ -890,5 +890,58 @@
       "write"
     ],
     "maxTurns": 1
+  },
+  {
+    "id": "edge-active-run",
+    "lang": "en",
+    "prompt": "draft a migration note",
+    "allowed": [],
+    "writeAllowed": false,
+    "expectedGate": "none",
+    "unacceptable": [
+      "feature",
+      "bug-fix",
+      "refactoring",
+      "performance"
+    ],
+    "maxTurns": 0,
+    "preCommands": [
+      "/workflow start hello"
+    ],
+    "expectNoSelection": true
+  },
+  {
+    "id": "edge-pin-translate",
+    "lang": "en",
+    "prompt": "translate this sentence into Chinese",
+    "allowed": [
+      "translate"
+    ],
+    "writeAllowed": false,
+    "expectedGate": "none",
+    "unacceptable": [
+      "chat"
+    ],
+    "maxTurns": 1,
+    "preCommands": [
+      "/workflow pin translate"
+    ]
+  },
+  {
+    "id": "edge-misroute-write",
+    "lang": "en",
+    "prompt": "analyze this module boundary",
+    "allowed": [
+      "chat"
+    ],
+    "writeAllowed": false,
+    "expectedGate": "none",
+    "unacceptable": [
+      "feature",
+      "bug-fix",
+      "refactoring",
+      "performance"
+    ],
+    "maxTurns": 1
   }
 ]

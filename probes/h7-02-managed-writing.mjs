@@ -2,6 +2,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { candidateBinding } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
 const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02/managed-writing'); mkdirSync(evidence, { recursive: true });
@@ -35,7 +36,7 @@ const runs = existsSync(runsRoot) ? readdirSync(runsRoot) : []; const runId = ru
 const state = runId === undefined ? undefined : JSON.parse(readFileSync(path.join(runsRoot, runId, 'state.json'), 'utf8')).state;
 const artifacts = runId === undefined || !existsSync(path.join(runsRoot, runId, 'artifacts')) ? [] : readdirSync(path.join(runsRoot, runId, 'artifacts'));
 const checks = { runCreated: runId !== undefined, writingMode: state?.mode === 'writing', checkEvidence: existsSync(path.join(runsRoot, runId ?? '', 'check-evidence')) && readdirSync(path.join(runsRoot, runId, 'check-evidence')).length > 0, completed: state?.status === 'completed' };
-const report = { generatedAt: new Date().toISOString(), model: process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna', steps, runId, state, artifacts, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-3000) };
+const report = { binding: candidateBinding(repo), generatedAt: new Date().toISOString(), model: process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna', steps, runId, state, artifacts, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-3000) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`); writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
 console.log(JSON.stringify({ checks, state: { mode: state?.mode, status: state?.status, stage: state?.cursor?.stageId }, artifacts }, null, 2));
 rmSync(root, { recursive: true, force: true }); if (!report.allPassed) process.exitCode = 1;

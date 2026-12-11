@@ -2,6 +2,7 @@ import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { candidateBinding } from './h7-candidate-binding.mjs';
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
 const evidence = path.resolve('docs/acceptance/2026-12-11-h7/h7-02/dual-pass');
 mkdirSync(evidence, { recursive: true });
@@ -27,7 +28,7 @@ async function review(model, role) {
 const primary = await review('openai-codex/gpt-6-luna', 'primary');
 const independent = await review('openai-codex/gpt-6.1-sol', 'independent');
 const checks = { sameArtifact: primary.artifactDigest === independent.artifactDigest, distinctModels: primary.model !== independent.model, bothStopped: primary.stopReason === 'stop' && independent.stopReason === 'stop', bothVerdicts: /"verdict"\s*:/u.test(primary.text) && /"verdict"\s*:/u.test(independent.text) };
-const report = { generatedAt: new Date().toISOString(), artifact, artifactDigest: digest, primary, independent, checks, allPassed: Object.values(checks).every(Boolean) };
+const report = { binding: candidateBinding(repo, { workflowLoaded: false }), generatedAt: new Date().toISOString(), artifact, artifactDigest: digest, primary, independent, checks, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
 console.log(JSON.stringify({ checks, primary: primary.text.slice(0, 500), independent: independent.text.slice(0, 500) }, null, 2));
 if (!report.allPassed) process.exitCode = 1;

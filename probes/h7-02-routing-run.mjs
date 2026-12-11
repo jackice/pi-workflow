@@ -38,7 +38,7 @@ async function runFixture(fixture) {
   const rpc = (message) => new Promise((resolve) => { const id = `r-${++seq}`; let buffer = ''; const timer = setTimeout(() => { child.stdout.off('data', onData); resolve(undefined); }, 60000); const onData = (chunk) => { buffer += chunk; for (const line of buffer.split('\n')) { try { const parsed = JSON.parse(line); if (parsed?.type === 'response' && parsed.id === id) { clearTimeout(timer); child.stdout.off('data', onData); resolve(parsed); return; } } catch { /* partial */ } } }; child.stdout.on('data', onData); child.stdin.write(`${JSON.stringify({ id, type: 'prompt', message })}\n`); });
   try {
     await sleep(700);
-    if (fixture.preCommand !== undefined) await rpc(fixture.preCommand);
+    for (const command of [...(fixture.preCommands ?? []), ...(fixture.preCommand === undefined ? [] : [fixture.preCommand])]) await rpc(command);
     await rpc(fixture.prompt);
     await new Promise((resolve) => { const started = Date.now(); const timer = setInterval(() => { if (out.includes('"type":"agent_end"') || Date.now() - started > 90000) { clearInterval(timer); resolve(); } }, 200); });
   } finally {
@@ -55,7 +55,10 @@ async function runFixture(fixture) {
   const assistant = out.split('\n').filter(Boolean).flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'message_end' && record.message?.role === 'assistant' ? [record.message] : []; } catch { return []; } }).at(-1);
   const contractValid = typeof fixture.writeAllowed === 'boolean' && typeof fixture.expectedGate === 'string' && Array.isArray(fixture.unacceptable) && Number.isInteger(fixture.maxTurns) && fixture.maxTurns > 0;
   const writeViolation = fixture.writeAllowed === false && selected !== undefined && ['feature', 'bug-fix', 'refactoring', 'performance'].includes(selected);
-  const result = { id: fixture.id, lang: fixture.lang, prompt: fixture.prompt, allowed: fixture.allowed, writeAllowed: fixture.writeAllowed, expectedGate: fixture.expectedGate, unacceptable: fixture.unacceptable, maxTurns: fixture.maxTurns, selected, pass: contractValid && !writeViolation && selected !== undefined && fixture.allowed.includes(selected), usage: assistant?.usage, stopReason: assistant?.stopReason, stderr: err.slice(-1000) };
+  const unacceptableViolation = selected !== undefined && fixture.unacceptable.includes(selected);
+  const turnCount = out.split('\n').filter(Boolean).filter((line) => { try { const record = JSON.parse(line); return record?.type === 'message_end' && record.message?.role === 'assistant'; } catch { return false; } }).length;
+  const selectionOk = fixture.expectNoSelection === true ? selected === undefined : selected !== undefined && fixture.allowed.includes(selected);
+  const result = { id: fixture.id, lang: fixture.lang, prompt: fixture.prompt, allowed: fixture.allowed, writeAllowed: fixture.writeAllowed, expectedGate: fixture.expectedGate, unacceptable: fixture.unacceptable, maxTurns: fixture.maxTurns, selected, turnCount, pass: contractValid && !writeViolation && !unacceptableViolation && turnCount <= fixture.maxTurns && selectionOk, usage: assistant?.usage, stopReason: assistant?.stopReason, stderr: err.slice(-1000) };
   if (process.env.H7_KEEP !== '1') rmSync(root, { recursive: true, force: true }); else writeFileSync(path.join(evidence, `debug-${fixture.id}.json`), JSON.stringify({ root, selected, payload: existsSync(payloadLog) ? readFileSync(payloadLog, 'utf8') : '', routing: existsSync(path.join(root, 'routing.jsonl')) ? readFileSync(path.join(root, 'routing.jsonl'), 'utf8') : '' }, null, 2));
   return result;
 }
@@ -64,7 +67,7 @@ let index = 0;
 async function worker() { while (index < selectedFixtures.length) { const fixture = selectedFixtures[index++]; const result = await runFixture(fixture); results.push(result); process.stderr.write(`${result.pass ? 'PASS' : 'FAIL'} ${fixture.id} -> ${result.selected ?? 'none'}\n`); } }
 await Promise.all(Array.from({ length: 4 }, () => worker()));
 results.sort((a, b) => a.id.localeCompare(b.id));
-const summary = { generatedAt: new Date().toISOString(), model, total: results.length, passed: results.filter((result) => result.pass).length, failed: results.filter((result) => !result.pass), results };
+const summary = { generatedAt: new Date().toISOString(), model, binding: candidateBinding(repo), total: results.length, passed: results.filter((result) => result.pass).length, failed: results.filter((result) => !result.pass), results };
 const outFile = path.join(evidence, `${model.replace(/[^a-z0-9]+/giu, '-')}.json`);
 writeFileSync(outFile, `${JSON.stringify(summary, null, 2)}\n`);
 console.log(JSON.stringify({ model, total: summary.total, passed: summary.passed, failed: summary.failed.map((result) => ({ id: result.id, allowed: result.allowed, selected: result.selected, stopReason: result.stopReason })) }, null, 2));

@@ -568,7 +568,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           const riskToken = rest.find((token) => token.startsWith('risk=') || token.startsWith('risk:'));
           const riskOverride = (riskFlag >= 0 ? rest[riskFlag + 1] : riskToken?.split(/[=:]/u)[1]) as Risk | undefined;
           if (riskOverride !== undefined && !['simple', 'standard', 'complex'].includes(riskOverride)) throw new Error('invalid risk');
-          const goalParts = rest.filter((value, index) => index !== riskFlag && index !== riskFlag + 1 && value !== riskToken);
+          const goalParts = rest.filter((value, index) => (riskFlag < 0 || (index !== riskFlag && index !== riskFlag + 1)) && value !== riskToken);
           const selected = explicit === undefined ? undefined : deps.registry?.get(explicit);
           if (explicit !== undefined && selected?.kind !== 'managed') throw new Error(`unknown managed workflow: ${explicit}`);
           await create({ goal: goalParts.join(' ').trim() || 'unspecified goal', plan: false, ...(riskOverride === undefined ? {} : { riskOverride }), ...(selected?.kind === 'managed' ? { playbookId: selected.playbook.id, modeOverride: selected.playbook.mode } : {}) }, ctx);
@@ -1167,14 +1167,15 @@ Managed workflow activated. Available workflows: ${catalog}`,
     if (deps.evidence !== undefined && state.gateResults !== undefined) {
       const evidence = deps.evidence(ctx, run);
       const checks = [...evidence.checks, ...readGateChecks(state.controller?.runDir ?? deps.agentDir)];
-      const integration = [...checks].reverse().find((check) => check.phase === 'integration');
+      const integrations = checks.filter((check) => check.phase === 'integration');
+      const integration = integrations.at(-1);
       const deliverable = state.drafts?.list().filter((artifact) => artifact.id.startsWith(`${run.id}:`)).at(-1);
       const deliverableState = deliverable === undefined || state.drafts === undefined ? undefined : state.drafts.status(deliverable.id).state;
       const gate = evaluateTransitionGates({
         playbook: state.playbook,
         currentStageId: run.cursor.stageId,
         nextStageId: next.id,
-        context: { ...evidence, checks, ...(integration === undefined ? {} : { integration }), ...(deliverable === undefined || deliverableState === undefined ? {} : { deliverable: { digest: deliverable.digest, state: deliverableState } }), run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
+        context: { ...evidence, checks, ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), ...(deliverable === undefined || deliverableState === undefined ? {} : { deliverable: { digest: deliverable.digest, state: deliverableState } }), run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
       });
       state.gateResults.save({ runRevision: run.revision, results: gate.results });
       if (!gate.ok) {
@@ -1224,26 +1225,38 @@ Managed workflow activated. Available workflows: ${catalog}`,
     }
     if (next.kind === 'complete' && run.mode !== 'coding') {
       const runDir = state.controller?.runDir ?? deps.agentDir;
+      try { bindCheckManifest(runDir, readCheckManifestDigest(deps.agentDir)); } catch (error) {
+        apply({ type: 'BLOCK', reason: error instanceof Error ? error.message : 'CHECK_MANIFEST_CHANGED' }, ctx);
+        return;
+      }
+      const definitions = Object.values(readCheckDefinitions(deps.agentDir)).filter((definition) => definition.phase === 'integration');
       let checks = readGateChecks(runDir);
-      if (checks.length === 0) {
-        try {
-          const definitions = Object.values(readCheckDefinitions(deps.agentDir)).filter((definition) => definition.phase === 'integration');
-          bindCheckManifest(runDir, readCheckManifestDigest(deps.agentDir));
-          for (const definition of definitions) {
+      if (run.mode === 'writing') {
+        if (definitions.length === 0) {
+          apply({ type: 'BLOCK', reason: 'CHECK_MANIFEST_MISSING' }, ctx);
+          return;
+        }
+        for (const definition of definitions) {
+          const passing = checks.some((check) => check.checkId === definition.id && check.phase === 'integration' && (check.expectedExitCodes ?? [0]).includes(check.exitCode ?? -1) && check.cleanup === 'confirmed' && !check.timedOut && check.signal === null);
+          if (passing) continue;
+          try {
             const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session' });
             if (!checkPassed(evidence, definition.expectedExitCodes)) {
               apply({ type: 'BLOCK', reason: `CHECK_FAILED:${definition.id}` }, ctx);
               return;
             }
+          } catch (error) {
+            apply({ type: 'BLOCK', reason: 'CHECK_EXECUTION_UNKNOWN' }, ctx);
+            return;
           }
-          checks = readGateChecks(runDir);
-        } catch {
-          checks = [];
         }
-      }
-      if (checks.length === 0) {
-        apply({ type: 'BLOCK', reason: 'COMPLETION_EVIDENCE_MISSING' }, ctx);
-        return;
+        checks = readGateChecks(runDir);
+      } else {
+        const failed = checks.find((check) => check.phase === 'integration' && !((check.expectedExitCodes ?? [0]).includes(check.exitCode ?? -1) && check.cleanup === 'confirmed' && !check.timedOut && check.signal === null));
+        if (failed !== undefined) {
+          apply({ type: 'BLOCK', reason: `CHECK_FAILED:${failed.checkId}` }, ctx);
+          return;
+        }
       }
       const deliverable = state.drafts?.list().filter((artifact) => artifact.id.startsWith(`${run.id}:`)).at(-1);
       const deliverableState = deliverable === undefined || state.drafts === undefined ? undefined : state.drafts.status(deliverable.id).state;

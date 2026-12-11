@@ -7,6 +7,7 @@ export interface GateCheckEvidence {
   readonly id: string;
   readonly checkId: string;
   readonly phase: 'red' | 'green' | 'integration';
+  readonly expectedExitCodes?: readonly number[] | undefined;
   readonly exitCode: number | null;
   readonly signal: string | null;
   readonly timedOut: boolean;
@@ -50,6 +51,7 @@ export interface GateContext {
   readonly planReview?: (GateReviewEvidence & { readonly digest: string; readonly currentDigest: string }) | undefined;
   readonly tasks?: readonly EngineeringTask[] | undefined;
   readonly integration?: GateCheckEvidence | undefined;
+  readonly integrations?: readonly GateCheckEvidence[] | undefined;
   readonly deliverable?: { readonly digest: string; readonly state: 'draft' | 'reviewed' | 'approved' | 'blocked' } | undefined;
   readonly finalReview?: GateReviewEvidence | undefined;
   readonly pendingHandoffs?: number | undefined;
@@ -68,7 +70,8 @@ const blocked = (gate: GateId, ...reasons: string[]): GateResult => ({ gate, sta
 const failed = (gate: GateId, ...reasons: string[]): GateResult => ({ gate, status: 'fail', reasons });
 
 function checkPassed(evidence: GateCheckEvidence | undefined): boolean {
-  return evidence !== undefined && evidence.cleanup === 'confirmed' && !evidence.timedOut && evidence.signal === null && evidence.exitCode === 0;
+  if (evidence === undefined || evidence.cleanup !== 'confirmed' || evidence.timedOut || evidence.signal !== null || evidence.exitCode === null) return false;
+  return (evidence.expectedExitCodes ?? [0]).includes(evidence.exitCode);
 }
 
 function reviewValid(review: GateReviewEvidence | undefined, kind: 'code' | 'document'): string[] {
@@ -164,7 +167,9 @@ export function evaluateGate(gate: GateId, context: GateContext): GateResult {
     }
     case 'G5': {
       if (context.run.mode === 'writing') {
-        if (!checkPassed(context.integration)) return blocked('G5', 'INTEGRATION_NOT_PASSED');
+        const integrations = context.integrations ?? (context.integration === undefined ? [] : [context.integration]);
+        if (integrations.length === 0) return blocked('G5', 'INTEGRATION_MISSING');
+        if (!integrations.every((check) => checkPassed(check))) return blocked('G5', 'INTEGRATION_NOT_PASSED');
         if (context.deliverable === undefined) return blocked('G5', 'DELIVERABLE_MISSING');
         if (context.deliverable.state !== 'reviewed' && context.deliverable.state !== 'approved') return blocked('G5', 'DELIVERABLE_NOT_REVIEWED');
         if ((context.pendingHandoffs ?? 0) > 0) return blocked('G5', 'HANDOFF_PENDING');
