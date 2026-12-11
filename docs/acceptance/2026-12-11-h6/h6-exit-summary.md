@@ -20,7 +20,7 @@
 
 ## Verification
 
-- pi-workflow: 223/223
+- pi-workflow: 222/222
 - h2-e2e production fixture command removed
 - rollback settings restore verified
 - pi-subagents: 588/588
