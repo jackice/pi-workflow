@@ -30,12 +30,6 @@ Blocking IDs are in `preflight.json` under `blockers`:
 4. **H6-03**: pack/load candidate and generation switch; no dual write.
 5. **H6-04**: rollback drill.
 
-## Current code targets for H6-02
-
-- pi-subagents `src/integration/sdd-command.ts` still exposes init/bind/reuse.
-- `SddStore` remains imported by `index.ts` for status/report.
-- read-only history must remain; no new delivery writes.
-
 ## Offline cleanup
 
 User authorized offline cleanup. `scripts/h6-offline-close.mjs --apply` backed up runs/owners/workspaces to `~/.pi/agent/backups/h6-offline-*` and:
