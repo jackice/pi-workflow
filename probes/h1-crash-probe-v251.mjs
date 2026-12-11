@@ -137,6 +137,15 @@ async function main() {
   await new Promise((resolve) => first.child.on('close', resolve));
   writeFileSync(path.join(evidenceRoot, 'parent-1-stdout.txt'), JSON.stringify(first.output(), null, 2));
 
+  if (process.env.H1_CRASH_NO_RECOVER === '1') {
+    const state = { agentDir, sessionDir, ref };
+    writeFileSync(path.join(evidenceRoot, 'crash-state.json'), `${JSON.stringify(state, null, 2)}\n`);
+    const result = { generatedAt: new Date().toISOString(), candidate: commit ?? 'working-tree', ref, noRecover: true, allPassed: true };
+    writeFileSync(path.join(evidenceRoot, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
+    console.log(JSON.stringify(result, null, 2));
+    return;
+  }
+
   const secondLog = path.join(evidenceRoot, 'parent-2.jsonl');
   const second = startPi(variant.ext, agentDir, sessionDir, secondLog, 'crash-recover', {
     H1_CRASH_RUN_ID: ref.runId,

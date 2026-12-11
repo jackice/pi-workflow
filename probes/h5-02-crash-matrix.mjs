@@ -33,11 +33,18 @@ function record(name, result, kind, extra = {}) {
   writeFileSync(log, `${result.stdout ?? ''}\n---STDERR---\n${result.stderr ?? ''}`);
   record('subagents-receipt-claim-cancel-repair', result, 'source-tests', { evidence: log });
 }
+{
+  const result = run('node', [path.join(repo, 'probes/h5-02-combined-recovery.mjs')], { cwd: repo, timeout: 180000 });
+  const combinedDir = path.join(evidence, 'combined');
+  writeFileSync(path.join(combinedDir, 'matrix-run.log'), `${result.stdout ?? ''}\n---STDERR---\n${result.stderr ?? ''}`);
+  record('combined-offline-recovery', result, 'packed', { evidence: combinedDir, summary: existsSync(path.join(combinedDir, 'result.json')) ? JSON.parse(readFileSync(path.join(combinedDir, 'result.json'), 'utf8')) : undefined });
+}
 const checks = {
   inventoryAllHashes: Object.values(inventory.packages).every((entry) => /^[0-9a-f]{64}$/u.test(entry.sha256)),
   h1ParentCrash: scenarios[0]?.exitCode === 0 && scenarios[0]?.summary?.allPassed === true,
   managedCheckCrash: scenarios[1]?.exitCode === 0 && scenarios[1]?.summary?.allPassed === true,
   receiptClaimCancelRepairTests: scenarios[2]?.exitCode === 0,
+  combinedOfflineRecovery: scenarios[3]?.exitCode === 0 && scenarios[3]?.summary?.allPassed === true,
 };
 const result = { generatedAt: new Date().toISOString(), inventory: 'inventory.json', scenarios, checks, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'matrix.json'), `${JSON.stringify(result, null, 2)}\n`);

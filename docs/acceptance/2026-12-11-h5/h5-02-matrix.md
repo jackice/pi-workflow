@@ -24,6 +24,7 @@ Dirty repos also record `dirtyPaths` and `diffSha256` in `inventory.json`.
 | H1 parent SIGKILL + new parent recovery | packed | PASS | `crash/h1-parent-crash/result.json` |
 | Managed check crash → recoverRelease/claim | packed | PASS | `crash/managed-check/result.json` |
 | Runtime receipt/claim/cancel/repair suites | source tests | PASS | `crash/subagents-crash-tests.log` |
+| Combined: real parent crash + journal SIGKILL + repair + workflow recover | packed | PASS | `crash/combined/result.json` |
 
 ## Covered checks
 
