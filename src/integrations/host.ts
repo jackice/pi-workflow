@@ -38,7 +38,7 @@ export interface HostContext {
   cwd: string;
   hasUI?: boolean;
   sessionManager: { getSessionId(): string };
-  ui?: { setStatus?(key: string, text: string | undefined): void; notify?(message: string, type?: string): void; confirm?(title: string, message: string): Promise<boolean> };
+  ui?: { setStatus?(key: string, text: string | undefined): void; notify?(message: string, type?: string): void; confirm?(title: string, message: string): Promise<boolean>; select?(title: string, options: string[]): Promise<string | undefined> };
   executeTool?(name: string, args: unknown, options?: { signal?: AbortSignal }): Promise<{ isError: boolean; result?: { details?: unknown; content?: readonly { type: string; text?: string }[] } }>;
 }
 
@@ -385,8 +385,22 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     async handler(rawArgs, ctx) {
       const [command = 'status', ...rest] = rawArgs.trim().split(/\s+/).filter(Boolean);
       try {
+        if (command === 'select') {
+          if (deps.registry === undefined) throw new Error('registry is unavailable');
+          if (ctx.ui?.select === undefined) throw new Error('UI selector is unavailable');
+          const entries = deps.registry.catalog();
+          const picked = await ctx.ui.select('Select workflow', entries.map((entry) => `${entry.id} — ${entry.name} (${entry.kind})`));
+          if (picked === undefined) return;
+          const workflowId = picked.split(' — ', 1)[0] as string;
+          state.selection = { kind: 'pinned', workflowId };
+          state.explicitSelection = undefined;
+          state.enabled = true;
+          state.preferences?.save({ version: 1, sessionId: state.sessionId ?? 'unknown-session', enabled: true, selection: state.selection, executionConstraint: state.executionConstraint ?? 'default' });
+          ctx.ui.notify?.(`selected ${workflowId} (pinned)`, 'info');
+          return;
+        }
         if (command === 'help' || (rawArgs.trim().length === 0)) {
-          ctx.ui?.notify?.('usage: /workflow status | status-json | plan-on | plan-off | use <id> [goal] | pin <id> | unpin | start <goal> | plan <goal> | refine <goal> | sdd-prepare <config> | approve | repair <rounds> <hypothesis> <evidence> | pause | resume | cancel | off', 'info');
+          ctx.ui?.notify?.('usage: /workflow status | status-json | select | plan-on | plan-off | use <id> [goal] | pin <id> | unpin | start <goal> | plan <goal> | refine <goal> | sdd-prepare <config> | approve | repair <rounds> <hypothesis> <evidence> | pause | resume | cancel | off', 'info');
           return;
         }
         if (command === 'status') {

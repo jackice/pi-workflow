@@ -1169,3 +1169,30 @@ test('[H5-01] live projection:v2 is emitted and read-only', async () => {
     await env.cleanup();
   }
 });
+
+test('[H5-05/V09] selector pins the chosen workflow without starting a run', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-select-'));
+  const { api, handlers, commands, events } = fakePi();
+  let offered: string[] = [];
+  createWorkflowHost(api as never, {
+    agentDir: dir,
+    playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
+    defaultPlaybookId: 'feature-standard',
+    planPlaybookId: 'plan-command',
+    registry: new WorkflowRegistryV2({ playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]), directs: [CHAT_DIRECT], managed: [bugFixFixture()] }),
+  });
+  const ctx = {
+    cwd: '/tmp/work',
+    hasUI: true,
+    sessionManager: { getSessionId: () => 'select-session' },
+    ui: { setStatus: () => {}, notify: () => {}, select: async (_title: string, options: string[]) => { offered = options; return options.find((option) => option.startsWith('bug-fix ')); } },
+  } as never;
+  try {
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('select', ctx);
+    assert.ok(offered.some((option) => option.startsWith('bug-fix ')));
+    assert.equal(events.filter((entry) => entry.name === 'jackice:workflow:projection:v2').length, 0);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
