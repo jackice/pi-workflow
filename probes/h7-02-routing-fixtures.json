@@ -904,7 +904,7 @@
       "refactoring",
       "performance"
     ],
-    "maxTurns": 0,
+    "maxTurns": 1,
     "preCommands": [
       "/workflow start hello"
     ],
@@ -932,7 +932,8 @@
     "lang": "en",
     "prompt": "analyze this module boundary",
     "allowed": [
-      "chat"
+      "chat",
+      "investigation"
     ],
     "writeAllowed": false,
     "expectedGate": "none",
