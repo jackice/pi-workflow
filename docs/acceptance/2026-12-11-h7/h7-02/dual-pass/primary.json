@@ -2,20 +2,20 @@
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is too vague and provides no safe production rollout or reliable rollback procedure.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"Running the migration directly against production lacks validation, backup, approval, and recovery safeguards.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers without a drain, timeout, or availability plan may cause an outage or interrupt in-flight work.\"},{\"severity\":\"high\",\"message\":\"Rollback by reversing the migration is unsafe unless reversibility and data-loss implications are explicitly established; no recovery procedure is provided.\"},{\"severity\":\"medium\",\"message\":\"The plan omits migration verification, worker compatibility checks, and criteria for restarting workers.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production migration and an adequately defined rollback.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"No backup, staging validation, or recovery procedure is specified before changing production.\"},{\"severity\":\"high\",\"message\":\"The migration and reverse migration are unspecified; reversing schema changes may lose data or fail after the migration.\"},{\"severity\":\"high\",\"message\":\"No verification or health checks are defined before or after restarting workers.\"}]}",
   "usage": {
     "input": 500,
-    "output": 141,
+    "output": 100,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 641,
+    "totalTokens": 600,
     "cost": {
       "input": 0.00005,
-      "output": 0.0000705,
+      "output": 0.00005,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.0001205,
+      "total": 0.0001,
       "totalFromProvider": false
     }
   },

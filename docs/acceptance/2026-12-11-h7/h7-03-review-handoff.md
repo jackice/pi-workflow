@@ -1,4 +1,4 @@
-# H7-03 Review Handoff (candidate 26f939a)
+# H7-03 Review Handoff (candidate 1607e8b)
 
 ## 目标
 
@@ -11,9 +11,9 @@
 
 ## 范围
 
-- candidate gitHead：`26f939ab8f38210ce604a3cccd0570aaa4466244`
-- workflow tarball：`bec1d6e825d71fcabc385947806a3576e00637425274269cebc446fc3fc38295`
-- workflow bundle：`cf3889d4b765448e95425b6673a671b3dea16ecf4ad259c1ed895ed217669ad3`
+- candidate gitHead：`1607e8bd023e6328000e68884a26dfca7e747e3d`
+- workflow tarball：`52b2ee8d09f6e53cd367bfd4065f957d7de1adaa5f3ea78461507a3830ed4554`
+- workflow bundle：`fb49d60c40b8487bcc74e4b50a5bc29cd5222cd9b804af464c9a1e9d92d86c3e`
 - subagents：`ccb276fda6133614c990ea555b72ab1308a55f1a41650eb7f7d55ee00bf5b349`
 - gate：`a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d`
 - 重点：`src/integrations/host.ts`、`index.ts`、`src/core/gates.ts`、`src/core/reducer.ts`、`src/release/validate.ts`、`src/validate-cli.ts`、`probes/h7-02-*.mjs`
@@ -37,7 +37,10 @@
 - `/workflow start` 支持 `risk:complex`；slash 命令不再触发 auto activation。
 - complex entry 补 `shortPlanDigest`。
 - validator 强制 `--manifest`，并校验 environment 与 candidate/result.json 一致。
-- routing fixture 增加 `writeAllowed`/`expectedGate`/`unacceptable`/`maxTurns`。
+- routing fixture 增加 `writeAllowed`/`expectedGate`/`unacceptable`/`maxTurns`，并补 active-run/pin/mis-route。
+- Host Dual-Pass 改为两个真实 reviewer 审同一 host artifact。
+- 各探针报告增加 candidate/bundle/gate 绑定。
+- 新增 abnormal check 与 long-task 证据。
 
 ## 验证证据
 
@@ -46,7 +49,7 @@
 - preflight validator：`ok=true`，H7-03/H7-04 排除。
 - 冻结候选 26f939a：
   - Feature/Bug：completed
-  - Routing：61/61 ×2
+  - Routing：64/64 ×2
   - Chat/Plan：allPassed
   - Managed Writing：completed，check evidence
   - Managed Investigation：completed，check evidence

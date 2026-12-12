@@ -1,5 +1,13 @@
 {
-  "generatedAt": "2026-12-11T16:23:35.411Z",
+  "binding": {
+    "candidateHead": "1607e8bd023e6328000e68884a26dfca7e747e3d",
+    "workflowTarballSha256": "52b2ee8d09f6e53cd367bfd4065f957d7de1adaa5f3ea78461507a3830ed4554",
+    "workflowBundleSha256": "fb49d60c40b8487bcc74e4b50a5bc29cd5222cd9b804af464c9a1e9d92d86c3e",
+    "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
+  "generatedAt": "2026-12-12T13:28:32.878Z",
   "model": "openai-codex/gpt-6-luna",
   "steps": [
     {
@@ -25,10 +33,10 @@
       "name": "advance-4"
     }
   ],
-  "runId": "45562579-885e-4920-8598-9308105c2679",
+  "runId": "da9cbd92-baef-49b1-ac91-f8d4ea989561",
   "state": {
     "version": 1,
-    "id": "45562579-885e-4920-8598-9308105c2679",
+    "id": "da9cbd92-baef-49b1-ac91-f8d4ea989561",
     "sessionId": "h7-managed-investigation",
     "revision": 6,
     "status": "completed",
@@ -36,7 +44,7 @@
     "risk": "standard",
     "playbookId": "investigation-standard",
     "playbookDigest": "7714cf02699df5e0388056a01f44744a4bc0024b9cfbb0eb5f4d340aeb116f53",
-    "goal": "the offline recovery failure",
+    "goal": "investigate the offline recovery failure",
     "cursor": {
       "stageId": "done",
       "step": "enter",
@@ -45,8 +53,7 @@
     "tasks": [],
     "approvals": [],
     "evidenceIds": [
-      "0ee09a43-717e-4ac3-80db-9bf66374db79",
-      "447c1701733418b4731460b16db11c157ba6646577aa7713cb0143dd45266d08"
+      "2b41170804cbcc14cf8ac029357408d6a0b9be17d33bfc5499375de58a38414a"
     ],
     "intents": [],
     "receipts": [],
@@ -60,9 +67,9 @@
   "checks": {
     "runCreated": true,
     "investigationMode": true,
-    "checkEvidence": true,
+    "checkEvidence": false,
     "completed": true
   },
-  "allPassed": true,
+  "allPassed": false,
   "stderr": "Warning: No project session found with id 'h7-managed-investigation'; creating a new session with that id.\n"
 }

@@ -2,6 +2,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { candidateBinding } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
 const model = process.argv[2] ?? 'openai-codex/gpt-6-luna';
@@ -39,6 +40,8 @@ async function runFixture(fixture) {
   try {
     await sleep(700);
     for (const command of [...(fixture.preCommands ?? []), ...(fixture.preCommand === undefined ? [] : [fixture.preCommand])]) await rpc(command);
+    if ((fixture.preCommands ?? []).length > 0 || fixture.preCommand !== undefined) await new Promise((resolve) => setTimeout(resolve, 800));
+    writeFileSync(path.join(root, 'routing.jsonl'), '');
     await rpc(fixture.prompt);
     await new Promise((resolve) => { const started = Date.now(); const timer = setInterval(() => { if (out.includes('"type":"agent_end"') || Date.now() - started > 90000) { clearInterval(timer); resolve(); } }, 200); });
   } finally {

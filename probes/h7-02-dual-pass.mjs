@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { candidateBinding } from './h7-candidate-binding.mjs';
+const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
 const evidence = path.resolve('docs/acceptance/2026-12-11-h7/h7-02/dual-pass');
 mkdirSync(evidence, { recursive: true });

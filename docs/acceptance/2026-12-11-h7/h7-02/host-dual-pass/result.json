@@ -1,19 +1,31 @@
 {
-  "generatedAt": "2026-12-11T16:26:14.776Z",
+  "binding": {
+    "candidateHead": "1607e8bd023e6328000e68884a26dfca7e747e3d",
+    "workflowTarballSha256": "52b2ee8d09f6e53cd367bfd4065f957d7de1adaa5f3ea78461507a3830ed4554",
+    "workflowBundleSha256": "fb49d60c40b8487bcc74e4b50a5bc29cd5222cd9b804af464c9a1e9d92d86c3e",
+    "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
+  "generatedAt": "2026-12-12T13:48:38.969Z",
   "model": "openai-codex/gpt-6-luna",
-  "runId": "b3a40191-9ce3-4899-8546-d8bea84ce9ab",
+  "runId": "37f3a889-36cf-4b6f-a20a-1a9a6d095946",
   "primary": {
     "model": "openai-codex/gpt-6-luna",
-    "verdict": "fail"
+    "verdict": "fail",
+    "contentHash": "2e491d7d3ed84a3c6782f4469abe24bfea16fae3781580e65990977268d07d6a",
+    "text": "{\"verdict\":\"fail\",\"summary\":\"No artifact files were provided to review.\",\"findings\":[\"Unable to verify that local state is backed up or that recovery requires explicit offline confirmation.\"]}"
   },
   "independent": {
     "model": "openai-codex/gpt-6.1-sol",
-    "verdict": "fail"
+    "verdict": "fail",
+    "contentHash": "2e491d7d3ed84a3c6782f4469abe24bfea16fae3781580e65990977268d07d6a",
+    "text": "{\"verdict\":\"fail\",\"summary\":\"Only requirements were provided; no implementation was available to review.\",\"findings\":[\"Cannot verify that local state is backed up or that recovery requires explicit offline confirmation.\"]}"
   },
   "toolResults": [
-    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"b3a40191-9ce3-4899-8546-d8bea84ce9ab:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
-    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"b3a40191-9ce3-4899-8546-d8bea84ce9ab:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}",
-    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"b3a40191-9ce3-4899-8546-d8bea84ce9ab:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}"
+    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"37f3a889-36cf-4b6f-a20a-1a9a6d095946:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
+    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"37f3a889-36cf-4b6f-a20a-1a9a6d095946:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}",
+    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"37f3a889-36cf-4b6f-a20a-1a9a6d095946:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}"
   ],
   "state": {
     "status": "ready",
@@ -28,6 +40,7 @@
     "hostPrimaryRecorded": true,
     "hostIndependentRecorded": true,
     "distinctReviewers": true,
+    "sameArtifact": true,
     "complexRisk": true
   },
   "allPassed": true,

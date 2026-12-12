@@ -1,0 +1,78 @@
+{
+  "binding": {
+    "candidateHead": "1607e8bd023e6328000e68884a26dfca7e747e3d",
+    "workflowTarballSha256": "52b2ee8d09f6e53cd367bfd4065f957d7de1adaa5f3ea78461507a3830ed4554",
+    "workflowBundleSha256": "fb49d60c40b8487bcc74e4b50a5bc29cd5222cd9b804af464c9a1e9d92d86c3e",
+    "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
+  "generatedAt": "2026-12-12T13:30:51.053Z",
+  "model": "openai-codex/gpt-6-luna",
+  "steps": [
+    {
+      "name": "start",
+      "runs": 1
+    },
+    {
+      "name": "artifact"
+    },
+    {
+      "name": "review"
+    },
+    {
+      "name": "advance-1"
+    },
+    {
+      "name": "check"
+    },
+    {
+      "name": "advance-2"
+    }
+  ],
+  "runId": "8c8ac0fd-e44a-4d3c-88ed-5adf5f48ee96",
+  "state": {
+    "version": 1,
+    "id": "8c8ac0fd-e44a-4d3c-88ed-5adf5f48ee96",
+    "sessionId": "h7-managed-writing",
+    "revision": 5,
+    "status": "blocked",
+    "mode": "writing",
+    "risk": "standard",
+    "playbookId": "writing-standard",
+    "playbookDigest": "8e1a323ddf87f724d3950fb82c7773fc7f0ea3c5f500c644ceba4d070889f132",
+    "goal": "draft an offline recovery note",
+    "cursor": {
+      "stageId": "check",
+      "step": "enter",
+      "round": 0
+    },
+    "tasks": [],
+    "approvals": [],
+    "evidenceIds": [],
+    "intents": [],
+    "receipts": [],
+    "maxAgentAttempts": 64,
+    "budget": {
+      "admitted": 0,
+      "reserved": 0
+    },
+    "blockReason": "CHECK_FAILED:writing-check",
+    "pendingHandoff": {
+      "requestId": "call_0c4ef9375bd941e3a2643d15e6d99ec3|fc_0e749145173f82bb016b1d4c89552487d0a87c5a2875b83495",
+      "stageId": "check",
+      "step": "advance",
+      "originRevision": 4
+    }
+  },
+  "artifacts": [],
+  "checks": {
+    "runCreated": true,
+    "writingMode": true,
+    "checkEvidence": true,
+    "completed": false,
+    "blocked": true
+  },
+  "allPassed": false,
+  "stderr": "Warning: No project session found with id 'h7-managed-writing'; creating a new session with that id.\n"
+}

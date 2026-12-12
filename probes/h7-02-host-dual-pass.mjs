@@ -41,9 +41,11 @@ try {
   steps.push({ name: 'start', runs: runCount() });
   await rpc('Call the workflow tool exactly once with action "submit_artifact", kind "writing", content "# Offline Recovery\\n\\nBack up local state. Require explicit offline confirmation before recovery.". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
   steps.push({ name: 'artifact', artifactId: `${runId}:draft` });
-  await rpc(`Call the workflow tool exactly once with arguments {"action":"review_artifact","artifactId":"${runId}:draft","reviewer":"primary","verdict":"${verdict(primary)}"}. Use exactly these fields. Do not call other tools. After it returns, reply DONE.`); await waitSettled();
+  const primary = await reviewArtifact('openai-codex/gpt-6-luna', 'primary');
+  const independent = await reviewArtifact('openai-codex/gpt-6.1-sol', 'independent');
+  await rpc(`Call the workflow tool exactly once with arguments {"action":"review_artifact","artifactId":"${runId}:draft","reviewer":"primary","verdict":"${primary.verdict}"}. Use exactly these fields. Do not call other tools. After it returns, reply DONE.`); await waitSettled();
   steps.push({ name: 'review-primary' });
-  await rpc(`Call the workflow tool exactly once with arguments {"action":"review_artifact","artifactId":"${runId}:draft","reviewer":"independent","verdict":"${verdict(independent)}"}. Use exactly these fields. Do not call other tools. After it returns, reply DONE.`); await waitSettled();
+  await rpc(`Call the workflow tool exactly once with arguments {"action":"review_artifact","artifactId":"${runId}:draft","reviewer":"independent","verdict":"${independent.verdict}"}. Use exactly these fields. Do not call other tools. After it returns, reply DONE.`); await waitSettled();
   steps.push({ name: 'review-independent' });
   const state = JSON.parse(readFileSync(path.join(runsRoot, runId, 'state.json'), 'utf8')).state;
   if (state.risk !== 'complex') { writeFileSync(path.join(evidence, 'failed-stdout.txt'), `${out}\n---STDERR---\n${err}`); throw new Error(`EXPECTED_COMPLEX_RISK: ${String(state.risk)}`); }
