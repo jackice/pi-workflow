@@ -62,3 +62,7 @@
 - `checks.json` 仍是 agentDir 内用户配置，当前只做 run 内摘要冻结，不是 ApprovalStore 用户审批。
 - non-coding check 的 workspace claim 为显式 N/A，仅使用 Gate lease。
 - H7-04 未授权。
+
+## 候选与仓库 HEAD
+
+候选源码冻结于 `1607e8b`，tarball 由该提交产生。之后仅有测试探针/证据/文档提交（`650beff`），`npm pack` 不包含这些文件；tarball 内容仍对应 `1607e8b`。
