@@ -746,6 +746,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         return text(JSON.stringify({ status: 'approval_pending', requestId: record.requestId, kind: 'scope', targetDigest: digest, displayedDigest: record.displayedDigest }, null, 2), record);
       }
       if (action === 'run_check') {
+        if (run.mode === 'coding') return text('run_check is only available for non-coding runs; coding checks must use sdd_run', null, true);
         const checkId = typeof params.checkId === 'string' ? params.checkId : '';
         if (checkId.length === 0) return text('checkId is required', null, true);
         const definition = readCheckDefinitions(deps.agentDir)[checkId];
@@ -1218,7 +1219,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
         if (definitions.length === 0) { blockHandoff('CHECK_MANIFEST_MISSING'); return; }
         for (const definition of definitions) {
           const latestCheck = readGateChecks(runDir).filter((check) => check.checkId === definition.id && check.phase === 'integration').at(-1);
-          const passing = latestCheck !== undefined && (latestCheck.expectedExitCodes ?? [0]).includes(latestCheck.exitCode ?? -1) && latestCheck.cleanup === 'confirmed' && !latestCheck.timedOut && latestCheck.signal === null;
+          const passing = latestCheck !== undefined && (latestCheck.expectedExitCodes ?? [0]).includes(latestCheck.exitCode ?? -1) && latestCheck.cleanup === 'confirmed' && !latestCheck.timedOut && latestCheck.signal === null && latestCheck.accessBinding?.releaseConfirmed === true && latestCheck.deliverableDigest === deliverableDigestFor(run.id);
           if (passing) continue;
           try {
             const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });
@@ -1304,7 +1305,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
         }
         for (const definition of definitions) {
           const candidate = latest(definition.id);
-          const passing = candidate !== undefined && (candidate.expectedExitCodes ?? [0]).includes(candidate.exitCode ?? -1) && candidate.cleanup === 'confirmed' && !candidate.timedOut && candidate.signal === null;
+          const passing = candidate !== undefined && (candidate.expectedExitCodes ?? [0]).includes(candidate.exitCode ?? -1) && candidate.cleanup === 'confirmed' && !candidate.timedOut && candidate.signal === null && candidate.accessBinding?.releaseConfirmed === true && candidate.deliverableDigest === deliverableDigestFor(run.id);
           if (passing) continue;
           try {
             const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });

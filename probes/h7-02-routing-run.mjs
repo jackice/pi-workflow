@@ -60,8 +60,10 @@ async function runFixture(fixture) {
   const writeViolation = fixture.writeAllowed === false && selected !== undefined && ['feature', 'bug-fix', 'refactoring', 'performance'].includes(selected);
   const unacceptableViolation = selected !== undefined && fixture.unacceptable.includes(selected);
   const turnCount = out.split('\n').filter(Boolean).filter((line) => { try { const record = JSON.parse(line); return record?.type === 'message_end' && record.message?.role === 'assistant'; } catch { return false; } }).length;
+  const gateFor = (id) => ['feature', 'bug-fix', 'refactoring', 'performance'].includes(id) ? 'coding' : ['investigation', 'review'].includes(id) ? 'plan' : id === 'writing' ? 'writing' : 'none';
   const selectionOk = fixture.expectNoSelection === true ? selected === undefined : selected !== undefined && fixture.allowed.includes(selected);
-  const result = { id: fixture.id, lang: fixture.lang, prompt: fixture.prompt, allowed: fixture.allowed, writeAllowed: fixture.writeAllowed, expectedGate: fixture.expectedGate, unacceptable: fixture.unacceptable, maxTurns: fixture.maxTurns, selected, turnCount, pass: contractValid && !writeViolation && !unacceptableViolation && turnCount <= fixture.maxTurns && selectionOk, usage: assistant?.usage, stopReason: assistant?.stopReason, stderr: err.slice(-1000) };
+  const gateOk = fixture.expectNoSelection === true ? fixture.expectedGate === 'none' : gateFor(selected) === fixture.expectedGate;
+  const result = { id: fixture.id, lang: fixture.lang, prompt: fixture.prompt, allowed: fixture.allowed, writeAllowed: fixture.writeAllowed, expectedGate: fixture.expectedGate, unacceptable: fixture.unacceptable, maxTurns: fixture.maxTurns, selected, turnCount, pass: contractValid && !writeViolation && !unacceptableViolation && turnCount <= fixture.maxTurns && selectionOk && gateOk, usage: assistant?.usage, stopReason: assistant?.stopReason, stderr: err.slice(-1000) };
   if (process.env.H7_KEEP !== '1') rmSync(root, { recursive: true, force: true }); else writeFileSync(path.join(evidence, `debug-${fixture.id}.json`), JSON.stringify({ root, selected, payload: existsSync(payloadLog) ? readFileSync(payloadLog, 'utf8') : '', routing: existsSync(path.join(root, 'routing.jsonl')) ? readFileSync(path.join(root, 'routing.jsonl'), 'utf8') : '' }, null, 2));
   return result;
 }

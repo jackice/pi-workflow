@@ -3,7 +3,7 @@ import type { CheckDefinition } from '../evidence/check.ts';
 
 export interface ManagedCheckLeasePort {
   acquire(): Promise<{ leaseId: string; token: string }>;
-  release(input: { leaseId: string; token: string }): Promise<void>;
+  release(input: { leaseId: string; token: string }): Promise<unknown>;
 }
 export interface ManagedCheckClaimPort {
   acquire(): Promise<{ claimRef: string; token: string }>;
@@ -20,18 +20,38 @@ export async function runManagedCheck(input: {
   persist?: (evidence: CheckRunEvidence, binding: { readonly leaseId: string; readonly claimRef: string; readonly releaseConfirmed: boolean }) => Promise<void>;
 }): Promise<CheckRunEvidence> {
   const lease = await input.lease.acquire();
+  let claim: { claimRef: string; token: string } | undefined;
+  let evidence: CheckRunEvidence | undefined;
+  let failure: unknown;
+  let claimReleased = false;
+  let leaseReleased = false;
   try {
-    const claim = await input.claim.acquire();
-    try {
-      const evidence = await (input.spawn ?? runCheck)({ definition: input.definition, root: input.root });
-      if (input.persist !== undefined) await input.persist(evidence, { leaseId: lease.leaseId, claimRef: claim.claimRef, releaseConfirmed: true });
-      return evidence;
-    } finally {
-      await input.claim.release({ claimRef: claim.claimRef, token: claim.token });
-    }
+    claim = await input.claim.acquire();
+    evidence = await (input.spawn ?? runCheck)({ definition: input.definition, root: input.root });
+  } catch (error) {
+    failure = error;
   } finally {
-    await input.lease.release({ leaseId: lease.leaseId, token: lease.token });
+    try {
+      if (claim !== undefined) {
+        await input.claim.release({ claimRef: claim.claimRef, token: claim.token });
+        claimReleased = true;
+      }
+    } catch (error) {
+      if (failure === undefined) failure = error;
+    }
+    try {
+      const result = await input.lease.release({ leaseId: lease.leaseId, token: lease.token });
+      leaseReleased = result !== false;
+    } catch (error) {
+      if (failure === undefined) failure = error;
+    }
   }
+  if (evidence !== undefined && input.persist !== undefined) {
+    await input.persist(evidence, { leaseId: lease.leaseId, claimRef: claim?.claimRef ?? 'unknown', releaseConfirmed: claimReleased && leaseReleased });
+  }
+  if (failure !== undefined) throw failure;
+  if (evidence === undefined) throw new Error('CHECK_EVIDENCE_MISSING');
+  return evidence;
 }
 
 export interface ManagedCheckRecoveryGate {
