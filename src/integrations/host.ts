@@ -82,7 +82,7 @@ async function executeHostCheck(input: {
       if (!grant.granted || grant.token === undefined || grant.leaseId === undefined) throw new Error(`GATE_LEASE_${grant.granted ? 'TOKEN_MISSING' : (grant.reason ?? 'DENIED').toUpperCase()}`);
       return { leaseId: grant.leaseId, token: grant.token };
     },
-    async release(value: { leaseId: string; token: string }) { await gate.release(value); },
+    async release(value: { leaseId: string; token: string }) { return await gate.release(value); },
   };
   const claim = { async acquire() { return { claimRef: 'non-coding', token: 'non-coding' }; }, async release() { return undefined; } };
   return await runManagedCheck({
@@ -871,7 +871,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
                 if (!grant.granted || grant.token === undefined) throw new Error(`GATE_LEASE_${grant.granted ? 'TOKEN_MISSING' : grant.reason.toUpperCase()}`);
                 return { leaseId: grant.leaseId, token: grant.token };
               },
-              async release(input: { leaseId: string; token: string }) { await leasePort.release(input); },
+              async release(input: { leaseId: string; token: string }) { return await leasePort.release(input); },
             },
             claim: {
               async acquire() { return await runtimePorts.acquireWorkspaceClaim({ ownerRef: state.runtime?.ownerRef ?? 'unknown-session', operationId: `sdd-check-${randomUUID()}`, ref: runtimeWorkspace.ref, access: 'write' }); },
@@ -1031,7 +1031,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     state.explicitSelection = undefined;
     try { selection = deps.registry.select({ selection: explicit === undefined ? (state.selection ?? deps.selection ?? { kind: 'auto' }) : { kind: 'explicit', workflowId: explicit }, goal }); }
     catch { return undefined; }
-    pi.events?.emit('jackice:workflow:selection:v1', { workflowId: selection.definition.id, kind: selection.kind, source: selection.source });
+    pi.events?.emit('jackice:workflow:selection:v1', { workflowId: selection.definition.id, kind: selection.kind, source: selection.source, mode: selection.definition.kind === 'managed' ? selection.definition.playbook.mode : 'direct' });
     const entries = deps.registry.catalog();
     const visible = entries.slice(0, 8);
     const catalog = `${visible.map((entry) => `${entry.id} (${entry.kind})`).join(', ')}${entries.length > visible.length ? `; ${entries.length - visible.length} more; query workflow catalog` : ''}`;

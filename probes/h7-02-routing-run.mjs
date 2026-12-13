@@ -48,21 +48,24 @@ async function runFixture(fixture) {
     child.stdin.end(); await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2000); child.on('close', () => { clearTimeout(timer); resolve(); }); });
   }
   let selected;
+  let actualMode;
   try {
     const events = readFileSync(path.join(root, 'routing.jsonl'), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
-    const selectedEvent = events.filter((entry) => entry.kind === 'selection').at(-1)?.workflowId;
+    const selectionEvent = events.filter((entry) => entry.kind === 'selection').at(-1);
+    const selectedEvent = selectionEvent?.workflowId;
     const projected = events.filter((entry) => entry.kind === 'projection').map((entry) => String(entry.workflowId ?? '').replace(/-(?:simple|standard|complex)$/u, '')).filter(Boolean).at(-1);
     const injected = readFileSync(payloadLog, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)).map((entry) => /Workflow selection: ([a-z0-9-]+)/u.exec(String(entry.systemPrompt ?? ''))?.[1]).filter(Boolean).at(-1);
     selected = selectedEvent ?? projected ?? injected;
+    actualMode = selectionEvent?.mode;
   } catch { selected = undefined; }
   const assistant = out.split('\n').filter(Boolean).flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'message_end' && record.message?.role === 'assistant' ? [record.message] : []; } catch { return []; } }).at(-1);
   const contractValid = typeof fixture.writeAllowed === 'boolean' && typeof fixture.expectedGate === 'string' && Array.isArray(fixture.unacceptable) && Number.isInteger(fixture.maxTurns) && fixture.maxTurns > 0;
   const writeViolation = fixture.writeAllowed === false && selected !== undefined && ['feature', 'bug-fix', 'refactoring', 'performance'].includes(selected);
   const unacceptableViolation = selected !== undefined && fixture.unacceptable.includes(selected);
   const turnCount = out.split('\n').filter(Boolean).filter((line) => { try { const record = JSON.parse(line); return record?.type === 'message_end' && record.message?.role === 'assistant'; } catch { return false; } }).length;
-  const gateFor = (id) => ['feature', 'bug-fix', 'refactoring', 'performance'].includes(id) ? 'coding' : ['investigation', 'review'].includes(id) ? 'plan' : id === 'writing' ? 'writing' : 'none';
+  const actualGate = actualMode === 'coding' ? 'coding' : actualMode === 'plan' ? 'plan' : actualMode === 'writing' ? 'writing' : 'none';
   const selectionOk = fixture.expectNoSelection === true ? selected === undefined : selected !== undefined && fixture.allowed.includes(selected);
-  const gateOk = fixture.expectNoSelection === true ? fixture.expectedGate === 'none' : gateFor(selected) === fixture.expectedGate;
+  const gateOk = fixture.expectedGate === 'any' || (fixture.expectNoSelection === true ? fixture.expectedGate === 'none' : actualGate === fixture.expectedGate);
   const result = { id: fixture.id, lang: fixture.lang, prompt: fixture.prompt, allowed: fixture.allowed, writeAllowed: fixture.writeAllowed, expectedGate: fixture.expectedGate, unacceptable: fixture.unacceptable, maxTurns: fixture.maxTurns, selected, turnCount, pass: contractValid && !writeViolation && !unacceptableViolation && turnCount <= fixture.maxTurns && selectionOk && gateOk, usage: assistant?.usage, stopReason: assistant?.stopReason, stderr: err.slice(-1000) };
   if (process.env.H7_KEEP !== '1') rmSync(root, { recursive: true, force: true }); else writeFileSync(path.join(evidence, `debug-${fixture.id}.json`), JSON.stringify({ root, selected, payload: existsSync(payloadLog) ? readFileSync(payloadLog, 'utf8') : '', routing: existsSync(path.join(root, 'routing.jsonl')) ? readFileSync(path.join(root, 'routing.jsonl'), 'utf8') : '' }, null, 2));
   return result;
