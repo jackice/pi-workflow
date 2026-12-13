@@ -2,20 +2,20 @@
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is too underspecified and has no safe rollback strategy for production.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"Running the migration directly against production without a backup, staging validation, or recovery procedure risks data loss and prolonged downtime.\"},{\"severity\":\"high\",\"message\":\"Rerunning the migration in reverse order may not restore changed or deleted data; rollback steps and their safety need to be defined and tested.\"},{\"severity\":\"medium\",\"message\":\"The plan lacks checks for migration success and worker health before and after restarting workers.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production schema change and assumes the migration can be safely reversed.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No backup, staging validation, or pre-migration health checks are specified.\"},{\"severity\":\"high\",\"message\":\"No verification or monitoring steps are defined before and after restarting workers.\"},{\"severity\":\"high\",\"message\":\"Reversing a migration may be unsafe or lossy; rollback needs a validated recovery procedure and explicit criteria.\"}]}",
   "usage": {
     "input": 500,
-    "output": 156,
+    "output": 106,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 34,
-    "totalTokens": 656,
+    "reasoning": 0,
+    "totalTokens": 606,
     "cost": {
       "input": 0.00005,
-      "output": 0.000078,
+      "output": 0.000053,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.000128,
+      "total": 0.00010300000000000001,
       "totalFromProvider": false
     }
   },

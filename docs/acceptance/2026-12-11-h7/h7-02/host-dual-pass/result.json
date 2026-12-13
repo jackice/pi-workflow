@@ -1,31 +1,31 @@
 {
   "binding": {
-    "candidateHead": "c6489dc4fe52b47d20314a4ddbe4bd1e2ebdc02e",
-    "workflowTarballSha256": "5ba8928a6159683fb1c45523f99057e7f2274f82b062d4d2fd27a3d494ca7417",
-    "workflowBundleSha256": "61ba8cb9dcbbd96104908809009ff257b2329442956f84000eaa824ba5f54734",
+    "candidateHead": "9fa65a8686d93c091de34a2178823a52f02b05ce",
+    "workflowTarballSha256": "e90e9741d3cd52c1dc7bedd51eff9c921e2f4ee08109f4f93331ee8b553e5092",
+    "workflowBundleSha256": "732d6b3f89024fe96d3b7c4ebd85612e8bc9d6df301d485dab35ca16e63c93a1",
     "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "generatedAt": "2026-12-13T03:21:48.049Z",
+  "generatedAt": "2026-12-13T05:30:37.464Z",
   "model": "openai-codex/gpt-6-luna",
-  "runId": "baf28d84-d3f3-47fa-80ba-78f3d026b7ae",
+  "runId": "2d9e87a4-8c56-4bce-b6b0-040d9d3828d5",
   "primary": {
     "model": "openai-codex/gpt-6-luna",
     "verdict": "fail",
     "contentHash": "2e491d7d3ed84a3c6782f4469abe24bfea16fae3781580e65990977268d07d6a",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"Cannot review the frozen artifact because no files or artifact contents were provided.\",\"findings\":[\"The requested offline recovery behavior cannot be verified.\"]}"
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The requirements are too vague to ensure safe offline recovery.\",\"findings\":[\"“Back up local state” does not specify what state to include or require backup integrity checks and recoverability.\",\"“Explicit offline confirmation” does not define how offline status is verified or prevent network access during recovery.\"]}"
   },
   "independent": {
     "model": "openai-codex/gpt-6.1-sol",
     "verdict": "fail",
     "contentHash": "2e491d7d3ed84a3c6782f4469abe24bfea16fae3781580e65990977268d07d6a",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"Insufficient evidence to verify recovery safeguards.\",\"findings\":[\"Only requirements were provided; no implementation or tests demonstrate that local state is backed up and recovery is blocked until explicit offline confirmation.\"]}"
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The supplied text states recovery requirements but provides no implementation or evidence to verify them.\",\"findings\":[\"Cannot verify that local state is backed up before recovery.\",\"Cannot verify that recovery is blocked until explicit offline confirmation is received.\"]}"
   },
   "toolResults": [
-    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"baf28d84-d3f3-47fa-80ba-78f3d026b7ae:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
-    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"baf28d84-d3f3-47fa-80ba-78f3d026b7ae:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}",
-    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"baf28d84-d3f3-47fa-80ba-78f3d026b7ae:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}"
+    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"2d9e87a4-8c56-4bce-b6b0-040d9d3828d5:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
+    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"2d9e87a4-8c56-4bce-b6b0-040d9d3828d5:draft\",\n  \"reviewer\": \"primary\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}",
+    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"2d9e87a4-8c56-4bce-b6b0-040d9d3828d5:draft\",\n  \"reviewer\": \"independent\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}"
   ],
   "state": {
     "status": "ready",
