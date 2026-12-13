@@ -1188,17 +1188,51 @@ Managed workflow activated. Available workflows: ${catalog}`,
     };
     const blockHandoff = (reason: string): void => {
       abandonHandoff();
+      if (current()?.status === 'blocked') apply({ type: 'RESUME' }, ctx);
       apply({ type: 'BLOCK', reason }, ctx);
       ctx.ui?.notify?.(`workflow blocked: ${reason}`, 'error');
     };
     const index = state.playbook.stages.findIndex((stage) => stage.id === handoff.stageId);
     const next = state.playbook.stages[Math.min(index + 1, state.playbook.stages.length - 1)] ?? state.playbook.stages[0];
     if (next === undefined) return;
+    if (next.kind === 'complete' && run.mode !== 'coding') {
+      const runDir = state.controller?.runDir ?? deps.agentDir;
+      let definitions: CheckDefinition[];
+      try {
+        definitions = Object.values(readCheckDefinitions(deps.agentDir)).filter((definition) => definition.phase === 'integration');
+      } catch {
+        blockHandoff('CHECK_MANIFEST_INVALID');
+        return;
+      }
+      try { bindCheckManifest(runDir, readCheckManifestDigest(deps.agentDir)); } catch (error) {
+        blockHandoff(error instanceof Error ? error.message : 'CHECK_MANIFEST_CHANGED');
+        return;
+      }
+      if (run.mode === 'writing') {
+        if (definitions.length === 0) { blockHandoff('CHECK_MANIFEST_MISSING'); return; }
+        for (const definition of definitions) {
+          const latestCheck = readGateChecks(runDir).filter((check) => check.checkId === definition.id && check.phase === 'integration').at(-1);
+          const passing = latestCheck !== undefined && (latestCheck.expectedExitCodes ?? [0]).includes(latestCheck.exitCode ?? -1) && latestCheck.cleanup === 'confirmed' && !latestCheck.timedOut && latestCheck.signal === null;
+          if (passing) continue;
+          try {
+            const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session' });
+            if (!checkPassed(evidence, definition.expectedExitCodes)) { blockHandoff(`CHECK_FAILED:${definition.id}`); return; }
+          } catch {
+            blockHandoff('CHECK_EXECUTION_UNKNOWN');
+            return;
+          }
+        }
+      } else {
+        const failed = [...new Map(readGateChecks(runDir).filter((check) => check.phase === 'integration').map((check) => [check.checkId, check])).values()].find((check) => !((check.expectedExitCodes ?? [0]).includes(check.exitCode ?? -1) && check.cleanup === 'confirmed' && !check.timedOut && check.signal === null));
+        if (failed !== undefined) { blockHandoff(`CHECK_FAILED:${failed.checkId}`); return; }
+      }
+    }
     if (deps.evidence !== undefined && state.gateResults !== undefined) {
       const evidence = deps.evidence(ctx, run);
       const checks = [...evidence.checks, ...readGateChecks(state.controller?.runDir ?? deps.agentDir)];
-      const integrations = [...new Map(checks.filter((check) => check.phase === 'integration').map((check) => [check.checkId, check])).values()];
-      const integration = integrations.at(-1);
+      const allIntegrations = checks.filter((check) => check.phase === 'integration');
+      const integrations = [...new Map(allIntegrations.map((check) => [check.checkId, check])).values()];
+      const integration = allIntegrations.at(-1);
       const deliverable = state.drafts?.list().filter((artifact) => artifact.id.startsWith(`${run.id}:`)).at(-1);
       const deliverableState = deliverable === undefined || state.drafts === undefined ? undefined : state.drafts.status(deliverable.id).state;
       const gate = evaluateTransitionGates({
