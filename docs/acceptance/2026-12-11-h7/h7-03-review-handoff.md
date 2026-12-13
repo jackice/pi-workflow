@@ -1,19 +1,19 @@
-# H7-03 Review Handoff (candidate 4d877ff)
+# H7-03 Review Handoff (candidate 9dc7c08)
 
 ## 目标
 
 复审 H7 候选是否可进入 H7-03 通过：
 
-1. H7-02 全部证据绑定候选 `26f939a`。
+1. H7-02 全部证据绑定候选 `9dc7c08`。
 2. managed Writing/Investigation 与 host Dual-Pass 真实经过宿主路径。
 3. 新增 Host check 执行、Gate 证据合并、非 coding 完成路径是否安全一致。
 4. 是否存在阻断 P0/P1。
 
 ## 范围
 
-- candidate gitHead：`4d877ffaf2d6309af483a5047d70f82994eeee78`
-- workflow tarball：`611be745953e422334e29861805a82ab3324316dfd05d3b26ab1ea5d6945c4f3`
-- workflow bundle：`4cabf5e3f493670778ed1e1ad205105ab9c57fc9d27d3a320f1a3eb305ba0993`
+- candidate gitHead：`9dc7c0878c389d49ed3408edf9f8c06a441b18e1`
+- workflow tarball：`ded7171031ce3256a28bff7ccb0664b1fbdbc34a8365942116f1abe511f5fe87`
+- workflow bundle：`912110dcc6108d6950381afb17a8be31a3064b63583e74e527daa15283a6ac24`
 - subagents：`ccb276fda6133614c990ea555b72ab1308a55f1a41650eb7f7d55ee00bf5b349`
 - gate：`a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d`
 - 重点：`src/integrations/host.ts`、`index.ts`、`src/core/gates.ts`、`src/core/reducer.ts`、`src/release/validate.ts`、`src/validate-cli.ts`、`probes/h7-02-*.mjs`
