@@ -84,6 +84,7 @@ export type WorkflowEvent =
   | { type: 'BUDGET_INCREASE'; amount: number; expectedRevision?: number }
   | { type: 'REQUEST_HANDOFF'; requestId: string; stageId: string; step: string; expectedRevision?: number }
   | { type: 'CONSUME_HANDOFF'; requestId: string; stageId: string; step: string; expectedRevision?: number }
+  | { type: 'ABANDON_HANDOFF'; requestId: string; expectedRevision?: number }
   | { type: 'BLOCK'; reason: string; expectedRevision?: number }
   | { type: 'COMPLETE'; evidenceIds: readonly string[]; completionProof: CompletionProof; expectedRevision?: number };
 
@@ -275,6 +276,12 @@ export function reduce(run: WorkflowRun, event: WorkflowEvent): { run: WorkflowR
         run: { ...rest, status: preserve ? run.status : 'running', cursor: { ...updated.cursor, stageId: event.stageId, step: event.step } },
         effects: [],
       };
+    }
+    case 'ABANDON_HANDOFF': {
+      if (run.pendingHandoff?.requestId !== event.requestId) return { run, effects: [] };
+      const updated = nextRevision(run);
+      const { pendingHandoff: _pending, ...rest } = updated;
+      return { run: rest, effects: [] };
     }
     case 'BLOCK': {
       transition(run, 'blocked');

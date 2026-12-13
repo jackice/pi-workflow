@@ -111,6 +111,7 @@ function readGateChecks(runDir: string): GateCheckEvidence[] {
     id: raw.id,
     checkId: raw.checkId,
     phase: gatePhase(raw),
+    expectedExitCodes: raw.definition?.expectedExitCodes,
     exitCode: raw.exitCode,
     signal: raw.signal,
     timedOut: raw.timedOut,
@@ -219,6 +220,20 @@ function text(value: string, details: unknown = null, isError = false) {
 
 export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
   const state: WorkflowHostState = { generation: 0, approvals: [] };
+  const draftsFile = (runDir: string): string => path.join(runDir, 'drafts.json');
+  const persistDrafts = (): void => {
+    const runDir = state.controller?.runDir;
+    if (runDir === undefined || state.drafts === undefined) return;
+    atomicWriteFile(draftsFile(runDir), `${JSON.stringify(state.drafts.snapshot(), null, 2)}\n`);
+  };
+  const loadDrafts = (runDir: string): void => {
+    const drafts = new ReadOnlyDrafts();
+    const file = draftsFile(runDir);
+    if (existsSync(file)) {
+      try { drafts.restore(JSON.parse(readFileSync(file, 'utf8')) as Parameters<ReadOnlyDrafts['restore']>[0]); } catch { /* malformed cache stays empty */ }
+    }
+    state.drafts = drafts;
+  };
   pi.events?.on('jackice:session-todo:snapshot:v1', (event: unknown) => {
     state.todoBridge?.apply(event);
   });
@@ -282,6 +297,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       state.repairFile = path.join(runDir, 'repair.json');
       state.repairLoop = deps.repair === undefined ? undefined : new RepairLoop({ ...(deps.repair.maxRounds === undefined ? {} : { maxRounds: deps.repair.maxRounds }) });
       state.approvalStore = new ApprovalStore(runDir);
+      loadDrafts(runDir);
       state.approvals = state.approvalStore.list(run.id).filter((record) => record.status === 'approved').map((record) => ({ kind: record.kind as GateApproval['kind'], targetDigest: record.targetDigest }));
       const scopeApproval = state.approvalStore.list(run.id).find((record) => record.kind === 'scope' && record.status === 'approved');
       state.scopeAuthorized = scopeApproval !== undefined;
@@ -422,6 +438,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     state.controller = { lock: controllerLock, token: controller.token, runDir };
     state.runtime = runtimeOwner === undefined ? undefined : { owner: runtimeOwner, ...(runtimeWorkspace === undefined ? {} : { workspace: runtimeWorkspace }), ownerRef };
     state.drafts = new ReadOnlyDrafts();
+    loadDrafts(state.controller.runDir);
     state.fanout = undefined;
     state.annotate = deps.annotate !== undefined && deps.annotate !== false && pi.events !== undefined ? new AnnotateReviewCoordinator({ store: state.approvalStore }) : undefined;
     state.approvals = [];
@@ -758,6 +775,9 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           ...(previous === undefined ? {} : { revision: previous.revision + 1 }),
         });
         const digest = submitted.artifact.digest;
+        const runDir = state.controller?.runDir ?? deps.agentDir;
+        atomicWriteFile(path.join(runDir, 'artifacts', `${submitted.artifact.revision}-${digest}.md`), content);
+        persistDrafts();
         const draftStatus = state.drafts.status(artifactId);
         if (run.risk === 'complex' && draftStatus.state !== 'reviewed' && draftStatus.state !== 'approved') {
           return text(JSON.stringify({ status: 'review_required', artifactId, targetDigest: digest, draft: draftStatus }, null, 2), submitted.artifact, draftStatus.state === 'blocked');
@@ -806,6 +826,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           const artifact = state.drafts.get(artifactId);
           if (artifact === undefined) return text(`draft not found: ${artifactId}`, null, true);
           const reviewed = state.drafts.review({ artifactId, artifactDigest: artifact.digest, reviewer, verdict });
+          persistDrafts();
           return text(JSON.stringify({ status: reviewed.status.state, reasons: reviewed.status.reasons, artifactId, targetDigest: artifact.digest }, null, 2), reviewed.status, reviewed.status.state === 'blocked');
         } catch (error) {
           return text(error instanceof Error ? error.message : String(error), null, true);
@@ -1161,13 +1182,22 @@ Managed workflow activated. Available workflows: ${catalog}`,
     const run = current();
     const handoff = run?.pendingHandoff;
     if (run === undefined || handoff === undefined || state.consumedHandoff === handoff.requestId) return;
+    const abandonHandoff = (): void => {
+      if (current()?.pendingHandoff !== undefined) apply({ type: 'ABANDON_HANDOFF', requestId: handoff.requestId }, ctx);
+      state.consumedHandoff = undefined;
+    };
+    const blockHandoff = (reason: string): void => {
+      abandonHandoff();
+      apply({ type: 'BLOCK', reason }, ctx);
+      ctx.ui?.notify?.(`workflow blocked: ${reason}`, 'error');
+    };
     const index = state.playbook.stages.findIndex((stage) => stage.id === handoff.stageId);
     const next = state.playbook.stages[Math.min(index + 1, state.playbook.stages.length - 1)] ?? state.playbook.stages[0];
     if (next === undefined) return;
     if (deps.evidence !== undefined && state.gateResults !== undefined) {
       const evidence = deps.evidence(ctx, run);
       const checks = [...evidence.checks, ...readGateChecks(state.controller?.runDir ?? deps.agentDir)];
-      const integrations = checks.filter((check) => check.phase === 'integration');
+      const integrations = [...new Map(checks.filter((check) => check.phase === 'integration').map((check) => [check.checkId, check])).values()];
       const integration = integrations.at(-1);
       const deliverable = state.drafts?.list().filter((artifact) => artifact.id.startsWith(`${run.id}:`)).at(-1);
       const deliverableState = deliverable === undefined || state.drafts === undefined ? undefined : state.drafts.status(deliverable.id).state;
@@ -1187,9 +1217,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
           const decision = state.repairLoop.next();
           repairSuffix = decision.action === 'blocked' ? `;repair:${decision.reasons.join(',')}` : decision.action === 'repair' ? `;repair:round-${decision.round}` : ';repair:completed';
         }
-        state.consumedHandoff = handoff.requestId;
-        apply({ type: 'BLOCK', reason: `${reason}${repairSuffix}` }, ctx);
-        ctx.ui?.notify?.(`workflow blocked by gates: ${reason}`, 'error');
+        blockHandoff(`${reason}${repairSuffix}`);
         return;
       }
     }
@@ -1203,8 +1231,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
       try {
         const definitions = Object.values(readCheckDefinitions(deps.agentDir)).filter((definition) => definition.phase === 'integration');
         if (definitions.length === 0) {
-          apply({ type: 'BLOCK', reason: 'CHECK_MANIFEST_MISSING' }, ctx);
-          ctx.ui?.notify?.('workflow has no integration check manifest', 'error');
+          blockHandoff('CHECK_MANIFEST_MISSING');
           return;
         }
         const runDir = state.controller?.runDir ?? deps.agentDir;
@@ -1212,56 +1239,56 @@ Managed workflow activated. Available workflows: ${catalog}`,
         for (const definition of definitions) {
           const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session' });
           if (!checkPassed(evidence, definition.expectedExitCodes)) {
-            apply({ type: 'BLOCK', reason: `CHECK_FAILED:${definition.id}` }, ctx);
-            ctx.ui?.notify?.(`workflow integration check failed: ${definition.id}`, 'error');
+            blockHandoff(`CHECK_FAILED:${definition.id}`);
             return;
           }
         }
       } catch (error) {
-        apply({ type: 'BLOCK', reason: 'CHECK_EXECUTION_UNKNOWN' }, ctx);
-        ctx.ui?.notify?.(error instanceof Error ? error.message : String(error), 'error');
+        blockHandoff('CHECK_EXECUTION_UNKNOWN');
         return;
       }
     }
     if (next.kind === 'complete' && run.mode !== 'coding') {
       const runDir = state.controller?.runDir ?? deps.agentDir;
       try { bindCheckManifest(runDir, readCheckManifestDigest(deps.agentDir)); } catch (error) {
-        apply({ type: 'BLOCK', reason: error instanceof Error ? error.message : 'CHECK_MANIFEST_CHANGED' }, ctx);
+        blockHandoff(error instanceof Error ? error.message : 'CHECK_MANIFEST_CHANGED');
         return;
       }
       const definitions = Object.values(readCheckDefinitions(deps.agentDir)).filter((definition) => definition.phase === 'integration');
       let checks = readGateChecks(runDir);
+      const latest = (checkId: string) => [...checks].reverse().find((check) => check.checkId === checkId && check.phase === 'integration');
       if (run.mode === 'writing') {
         if (definitions.length === 0) {
-          apply({ type: 'BLOCK', reason: 'CHECK_MANIFEST_MISSING' }, ctx);
+          blockHandoff('CHECK_MANIFEST_MISSING');
           return;
         }
         for (const definition of definitions) {
-          const passing = checks.some((check) => check.checkId === definition.id && check.phase === 'integration' && (check.expectedExitCodes ?? [0]).includes(check.exitCode ?? -1) && check.cleanup === 'confirmed' && !check.timedOut && check.signal === null);
+          const candidate = latest(definition.id);
+          const passing = candidate !== undefined && (candidate.expectedExitCodes ?? [0]).includes(candidate.exitCode ?? -1) && candidate.cleanup === 'confirmed' && !candidate.timedOut && candidate.signal === null;
           if (passing) continue;
           try {
             const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session' });
             if (!checkPassed(evidence, definition.expectedExitCodes)) {
-              apply({ type: 'BLOCK', reason: `CHECK_FAILED:${definition.id}` }, ctx);
+              blockHandoff(`CHECK_FAILED:${definition.id}`);
               return;
             }
           } catch (error) {
-            apply({ type: 'BLOCK', reason: 'CHECK_EXECUTION_UNKNOWN' }, ctx);
+            blockHandoff('CHECK_EXECUTION_UNKNOWN');
             return;
           }
         }
         checks = readGateChecks(runDir);
       } else {
-        const failed = checks.find((check) => check.phase === 'integration' && !((check.expectedExitCodes ?? [0]).includes(check.exitCode ?? -1) && check.cleanup === 'confirmed' && !check.timedOut && check.signal === null));
+        const failed = [...new Map(checks.filter((check) => check.phase === 'integration').map((check) => [check.checkId, check])).values()].find((check) => !((check.expectedExitCodes ?? [0]).includes(check.exitCode ?? -1) && check.cleanup === 'confirmed' && !check.timedOut && check.signal === null));
         if (failed !== undefined) {
-          apply({ type: 'BLOCK', reason: `CHECK_FAILED:${failed.checkId}` }, ctx);
+          blockHandoff(`CHECK_FAILED:${failed.checkId}`);
           return;
         }
       }
       const deliverable = state.drafts?.list().filter((artifact) => artifact.id.startsWith(`${run.id}:`)).at(-1);
       const deliverableState = deliverable === undefined || state.drafts === undefined ? undefined : state.drafts.status(deliverable.id).state;
       if (deliverable === undefined || (deliverableState !== 'reviewed' && deliverableState !== 'approved')) {
-        apply({ type: 'BLOCK', reason: 'DELIVERABLE_NOT_REVIEWED' }, ctx);
+        blockHandoff('DELIVERABLE_NOT_REVIEWED');
         return;
       }
       const packageDigest = createHash('sha256').update(JSON.stringify({ checks, deliverable: deliverable.digest })).digest('hex');

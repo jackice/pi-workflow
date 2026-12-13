@@ -47,6 +47,23 @@ export class ReadOnlyDrafts {
     return [...this.#artifacts.values()];
   }
 
+  snapshot(): { artifacts: readonly DraftArtifact[]; reviews: readonly DraftReview[]; approvals: readonly DraftApproval[] } {
+    return {
+      artifacts: [...this.#artifacts.values()],
+      reviews: [...this.#reviews.values()].flat(),
+      approvals: [...this.#approvals.values()],
+    };
+  }
+
+  restore(snapshot: { artifacts?: readonly DraftArtifact[]; reviews?: readonly DraftReview[]; approvals?: readonly DraftApproval[] }): void {
+    this.#artifacts.clear();
+    this.#reviews.clear();
+    this.#approvals.clear();
+    for (const artifact of snapshot.artifacts ?? []) this.#artifacts.set(artifact.id, artifact);
+    for (const review of snapshot.reviews ?? []) this.#reviews.set(review.artifactId, [...(this.#reviews.get(review.artifactId) ?? []), review]);
+    for (const approval of snapshot.approvals ?? []) this.#approvals.set(approval.artifactId, approval);
+  }
+
   submit(input: { id: string; kind: DraftKind; risk: DraftRisk; author: string; content: string; sourceDigest: string; revision?: number }): { artifact: DraftArtifact; replay: boolean } {
     const digest = createHash('sha256').update(canonicalJson({ kind: input.kind, content: input.content, sourceDigest: input.sourceDigest })).digest('hex');
     const existing = this.#artifacts.get(input.id);

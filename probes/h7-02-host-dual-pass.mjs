@@ -54,10 +54,10 @@ try {
     runCreated: runId !== undefined,
     primaryVerdict: primary.verdict !== undefined,
     independentVerdict: independent.verdict !== undefined,
-    hostPrimaryRecorded: toolResults.some((text) => text.includes('"status"') && text.includes('targetDigest')),
-    hostIndependentRecorded: toolResults.filter((text) => text.includes('"status"')).length >= 2,
+    hostPrimaryRecorded: toolResults.filter((text) => text.includes('DRAFT_REVIEW') && text.includes('targetDigest')).length >= 1,
+    hostIndependentRecorded: toolResults.filter((text) => text.includes('DRAFT_REVIEW') && text.includes('targetDigest')).length >= 2,
     distinctReviewers: primary.model !== independent.model,
-    sameArtifact: primary.contentHash === independent.contentHash,
+    sameArtifact: primary.contentHash === independent.contentHash && (() => { const submitted = out.split('\n').filter(Boolean).flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'tool_execution_start' && record.toolName === 'workflow' && record.args?.action === 'submit_artifact' ? [String(record.args.content ?? '')] : []; } catch { return []; } }).at(-1); return submitted !== undefined && createHash('sha256').update(submitted).digest('hex') === primary.contentHash; })(),
     complexRisk: state.risk === 'complex',
   };
   const report = { binding: candidateBinding(repo), generatedAt: new Date().toISOString(), model, runId, primary: { model: primary.model, verdict: primary.verdict, contentHash: primary.contentHash, text: primary.text }, independent: { model: independent.model, verdict: independent.verdict, contentHash: independent.contentHash, text: independent.text }, toolResults, state: { status: state.status, stage: state.cursor.stageId, mode: state.mode, risk: state.risk }, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-2000) };

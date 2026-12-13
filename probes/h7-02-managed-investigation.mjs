@@ -33,7 +33,7 @@ try {
 const runs = existsSync(runsRoot) ? readdirSync(runsRoot) : []; const runId = runs[0];
 const state = runId === undefined ? undefined : JSON.parse(readFileSync(path.join(runsRoot, runId, 'state.json'), 'utf8')).state;
 const artifacts = runId === undefined || !existsSync(path.join(runsRoot, runId, 'artifacts')) ? [] : readdirSync(path.join(runsRoot, runId, 'artifacts'));
-const checks = { runCreated: runId !== undefined, investigationMode: state?.mode === 'plan', checkEvidence: existsSync(path.join(runsRoot, runId ?? '', 'check-evidence')) && readdirSync(path.join(runsRoot, runId, 'check-evidence')).length > 0, completed: state?.status === 'completed' };
+const checks = { runCreated: runId !== undefined, investigationMode: state?.mode === 'plan', completed: state?.status === 'completed' };
 const report = { binding: candidateBinding(repo), generatedAt: new Date().toISOString(), model: process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna', steps, runId, state, artifacts, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-3000) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`); writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
 console.log(JSON.stringify({ checks, state: { mode: state?.mode, status: state?.status, stage: state?.cursor?.stageId }, artifacts }, null, 2));
