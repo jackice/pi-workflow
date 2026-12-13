@@ -54,10 +54,10 @@ try {
     runCreated: runId !== undefined,
     primaryVerdict: primary.verdict !== undefined,
     independentVerdict: independent.verdict !== undefined,
-    hostPrimaryRecorded: toolResults.filter((text) => text.includes('DRAFT_REVIEW') && text.includes('targetDigest')).length >= 1,
-    hostIndependentRecorded: toolResults.filter((text) => text.includes('DRAFT_REVIEW') && text.includes('targetDigest')).length >= 2,
+    hostPrimaryRecorded: toolResults.some((text) => text.includes('"reviewer": "primary"') && text.includes('"targetDigest"')), 
+    hostIndependentRecorded: toolResults.some((text) => text.includes('"reviewer": "independent"') && text.includes('"targetDigest"')),
     distinctReviewers: primary.model !== independent.model,
-    sameArtifact: primary.contentHash === independent.contentHash && (() => { const submitted = out.split('\n').filter(Boolean).flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'tool_execution_start' && record.toolName === 'workflow' && record.args?.action === 'submit_artifact' ? [String(record.args.content ?? '')] : []; } catch { return []; } }).at(-1); return submitted !== undefined && createHash('sha256').update(submitted).digest('hex') === primary.contentHash; })(),
+    sameArtifact: primary.contentHash === independent.contentHash && (() => { const digests = toolResults.flatMap((text) => { try { const parsed = JSON.parse(text); return typeof parsed?.targetDigest === 'string' ? [parsed.targetDigest] : []; } catch { return []; } }); const submitted = out.split('\n').filter(Boolean).flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'tool_execution_start' && record.toolName === 'workflow' && record.args?.action === 'submit_artifact' ? [String(record.args.content ?? '')] : []; } catch { return []; } }).at(-1); return submitted !== undefined && createHash('sha256').update(submitted).digest('hex') === primary.contentHash && new Set(digests).size === 1; })(),
     complexRisk: state.risk === 'complex',
   };
   const report = { binding: candidateBinding(repo), generatedAt: new Date().toISOString(), model, runId, primary: { model: primary.model, verdict: primary.verdict, contentHash: primary.contentHash, text: primary.text }, independent: { model: independent.model, verdict: independent.verdict, contentHash: independent.contentHash, text: independent.text }, toolResults, state: { status: state.status, stage: state.cursor.stageId, mode: state.mode, risk: state.risk }, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-2000) };

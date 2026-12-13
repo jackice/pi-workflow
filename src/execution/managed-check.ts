@@ -17,14 +17,14 @@ export async function runManagedCheck(input: {
   lease: ManagedCheckLeasePort;
   claim: ManagedCheckClaimPort;
   spawn?: (input: { definition: CheckDefinition; root: string }) => Promise<CheckRunEvidence>;
-  persist?: (evidence: CheckRunEvidence) => Promise<void>;
+  persist?: (evidence: CheckRunEvidence, binding: { readonly leaseId: string; readonly claimRef: string; readonly releaseConfirmed: boolean }) => Promise<void>;
 }): Promise<CheckRunEvidence> {
   const lease = await input.lease.acquire();
   try {
     const claim = await input.claim.acquire();
     try {
       const evidence = await (input.spawn ?? runCheck)({ definition: input.definition, root: input.root });
-      if (input.persist !== undefined) await input.persist(evidence);
+      if (input.persist !== undefined) await input.persist(evidence, { leaseId: lease.leaseId, claimRef: claim.claimRef, releaseConfirmed: true });
       return evidence;
     } finally {
       await input.claim.release({ claimRef: claim.claimRef, token: claim.token });

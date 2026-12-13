@@ -8,6 +8,8 @@ export interface GateCheckEvidence {
   readonly checkId: string;
   readonly phase: 'red' | 'green' | 'integration';
   readonly expectedExitCodes?: readonly number[] | undefined;
+  readonly accessBinding?: { readonly leaseRef: string; readonly claimRef: string; readonly ownerRef: string; readonly releaseConfirmed: boolean } | undefined;
+  readonly deliverableDigest?: string | undefined;
   readonly exitCode: number | null;
   readonly signal: string | null;
   readonly timedOut: boolean;
@@ -169,8 +171,9 @@ export function evaluateGate(gate: GateId, context: GateContext): GateResult {
       if (context.run.mode === 'writing') {
         const integrations = context.integrations ?? (context.integration === undefined ? [] : [context.integration]);
         if (integrations.length === 0) return blocked('G5', 'INTEGRATION_MISSING');
-        if (!integrations.every((check) => checkPassed(check))) return blocked('G5', 'INTEGRATION_NOT_PASSED');
+        if (!integrations.every((check) => checkPassed(check) && check.accessBinding?.releaseConfirmed === true)) return blocked('G5', 'INTEGRATION_NOT_PASSED');
         if (context.deliverable === undefined) return blocked('G5', 'DELIVERABLE_MISSING');
+        if (!integrations.every((check) => check.deliverableDigest === context.deliverable?.digest)) return blocked('G5', 'INTEGRATION_DELIVERABLE_MISMATCH');
         if (context.deliverable.state !== 'reviewed' && context.deliverable.state !== 'approved') return blocked('G5', 'DELIVERABLE_NOT_REVIEWED');
         if ((context.pendingHandoffs ?? 0) > 0) return blocked('G5', 'HANDOFF_PENDING');
         if ((context.unknownExecutions ?? 0) > 0) return blocked('G5', 'EXECUTION_UNKNOWN');

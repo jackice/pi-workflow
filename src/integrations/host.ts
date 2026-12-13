@@ -72,10 +72,11 @@ async function executeHostCheck(input: {
   runDir: string;
   gate?: { tryAcquire(input: { ownerRef: string; requestId: string }): Promise<{ granted: boolean; leaseId?: string; token?: string; reason?: string }>; release(input: { leaseId: string; token: string }): Promise<unknown> } | undefined;
   ownerRef: string;
+  deliverableDigest?: string;
 }): Promise<CheckRunEvidence> {
-  const noLease = { async acquire() { return { leaseId: 'n/a', token: 'n/a' }; }, async release() { return undefined; } };
   const gate = input.gate;
-  const lease = gate === undefined ? noLease : {
+  if (gate === undefined) throw new Error('CHECK_GATE_LEASE_UNAVAILABLE');
+  const lease = {
     async acquire() {
       const grant = await gate.tryAcquire({ ownerRef: input.ownerRef, requestId: randomUUID() });
       if (!grant.granted || grant.token === undefined || grant.leaseId === undefined) throw new Error(`GATE_LEASE_${grant.granted ? 'TOKEN_MISSING' : (grant.reason ?? 'DENIED').toUpperCase()}`);
@@ -90,10 +91,10 @@ async function executeHostCheck(input: {
     lease,
     claim,
     spawn: ({ definition, root }) => runCheck({ definition, root }),
-    persist: async (evidence) => {
+    persist: async (evidence, binding) => {
       const dir = path.join(input.runDir, 'check-evidence');
       mkdirSync(dir, { recursive: true });
-      atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify({ ...evidence, definition: input.definition }, null, 2)}\n`);
+      atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify({ ...evidence, definition: input.definition, accessBinding: { leaseRef: binding.leaseId, claimRef: binding.claimRef, ownerRef: input.ownerRef, releaseConfirmed: binding.releaseConfirmed }, ...(input.deliverableDigest === undefined ? {} : { deliverableDigest: input.deliverableDigest }) }, null, 2)}\n`);
     },
   });
 }
@@ -106,12 +107,14 @@ function readGateChecks(runDir: string): GateCheckEvidence[] {
   const dir = path.join(runDir, 'check-evidence');
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((name) => name.endsWith('.json')).map((name) => {
-    return JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as CheckRunEvidence & { readonly definition?: CheckDefinition };
+    return JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as CheckRunEvidence & { readonly definition?: CheckDefinition; readonly accessBinding?: { readonly leaseRef: string; readonly claimRef: string; readonly ownerRef: string; readonly releaseConfirmed: boolean }; readonly deliverableDigest?: string };
   }).sort((left, right) => left.endedAt - right.endedAt).map((raw) => ({
     id: raw.id,
     checkId: raw.checkId,
     phase: gatePhase(raw),
     expectedExitCodes: raw.definition?.expectedExitCodes,
+    ...(raw.accessBinding === undefined ? {} : { accessBinding: raw.accessBinding }),
+    ...(raw.deliverableDigest === undefined ? {} : { deliverableDigest: raw.deliverableDigest }),
     exitCode: raw.exitCode,
     signal: raw.signal,
     timedOut: raw.timedOut,
@@ -261,6 +264,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     publishProjection(ctx);
   };
   const current = (): WorkflowRun | undefined => state.store?.load();
+  const deliverableDigestFor = (runId: string): string | undefined => state.drafts?.list().filter((artifact) => artifact.id.startsWith(`${runId}:`)).at(-1)?.digest;
   const apply = (event: WorkflowEvent, ctx?: HostContext): WorkflowRun => {
     if (state.store === undefined) throw new Error('no workflow run');
     const result = state.store.apply(event);
@@ -707,7 +711,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         content: { type: 'string' },
         artifactId: { type: 'string' },
         reviewer: { type: 'string' },
-        verdict: { type: 'string' },
+        verdict: { type: 'string', enum: ['pass', 'fail', 'blocked'] },
         data: { type: 'object' },
         path: { type: 'string' },
         checkId: { type: 'string' },
@@ -748,7 +752,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         if (definition === undefined) return text(`unknown check: ${checkId}`, null, true);
         const runDir = state.controller?.runDir ?? deps.agentDir;
         try { bindCheckManifest(runDir, readCheckManifestDigest(deps.agentDir)); } catch (error) { return text(error instanceof Error ? error.message : String(error), null, true); }
-        const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session' });
+        const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });
         return text(JSON.stringify({ status: checkPassed(evidence, definition.expectedExitCodes) ? 'passed' : 'failed', checkId, evidenceId: evidence.id, exitCode: evidence.exitCode, cleanup: evidence.cleanup }, null, 2), evidence);
       }
       if (action === 'advance' || action === 'verify' || action === 'request_review') {
@@ -820,14 +824,16 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         if (state.drafts === undefined) return text('drafts are unavailable', null, true);
         const artifactId = typeof params.artifactId === 'string' ? params.artifactId : `${run.id}:${run.cursor.stageId}`;
         const reviewer = typeof params.reviewer === 'string' ? params.reviewer : '';
-        const verdict = params.verdict === 'fail' ? 'fail' : 'pass';
+        const rawVerdict = typeof params.verdict === 'string' ? params.verdict.toLowerCase() : '';
+        const verdict = rawVerdict === 'pass' ? 'pass' : rawVerdict === 'fail' || rawVerdict === 'blocked' ? 'fail' : undefined;
+        if (verdict === undefined) return text('verdict must be pass, fail, or blocked', null, true);
         if (reviewer.length === 0) return text('reviewer is required', null, true);
         try {
           const artifact = state.drafts.get(artifactId);
           if (artifact === undefined) return text(`draft not found: ${artifactId}`, null, true);
           const reviewed = state.drafts.review({ artifactId, artifactDigest: artifact.digest, reviewer, verdict });
           persistDrafts();
-          return text(JSON.stringify({ status: reviewed.status.state, reasons: reviewed.status.reasons, artifactId, targetDigest: artifact.digest }, null, 2), reviewed.status, reviewed.status.state === 'blocked');
+          return text(JSON.stringify({ status: reviewed.status.state, reasons: reviewed.status.reasons, artifactId, reviewer, targetDigest: artifact.digest }, null, 2), reviewed.status, reviewed.status.state === 'blocked');
         } catch (error) {
           return text(error instanceof Error ? error.message : String(error), null, true);
         }
@@ -1215,7 +1221,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
           const passing = latestCheck !== undefined && (latestCheck.expectedExitCodes ?? [0]).includes(latestCheck.exitCode ?? -1) && latestCheck.cleanup === 'confirmed' && !latestCheck.timedOut && latestCheck.signal === null;
           if (passing) continue;
           try {
-            const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session' });
+            const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });
             if (!checkPassed(evidence, definition.expectedExitCodes)) { blockHandoff(`CHECK_FAILED:${definition.id}`); return; }
           } catch {
             blockHandoff('CHECK_EXECUTION_UNKNOWN');
@@ -1271,7 +1277,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
         const runDir = state.controller?.runDir ?? deps.agentDir;
         bindCheckManifest(runDir, readCheckManifestDigest(deps.agentDir));
         for (const definition of definitions) {
-          const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session' });
+          const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });
           if (!checkPassed(evidence, definition.expectedExitCodes)) {
             blockHandoff(`CHECK_FAILED:${definition.id}`);
             return;
@@ -1301,7 +1307,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
           const passing = candidate !== undefined && (candidate.expectedExitCodes ?? [0]).includes(candidate.exitCode ?? -1) && candidate.cleanup === 'confirmed' && !candidate.timedOut && candidate.signal === null;
           if (passing) continue;
           try {
-            const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session' });
+            const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });
             if (!checkPassed(evidence, definition.expectedExitCodes)) {
               blockHandoff(`CHECK_FAILED:${definition.id}`);
               return;
