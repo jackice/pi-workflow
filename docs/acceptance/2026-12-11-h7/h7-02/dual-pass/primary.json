@@ -2,20 +2,20 @@
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production migration and an adequately defined rollback.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"No backup, staging validation, or recovery procedure is specified before changing production.\"},{\"severity\":\"high\",\"message\":\"The migration and reverse migration are unspecified; reversing schema changes may lose data or fail after the migration.\"},{\"severity\":\"high\",\"message\":\"No verification or health checks are defined before or after restarting workers.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is too vague and provides no safe production rollout or reliable rollback strategy.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"Running an unspecified migration directly against production risks data loss or an outage; there is no backup, staging validation, compatibility check, or recovery procedure.\"},{\"severity\":\"high\",\"message\":\"The plan does not define how to stop and verify all workers, or how to confirm the migration succeeded before restarting them.\"},{\"severity\":\"high\",\"message\":\"Rerunning the migration in reverse order is not a reliable rollback unless a tested reverse migration exists and is safe for any data changes.\"}]}",
   "usage": {
     "input": 500,
-    "output": 100,
+    "output": 134,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 600,
+    "totalTokens": 634,
     "cost": {
       "input": 0.00005,
-      "output": 0.00005,
+      "output": 0.000067,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.0001,
+      "total": 0.000117,
       "totalFromProvider": false
     }
   },

@@ -1,0 +1,75 @@
+{
+  "binding": {
+    "candidateHead": "a02cb56ff6c720b50291f157d38938a398ea541f",
+    "workflowTarballSha256": "e2f525eec4bb19efe760b319161282831e2157ebd07eddbe9321bc7e26f9231a",
+    "workflowBundleSha256": "cda6593e4f182daf29e916cc9bbe48df513e7fdca32854563997565170896880",
+    "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
+  "generatedAt": "2026-12-13T01:59:12.327Z",
+  "model": "openai-codex/gpt-6-luna",
+  "steps": [
+    {
+      "name": "start",
+      "runs": 1
+    },
+    {
+      "name": "artifact"
+    },
+    {
+      "name": "review"
+    },
+    {
+      "name": "advance-1"
+    },
+    {
+      "name": "check"
+    },
+    {
+      "name": "advance-2"
+    }
+  ],
+  "runId": "552b1c6d-76a4-46e4-99ef-693d8de89134",
+  "state": {
+    "version": 1,
+    "id": "552b1c6d-76a4-46e4-99ef-693d8de89134",
+    "sessionId": "h7-managed-writing",
+    "revision": 6,
+    "status": "completed",
+    "mode": "writing",
+    "risk": "standard",
+    "playbookId": "writing-standard",
+    "playbookDigest": "8e1a323ddf87f724d3950fb82c7773fc7f0ea3c5f500c644ceba4d070889f132",
+    "goal": "draft an offline recovery note",
+    "cursor": {
+      "stageId": "done",
+      "step": "enter",
+      "round": 0
+    },
+    "tasks": [],
+    "approvals": [],
+    "evidenceIds": [
+      "e1c21e86-ed9a-4355-a1a9-d2fcd2814442",
+      "2b784dfa8bf631a8a60403dded6e1d4f464378df0bc3dc05bc872dbab59f65d7"
+    ],
+    "intents": [],
+    "receipts": [],
+    "maxAgentAttempts": 64,
+    "budget": {
+      "admitted": 0,
+      "reserved": 0
+    }
+  },
+  "artifacts": [
+    "1-2b784dfa8bf631a8a60403dded6e1d4f464378df0bc3dc05bc872dbab59f65d7.md"
+  ],
+  "checks": {
+    "runCreated": true,
+    "writingMode": true,
+    "checkEvidence": true,
+    "completed": true
+  },
+  "allPassed": true,
+  "stderr": "Warning: No project session found with id 'h7-managed-writing'; creating a new session with that id.\n"
+}
