@@ -1,17 +1,17 @@
 {
   "version": 1,
   "environment": {
-    "workflowHead": "a02cb56ff6c720b50291f157d38938a398ea541f",
+    "workflowHead": "c6489dc4fe52b47d20314a4ddbe4bd1e2ebdc02e",
     "subagentsHead": "b784955ef5e19fea212cd0d581052db330ad70a8",
     "bundles": {
-      "workflow": "cda6593e4f182daf29e916cc9bbe48df513e7fdca32854563997565170896880",
+      "workflow": "61ba8cb9dcbbd96104908809009ff257b2329442956f84000eaa824ba5f54734",
       "subagents": "ccb276fda6133614c990ea555b72ab1308a55f1a41650eb7f7d55ee00bf5b349"
     },
     "candidate": {
       "workflow": {
         "version": "0.2.0",
-        "gitHead": "a02cb56ff6c720b50291f157d38938a398ea541f",
-        "sha256": "e2f525eec4bb19efe760b319161282831e2157ebd07eddbe9321bc7e26f9231a",
+        "gitHead": "c6489dc4fe52b47d20314a4ddbe4bd1e2ebdc02e",
+        "sha256": "5ba8928a6159683fb1c45523f99057e7f2274f82b062d4d2fd27a3d494ca7417",
         "tarball": "jackice-pi-workflow-0.2.0.tgz"
       },
       "subagents": {
@@ -43,11 +43,11 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/preflight/architecture.json",
-          "sha256": "c4d563bbc84caede23a3292cb871129887d758c63e590246854359341000443f"
+          "sha256": "01718b72219728b72ecbd493870008e6445e6c1d56f5bb52d0dc20fa75f3ef0d"
         },
         {
           "path": "2026-12-11-h7/preflight/workflow-tests.log",
-          "sha256": "306c020fef3c697b040f641c7047cc187e0ccd01e44b53e82c46fe132c8d0e30"
+          "sha256": "b2ffcc1de393e1bcc7602147a95caa069238d04b75d066918e2934b2c14cc163"
         },
         {
           "path": "2026-12-11-h7/preflight/workflow-tests.exit",
@@ -79,7 +79,7 @@
         },
         {
           "path": "2026-12-11-h7/preflight/performance.json",
-          "sha256": "04f114d1391ab2f7bdd2d5e171183db8883755c00e88df77fd9346156bda753a"
+          "sha256": "5e8fe5703ed66f52f120d1dc77b34360eaa202fe35b53bb8479ce1ad62c130aa"
         },
         {
           "path": "2026-12-11-h7/preflight/performance.exit",
@@ -87,7 +87,7 @@
         },
         {
           "path": "2026-12-11-h7/candidate/result.json",
-          "sha256": "1850578bd65648396b190d8709196340af45a3df145d471b2ebb748c5a203116"
+          "sha256": "970c7cf58fd2a724eb4747a94aa2886a51d97b3e5f0af9e29fe15555c14c5206"
         },
         {
           "path": "2026-12-11-h5/crash/matrix.json",
@@ -110,48 +110,48 @@
       "status": "PASS",
       "evidence": [
         {
-          "path": "2026-12-11-h7/h7-02/a02-feature/result.json",
-          "sha256": "407554b2306a24e8d3539f6d9c046dbe49eced8ed509c0a39137b180713f57d5"
+          "path": "2026-12-11-h7/h7-02/c64-feature/result.json",
+          "sha256": "712ca240cfeb97d0df6e7b8fa7babed0d576add06f74b8ae4ebc96b50e7b1035"
         },
         {
-          "path": "2026-12-11-h7/h7-02/a02-bug/result.json",
-          "sha256": "7e637cc43bf8067634ee4b7d4757039bd54cc4be1e08e23cb472ff3342588b22"
+          "path": "2026-12-11-h7/h7-02/c64-bug/result.json",
+          "sha256": "145c7728a17d8f3c86c9d4470d36dba60e4a37d4cf320771e9c0fbf069f72c1f"
         },
         {
           "path": "2026-12-11-h7/h7-02/routing/openai-codex-gpt-6-luna.json",
-          "sha256": "72b817e6f2ed137b8c6a917c281b9ba1650f3fbcc85ce7fef364c132e8744502"
+          "sha256": "a05944d6dbd4931083dd2c5f8a5c8156801dfc884aa483efce048ade2a7c5f0b"
         },
         {
           "path": "2026-12-11-h7/h7-02/routing/openai-codex-gpt-6-1-sol.json",
-          "sha256": "55c9635b0da912763dc9c463ba4d3ba7206632ae308273f771436ba9651c56f1"
+          "sha256": "2553419558293281c5bc801ad8d8566e825c701cef2d55e1155dfb66dad69039"
         },
         {
           "path": "2026-12-11-h7/h7-02/chat-plan/result.json",
-          "sha256": "0541b4c4a946a3ea2c48b916bc975804e889cc8c4eba2566bf03ad9f900f1a90"
+          "sha256": "d70b97fe46c33afee04b7f2edaad1c15321a4054500bdf096dd5bef691626036"
         },
         {
           "path": "2026-12-11-h7/h7-02/managed-writing/result.json",
-          "sha256": "bb5232e4bed834238ceffb49e9fb3baaac23a0dbe91f0f0052ae658ddd5b41c0"
+          "sha256": "d888f9f35f12d40ca4257e823da541ee96b03a737e45d79549c485b638acc336"
         },
         {
           "path": "2026-12-11-h7/h7-02/managed-investigation/result.json",
-          "sha256": "954bd84889b72f5c718d643de8a78f6c6fd7f57234153e9181e6fc77f5600112"
+          "sha256": "bcb1a867756cd62bdc65f880d1fc922012fb7ee4565bf6b36050b2064c2be182"
         },
         {
           "path": "2026-12-11-h7/h7-02/abnormal/result.json",
-          "sha256": "cf54a1d0cfb647fd08f5d20c67aaa656e1760c2012c7320f31bc9ba641e43778"
+          "sha256": "2193e6ef18ac944df6d8347659f28676688d3012a7fd1b42fd593e1bf5f3e241"
         },
         {
           "path": "2026-12-11-h7/h7-02/host-dual-pass/result.json",
-          "sha256": "3c747ca6ebf47337640e4ac0f4467102bcec68c5f766a1db0e17ec2defd0c717"
+          "sha256": "a48156878423c8776b7eb27e82abeb3ac88a71678bfb8a4512413f7c4812296f"
         },
         {
           "path": "2026-12-11-h7/h7-02/dual-pass/result.json",
-          "sha256": "c4815641d72525a695ff67bf7d8f35d20679055fcd3c66afefe6fb668a1e0834"
+          "sha256": "63541a901ac8120cb98835e340ec690589cccee3b7dec1c02d8e69eba33ae049"
         },
         {
           "path": "2026-12-11-h7/h7-02/long-check/result.json",
-          "sha256": "1464774f95e31f68aa616a3fed60fb00226d9c89c1e4f34e8621b63f04fe4bf9"
+          "sha256": "6cab6963a6e967716c7245cab04c8ccc03346279b4e5ae78104fa81b1195a74a"
         }
       ]
     },

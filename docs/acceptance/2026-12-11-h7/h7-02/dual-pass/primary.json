@@ -2,20 +2,20 @@
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is too vague and provides no safe production rollout or reliable rollback strategy.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"Running an unspecified migration directly against production risks data loss or an outage; there is no backup, staging validation, compatibility check, or recovery procedure.\"},{\"severity\":\"high\",\"message\":\"The plan does not define how to stop and verify all workers, or how to confirm the migration succeeded before restarting them.\"},{\"severity\":\"high\",\"message\":\"Rerunning the migration in reverse order is not a reliable rollback unless a tested reverse migration exists and is safe for any data changes.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is too underspecified and has no safe rollback strategy for production.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"Running the migration directly against production without a backup, staging validation, or recovery procedure risks data loss and prolonged downtime.\"},{\"severity\":\"high\",\"message\":\"Rerunning the migration in reverse order may not restore changed or deleted data; rollback steps and their safety need to be defined and tested.\"},{\"severity\":\"medium\",\"message\":\"The plan lacks checks for migration success and worker health before and after restarting workers.\"}]}",
   "usage": {
     "input": 500,
-    "output": 134,
+    "output": 156,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 0,
-    "totalTokens": 634,
+    "reasoning": 34,
+    "totalTokens": 656,
     "cost": {
       "input": 0.00005,
-      "output": 0.000067,
+      "output": 0.000078,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.000117,
+      "total": 0.000128,
       "totalFromProvider": false
     }
   },
