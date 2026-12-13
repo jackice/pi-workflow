@@ -2,20 +2,20 @@
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production schema change and assumes the migration can be safely reversed.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No backup, staging validation, or pre-migration health checks are specified.\"},{\"severity\":\"high\",\"message\":\"No verification or monitoring steps are defined before and after restarting workers.\"},{\"severity\":\"high\",\"message\":\"Reversing a migration may be unsafe or lossy; rollback needs a validated recovery procedure and explicit criteria.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is too underspecified and has no safe, verified rollback strategy for a production migration.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No backup, recovery point, or restore procedure is specified before changing production.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers does not establish that the migration is safe for live traffic or compatible with other application processes; there is no maintenance or traffic-draining plan.\"},{\"severity\":\"high\",\"message\":\"“Rerun the migration in reverse order” may not restore changed or deleted data and is not a verified rollback procedure.\"},{\"severity\":\"medium\",\"message\":\"The plan omits pre-migration checks, post-migration validation, and criteria for restarting workers.\"}]}",
   "usage": {
     "input": 500,
-    "output": 106,
+    "output": 197,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 0,
-    "totalTokens": 606,
+    "reasoning": 40,
+    "totalTokens": 697,
     "cost": {
       "input": 0.00005,
-      "output": 0.000053,
+      "output": 0.0000985,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.00010300000000000001,
+      "total": 0.0001485,
       "totalFromProvider": false
     }
   },
