@@ -32,8 +32,23 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function runFixture(fixture) {
   const root = `/tmp/h7-routing-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const { agentDir, project } = prepare(root);
+  const sessionId = `h7-route-${fixture.id}`;
+  const sessionDir = path.join(agentDir, 'sessions'); mkdirSync(sessionDir, { recursive: true });
+  let seedPath;
+  if (Array.isArray(fixture.prePrompts) && fixture.prePrompts.length > 0) {
+    const stamp = new Date().toISOString().replace(/[:.]/gu, '-');
+    const entries = [{ type: 'session', version: 3, id: sessionId, timestamp: new Date().toISOString(), cwd: project }];
+    let parentId = null;
+    fixture.prePrompts.forEach((text, index) => {
+      const id = `seed-${index + 1}`;
+      entries.push({ type: 'message', id, parentId, timestamp: new Date(Date.now() + index).toISOString(), message: { role: 'user', content: [{ type: 'text', text }] } });
+      parentId = id;
+    });
+    seedPath = path.join(sessionDir, `${stamp}_${sessionId}.jsonl`);
+    writeFileSync(seedPath, entries.map((entry) => JSON.stringify(entry)).join('\n') + '\n');
+  }
   const payloadLog = path.join(root, 'payload.jsonl');
-  const child = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agentDir, '--session-id', `h7-route-${fixture.id}`, '--session-dir', path.join(agentDir, 'sessions'), '--no-extensions', '--no-tools', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '-e', path.join(repo, 'probes/h1-parent-probe-v251.mjs'), '-e', workflows, '-e', subagents, '-e', gate, '-e', payloadProbe, '-e', routingDriver, '--model', model, '--mode', 'rpc'], { cwd: project, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir, H1_FAUX: '1', H1_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', H1_RESPONSES: JSON.stringify([]), H2_PAYLOAD_LOG: payloadLog, H7_ROUTING_LOG: path.join(root, 'routing.jsonl') }, stdio: ['pipe', 'pipe', 'pipe'] });
+  const child = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agentDir, ...(seedPath === undefined ? ['--session-id', sessionId, '--session-dir', sessionDir] : ['--session', seedPath]), '--no-extensions', '--no-tools', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '-e', path.join(repo, 'probes/h1-parent-probe-v251.mjs'), '-e', workflows, '-e', subagents, '-e', gate, '-e', payloadProbe, '-e', routingDriver, '--model', model, '--mode', 'rpc'], { cwd: project, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir, H1_FAUX: '1', H1_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', H1_RESPONSES: JSON.stringify([]), H2_PAYLOAD_LOG: payloadLog, H7_ROUTING_LOG: path.join(root, 'routing.jsonl') }, stdio: ['pipe', 'pipe', 'pipe'] });
   let out = ''; let err = ''; child.stdout.on('data', (chunk) => { out += chunk; }); child.stderr.on('data', (chunk) => { err += chunk; });
   let seq = 0;
   const rpc = (message) => new Promise((resolve) => { const id = `r-${++seq}`; let buffer = ''; const timer = setTimeout(() => { child.stdout.off('data', onData); resolve(undefined); }, 60000); const onData = (chunk) => { buffer += chunk; for (const line of buffer.split('\n')) { try { const parsed = JSON.parse(line); if (parsed?.type === 'response' && parsed.id === id) { clearTimeout(timer); child.stdout.off('data', onData); resolve(parsed); return; } } catch { /* partial */ } } }; child.stdout.on('data', onData); child.stdin.write(`${JSON.stringify({ id, type: 'prompt', message })}\n`); });
@@ -42,7 +57,6 @@ async function runFixture(fixture) {
     await sleep(700);
     for (const command of [...(fixture.preCommands ?? []), ...(fixture.preCommand === undefined ? [] : [fixture.preCommand])]) await rpc(command);
     const settle = async (before) => { const started = Date.now(); await new Promise((resolve) => { const timer = setInterval(() => { if ((out.match(/"type":"agent_end"/g) ?? []).length > before || Date.now() - started > 90000) { clearInterval(timer); resolve(); } }, 200); }); };
-    for (const prompt of fixture.prePrompts ?? []) { const before = (out.match(/"type":"agent_end"/g) ?? []).length; await rpc(prompt); await settle(before); }
     if ((fixture.preCommands ?? []).length > 0 || fixture.preCommand !== undefined) await new Promise((resolve) => setTimeout(resolve, 800));
     writeFileSync(path.join(root, 'routing.jsonl'), '');
     finalStart = out.length;
