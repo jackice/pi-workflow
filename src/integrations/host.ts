@@ -1047,7 +1047,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       if (!Array.isArray(content)) return [];
       return [content.flatMap((item) => typeof (item as { text?: unknown }).text === 'string' ? [(item as { text: string }).text] : []).join('')];
     }).filter((text) => text.trim().length > 0 && text.trim() !== goal).at(-1);
-    const continuation = /^(?:now|then|also|and|so|next|please)(?![A-Za-z0-9_])/iu.test(goal.trim()) || /^(?:继续|接着|现在|然后|再|请)/u.test(goal.trim()) || /^(?:fix|change|update|adjust|apply|do)\s+(?:it|that|this)(?![A-Za-z0-9_])/iu.test(goal.trim()) || /^(?:修复|改|调整|应用)(?:它|这个|那个)/u.test(goal.trim());
+    const continuation = /^(?:now|then|also|and|so|next|please)(?![A-Za-z0-9_])/iu.test(goal.trim()) || /^(?:继续|接着|然后)/u.test(goal.trim()) || /^(?:现在|再|请)(?:修复|修|改|调整|应用|优化|重构|继续|接着|排查|解决)/u.test(goal.trim()) || /^(?:fix|change|update|adjust|apply|do)\s+(?:it|that|this)(?![A-Za-z0-9_])/iu.test(goal.trim()) || /^(?:修复|改|调整|应用)(?:它|这个|那个)/u.test(goal.trim());
     const contextGoal = continuation ? (priorUser ?? previousGoal) : undefined;
     const selectionGoal = contextGoal === undefined ? goal : `${goal}\n${contextGoal}`;
     try { selection = deps.registry.select({ selection: explicit === undefined ? (state.selection ?? deps.selection ?? { kind: 'auto' }) : { kind: 'explicit', workflowId: explicit }, goal: selectionGoal }); }
