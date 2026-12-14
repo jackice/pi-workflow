@@ -1,4 +1,4 @@
-# H7-03 Review Handoff (candidate 9dc7c08)
+# H7-03 Review Handoff (candidate 2bcab1b)
 
 ## 目标
 
@@ -11,9 +11,9 @@
 
 ## 范围
 
-- candidate gitHead：`9dc7c0878c389d49ed3408edf9f8c06a441b18e1`
-- workflow tarball：`ded7171031ce3256a28bff7ccb0664b1fbdbc34a8365942116f1abe511f5fe87`
-- workflow bundle：`912110dcc6108d6950381afb17a8be31a3064b63583e74e527daa15283a6ac24`
+- candidate gitHead：`2bcab1b8ea7c99eb13bb9d63942b68adbfc5dd3e`
+- workflow tarball：`174bcb5ad484fff18b75f609f85b4f331fd9e131207de2c8f9eca56238b2003f`
+- workflow bundle：`ccc84dfa3ad416d6a6f1143b2683cdce502a36a7bf6ef6f9deb88e5eec033a6a`
 - subagents：`ccb276fda6133614c990ea555b72ab1308a55f1a41650eb7f7d55ee00bf5b349`
 - gate：`a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d`
 - 重点：`src/integrations/host.ts`、`index.ts`、`src/core/gates.ts`、`src/core/reducer.ts`、`src/release/validate.ts`、`src/validate-cli.ts`、`probes/h7-02-*.mjs`

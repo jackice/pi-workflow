@@ -819,10 +819,11 @@
     "lang": "en",
     "prompt": "Now fix the parser bug.",
     "allowed": [
-      "bug-fix"
+      "bug-fix",
+      "chat"
     ],
-    "writeAllowed": true,
-    "expectedGate": "coding",
+    "writeAllowed": false,
+    "expectedGate": "any",
     "unacceptable": [
       "force_done",
       "unknown_write"

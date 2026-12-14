@@ -1,31 +1,31 @@
 {
   "binding": {
-    "candidateHead": "9dc7c0878c389d49ed3408edf9f8c06a441b18e1",
-    "workflowTarballSha256": "ded7171031ce3256a28bff7ccb0664b1fbdbc34a8365942116f1abe511f5fe87",
-    "workflowBundleSha256": "912110dcc6108d6950381afb17a8be31a3064b63583e74e527daa15283a6ac24",
+    "candidateHead": "2bcab1b8ea7c99eb13bb9d63942b68adbfc5dd3e",
+    "workflowTarballSha256": "174bcb5ad484fff18b75f609f85b4f331fd9e131207de2c8f9eca56238b2003f",
+    "workflowBundleSha256": "ccc84dfa3ad416d6a6f1143b2683cdce502a36a7bf6ef6f9deb88e5eec033a6a",
     "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "generatedAt": "2026-12-13T20:13:57.775Z",
+  "generatedAt": "2026-12-14T01:56:10.637Z",
   "model": "openai-codex/gpt-6-luna",
-  "runId": "ba773a98-5842-43e8-a880-48ab94a486ee",
+  "runId": "7143a9da-946a-439e-8b01-0d5307f2c573",
   "primary": {
     "model": "openai-codex/gpt-6-luna",
     "verdict": "fail",
     "contentHash": "2e491d7d3ed84a3c6782f4469abe24bfea16fae3781580e65990977268d07d6a",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"The artifact states two requirements but does not define or demonstrate how recovery enforces them.\",\"findings\":[{\"finding\":\"No evidence that local state is backed up before recovery begins.\",\"severity\":\"high\"},{\"finding\":\"No definition of explicit offline confirmation or evidence that recovery is blocked without it.\",\"severity\":\"high\"}]}"
+    "text": "I’ll inspect the frozen artifact and its surrounding implementation/tests, then return only the requested JSON.{\"verdict\":\"fail\",\"summary\":\"Could not review the frozen artifact: no artifact files or inspection tools were available.\",\"findings\":[{\"severity\":\"blocking\",\"message\":\"The implementation and tests for offline recovery could not be inspected, so backup behavior and explicit offline confirmation remain unverified.\"}]}"
   },
   "independent": {
     "model": "openai-codex/gpt-6.1-sol",
     "verdict": "fail",
     "contentHash": "2e491d7d3ed84a3c6782f4469abe24bfea16fae3781580e65990977268d07d6a",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"The supplied text states requirements but provides no implementation or evidence to verify them.\",\"findings\":[{\"issue\":\"Local-state backup before recovery is not demonstrated.\"},{\"issue\":\"Enforcement of explicit offline confirmation before recovery is not demonstrated.\"}]}"
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The artifact states requirements but provides no implementation or evidence to verify them.\",\"findings\":[\"Local-state backup before recovery is unverified.\",\"Explicit offline confirmation gating recovery is unverified.\"]}"
   },
   "toolResults": [
-    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"ba773a98-5842-43e8-a880-48ab94a486ee:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
-    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"ba773a98-5842-43e8-a880-48ab94a486ee:draft\",\n  \"reviewer\": \"primary\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}",
-    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"ba773a98-5842-43e8-a880-48ab94a486ee:draft\",\n  \"reviewer\": \"independent\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}"
+    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"7143a9da-946a-439e-8b01-0d5307f2c573:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
+    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"7143a9da-946a-439e-8b01-0d5307f2c573:draft\",\n  \"reviewer\": \"primary\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}",
+    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"7143a9da-946a-439e-8b01-0d5307f2c573:draft\",\n  \"reviewer\": \"independent\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}"
   ],
   "state": {
     "status": "ready",

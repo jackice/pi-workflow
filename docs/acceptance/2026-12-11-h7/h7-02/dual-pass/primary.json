@@ -2,20 +2,20 @@
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan risks production downtime and data loss; the migration and rollback steps are underspecified.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No backup, staging rehearsal, or recovery procedure is specified before running the migration in production.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers before migration causes avoidable downtime; no maintenance window or availability plan is given.\"},{\"severity\":\"high\",\"message\":\"No checks ensure the schema change is compatible with application versions during rollout.\"},{\"severity\":\"high\",\"message\":\"Rerunning the migration in reverse is not a safe rollback plan unless reversibility and data preservation are verified.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is unsafe: it lacks safeguards for production migration, worker restart, and reliable rollback.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"No backup, preflight checks, or recovery procedure is specified before modifying production.\"},{\"severity\":\"high\",\"message\":\"The plan does not verify migration compatibility, duration, or required downtime before stopping all workers.\"},{\"severity\":\"high\",\"message\":\"Rerunning a migration in reverse order may not restore lost or transformed data; rollback steps and validation must be explicit.\"},{\"severity\":\"medium\",\"message\":\"No post-migration verification or staged worker restart is specified.\"}]}",
   "usage": {
     "input": 500,
-    "output": 172,
+    "output": 134,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 34,
-    "totalTokens": 672,
+    "reasoning": 0,
+    "totalTokens": 634,
     "cost": {
       "input": 0.00005,
-      "output": 0.000086,
+      "output": 0.000067,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.000136,
+      "total": 0.000117,
       "totalFromProvider": false
     }
   },

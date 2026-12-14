@@ -1,13 +1,13 @@
 {
   "binding": {
-    "candidateHead": "9dc7c0878c389d49ed3408edf9f8c06a441b18e1",
-    "workflowTarballSha256": "ded7171031ce3256a28bff7ccb0664b1fbdbc34a8365942116f1abe511f5fe87",
-    "workflowBundleSha256": "912110dcc6108d6950381afb17a8be31a3064b63583e74e527daa15283a6ac24",
+    "candidateHead": "2bcab1b8ea7c99eb13bb9d63942b68adbfc5dd3e",
+    "workflowTarballSha256": "174bcb5ad484fff18b75f609f85b4f331fd9e131207de2c8f9eca56238b2003f",
+    "workflowBundleSha256": "ccc84dfa3ad416d6a6f1143b2683cdce502a36a7bf6ef6f9deb88e5eec033a6a",
     "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "generatedAt": "2026-12-13T20:26:11.637Z",
+  "generatedAt": "2026-12-14T02:14:08.328Z",
   "model": "openai-codex/gpt-6-luna",
   "steps": [
     {
@@ -30,36 +30,34 @@
       "name": "advance-2"
     }
   ],
-  "runId": "7e2e3a56-d6b0-4fd9-961e-23c7b689f853",
+  "runId": "c7eedb65-4bc6-46a7-8993-992414e15a6f",
   "state": {
     "version": 1,
-    "id": "7e2e3a56-d6b0-4fd9-961e-23c7b689f853",
+    "id": "c7eedb65-4bc6-46a7-8993-992414e15a6f",
     "sessionId": "h7-managed-writing",
     "revision": 6,
-    "status": "completed",
+    "status": "blocked",
     "mode": "writing",
     "risk": "standard",
     "playbookId": "writing-standard",
     "playbookDigest": "8e1a323ddf87f724d3950fb82c7773fc7f0ea3c5f500c644ceba4d070889f132",
     "goal": "draft an offline recovery note",
     "cursor": {
-      "stageId": "done",
+      "stageId": "check",
       "step": "enter",
       "round": 0
     },
     "tasks": [],
     "approvals": [],
-    "evidenceIds": [
-      "50836dfa-a193-40d8-bcd3-acaedf0b30cf",
-      "2b784dfa8bf631a8a60403dded6e1d4f464378df0bc3dc05bc872dbab59f65d7"
-    ],
+    "evidenceIds": [],
     "intents": [],
     "receipts": [],
     "maxAgentAttempts": 64,
     "budget": {
       "admitted": 0,
       "reserved": 0
-    }
+    },
+    "blockReason": "G5:blocked:DELIVERABLE_NOT_REVIEWED;repair:round-2"
   },
   "artifacts": [
     "1-2b784dfa8bf631a8a60403dded6e1d4f464378df0bc3dc05bc872dbab59f65d7.md"
@@ -68,8 +66,8 @@
     "runCreated": true,
     "writingMode": true,
     "checkEvidence": true,
-    "completed": true
+    "completed": false
   },
-  "allPassed": true,
+  "allPassed": false,
   "stderr": "Warning: No project session found with id 'h7-managed-writing'; creating a new session with that id.\n"
 }
