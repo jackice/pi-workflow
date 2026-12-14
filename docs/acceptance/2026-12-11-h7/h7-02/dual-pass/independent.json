@@ -2,20 +2,20 @@
   "model": "openai-codex/gpt-6.1-sol",
   "role": "independent",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks essential validation, recovery safeguards, and operational checks for a production migration.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified. Reversing migration steps may not recover deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"The migration is not validated in a production-like environment, and there are no checks for schema compatibility, locking, or execution time.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are stopped or in-flight work has drained.\"},{\"severity\":\"high\",\"message\":\"Rollback lacks explicit tested commands, failure triggers, and handling for partially applied migrations.\"},{\"severity\":\"medium\",\"message\":\"No pre-migration checks, post-migration data validation, or worker health checks are defined.\"},{\"severity\":\"medium\",\"message\":\"No maintenance window, downtime estimate, responsible owner, or go/no-go criteria are specified.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production execution, validation, and reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No verified backup, restore procedure, or tested rollback exists. Reversing migration steps may be impossible or fail to recover lost data.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal or assessment of destructive changes, locking, migration duration, and application compatibility is specified.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are quiesced or in-flight work is safely drained.\"},{\"severity\":\"medium\",\"message\":\"No preflight checks, post-migration validation, restart health checks, monitoring, or explicit rollback triggers are defined.\"}]}",
   "usage": {
     "input": 503,
-    "output": 195,
+    "output": 150,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 698,
+    "totalTokens": 653,
     "cost": {
       "input": 0.001006,
-      "output": 0.00195,
+      "output": 0.0015,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.002956,
+      "total": 0.002506,
       "totalFromProvider": false
     }
   },

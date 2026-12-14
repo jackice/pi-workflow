@@ -2,20 +2,20 @@
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production database migration and gives an unsafe, underspecified rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No backup, staging validation, or recovery checkpoint is specified before changing production.\"},{\"severity\":\"high\",\"message\":\"The migration has no compatibility or downtime assessment, nor a defined sequence for coordinating schema changes with workers.\"},{\"severity\":\"high\",\"message\":\"“Rerun the migration in reverse order” is not a reliable rollback unless a tested, explicitly defined reversible migration exists; data loss may be irreversible.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is too vague and unsafe for a production migration.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"No backup, tested recovery procedure, or rollback verification is specified.\"},{\"severity\":\"high\",\"message\":\"It does not describe the migration, compatibility requirements, or how to validate success before restarting workers.\"},{\"severity\":\"high\",\"message\":\"A reverse migration may be lossy or unavailable; rollback safety must be established rather than assumed.\"}]}",
   "usage": {
     "input": 500,
-    "output": 122,
+    "output": 101,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 622,
+    "totalTokens": 601,
     "cost": {
       "input": 0.00005,
-      "output": 0.000061,
+      "output": 0.0000505,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.000111,
+      "total": 0.0001005,
       "totalFromProvider": false
     }
   },
