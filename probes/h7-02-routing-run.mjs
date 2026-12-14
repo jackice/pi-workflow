@@ -37,6 +37,7 @@ async function runFixture(fixture) {
   let out = ''; let err = ''; child.stdout.on('data', (chunk) => { out += chunk; }); child.stderr.on('data', (chunk) => { err += chunk; });
   let seq = 0;
   const rpc = (message) => new Promise((resolve) => { const id = `r-${++seq}`; let buffer = ''; const timer = setTimeout(() => { child.stdout.off('data', onData); resolve(undefined); }, 60000); const onData = (chunk) => { buffer += chunk; for (const line of buffer.split('\n')) { try { const parsed = JSON.parse(line); if (parsed?.type === 'response' && parsed.id === id) { clearTimeout(timer); child.stdout.off('data', onData); resolve(parsed); return; } } catch { /* partial */ } } }; child.stdout.on('data', onData); child.stdin.write(`${JSON.stringify({ id, type: 'prompt', message })}\n`); });
+  let finalStart = 0;
   try {
     await sleep(700);
     for (const command of [...(fixture.preCommands ?? []), ...(fixture.preCommand === undefined ? [] : [fixture.preCommand])]) await rpc(command);
@@ -44,7 +45,7 @@ async function runFixture(fixture) {
     for (const prompt of fixture.prePrompts ?? []) { const before = (out.match(/"type":"agent_end"/g) ?? []).length; await rpc(prompt); await settle(before); }
     if ((fixture.preCommands ?? []).length > 0 || fixture.preCommand !== undefined) await new Promise((resolve) => setTimeout(resolve, 800));
     writeFileSync(path.join(root, 'routing.jsonl'), '');
-    const finalStart = out.length;
+    finalStart = out.length;
     const beforeFinal = (out.match(/"type":"agent_end"/g) ?? []).length;
     await rpc(fixture.prompt);
     await settle(beforeFinal);

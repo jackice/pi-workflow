@@ -1,31 +1,31 @@
 {
   "binding": {
-    "candidateHead": "2bcab1b8ea7c99eb13bb9d63942b68adbfc5dd3e",
-    "workflowTarballSha256": "174bcb5ad484fff18b75f609f85b4f331fd9e131207de2c8f9eca56238b2003f",
-    "workflowBundleSha256": "ccc84dfa3ad416d6a6f1143b2683cdce502a36a7bf6ef6f9deb88e5eec033a6a",
+    "candidateHead": "cbd1455585c9c0eb023c4250dd382772edfb47d7",
+    "workflowTarballSha256": "12e950aa8adc19688ed3df26ad43660aaf21a0a1f9879edaea9f68f7ef5b3269",
+    "workflowBundleSha256": "dbe3c9a1d0bbb00a2aa421e9239196c1992627513cd59064fba391a65386c051",
     "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "generatedAt": "2026-12-14T01:56:10.637Z",
+  "generatedAt": "2026-12-14T06:28:21.371Z",
   "model": "openai-codex/gpt-6-luna",
-  "runId": "7143a9da-946a-439e-8b01-0d5307f2c573",
+  "runId": "f1768895-3439-4b78-95fa-6593b4129544",
   "primary": {
     "model": "openai-codex/gpt-6-luna",
     "verdict": "fail",
     "contentHash": "2e491d7d3ed84a3c6782f4469abe24bfea16fae3781580e65990977268d07d6a",
-    "text": "I’ll inspect the frozen artifact and its surrounding implementation/tests, then return only the requested JSON.{\"verdict\":\"fail\",\"summary\":\"Could not review the frozen artifact: no artifact files or inspection tools were available.\",\"findings\":[{\"severity\":\"blocking\",\"message\":\"The implementation and tests for offline recovery could not be inspected, so backup behavior and explicit offline confirmation remain unverified.\"}]}"
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The artifact provides requirements but no implementation to review.\",\"findings\":[{\"severity\":\"blocking\",\"finding\":\"No files or implementation were provided, so backup behavior and explicit offline confirmation before recovery cannot be verified.\"}]}"
   },
   "independent": {
     "model": "openai-codex/gpt-6.1-sol",
-    "verdict": "fail",
+    "verdict": "pass",
     "contentHash": "2e491d7d3ed84a3c6782f4469abe24bfea16fae3781580e65990977268d07d6a",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"The artifact states requirements but provides no implementation or evidence to verify them.\",\"findings\":[\"Local-state backup before recovery is unverified.\",\"Explicit offline confirmation gating recovery is unverified.\"]}"
+    "text": "{\"verdict\":\"pass\",\"summary\":\"The provided policy requires backing up local state and explicit offline confirmation before recovery. Implementation was not provided for verification.\",\"findings\":[]}"
   },
   "toolResults": [
-    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"7143a9da-946a-439e-8b01-0d5307f2c573:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
-    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"7143a9da-946a-439e-8b01-0d5307f2c573:draft\",\n  \"reviewer\": \"primary\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}",
-    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"7143a9da-946a-439e-8b01-0d5307f2c573:draft\",\n  \"reviewer\": \"independent\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}"
+    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"f1768895-3439-4b78-95fa-6593b4129544:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
+    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"f1768895-3439-4b78-95fa-6593b4129544:draft\",\n  \"reviewer\": \"primary\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}",
+    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"f1768895-3439-4b78-95fa-6593b4129544:draft\",\n  \"reviewer\": \"independent\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}"
   ],
   "state": {
     "status": "ready",
@@ -41,7 +41,8 @@
     "hostIndependentRecorded": true,
     "distinctReviewers": true,
     "sameArtifact": true,
-    "complexRisk": true
+    "complexRisk": true,
+    "expectedOutcome": true
   },
   "allPassed": true,
   "stderr": "Warning: No project session found with id 'h7-host-dual'; creating a new session with that id.\n"
