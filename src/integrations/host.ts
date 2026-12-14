@@ -1037,7 +1037,17 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     let selection;
     const explicit = state.explicitSelection;
     state.explicitSelection = undefined;
-    const selectionGoal = previousGoal === undefined ? goal : `${goal}\n${previousGoal}`;
+    const sessionEntries = (ctx.sessionManager as unknown as { getBranch?: () => readonly unknown[] }).getBranch?.() ?? [];
+    const priorUser = sessionEntries.flatMap((entry) => {
+      const record = entry as { type?: string; message?: { role?: string; content?: unknown } };
+      if (record.type !== 'message' || record.message?.role !== 'user') return [];
+      const content = record.message.content;
+      if (typeof content === 'string') return [content];
+      if (!Array.isArray(content)) return [];
+      return [content.flatMap((item) => typeof (item as { text?: unknown }).text === 'string' ? [(item as { text: string }).text] : []).join('')];
+    }).filter((text) => text.trim().length > 0 && text.trim() !== goal).at(-1);
+    const contextGoal = priorUser ?? previousGoal;
+    const selectionGoal = contextGoal === undefined ? goal : `${goal}\n${contextGoal}`;
     try { selection = deps.registry.select({ selection: explicit === undefined ? (state.selection ?? deps.selection ?? { kind: 'auto' }) : { kind: 'explicit', workflowId: explicit }, goal: selectionGoal }); }
     catch { return undefined; }
     pi.events?.emit('jackice:workflow:selection:v1', { workflowId: selection.definition.id, kind: selection.kind, source: selection.source, mode: selection.definition.kind === 'managed' ? selection.definition.playbook.mode : 'direct' });
