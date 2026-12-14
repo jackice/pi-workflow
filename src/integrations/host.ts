@@ -1037,7 +1037,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     let selection;
     const explicit = state.explicitSelection;
     state.explicitSelection = undefined;
-    try { selection = deps.registry.select({ selection: explicit === undefined ? (state.selection ?? deps.selection ?? { kind: 'auto' }) : { kind: 'explicit', workflowId: explicit }, goal }); }
+    const selectionGoal = previousGoal === undefined ? goal : `${goal}\n${previousGoal}`;
+    try { selection = deps.registry.select({ selection: explicit === undefined ? (state.selection ?? deps.selection ?? { kind: 'auto' }) : { kind: 'explicit', workflowId: explicit }, goal: selectionGoal }); }
     catch { return undefined; }
     pi.events?.emit('jackice:workflow:selection:v1', { workflowId: selection.definition.id, kind: selection.kind, source: selection.source, mode: selection.definition.kind === 'managed' ? selection.definition.playbook.mode : 'direct' });
     const entries = deps.registry.catalog();
