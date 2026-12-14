@@ -2,20 +2,20 @@
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is too vague and unsafe for a production migration.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"No backup, tested recovery procedure, or rollback verification is specified.\"},{\"severity\":\"high\",\"message\":\"It does not describe the migration, compatibility requirements, or how to validate success before restarting workers.\"},{\"severity\":\"high\",\"message\":\"A reverse migration may be lossy or unavailable; rollback safety must be established rather than assumed.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is unsafe and lacks essential validation, backup, and recovery steps.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"Running an unspecified migration directly against production risks data loss or an outage. Validate it in staging, assess locking and compatibility, and take a verified backup before execution.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers without a drain, timeout, or health checks can interrupt in-flight work and does not establish that all writers are stopped.\"},{\"severity\":\"high\",\"message\":\"Rollback by rerunning the migration in reverse order may be impossible or lossy, especially after data changes. Define and test a recovery strategy, including restore or forward-fix options.\"},{\"severity\":\"medium\",\"message\":\"The plan omits migration verification, monitoring, and worker restart health checks.\"}]}",
   "usage": {
     "input": 500,
-    "output": 101,
+    "output": 170,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 601,
+    "totalTokens": 670,
     "cost": {
       "input": 0.00005,
-      "output": 0.0000505,
+      "output": 0.000085,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.0001005,
+      "total": 0.000135,
       "totalFromProvider": false
     }
   },

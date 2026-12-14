@@ -1,13 +1,13 @@
 {
   "binding": {
-    "candidateHead": "d08003c988fe035ae786fbc69299538be18a62f6",
-    "workflowTarballSha256": "408890630b65707cf74903ba6a3ccd010de6ec95fd018c3e98607bb5fa6819a6",
-    "workflowBundleSha256": "1c767331af33d5ba223118210aee236dc4ebc53d564eb7f001cafb2a36a1cc10",
+    "candidateHead": "edc6184c4976f722536c548ea95c70a6b263cf66",
+    "workflowTarballSha256": "a1df4709dcbd5c9afd5e6f3deb9409a2648cc2122e01b3abe16b4ae01f26e1f7",
+    "workflowBundleSha256": "052d9099b28fdf58f8f95cc15176dea79e7b9ab7ad6104d3067cb672d8eee4c2",
     "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "generatedAt": "2026-12-14T07:42:17.184Z",
+  "generatedAt": "2026-12-14T08:53:26.041Z",
   "model": "openai-codex/gpt-6-luna",
   "steps": [
     {
@@ -33,35 +33,34 @@
       "name": "advance-4"
     }
   ],
-  "runId": "1cc308a4-8551-464f-a1ae-39df599e045d",
+  "runId": "cf598285-2889-480b-9c5b-59740e2da3dc",
   "state": {
     "version": 1,
-    "id": "1cc308a4-8551-464f-a1ae-39df599e045d",
+    "id": "cf598285-2889-480b-9c5b-59740e2da3dc",
     "sessionId": "h7-managed-investigation",
-    "revision": 6,
-    "status": "completed",
+    "revision": 10,
+    "status": "blocked",
     "mode": "plan",
     "risk": "standard",
     "playbookId": "investigation-standard",
     "playbookDigest": "7714cf02699df5e0388056a01f44744a4bc0024b9cfbb0eb5f4d340aeb116f53",
     "goal": "investigate the offline recovery failure",
     "cursor": {
-      "stageId": "done",
+      "stageId": "synthesize",
       "step": "enter",
       "round": 0
     },
     "tasks": [],
     "approvals": [],
-    "evidenceIds": [
-      "2b41170804cbcc14cf8ac029357408d6a0b9be17d33bfc5499375de58a38414a"
-    ],
+    "evidenceIds": [],
     "intents": [],
     "receipts": [],
     "maxAgentAttempts": 64,
     "budget": {
       "admitted": 0,
       "reserved": 0
-    }
+    },
+    "blockReason": "G5:blocked:DELIVERABLE_NOT_REVIEWED;repair:NO_PROGRESS"
   },
   "artifacts": [
     "1-2b41170804cbcc14cf8ac029357408d6a0b9be17d33bfc5499375de58a38414a.md"
@@ -69,8 +68,8 @@
   "checks": {
     "runCreated": true,
     "investigationMode": true,
-    "completed": true
+    "completed": false
   },
-  "allPassed": true,
+  "allPassed": false,
   "stderr": "Warning: No project session found with id 'h7-managed-investigation'; creating a new session with that id.\n"
 }
