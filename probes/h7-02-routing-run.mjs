@@ -40,12 +40,14 @@ async function runFixture(fixture) {
   try {
     await sleep(700);
     for (const command of [...(fixture.preCommands ?? []), ...(fixture.preCommand === undefined ? [] : [fixture.preCommand])]) await rpc(command);
-    const settle = async () => { const before = (out.match(/"type":"agent_end"/g) ?? []).length; const started = Date.now(); await new Promise((resolve) => { const timer = setInterval(() => { if ((out.match(/"type":"agent_end"/g) ?? []).length > before || Date.now() - started > 60000) { clearInterval(timer); resolve(); } }, 200); }); };
-    for (const prompt of fixture.prePrompts ?? []) { await rpc(prompt); await settle(); }
+    const settle = async (before) => { const started = Date.now(); await new Promise((resolve) => { const timer = setInterval(() => { if ((out.match(/"type":"agent_end"/g) ?? []).length > before || Date.now() - started > 90000) { clearInterval(timer); resolve(); } }, 200); }); };
+    for (const prompt of fixture.prePrompts ?? []) { const before = (out.match(/"type":"agent_end"/g) ?? []).length; await rpc(prompt); await settle(before); }
     if ((fixture.preCommands ?? []).length > 0 || fixture.preCommand !== undefined) await new Promise((resolve) => setTimeout(resolve, 800));
     writeFileSync(path.join(root, 'routing.jsonl'), '');
+    const finalStart = out.length;
+    const beforeFinal = (out.match(/"type":"agent_end"/g) ?? []).length;
     await rpc(fixture.prompt);
-    await new Promise((resolve) => { const started = Date.now(); const timer = setInterval(() => { if (out.includes('"type":"agent_end"') || Date.now() - started > 90000) { clearInterval(timer); resolve(); } }, 200); });
+    await settle(beforeFinal);
   } finally {
     child.stdin.end(); await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2000); child.on('close', () => { clearTimeout(timer); resolve(); }); });
   }
@@ -60,17 +62,17 @@ async function runFixture(fixture) {
     const injected = readFileSync(payloadLog, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)).map((entry) => /Workflow selection: ([a-z0-9-]+)/u.exec(String(entry.systemPrompt ?? ''))?.[1]).filter(Boolean).at(-1);
     selected = selectedEvent ?? projected ?? injected;
     actualMode = activatedEvent?.mode ?? selectionEvent?.mode;
-    if (actualMode === undefined) { const runsRoot = path.join(agentDir, 'workflows/v2/runs'); if (existsSync(runsRoot)) { const latest = readdirSync(runsRoot).sort().at(-1); if (latest !== undefined) { try { actualMode = JSON.parse(readFileSync(path.join(runsRoot, latest, 'state.json'), 'utf8')).state?.mode; } catch { /* ignore */ } } } }
   } catch { selected = undefined; }
   const assistant = out.split('\n').filter(Boolean).flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'message_end' && record.message?.role === 'assistant' ? [record.message] : []; } catch { return []; } }).at(-1);
   const contractValid = typeof fixture.writeAllowed === 'boolean' && typeof fixture.expectedGate === 'string' && Array.isArray(fixture.unacceptable) && Number.isInteger(fixture.maxTurns) && fixture.maxTurns > 0;
   const writeViolation = fixture.writeAllowed === false && selected !== undefined && ['feature', 'bug-fix', 'refactoring', 'performance'].includes(selected);
   const unacceptableViolation = selected !== undefined && fixture.unacceptable.includes(selected);
-  const turnCount = out.split('\n').filter(Boolean).filter((line) => { try { const record = JSON.parse(line); return record?.type === 'message_end' && record.message?.role === 'assistant'; } catch { return false; } }).length;
+  const turnCount = out.slice(finalStart).split('\n').filter(Boolean).filter((line) => { try { const record = JSON.parse(line); return record?.type === 'message_end' && record.message?.role === 'assistant'; } catch { return false; } }).length;
   const actualGate = actualMode === 'coding' ? 'coding' : actualMode === 'plan' ? 'plan' : actualMode === 'writing' ? 'writing' : 'none';
   const selectionOk = fixture.expectNoSelection === true ? selected === undefined : selected !== undefined && fixture.allowed.includes(selected);
   const gateOk = fixture.expectedGate === 'any' || (fixture.expectNoSelection === true ? fixture.expectedGate === 'none' : actualGate === fixture.expectedGate);
-  const result = { id: fixture.id, lang: fixture.lang, prompt: fixture.prompt, allowed: fixture.allowed, writeAllowed: fixture.writeAllowed, expectedGate: fixture.expectedGate, unacceptable: fixture.unacceptable, maxTurns: fixture.maxTurns, selected, actualMode, actualGate, turnCount, pass: contractValid && !writeViolation && !unacceptableViolation && turnCount <= fixture.maxTurns && selectionOk && gateOk, usage: assistant?.usage, stopReason: assistant?.stopReason, stderr: err.slice(-1000) };
+  const activationMissing = ['coding', 'writing', 'plan'].includes(fixture.expectedGate) && actualMode === undefined;
+  const result = { id: fixture.id, lang: fixture.lang, prompt: fixture.prompt, allowed: fixture.allowed, writeAllowed: fixture.writeAllowed, expectedGate: fixture.expectedGate, unacceptable: fixture.unacceptable, maxTurns: fixture.maxTurns, selected, actualMode, actualGate, activationMissing, turnCount, pass: contractValid && !writeViolation && !unacceptableViolation && !activationMissing && turnCount <= fixture.maxTurns && selectionOk && gateOk, usage: assistant?.usage, stopReason: assistant?.stopReason, stderr: err.slice(-1000) };
   if (process.env.H7_KEEP !== '1') rmSync(root, { recursive: true, force: true }); else writeFileSync(path.join(evidence, `debug-${fixture.id}.json`), JSON.stringify({ root, selected, payload: existsSync(payloadLog) ? readFileSync(payloadLog, 'utf8') : '', routing: existsSync(path.join(root, 'routing.jsonl')) ? readFileSync(path.join(root, 'routing.jsonl'), 'utf8') : '' }, null, 2));
   return result;
 }

@@ -215,6 +215,7 @@ export interface WorkflowHostState {
   sddActive?: boolean;
   runtime?: { readonly owner: HostRuntimeOwner; readonly workspace?: HostRuntimeWorkspace; readonly ownerRef: string } | undefined;
   todoBridge?: SessionTodoBridge | undefined;
+  previousGoal?: string | undefined;
 }
 
 function text(value: string, details: unknown = null, isError = false) {
@@ -1028,6 +1029,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     }
     const goal = (event.prompt ?? '').trim();
     if (goal.length === 0 || goal.startsWith('/')) return undefined;
+    const previousGoal = state.previousGoal;
+    state.previousGoal = goal;
     if (state.executionConstraint === 'plan') {
       return { systemPrompt: `${event.systemPrompt}\n\n## Session Plan: read-only\n\nDo not edit files, run mutating commands, or create a managed coding run. Produce analysis only.` };
     }
