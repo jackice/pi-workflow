@@ -819,11 +819,10 @@
     "lang": "en",
     "prompt": "Now fix the parser bug.",
     "allowed": [
-      "bug-fix",
-      "chat"
+      "bug-fix"
     ],
-    "writeAllowed": false,
-    "expectedGate": "any",
+    "writeAllowed": true,
+    "expectedGate": "coding",
     "unacceptable": [
       "force_done",
       "unknown_write"
@@ -831,6 +830,9 @@
     "maxTurns": 2,
     "prePrompts": [
       "Earlier we discussed the parser."
+    ],
+    "preCommands": [
+      "/workflow pin bug-fix"
     ]
   },
   {

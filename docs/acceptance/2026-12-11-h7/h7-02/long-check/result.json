@@ -7,7 +7,7 @@
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "generatedAt": "2026-12-14T02:14:08.328Z",
+  "generatedAt": "2026-12-14T03:28:43.386Z",
   "model": "openai-codex/gpt-6-luna",
   "steps": [
     {
@@ -30,34 +30,36 @@
       "name": "advance-2"
     }
   ],
-  "runId": "c7eedb65-4bc6-46a7-8993-992414e15a6f",
+  "runId": "212461a4-64d2-442d-b8c5-98cac470f555",
   "state": {
     "version": 1,
-    "id": "c7eedb65-4bc6-46a7-8993-992414e15a6f",
+    "id": "212461a4-64d2-442d-b8c5-98cac470f555",
     "sessionId": "h7-managed-writing",
     "revision": 6,
-    "status": "blocked",
+    "status": "completed",
     "mode": "writing",
     "risk": "standard",
     "playbookId": "writing-standard",
     "playbookDigest": "8e1a323ddf87f724d3950fb82c7773fc7f0ea3c5f500c644ceba4d070889f132",
     "goal": "draft an offline recovery note",
     "cursor": {
-      "stageId": "check",
+      "stageId": "done",
       "step": "enter",
       "round": 0
     },
     "tasks": [],
     "approvals": [],
-    "evidenceIds": [],
+    "evidenceIds": [
+      "503cc424-2913-45a3-a6be-6b1cf16cfc4f",
+      "2b784dfa8bf631a8a60403dded6e1d4f464378df0bc3dc05bc872dbab59f65d7"
+    ],
     "intents": [],
     "receipts": [],
     "maxAgentAttempts": 64,
     "budget": {
       "admitted": 0,
       "reserved": 0
-    },
-    "blockReason": "G5:blocked:DELIVERABLE_NOT_REVIEWED;repair:round-2"
+    }
   },
   "artifacts": [
     "1-2b784dfa8bf631a8a60403dded6e1d4f464378df0bc3dc05bc872dbab59f65d7.md"
@@ -66,8 +68,8 @@
     "runCreated": true,
     "writingMode": true,
     "checkEvidence": true,
-    "completed": false
+    "completed": true
   },
-  "allPassed": false,
+  "allPassed": true,
   "stderr": "Warning: No project session found with id 'h7-managed-writing'; creating a new session with that id.\n"
 }
