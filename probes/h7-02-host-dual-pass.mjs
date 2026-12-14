@@ -8,7 +8,7 @@ const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
 const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02/host-dual-pass'); mkdirSync(evidence, { recursive: true });
 const artifactContent = '# Offline Recovery\n\nBack up local state. Require explicit offline confirmation before recovery.';
-const verdict = (text) => { const match = /"verdict"\s*:\s*"([^"]+)"/u.exec(text ?? ''); return match?.[1] === 'pass' ? 'pass' : 'fail'; };
+const verdict = (text) => { const value = (text ?? '').trim(); if (value.length === 0) return undefined; const match = /"verdict"\s*:\s*"([^"]+)"/u.exec(value); const parsed = match?.[1]; return parsed === 'pass' || parsed === 'fail' || parsed === 'blocked' ? parsed : undefined; };
 async function reviewArtifact(modelName, role) {
   const root = `/tmp/h7-host-review-${process.pid}-${role}`; const agent = path.join(root, 'agent'); mkdirSync(agent, { recursive: true });
   for (const file of ['auth.json', 'models.json', 'models-store.json']) if (existsSync(path.join(production, file))) cpSync(path.join(production, file), path.join(agent, file));
@@ -62,8 +62,8 @@ try {
   const toolResults = out.split('\n').filter(Boolean).flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'tool_execution_end' && record.toolName === 'workflow' ? [String(record.result?.content?.[0]?.text ?? '')] : []; } catch { return []; } });
   const checks = {
     runCreated: runId !== undefined,
-    primaryVerdict: primary.verdict !== undefined,
-    independentVerdict: independent.verdict !== undefined,
+    primaryVerdict: primary.text.trim().length > 0 && primary.verdict !== undefined,
+    independentVerdict: independent.text.trim().length > 0 && independent.verdict !== undefined,
     hostPrimaryRecorded: toolResults.some((text) => text.includes('"reviewer": "primary"') && text.includes('"targetDigest"')), 
     hostIndependentRecorded: toolResults.some((text) => text.includes('"reviewer": "independent"') && text.includes('"targetDigest"')),
     distinctReviewers: primary.model !== independent.model,

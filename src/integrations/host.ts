@@ -749,7 +749,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         return text(JSON.stringify({ status: 'approval_pending', requestId: record.requestId, kind: 'scope', targetDigest: digest, displayedDigest: record.displayedDigest }, null, 2), record);
       }
       if (action === 'run_check') {
-        if (run.mode === 'coding') return text('run_check is only available for non-coding runs; coding checks must use sdd_run', null, true);
+        if (run.mode !== 'writing') return text('run_check is only available for writing runs', null, true);
+        if (!['ready', 'running', 'waiting_approval'].includes(run.status)) return text(`run_check is unavailable in ${run.status}`, null, true);
         const checkId = typeof params.checkId === 'string' ? params.checkId : '';
         if (checkId.length === 0) return text('checkId is required', null, true);
         const definition = readCheckDefinitions(deps.agentDir)[checkId];
@@ -1046,7 +1047,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       if (!Array.isArray(content)) return [];
       return [content.flatMap((item) => typeof (item as { text?: unknown }).text === 'string' ? [(item as { text: string }).text] : []).join('')];
     }).filter((text) => text.trim().length > 0 && text.trim() !== goal).at(-1);
-    const continuation = /^(?:now|then|also|and|so|next|please|继续|接着|现在|然后|再|请)\b/iu.test(goal.trim()) || /^(?:fix|change|update|adjust|apply|do)\s+(?:it|that|this)\b/iu.test(goal.trim()) || /^(?:修复|改|调整|应用)(?:它|这个|那个)/u.test(goal.trim());
+    const continuation = /^(?:now|then|also|and|so|next|please)(?![A-Za-z0-9_])/iu.test(goal.trim()) || /^(?:继续|接着|现在|然后|再|请)/u.test(goal.trim()) || /^(?:fix|change|update|adjust|apply|do)\s+(?:it|that|this)(?![A-Za-z0-9_])/iu.test(goal.trim()) || /^(?:修复|改|调整|应用)(?:它|这个|那个)/u.test(goal.trim());
     const contextGoal = continuation ? (priorUser ?? previousGoal) : undefined;
     const selectionGoal = contextGoal === undefined ? goal : `${goal}\n${contextGoal}`;
     try { selection = deps.registry.select({ selection: explicit === undefined ? (state.selection ?? deps.selection ?? { kind: 'auto' }) : { kind: 'explicit', workflowId: explicit }, goal: selectionGoal }); }
