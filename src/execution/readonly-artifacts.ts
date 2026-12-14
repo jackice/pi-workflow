@@ -82,7 +82,7 @@ export class ReadOnlyDrafts {
   review(input: DraftReview): { status: DraftStatus; replay: boolean } {
     const artifact = this.#artifact(input.artifactId);
     if (artifact.digest !== input.artifactDigest) throw new Error('DRAFT_REVIEW_DIGEST_MISMATCH');
-    if (artifact.risk === 'complex' && input.reviewer === artifact.author) throw new Error('DRAFT_REVIEW_NOT_INDEPENDENT');
+    if (input.reviewer === artifact.author) throw new Error('DRAFT_REVIEW_NOT_INDEPENDENT');
     const existing = (this.#reviews.get(input.artifactId) ?? []).filter((review) => review.artifactDigest === input.artifactDigest);
     const same = existing.find((review) => review.reviewer === input.reviewer);
     if (same !== undefined) {

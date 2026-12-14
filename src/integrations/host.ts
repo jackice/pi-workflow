@@ -446,6 +446,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     state.fanout = undefined;
     state.annotate = deps.annotate !== undefined && deps.annotate !== false && pi.events !== undefined ? new AnnotateReviewCoordinator({ store: state.approvalStore }) : undefined;
     state.approvals = [];
+    pi.events?.emit('jackice:workflow:activated:v1', { runId: started.run.id, workflowId: playbook.id, mode });
     state.scopeAuthorized = false;
     state.scopeRequired = false;
     state.scopeDigest = undefined;
@@ -553,7 +554,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           if (definition === undefined) throw new Error(`unknown workflow: ${workflowId}`);
           const goal = rest.slice(1).join(' ').trim();
           if (goal.length > 0) {
-            if (definition.kind === 'managed') await create({ goal, plan: false, playbookId: definition.playbook.id }, ctx);
+            if (definition.kind === 'managed') await create({ goal, plan: false, playbookId: definition.playbook.id, modeOverride: definition.playbook.mode }, ctx);
             ctx.ui?.notify?.(`use ${workflowId}`, 'info');
             return;
           }
@@ -715,6 +716,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         data: { type: 'object' },
         path: { type: 'string' },
         checkId: { type: 'string' },
+        targetDigest: { type: 'string' },
       },
       required: ['action'],
       additionalProperties: false,
@@ -829,9 +831,12 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         const verdict = rawVerdict === 'pass' ? 'pass' : rawVerdict === 'fail' || rawVerdict === 'blocked' ? 'fail' : undefined;
         if (verdict === undefined) return text('verdict must be pass, fail, or blocked', null, true);
         if (reviewer.length === 0) return text('reviewer is required', null, true);
+        const targetDigest = typeof params.targetDigest === 'string' ? params.targetDigest : '';
+        if (targetDigest.length === 0) return text('targetDigest is required', null, true);
         try {
           const artifact = state.drafts.get(artifactId);
           if (artifact === undefined) return text(`draft not found: ${artifactId}`, null, true);
+          if (targetDigest !== artifact.digest) return text('DRAFT_REVIEW_DIGEST_MISMATCH', null, true);
           const reviewed = state.drafts.review({ artifactId, artifactDigest: artifact.digest, reviewer, verdict });
           persistDrafts();
           return text(JSON.stringify({ status: reviewed.status.state, reasons: reviewed.status.reasons, artifactId, reviewer, targetDigest: artifact.digest }, null, 2), reviewed.status, reviewed.status.state === 'blocked');
@@ -1169,7 +1174,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
       const readOnlyAgents = ['oracle', 'reviewer', 'evidence-auditor'];
       if (Array.isArray(tasks) && tasks.length > 0 && tasks.every((entry) => typeof entry.agent === 'string' && readOnlyAgents.includes(entry.agent))) return undefined;
     }
-    const guarded = run.mode === 'plan' || run.status === 'waiting_approval' || run.status === 'ready';
+    const guarded = run.mode === 'plan' || run.mode === 'writing' || run.status === 'waiting_approval' || run.status === 'ready';
     if (!guarded || payload.toolName === WORKFLOW_TOOL) return undefined;
     if (READ_ONLY_TOOLS.includes(payload.toolName)) return undefined;
     return block(`workflow ${run.mode} phase only allows read-only tools; ${payload.toolName} is blocked`);
@@ -1182,7 +1187,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
       state.pendingActivation = undefined;
       const definition = deps.registry?.get(pending.workflowId);
       if (definition?.kind === 'managed') {
-        try { await create({ goal: pending.goal, plan: false, playbookId: definition.playbook.id }, ctx); state.scopeRequired = true; } catch { /* activation failure stays unactivated */ }
+        try { await create({ goal: pending.goal, plan: false, playbookId: definition.playbook.id, modeOverride: definition.playbook.mode }, ctx); state.scopeRequired = true; } catch { /* activation failure stays unactivated */ }
       }
     }
     if (state.store === undefined || state.playbook === undefined) return;

@@ -23,7 +23,8 @@ try {
   steps.push({ name: 'start', runs: runCount() });
   await rpc('Call the workflow tool exactly once with action "submit_artifact", kind "investigation", content "# Offline Recovery Investigation\n\nRoot cause: recovery replay reached an unknown execution because offline confirmation was missing. Evidence: the execution journal records no explicit offline approval before replay. Recommendation: require an explicit offline confirmation and make recovery idempotent.". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
   steps.push({ name: 'artifact' });
-  await rpc(`Call the workflow tool exactly once with arguments {"action":"review_artifact","reviewer":"primary","verdict":"pass"}. Use exactly these fields. Do not call other tools. After it returns, reply DONE.`); await waitSettled();
+  const submittedDigest = [...out.split('\n')].flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'tool_execution_end' && record.toolName === 'workflow' && String(record.result?.content?.[0]?.text ?? '').includes('approval_pending') ? [JSON.parse(record.result.content[0].text).targetDigest] : []; } catch { return []; } }).at(-1);
+  await rpc(`Call the workflow tool exactly once with arguments {"action":"review_artifact","reviewer":"primary","verdict":"pass","targetDigest":"${submittedDigest}"}. Use exactly these fields. Do not call other tools. After it returns, reply DONE.`); await waitSettled();
   steps.push({ name: 'review' });
   for (let i = 0; i < 4; i += 1) {
     await rpc('Call the workflow tool exactly once with action "advance". Do not call other tools. After it returns, reply DONE.'); await waitSettled();

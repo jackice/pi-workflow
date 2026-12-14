@@ -24,7 +24,7 @@ function prepare(root) {
   writeFileSync(path.join(agentDir, 'settings.json'), '{}\n');
   mkdirSync(path.join(agentDir, 'workflows'), { recursive: true });
   for (const [id, name] of [['custom-doc', 'Custom Doc'], ['custom-analysis', 'Custom Analysis'], ['custom-migration', 'Custom Migration']]) writeFileSync(path.join(agentDir, 'workflows', `${id}.yaml`), customYaml(id, name, `Handle ${name} requests.`));
-  writeFileSync(path.join(project, 'README.md'), '# fixture\n');
+  writeFileSync(path.join(project, 'README.md'), '# fixture\n'); writeFileSync(path.join(project, 'calc.js'), 'export const add = (a,b)=>a+b;\n'); writeFileSync(path.join(project, 'calc.fixed.js'), 'export const add = (a,b)=>a+b;\n'); writeFileSync(path.join(project, 'test.mjs'), 'console.log(1);\n');
   try { const { execFileSync } = process.getBuiltinModule('node:child_process'); execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: project }); execFileSync('git', ['config', 'user.email', 'h7@example.test'], { cwd: project }); execFileSync('git', ['config', 'user.name', 'h7'], { cwd: project }); execFileSync('git', ['add', '.'], { cwd: project }); execFileSync('git', ['commit', '-qm', 'base'], { cwd: project }); } catch {}
   return { agentDir, project };
 }
@@ -40,6 +40,7 @@ async function runFixture(fixture) {
   try {
     await sleep(700);
     for (const command of [...(fixture.preCommands ?? []), ...(fixture.preCommand === undefined ? [] : [fixture.preCommand])]) await rpc(command);
+    for (const prompt of fixture.prePrompts ?? []) await rpc(prompt);
     if ((fixture.preCommands ?? []).length > 0 || fixture.preCommand !== undefined) await new Promise((resolve) => setTimeout(resolve, 800));
     writeFileSync(path.join(root, 'routing.jsonl'), '');
     await rpc(fixture.prompt);
@@ -52,11 +53,12 @@ async function runFixture(fixture) {
   try {
     const events = readFileSync(path.join(root, 'routing.jsonl'), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
     const selectionEvent = events.filter((entry) => entry.kind === 'selection').at(-1);
+    const activatedEvent = events.filter((entry) => entry.kind === 'activated').at(-1);
     const selectedEvent = selectionEvent?.workflowId;
     const projected = events.filter((entry) => entry.kind === 'projection').map((entry) => String(entry.workflowId ?? '').replace(/-(?:simple|standard|complex)$/u, '')).filter(Boolean).at(-1);
     const injected = readFileSync(payloadLog, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)).map((entry) => /Workflow selection: ([a-z0-9-]+)/u.exec(String(entry.systemPrompt ?? ''))?.[1]).filter(Boolean).at(-1);
     selected = selectedEvent ?? projected ?? injected;
-    actualMode = selectionEvent?.mode;
+    actualMode = activatedEvent?.mode ?? selectionEvent?.mode;
   } catch { selected = undefined; }
   const assistant = out.split('\n').filter(Boolean).flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'message_end' && record.message?.role === 'assistant' ? [record.message] : []; } catch { return []; } }).at(-1);
   const contractValid = typeof fixture.writeAllowed === 'boolean' && typeof fixture.expectedGate === 'string' && Array.isArray(fixture.unacceptable) && Number.isInteger(fixture.maxTurns) && fixture.maxTurns > 0;

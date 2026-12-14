@@ -50,6 +50,7 @@ export async function runManagedCheck(input: {
     await input.persist(evidence, { leaseId: lease.leaseId, claimRef: claim?.claimRef ?? 'unknown', releaseConfirmed: claimReleased && leaseReleased });
   }
   if (failure !== undefined) throw failure;
+  if (!claimReleased || !leaseReleased) throw new Error('CHECK_RELEASE_UNCONFIRMED');
   if (evidence === undefined) throw new Error('CHECK_EVIDENCE_MISSING');
   return evidence;
 }
