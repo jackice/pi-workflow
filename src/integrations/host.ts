@@ -825,6 +825,23 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         });
         return text(JSON.stringify({ status: 'approval_pending', requestId: record.requestId, kind, targetDigest: digest, displayedDigest: record.displayedDigest }, null, 2), record);
       }
+      if (action === 'review_latest') {
+        if (state.drafts === undefined) return text('drafts are unavailable', null, true);
+        const reviewer = typeof params.reviewer === 'string' ? params.reviewer.trim() : '';
+        const rawVerdict = typeof params.verdict === 'string' ? params.verdict.toLowerCase() : '';
+        const verdict = rawVerdict === 'pass' ? 'pass' : rawVerdict === 'fail' || rawVerdict === 'blocked' ? 'fail' : undefined;
+        if (reviewer.length === 0) return text('reviewer is required', null, true);
+        if (verdict === undefined) return text('verdict must be pass, fail, or blocked', null, true);
+        const artifact = state.drafts.list().filter((entry) => entry.id.startsWith(`${run.id}:`)).at(-1);
+        if (artifact === undefined) return text('draft not found', null, true);
+        try {
+          const reviewed = state.drafts.review({ artifactId: artifact.id, artifactDigest: artifact.digest, reviewer, verdict });
+          persistDrafts();
+          return text(JSON.stringify({ status: reviewed.status.state, reasons: reviewed.status.reasons, artifactId: artifact.id, reviewer, targetDigest: artifact.digest }, null, 2), reviewed.status, reviewed.status.state === 'blocked');
+        } catch (error) {
+          return text(error instanceof Error ? error.message : String(error), null, true);
+        }
+      }
       if (action === 'review_artifact') {
         if (state.drafts === undefined) return text('drafts are unavailable', null, true);
         const artifactId = typeof params.artifactId === 'string' ? params.artifactId : `${run.id}:${run.cursor.stageId}`;
