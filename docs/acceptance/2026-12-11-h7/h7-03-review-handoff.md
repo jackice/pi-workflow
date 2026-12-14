@@ -1,4 +1,4 @@
-# H7-03 Review Handoff (candidate 2bcab1b)
+# H7-03 Review Handoff (candidate cbd1455)
 
 ## 目标
 
@@ -11,9 +11,9 @@
 
 ## 范围
 
-- candidate gitHead：`2bcab1b8ea7c99eb13bb9d63942b68adbfc5dd3e`
-- workflow tarball：`174bcb5ad484fff18b75f609f85b4f331fd9e131207de2c8f9eca56238b2003f`
-- workflow bundle：`ccc84dfa3ad416d6a6f1143b2683cdce502a36a7bf6ef6f9deb88e5eec033a6a`
+- candidate gitHead：`cbd1455585c9c0eb023c4250dd382772edfb47d7`
+- workflow tarball：`12e950aa8adc19688ed3df26ad43660aaf21a0a1f9879edaea9f68f7ef5b3269`
+- workflow bundle：`dbe3c9a1d0bbb00a2aa421e9239196c1992627513cd59064fba391a65386c051`
 - subagents：`ccb276fda6133614c990ea555b72ab1308a55f1a41650eb7f7d55ee00bf5b349`
 - gate：`a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d`
 - 重点：`src/integrations/host.ts`、`index.ts`、`src/core/gates.ts`、`src/core/reducer.ts`、`src/release/validate.ts`、`src/validate-cli.ts`、`probes/h7-02-*.mjs`
@@ -52,7 +52,7 @@
   - Routing：64/64 ×2
   - Chat/Plan：allPassed
   - Managed Writing：completed，check evidence
-  - Managed Investigation：completed，check evidence
+  - Managed Investigation：completed（plan 模式，无 check）
   - Host Dual-Pass：complex risk，两 reviewer 记录
   - Direct Dual-Pass：两 verdict
 
