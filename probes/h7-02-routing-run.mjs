@@ -62,7 +62,7 @@ async function runFixture(fixture) {
     const projected = events.filter((entry) => entry.kind === 'projection').map((entry) => String(entry.workflowId ?? '').replace(/-(?:simple|standard|complex)$/u, '')).filter(Boolean).at(-1);
     const injected = readFileSync(payloadLog, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)).map((entry) => /Workflow selection: ([a-z0-9-]+)/u.exec(String(entry.systemPrompt ?? ''))?.[1]).filter(Boolean).at(-1);
     selected = selectedEvent ?? projected ?? injected;
-    actualMode = activatedEvent?.mode ?? selectionEvent?.mode;
+    actualMode = activatedEvent?.mode ?? (fixture.expectedGate === 'none' ? selectionEvent?.mode : undefined);
   } catch { selected = undefined; }
   const assistant = out.split('\n').filter(Boolean).flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'message_end' && record.message?.role === 'assistant' ? [record.message] : []; } catch { return []; } }).at(-1);
   const contractValid = typeof fixture.writeAllowed === 'boolean' && typeof fixture.expectedGate === 'string' && Array.isArray(fixture.unacceptable) && Number.isInteger(fixture.maxTurns) && fixture.maxTurns > 0;
@@ -71,8 +71,9 @@ async function runFixture(fixture) {
   const turnCount = out.slice(finalStart).split('\n').filter(Boolean).filter((line) => { try { const record = JSON.parse(line); return record?.type === 'message_end' && record.message?.role === 'assistant'; } catch { return false; } }).length;
   const actualGate = actualMode === 'coding' ? 'coding' : actualMode === 'plan' ? 'plan' : actualMode === 'writing' ? 'writing' : 'none';
   const selectionOk = fixture.expectNoSelection === true ? selected === undefined : selected !== undefined && fixture.allowed.includes(selected);
+  const activatedModeMissing = ['coding', 'writing', 'plan'].includes(fixture.expectedGate) && actualMode === undefined;
   const gateOk = fixture.expectedGate === 'any' || (fixture.expectNoSelection === true ? fixture.expectedGate === 'none' : actualGate === fixture.expectedGate);
-  const activationMissing = ['coding', 'writing', 'plan'].includes(fixture.expectedGate) && actualMode === undefined;
+  const activationMissing = ['coding', 'writing', 'plan'].includes(fixture.expectedGate) && activatedModeMissing;
   const result = { id: fixture.id, lang: fixture.lang, prompt: fixture.prompt, allowed: fixture.allowed, writeAllowed: fixture.writeAllowed, expectedGate: fixture.expectedGate, unacceptable: fixture.unacceptable, maxTurns: fixture.maxTurns, selected, actualMode, actualGate, activationMissing, turnCount, pass: contractValid && !writeViolation && !unacceptableViolation && !activationMissing && turnCount <= fixture.maxTurns && selectionOk && gateOk, usage: assistant?.usage, stopReason: assistant?.stopReason, stderr: err.slice(-1000) };
   if (process.env.H7_KEEP !== '1') rmSync(root, { recursive: true, force: true }); else writeFileSync(path.join(evidence, `debug-${fixture.id}.json`), JSON.stringify({ root, selected, payload: existsSync(payloadLog) ? readFileSync(payloadLog, 'utf8') : '', routing: existsSync(path.join(root, 'routing.jsonl')) ? readFileSync(path.join(root, 'routing.jsonl'), 'utf8') : '' }, null, 2));
   return result;

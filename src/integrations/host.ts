@@ -1046,7 +1046,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       if (!Array.isArray(content)) return [];
       return [content.flatMap((item) => typeof (item as { text?: unknown }).text === 'string' ? [(item as { text: string }).text] : []).join('')];
     }).filter((text) => text.trim().length > 0 && text.trim() !== goal).at(-1);
-    const contextGoal = priorUser ?? previousGoal;
+    const continuation = /^(?:now|then|also|and|so|next|please|继续|接着|现在|然后|再|请)\b/iu.test(goal.trim()) || /^(?:fix|change|update|adjust|apply|do)\s+(?:it|that|this)\b/iu.test(goal.trim()) || /^(?:修复|改|调整|应用)(?:它|这个|那个)/u.test(goal.trim());
+    const contextGoal = continuation ? (priorUser ?? previousGoal) : undefined;
     const selectionGoal = contextGoal === undefined ? goal : `${goal}\n${contextGoal}`;
     try { selection = deps.registry.select({ selection: explicit === undefined ? (state.selection ?? deps.selection ?? { kind: 'auto' }) : { kind: 'explicit', workflowId: explicit }, goal: selectionGoal }); }
     catch { return undefined; }
@@ -1105,6 +1106,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
     state.staleRun = undefined;
     const nextSessionId = ctx.sessionManager.getSessionId();
     if (state.sessionId !== undefined && state.sessionId !== nextSessionId) {
+      state.previousGoal = undefined;
       state.controller?.lock.release(state.controller.token);
       state.controller = undefined;
       state.runtime = undefined;
