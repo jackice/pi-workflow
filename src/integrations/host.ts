@@ -819,7 +819,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
             protocolVersion: 2, generation: open.generation,
             request: { requestId: open.requestId, path: open.path, revision: open.revision, stage: open.stage, expectedDigest: open.expectedDigest },
           });
-          return text(JSON.stringify({ status: 'review_requested', requestId: open.requestId, expectedDigest: open.expectedDigest, displayedDigest: open.expectedDigest, targetDigest: digest }, null, 2), open);
+          return text(JSON.stringify({ status: 'review_requested', requestId: open.requestId, artifactId, expectedDigest: open.expectedDigest, displayedDigest: open.expectedDigest, targetDigest: digest }, null, 2), open);
           }
         }
         const record = state.approvalStore.request({
@@ -832,7 +832,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           content,
           dependencyDigests: {},
         });
-        return text(JSON.stringify({ status: 'approval_pending', requestId: record.requestId, kind, targetDigest: digest, displayedDigest: record.displayedDigest }, null, 2), record);
+        return text(JSON.stringify({ status: 'approval_pending', requestId: record.requestId, artifactId, kind, targetDigest: digest, displayedDigest: record.displayedDigest }, null, 2), record);
       }
       if (action === 'review') {
         if (deps.review === undefined) return text('REVIEW_PORT_UNAVAILABLE: host review port is not configured', null, true);
