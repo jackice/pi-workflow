@@ -91,6 +91,9 @@ export async function runSerialSdd(input: {
     if (entry.task.dependencies.some((dependency) => !completed.includes(dependency))) {
       return { status: 'blocked', reasons: [`DEPENDENCY_NOT_DONE:${entry.task.id}`], completed, evidence };
     }
+    if (entry.task.dependencies.length > 0 && input.ports.rebuildSuccessorRed === undefined) {
+      return { status: 'blocked', reasons: [`REBUILD_PORT_REQUIRED:${entry.task.id}`], completed, evidence };
+    }
     const redPhase = await input.ports.implement({ task: entry.task, phase: 'red', round: 1 });
     if (redPhase.cleanup !== 'confirmed') return { status: 'blocked', reasons: [`IMPLEMENT_RED_CLEANUP_UNKNOWN:${entry.task.id}`], completed, evidence };
     const expectedRed = entry.redCheck.redExpectedExitCodes ?? [];

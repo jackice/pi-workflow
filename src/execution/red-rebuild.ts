@@ -62,6 +62,7 @@ export async function rebuildPredecessorRed(input: {
   const before = treeDigest(input.repoRoot);
   let added = false;
   let cleanup: 'confirmed' | 'unknown' = 'unknown';
+  let built: Omit<RedRebuildResult, 'cleanup'> | undefined;
   try {
     execFileSync('git', ['-C', input.repoRoot, 'worktree', 'add', '--detach', input.tempWorktree, input.baseOid], { encoding: 'utf8' });
     added = true;
@@ -76,7 +77,7 @@ export async function rebuildPredecessorRed(input: {
     const after = treeDigest(input.repoRoot);
     if (before !== after) throw new RedRebuildError('CURRENT_TREE_CHANGED', 'current delivery tree changed during rebuild');
     if (red.cleanup !== 'confirmed') throw new RedRebuildError('RED_CLEANUP_UNKNOWN', 'rebuilt Red cleanup is unknown');
-    return { red, tempWorktree: input.tempWorktree, cleanup: 'confirmed', currentTreeDigest: before, currentTreeUnchanged: true };
+    built = { red, tempWorktree: input.tempWorktree, currentTreeDigest: before, currentTreeUnchanged: true };
   } finally {
     if (added) {
       try {
@@ -89,6 +90,8 @@ export async function rebuildPredecessorRed(input: {
       }
     }
   }
+  if (built === undefined) throw new RedRebuildError('REBUILD_RESULT_MISSING', 'rebuild produced no result');
+  return { ...built, cleanup };
 }
 
 export function readSnapshotFile(root: string, relative: string): FileSnapshot {

@@ -837,6 +837,12 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           ? state.drafts.list().filter((entry) => entry.id.startsWith(`${run.id}:`)).at(-1)
           : state.drafts.get(artifactId);
         if (artifact === undefined) return text('draft not found', null, true);
+        const existingRoles = state.drafts.snapshot().reviews
+          .filter((review) => review.artifactId === artifact.id && review.artifactDigest === artifact.digest)
+          .map((review) => review.reviewer.split(':')[0]);
+        if (role === 'primary' && existingRoles.includes('primary')) return text('PRIMARY_REVIEW_DUPLICATE', null, true);
+        if (role === 'independent' && !existingRoles.includes('primary')) return text('PRIMARY_REVIEW_REQUIRED', null, true);
+        if (role === 'independent' && existingRoles.includes('independent')) return text('INDEPENDENT_REVIEW_DUPLICATE', null, true);
         let result;
         try {
           result = await deps.review.review({ runId: run.id, artifactId: artifact.id, digest: artifact.digest, content: artifact.content, kind: artifact.kind, reviewer: role });
@@ -844,6 +850,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           return text(error instanceof Error ? error.message : String(error), null, true);
         }
         if (result.digest !== artifact.digest) return text('REVIEW_DIGEST_MISMATCH', null, true);
+        if (!result.reviewer.startsWith(`${role}:`)) return text('REVIEW_ROLE_MISMATCH', null, true);
         if (result.verdict !== 'pass' && result.verdict !== 'fail' && result.verdict !== 'blocked') return text('review verdict must be pass, fail, or blocked', null, true);
         try {
           const reviewed = state.drafts.review({ artifactId: artifact.id, artifactDigest: artifact.digest, reviewer: result.reviewer, verdict: result.verdict === 'pass' ? 'pass' : 'fail' });

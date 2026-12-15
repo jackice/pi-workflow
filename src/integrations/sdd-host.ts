@@ -76,6 +76,9 @@ export async function runSddFromConfig(input: {
   gate?: { query(): Promise<{ busy: boolean }> };
 }): Promise<SddHostResult> {
   const { config } = input;
+  if (config.reviewer === config.implementer) {
+    return { status: 'blocked', reasons: ['SDD_SELF_REVIEW_FORBIDDEN'], completed: [], approvals: [], evidence: {} };
+  }
   const evidenceRoot = path.join(input.runDir, 'sdd-evidence');
   mkdirSync(evidenceRoot, { recursive: true, mode: 0o700 });
   const baseOid = execFileSync('git', ['-C', config.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
@@ -90,7 +93,8 @@ export async function runSddFromConfig(input: {
       async delegate(): Promise<ReviewDelegationResult> {
         reviewSeq += 1;
         const outcome = await input.executeTask(config.reviewer, reviewPrompt(task, digest, packageBody), `review-${task.id}-${reviewSeq}`);
-        const attempt = outcome.ref ?? { runId: `review-${reviewSeq}`, attemptId: `attempt-${reviewSeq}` };
+        if (outcome.ref === undefined) return { status: 'failed', fresh: false, reused: false, cleanup: outcome.cleanup, attempt: { runId: 'unknown', attemptId: 'unknown' } };
+        const attempt = outcome.ref;
         if (outcome.isError) return { status: 'failed', fresh: true, reused: false, cleanup: outcome.cleanup, attempt };
         let structured: unknown;
         try { structured = extractReport(outcome.text); } catch { return { status: 'failed', fresh: true, reused: false, cleanup: outcome.cleanup, attempt, schemaDigest }; }
@@ -105,7 +109,7 @@ export async function runSddFromConfig(input: {
       verifyPackage: async (packageRef, packageDigest) => verifyReviewPackage(packageRef, packageDigest),
     });
     if (result.status !== 'accepted' || result.report === undefined || result.attempt === undefined) {
-      return { fresh: true, reused: false, cleanup: 'confirmed', verdict: 'fail', schemaValid: false, attempt: result.attempt ?? { runId: 'review-rejected', attemptId: 'review-rejected' } };
+      return { fresh: false, reused: false, cleanup: 'confirmed', verdict: 'fail', schemaValid: false, attempt: result.attempt ?? { runId: 'review-rejected', attemptId: 'review-rejected' } };
     }
     return { fresh: true, reused: false, cleanup: 'confirmed', verdict: result.report.verdict === 'pass' ? 'pass' : 'fail', schemaValid: true, attempt: result.attempt };
   };
