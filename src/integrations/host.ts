@@ -855,7 +855,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         try {
           const reviewed = state.drafts.review({ artifactId: artifact.id, artifactDigest: artifact.digest, reviewer: result.reviewer, verdict: result.verdict === 'pass' ? 'pass' : 'fail' });
           persistDrafts();
-          return text(JSON.stringify({ status: reviewed.status.state, reasons: reviewed.status.reasons, artifactId: artifact.id, reviewer: result.reviewer, verdict: result.verdict, targetDigest: artifact.digest }, null, 2), reviewed.status, reviewed.status.state === 'blocked');
+          return text(JSON.stringify({ status: reviewed.status.state, reasons: reviewed.status.reasons, artifactId: artifact.id, reviewer: result.reviewer, verdict: result.verdict, model: result.model, targetDigest: artifact.digest }, null, 2), reviewed.status, reviewed.status.state === 'blocked');
         } catch (error) {
           return text(error instanceof Error ? error.message : String(error), null, true);
         }

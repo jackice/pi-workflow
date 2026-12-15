@@ -87,6 +87,15 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
     },
     ...(plan === undefined ? {} : { plan }),
     runtime: createSubagentsRuntimePorts(pi as never),
-    ...(process.env.PI_WORKFLOW_REVIEW_MODEL === undefined ? {} : { review: createLocalReviewPort({ agentDir, model: process.env.PI_WORKFLOW_REVIEW_MODEL }) }),
+    ...(process.env.PI_WORKFLOW_REVIEW_MODEL === undefined && process.env.PI_WORKFLOW_REVIEW_MODEL_PRIMARY === undefined ? {} : {
+      review: createLocalReviewPort({
+        agentDir,
+        model: process.env.PI_WORKFLOW_REVIEW_MODEL,
+        models: {
+          ...(process.env.PI_WORKFLOW_REVIEW_MODEL_PRIMARY === undefined ? {} : { primary: process.env.PI_WORKFLOW_REVIEW_MODEL_PRIMARY }),
+          ...(process.env.PI_WORKFLOW_REVIEW_MODEL_INDEPENDENT === undefined ? {} : { independent: process.env.PI_WORKFLOW_REVIEW_MODEL_INDEPENDENT }),
+        },
+      }),
+    }),
   });
 }

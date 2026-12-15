@@ -19,6 +19,7 @@ export interface ReviewResult {
   readonly reviewer: string;
   readonly verdict: ReviewVerdict;
   readonly digest: string;
+  readonly model: string;
   readonly summary?: string;
 }
 
@@ -58,12 +59,15 @@ function reviewPrompt(input: ReviewRequest): string {
 /** Host-issued reviewer: the caller never supplies a reviewer name or verdict. */
 export function createLocalReviewPort(options: {
   agentDir: string;
-  model: string;
+  model?: string;
+  models?: { primary?: string; independent?: string };
   bin?: string;
   timeoutMs?: number;
 }): ReviewPort {
   return {
     async review(input) {
+      const model = options.models?.[input.reviewer] ?? options.model;
+      if (model === undefined) throw new Error('REVIEW_MODEL_MISSING');
       const root = mkdtempSync(path.join(tmpdir(), 'pi-review-'));
       const bin = options.bin ?? process.env.PI_BIN ?? 'pi';
       try {
@@ -73,7 +77,7 @@ export function createLocalReviewPort(options: {
           '--session-dir', path.join(root, 'sessions'),
           '--no-extensions', '--no-tools', '--no-skills',
           '--no-prompt-templates', '--no-themes', '--no-context-files',
-          '--model', options.model, '-p', reviewPrompt(input),
+            '--model', model, '-p', reviewPrompt(input),
         ], { cwd: root, env: process.env, stdio: ['ignore', 'pipe', 'pipe'] });
         let stdout = '';
         let stderr = '';
@@ -89,7 +93,7 @@ export function createLocalReviewPort(options: {
         const output = await promise;
         const parsed = parseReviewOutput(output);
         if (parsed === undefined) throw new Error('REVIEW_OUTPUT_INVALID');
-        return { reviewer: `${input.reviewer}:${randomUUID()}`, verdict: parsed.verdict, digest: input.digest, ...(parsed.summary === undefined ? {} : { summary: parsed.summary }) };
+        return { reviewer: `${input.reviewer}:${randomUUID()}`, verdict: parsed.verdict, digest: input.digest, model, ...(parsed.summary === undefined ? {} : { summary: parsed.summary }) };
       } finally {
         rmSync(root, { recursive: true, force: true });
       }

@@ -124,13 +124,29 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
       let body: unknown;
       try { body = JSON.parse(readFileSync(file, 'utf8')); } catch { blockers.push(`${item.id}:EVIDENCE_JSON_INVALID:${evidence.path}`); continue; }
       if (body === null || typeof body !== 'object') continue;
-      const record = body as { binding?: { candidateHead?: unknown }; candidateHead?: unknown; allPassed?: unknown; ok?: unknown; passed?: unknown; total?: unknown };
+      const record = body as {
+        binding?: { candidateHead?: unknown; workflowTarballSha256?: unknown; workflowBundleSha256?: unknown };
+        candidateHead?: unknown; allPassed?: unknown; ok?: unknown; passed?: unknown; total?: unknown;
+        builds?: { workflowBundleSha256?: unknown };
+      };
+      const environment = input.manifest.environment as unknown as {
+        workflowHead?: string;
+        bundles?: { workflow?: string };
+        candidate?: { workflow?: { sha256?: string } };
+      };
       const boundHead = typeof record.binding?.candidateHead === 'string' ? record.binding.candidateHead : typeof record.candidateHead === 'string' ? record.candidateHead : undefined;
-      const workflowHead = input.manifest.environment.workflowHead;
+      const workflowHead = environment.workflowHead;
       if (boundHead !== undefined && typeof workflowHead === 'string' && boundHead !== workflowHead) blockers.push(`${item.id}:EVIDENCE_CANDIDATE_MISMATCH:${evidence.path}`);
       if (record.allPassed === false || record.ok === false) blockers.push(`${item.id}:EVIDENCE_FAILED:${evidence.path}`);
+      const bundleDigest = typeof record.binding?.workflowBundleSha256 === 'string' ? record.binding.workflowBundleSha256 : typeof record.builds?.workflowBundleSha256 === 'string' ? record.builds.workflowBundleSha256 : undefined;
+      const expectedBundle = environment.bundles?.workflow;
+      if (bundleDigest !== undefined && typeof expectedBundle === 'string' && bundleDigest !== expectedBundle) blockers.push(`${item.id}:EVIDENCE_BUNDLE_MISMATCH:${evidence.path}`);
+      const tarballDigest = typeof record.binding?.workflowTarballSha256 === 'string' ? record.binding.workflowTarballSha256 : undefined;
+      const expectedTarball = environment.candidate?.workflow?.sha256;
+      if (tarballDigest !== undefined && typeof expectedTarball === 'string' && tarballDigest !== expectedTarball) blockers.push(`${item.id}:EVIDENCE_TARBALL_MISMATCH:${evidence.path}`);
       if (item.id === 'H7-02') {
         if (boundHead === undefined) blockers.push(`H7-02:EVIDENCE_UNBOUND:${evidence.path}`);
+        if (bundleDigest === undefined) blockers.push(`H7-02:EVIDENCE_BUNDLE_UNBOUND:${evidence.path}`);
         const positive = record.allPassed === true || record.ok === true
           || (typeof record.passed === 'number' && typeof record.total === 'number' && record.total > 0 && record.passed === record.total);
         if (!positive) blockers.push(`H7-02:EVIDENCE_NOT_POSITIVE:${evidence.path}`);
