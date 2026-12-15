@@ -776,6 +776,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       }
       if (action === 'submit_artifact') {
         const kind = typeof params.kind === 'string' ? params.kind : 'plan';
+        if (!['spec', 'plan', 'investigation', 'review', 'writing'].includes(kind)) return text(`unsupported artifact kind: ${kind}`, null, true);
         const content = typeof params.content === 'string' ? params.content : '';
         if (content.length === 0 || Buffer.byteLength(content, 'utf8') > 256 * 1024) return text('artifact content must be 1..256KiB', null, true);
         if (state.approvalStore === undefined || state.drafts === undefined) return text('approvals are unavailable', null, true);
@@ -861,7 +862,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         try {
           const reviewed = state.drafts.review({ artifactId: artifact.id, artifactDigest: artifact.digest, reviewer: result.reviewer, verdict: result.verdict === 'pass' ? 'pass' : 'fail' });
           persistDrafts();
-          return text(JSON.stringify({ status: reviewed.status.state, reasons: reviewed.status.reasons, artifactId: artifact.id, reviewer: result.reviewer, verdict: result.verdict, model: result.model, targetDigest: artifact.digest }, null, 2), reviewed.status, reviewed.status.state === 'blocked');
+          return text(JSON.stringify({ status: reviewed.status.state, reasons: reviewed.status.reasons, artifactId: artifact.id, reviewer: result.reviewer, verdict: result.verdict, summary: result.summary, model: result.model, targetDigest: artifact.digest }, null, 2), reviewed.status, reviewed.status.state === 'blocked');
         } catch (error) {
           return text(error instanceof Error ? error.message : String(error), null, true);
         }
