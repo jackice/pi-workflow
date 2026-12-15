@@ -700,7 +700,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
   pi.registerTool({
     name: WORKFLOW_TOOL,
     label: 'Workflow',
-    description: 'Managed engineering workflow actions (no approvals, no force-done). Actions include status, advance, submit_artifact, run_check (checkId), review_artifact.',
+    description: 'Managed engineering workflow actions (no approvals, no force-done). Actions include status, advance, submit_artifact, run_check (checkId), review_artifact, review_latest.',
     parameters: {
       type: 'object',
       properties: {
