@@ -1,31 +1,31 @@
 {
   "binding": {
-    "candidateHead": "7c15bf1296c7f5abc1ab4060d35ba5173a604ada",
-    "workflowTarballSha256": "26500c529482cf12f1279a937664b384cd83bc6f81a5445f3eb606e80cdcd989",
-    "workflowBundleSha256": "3444a69b80c9f0f32cac795392b4aedc4aa203c7b9ecf79faefbd5bff633c6e4",
+    "candidateHead": "08700f637f60551bf9bcc395635898f34c95465f",
+    "workflowTarballSha256": "f756dd09647798231aaee58238602fbcc48393ca692276a168014d553f44d203",
+    "workflowBundleSha256": "2e861aa868d80aa6ddc016453e565b526740ccd9ebb4542263add7dd9baf5983",
     "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "generatedAt": "2026-12-15T00:45:26.377Z",
-  "model": "openai-codex/gpt-6-luna",
-  "runId": "ba32722b-544a-4117-813e-544efa6b3c95",
+  "generatedAt": "2026-12-15T03:35:57.172Z",
+  "model": "gpt5-proxy/gpt-6.1-sol",
+  "runId": "c290da5f-a40d-45f8-bfb2-9d373b597b27",
   "primary": {
-    "model": "openai-codex/gpt-6-luna",
-    "verdict": "fail",
-    "contentHash": "2e491d7d3ed84a3c6782f4469abe24bfea16fae3781580e65990977268d07d6a",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"Unable to review the frozen artifact because no file-inspection tools are available.\",\"findings\":[]}"
-  },
-  "independent": {
-    "model": "openai-codex/gpt-6.1-sol",
+    "model": "gpt5-proxy/gpt-6.1-sol",
     "verdict": "pass",
     "contentHash": "2e491d7d3ed84a3c6782f4469abe24bfea16fae3781580e65990977268d07d6a",
-    "text": "{\"verdict\":\"pass\",\"summary\":\"The artifact requires backing up local state and explicit offline confirmation before recovery. Implementation enforcement is not shown.\",\"findings\":[]}"
+    "text": "{\"verdict\":\"pass\",\"summary\":\"The artifact requires backing up local state and obtaining explicit offline confirmation before recovery.\",\"findings\":[]}"
+  },
+  "independent": {
+    "model": "gpt5-proxy/gpt-6.1-terra",
+    "verdict": "pass",
+    "contentHash": "2e491d7d3ed84a3c6782f4469abe24bfea16fae3781580e65990977268d07d6a",
+    "text": "{\"verdict\":\"pass\",\"summary\":\"The artifact specifies both backing up local state and requiring explicit offline confirmation before recovery.\",\"findings\":[]}"
   },
   "toolResults": [
-    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"ba32722b-544a-4117-813e-544efa6b3c95:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
-    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"ba32722b-544a-4117-813e-544efa6b3c95:draft\",\n  \"reviewer\": \"primary\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}",
-    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"ba32722b-544a-4117-813e-544efa6b3c95:draft\",\n  \"reviewer\": \"independent\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}"
+    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"c290da5f-a40d-45f8-bfb2-9d373b597b27:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
+    "{\n  \"status\": \"draft\",\n  \"reasons\": [\n    \"DUAL_PASS_REVIEW_REQUIRED\"\n  ],\n  \"artifactId\": \"c290da5f-a40d-45f8-bfb2-9d373b597b27:draft\",\n  \"reviewer\": \"primary\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}",
+    "{\n  \"status\": \"reviewed\",\n  \"reasons\": [],\n  \"artifactId\": \"c290da5f-a40d-45f8-bfb2-9d373b597b27:draft\",\n  \"reviewer\": \"independent\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}"
   ],
   "state": {
     "status": "ready",

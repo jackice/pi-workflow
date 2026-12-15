@@ -16,7 +16,7 @@ const checks = {
   noExecutableLegacySddCommand: !grep("registerCommand\\(['\"]sdd", workflowSrc),
   noLegacyTaskFields: !grep('\\b(deliveryId|nodeId)\\s*:', workflowSrc),
 };
-const architecture = { generatedAt: new Date().toISOString(), candidateHead: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), checks, allPassed: Object.values(checks).every(Boolean) };
+const architecture = { generatedAt: new Date().toISOString(), candidateHead: process.env.H7_CANDIDATE_HEAD ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), checks, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(out, 'architecture.json'), `${JSON.stringify(architecture, null, 2)}\n`);
 const performance = await runBenchmark({});
 writeFileSync(path.join(out, 'performance.json'), `${JSON.stringify(performance, null, 2)}\n`);

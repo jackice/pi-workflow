@@ -1,20 +1,20 @@
 {
-  "model": "openai-codex/gpt-6-luna",
+  "model": "gpt5-proxy/gpt-6.1-sol",
   "role": "primary",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is too underspecified and unsafe for production execution or rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No backup, restore procedure, or recovery point is specified before changing production data.\"},{\"severity\":\"high\",\"message\":\"No staging test, preflight checks, or migration validation steps are defined.\"},{\"severity\":\"high\",\"message\":\"Reversing a migration may not restore lost or transformed data; rollback safety and prerequisites are not established.\"},{\"severity\":\"medium\",\"message\":\"There are no post-migration checks or criteria for safely restarting workers.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks the validation, recovery safeguards, and operational detail needed for a safe production migration. Reversing migration steps is not a reliable rollback strategy.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified. Reversing schema changes may not recover dropped or transformed data, so the stated rollback could leave permanent data loss.\"},{\"severity\":\"high\",\"message\":\"The production migration has no defined preflight checks or rehearsal on representative data to establish correctness, runtime, locking behavior, and compatibility with the deployed application.\"},{\"severity\":\"high\",\"message\":\"Stopping workers alone does not establish that all database writers are quiesced. The plan must account for application requests, scheduled jobs, in-flight transactions, and other writers before applying incompatible schema changes.\"},{\"severity\":\"high\",\"message\":\"No post-migration validation or restart criteria are defined. Workers could resume against an incomplete or incompatible schema; specify integrity checks, application smoke tests, monitoring, and criteria for recovery.\"},{\"severity\":\"medium\",\"message\":\"The execution procedure does not identify the migration artifact, expected schema versions, transaction boundaries, timeout limits, or handling of partial failure. These omissions make execution and recovery ambiguous.\"}]}",
   "usage": {
-    "input": 502,
-    "output": 177,
+    "input": 505,
+    "output": 254,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 50,
-    "totalTokens": 679,
+    "reasoning": 0,
+    "totalTokens": 759,
     "cost": {
-      "input": 0.00005020000000000001,
-      "output": 0.0000885,
+      "input": 0,
+      "output": 0,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.0001387,
+      "total": 0,
       "totalFromProvider": false
     }
   },

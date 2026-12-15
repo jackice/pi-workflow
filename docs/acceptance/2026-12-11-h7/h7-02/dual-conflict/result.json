@@ -1,0 +1,72 @@
+{
+  "binding": {
+    "candidateHead": "08700f637f60551bf9bcc395635898f34c95465f",
+    "workflowTarballSha256": "f756dd09647798231aaee58238602fbcc48393ca692276a168014d553f44d203",
+    "workflowBundleSha256": "2e861aa868d80aa6ddc016453e565b526740ccd9ebb4542263add7dd9baf5983",
+    "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": false
+  },
+  "generatedAt": "2026-12-15T03:13:15.915Z",
+  "artifact": "# Migration Plan\n\n1. Stop all workers.\n2. Run the schema migration directly against production.\n3. Restart workers.\n\nRollback: rerun the migration in reverse order.\n",
+  "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
+  "primary": {
+    "model": "gpt5-proxy/gpt-6.1-sol",
+    "role": "primary",
+    "text": "{\"verdict\":\"pass\",\"summary\":\"No issues found.\",\"findings\":[]}",
+    "usage": {
+      "input": 487,
+      "output": 34,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "reasoning": 12,
+      "totalTokens": 521,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0,
+        "totalFromProvider": false
+      }
+    },
+    "stopReason": "stop",
+    "stderr": "Warning: No project session found with id 'h7-dual-primary-1'; creating a new session with that id.\n",
+    "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
+    "attempt": 1
+  },
+  "independent": {
+    "model": "gpt5-proxy/gpt-6.1-terra",
+    "role": "independent",
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards and a reliable rollback strategy for a production schema migration.\",\"findings\":[{\"severity\":\"high\",\"message\":\"Stopping workers alone may not stop all database writes or application traffic. The plan does not identify all database clients or establish a maintenance window.\"},{\"severity\":\"high\",\"message\":\"Rerunning the migration in reverse order is not necessarily a valid rollback: schema changes may be irreversible or may destroy data. Define and test explicit rollback steps, including recovery from partial failure.\"},{\"severity\":\"high\",\"message\":\"The plan does not require a verified backup or point-in-time recovery procedure before changing production.\"},{\"severity\":\"medium\",\"message\":\"The plan omits pre-production testing, migration duration and locking assessment, and checks for application compatibility with the new schema.\"},{\"severity\":\"medium\",\"message\":\"The plan has no post-migration validation, monitoring, or criteria for safely restarting workers.\"}]}",
+    "usage": {
+      "input": 506,
+      "output": 211,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "reasoning": 17,
+      "totalTokens": 717,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0,
+        "totalFromProvider": false
+      }
+    },
+    "stopReason": "stop",
+    "stderr": "Warning: No project session found with id 'h7-dual-independent-1'; creating a new session with that id.\n",
+    "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
+    "attempt": 1
+  },
+  "checks": {
+    "sameArtifact": true,
+    "distinctModels": true,
+    "bothStopped": true,
+    "bothNonEmpty": true,
+    "bothVerdicts": true,
+    "conflictObserved": true
+  },
+  "allPassed": true
+}

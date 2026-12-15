@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "schema": "h7-packed-sdd@1",
+  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+  "results": [
+    {
+      "name": "feature-simple",
+      "status": "failed",
+      "reasons": [
+        "REVIEW_NOT_ELIGIBLE:task-a"
+      ],
+      "playbookId": "feature-standard",
+      "a22GateBusyBlocked": false,
+      "completed": [],
+      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-laCzNv/subagents/runtime-v2/worktrees/21175658-79c7-506b-928d-4c80ccd0c392",
+      "resultFile": "result-1797301732353.json",
+      "result": {
+        "status": "failed",
+        "reasons": [
+          "REVIEW_NOT_ELIGIBLE:task-a"
+        ],
+        "completed": [],
+        "approvals": [
+          {
+            "kind": "scope",
+            "targetDigest": "9371014ca3e1a574fc5428998c48bcc6106f20e3170e0d460d7cec5337749ed5",
+            "revision": 1
+          },
+          {
+            "kind": "spec",
+            "targetDigest": "feb99a17765ec1c2f5092d14a777fccdbb7d8f5229d912755f9ad65b63e92be9",
+            "revision": 1
+          },
+          {
+            "kind": "plan",
+            "targetDigest": "9cc88957e94a00ae9e4018e49a22ac9f82ecd5d4a998621f8a2ceced91334e88",
+            "revision": 1
+          },
+          {
+            "kind": "check-manifest",
+            "targetDigest": "a43674c439bb7f01e4bc20775e5f016c20c912da41dc359ff5d83cf4b8919da4",
+            "revision": 1
+          }
+        ],
+        "evidence": {}
+      },
+      "usage": {
+        "mainModel": {
+          "input": 2104,
+          "output": 192,
+          "cacheRead": 1408,
+          "cacheWrite": 0,
+          "totalTokens": 3704,
+          "cost": 0
+        },
+        "nestedTasks": {
+          "modelRequests": 10,
+          "input": 6272,
+          "output": 2302,
+          "cacheRead": 15360
+        }
+      },
+      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-laCzNv"
+    }
+  ],
+  "ok": false,
+  "generatedAt": "2026-12-15T02:28:56.378Z",
+  "builds": {
+    "workflowBundleSha256": "2e861aa868d80aa6ddc016453e565b526740ccd9ebb4542263add7dd9baf5983",
+    "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
+    "gateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "approvalGate": "packed"
+  },
+  "candidateHead": "08700f637f60551bf9bcc395635898f34c95465f",
+  "transcripts": {
+    "feature-simple": "058c21c9c57a473f5dac2f053a27966a1f794f4a482532cd74807636f89c512e"
+  }
+}

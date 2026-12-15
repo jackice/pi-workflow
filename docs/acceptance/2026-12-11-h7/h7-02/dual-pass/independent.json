@@ -1,20 +1,20 @@
 {
-  "model": "openai-codex/gpt-6.1-sol",
+  "model": "gpt5-proxy/gpt-6.1-terra",
   "role": "independent",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production schema change and a reliable rollback procedure.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No migration details, staging rehearsal, or compatibility checks are provided to establish that the change is safe.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not address other database clients or in-flight work; no drain procedure or controls for concurrent access are specified.\"},{\"severity\":\"high\",\"message\":\"Reversing migration order is not a sufficient rollback strategy: changes may be irreversible or lose data. Define tested rollback steps, backups, and recovery procedures.\"},{\"severity\":\"high\",\"message\":\"No preflight checks, post-migration validation, rollback triggers, or criteria for safely restarting workers are defined.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is unsafe to execute as written: it lacks migration details, validation, and a reliable rollback procedure.\",\"findings\":[{\"severity\":\"high\",\"message\":\"Running an unspecified schema migration directly against production without a tested procedure, backup, or recovery plan risks data loss and prolonged downtime.\"},{\"severity\":\"high\",\"message\":\"Rerunning the migration in reverse order is not necessarily a valid rollback; schema and data changes may be irreversible. A tested rollback or restore procedure is required.\"},{\"severity\":\"high\",\"message\":\"Stopping workers alone may not stop application writes or other database clients, leaving the migration exposed to concurrent access and compatibility failures.\"},{\"severity\":\"medium\",\"message\":\"The plan has no preflight checks, deployment coordination, post-migration validation, or criteria for safely restarting workers.\"}]}",
   "usage": {
-    "input": 505,
-    "output": 157,
+    "input": 506,
+    "output": 190,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 0,
-    "totalTokens": 662,
+    "reasoning": 17,
+    "totalTokens": 696,
     "cost": {
-      "input": 0.00101,
-      "output": 0.00157,
+      "input": 0,
+      "output": 0,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.00258,
+      "total": 0,
       "totalFromProvider": false
     }
   },

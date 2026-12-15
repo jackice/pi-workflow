@@ -1,4 +1,4 @@
-# H7-03 Review Handoff (candidate cbd1455)
+# H7-03 Review Handoff (candidate 08700f6)
 
 ## 目标
 
@@ -11,7 +11,7 @@
 
 ## 范围
 
-- candidate gitHead：`cbd1455585c9c0eb023c4250dd382772edfb47d7`
+- candidate gitHead：`08700f6585c9c0eb023c4250dd382772edfb47d7`
 - workflow tarball：`12e950aa8adc19688ed3df26ad43660aaf21a0a1f9879edaea9f68f7ef5b3269`
 - workflow bundle：`dbe3c9a1d0bbb00a2aa421e9239196c1992627513cd59064fba391a65386c051`
 - subagents：`ccb276fda6133614c990ea555b72ab1308a55f1a41650eb7f7d55ee00bf5b349`

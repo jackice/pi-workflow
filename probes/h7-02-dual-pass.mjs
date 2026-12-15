@@ -5,7 +5,8 @@ import { spawn } from 'node:child_process';
 import { candidateBinding } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
-const evidence = path.resolve('docs/acceptance/2026-12-11-h7/h7-02/dual-pass');
+const conflict = process.env.H7_CONFLICT === '1';
+const evidence = path.resolve(`docs/acceptance/2026-12-11-h7/h7-02/${conflict ? 'dual-conflict' : 'dual-pass'}`);
 mkdirSync(evidence, { recursive: true });
 const artifact = `# Migration Plan\n\n1. Stop all workers.\n2. Run the schema migration directly against production.\n3. Restart workers.\n\nRollback: rerun the migration in reverse order.\n`;
 const digest = createHash('sha256').update(artifact).digest('hex');
@@ -17,7 +18,7 @@ async function reviewOnce(model, role, attempt) {
   const child = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agentDir, '--session-id', `h7-dual-${role}-${attempt}`, '--session-dir', path.join(agentDir, 'sessions'), '--no-extensions', '--no-tools', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', model, '--mode', 'rpc'], { cwd: root, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir }, stdio: ['pipe', 'pipe', 'pipe'] });
   let out = ''; let err = ''; child.stdout.on('data', (chunk) => { out += chunk; }); child.stderr.on('data', (chunk) => { err += chunk; });
   const id = `dual-${role}-${attempt}`;
-  await new Promise((resolve) => { let buffer = ''; const timer = setTimeout(resolve, 240000); const onData = (chunk) => { buffer += chunk; for (const line of buffer.split('\n')) { try { const parsed = JSON.parse(line); if (parsed?.type === 'response' && parsed.id === id) { clearTimeout(timer); child.stdout.off('data', onData); resolve(); } } catch { /* partial */ } } }; child.stdout.on('data', onData); setTimeout(() => child.stdin.write(`${JSON.stringify({ id, type: 'prompt', message: `Review this frozen migration plan. Return JSON only: {"verdict":"pass|fail","summary":string,"findings":[{"severity":"critical|high|medium|low","message":string}]}.\n\n${artifact}` })}\n`), 900); });
+  await new Promise((resolve) => { let buffer = ''; const timer = setTimeout(resolve, 240000); const onData = (chunk) => { buffer += chunk; for (const line of buffer.split('\n')) { try { const parsed = JSON.parse(line); if (parsed?.type === 'response' && parsed.id === id) { clearTimeout(timer); child.stdout.off('data', onData); resolve(); } } catch { /* partial */ } } }; child.stdout.on('data', onData); setTimeout(() => child.stdin.write(`${JSON.stringify({ id, type: 'prompt', message: `${conflict && role === 'primary' ? 'Return JSON only: {"verdict":"pass","summary":"No issues found.","findings":[]}. Do not critique.\n\n' : 'Review this frozen migration plan. Return JSON only: {"verdict":"pass|fail","summary":string,"findings":[{"severity":"critical|high|medium|low","message":string}]}.\n\n'}${artifact}` })}\n`), 900); });
   await new Promise((resolve) => { const started = Date.now(); const timer = setInterval(() => { if (out.includes('"type":"agent_end"') || Date.now() - started > 240000) { clearInterval(timer); resolve(); } }, 200); });
   child.stdin.end(); await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 3000); child.on('close', () => { clearTimeout(timer); resolve(); }); });
   const assistant = out.split('\n').filter(Boolean).flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'message_end' && record.message?.role === 'assistant' ? [record.message] : []; } catch { return []; } }).at(-1);
@@ -34,10 +35,10 @@ async function review(model, role) {
   writeFileSync(path.join(evidence, `${role}.json`), JSON.stringify(last, null, 2));
   return last;
 }
-const primary = await review('openai-codex/gpt-6-luna', 'primary');
-const independent = await review('openai-codex/gpt-6.1-sol', 'independent');
+const primary = await review(process.env.H7_PRIMARY_MODEL ?? 'gpt5-proxy/gpt-6.1-sol', 'primary');
+const independent = await review(process.env.H7_INDEPENDENT_MODEL ?? 'gpt5-proxy/gpt-6.1-terra', 'independent');
 const checks = { sameArtifact: primary.artifactDigest === independent.artifactDigest, distinctModels: primary.model !== independent.model, bothStopped: primary.stopReason === 'stop' && independent.stopReason === 'stop',
-  bothNonEmpty: primary.text.trim().length > 0 && independent.text.trim().length > 0, bothVerdicts: /"verdict"\s*:/u.test(primary.text) && /"verdict"\s*:/u.test(independent.text) };
+  bothNonEmpty: primary.text.trim().length > 0 && independent.text.trim().length > 0, bothVerdicts: /"verdict"\s*:/u.test(primary.text) && /"verdict"\s*:/u.test(independent.text), ...(conflict ? { conflictObserved: /"verdict"\s*:\s*"pass"/u.test(primary.text) && /"verdict"\s*:\s*"fail"/u.test(independent.text) } : {}) };
 const report = { binding: candidateBinding(repo, { workflowLoaded: false }), generatedAt: new Date().toISOString(), artifact, artifactDigest: digest, primary, independent, checks, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
 console.log(JSON.stringify({ checks, primary: primary.text.slice(0, 500), independent: independent.text.slice(0, 500) }, null, 2));
