@@ -75,9 +75,13 @@ export async function runSerialSdd(input: {
   }
   if (reasons.length > 0) return { status: 'blocked', reasons, completed: [], evidence: {} };
 
-  const runCheckPort = async (definition: CheckDefinition): Promise<CheckRunEvidence> => input.ports.managedCheck === undefined
-    ? runCheck({ definition, root: input.root })
-    : runManagedCheck({ definition, root: input.root, lease: input.ports.managedCheck.lease, claim: input.ports.managedCheck.claim, ...(input.ports.managedCheck.persist === undefined ? {} : { persist: input.ports.managedCheck.persist }) });
+  if (input.ports.managedCheck === undefined) return { status: 'blocked', reasons: ['MANAGED_CHECK_REQUIRED'], completed: [], evidence: {} };
+  const runCheckPort = async (definition: CheckDefinition): Promise<CheckRunEvidence> => runManagedCheck({
+    definition, root: input.root,
+    lease: input.ports.managedCheck!.lease,
+    claim: input.ports.managedCheck!.claim,
+    ...(input.ports.managedCheck!.persist === undefined ? {} : { persist: input.ports.managedCheck!.persist }),
+  });
   const baseline = captureGitBaseline(input.root);
   const baseOid = execFileSync('git', ['-C', input.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   const completed: string[] = [];

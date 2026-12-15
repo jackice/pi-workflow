@@ -11,7 +11,7 @@ import { buildReviewPackage, verifyReviewPackage } from '../evidence/review-pack
 import { reviewSchemaDigest } from '../evidence/review-schema.ts';
 import { createRedRebuildPort } from '../execution/red-rebuild.ts';
 import type { SerialSddPorts, SddReviewOutcome } from '../execution/serial-sdd.ts';
-import type { ManagedCheckClaimPort, ManagedCheckLeasePort } from '../execution/managed-check.ts';
+import { runManagedCheck, type ManagedCheckClaimPort, type ManagedCheckLeasePort } from '../execution/managed-check.ts';
 
 export interface SddHostConfig {
   readonly root: string;
@@ -127,7 +127,17 @@ export async function runSddFromConfig(input: {
     async review({ task, package: pkg }) {
       return delegateReview(task, pkg.ref, pkg.digest, packageBodies.get(pkg.digest) ?? '');
     },
-    rebuildSuccessorRed: createRedRebuildPort({ agentDir: input.agentDir }),
+    rebuildSuccessorRed: createRedRebuildPort({
+      agentDir: input.agentDir,
+      ...(input.managedCheck === undefined ? {} : {
+        checkRunner: (definition, root) => runManagedCheck({
+          definition, root,
+          lease: input.managedCheck!.lease,
+          claim: input.managedCheck!.claim,
+          ...(input.managedCheck!.persist === undefined ? {} : { persist: input.managedCheck!.persist }),
+        }),
+      }),
+    }),
     integrationCheck: config.integrationCheck,
     ...(input.managedCheck === undefined ? {} : { managedCheck: input.managedCheck }),
     async finalReview({ packages }) {

@@ -24,7 +24,7 @@ try {
   await rpc('Call the workflow tool exactly once with action "submit_artifact", kind "writing", content "# Offline Recovery\\n\\nBack up local state. Require explicit offline confirmation before recovery. Never replay unknown executions.". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
   steps.push({ name: 'artifact' });
   const submittedDigest = out.split('\n').flatMap((line) => { try { const record = JSON.parse(line); if (record?.type !== 'tool_execution_end' || record.toolName !== 'workflow') return []; try { const body = JSON.parse(String(record.result?.content?.[0]?.text ?? '')); return typeof body?.targetDigest === 'string' ? [body.targetDigest] : []; } catch { return []; } } catch { return []; } }).at(-1);
-  await rpc('Call the workflow tool exactly once with arguments {"action":"review_latest","reviewer":"primary","verdict":"pass"}. Do not call other tools. After it returns, reply DONE.'); await waitSettled();
+  await rpc('Call the workflow tool exactly once with arguments {"action":"review","reviewer":"primary"}. Do not call other tools. After it returns, reply DONE.'); await waitSettled();
   if (!out.includes('reviewed')) throw new Error('LONG_CHECK_REVIEW_FAILED');
   steps.push({ name: 'review' });
   await rpc('Call the workflow tool exactly once with action "advance". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
@@ -33,7 +33,7 @@ try {
   steps.push({ name: 'check' });
   await rpc('Call the workflow tool exactly once with action "advance". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
   steps.push({ name: 'advance-2' });
-} finally { child.stdin.end(); await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2000); child.on('close', () => { clearTimeout(timer); resolve(); }); }); }
+} catch (error) { writeFileSync(path.join(evidence, 'failed-stdout.txt'), `${out}\n---STDERR---\n${err}`); throw error; } finally { child.stdin.end(); await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2000); child.on('close', () => { clearTimeout(timer); resolve(); }); }); }
 const runs = existsSync(runsRoot) ? readdirSync(runsRoot) : []; const runId = runs[0];
 const state = runId === undefined ? undefined : JSON.parse(readFileSync(path.join(runsRoot, runId, 'state.json'), 'utf8')).state;
 const artifacts = runId === undefined || !existsSync(path.join(runsRoot, runId, 'artifacts')) ? [] : readdirSync(path.join(runsRoot, runId, 'artifacts'));

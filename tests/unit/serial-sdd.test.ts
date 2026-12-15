@@ -39,10 +39,32 @@ function ports(overrides: Partial<SerialSddPorts> = {}) {
     async review() { reviewCalls += 1; return pass(); },
     integrationCheck: { ...check('integration'), phase: 'integration', redExpectedExitCodes: undefined } as unknown as CheckDefinition,
     async finalReview() { return pass(); },
+    managedCheck: {
+      lease: { async acquire() { return { leaseId: 'lease', token: 'lease-token' }; }, async release() { return true; } },
+      claim: { async acquire() { return { claimRef: 'claim', token: 'claim-token' }; }, async release() {} },
+    },
     ...overrides,
   };
   return { base, reviewCalls: () => reviewCalls };
 }
+
+test('[H7-05] serial SDD fails closed without managed check ports', async () => {
+  const dir = repo();
+  try {
+    const p = ports();
+    const { managedCheck: _managedCheck, ...base } = p.base;
+    const result = await runSerialSdd({
+      root: dir,
+      tasks: [{ task: task('t1'), redCheck: check('red'), greenCheck: check('green') }],
+      allowedPaths: ['calc.js', 'calc.fixed.js'],
+      ports: base,
+    });
+    assert.equal(result.status, 'blocked');
+    assert.match(result.reasons.join(','), /MANAGED_CHECK_REQUIRED/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 test('[H3-03] serial SDD runs task loop in dependency order with real checks', async () => {
   const dir = repo();

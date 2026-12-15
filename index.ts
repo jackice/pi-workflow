@@ -14,6 +14,7 @@ import { createHash } from 'node:crypto';
 import type { GateContext } from './src/core/gates.ts';
 import { createPackedPlanPorts } from './src/integrations/packed-plan.ts';
 import { createSubagentsRuntimePorts } from './src/integrations/runtime-ports.ts';
+import { createLocalReviewPort } from './src/execution/review-port.ts';
 import { createGateClient } from './src/integrations/gate.ts';
 import { runH2E2E } from './src/integrations/e2e.ts';
 
@@ -86,5 +87,6 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
     },
     ...(plan === undefined ? {} : { plan }),
     runtime: createSubagentsRuntimePorts(pi as never),
+    ...(process.env.PI_WORKFLOW_REVIEW_MODEL === undefined ? {} : { review: createLocalReviewPort({ agentDir, model: process.env.PI_WORKFLOW_REVIEW_MODEL }) }),
   });
 }

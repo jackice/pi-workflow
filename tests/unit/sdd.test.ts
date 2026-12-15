@@ -54,6 +54,10 @@ function ports(dir: string): SerialSddPorts {
     async review() { return pass(); },
     integrationCheck: { ...check, phase: 'integration' } as CheckDefinition,
     async finalReview() { return pass(); },
+    managedCheck: {
+      lease: { async acquire() { return { leaseId: 'lease', token: 'lease-token' }; }, async release() { return true; } },
+      claim: { async acquire() { return { claimRef: 'claim', token: 'claim-token' }; }, async release() {} },
+    },
   };
 }
 

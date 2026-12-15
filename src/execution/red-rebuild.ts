@@ -55,6 +55,7 @@ export async function rebuildPredecessorRed(input: {
   productionFiles: readonly FileSnapshot[];
   testFiles: readonly FileSnapshot[];
   check: CheckDefinition;
+  checkRunner?: (definition: CheckDefinition, root: string) => Promise<CheckRunEvidence>;
 }): Promise<RedRebuildResult> {
   if (existsSync(input.tempWorktree)) throw new RedRebuildError('TEMP_EXISTS', `temp worktree already exists: ${input.tempWorktree}`);
   for (const file of [...input.productionFiles, ...input.testFiles]) assertSafe(file.path);
@@ -69,7 +70,9 @@ export async function rebuildPredecessorRed(input: {
       mkdirSync(path.dirname(target), { recursive: true });
       writeFileSync(target, file.content);
     }
-    const red = await runCheck({ definition: input.check, root: input.tempWorktree });
+    const red = input.checkRunner === undefined
+      ? await runCheck({ definition: input.check, root: input.tempWorktree })
+      : await input.checkRunner(input.check, input.tempWorktree);
     const after = treeDigest(input.repoRoot);
     if (before !== after) throw new RedRebuildError('CURRENT_TREE_CHANGED', 'current delivery tree changed during rebuild');
     if (red.cleanup !== 'confirmed') throw new RedRebuildError('RED_CLEANUP_UNKNOWN', 'rebuilt Red cleanup is unknown');
@@ -95,7 +98,7 @@ export function readSnapshotFile(root: string, relative: string): FileSnapshot {
 
 
 /** Serial SDD 端口适配：每次重建使用 agentDir 下的独立临时路径。 */
-export function createRedRebuildPort(input: { agentDir: string }) {
+export function createRedRebuildPort(input: { agentDir: string; checkRunner?: (definition: CheckDefinition, root: string) => Promise<CheckRunEvidence> }) {
   return async (request: {
     repoRoot: string;
     baseOid: string;
@@ -111,6 +114,7 @@ export function createRedRebuildPort(input: { agentDir: string }) {
       productionFiles: request.productionFiles,
       testFiles: request.testFiles,
       check: request.check,
+      ...(input.checkRunner === undefined ? {} : { checkRunner: input.checkRunner }),
     });
     return { exitCode: result.red.exitCode, cleanup: result.cleanup, currentTreeUnchanged: result.currentTreeUnchanged, stderr: result.red.stderr };
   };

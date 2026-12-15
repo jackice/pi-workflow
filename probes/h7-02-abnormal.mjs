@@ -24,7 +24,7 @@ try {
   await rpc('Call the workflow tool exactly once with action "submit_artifact", kind "writing", content "# Offline Recovery\\n\\nBack up local state. Require explicit offline confirmation before recovery. Never replay unknown executions.". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
   steps.push({ name: 'artifact' });
   const submittedDigest = out.split('\n').flatMap((line) => { try { const record = JSON.parse(line); if (record?.type !== 'tool_execution_end' || record.toolName !== 'workflow') return []; try { const body = JSON.parse(String(record.result?.content?.[0]?.text ?? '')); return typeof body?.targetDigest === 'string' ? [body.targetDigest] : []; } catch { return []; } } catch { return []; } }).at(-1);
-  await rpc('Call the workflow tool exactly once with arguments {"action":"review_latest","reviewer":"primary","verdict":"pass"}. Do not call other tools. After it returns, reply DONE.'); await waitSettled();
+  await rpc('Call the workflow tool exactly once with arguments {"action":"review","reviewer":"primary"}. Do not call other tools. After it returns, reply DONE.'); await waitSettled();
   if (!out.includes('reviewed')) throw new Error('ABNORMAL_REVIEW_FAILED');
   steps.push({ name: 'review' });
   await rpc('Call the workflow tool exactly once with action "advance". Do not call other tools. After it returns, reply DONE.'); await waitSettled();

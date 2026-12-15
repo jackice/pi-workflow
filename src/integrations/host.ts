@@ -8,6 +8,7 @@ import { WorkflowStore } from '../storage/store.ts';
 import { ControllerLock } from '../storage/controller-lock.ts';
 import { execFileSync } from 'node:child_process';
 import type { HostRuntimeOwner, HostRuntimePorts, HostRuntimeWorkspace } from './runtime-ports.ts';
+import type { ReviewPort } from '../execution/review-port.ts';
 import type { PlanCoverageSpec } from '../plan/coverage.ts';
 import { runCommandPlan, type CommandPlanResult, type PlanDelegationPort, type PlanLeasePort } from '../plan/runner.ts';
 import { evaluateGates, type GateCheckEvidence, type GateContext } from '../core/gates.ts';
@@ -157,6 +158,8 @@ export interface WorkflowHostDeps {
   /** true=始终 Annotate；'auto'=按风险/内容复杂度；缺省 native。 */
   annotate?: boolean | 'auto';
   runtime?: HostRuntimePorts | undefined;
+  /** H7-05：host 签发的独立评审端口；缺省时 review 动作失败而不是接受调用方 verdict。 */
+  review?: ReviewPort | undefined;
   /** H2-06 fixture：自动 Bug Fix 的真实执行端口；缺省不伪造完成。 */
   autoBugFixAvailable?: ((ctx: HostContext) => boolean) | undefined;
   autoBugFix?: ((ctx: HostContext, run: WorkflowRun) => Promise<{ status: 'completed' | 'failed'; reasons: readonly string[]; evidenceIds?: readonly string[]; gateContext?: GateContext }>) | undefined;
@@ -700,7 +703,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
   pi.registerTool({
     name: WORKFLOW_TOOL,
     label: 'Workflow',
-    description: 'Managed engineering workflow actions (no approvals, no force-done). Actions include status, advance, submit_artifact, run_check (checkId), review_artifact, review_latest.',
+    description: 'Managed engineering workflow actions (no approvals, no force-done). Actions include status, advance, submit_artifact, run_check (checkId), review (host-executed independent review).',
     parameters: {
       type: 'object',
       properties: {
@@ -712,12 +715,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         kind: { type: 'string' },
         content: { type: 'string' },
         artifactId: { type: 'string' },
-        reviewer: { type: 'string' },
-        verdict: { type: 'string', enum: ['pass', 'fail', 'blocked'] },
+        reviewer: { type: 'string', enum: ['primary', 'independent'] },
         data: { type: 'object' },
         path: { type: 'string' },
         checkId: { type: 'string' },
-        targetDigest: { type: 'string' },
       },
       required: ['action'],
       additionalProperties: false,
@@ -825,40 +826,28 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         });
         return text(JSON.stringify({ status: 'approval_pending', requestId: record.requestId, kind, targetDigest: digest, displayedDigest: record.displayedDigest }, null, 2), record);
       }
-      if (action === 'review_latest') {
+      if (action === 'review') {
+        if (deps.review === undefined) return text('REVIEW_PORT_UNAVAILABLE: host review port is not configured', null, true);
         if (state.drafts === undefined) return text('drafts are unavailable', null, true);
-        const reviewer = typeof params.reviewer === 'string' ? params.reviewer.trim() : '';
-        const rawVerdict = typeof params.verdict === 'string' ? params.verdict.toLowerCase() : '';
-        const verdict = rawVerdict === 'pass' ? 'pass' : rawVerdict === 'fail' || rawVerdict === 'blocked' ? 'fail' : undefined;
-        if (reviewer.length === 0) return text('reviewer is required', null, true);
-        if (verdict === undefined) return text('verdict must be pass, fail, or blocked', null, true);
-        const artifact = state.drafts.list().filter((entry) => entry.id.startsWith(`${run.id}:`)).at(-1);
+        const role = params.reviewer;
+        if (role !== 'primary' && role !== 'independent') return text('reviewer must be primary or independent', null, true);
+        const artifactId = typeof params.artifactId === 'string' ? params.artifactId : undefined;
+        const artifact = artifactId === undefined
+          ? state.drafts.list().filter((entry) => entry.id.startsWith(`${run.id}:`)).at(-1)
+          : state.drafts.get(artifactId);
         if (artifact === undefined) return text('draft not found', null, true);
+        let result;
         try {
-          const reviewed = state.drafts.review({ artifactId: artifact.id, artifactDigest: artifact.digest, reviewer, verdict });
-          persistDrafts();
-          return text(JSON.stringify({ status: reviewed.status.state, reasons: reviewed.status.reasons, artifactId: artifact.id, reviewer, targetDigest: artifact.digest }, null, 2), reviewed.status, reviewed.status.state === 'blocked');
+          result = await deps.review.review({ runId: run.id, artifactId: artifact.id, digest: artifact.digest, content: artifact.content, reviewer: role });
         } catch (error) {
           return text(error instanceof Error ? error.message : String(error), null, true);
         }
-      }
-      if (action === 'review_artifact') {
-        if (state.drafts === undefined) return text('drafts are unavailable', null, true);
-        const artifactId = typeof params.artifactId === 'string' ? params.artifactId : `${run.id}:${run.cursor.stageId}`;
-        const reviewer = typeof params.reviewer === 'string' ? params.reviewer : '';
-        const rawVerdict = typeof params.verdict === 'string' ? params.verdict.toLowerCase() : '';
-        const verdict = rawVerdict === 'pass' ? 'pass' : rawVerdict === 'fail' || rawVerdict === 'blocked' ? 'fail' : undefined;
-        if (verdict === undefined) return text('verdict must be pass, fail, or blocked', null, true);
-        if (reviewer.length === 0) return text('reviewer is required', null, true);
-        const targetDigest = typeof params.targetDigest === 'string' ? params.targetDigest : '';
-        if (targetDigest.length === 0) return text('targetDigest is required', null, true);
+        if (result.digest !== artifact.digest) return text('REVIEW_DIGEST_MISMATCH', null, true);
+        if (result.verdict !== 'pass' && result.verdict !== 'fail' && result.verdict !== 'blocked') return text('review verdict must be pass, fail, or blocked', null, true);
         try {
-          const artifact = state.drafts.get(artifactId);
-          if (artifact === undefined) return text(`draft not found: ${artifactId}`, null, true);
-          if (targetDigest !== artifact.digest) return text('DRAFT_REVIEW_DIGEST_MISMATCH', null, true);
-          const reviewed = state.drafts.review({ artifactId, artifactDigest: artifact.digest, reviewer, verdict });
+          const reviewed = state.drafts.review({ artifactId: artifact.id, artifactDigest: artifact.digest, reviewer: result.reviewer, verdict: result.verdict === 'pass' ? 'pass' : 'fail' });
           persistDrafts();
-          return text(JSON.stringify({ status: reviewed.status.state, reasons: reviewed.status.reasons, artifactId, reviewer, targetDigest: artifact.digest }, null, 2), reviewed.status, reviewed.status.state === 'blocked');
+          return text(JSON.stringify({ status: reviewed.status.state, reasons: reviewed.status.reasons, artifactId: artifact.id, reviewer: result.reviewer, verdict: result.verdict, targetDigest: artifact.digest }, null, 2), reviewed.status, reviewed.status.state === 'blocked');
         } catch (error) {
           return text(error instanceof Error ? error.message : String(error), null, true);
         }
@@ -903,6 +892,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
             },
             async persist(evidence: { id: string; checkId: string }) { const dir = path.join(state.controller?.runDir ?? deps.agentDir, 'check-evidence'); await import('node:fs').then(({ mkdirSync }) => mkdirSync(dir, { recursive: true })); atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify(evidence, null, 2)}\n`); },
           };
+          if (managedCheck === undefined) return text('SDD_MANAGED_CHECK_REQUIRED: Gate/runtime ports unavailable', null, true);
           const sddGate = deps.gate;
           const result = await runSddFromConfig({ config, agentDir: deps.agentDir, runDir: state.controller?.runDir ?? deps.agentDir, approvals: prepared.approved, executeTask: (agent, task, name) => executeHostTask(ctx, agent, task, name), ...(managedCheck === undefined ? {} : { managedCheck }), ...(sddGate === undefined ? {} : { gate: sddGate }) });
           const runDir = state.controller?.runDir ?? deps.agentDir;
