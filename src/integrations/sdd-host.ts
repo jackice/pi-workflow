@@ -61,7 +61,7 @@ function reviewPrompt(task: EngineeringTask, packageDigest: string, packageBody:
     `Acceptance: ${task.acceptance.join('; ')}`,
     `Immutable package content (authoritative):\n${packageBody}`,
     'Inspect the current workspace files and tests. Do not access paths outside the workspace. Do not modify files.',
-    'Return ONLY JSON: {"version":1,"verdict":"pass|fail|blocked","dimensions":{"spec":"pass|fail|not_applicable","quality":"pass|fail|not_applicable"},"summary":"...","findings":[]}.',
+    'Return ONLY JSON: {"version":1,"verdict":"pass|fail|blocked","dimensions":{"spec":"pass|fail|not_applicable","quality":"pass|fail|not_applicable"},"summary":"...","findings":[{"severity":"critical|high|medium|low","message":"..."}]}.',
     'Code review requires spec and quality dimensions.',
   ].join('\n');
 }
@@ -109,7 +109,7 @@ export async function runSddFromConfig(input: {
       verifyPackage: async (packageRef, packageDigest) => verifyReviewPackage(packageRef, packageDigest),
     });
     if (result.status !== 'accepted' || result.report === undefined || result.attempt === undefined) {
-      return { fresh: false, reused: false, cleanup: 'confirmed', verdict: 'fail', schemaValid: false, attempt: result.attempt ?? { runId: 'review-rejected', attemptId: 'review-rejected' } };
+      return { fresh: false, reused: false, cleanup: 'confirmed', verdict: 'fail', schemaValid: false, attempt: result.attempt ?? { runId: 'review-rejected', attemptId: 'review-rejected' }, reasons: result.reasons };
     }
     return { fresh: true, reused: false, cleanup: 'confirmed', verdict: result.report.verdict === 'pass' ? 'pass' : 'fail', schemaValid: true, attempt: result.attempt };
   };

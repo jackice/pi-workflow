@@ -29,6 +29,7 @@ export interface SddReviewOutcome {
   readonly verdict: 'pass' | 'fail';
   readonly schemaValid: boolean;
   readonly attempt: { readonly runId: string; readonly attemptId: string };
+  readonly reasons?: readonly string[];
 }
 
 export interface SerialSddPorts {
@@ -133,7 +134,7 @@ export async function runSerialSdd(input: {
       const pkg = await input.ports.packageFor({ task: entry.task, round: repair.snapshot().attempts.length + 1, checks: [summary(red), summary(green)] });
       const review = await input.ports.review({ task: entry.task, package: pkg, round: repair.snapshot().attempts.length + 1 });
       if (review.fresh !== true || review.reused || !review.schemaValid || review.cleanup !== 'confirmed') {
-        return { status: 'failed', reasons: [`REVIEW_NOT_ELIGIBLE:${entry.task.id}`], completed, evidence };
+        return { status: 'failed', reasons: [`REVIEW_NOT_ELIGIBLE:${entry.task.id}${review.reasons && review.reasons.length > 0 ? `:${review.reasons.join(',')}` : ''}`], completed, evidence };
       }
       if (review.verdict === 'pass') {
         evidence[entry.task.id] = { red, green, package: pkg };

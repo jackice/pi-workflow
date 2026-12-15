@@ -49,7 +49,7 @@ function reviewPrompt(input: ReviewRequest): string {
   return [
     `You are an independent reviewer for a ${input.kind} artifact.`,
     rubric,
-    'Return JSON only: {"verdict":"pass|fail|blocked","summary":string,"findings":[]}',
+    'Return JSON only: {"verdict":"pass|fail|blocked","summary":string,"findings":[{"severity":"critical|high|medium|low","message":"..."}]}',
     'Do not edit files. Do not run commands.',
     '',
     input.content,
