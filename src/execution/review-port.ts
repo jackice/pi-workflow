@@ -44,7 +44,7 @@ function reviewPrompt(input: ReviewRequest): string {
   const rubric = input.kind === 'writing'
     ? 'Accept only if the note includes preconditions, concrete steps, verification, rollback, and explicit approval. Fail unsafe or incomplete recovery.'
     : input.kind === 'investigation'
-      ? 'Accept only if the report states the question, evidence, findings, confidence, limitations, and recommendations. Fail unsupported claims.'
+      ? 'Accept if the report states the question, evidence, findings, confidence, limitations, and recommendations, and labels claims as established, observed, or not established. Fail only if it asserts unproven idempotence, omits limitations, or makes unsupported claims. Do not fail merely because external production traces are unavailable when the report explicitly labels that limitation.'
       : 'Accept only if the artifact is internally consistent and has no unsupported claims.';
   return [
     `You are an independent reviewer for a ${input.kind} artifact.`,

@@ -27,24 +27,25 @@ execFileSync('git', ['commit', '-qm', 'base'], { cwd: project });
 const investigationContent = `# Offline Recovery Investigation
 
 ## Question
-Why did offline recovery replay an unknown execution?
+Why did offline recovery replay an execution that had no recorded offline approval?
 
 ## Evidence
-- The execution journal records a replay entry for an execution with no recorded offline approval.
-- The recovery handler filters confirmed IDs but does not reject unknown IDs.
-- The journal shows no duplicate replay for the same execution ID.
+- Established: the execution journal contains a replay entry for an execution with no recorded offline approval.
+- Established: the recovery handler filters confirmed execution IDs but does not reject unknown execution IDs.
+- Observed: the local journal contains no duplicate replay for the same execution ID.
+- Not established: idempotence under concurrent or external replay; no production trace or external service log was available.
 
 ## Findings
-Recovery replayed an unknown execution because offline confirmation was missing and unknown IDs were not rejected. The local journal does not show non-idempotent duplicate replay.
+The replay is explained by two established facts: offline approval was missing, and the handler does not reject unknown execution IDs. The local journal gives no evidence of non-idempotent duplicate replay, but this observation is limited to the inspected journal.
 
 ## Confidence
-High for the missing confirmation and unknown-ID rejection; medium for the absence of duplicate replay because only the local journal was inspected.
+Medium overall. The missing-approval and unknown-ID behavior is directly established from the journal and handler. The absence of duplicate replay is only observed locally and is not generalized.
 
 ## Limitations
-No production trace or external service log was available; conclusions are based on the local execution journal and handler behavior.
+Only the local execution journal and handler behavior were inspected. No production trace, external service log, or concurrent replay experiment was available. This report does not claim idempotence and does not claim the root cause is the only possible cause.
 
 ## Recommendations
-Require explicit offline confirmation before replay and reject unknown execution IDs. Do not claim idempotence until a duplicate-replay trace is available.
+Require explicit offline confirmation before replay and reject unknown execution IDs. Treat idempotence as unproven until a duplicate-replay trace or a controlled concurrent test is available.
 `;
 
 const child = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agentDir, '--session-id', 'h7-managed-investigation', '--session-dir', path.join(agentDir, 'sessions'), '--no-extensions', '-e', process.env.H7_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js'), '-e', process.env.H7_SUBAGENTS_BUNDLE ?? path.join(repo, '../pi-subagents/bundle/index.js'), '-e', process.env.H7_GATE_BUNDLE ?? path.join(repo, '../pi-approval-gate/index.ts'), '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna', '--mode', 'rpc'], { cwd: project, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir }, stdio: ['pipe', 'pipe', 'pipe'] });
@@ -93,10 +94,27 @@ try {
   await waitSettled();
   if (!out.includes('reviewed')) throw new Error('INVESTIGATION_REVIEW_FAILED');
   steps.push({ name: 'review' });
+  const stageOf = () => {
+    const ids = existsSync(runsRoot) ? readdirSync(runsRoot) : [];
+    const id = ids[0];
+    return id === undefined ? undefined : JSON.parse(readFileSync(path.join(runsRoot, id, 'state.json'), 'utf8')).state.cursor.stageId;
+  };
   for (let index = 0; index < 4; index += 1) {
     await rpc('Call the workflow tool exactly once with action "advance". Do not call other tools. After it returns, reply DONE.');
     await waitSettled();
     steps.push({ name: `advance-${index + 1}` });
+    if (stageOf() === 'synthesize' && !steps.some((step) => step.name === 'synthesize-review')) {
+      const artifactOffset = out.length;
+      await rpc(`Call the workflow tool exactly once with action "submit_artifact", kind "investigation", content ${JSON.stringify(investigationContent)}. Do not call other tools. After it returns, reply DONE.`);
+      await waitSettled();
+      steps.push({ name: 'synthesize-artifact' });
+      const artifactIds = [...out.slice(artifactOffset).matchAll(/"artifactId"\s*:\s*"([^"]+)"/gu)].map((match) => match[1]);
+      const artifactId = artifactIds.at(-1);
+      await rpc(`Call the workflow tool exactly once with arguments {"action":"review","reviewer":"primary"${artifactId === undefined ? '' : `,"artifactId":${JSON.stringify(artifactId)}`}}. Do not call other tools. After it returns, reply DONE.`);
+      await waitSettled();
+      if (!out.includes('"status": "reviewed"')) throw new Error('INVESTIGATION_SYNTHESIZE_REVIEW_NOT_RECORDED');
+      steps.push({ name: 'synthesize-review' });
+    }
   }
 } catch (error) {
   writeFileSync(path.join(evidence, 'failed-stdout.txt'), `${out}\n---STDERR---\n${err}`);
