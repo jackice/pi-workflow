@@ -11,6 +11,7 @@ export interface ReviewRequest {
   readonly artifactId: string;
   readonly digest: string;
   readonly content: string;
+  readonly kind: string;
   readonly reviewer: 'primary' | 'independent';
 }
 
@@ -39,8 +40,14 @@ export function parseReviewOutput(text: string): { verdict: ReviewVerdict; summa
 }
 
 function reviewPrompt(input: ReviewRequest): string {
+  const rubric = input.kind === 'writing'
+    ? 'Accept only if the note includes preconditions, concrete steps, verification, rollback, and explicit approval. Fail unsafe or incomplete recovery.'
+    : input.kind === 'investigation'
+      ? 'Accept only if the report states the question, evidence, findings, confidence, limitations, and recommendations. Fail unsupported claims.'
+      : 'Accept only if the artifact is internally consistent and has no unsupported claims.';
   return [
-    'You are an independent reviewer. Review the frozen artifact below.',
+    `You are an independent reviewer for a ${input.kind} artifact.`,
+    rubric,
     'Return JSON only: {"verdict":"pass|fail|blocked","summary":string,"findings":[]}',
     'Do not edit files. Do not run commands.',
     '',

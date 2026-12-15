@@ -839,7 +839,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         if (artifact === undefined) return text('draft not found', null, true);
         let result;
         try {
-          result = await deps.review.review({ runId: run.id, artifactId: artifact.id, digest: artifact.digest, content: artifact.content, reviewer: role });
+          result = await deps.review.review({ runId: run.id, artifactId: artifact.id, digest: artifact.digest, content: artifact.content, kind: artifact.kind, reviewer: role });
         } catch (error) {
           return text(error instanceof Error ? error.message : String(error), null, true);
         }
