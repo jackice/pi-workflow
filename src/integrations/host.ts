@@ -14,6 +14,7 @@ import { runCommandPlan, type CommandPlanResult, type PlanDelegationPort, type P
 import { evaluateGates, type GateCheckEvidence, type GateContext } from '../core/gates.ts';
 import { runCheck, checkPassed, type CheckRunEvidence } from '../evidence/check-runner.ts';
 import { runManagedCheck } from '../execution/managed-check.ts';
+import { leftoverClaimReason } from '../execution/claim-guard.ts';
 import { validateCheckDefinition, type CheckDefinition } from '../evidence/check.ts';
 import type { GateClient } from './gate.ts';
 import { evaluateTransitionGates } from '../execution/gate-orchestration.ts';
@@ -915,9 +916,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
             };
             try {
               const viewed = await deps.runtime.inspectWorkspace({ ref: workspace.ref });
-              for (const claim of viewed.claims.filter((entry) => entry.state === 'active')) {
-                await deps.runtime.recoverWorkspaceClaim({ operationId: `sdd-recover-${claim.claimRef}`, ref: workspace.ref, claimRef: claim.claimRef, cleanupConfirmed: true });
-              }
+              const leftover = leftoverClaimReason(viewed.claims);
+              if (leftover !== undefined) throw new Error(leftover);
               await finalizeManaged({ runDir, report, ports: {
                 async retainWorkspace(input) { await deps.runtime?.closeWorkspace({ operationId: `sdd-final-retain-${run.id}`, ref: input }); return { state: 'closed' as const }; },
                 async closeOwner() { await deps.runtime?.closeOwner({ ownerRef: state.runtime?.ownerRef ?? 'unknown-session', token: state.runtime?.owner.token ?? '' }); },

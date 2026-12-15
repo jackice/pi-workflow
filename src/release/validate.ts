@@ -55,13 +55,13 @@ export function loadReleaseManifest(file: string): ReleaseManifest {
   return parsed as ReleaseManifest;
 }
 
-function validateEnvironmentIdentity(manifest: ReleaseManifest, docsRoot: string): string[] {
+function validateEnvironmentIdentity(manifest: ReleaseManifest, docsRoot: string, phase: ReleasePhase): string[] {
   const environment = manifest.environment as unknown as {
     workflowHead?: unknown; subagentsHead?: unknown;
     bundles?: { workflow?: unknown; subagents?: unknown; gate?: unknown; todo?: unknown };
     candidate?: Record<string, { gitHead?: unknown; sha256?: unknown } | undefined>;
   };
-  if (environment.workflowHead === undefined && environment.bundles === undefined && environment.candidate === undefined) return [];
+  if (phase === 'preflight' && environment.workflowHead === undefined && environment.bundles === undefined && environment.candidate === undefined) return [];
   const reasons: string[] = [];
   if (typeof environment.workflowHead !== 'string' || !/^[0-9a-f]{40}$/u.test(environment.workflowHead)) reasons.push('ENVIRONMENT_WORKFLOW_HEAD_INVALID');
   if (typeof environment.subagentsHead !== 'string' || !/^[0-9a-f]{40}$/u.test(environment.subagentsHead)) reasons.push('ENVIRONMENT_SUBAGENTS_HEAD_INVALID');
@@ -95,7 +95,7 @@ const REQUIRED: Readonly<Record<ReleasePhase, readonly string[]>> = {
 export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: string; phase: ReleasePhase }): ValidationResult {
   const included = input.manifest.items.filter((item) => PHASES.indexOf(item.phase) <= PHASES.indexOf(input.phase));
   const excluded = input.manifest.items.filter((item) => PHASES.indexOf(item.phase) > PHASES.indexOf(input.phase));
-  const blockers: string[] = [...validateEnvironmentIdentity(input.manifest, input.docsRoot)];
+  const blockers: string[] = [...validateEnvironmentIdentity(input.manifest, input.docsRoot, input.phase)];
   for (const id of REQUIRED[input.phase]) {
     const matches = input.manifest.items.filter((item) => item.id === id);
     if (matches.length === 0) blockers.push(`${id}:MISSING`);
@@ -120,6 +120,15 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
         continue;
       }
       if (hashFile(file) !== evidence.sha256) blockers.push(`${item.id}:EVIDENCE_HASH_MISMATCH:${evidence.path}`);
+      if (!file.endsWith('.json')) continue;
+      let body: unknown;
+      try { body = JSON.parse(readFileSync(file, 'utf8')); } catch { blockers.push(`${item.id}:EVIDENCE_JSON_INVALID:${evidence.path}`); continue; }
+      if (body === null || typeof body !== 'object') continue;
+      const record = body as { binding?: { candidateHead?: unknown }; candidateHead?: unknown; allPassed?: unknown; ok?: unknown };
+      const boundHead = typeof record.binding?.candidateHead === 'string' ? record.binding.candidateHead : typeof record.candidateHead === 'string' ? record.candidateHead : undefined;
+      const workflowHead = input.manifest.environment.workflowHead;
+      if (boundHead !== undefined && typeof workflowHead === 'string' && boundHead !== workflowHead) blockers.push(`${item.id}:EVIDENCE_CANDIDATE_MISMATCH:${evidence.path}`);
+      if (record.allPassed === false || record.ok === false) blockers.push(`${item.id}:EVIDENCE_FAILED:${evidence.path}`);
     }
   }
   return {

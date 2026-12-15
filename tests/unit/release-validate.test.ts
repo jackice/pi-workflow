@@ -56,6 +56,26 @@ test('[H7-01] PASS requires evidence and matching hash; unsafe paths rejected', 
   } finally { env.cleanup(); }
 });
 
+test('[H7-05] candidate requires environment identity', () => {
+  const env = setup();
+  try {
+    const result = validateRelease({ manifest: env.manifest, docsRoot: env.docs, phase: 'candidate' });
+    assert.ok(result.blockers.includes('ENVIRONMENT_WORKFLOW_HEAD_INVALID'));
+    assert.ok(result.blockers.includes('ENVIRONMENT_SUBAGENTS_HEAD_INVALID'));
+  } finally { env.cleanup(); }
+});
+
+test('[H7-05] failing evidence cannot satisfy PASS', () => {
+  const env = setup();
+  try {
+    writeFileSync(path.join(env.docs, 'failed.json'), '{"allPassed":false}\n');
+    const sha = createHash('sha256').update('{"allPassed":false}\n').digest('hex');
+    const manifest: ReleaseManifest = { ...env.manifest, items: [{ id: 'H7-01', phase: 'preflight', requiredAt: 'H7-01', status: 'PASS', evidence: [{ path: 'failed.json', sha256: sha }] }] };
+    const result = validateRelease({ manifest, docsRoot: env.docs, phase: 'preflight' });
+    assert.ok(result.blockers.includes('H7-01:EVIDENCE_FAILED:failed.json'));
+  } finally { env.cleanup(); }
+});
+
 test('[H7-01] missing required phase IDs fail closed', () => {
   const env = setup();
   try {
