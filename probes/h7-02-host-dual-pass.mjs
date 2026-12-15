@@ -14,14 +14,14 @@ async function reviewArtifact(modelName, role) {
   for (const file of ['auth.json', 'models.json', 'models-store.json']) if (existsSync(path.join(production, file))) cpSync(path.join(production, file), path.join(agent, file));
   writeFileSync(path.join(agent, 'settings.json'), '{}\n');
   const reviewer = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agent, '--session-id', `h7-host-review-${role}`, '--session-dir', path.join(agent, 'sessions'), '--no-extensions', '--no-tools', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', modelName, '--mode', 'rpc'], { cwd: root, env: { ...process.env, PI_CODING_AGENT_DIR: agent }, stdio: ['pipe', 'pipe', 'pipe'] });
-  let output = ''; reviewer.stdout.on('data', (chunk) => { output += chunk; });
+  let output = ''; let reviewerErr = ''; reviewer.stdout.on('data', (chunk) => { output += chunk; }); reviewer.stderr.on('data', (chunk) => { reviewerErr += chunk; });
   const id = `review-${role}`;
   await new Promise((resolve) => { const timer = setTimeout(resolve, 120000); const onData = (chunk) => { output += chunk; for (const line of output.split('\n')) { try { const parsed = JSON.parse(line); if (parsed?.type === 'response' && parsed.id === id) { clearTimeout(timer); reviewer.stdout.off('data', onData); resolve(); } } catch { /* partial */ } } }; reviewer.stdout.on('data', onData); setTimeout(() => reviewer.stdin.write(`${JSON.stringify({ id, type: 'prompt', message: `Review this frozen artifact. Return JSON only: {"verdict":"pass|fail","summary":string,"findings":[]}.\n\n${artifactContent}` })}\n`), 900); });
   await new Promise((resolve) => { const started = Date.now(); const timer = setInterval(() => { if (output.includes('"type":"agent_end"') || Date.now() - started > 120000) { clearInterval(timer); resolve(); } }, 200); });
   reviewer.stdin.end(); await new Promise((resolve) => { const timer = setTimeout(() => { reviewer.kill('SIGKILL'); resolve(); }, 2000); reviewer.on('close', () => { clearTimeout(timer); resolve(); }); });
   const text = output.split('\n').filter(Boolean).flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'message_end' && record.message?.role === 'assistant' ? [Array.isArray(record.message.content) ? record.message.content.map((item) => item.text ?? '').join('') : ''] : []; } catch { return []; } }).at(-1) ?? '';
   rmSync(root, { recursive: true, force: true });
-  return { model: modelName, role, text, verdict: verdict(text), contentHash: createHash('sha256').update(artifactContent).digest('hex') };
+  return { model: modelName, role, text, verdict: verdict(text), stderr: reviewerErr.slice(-2000), contentHash: createHash('sha256').update(artifactContent).digest('hex') };
 }
 const root = `/tmp/h7-host-dual-${process.pid}-${Date.now()}`; const agentDir = path.join(root, 'agent'); const project = path.join(root, 'project'); mkdirSync(agentDir, { recursive: true }); mkdirSync(project, { recursive: true });
 for (const file of ['auth.json', 'models.json', 'models-store.json']) if (existsSync(path.join(production, file))) cpSync(path.join(production, file), path.join(agentDir, file));
