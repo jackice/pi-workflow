@@ -366,10 +366,16 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
   };
   const executeHostTask = async (ctx: HostContext, agent: string, task: string, name: string): Promise<HostTaskOutcome> => {
     if (ctx.executeTool === undefined) throw new Error('NESTED_TASK_UNAVAILABLE');
-    const outcome = await ctx.executeTool('task', {
+    const run = async () => ctx.executeTool!('task', {
       action: 'run', goal: task.slice(0, 1024), mode: 'foreground', tasks: [{ agent, task, name }],
       ...(state.runtime?.workspace === undefined ? {} : { workspaceRef: { ...state.runtime.workspace.ref } }),
     });
+    let outcome = await run();
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      if (!JSON.stringify(outcome).includes('Concurrency limit exceeded')) break;
+      await new Promise((resolve) => setTimeout(resolve, 1500 * attempt));
+      outcome = await run();
+    }
     const details = outcome.result?.details as { items?: readonly { ref?: { runId?: string; attemptId?: string }; outcome?: { result?: { output?: unknown; state?: unknown; cleanup?: unknown } } }[] } | undefined;
     const first = details?.items?.[0];
     const reference = first?.ref;
