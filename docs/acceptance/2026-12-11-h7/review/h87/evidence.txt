@@ -1,0 +1,85 @@
+## Read-only audit result
+
+**Blocking finding: H7-02 includes evidence identifying a different candidate.** The manifest’s `PASS` status does not establish readiness for `08700f637f60551bf9bcc395635898f34c95465f`.
+
+No files were edited. **Limitation:** the available tools support file inspection, not command execution or SHA-256 calculation. I checked declared identities and evidence contents, but could not independently recompute manifest, transcript, tarball, or bundle hashes. Hash integrity remains **unverified**, not passed.
+
+### Findings
+
+#### P1 — Required Feature/Bug evidence identifies the wrong candidate
+Paths:
+- `docs/acceptance/2026-12-11-h7/h7-02/g3-feature/result.json`
+- `docs/acceptance/2026-12-11-h7/h7-02/g3-bug/result.json`
+- `docs/acceptance/2026-12-11-h7/expected-evidence.json`
+
+Both required reports declare:
+```text
+candidateHead: 25ea0572b6721ab5d5686e95897dbeffb77ef744
+```
+rather than the requested `08700f637f60551bf9bcc395635898f34c95465f`.
+
+Their declared workflow bundle hash matches the requested bundle, and both report completion. That is potentially useful bundle-level evidence, but does **not** resolve the contradictory candidate identity. Neither report includes the workflow tarball binding used by the other current H7-02 reports. H7-02 cannot be accepted as fully candidate-bound without resolving this discrepancy.
+
+#### P1 — Release validator does not enforce H7-02 candidate binding
+Path: `src/release/validate.ts`
+
+`validateEnvironmentIdentity()` compares the manifest environment against `candidate/result.json`. The evidence loop then checks only file existence and SHA-256.
+
+It does not inspect evidence `candidateHead`/`binding`, compare evidence bundle identities, or validate report success. Consequently, correctly hashed evidence for another candidate can satisfy an item marked `PASS`, including the mismatched G3 reports above.
+
+This is a release-gate integrity gap: matching a manifest hash proves file identity, not candidate applicability.
+
+#### P2 — Current-looking preflight and handoff documents retain stale identities
+Paths:
+- `docs/acceptance/2026-12-11-h7/preflight/preflight.json`
+- `docs/acceptance/2026-12-11-h7/preflight/validator-current.json`
+- `docs/acceptance/2026-12-11-h7/h7-03-review-handoff.md`
+- `docs/acceptance/2026-12-11-h7/h7-02-status.md`
+
+Examples:
+- `preflight.json` identifies workflow `b7a9829495a7c7aa4934604617811fbe98727c52`.
+- `validator-current.json` excludes `H7-02:NOT_RUN`, whereas the supplied manifest now marks H7-02 `PASS`.
+- The handoff specifies a different full `08700f6…` commit, different tarball/bundle hashes, and references several older frozen candidates.
+- The status document still says frozen rebuild/full rebinding is pending.
+
+These are not all manifest-selected evidence, but they prevent a clean, unambiguous audit trail.
+
+#### P2 — Architecture probe fails open on search errors
+Path: `probes/h7-01-refresh.mjs`
+
+The `grep()` helper returns `false` for **every** `rg` exception, and architecture checks negate that result. Missing `rg`, inaccessible source directories, or another execution failure can therefore produce passing checks rather than an audit failure.
+
+Also, `H7_CANDIDATE_HEAD` can label the report independently of the source actually inspected. The recorded architecture `allPassed: true` is therefore weaker than verified candidate-source architecture evidence.
+
+### Evidence inspection summary
+
+All paths below are under `docs/acceptance/2026-12-11-h7/`.
+
+| Evidence | Content inspection |
+|---|---|
+| `candidate/result.json` | Declared commit and tarball hash match the request; packed-load checks report success. |
+| `h7-02/g3-feature/result.json` | Completed; requested bundle declared; **wrong candidate head**. |
+| `h7-02/g3-bug/result.json` | Completed; requested bundle declared; **wrong candidate head**. |
+| Routing Sol / Terra | Both declare requested commit, tarball and bundle; each reports **64/64**. |
+| Chat/Plan | Requested binding; `allPassed: true`; no-run/selection checks pass. |
+| Managed Writing | Requested binding; completed; check evidence reported. |
+| Managed Investigation | Requested binding; completed in plan mode. |
+| Abnormal | Requested binding; blocked with `CHECK_FAILED:writing-check`, as expected. |
+| Host Dual-Pass | Requested binding; two model reviewers, same-artifact and host-recording checks report success. |
+| Direct Dual-Pass | Requested binding metadata, but explicitly `workflowLoaded: false`; proves direct reviewer responses, not host execution. |
+| Dual-conflict | Same direct-only limitation; conflicting verdicts observed. |
+| Long-check | Requested binding; completed. Probe config requests a **305-second** check, but result does not retain elapsed-time measurements. |
+
+### Preflight / performance
+
+- Workflow test log: **222 passed, 0 failed**.
+- Subagents test log: **588 passed, 0 failed**.
+- Architecture report: requested candidate head and all checks true, subject to the probe weakness above.
+- Current performance report: recorded budgeted metrics pass.
+- Referenced H5 long-task report: approximately **300,000.9 ms**, overshoot approximately **0.9 ms**, recorded pass. It is historical evidence, not newly candidate-bound performance evidence.
+- H7-03 remains `NOT_RUN: independent_review_pending`; H7-04 remains unauthorized. Neither should be treated as a completed release gate.
+
+**P0:** none identified in the inspected scope.  
+**Blockers:** contradictory G3 candidate identity, inadequate binding enforcement, and independently unverified hashes.
+
+NOT_READY

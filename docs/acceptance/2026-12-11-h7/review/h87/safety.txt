@@ -1,0 +1,23 @@
+## Review limitation
+
+**The requested candidate was not verified.** The checkout’s `.git/HEAD` points to `main`, whose ref is `cf0227ccccccefd7b9edbd17d505e91f52c7aea0`, not candidate `08700f637f60551bf9bcc395635898f34c95465f`. The available tools do not include Git commands, so I could not inspect the candidate or establish whether the worktree matches it. Findings below apply to the **inspected worktree**, not necessarily the candidate. No files were edited or tests run.
+
+## Findings
+
+- **P1 — Coding checks can run without a Gate lease or workspace claim.** `src/integrations/host.ts:891` makes `managedCheck` undefined when Gate or runtime ports are unavailable; `src/execution/serial-sdd.ts:78` then falls back to an unmanaged `runCheck`. Missing safety dependencies therefore do not fail closed.
+
+- **P1 — Successor red checks bypass managed access.** `src/execution/serial-sdd.ts:103` invokes the rebuild port directly, and `src/execution/red-rebuild.ts:73` spawns the check without the managed lease/claim wrapper. This is separate from the fallback above and occurs even when managed check ports exist.
+
+- **P1 — Workspace claims are recovered without proving cleanup.** On SDD completion, `src/integrations/host.ts:927-929` recovers *every* active workspace claim with `cleanupConfirmed: true`, without establishing that its execution stopped or that the claim belongs to this operation. That can release exclusion while another execution is active.
+
+- **P1 — Review independence is caller-asserted.** `src/integrations/host.ts:830-838` accepts a reviewer name and verdict from the workflow caller; `src/execution/readonly-artifacts.ts:85` checks only that the supplied name differs from the author string. The caller can claim distinct reviewer identities and obtain the required passes without independent reviews.
+
+- **P2 — Check access binding is recorded but not validated.** Writing G5 checks only `releaseConfirmed` and digest equality (`src/core/gates.ts:174-176`); it does not require nonempty `leaseRef`, `claimRef`, or `ownerRef`, nor validate their provenance. The host also uses the literal fake claim `non-coding` (`src/integrations/host.ts:87`). Coding SDD persistence omits the binding entirely (`src/integrations/host.ts:904`).
+
+- **P2 — Rebuild reports confirmed cleanup before cleanup occurs.** `src/execution/red-rebuild.ts:76-87` constructs a result with `cleanup: 'confirmed'` before the `finally` block removes the temporary worktree. A failed removal does not alter the already-constructed result.
+
+## Other checks
+
+The inspected host blocks coding `run_check` (`src/integrations/host.ts:752`), applies a writing-mode tool guard (`src/integrations/host.ts:1208-1214`), and binds `review_latest` to the host-selected artifact digest (`src/integrations/host.ts:835-838`). Draft status blocks a pass/fail review conflict (`src/execution/readonly-artifacts.ts:112-115`), but I did not find a host dual-conflict test or evidence establishing that scenario.
+
+**NOT_READY**

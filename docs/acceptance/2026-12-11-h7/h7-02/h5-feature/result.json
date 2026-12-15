@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "schema": "h7-packed-sdd@1",
+  "model": "gpt5-proxy/gpt-6.1-sol",
+  "results": [
+    {
+      "name": "feature-simple",
+      "status": "completed",
+      "reasons": [],
+      "playbookId": "feature-standard",
+      "a22GateBusyBlocked": false,
+      "completed": [
+        "task-a"
+      ],
+      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-cmpiCo/subagents/runtime-v2/worktrees/acdc23bb-e3e1-57d4-8640-928f51de5680",
+      "resultFile": "result-1797313198854.json",
+      "result": {
+        "status": "completed",
+        "reasons": [],
+        "completed": [
+          "task-a"
+        ],
+        "approvals": [
+          {
+            "kind": "scope",
+            "targetDigest": "a0f0ebc2fb21101aa1535c9b6c875bfc9a3026dc53b14b87399669ad171da135",
+            "revision": 1
+          },
+          {
+            "kind": "spec",
+            "targetDigest": "feb99a17765ec1c2f5092d14a777fccdbb7d8f5229d912755f9ad65b63e92be9",
+            "revision": 1
+          },
+          {
+            "kind": "plan",
+            "targetDigest": "9cc88957e94a00ae9e4018e49a22ac9f82ecd5d4a998621f8a2ceced91334e88",
+            "revision": 1
+          },
+          {
+            "kind": "check-manifest",
+            "targetDigest": "a43674c439bb7f01e4bc20775e5f016c20c912da41dc359ff5d83cf4b8919da4",
+            "revision": 1
+          }
+        ],
+        "evidence": {
+          "task-a": {
+            "red": {
+              "exitCode": 1,
+              "stderrHash": "fa82bb604a0c2200d8dd8ac82975b58cb8ae48f85e4190e2551ec0c953b50c15",
+              "stderr": "{\"case\":\"add-positive\",\"status\":\"fail\",\"message\":\"Expected values to be strictly equal:\\n\\n-1 !== 5\\n\"}\n"
+            },
+            "green": {
+              "exitCode": 0
+            },
+            "package": {
+              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-cmpiCo/workflows/v2/runs/0dcc4b69-5920-4263-902e-3a42adee086d/sdd-evidence/869cc8f2-4687-4585-8121-3f18d00e7152",
+              "digest": "68bf4d77e562d05af18e2ccb2f7604993f68f2e2f53a5c6e1afb9e3da7b7e605"
+            }
+          }
+        }
+      },
+      "usage": {
+        "mainModel": {
+          "input": 2407,
+          "output": 65,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 2472,
+          "cost": 0
+        },
+        "nestedTasks": {
+          "modelRequests": 12,
+          "input": 13776,
+          "output": 457,
+          "cacheRead": 1537
+        }
+      },
+      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-cmpiCo"
+    }
+  ],
+  "ok": true,
+  "generatedAt": "2026-12-15T05:40:05.092Z",
+  "builds": {
+    "workflowBundleSha256": "dc90d71e6e2202cdd4bf0fccbc278b25cad4d2dd1479a2f0f7761d7b180c7049",
+    "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
+    "gateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "approvalGate": "packed"
+  },
+  "candidateHead": "9687500f0449d8c5a8c4036e76bd95a910c52104",
+  "transcripts": {
+    "feature-simple": "f5b2943e9a626e5e27b8cbecf690e8465d3026c127e8fb79012a07df00ffcc08"
+  }
+}

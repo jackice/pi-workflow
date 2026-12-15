@@ -1,14 +1,14 @@
 {
   "model": "gpt5-proxy/gpt-6.1-sol",
   "role": "primary",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks the validation, recovery safeguards, and operational detail needed for a safe production migration. Reversing migration steps is not a reliable rollback strategy.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified. Reversing schema changes may not recover dropped or transformed data, so the stated rollback could leave permanent data loss.\"},{\"severity\":\"high\",\"message\":\"The production migration has no defined preflight checks or rehearsal on representative data to establish correctness, runtime, locking behavior, and compatibility with the deployed application.\"},{\"severity\":\"high\",\"message\":\"Stopping workers alone does not establish that all database writers are quiesced. The plan must account for application requests, scheduled jobs, in-flight transactions, and other writers before applying incompatible schema changes.\"},{\"severity\":\"high\",\"message\":\"No post-migration validation or restart criteria are defined. Workers could resume against an incomplete or incompatible schema; specify integrity checks, application smoke tests, monitoring, and criteria for recovery.\"},{\"severity\":\"medium\",\"message\":\"The execution procedure does not identify the migration artifact, expected schema versions, transaction boundaries, timeout limits, or handling of partial failure. These omissions make execution and recovery ambiguous.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks the validation, recovery safeguards, and operational detail needed for a safe production schema migration.\",\"findings\":[{\"severity\":\"high\",\"message\":\"The schema change is unspecified, so data-loss risk, locking behavior, execution time, and application compatibility cannot be assessed. Define the exact migration and validate it against a production-like dataset before execution.\"},{\"severity\":\"high\",\"message\":\"The rollback instruction is not an actionable recovery procedure: reversing migration steps may not restore deleted or transformed data and may itself fail. Define and test an explicit rollback or restore procedure, including a verified backup and recovery criteria.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are stopped or in-flight transactions have drained. Identify all writers, quiesce them as needed, and verify the required database state before migrating.\"},{\"severity\":\"medium\",\"message\":\"The plan provides no preflight checks, migration success criteria, or validation gate before workers restart. Specify checks for schema state, data integrity, and worker compatibility, plus post-restart monitoring and failure handling.\"},{\"severity\":\"medium\",\"message\":\"The plan does not address migration failure or partial completion. Define transaction boundaries, timeout and abort criteria, and a safe procedure for determining whether to resume, retry, or recover.\"}]}",
   "usage": {
     "input": 505,
-    "output": 254,
+    "output": 268,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 759,
+    "totalTokens": 773,
     "cost": {
       "input": 0,
       "output": 0,

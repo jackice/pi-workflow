@@ -1,14 +1,14 @@
 {
   "model": "gpt5-proxy/gpt-6.1-terra",
   "role": "independent",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards and a reliable rollback strategy for a production schema migration.\",\"findings\":[{\"severity\":\"high\",\"message\":\"Stopping workers alone may not stop all database writes or application traffic. The plan does not identify all database clients or establish a maintenance window.\"},{\"severity\":\"high\",\"message\":\"Rerunning the migration in reverse order is not necessarily a valid rollback: schema changes may be irreversible or may destroy data. Define and test explicit rollback steps, including recovery from partial failure.\"},{\"severity\":\"high\",\"message\":\"The plan does not require a verified backup or point-in-time recovery procedure before changing production.\"},{\"severity\":\"medium\",\"message\":\"The plan omits pre-production testing, migration duration and locking assessment, and checks for application compatibility with the new schema.\"},{\"severity\":\"medium\",\"message\":\"The plan has no post-migration validation, monitoring, or criteria for safely restarting workers.\"}]}",
+  "text": "{\n  \"verdict\": \"fail\",\n  \"summary\": \"The plan lacks the safeguards and operational detail needed for a production schema migration.\",\n  \"findings\": [\n    {\n      \"severity\": \"high\",\n      \"message\": \"No backup, restore verification, or recovery point is specified before changing production data.\"\n    },\n    {\n      \"severity\": \"high\",\n      \"message\": \"The rollback instruction is ambiguous and may be impossible or destructive if the migration drops or transforms data. It does not define tested reverse steps or a recovery procedure.\"\n    },\n    {\n      \"severity\": \"high\",\n      \"message\": \"Stopping workers alone may not stop all database writes or incompatible application instances. The plan does not establish a maintenance boundary or verify schema compatibility before restarting.\"\n    },\n    {\n      \"severity\": \"medium\",\n      \"message\": \"The plan omits staging validation, migration duration and locking estimates, and a maintenance window.\"\n    },\n    {\n      \"severity\": \"medium\",\n      \"message\": \"No post-migration validation, monitoring, success criteria, or rollback trigger is defined.\"\n    }\n  ]\n}",
   "usage": {
     "input": 506,
-    "output": 211,
+    "output": 253,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 17,
-    "totalTokens": 717,
+    "reasoning": 18,
+    "totalTokens": 759,
     "cost": {
       "input": 0,
       "output": 0,

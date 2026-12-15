@@ -1,0 +1,21 @@
+## Findings
+
+- **P1 — Writing reviews can be fabricated by the artifact author.** `src/integrations/host.ts:828-861` accepts reviewer names and verdicts directly from the workflow tool caller. `src/execution/readonly-artifacts.ts:81-94` considers a review independent when its supplied name differs from the author string. The same caller can submit two arbitrary names and pass a complex draft without either independent review occurring.
+
+- **P1 — SDD can execute checks without a lease or workspace claim.** `src/integrations/host.ts:888-910` makes `managedCheck` optional when no Gate port is configured; `src/execution/serial-sdd.ts:80-82` then runs checks directly. Successor-red rebuilds also bypass `runCheckPort` at `src/execution/serial-sdd.ts:96-107`. Consequently, real-parent SDD can execute checks without the required quiescence and claim protection.
+
+- **P1 — SDD finalization recovers arbitrary active claims as if cleanup were confirmed.** `src/integrations/host.ts:925-929` enumerates every active workspace claim and calls recovery with `cleanupConfirmed: true`, without binding the claim to an execution or establishing its cleanup. A still-running claimant can lose its protection while finalization closes the workspace.
+
+- **P1 — Release validation can pass without candidate identity.** `src/release/validate.ts:62` skips identity validation entirely when the relevant environment fields are absent. A manifest with an empty environment and hash-matching PASS evidence for the required IDs can therefore pass candidate or production validation without binding the evidence to the candidate packages or heads.
+
+- **P2 — Release confirmation is inferred from anything except literal `false`.** `src/execution/managed-check.ts:43-44` treats `undefined`, `null`, or an error-shaped response as confirmed release. The resulting persisted binding can have `releaseConfirmed: true`, allowing writing integration evidence to pass the gate despite an unconfirmed lease release.
+
+- **P2 — SDD check evidence omits its lease and claim binding.** `src/integrations/host.ts:906-909` persists only the evidence argument and discards the binding supplied by `runManagedCheck`. The stored evidence cannot establish which lease and claim protected the check or whether their release was confirmed.
+
+- **P2 — Dual-pass probe accepts failing reviews as a pass.** `probes/h7-02-dual-pass.mjs:40-42` checks only that both outputs contain a `verdict` key in the non-conflict case; it does not require either verdict to be `pass`. It can report `allPassed` for two failures, and the conflict variant observes text rather than verifying that the host blocks the conflicting result.
+
+- **P2 — Real-parent reviewer freshness is asserted rather than established.** `src/integrations/sdd-host.ts:92-100` marks every delegation fresh and not reused, and fabricates an attempt reference when the task result has none. Thus a result lacking a real attempt identity can satisfy `runFreshReviewer`’s eligibility checks.
+
+This was a read-only source review; I did not run probes or verify the checkout’s Git identity against the supplied candidate hash.
+
+NOT_READY

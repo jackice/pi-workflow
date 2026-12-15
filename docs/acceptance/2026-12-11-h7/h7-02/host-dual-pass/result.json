@@ -1,15 +1,15 @@
 {
   "binding": {
-    "candidateHead": "08700f637f60551bf9bcc395635898f34c95465f",
-    "workflowTarballSha256": "f756dd09647798231aaee58238602fbcc48393ca692276a168014d553f44d203",
-    "workflowBundleSha256": "2e861aa868d80aa6ddc016453e565b526740ccd9ebb4542263add7dd9baf5983",
+    "candidateHead": "817a9d1b1e3a0ba10a2ecc5bf391bac39e1859d2",
+    "workflowTarballSha256": "6a21faf7e9d83e5c533b73d80ed894d8997708a6d48dc267970a849345253d38",
+    "workflowBundleSha256": "d51852c4c87e228b2a48bfd1b6293967f30cf85957913b3279cab48b2506ef9b",
     "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "generatedAt": "2026-12-15T03:35:57.172Z",
+  "generatedAt": "2026-12-15T08:17:18.659Z",
   "model": "gpt5-proxy/gpt-6.1-sol",
-  "runId": "c290da5f-a40d-45f8-bfb2-9d373b597b27",
+  "runId": "1e703970-0f71-4f68-a7cd-bab419ffa7d1",
   "primary": {
     "model": "gpt5-proxy/gpt-6.1-sol",
     "verdict": "pass",
@@ -18,14 +18,14 @@
   },
   "independent": {
     "model": "gpt5-proxy/gpt-6.1-terra",
-    "verdict": "pass",
+    "verdict": "fail",
     "contentHash": "2e491d7d3ed84a3c6782f4469abe24bfea16fae3781580e65990977268d07d6a",
-    "text": "{\"verdict\":\"pass\",\"summary\":\"The artifact specifies both backing up local state and requiring explicit offline confirmation before recovery.\",\"findings\":[]}"
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The artifact states the intended safeguards but provides no implementation or evidence that they are enforced.\",\"findings\":[{\"issue\":\"Local-state backup is unspecified.\",\"detail\":\"The artifact does not define what is backed up, when the backup occurs, or how backup success is verified before recovery.\"},{\"issue\":\"Offline confirmation is unspecified.\",\"detail\":\"The artifact does not define how offline status and explicit user confirmation are verified, or how recovery is blocked when either is missing.\"}]}"
   },
   "toolResults": [
-    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"c290da5f-a40d-45f8-bfb2-9d373b597b27:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
-    "{\n  \"status\": \"draft\",\n  \"reasons\": [\n    \"DUAL_PASS_REVIEW_REQUIRED\"\n  ],\n  \"artifactId\": \"c290da5f-a40d-45f8-bfb2-9d373b597b27:draft\",\n  \"reviewer\": \"primary\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}",
-    "{\n  \"status\": \"reviewed\",\n  \"reasons\": [],\n  \"artifactId\": \"c290da5f-a40d-45f8-bfb2-9d373b597b27:draft\",\n  \"reviewer\": \"independent\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}"
+    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"1e703970-0f71-4f68-a7cd-bab419ffa7d1:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
+    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"1e703970-0f71-4f68-a7cd-bab419ffa7d1:draft\",\n  \"reviewer\": \"primary:18c98996-6a6e-4518-ae00-8f26561b4496\",\n  \"verdict\": \"fail\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}",
+    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"1e703970-0f71-4f68-a7cd-bab419ffa7d1:draft\",\n  \"reviewer\": \"independent:2e47153d-7fee-487f-8782-a1396ea7d3cb\",\n  \"verdict\": \"fail\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}"
   ],
   "state": {
     "status": "ready",

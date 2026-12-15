@@ -1,0 +1,93 @@
+## Review result
+
+**H7-02 is not sufficiently evidenced for H7-03 acceptance.** The g3 records show real-parent Feature/Bug SDD executions with successful red/green results, but required coverage and evidence-integrity checks remain incomplete.
+
+Read-only inspection only; no files edited, tests rerun, or paid model calls made. Findings below distinguish acceptance gaps from demonstrated runtime defects.
+
+### P1 — Required real-parent Complex two-task Feature coverage is missing from the accepted evidence
+
+**Locations:**  
+- `docs/acceptance/2026-12-11-h7/expected-evidence.json:113–118`
+- `docs/acceptance/2026-12-11-h7/h7-02/g3-feature/result.json:7–13`
+- `probes/h7-02-packed-real-parent.mjs:222–225`
+
+The manifest accepts g3 Feature and Bug reports, but g3 Feature contains only `feature-simple`, selects `feature-standard`, and completes only `task-a`. The probe supports a separate `complex-two-task` execution, yet that execution is absent from this accepted report. Its success condition checks only that the executions supplied to it completed; it does not enforce the required scenario set.
+
+The plan explicitly requires **Feature Simple and Complex two-task SDD**, in addition to Bug Fix (`pi-workflow-implementation-plan-v2.5.1.md:1296`). A fixture name containing “simple” also does not establish that the Simple risk variant ran.
+
+**Required closure:** Run and bind the actual Simple and Complex variants, including two serial tasks for Complex, and enforce their presence in the acceptance denominator.
+
+### P1 — Dual-conflict evidence does not exercise Workflow conflict handling
+
+**Locations:**  
+- `probes/h7-02-dual-pass.mjs:18–21`
+- `probes/h7-02-dual-pass.mjs:40–42`
+- `docs/acceptance/2026-12-11-h7/h7-02/dual-conflict/result.json:8`
+- `docs/acceptance/2026-12-11-h7/expected-evidence.json:153–154`
+
+The conflict fixture launches reviewers with `--no-extensions`, explicitly instructs the primary to return PASS without critique, and checks that the resulting texts disagree. Its binding correctly reports `workflowLoaded: false`.
+
+This proves two model responses can conflict—not that the candidate Host accepts both records, blocks advancement/completion, preserves the conflict, and requires the intended resolution. Nevertheless, it is included under H7-02 PASS.
+
+**Required closure:** Feed conflicting verdicts for the same frozen artifact through the actual Host path and assert the blocked state and resolution/re-review behavior.
+
+### P1 — Release validation checks referenced-file hashes, not the required evidence denominator or binding
+
+**Locations:**  
+- `src/release/validate.ts:57–83`
+- `src/release/validate.ts:90–133`
+- `docs/acceptance/2026-12-11-h7/expected-evidence.json:107–160`
+
+The validator requires only aggregate IDs `H7-01` through `H7-04`. For a PASS item, it requires a nonempty evidence list and matching file hashes. It does not require the H7-02 scenario set, inspect report success/binding fields, or verify independent-review content for H7-03.
+
+Consequently, omission of Complex Feature or substitution of a direct-model conflict report is not detected. Environment validation compares declarations against `candidate/result.json`; it does not connect those declarations to each execution report.
+
+This falls short of the plan’s expected-denominator and negative-validation requirements (`…implementation-plan-v2.5.1.md:1418`).
+
+**Required closure:** Validate fixture-level requirements, report outcomes, candidate/config bindings, and independent-review prerequisites—not just aggregate labels and file integrity.
+
+### P1 — Candidate provenance is inconsistent and partly declarative
+
+**Locations:**  
+- `docs/acceptance/2026-12-11-h7/h7-02/g3-feature/result.json:84–89`
+- `docs/acceptance/2026-12-11-h7/h7-02/g3-bug/result.json:84–89`
+- `probes/h7-candidate-binding.mjs:8–18`
+- `probes/h7-02-packed-real-parent.mjs:225`
+
+Both g3 reports match the requested Workflow bundle digest, but record candidate HEAD `25ea0572…`, not requested `08700f637…`. The real-parent probe obtains that value from the checkout’s current HEAD rather than the loaded package. The shared binding helper instead copies candidate HEAD and tarball identity from `candidate/result.json`, while hashing separately selected bundle paths.
+
+Matching bundle hashes are useful evidence; the differing HEAD does **not alone prove different runtime code**. However, these mechanisms do not establish a consistent, verifiable chain from the frozen tarball to all loaded code and effective configuration.
+
+**Required closure:** Execute extracted candidate artifacts and record their verified package/bundle/config identities separately from the collector checkout HEAD.
+
+### P2 — Long-check PASS does not assert or preserve its defining property
+
+**Locations:**  
+- `probes/h7-02-long-check.mjs:13`
+- `probes/h7-02-long-check.mjs:40–44`
+- `docs/acceptance/2026-12-11-h7/h7-02/long-check/result.json:81–87`
+
+The configured command waits 305 seconds, but PASS checks only run creation, writing mode, existence of some check-evidence file, and completion. It does not assert the executed check ID, elapsed duration, terminal result, or lease lifetime. The temporary directory containing detailed check evidence is then deleted.
+
+Thus this report is weaker than a durable assertion that the intended long check actually ran for the required duration. This is an evidence-quality finding, not a claim that the wait did not occur.
+
+**Required closure:** Archive the exact check record and assert duration, successful termination, and relevant lease/quiescence behavior.
+
+### P2 — Review handoff identifies a different candidate
+
+**Location:** `docs/acceptance/2026-12-11-h7/h7-03-review-handoff.md:7–18`
+
+The handoff names HEAD `08700f658…` and different Workflow tarball/bundle hashes from the user-specified candidate. It also references several older freezes elsewhere. This makes the review scope ambiguous despite the current manifest containing the requested identity.
+
+**Required closure:** Regenerate one authoritative handoff for the exact frozen candidate.
+
+## H7-03 readiness
+
+- **Real-parent g3 Feature/Bug:** successful one-task SDD evidence present; required risk/Complex coverage not closed.
+- **Dual conflict:** model disagreement demonstrated; Host conflict behavior not demonstrated.
+- **Long check:** completed report present; defining duration/lease assertions insufficient.
+- **Manifest/binding:** insufficient denominator enforcement and inconsistent provenance.
+- **H7-03:** correctly remains `NOT_RUN` at `expected-evidence.json:163–167`; independent review persistence and candidate validation remain pending.
+- **P0:** none established by this read-only review.
+
+**Verdict: NOT_READY**
