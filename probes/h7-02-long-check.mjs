@@ -21,7 +21,36 @@ const steps = [];
 try {
   await new Promise((resolve) => setTimeout(resolve, 700)); await rpc('/workflow use writing'); await new Promise((resolve) => setTimeout(resolve, 300)); await rpc('/workflow start draft an offline recovery note'); await waitSettled();
   steps.push({ name: 'start', runs: runCount() });
-  await rpc('Call the workflow tool exactly once with action "submit_artifact", kind "writing", content "# Offline Recovery\\n\\nBack up local state. Require explicit offline confirmation before recovery. Never replay unknown executions.". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
+  const writingContent = `# Offline Recovery
+
+## Preconditions
+- Operator has local shell access and a verified backup of local state.
+- Recovery target is offline and no other writer is active.
+- The backup manifest records the expected state digest and execution IDs.
+
+## Steps
+1. Stop the recovery service and record its process identity.
+2. Verify the backup digest against the last known-good manifest.
+3. Obtain explicit offline confirmation from the operator.
+4. Replay only confirmed execution IDs and reject unknown IDs.
+5. Record the replay result and the final state digest.
+
+## Verification
+- Compare the final state digest with the expected digest from the verified manifest.
+- Check invariants: no unknown execution ID was replayed, and every confirmed ID appears exactly once.
+- If any check fails, stop, run rollback, and do not mark recovery complete.
+
+## Rollback
+1. Stop the recovery service and keep it stopped.
+2. Restore the verified backup.
+3. Compare the restored state digest with the backup manifest digest.
+4. If the comparison fails, escalate and do not resume service.
+5. Record the rollback result and the restored digest.
+
+## Approval
+Recovery requires explicit operator confirmation before any replay; the confirmation is recorded with the run.
+`;
+  await rpc(`Call the workflow tool exactly once with action "submit_artifact", kind "writing", content ${JSON.stringify(writingContent)}. Do not call other tools. After it returns, reply DONE.`); await waitSettled();
   steps.push({ name: 'artifact' });
   const submittedDigest = out.split('\n').flatMap((line) => { try { const record = JSON.parse(line); if (record?.type !== 'tool_execution_end' || record.toolName !== 'workflow') return []; try { const body = JSON.parse(String(record.result?.content?.[0]?.text ?? '')); return typeof body?.targetDigest === 'string' ? [body.targetDigest] : []; } catch { return []; } } catch { return []; } }).at(-1);
   await rpc('Call the workflow tool exactly once with arguments {"action":"review","reviewer":"primary"}. Do not call other tools. After it returns, reply DONE.'); await waitSettled();
