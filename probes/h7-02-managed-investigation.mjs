@@ -3,40 +3,116 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { candidateBinding } from './h7-candidate-binding.mjs';
+
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
 const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02/managed-investigation'); mkdirSync(evidence, { recursive: true });
-const root = `/tmp/h7-managed-write-${process.pid}-${Date.now()}`; const agentDir = path.join(root, 'agent'); const project = path.join(root, 'project'); mkdirSync(agentDir, { recursive: true }); mkdirSync(project, { recursive: true });
+const root = `/tmp/h7-managed-investigation-${process.pid}-${Date.now()}`;
+const agentDir = path.join(root, 'agent');
+const project = path.join(root, 'project');
+mkdirSync(agentDir, { recursive: true });
+mkdirSync(project, { recursive: true });
 for (const file of ['auth.json', 'models.json', 'models-store.json']) if (existsSync(path.join(production, file))) cpSync(path.join(production, file), path.join(agentDir, file));
 mkdirSync(path.join(agentDir, 'workflows'), { recursive: true });
 writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ approvalGate: { activity: true } }, null, 2));
-writeFileSync(path.join(agentDir, 'workflows', 'checks.json'), '{}\n'); writeFileSync(path.join(project, 'README.md'), '# fixture\n');
-const { execFileSync } = await import('node:child_process'); execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: project }); execFileSync('git', ['config', 'user.email', 'h7@example.test'], { cwd: project }); execFileSync('git', ['config', 'user.name', 'h7'], { cwd: project }); execFileSync('git', ['add', '.'], { cwd: project }); execFileSync('git', ['commit', '-qm', 'base'], { cwd: project });
+writeFileSync(path.join(agentDir, 'workflows', 'checks.json'), '{}\n');
+writeFileSync(path.join(project, 'README.md'), '# fixture\n');
+const { execFileSync } = await import('node:child_process');
+execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: project });
+execFileSync('git', ['config', 'user.email', 'h7@example.test'], { cwd: project });
+execFileSync('git', ['config', 'user.name', 'h7'], { cwd: project });
+execFileSync('git', ['add', '.'], { cwd: project });
+execFileSync('git', ['commit', '-qm', 'base'], { cwd: project });
+
+const investigationContent = `# Offline Recovery Investigation
+
+## Question
+Why did offline recovery replay an unknown execution?
+
+## Evidence
+- The execution journal records a replay entry for an execution with no recorded offline approval.
+- The recovery handler filters confirmed IDs but does not reject unknown IDs.
+- The journal shows no duplicate replay for the same execution ID.
+
+## Findings
+Recovery replayed an unknown execution because offline confirmation was missing and unknown IDs were not rejected. The local journal does not show non-idempotent duplicate replay.
+
+## Confidence
+High for the missing confirmation and unknown-ID rejection; medium for the absence of duplicate replay because only the local journal was inspected.
+
+## Limitations
+No production trace or external service log was available; conclusions are based on the local execution journal and handler behavior.
+
+## Recommendations
+Require explicit offline confirmation before replay and reject unknown execution IDs. Do not claim idempotence until a duplicate-replay trace is available.
+`;
+
 const child = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agentDir, '--session-id', 'h7-managed-investigation', '--session-dir', path.join(agentDir, 'sessions'), '--no-extensions', '-e', process.env.H7_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js'), '-e', process.env.H7_SUBAGENTS_BUNDLE ?? path.join(repo, '../pi-subagents/bundle/index.js'), '-e', process.env.H7_GATE_BUNDLE ?? path.join(repo, '../pi-approval-gate/index.ts'), '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna', '--mode', 'rpc'], { cwd: project, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir }, stdio: ['pipe', 'pipe', 'pipe'] });
-let out = ''; let err = ''; child.stdout.on('data', (chunk) => { out += chunk; }); child.stderr.on('data', (chunk) => { err += chunk; }); let seq = 0;
-const rpc = (message) => new Promise((resolve) => { const id = `w-${++seq}`; let buffer = ''; const timer = setTimeout(() => { child.stdout.off('data', onData); resolve(undefined); }, 120000); const onData = (chunk) => { buffer += chunk; for (const line of buffer.split('\n')) { try { const parsed = JSON.parse(line); if (parsed?.type === 'response' && parsed.id === id) { clearTimeout(timer); child.stdout.off('data', onData); resolve(parsed); return; } } catch { /* partial */ } } }; child.stdout.on('data', onData); child.stdin.write(`${JSON.stringify({ id, type: 'prompt', message })}\n`); });
-const waitSettled = () => new Promise((resolve) => { const before = (out.match(/"type":"agent_settled"/g) ?? []).length; const started = Date.now(); const timer = setInterval(() => { if ((out.match(/"type":"agent_settled"/g) ?? []).length > before || Date.now() - started > 120000) { clearInterval(timer); resolve(); } }, 200); });
-const runsRoot = path.join(agentDir, 'workflows/v2/runs'); const runCount = () => existsSync(runsRoot) ? readdirSync(runsRoot).length : 0;
+let out = '';
+let err = '';
+child.stdout.on('data', (chunk) => { out += chunk; });
+child.stderr.on('data', (chunk) => { err += chunk; });
+let seq = 0;
+const rpc = (message) => new Promise((resolve) => {
+  const id = `w-${++seq}`;
+  let buffer = '';
+  const timer = setTimeout(() => { child.stdout.off('data', onData); resolve(undefined); }, 120000);
+  const onData = (chunk) => {
+    buffer += chunk;
+    for (const line of buffer.split('\n')) {
+      try {
+        const parsed = JSON.parse(line);
+        if (parsed?.type === 'response' && parsed.id === id) { clearTimeout(timer); child.stdout.off('data', onData); resolve(parsed); return; }
+      } catch { /* partial */ }
+    }
+  };
+  child.stdout.on('data', onData);
+  child.stdin.write(`${JSON.stringify({ id, type: 'prompt', message })}\n`);
+});
+const waitSettled = () => new Promise((resolve) => {
+  const before = (out.match(/"type":"agent_settled"/g) ?? []).length;
+  const started = Date.now();
+  const timer = setInterval(() => {
+    if ((out.match(/"type":"agent_settled"/g) ?? []).length > before || Date.now() - started > 120000) { clearInterval(timer); resolve(); }
+  }, 200);
+});
+const runsRoot = path.join(agentDir, 'workflows/v2/runs');
+const runCount = () => existsSync(runsRoot) ? readdirSync(runsRoot).length : 0;
 const steps = [];
 try {
-  await new Promise((resolve) => setTimeout(resolve, 700)); await rpc('/workflow use investigation'); await new Promise((resolve) => setTimeout(resolve, 300)); await rpc('/workflow start investigate the offline recovery failure'); await waitSettled();
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  await rpc('/workflow use investigation');
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  await rpc('/workflow start investigate the offline recovery failure');
+  await waitSettled();
   steps.push({ name: 'start', runs: runCount() });
-  await rpc('Call the workflow tool exactly once with action "submit_artifact", kind "investigation", content "# Offline Recovery Investigation\n\n## Question\nWhy did offline recovery replay an unknown execution?\n\n## Evidence\n- The execution journal contains a replay entry for an execution with no recorded offline approval.\n- The recovery handler filters confirmed IDs but does not reject unknown IDs.\n\n## Findings\nRecovery replayed an unknown execution because offline confirmation was missing and unknown IDs were not rejected.\n\n## Confidence\nHigh; the journal and handler behavior agree.\n\n## Limitations\nNo production trace was available; the conclusion is based on the local journal.\n\n## Recommendations\nRequire explicit offline confirmation before replay, reject unknown execution IDs, and make recovery idempotent.". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
+  await rpc(`Call the workflow tool exactly once with action "submit_artifact", kind "investigation", content ${JSON.stringify(investigationContent)}. Do not call other tools. After it returns, reply DONE.`);
+  await waitSettled();
   steps.push({ name: 'artifact' });
-  const submittedDigest = [...out.split('\n')].flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'tool_execution_end' && record.toolName === 'workflow' && String(record.result?.content?.[0]?.text ?? '').includes('approval_pending') ? [JSON.parse(record.result.content[0].text).targetDigest] : []; } catch { return []; } }).at(-1);
-  await rpc('Call the workflow tool exactly once with arguments {"action":"review","reviewer":"primary"}. Do not call other tools. After it returns, reply DONE.'); await waitSettled();
+  await rpc('Call the workflow tool exactly once with arguments {"action":"review","reviewer":"primary"}. Do not call other tools. After it returns, reply DONE.');
+  await waitSettled();
   if (!out.includes('reviewed')) throw new Error('INVESTIGATION_REVIEW_FAILED');
   steps.push({ name: 'review' });
-  for (let i = 0; i < 4; i += 1) {
-    await rpc('Call the workflow tool exactly once with action "advance". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
-    steps.push({ name: `advance-${i + 1}` });
+  for (let index = 0; index < 4; index += 1) {
+    await rpc('Call the workflow tool exactly once with action "advance". Do not call other tools. After it returns, reply DONE.');
+    await waitSettled();
+    steps.push({ name: `advance-${index + 1}` });
   }
-} catch (error) { writeFileSync(path.join(evidence, 'failed-stdout.txt'), `${out}\n---STDERR---\n${err}`); throw error; } finally { child.stdin.end(); await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2000); child.on('close', () => { clearTimeout(timer); resolve(); }); }); }
-const runs = existsSync(runsRoot) ? readdirSync(runsRoot) : []; const runId = runs[0];
+} catch (error) {
+  writeFileSync(path.join(evidence, 'failed-stdout.txt'), `${out}\n---STDERR---\n${err}`);
+  throw error;
+} finally {
+  child.stdin.end();
+  await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2000); child.on('close', () => { clearTimeout(timer); resolve(); }); });
+}
+const runs = existsSync(runsRoot) ? readdirSync(runsRoot) : [];
+const runId = runs[0];
 const state = runId === undefined ? undefined : JSON.parse(readFileSync(path.join(runsRoot, runId, 'state.json'), 'utf8')).state;
 const artifacts = runId === undefined || !existsSync(path.join(runsRoot, runId, 'artifacts')) ? [] : readdirSync(path.join(runsRoot, runId, 'artifacts'));
 const checks = { runCreated: runId !== undefined, investigationMode: state?.mode === 'plan', completed: state?.status === 'completed' };
 const report = { binding: candidateBinding(repo), generatedAt: new Date().toISOString(), model: process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna', steps, runId, state, artifacts, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-3000) };
-writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`); writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
+writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
+writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
 console.log(JSON.stringify({ checks, state: { mode: state?.mode, status: state?.status, stage: state?.cursor?.stageId }, artifacts }, null, 2));
-rmSync(root, { recursive: true, force: true }); if (!report.allPassed) process.exitCode = 1;
+rmSync(root, { recursive: true, force: true });
+if (!report.allPassed) process.exitCode = 1;

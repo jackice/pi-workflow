@@ -3,41 +3,123 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { candidateBinding } from './h7-candidate-binding.mjs';
+
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
 const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02/managed-writing'); mkdirSync(evidence, { recursive: true });
-const root = `/tmp/h7-managed-write-${process.pid}-${Date.now()}`; const agentDir = path.join(root, 'agent'); const project = path.join(root, 'project'); mkdirSync(agentDir, { recursive: true }); mkdirSync(project, { recursive: true });
+const root = `/tmp/h7-managed-write-${process.pid}-${Date.now()}`;
+const agentDir = path.join(root, 'agent');
+const project = path.join(root, 'project');
+mkdirSync(agentDir, { recursive: true });
+mkdirSync(project, { recursive: true });
 for (const file of ['auth.json', 'models.json', 'models-store.json']) if (existsSync(path.join(production, file))) cpSync(path.join(production, file), path.join(agentDir, file));
 mkdirSync(path.join(agentDir, 'workflows'), { recursive: true });
 writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ approvalGate: { activity: true } }, null, 2));
-writeFileSync(path.join(agentDir, 'workflows', 'checks.json'), JSON.stringify({ 'writing-check': { id: 'writing-check', argv: ['node', '-e', 'process.exit(0)'], cwd: '.', timeoutMs: 10000, expectedExitCodes: [0], purpose: 'smoke', phase: 'integration', dispatchInputs: [] } }, null, 2)); writeFileSync(path.join(project, 'README.md'), '# fixture\n');
-const { execFileSync } = await import('node:child_process'); execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: project }); execFileSync('git', ['config', 'user.email', 'h7@example.test'], { cwd: project }); execFileSync('git', ['config', 'user.name', 'h7'], { cwd: project }); execFileSync('git', ['add', '.'], { cwd: project }); execFileSync('git', ['commit', '-qm', 'base'], { cwd: project });
+writeFileSync(path.join(agentDir, 'workflows', 'checks.json'), JSON.stringify({ 'writing-check': { id: 'writing-check', argv: ['node', '-e', 'process.exit(0)'], cwd: '.', timeoutMs: 10000, expectedExitCodes: [0], purpose: 'smoke', phase: 'integration', dispatchInputs: [] } }, null, 2));
+writeFileSync(path.join(project, 'README.md'), '# fixture\n');
+const { execFileSync } = await import('node:child_process');
+execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: project });
+execFileSync('git', ['config', 'user.email', 'h7@example.test'], { cwd: project });
+execFileSync('git', ['config', 'user.name', 'h7'], { cwd: project });
+execFileSync('git', ['add', '.'], { cwd: project });
+execFileSync('git', ['commit', '-qm', 'base'], { cwd: project });
+
+const writingContent = `# Offline Recovery
+
+## Preconditions
+- Operator has local shell access and a verified backup of local state.
+- Recovery target is offline and no other writer is active.
+- The backup manifest records the expected state digest and execution IDs.
+
+## Steps
+1. Stop the recovery service and record its process identity.
+2. Verify the backup digest against the last known-good manifest.
+3. Obtain explicit offline confirmation from the operator.
+4. Replay only confirmed execution IDs and reject unknown IDs.
+5. Record the replay result and the final state digest.
+
+## Verification
+- Compare the final state digest with the expected digest from the verified manifest.
+- Check invariants: no unknown execution ID was replayed, and every confirmed ID appears exactly once.
+- If any check fails, stop, run rollback, and do not mark recovery complete.
+
+## Rollback
+1. Stop the recovery service and keep it stopped.
+2. Restore the verified backup.
+3. Compare the restored state digest with the backup manifest digest.
+4. If the comparison fails, escalate and do not resume service.
+5. Record the rollback result and the restored digest.
+
+## Approval
+Recovery requires explicit operator confirmation before any replay; the confirmation is recorded with the run.
+`;
+
 const child = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agentDir, '--session-id', 'h7-managed-writing', '--session-dir', path.join(agentDir, 'sessions'), '--no-extensions', '-e', process.env.H7_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js'), '-e', process.env.H7_SUBAGENTS_BUNDLE ?? path.join(repo, '../pi-subagents/bundle/index.js'), '-e', process.env.H7_GATE_BUNDLE ?? path.join(repo, '../pi-approval-gate/index.ts'), '--tools', 'workflow', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna', '--mode', 'rpc'], { cwd: project, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir }, stdio: ['pipe', 'pipe', 'pipe'] });
-let out = ''; let err = ''; child.stdout.on('data', (chunk) => { out += chunk; }); child.stderr.on('data', (chunk) => { err += chunk; }); let seq = 0;
-const rpc = (message) => new Promise((resolve) => { const id = `w-${++seq}`; let buffer = ''; const timer = setTimeout(() => { child.stdout.off('data', onData); resolve(undefined); }, 120000); const onData = (chunk) => { buffer += chunk; for (const line of buffer.split('\n')) { try { const parsed = JSON.parse(line); if (parsed?.type === 'response' && parsed.id === id) { clearTimeout(timer); child.stdout.off('data', onData); resolve(parsed); return; } } catch { /* partial */ } } }; child.stdout.on('data', onData); child.stdin.write(`${JSON.stringify({ id, type: 'prompt', message })}\n`); });
-const waitSettled = () => new Promise((resolve) => { const before = (out.match(/"type":"agent_settled"/g) ?? []).length; const started = Date.now(); const timer = setInterval(() => { if ((out.match(/"type":"agent_settled"/g) ?? []).length > before || Date.now() - started > 120000) { clearInterval(timer); resolve(); } }, 200); });
-const runsRoot = path.join(agentDir, 'workflows/v2/runs'); const runCount = () => existsSync(runsRoot) ? readdirSync(runsRoot).length : 0;
+let out = '';
+let err = '';
+child.stdout.on('data', (chunk) => { out += chunk; });
+child.stderr.on('data', (chunk) => { err += chunk; });
+let seq = 0;
+const rpc = (message) => new Promise((resolve) => {
+  const id = `w-${++seq}`;
+  let buffer = '';
+  const timer = setTimeout(() => { child.stdout.off('data', onData); resolve(undefined); }, 120000);
+  const onData = (chunk) => {
+    buffer += chunk;
+    for (const line of buffer.split('\n')) {
+      try {
+        const parsed = JSON.parse(line);
+        if (parsed?.type === 'response' && parsed.id === id) { clearTimeout(timer); child.stdout.off('data', onData); resolve(parsed); return; }
+      } catch { /* partial */ }
+    }
+  };
+  child.stdout.on('data', onData);
+  child.stdin.write(`${JSON.stringify({ id, type: 'prompt', message })}\n`);
+});
+const waitSettled = () => new Promise((resolve) => {
+  const before = (out.match(/"type":"agent_settled"/g) ?? []).length;
+  const started = Date.now();
+  const timer = setInterval(() => {
+    if ((out.match(/"type":"agent_settled"/g) ?? []).length > before || Date.now() - started > 120000) { clearInterval(timer); resolve(); }
+  }, 200);
+});
+const runsRoot = path.join(agentDir, 'workflows/v2/runs');
+const runCount = () => existsSync(runsRoot) ? readdirSync(runsRoot).length : 0;
 const steps = [];
 try {
-  await new Promise((resolve) => setTimeout(resolve, 700)); await rpc('/workflow use writing'); await new Promise((resolve) => setTimeout(resolve, 300)); await rpc('/workflow start draft an offline recovery note'); await waitSettled();
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  await rpc('/workflow use writing');
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  await rpc('/workflow start draft an offline recovery note');
+  await waitSettled();
   steps.push({ name: 'start', runs: runCount() });
-  await rpc('Call the workflow tool exactly once with action "submit_artifact", kind "writing", content "# Offline Recovery\\n\\n## Preconditions\\n- Operator has local shell access and a verified backup of local state.\\n- Recovery target is offline and no other writer is active.\\n\\n## Steps\\n1. Stop the recovery service and record its process identity.\\n2. Verify the backup digest against the last known-good manifest.\\n3. Obtain explicit offline confirmation from the operator.\\n4. Replay only confirmed execution IDs and skip unknown IDs.\\n5. Record the replay result and the final state digest.\\n\\n## Verification\\n- Backup digest matches the manifest.\\n- No unknown execution ID is replayed.\\n- Final state digest is persisted.\\n\\n## Rollback\\nRestore the verified backup, keep the recovery service stopped, and record the rollback result.\\n\\n## Approval\\nRecovery requires explicit operator confirmation before any replay.". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
+  await rpc(`Call the workflow tool exactly once with action "submit_artifact", kind "writing", content ${JSON.stringify(writingContent)}. Do not call other tools. After it returns, reply DONE.`);
+  await waitSettled();
   steps.push({ name: 'artifact' });
-  const submittedDigest = [...out.split('\n')].flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'tool_execution_end' && record.toolName === 'workflow' && String(record.result?.content?.[0]?.text ?? '').includes('approval_pending') ? [JSON.parse(record.result.content[0].text).targetDigest] : []; } catch { return []; } }).at(-1);
-  await rpc('Call the workflow tool exactly once with arguments {"action":"review","reviewer":"primary"}. Use exactly these fields. Do not call other tools. After it returns, reply DONE.'); await waitSettled();
+  await rpc('Call the workflow tool exactly once with arguments {"action":"review","reviewer":"primary"}. Use exactly these fields. Do not call other tools. After it returns, reply DONE.');
+  await waitSettled();
   steps.push({ name: 'review' });
-  await rpc('Call the workflow tool exactly once with action "advance". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
+  await rpc('Call the workflow tool exactly once with action "advance". Do not call other tools. After it returns, reply DONE.');
+  await waitSettled();
   steps.push({ name: 'advance-1' });
-  await rpc('Call the workflow tool exactly once with arguments {\"action\":\"run_check\",\"checkId\":\"writing-check\"}. Use the checkId field, not step. Do not call other tools. After it returns, reply DONE.'); await waitSettled();
+  await rpc('Call the workflow tool exactly once with arguments {"action":"run_check","checkId":"writing-check"}. Use the checkId field, not step. Do not call other tools. After it returns, reply DONE.');
+  await waitSettled();
   steps.push({ name: 'check' });
-  await rpc('Call the workflow tool exactly once with action "advance". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
+  await rpc('Call the workflow tool exactly once with action "advance". Do not call other tools. After it returns, reply DONE.');
+  await waitSettled();
   steps.push({ name: 'advance-2' });
-} finally { child.stdin.end(); await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2000); child.on('close', () => { clearTimeout(timer); resolve(); }); }); }
-const runs = existsSync(runsRoot) ? readdirSync(runsRoot) : []; const runId = runs[0];
+} finally {
+  child.stdin.end();
+  await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2000); child.on('close', () => { clearTimeout(timer); resolve(); }); });
+}
+const runs = existsSync(runsRoot) ? readdirSync(runsRoot) : [];
+const runId = runs[0];
 const state = runId === undefined ? undefined : JSON.parse(readFileSync(path.join(runsRoot, runId, 'state.json'), 'utf8')).state;
 const artifacts = runId === undefined || !existsSync(path.join(runsRoot, runId, 'artifacts')) ? [] : readdirSync(path.join(runsRoot, runId, 'artifacts'));
 const checks = { runCreated: runId !== undefined, writingMode: state?.mode === 'writing', checkEvidence: existsSync(path.join(runsRoot, runId ?? '', 'check-evidence')) && readdirSync(path.join(runsRoot, runId, 'check-evidence')).length > 0, completed: state?.status === 'completed' };
 const report = { binding: candidateBinding(repo), generatedAt: new Date().toISOString(), model: process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna', steps, runId, state, artifacts, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-3000) };
-writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`); writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
+writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
+writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
 console.log(JSON.stringify({ checks, state: { mode: state?.mode, status: state?.status, stage: state?.cursor?.stageId }, artifacts }, null, 2));
-rmSync(root, { recursive: true, force: true }); if (!report.allPassed) process.exitCode = 1;
+rmSync(root, { recursive: true, force: true });
+if (!report.allPassed) process.exitCode = 1;
