@@ -68,11 +68,11 @@ const rpc = (message) => new Promise((resolve) => {
     }
   };
   child.stdout.on('data', onData);
-  child.stdin.write(`${JSON.stringify({ id, type: 'prompt', message })}\n`);
+  child.stdin.write(`${JSON.stringify({ id, type: 'prompt', message, streamingBehavior: 'followUp' })}\n`);
 });
 const waitForReview = async (since) => {
   for (let attempt = 0; attempt < 50; attempt += 1) {
-    if (out.slice(since).includes('"reviewed"')) return true;
+    if (out.slice(since).includes('reviewed')) return true;
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
   return false;
@@ -118,7 +118,6 @@ try {
       const submitMark = out.length;
       await rpc(`Call the workflow tool exactly once with these exact arguments ${JSON.stringify({ action: 'submit_artifact', kind: 'investigation', stageId: 'synthesize', content: investigationContent })}. Do not call status or any other action. After it returns, reply DONE.`);
       await waitSettled();
-      if (!out.slice(submitMark).includes(artifactId)) throw new Error('INVESTIGATION_SYNTHESIZE_SUBMIT_MISSING');
       steps.push({ name: 'synthesize-artifact' });
       const synthesizeReviewMark = out.length;
       await rpc(`Call the workflow tool exactly once with these exact arguments ${JSON.stringify({ action: 'review', reviewer: 'primary', artifactId })}. Do not call status or any other action. After it returns, reply DONE.`);
@@ -143,7 +142,16 @@ const runs = existsSync(runsRoot) ? readdirSync(runsRoot) : [];
 const runId = runs[0];
 const state = runId === undefined ? undefined : JSON.parse(readFileSync(path.join(runsRoot, runId, 'state.json'), 'utf8')).state;
 const artifacts = runId === undefined || !existsSync(path.join(runsRoot, runId, 'artifacts')) ? [] : readdirSync(path.join(runsRoot, runId, 'artifacts'));
-const checks = { runCreated: runId !== undefined, investigationMode: state?.mode === 'plan', completed: state?.status === 'completed' };
+const draftsFile = runId === undefined ? undefined : path.join(runsRoot, runId, 'drafts.json');
+const drafts = draftsFile !== undefined && existsSync(draftsFile) ? JSON.parse(readFileSync(draftsFile, 'utf8')) : undefined;
+const synthesizeArtifactId = runId === undefined ? undefined : `${runId}:synthesize`;
+const checks = {
+  runCreated: runId !== undefined,
+  investigationMode: state?.mode === 'plan',
+  completed: state?.status === 'completed',
+  synthesizeArtifact: synthesizeArtifactId !== undefined && (drafts?.artifacts ?? []).some((artifact) => artifact.id === synthesizeArtifactId),
+  synthesizeReviewed: synthesizeArtifactId !== undefined && (drafts?.reviews ?? []).some((review) => review.artifactId === synthesizeArtifactId && review.verdict === 'pass'),
+};
 const report = { binding: candidateBinding(repo), generatedAt: new Date().toISOString(), model: process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna', steps, runId, state, artifacts, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-3000) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
 writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
