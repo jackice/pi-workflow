@@ -1218,7 +1218,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
     return block(`workflow ${run.mode} phase only allows read-only tools; ${payload.toolName} is blocked`);
   });
 
-  pi.on('agent_settled', async (_event, ctx) => {
+  const onAgentSettled = async (_event: unknown, ctx: HostContext): Promise<void> => {
     state.sameBatchBarrier = false;
     if (state.pendingActivation !== undefined && state.store === undefined) {
       const pending = state.pendingActivation;
@@ -1331,6 +1331,9 @@ Managed workflow activated. Available workflows: ${catalog}`,
         blockHandoff('CHECK_EXECUTION_UNKNOWN');
         return;
       }
+      apply({ type: 'REQUEST_HANDOFF', requestId: `${handoff.requestId}:verify`, stageId: next.id, step: 'enter' }, ctx);
+      await onAgentSettled(_event, ctx);
+      return;
     }
     if (next.kind === 'complete' && run.mode !== 'coding') {
       const runDir = state.controller?.runDir ?? deps.agentDir;
@@ -1381,7 +1384,8 @@ Managed workflow activated. Available workflows: ${catalog}`,
       return;
     }
     pi.sendMessage({ customType: 'workflow-handoff', content: `workflow advanced to ${next.id}`, display: false }, { triggerTurn: true });
-  });
+  };
+  pi.on('agent_settled', onAgentSettled);
 
   if (pi.events !== undefined) {
     pi.events.on('pi-annotate:review:v2:ready', (event: any) => {
