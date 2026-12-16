@@ -61,18 +61,27 @@ try {
   const state = JSON.parse(readFileSync(path.join(runsRoot, runId, 'state.json'), 'utf8')).state;
   if (state.risk !== 'complex') { writeFileSync(path.join(evidence, 'failed-stdout.txt'), `${out}\n---STDERR---\n${err}`); throw new Error(`EXPECTED_COMPLEX_RISK: ${String(state.risk)}`); }
   const toolResults = out.split('\n').filter(Boolean).flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'tool_execution_end' ? [String(record.result?.content?.[0]?.text ?? '')] : []; } catch { return []; } });
+  const hostReviews = toolResults.flatMap((text) => {
+    try {
+      const parsed = JSON.parse(text);
+      return typeof parsed?.reviewer === 'string' && typeof parsed?.verdict === 'string' && typeof parsed?.targetDigest === 'string' ? [parsed] : [];
+    } catch { return []; }
+  });
+  const hostPrimary = hostReviews.find((review) => String(review.reviewer).startsWith('primary:'));
+  const hostIndependent = hostReviews.find((review) => String(review.reviewer).startsWith('independent:'));
+  const hostDigests = hostReviews.map((review) => String(review.targetDigest));
   const checks = {
     runCreated: runId !== undefined,
-    primaryVerdict: primary.text.trim().length > 0 && primary.verdict !== undefined,
-    independentVerdict: independent.text.trim().length > 0 && independent.verdict !== undefined,
-    hostPrimaryRecorded: toolResults.some((text) => text.includes('"reviewer": "primary:') && text.includes('"targetDigest"')), 
-    hostIndependentRecorded: toolResults.some((text) => text.includes('"reviewer": "independent:') && text.includes('"targetDigest"')),
-    distinctReviewers: primary.model !== independent.model,
-    sameArtifact: primary.contentHash === independent.contentHash && (() => { const digests = toolResults.flatMap((text) => { try { const parsed = JSON.parse(text); return typeof parsed?.targetDigest === 'string' ? [parsed.targetDigest] : []; } catch { return []; } }); const submitted = out.split('\n').filter(Boolean).flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'tool_execution_start' && record.toolName === 'workflow' && record.args?.action === 'submit_artifact' ? [String(record.args.content ?? '')] : []; } catch { return []; } }).at(-1); return submitted !== undefined && createHash('sha256').update(submitted).digest('hex') === primary.contentHash && new Set(digests).size === 1; })(),
+    hostPrimaryRecorded: hostPrimary !== undefined,
+    hostIndependentRecorded: hostIndependent !== undefined,
+    hostPrimaryVerdict: hostPrimary?.verdict === 'pass' || hostPrimary?.verdict === 'fail' || hostPrimary?.verdict === 'blocked',
+    hostIndependentVerdict: hostIndependent?.verdict === 'pass' || hostIndependent?.verdict === 'fail' || hostIndependent?.verdict === 'blocked',
+    distinctReviewers: typeof hostPrimary?.model === 'string' && typeof hostIndependent?.model === 'string' && hostPrimary.model !== hostIndependent.model,
+    sameArtifact: new Set(hostDigests).size === 1 && hostDigests.length === 2 && (() => { const submitted = out.split('\n').filter(Boolean).flatMap((line) => { try { const record = JSON.parse(line); return record?.type === 'tool_execution_start' && record.toolName === 'workflow' && record.args?.action === 'submit_artifact' ? [String(record.args.content ?? '')] : []; } catch { return []; } }).at(-1); return submitted !== undefined && createHash('sha256').update(submitted).digest('hex') === primary.contentHash; })(),
     complexRisk: state.risk === 'complex',
-    expectedOutcome: (primary.verdict === 'fail' || independent.verdict === 'fail') ? toolResults.some((text) => text.includes('DRAFT_REVIEW_FAILED')) : toolResults.some((text) => text.includes('"status": "reviewed"')),
+    expectedOutcome: hostPrimary !== undefined && hostIndependent !== undefined && (hostPrimary.verdict !== 'pass' || hostIndependent.verdict !== 'pass') ? toolResults.some((text) => text.includes('DRAFT_REVIEW_FAILED')) : toolResults.some((text) => text.includes('"status": "reviewed"')),
   };
-  const report = { binding: candidateBinding(repo), generatedAt: new Date().toISOString(), model, runId, primary: { model: primary.model, verdict: primary.verdict, contentHash: primary.contentHash, text: primary.text }, independent: { model: independent.model, verdict: independent.verdict, contentHash: independent.contentHash, text: independent.text }, toolResults, state: { status: state.status, stage: state.cursor.stageId, mode: state.mode, risk: state.risk }, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-2000) };
+  const report = { binding: candidateBinding(repo), generatedAt: new Date().toISOString(), model, runId, crossCheck: { primary: { model: primary.model, verdict: primary.verdict, contentHash: primary.contentHash, text: primary.text }, independent: { model: independent.model, verdict: independent.verdict, contentHash: independent.contentHash, text: independent.text } }, hostReviews, toolResults, state: { status: state.status, stage: state.cursor.stageId, mode: state.mode, risk: state.risk }, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-2000) };
   writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`); writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
   console.log(JSON.stringify({ checks, state: report.state, toolResults: toolResults.slice(-3) }, null, 2));
   if (!report.allPassed) process.exitCode = 1;

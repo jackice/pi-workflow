@@ -1285,11 +1285,24 @@ Managed workflow activated. Available workflows: ${catalog}`,
       const integration = allIntegrations.at(-1);
       const deliverable = state.drafts?.list().filter((artifact) => artifact.id.startsWith(`${run.id}:`)).at(-1);
       const deliverableState = deliverable === undefined || state.drafts === undefined ? undefined : state.drafts.status(deliverable.id).state;
+      const draftReviews = deliverable === undefined || state.drafts === undefined
+        ? []
+        : state.drafts.snapshot().reviews.filter((review) => review.artifactId === deliverable.id && review.artifactDigest === deliverable.digest && review.verdict === 'pass');
+      const derivedReview: GateContext['review'] = evidence.review ?? (deliverable !== undefined && (deliverableState === 'reviewed' || deliverableState === 'approved') && draftReviews.length > 0 ? {
+        verdict: 'pass',
+        dimensions: { spec: 'pass', quality: 'pass' },
+        fresh: true,
+        reused: false,
+        attempt: { runId: run.id, attemptId: `${deliverable.id}:${deliverable.digest}` },
+        packageDigest: deliverable.digest,
+        currentPackageDigest: deliverable.digest,
+        schemaValid: true,
+      } : undefined);
       const gate = evaluateTransitionGates({
         playbook: state.playbook,
         currentStageId: run.cursor.stageId,
         nextStageId: next.id,
-        context: { ...evidence, checks, ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), ...(deliverable === undefined || deliverableState === undefined ? {} : { deliverable: { digest: deliverable.digest, state: deliverableState } }), run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
+        context: { ...evidence, checks, ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), ...(deliverable === undefined || deliverableState === undefined ? {} : { deliverable: { digest: deliverable.digest, state: deliverableState } }), ...(derivedReview === undefined ? {} : { review: derivedReview }), run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
       });
       state.gateResults.save({ runRevision: run.revision, results: gate.results });
       if (!gate.ok) {
