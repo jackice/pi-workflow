@@ -1288,12 +1288,14 @@ Managed workflow activated. Available workflows: ${catalog}`,
       const deliverable = state.drafts?.list().filter((artifact) => artifact.id.startsWith(`${run.id}:`)).at(-1);
       const deliverableState = deliverable === undefined || state.drafts === undefined ? undefined : state.drafts.status(deliverable.id).state;
       const stageDeliverable = state.drafts?.get(`${run.id}:${run.cursor.stageId}`) ?? deliverable;
-      const draftReviews = stageDeliverable === undefined || state.drafts === undefined
+      const stageDraftState = stageDeliverable === undefined || state.drafts === undefined ? undefined : state.drafts.status(stageDeliverable.id).state;
+      const draftReviews = stageDeliverable === undefined || state.drafts === undefined || (stageDraftState !== 'reviewed' && stageDraftState !== 'approved')
         ? []
         : state.drafts.snapshot().reviews.filter((review) => review.artifactId === stageDeliverable.id && review.artifactDigest === stageDeliverable.digest && review.verdict === 'pass');
       const latestDraftReview = draftReviews.at(-1);
       const derivedReview: GateContext['review'] = evidence.review ?? (stageDeliverable !== undefined && latestDraftReview?.schemaValid === true && latestDraftReview.dimensions !== undefined && latestDraftReview.attemptId !== undefined && latestDraftReview.verdict === 'pass' ? {
         verdict: 'pass',
+        kind: stageDeliverable.kind === 'spec' || stageDeliverable.kind === 'investigation' || stageDeliverable.kind === 'writing' ? 'document' : 'code',
         dimensions: latestDraftReview.dimensions,
         fresh: true,
         reused: false,

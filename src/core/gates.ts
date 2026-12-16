@@ -19,6 +19,7 @@ export interface GateCheckEvidence {
 
 export interface GateReviewEvidence {
   readonly verdict: 'pass' | 'fail' | 'blocked';
+  readonly kind?: 'code' | 'document' | undefined;
   readonly dimensions: { readonly spec: string; readonly quality: string };
   readonly fresh: boolean;
   readonly reused: boolean;
@@ -163,7 +164,8 @@ export function evaluateGate(gate: GateId, context: GateContext): GateResult {
       return reasons.length === 0 ? pass('G3') : failed('G3', ...reasons);
     }
     case 'G4': {
-      const reasons = reviewValid(context.review, context.run.mode === 'coding' ? 'code' : 'document');
+      const kind = context.review?.kind ?? (context.run.mode === 'coding' ? 'code' : 'document');
+      const reasons = reviewValid(context.review, kind);
       if (reasons.includes('REVIEW_MISSING')) return blocked('G4', 'REVIEW_MISSING');
       return reasons.length === 0 ? pass('G4') : failed('G4', ...reasons);
     }

@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { createWorkflowHost } from '../../src/integrations/host.ts';
-import { PlaybookRegistry } from '../../src/playbooks/schema.ts';
+import { PlaybookRegistry, type PlaybookDefinition } from '../../src/playbooks/schema.ts';
 import { gamePlaybook, planPlaybook } from '../fixtures/playbooks.ts';
 import { builtinPlaybook, builtinPlaybooks } from '../../src/playbooks/builtin.ts';
 import { CHAT_DIRECT, WorkflowRegistryV2, bugFixFixture } from '../../src/registry/v2.ts';
@@ -452,6 +452,100 @@ test('[H4-02] host gates complex drafts behind independent review before approva
     assert.equal(JSON.parse(approved.content[0]?.text as string).status, 'approval_pending');
   } finally {
     await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H7-06] G4 rejects blocked drafts and uses artifact review kind', async () => {
+  const reviewGatePlaybook: PlaybookDefinition = {
+    version: 1,
+    id: 'review-gate-complex',
+    mode: 'coding',
+    risk: 'complex',
+    stages: [
+      { id: 'spec', kind: 'artifact', skill: 'brainstorming', produces: 'spec' },
+      { id: 'spec-review', kind: 'review', target: 'spec' },
+      { id: 'next', kind: 'skill', skill: 'systematic-debugging' },
+      { id: 'done', kind: 'complete' },
+    ],
+  };
+  const scenarios = [
+    {
+      name: 'blocked',
+      responses: [
+        { verdict: 'pass' as const, dimensions: { spec: 'pass' as const, quality: 'pass' as const } },
+        { verdict: 'fail' as const, dimensions: { spec: 'pass' as const, quality: 'fail' as const } },
+      ],
+      blocked: true,
+    },
+    {
+      name: 'document',
+      responses: [
+        { verdict: 'pass' as const, dimensions: { spec: 'pass' as const, quality: 'not_applicable' as const } },
+        { verdict: 'pass' as const, dimensions: { spec: 'pass' as const, quality: 'not_applicable' as const } },
+      ],
+      blocked: false,
+    },
+  ];
+  for (const scenario of scenarios) {
+    const dir = await mkdtemp(path.join(tmpdir(), `host-g4-${scenario.name}-`));
+    try {
+      const { api, handlers, commands, tools } = fakePi();
+      let call = 0;
+      createWorkflowHost(api as never, {
+        agentDir: dir,
+        playbooks: new PlaybookRegistry([reviewGatePlaybook]),
+        defaultPlaybookId: 'review-gate-complex',
+        planPlaybookId: 'review-gate-complex',
+        entry: () => ({
+          goalDigest: 'g'.repeat(64), scopeDigest: 's'.repeat(64), shortPlanDigest: 'p'.repeat(64),
+          specApprovalDigest: 'a'.repeat(64), planApprovalDigest: 'b'.repeat(64),
+        }),
+        evidence: () => ({
+          scope: { revision: 1, digest: 's'.repeat(64), baseClean: true },
+          plan: { standardPlanDigest: 'p'.repeat(64) },
+          checks: [],
+          handoff: { permitted: true, reasons: [] },
+          snapshot: { ref: 'snap', digest: 'd'.repeat(64) },
+        }),
+        review: {
+          async review({ digest, reviewer }) {
+            const entry = scenario.responses[call++] ?? { verdict: 'fail' as const, dimensions: { spec: 'fail' as const, quality: 'fail' as const } };
+            return {
+              reviewer: `${reviewer}:host-${call}`,
+              verdict: entry.verdict,
+              digest,
+              model: 'fake',
+              dimensions: entry.dimensions,
+              attemptId: `attempt-${call}`,
+            };
+          },
+        },
+      });
+      const { ctx } = context(`session-${scenario.name}`);
+      await handlers.get('session_start')?.({}, ctx);
+      await commands.get('workflow')?.('start implement', ctx);
+      const submitted = (await tools.get('workflow')?.execute('g-1', { action: 'submit_artifact', kind: 'spec', content: 'SPEC' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+      assert.equal(JSON.parse(submitted.content[0]?.text as string).status, 'review_required');
+      await tools.get('workflow')?.execute('g-2', { action: 'review', reviewer: 'primary' }, undefined, undefined, ctx);
+      const independent = (await tools.get('workflow')?.execute('g-3', { action: 'review', reviewer: 'independent' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+      assert.equal(JSON.parse(independent.content[0]?.text as string).status, scenario.blocked ? 'blocked' : 'reviewed');
+      await tools.get('workflow')?.execute('g-4', { action: 'advance' }, undefined, undefined, ctx);
+      await handlers.get('agent_settled')?.({}, ctx);
+      await tools.get('workflow')?.execute('g-5', { action: 'advance' }, undefined, undefined, ctx);
+      await handlers.get('agent_settled')?.({}, ctx);
+      const status = (await tools.get('workflow')?.execute('g-6', { action: 'status' }, undefined, undefined, ctx)) as { details?: { status: string; blockReason?: string; cursor: { stageId: string } } };
+      const parsed = status.details;
+      assert.notEqual(parsed, undefined);
+      if (scenario.blocked) {
+        assert.equal(parsed?.status, 'blocked');
+        assert.match(parsed?.blockReason ?? '', /G4:/);
+      } else {
+        assert.equal(parsed?.status, 'running');
+        assert.equal(parsed?.cursor.stageId, 'next');
+      }
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   }
 });
 

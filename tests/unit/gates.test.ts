@@ -83,6 +83,14 @@ test('[H2-04] G4 rejects stale, reused, wrong-schema or contradictory reviews', 
   assert.equal(evaluateGate('G4', context({ review: review({ verdict: 'fail' }) })).status, 'fail');
 });
 
+test('[H7-06] G4 uses review kind instead of run mode', () => {
+  const documentReview = review({ kind: 'document', dimensions: { spec: 'pass', quality: 'not_applicable' } });
+  assert.equal(evaluateGate('G4', context({ review: documentReview })).status, 'pass');
+  const codeReview = review({ kind: 'code', dimensions: { spec: 'pass', quality: 'not_applicable' } });
+  assert.equal(evaluateGate('G4', context({ review: codeReview })).status, 'fail');
+  assert.equal(evaluateGate('G4', context({ review: codeReview })).reasons.includes('REVIEW_DIMENSIONS_INCOMPLETE'), true);
+});
+
 test('[H2-04] G5 requires done tasks, integration, final review, final snapshot and no pending work', () => {
   const delivered = context({ run: run({ tasks: [task()] }), integration: green, finalReview: review() });
   assert.equal(evaluateGate('G5', delivered).status, 'pass');
