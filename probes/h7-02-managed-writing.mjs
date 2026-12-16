@@ -108,6 +108,16 @@ try {
   await rpc('Call the workflow tool exactly once with action "advance". Do not call other tools. After it returns, reply DONE.');
   await waitSettled();
   steps.push({ name: 'advance-2' });
+  const statusOf = () => {
+    const ids = existsSync(runsRoot) ? readdirSync(runsRoot) : [];
+    const id = ids[0];
+    return id === undefined ? undefined : JSON.parse(readFileSync(path.join(runsRoot, id, 'state.json'), 'utf8')).state.status;
+  };
+  for (let index = 0; index < 2 && statusOf() !== 'completed'; index += 1) {
+    await rpc('Call the workflow tool exactly once with action "advance". Do not call other tools. After it returns, reply DONE.');
+    await waitSettled();
+    steps.push({ name: `advance-retry-${index + 1}` });
+  }
 } finally {
   child.stdin.end();
   await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2000); child.on('close', () => { clearTimeout(timer); resolve(); }); });

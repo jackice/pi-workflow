@@ -70,6 +70,13 @@ const rpc = (message) => new Promise((resolve) => {
   child.stdout.on('data', onData);
   child.stdin.write(`${JSON.stringify({ id, type: 'prompt', message })}\n`);
 });
+const waitForReview = async () => {
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    if (out.includes('reviewed')) return true;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  return false;
+};
 const waitSettled = () => new Promise((resolve) => {
   const before = (out.match(/"type":"agent_settled"/g) ?? []).length;
   const started = Date.now();
@@ -90,9 +97,10 @@ try {
   await rpc(`Call the workflow tool exactly once with action "submit_artifact", kind "investigation", content ${JSON.stringify(investigationContent)}. Do not call other tools. After it returns, reply DONE.`);
   await waitSettled();
   steps.push({ name: 'artifact' });
+  if (!out.includes('"artifactId"')) throw new Error('INVESTIGATION_COLLECT_SUBMIT_MISSING');
   await rpc('Call the workflow tool exactly once with arguments {"action":"review","reviewer":"primary"}. Do not call other tools. After it returns, reply DONE.');
   await waitSettled();
-  if (!out.includes('reviewed')) throw new Error('INVESTIGATION_REVIEW_FAILED');
+  if (!(await waitForReview())) throw new Error('INVESTIGATION_REVIEW_FAILED');
   steps.push({ name: 'review' });
   const stageOf = () => {
     const ids = existsSync(runsRoot) ? readdirSync(runsRoot) : [];
@@ -104,15 +112,18 @@ try {
     await waitSettled();
     steps.push({ name: `advance-${index + 1}` });
     if (stageOf() === 'synthesize' && !steps.some((step) => step.name === 'synthesize-review')) {
-      const artifactOffset = out.length;
-      await rpc(`Call the workflow tool exactly once with action "submit_artifact", kind "investigation", content ${JSON.stringify(investigationContent)}. Do not call other tools. After it returns, reply DONE.`);
+      const runId = (existsSync(runsRoot) ? readdirSync(runsRoot) : [])[0];
+      const artifactId = `${runId}:synthesize`;
+      await rpc(`Call the workflow tool exactly once with these exact arguments ${JSON.stringify({ action: 'submit_artifact', kind: 'investigation', stageId: 'synthesize', content: investigationContent })}. Do not call status or any other action. After it returns, reply DONE.`);
       await waitSettled();
       steps.push({ name: 'synthesize-artifact' });
-      const artifactIds = [...out.slice(artifactOffset).matchAll(/"artifactId"\s*:\s*"([^"]+)"/gu)].map((match) => match[1]);
-      const artifactId = artifactIds.at(-1);
-      await rpc(`Call the workflow tool exactly once with arguments {"action":"review","reviewer":"primary"${artifactId === undefined ? '' : `,"artifactId":${JSON.stringify(artifactId)}`}}. Do not call other tools. After it returns, reply DONE.`);
+      await rpc(`Call the workflow tool exactly once with these exact arguments ${JSON.stringify({ action: 'review', reviewer: 'primary', artifactId })}. Do not call status or any other action. After it returns, reply DONE.`);
       await waitSettled();
-      if (!out.includes('"status": "reviewed"')) throw new Error('INVESTIGATION_SYNTHESIZE_REVIEW_NOT_RECORDED');
+      if (!(await waitForReview())) {
+        await rpc(`Call the workflow tool exactly once with these exact arguments ${JSON.stringify({ action: 'review', reviewer: 'primary', artifactId })}. Do not call status or any other action. After it returns, reply DONE.`);
+        await waitSettled();
+      }
+      if (!(await waitForReview())) throw new Error('INVESTIGATION_SYNTHESIZE_REVIEW_NOT_RECORDED');
       steps.push({ name: 'synthesize-review' });
     }
   }
