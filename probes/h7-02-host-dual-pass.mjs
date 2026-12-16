@@ -30,6 +30,8 @@ mkdirSync(path.join(agentDir, 'workflows'), { recursive: true });
 writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ approvalGate: { activity: true } }, null, 2)); writeFileSync(path.join(project, 'README.md'), '# fixture\n');
 const { execFileSync } = await import('node:child_process'); execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: project }); execFileSync('git', ['config', 'user.email', 'h7@example.test'], { cwd: project }); execFileSync('git', ['config', 'user.name', 'h7'], { cwd: project }); execFileSync('git', ['add', '.'], { cwd: project }); execFileSync('git', ['commit', '-qm', 'base'], { cwd: project });
 const model = process.env.H7_MODEL ?? 'gpt5-proxy/gpt-6.1-sol';
+const primaryModel = process.env.H7_PRIMARY_MODEL ?? 'gpt5-proxy/gpt-6.1-sol';
+const independentModel = process.env.H7_INDEPENDENT_MODEL ?? 'gpt5-proxy/gpt-6.1-terra';
 const child = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agentDir, '--session-id', 'h7-host-dual', '--session-dir', path.join(agentDir, 'sessions'), '--no-extensions', '-e', parentProbe, '-e', process.env.H7_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js'), '-e', process.env.H7_SUBAGENTS_BUNDLE ?? path.join(repo, '../pi-subagents/bundle/index.js'), '-e', process.env.H7_GATE_BUNDLE ?? path.join(repo, '../pi-approval-gate/index.ts'), '--tools', 'workflow', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', model, '--mode', 'rpc'], { cwd: project, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir, H1_FAUX: '1', H1_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', H1_LOG: path.join(agentDir, 'h1-events.jsonl'), H1_RESPONSES: JSON.stringify(['DONE', { calls: [{ name: 'workflow', args: { action: 'submit_artifact', kind: 'writing', content: artifactContent } }] }, { calls: [{ name: 'workflow', args: { action: 'review', reviewer: 'primary' } }] }, { calls: [{ name: 'workflow', args: { action: 'review', reviewer: 'independent' } }] }, 'DONE']) }, stdio: ['pipe', 'pipe', 'pipe'] });
 let out = ''; let err = ''; child.stdout.on('data', (chunk) => { out += chunk; }); child.stderr.on('data', (chunk) => { err += chunk; }); let seq = 0;
 const rpc = (message) => new Promise((resolve) => { const id = `d-${++seq}`; let buffer = ''; const timer = setTimeout(() => { child.stdout.off('data', onData); resolve(undefined); }, 120000); const onData = (chunk) => { buffer += chunk; for (const line of buffer.split('\n')) { try { const parsed = JSON.parse(line); if (parsed?.type === 'response' && parsed.id === id) { clearTimeout(timer); child.stdout.off('data', onData); resolve(parsed); return; } } catch { /* partial */ } } }; child.stdout.on('data', onData); child.stdin.write(`${JSON.stringify({ id, type: 'prompt', message })}\n`); });
@@ -52,8 +54,8 @@ try {
       } catch { return []; }
     } catch { return []; }
   }).at(-1);
-  const primary = await reviewArtifact('gpt5-proxy/gpt-6.1-sol', 'primary');
-  const independent = await reviewArtifact('gpt5-proxy/gpt-6.1-terra', 'independent');
+  const primary = await reviewArtifact(primaryModel, 'primary');
+  const independent = await reviewArtifact(independentModel, 'independent');
   await rpc('Review primary.'); await waitSettled();
   steps.push({ name: 'review-primary' });
   await rpc('Review independent.'); await waitSettled();
