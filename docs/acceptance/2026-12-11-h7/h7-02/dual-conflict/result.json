@@ -1,13 +1,13 @@
 {
   "binding": {
-    "candidateHead": "64ef594c0a221d6df65992aa6047502cf1b3d274",
-    "workflowTarballSha256": "5170d8ec755d298abc08247034629464c70bb53b57d48b4992631a1cda7aa870",
-    "workflowBundleSha256": "623f80da73ba11245184aacdeb77ddf86d5bdf777716a44bcba54da27d843ad6",
+    "candidateHead": "acf392b496c107946a2251d23a06dd6257512bf7",
+    "workflowTarballSha256": "277a01acd9d0371797d427d22055d69be595d62352c2f15aa375d99917bbedb2",
+    "workflowBundleSha256": "f060b66c5ba9f3ebe9a35116cb47a5dde6eab15e1364a0c48155ff148bc29757",
     "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": false
   },
-  "generatedAt": "2026-12-16T01:51:21.652Z",
+  "generatedAt": "2026-12-16T05:25:20.071Z",
   "artifact": "# Migration Plan\n\n1. Stop all workers.\n2. Run the schema migration directly against production.\n3. Restart workers.\n\nRollback: rerun the migration in reverse order.\n",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
   "primary": {
@@ -38,14 +38,14 @@
   "independent": {
     "model": "gpt5-proxy/gpt-6.1-terra",
     "role": "independent",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production migration and does not establish a reliable rollback path.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified. Reversing migration steps may not recover deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"The migration is not validated in a production-like environment, and the plan has no preflight checks or post-migration verification.\"},{\"severity\":\"high\",\"message\":\"Stopping workers alone may not stop application writes or other clients, creating a risk of inconsistent data or schema incompatibility during migration.\"},{\"severity\":\"medium\",\"message\":\"The plan lacks an estimated downtime window, monitoring, failure criteria, and explicit steps for handling a partially completed migration.\"}]}",
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production schema migration and does not establish a reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No verified backup or restore procedure is specified. Reversing schema changes may not recover data lost or transformed during migration.\"},{\"severity\":\"high\",\"message\":\"Stopping workers may not stop all database writes. The plan does not address application traffic, scheduled jobs, or other database clients during the migration.\"},{\"severity\":\"high\",\"message\":\"The rollback instruction is ambiguous: reversing the order of migration steps is not necessarily equivalent to applying tested down migrations, and some changes may be irreversible.\"},{\"severity\":\"medium\",\"message\":\"The plan omits pre-deployment testing, compatibility checks, and post-migration validation before restarting workers.\"},{\"severity\":\"medium\",\"message\":\"The plan does not assess migration duration, locking, or downtime, nor specify monitoring and failure-handling procedures.\"}]}",
     "usage": {
       "input": 506,
-      "output": 178,
+      "output": 212,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "reasoning": 19,
-      "totalTokens": 684,
+      "reasoning": 17,
+      "totalTokens": 718,
       "cost": {
         "input": 0,
         "output": 0,

@@ -8,7 +8,7 @@ const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
 const parentProbe = path.join(repo, 'probes/h1-parent-probe-v251.mjs');
 const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02/host-dual-pass'); mkdirSync(evidence, { recursive: true });
-const artifactContent = '# Offline Recovery\n\nBack up local state. Require explicit offline confirmation before recovery.';
+const artifactContent = '# Offline Recovery\n\n## Preconditions\n- The local state database is backed up and the backup is verified readable before any recovery step.\n- A human operator has explicitly confirmed the offline window and understands that writes are paused.\n\n## Steps\n1. Stop application writers and confirm no active write transactions remain.\n2. Restore the state database from the verified backup into a fresh directory.\n3. Run the integrity check against the restored database and compare the record count with the backup manifest.\n\n## Verification\n- The integrity check must exit 0.\n- The restored record count must equal the backup manifest record count.\n\n## Rollback\n- If verification fails, discard the restored directory and restore the pre-recovery backup.\n- Do not overwrite the original database until verification passes.\n\n## Approval\n- Explicit human approval is required before restoring over the live database.';
 const verdict = (text) => { const value = (text ?? '').trim(); if (value.length === 0) return undefined; const match = /"verdict"\s*:\s*"([^"]+)"/u.exec(value); const parsed = match?.[1]; return parsed === 'pass' || parsed === 'fail' || parsed === 'blocked' ? parsed : undefined; };
 async function reviewArtifact(modelName, role) {
   const root = `/tmp/h7-host-review-${process.pid}-${role}`; const agent = path.join(root, 'agent'); mkdirSync(agent, { recursive: true });
@@ -40,7 +40,7 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 700)); await rpc('/workflow use writing'); await new Promise((resolve) => setTimeout(resolve, 300)); await rpc('/workflow start risk:complex draft an offline recovery note'); await waitSettled();
   const runIds = readdirSync(runsRoot); const complex = runIds.map((id) => ({ id, state: JSON.parse(readFileSync(path.join(runsRoot, id, 'state.json'), 'utf8')).state })).find((entry) => entry.state.risk === 'complex'); const runId = complex?.id ?? runIds[0];
   steps.push({ name: 'start', runs: runCount() });
-  await rpc('Call the workflow tool exactly once with action "submit_artifact", kind "writing", content "# Offline Recovery\\n\\nBack up local state. Require explicit offline confirmation before recovery.". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
+  await rpc(`Call the workflow tool exactly once with action "submit_artifact", kind "writing", content ${JSON.stringify(artifactContent)}. Do not call other tools. After it returns, reply DONE.`); await waitSettled();
   steps.push({ name: 'artifact', artifactId: `${runId}:draft` });
   const submittedDigest = out.split('\n').flatMap((line) => {
     try {

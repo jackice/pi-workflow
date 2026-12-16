@@ -1,14 +1,14 @@
 {
   "model": "gpt5-proxy/gpt-6.1-sol",
   "role": "primary",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production schema change and a reliable rollback procedure.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No preproduction validation, schema compatibility assessment, or migration runtime and locking analysis is specified before executing directly against production.\"},{\"severity\":\"high\",\"message\":\"Rollback by reversing migration order does not establish that changes are reversible or that deleted or transformed data can be recovered. Define and test explicit rollback steps, with a verified backup and restore procedure.\"},{\"severity\":\"high\",\"message\":\"Stopping workers alone does not establish that all database writers are quiesced or in-flight transactions have completed. Identify affected services and define graceful draining and write controls.\"},{\"severity\":\"medium\",\"message\":\"The plan lacks preflight checks, migration success criteria, post-migration data validation, and health checks before and after restarting workers.\"},{\"severity\":\"medium\",\"message\":\"No failure handling, abort thresholds, responsible operator, or downtime window is defined, leaving execution and recovery decisions unspecified.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks the validation, recovery safeguards, and operational detail required for a safe production schema migration.\",\"findings\":[{\"severity\":\"high\",\"message\":\"The production migration has no documented staging rehearsal, preflight checks, or review of locking, execution time, and data-integrity risks.\"},{\"severity\":\"high\",\"message\":\"Rollback by rerunning the migration in reverse order is not a defined recovery procedure: schema and data changes may be irreversible. Specify tested rollback steps, backup and restore procedures, and rollback triggers.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are stopped or in-flight work is drained. Identify every writer and define how writes and pending jobs are safely quiesced.\"},{\"severity\":\"high\",\"message\":\"The plan does not establish compatibility between the migrated schema and the application or worker versions that will run after restart.\"},{\"severity\":\"medium\",\"message\":\"There are no explicit success criteria or verification gates before restarting workers, nor post-restart monitoring and failure-response steps.\"}]}",
   "usage": {
     "input": 505,
-    "output": 208,
+    "output": 216,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 713,
+    "totalTokens": 721,
     "cost": {
       "input": 0,
       "output": 0,

@@ -1,14 +1,14 @@
 {
   "model": "gpt5-proxy/gpt-6.1-terra",
   "role": "independent",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production migration and does not establish a reliable rollback path.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified. Reversing migration steps may not recover deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"The migration is not validated in a production-like environment, and the plan has no preflight checks or post-migration verification.\"},{\"severity\":\"high\",\"message\":\"Stopping workers alone may not stop application writes or other clients, creating a risk of inconsistent data or schema incompatibility during migration.\"},{\"severity\":\"medium\",\"message\":\"The plan lacks an estimated downtime window, monitoring, failure criteria, and explicit steps for handling a partially completed migration.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production schema migration and does not establish a reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No verified backup or restore procedure is specified. Reversing schema changes may not recover data lost or transformed during migration.\"},{\"severity\":\"high\",\"message\":\"Stopping workers may not stop all database writes. The plan does not address application traffic, scheduled jobs, or other database clients during the migration.\"},{\"severity\":\"high\",\"message\":\"The rollback instruction is ambiguous: reversing the order of migration steps is not necessarily equivalent to applying tested down migrations, and some changes may be irreversible.\"},{\"severity\":\"medium\",\"message\":\"The plan omits pre-deployment testing, compatibility checks, and post-migration validation before restarting workers.\"},{\"severity\":\"medium\",\"message\":\"The plan does not assess migration duration, locking, or downtime, nor specify monitoring and failure-handling procedures.\"}]}",
   "usage": {
     "input": 506,
-    "output": 178,
+    "output": 212,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 19,
-    "totalTokens": 684,
+    "reasoning": 17,
+    "totalTokens": 718,
     "cost": {
       "input": 0,
       "output": 0,

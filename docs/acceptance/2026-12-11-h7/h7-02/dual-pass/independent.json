@@ -1,14 +1,14 @@
 {
   "model": "gpt5-proxy/gpt-6.1-terra",
   "role": "independent",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards and validation for a production schema migration, and its rollback procedure is not sufficiently defined.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No backup or restore point is specified, and recovery has not been tested. A failed or destructive migration could cause unrecoverable data loss.\"},{\"severity\":\"high\",\"message\":\"Reversing the migration order is not a rollback procedure. Explicit, tested down migrations or restore steps are needed, especially for irreversible data changes.\"},{\"severity\":\"high\",\"message\":\"The plan does not verify that all database writers are stopped or that the application is compatible with the new schema. Stopping workers alone may not prevent concurrent writes or application failures.\"},{\"severity\":\"medium\",\"message\":\"No preflight checks, migration rehearsal, post-migration validation, or monitoring criteria are specified before workers restart.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks a safe deployment, validation, and recovery strategy for a production schema migration.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or point-in-time recovery procedure is specified. Reversing migration steps may not restore deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"Stopping workers alone may not stop application servers, scheduled jobs, or other writers from accessing the database during migration. The plan does not address schema compatibility or coordinate all consumers.\"},{\"severity\":\"high\",\"message\":\"The plan omits preflight checks and testing, including migration duration, locking impact, available capacity, and verification against production-like data.\"},{\"severity\":\"medium\",\"message\":\"No post-migration validation, monitoring, or restart criteria are defined before workers resume.\"},{\"severity\":\"medium\",\"message\":\"The rollback instruction does not specify executable reverse migrations, decision criteria, or what to do if migration fails partway through.\"}]}",
   "usage": {
     "input": 506,
-    "output": 199,
+    "output": 217,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 17,
-    "totalTokens": 705,
+    "reasoning": 18,
+    "totalTokens": 723,
     "cost": {
       "input": 0,
       "output": 0,

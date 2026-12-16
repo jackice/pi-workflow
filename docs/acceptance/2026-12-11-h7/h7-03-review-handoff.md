@@ -11,9 +11,9 @@
 
 ## 范围
 
-- candidate gitHead：`64ef594c0a221d6df65992aa6047502cf1b3d274`
-- workflow tarball：`5170d8ec755d298abc08247034629464c70bb53b57d48b4992631a1cda7aa870`
-- workflow bundle：`623f80da73ba11245184aacdeb77ddf86d5bdf777716a44bcba54da27d843ad6`
+- candidate gitHead：`acf392b496c107946a2251d23a06dd6257512bf7`
+- workflow tarball：`277a01acd9d0371797d427d22055d69be595d62352c2f15aa375d99917bbedb2`
+- workflow bundle：`f060b66c5ba9f3ebe9a35116cb47a5dde6eab15e1364a0c48155ff148bc29757`
 - subagents：`ccb276fda6133614c990ea555b72ab1308a55f1a41650eb7f7d55ee00bf5b349`
 - gate：`a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d`
 - 重点：`src/integrations/host.ts`、`index.ts`、`src/core/gates.ts`、`src/core/reducer.ts`、`src/release/validate.ts`、`src/validate-cli.ts`、`probes/h7-02-*.mjs`

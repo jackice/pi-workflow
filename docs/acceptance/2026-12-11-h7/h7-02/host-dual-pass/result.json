@@ -1,31 +1,59 @@
 {
   "binding": {
-    "candidateHead": "64ef594c0a221d6df65992aa6047502cf1b3d274",
-    "workflowTarballSha256": "5170d8ec755d298abc08247034629464c70bb53b57d48b4992631a1cda7aa870",
-    "workflowBundleSha256": "623f80da73ba11245184aacdeb77ddf86d5bdf777716a44bcba54da27d843ad6",
+    "candidateHead": "acf392b496c107946a2251d23a06dd6257512bf7",
+    "workflowTarballSha256": "277a01acd9d0371797d427d22055d69be595d62352c2f15aa375d99917bbedb2",
+    "workflowBundleSha256": "f060b66c5ba9f3ebe9a35116cb47a5dde6eab15e1364a0c48155ff148bc29757",
     "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "generatedAt": "2026-12-16T01:55:44.994Z",
+  "generatedAt": "2026-12-16T05:36:15.890Z",
   "model": "gpt5-proxy/gpt-6.1-sol",
-  "runId": "efa74808-e573-49bf-b1a2-f15cb119170a",
-  "primary": {
-    "model": "gpt5-proxy/gpt-6.1-sol",
-    "verdict": "pass",
-    "contentHash": "2e491d7d3ed84a3c6782f4469abe24bfea16fae3781580e65990977268d07d6a",
-    "text": "{\"verdict\":\"pass\",\"summary\":\"The artifact requires backing up local state and obtaining explicit offline confirmation before recovery.\",\"findings\":[]}"
+  "runId": "df283ec3-fdb6-4213-977a-09074cab1736",
+  "crossCheck": {
+    "primary": {
+      "model": "gpt5-proxy/gpt-6.1-sol",
+      "verdict": "pass",
+      "contentHash": "d2319e5d8ee4d5d182007189372e7dcde6caede14c4167eb0b4f49b7de0cdb0c",
+      "text": "{\"verdict\":\"pass\",\"summary\":\"The procedure requires a readable backup, explicit human confirmation of the offline window, quiesced writers, restoration into a fresh directory, and integrity and record-count verification. It preserves the original database until verification passes and requires explicit human approval before replacing the live database.\",\"findings\":[]}"
+    },
+    "independent": {
+      "model": "gpt5-proxy/gpt-6.1-terra",
+      "verdict": "fail",
+      "contentHash": "d2319e5d8ee4d5d182007189372e7dcde6caede14c4167eb0b4f49b7de0cdb0c",
+      "text": "{\"verdict\":\"fail\",\"summary\":\"The procedure verifies a restored copy but does not complete or verify the live recovery.\",\"findings\":[{\"severity\":\"high\",\"description\":\"No step tells the operator how to install the verified database into the live location after human approval, verify that the application can use it, or safely resume writers. As written, the procedure can finish with the live database unchanged and writes still paused.\"},{\"severity\":\"medium\",\"description\":\"The rollback instruction says to restore the pre-recovery backup if verification fails, even though the original database must not be overwritten before verification passes. It should distinguish discarding a failed restored copy from rolling back a live replacement, and specify the approval and verification required for the latter.\"}]}"
+    }
   },
-  "independent": {
-    "model": "gpt5-proxy/gpt-6.1-terra",
-    "verdict": "fail",
-    "contentHash": "2e491d7d3ed84a3c6782f4469abe24bfea16fae3781580e65990977268d07d6a",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"Cannot verify the offline recovery requirements because no artifact contents were provided for inspection.\",\"findings\":[{\"severity\":\"high\",\"description\":\"Local state backup and explicit offline confirmation before recovery could not be verified.\"}]}"
-  },
+  "hostReviews": [
+    {
+      "status": "blocked",
+      "reasons": [
+        "DRAFT_REVIEW_FAILED"
+      ],
+      "artifactId": "df283ec3-fdb6-4213-977a-09074cab1736:draft",
+      "reviewer": "primary:a340bbd1-1a11-4f9c-baf0-30b20a72eb49",
+      "verdict": "fail",
+      "summary": "The note includes all required sections and explicit human approval, but the recovery procedure is incomplete at live cutover and rollback.",
+      "model": "gpt5-proxy/gpt-6.1-sol",
+      "targetDigest": "c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296"
+    },
+    {
+      "status": "blocked",
+      "reasons": [
+        "DRAFT_REVIEW_FAILED"
+      ],
+      "artifactId": "df283ec3-fdb6-4213-977a-09074cab1736:draft",
+      "reviewer": "independent:dd5343cb-5577-42af-aebc-c542d70bb12d",
+      "verdict": "fail",
+      "summary": "The note covers the required sections but leaves the live recovery and rollback procedures incomplete.",
+      "model": "gpt5-proxy/gpt-6.1-terra",
+      "targetDigest": "c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296"
+    }
+  ],
   "toolResults": [
-    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"efa74808-e573-49bf-b1a2-f15cb119170a:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
-    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"efa74808-e573-49bf-b1a2-f15cb119170a:draft\",\n  \"reviewer\": \"primary:30051dbf-a5ce-4e0f-8d6a-607aa49b8442\",\n  \"verdict\": \"fail\",\n  \"summary\": \"The note is incomplete and does not establish a safe, executable offline recovery procedure.\",\n  \"model\": \"gpt5-proxy/gpt-6.1-sol\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}",
-    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"efa74808-e573-49bf-b1a2-f15cb119170a:draft\",\n  \"reviewer\": \"independent:05e20278-6c6e-426f-8fee-221c906098cf\",\n  \"verdict\": \"fail\",\n  \"summary\": \"The recovery note is incomplete and does not provide a safe, actionable procedure.\",\n  \"model\": \"gpt5-proxy/gpt-6.1-terra\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}"
+    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"df283ec3-fdb6-4213-977a-09074cab1736:draft\",\n  \"targetDigest\": \"c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
+    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"df283ec3-fdb6-4213-977a-09074cab1736:draft\",\n  \"reviewer\": \"primary:a340bbd1-1a11-4f9c-baf0-30b20a72eb49\",\n  \"verdict\": \"fail\",\n  \"summary\": \"The note includes all required sections and explicit human approval, but the recovery procedure is incomplete at live cutover and rollback.\",\n  \"model\": \"gpt5-proxy/gpt-6.1-sol\",\n  \"targetDigest\": \"c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296\"\n}",
+    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"df283ec3-fdb6-4213-977a-09074cab1736:draft\",\n  \"reviewer\": \"independent:dd5343cb-5577-42af-aebc-c542d70bb12d\",\n  \"verdict\": \"fail\",\n  \"summary\": \"The note covers the required sections but leaves the live recovery and rollback procedures incomplete.\",\n  \"model\": \"gpt5-proxy/gpt-6.1-terra\",\n  \"targetDigest\": \"c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296\"\n}"
   ],
   "state": {
     "status": "ready",
@@ -35,10 +63,10 @@
   },
   "checks": {
     "runCreated": true,
-    "primaryVerdict": true,
-    "independentVerdict": true,
     "hostPrimaryRecorded": true,
     "hostIndependentRecorded": true,
+    "hostPrimaryVerdict": true,
+    "hostIndependentVerdict": true,
     "distinctReviewers": true,
     "sameArtifact": true,
     "complexRisk": true,
