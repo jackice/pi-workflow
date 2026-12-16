@@ -26,7 +26,7 @@ export async function finalizeManaged(input: {
   if (existsSync(file)) {
     const receipt = JSON.parse(readFileSync(file, 'utf8')) as FinalizeReceipt;
     if (receipt.retained && !receipt.ownerClosed) {
-      try { await input.ports.closeOwner(); } catch (error) { if (!String(error).includes('OWNER_TOKEN')) throw error; }
+      await input.ports.closeOwner();
       const closed = { ...receipt, ownerClosed: true };
       write(closed);
       return closed;
@@ -37,7 +37,7 @@ export async function finalizeManaged(input: {
   if (!result.retained) return { version: 1, report: result.report, retained: false, ownerClosed: false };
   const pending: FinalizeReceipt = { version: 1, report: result.report, retained: true, ownerClosed: false };
   write(pending);
-  try { await input.ports.closeOwner(); } catch (error) { if (!String(error).includes('OWNER_TOKEN')) throw error; }
+  await input.ports.closeOwner();
   const receipt: FinalizeReceipt = { ...pending, ownerClosed: true };
   write(receipt);
   return receipt;

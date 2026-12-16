@@ -47,7 +47,7 @@ export interface SerialSddPorts {
   integrationCheck: CheckDefinition;
   finalReview(input: { round: number; packages: readonly SddPackageRef[] }): Promise<SddReviewOutcome>;
   /** H3-01：受管检查必须先 Gate lease，再 workspace claim，再 spawn。 */
-  managedCheck?: { lease: ManagedCheckLeasePort; claim: ManagedCheckClaimPort; persist?: (evidence: CheckRunEvidence) => Promise<void> };
+  managedCheck?: { lease: ManagedCheckLeasePort; claim: ManagedCheckClaimPort; persist?: (evidence: CheckRunEvidence, binding: { leaseId: string; claimRef: string; releaseConfirmed: boolean }) => Promise<void> };
 }
 
 export interface SerialSddResult {

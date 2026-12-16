@@ -20,6 +20,9 @@ export interface DraftReview {
   readonly artifactDigest: string;
   readonly reviewer: string;
   readonly verdict: 'pass' | 'fail';
+  readonly dimensions?: { readonly spec: string; readonly quality: string };
+  readonly attemptId?: string;
+  readonly schemaValid?: boolean;
 }
 
 export interface DraftApproval {

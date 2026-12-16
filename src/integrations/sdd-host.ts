@@ -72,7 +72,7 @@ export async function runSddFromConfig(input: {
   runDir: string;
   approvals: readonly SddApproval[];
   executeTask: (agent: string, task: string, name: string) => Promise<HostTaskOutcome>;
-  managedCheck?: { lease: ManagedCheckLeasePort; claim: ManagedCheckClaimPort; persist?: (evidence: import('../evidence/check-runner.ts').CheckRunEvidence) => Promise<void> };
+  managedCheck?: { lease: ManagedCheckLeasePort; claim: ManagedCheckClaimPort; persist?: (evidence: import('../evidence/check-runner.ts').CheckRunEvidence, binding: { leaseId: string; claimRef: string; releaseConfirmed: boolean }) => Promise<void> };
   gate?: { query(): Promise<{ busy: boolean }> };
 }): Promise<SddHostResult> {
   const { config } = input;

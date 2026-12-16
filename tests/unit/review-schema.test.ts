@@ -29,6 +29,9 @@ test('[H2-04] pass with high or critical findings is a contradiction', () => {
   const contradiction = report({ findings: [{ severity: 'critical', message: 'unsafe' }] });
   assert.throws(() => parseReviewReport(contradiction), (error: unknown) => error instanceof ReviewReportError && error.code === 'VERDICT_CONTRADICTION');
   assert.equal(parseReviewReport(report({ verdict: 'fail', findings: [{ severity: 'high', message: 'issue' }] })).verdict, 'fail');
+  assert.throws(() => parseReviewReport(report({ dimensions: { spec: 'fail', quality: 'pass' } })), (error: unknown) => error instanceof ReviewReportError && error.code === 'VERDICT_CONTRADICTION');
+  assert.throws(() => parseReviewReport(report({ dimensions: { spec: 'pass', quality: 'fail' } })), (error: unknown) => error instanceof ReviewReportError && error.code === 'VERDICT_CONTRADICTION');
+  assert.throws(() => parseReviewReport(report({ dimensions: { spec: 'pass', quality: 'fail' } }), { kind: 'document' }), (error: unknown) => error instanceof ReviewReportError && error.code === 'VERDICT_CONTRADICTION');
 });
 
 test('[H2-04] schema digest is stable and caller-schema bound', () => {

@@ -25,9 +25,14 @@ export async function runManagedCheck(input: {
   let failure: unknown;
   let claimReleased = false;
   let leaseReleased = false;
+  let persisted = false;
   try {
     claim = await input.claim.acquire();
     evidence = await (input.spawn ?? runCheck)({ definition: input.definition, root: input.root });
+    if (evidence !== undefined && input.persist !== undefined) {
+      await input.persist(evidence, { leaseId: lease.leaseId, claimRef: claim.claimRef, releaseConfirmed: false });
+      persisted = true;
+    }
   } catch (error) {
     failure = error;
   } finally {
@@ -41,12 +46,12 @@ export async function runManagedCheck(input: {
     }
     try {
       const result = await input.lease.release({ leaseId: lease.leaseId, token: lease.token });
-      leaseReleased = result !== false;
+      leaseReleased = result === true;
     } catch (error) {
       if (failure === undefined) failure = error;
     }
   }
-  if (evidence !== undefined && input.persist !== undefined) {
+  if (persisted && evidence !== undefined && input.persist !== undefined) {
     await input.persist(evidence, { leaseId: lease.leaseId, claimRef: claim?.claimRef ?? 'unknown', releaseConfirmed: claimReleased && leaseReleased });
   }
   if (failure !== undefined) throw failure;

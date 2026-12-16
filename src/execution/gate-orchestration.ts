@@ -8,7 +8,7 @@ export function requiredGatesForTransition(playbook: PlaybookDefinition, nextSta
   const required: GateId[] = [];
   if (current?.kind === 'task-loop') required.push('G3');
   if (current?.kind === 'review') required.push('G4');
-  if (current?.kind === 'approval') required.push(current.target === 'spec' ? 'G1' : 'G2');
+  if (current?.kind === 'approval') required.push(current.target === 'spec' ? 'G1' : current.target === 'draft' ? 'G4' : 'G2');
   if (next?.kind === 'verify') required.push('G3');
   if (next?.kind === 'complete') required.push('G5');
   return [...new Set(required)];

@@ -860,9 +860,9 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         if (!result.reviewer.startsWith(`${role}:`)) return text('REVIEW_ROLE_MISMATCH', null, true);
         if (result.verdict !== 'pass' && result.verdict !== 'fail' && result.verdict !== 'blocked') return text('review verdict must be pass, fail, or blocked', null, true);
         try {
-          const reviewed = state.drafts.review({ artifactId: artifact.id, artifactDigest: artifact.digest, reviewer: result.reviewer, verdict: result.verdict === 'pass' ? 'pass' : 'fail' });
+          const reviewed = state.drafts.review({ artifactId: artifact.id, artifactDigest: artifact.digest, reviewer: result.reviewer, verdict: result.verdict === 'pass' ? 'pass' : 'fail', dimensions: result.dimensions, attemptId: result.attemptId, schemaValid: true });
           persistDrafts();
-          return text(JSON.stringify({ status: reviewed.status.state, reasons: reviewed.status.reasons, artifactId: artifact.id, reviewer: result.reviewer, verdict: result.verdict, summary: result.summary, model: result.model, targetDigest: artifact.digest }, null, 2), reviewed.status, reviewed.status.state === 'blocked');
+          return text(JSON.stringify({ status: reviewed.status.state, reasons: reviewed.status.reasons, artifactId: artifact.id, reviewer: result.reviewer, verdict: result.verdict, summary: result.summary, model: result.model, dimensions: result.dimensions, attemptId: result.attemptId, targetDigest: artifact.digest }, null, 2), reviewed.status, reviewed.status.state === 'blocked');
         } catch (error) {
           return text(error instanceof Error ? error.message : String(error), null, true);
         }
@@ -905,13 +905,13 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
               async acquire() { return await runtimePorts.acquireWorkspaceClaim({ ownerRef: state.runtime?.ownerRef ?? 'unknown-session', operationId: `sdd-check-${randomUUID()}`, ref: runtimeWorkspace.ref, access: 'write' }); },
               async release(input: { claimRef: string; token: string }) { await runtimePorts.releaseWorkspaceClaim({ operationId: `sdd-check-release-${randomUUID()}`, ref: runtimeWorkspace.ref, claimToken: input.token }); },
             },
-            async persist(evidence: { id: string; checkId: string }) { const dir = path.join(state.controller?.runDir ?? deps.agentDir, 'check-evidence'); await import('node:fs').then(({ mkdirSync }) => mkdirSync(dir, { recursive: true })); atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify(evidence, null, 2)}\n`); },
+            async persist(evidence: { id: string; checkId: string }, binding: { leaseId: string; claimRef: string; releaseConfirmed: boolean }) { const dir = path.join(state.controller?.runDir ?? deps.agentDir, 'check-evidence'); await import('node:fs').then(({ mkdirSync }) => mkdirSync(dir, { recursive: true })); atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify({ ...evidence, accessBinding: { leaseRef: binding.leaseId, claimRef: binding.claimRef, ownerRef: state.runtime?.ownerRef ?? 'unknown-session', releaseConfirmed: binding.releaseConfirmed } }, null, 2)}\n`); },
           };
           if (managedCheck === undefined) return text('SDD_MANAGED_CHECK_REQUIRED: Gate/runtime ports unavailable', null, true);
           const sddGate = deps.gate;
           const result = await runSddFromConfig({ config, agentDir: deps.agentDir, runDir: state.controller?.runDir ?? deps.agentDir, approvals: prepared.approved, executeTask: (agent, task, name) => executeHostTask(ctx, agent, task, name), ...(managedCheck === undefined ? {} : { managedCheck }), ...(sddGate === undefined ? {} : { gate: sddGate }) });
           const runDir = state.controller?.runDir ?? deps.agentDir;
-          const file = writeSddResult(runDir, result);
+          let file = '';
           let finalResult = result;
           if (result.status === 'completed' && state.runtime?.workspace !== undefined && deps.runtime !== undefined) {
             const workspace = state.runtime.workspace;
@@ -924,7 +924,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
               tasks: result.completed,
               checksDigest: evidenceDigest,
               reviewDigest: evidenceDigest,
-              snapshot: { ref: file, digest: createHash('sha256').update(JSON.stringify(result)).digest('hex') },
+              snapshot: { ref: path.join(runDir, 'sdd'), digest: createHash('sha256').update(JSON.stringify(result)).digest('hex') },
               changedPaths: config.allowedPaths,
               retained: true,
             };
@@ -932,15 +932,17 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
               const viewed = await deps.runtime.inspectWorkspace({ ref: workspace.ref });
               const leftover = leftoverClaimReason(viewed.claims);
               if (leftover !== undefined) throw new Error(leftover);
-              await finalizeManaged({ runDir, report, ports: {
+              const receipt = await finalizeManaged({ runDir, report, ports: {
                 async retainWorkspace(input) { await deps.runtime?.closeWorkspace({ operationId: `sdd-final-retain-${run.id}`, ref: input }); return { state: 'closed' as const }; },
                 async closeOwner() { await deps.runtime?.closeOwner({ ownerRef: state.runtime?.ownerRef ?? 'unknown-session', token: state.runtime?.owner.token ?? '' }); },
               } });
+              if (!receipt.retained || !receipt.ownerClosed) throw new Error('FINALIZE_UNCONFIRMED');
               state.runtime = undefined;
             } catch (error) {
               finalResult = { ...result, status: 'blocked', reasons: [...result.reasons, `FINALIZE_FAILED:${error instanceof Error ? error.message : String(error)}`] };
             }
           }
+          file = writeSddResult(runDir, finalResult);
           return text(JSON.stringify({ ...finalResult, evidenceFile: file }, null, 2), { ...finalResult, evidenceFile: file }, finalResult.status !== 'completed');
         } finally {
           state.sddActive = false;
@@ -1285,17 +1287,19 @@ Managed workflow activated. Available workflows: ${catalog}`,
       const integration = allIntegrations.at(-1);
       const deliverable = state.drafts?.list().filter((artifact) => artifact.id.startsWith(`${run.id}:`)).at(-1);
       const deliverableState = deliverable === undefined || state.drafts === undefined ? undefined : state.drafts.status(deliverable.id).state;
-      const draftReviews = deliverable === undefined || state.drafts === undefined
+      const stageDeliverable = state.drafts?.get(`${run.id}:${run.cursor.stageId}`) ?? deliverable;
+      const draftReviews = stageDeliverable === undefined || state.drafts === undefined
         ? []
-        : state.drafts.snapshot().reviews.filter((review) => review.artifactId === deliverable.id && review.artifactDigest === deliverable.digest && review.verdict === 'pass');
-      const derivedReview: GateContext['review'] = evidence.review ?? (deliverable !== undefined && (deliverableState === 'reviewed' || deliverableState === 'approved') && draftReviews.length > 0 ? {
+        : state.drafts.snapshot().reviews.filter((review) => review.artifactId === stageDeliverable.id && review.artifactDigest === stageDeliverable.digest && review.verdict === 'pass');
+      const latestDraftReview = draftReviews.at(-1);
+      const derivedReview: GateContext['review'] = evidence.review ?? (stageDeliverable !== undefined && latestDraftReview?.schemaValid === true && latestDraftReview.dimensions !== undefined && latestDraftReview.attemptId !== undefined && latestDraftReview.verdict === 'pass' ? {
         verdict: 'pass',
-        dimensions: { spec: 'pass', quality: 'pass' },
+        dimensions: latestDraftReview.dimensions,
         fresh: true,
         reused: false,
-        attempt: { runId: run.id, attemptId: `${deliverable.id}:${deliverable.digest}` },
-        packageDigest: deliverable.digest,
-        currentPackageDigest: deliverable.digest,
+        attempt: { runId: run.id, attemptId: latestDraftReview.attemptId },
+        packageDigest: stageDeliverable.digest,
+        currentPackageDigest: stageDeliverable.digest,
         schemaValid: true,
       } : undefined);
       const gate = evaluateTransitionGates({

@@ -125,13 +125,13 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
       try { body = JSON.parse(readFileSync(file, 'utf8')); } catch { blockers.push(`${item.id}:EVIDENCE_JSON_INVALID:${evidence.path}`); continue; }
       if (body === null || typeof body !== 'object') continue;
       const record = body as {
-        binding?: { candidateHead?: unknown; workflowTarballSha256?: unknown; workflowBundleSha256?: unknown };
+        binding?: { candidateHead?: unknown; workflowTarballSha256?: unknown; workflowBundleSha256?: unknown; subagentsBundleSha256?: unknown; gateSha256?: unknown };
         candidateHead?: unknown; allPassed?: unknown; ok?: unknown; passed?: unknown; total?: unknown;
-        builds?: { workflowBundleSha256?: unknown };
+        builds?: { workflowBundleSha256?: unknown; subagentsBundleSha256?: unknown; gateBundleSha256?: unknown };
       };
       const environment = input.manifest.environment as unknown as {
         workflowHead?: string;
-        bundles?: { workflow?: string };
+        bundles?: { workflow?: string; subagents?: string; gate?: string };
         candidate?: { workflow?: { sha256?: string } };
       };
       const boundHead = typeof record.binding?.candidateHead === 'string' ? record.binding.candidateHead : typeof record.candidateHead === 'string' ? record.candidateHead : undefined;
@@ -144,12 +144,22 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
       const tarballDigest = typeof record.binding?.workflowTarballSha256 === 'string' ? record.binding.workflowTarballSha256 : undefined;
       const expectedTarball = environment.candidate?.workflow?.sha256;
       if (tarballDigest !== undefined && typeof expectedTarball === 'string' && tarballDigest !== expectedTarball) blockers.push(`${item.id}:EVIDENCE_TARBALL_MISMATCH:${evidence.path}`);
-      if (item.id === 'H7-02') {
-        if (boundHead === undefined) blockers.push(`H7-02:EVIDENCE_UNBOUND:${evidence.path}`);
-        if (bundleDigest === undefined) blockers.push(`H7-02:EVIDENCE_BUNDLE_UNBOUND:${evidence.path}`);
+      const enforced = item.id === 'H7-02' || /^A2[1-7]$/u.test(item.id);
+      if (enforced) {
+        if (boundHead === undefined) blockers.push(`${item.id}:EVIDENCE_UNBOUND:${evidence.path}`);
+        if (bundleDigest === undefined) blockers.push(`${item.id}:EVIDENCE_BUNDLE_UNBOUND:${evidence.path}`);
         const positive = record.allPassed === true || record.ok === true
           || (typeof record.passed === 'number' && typeof record.total === 'number' && record.total > 0 && record.passed === record.total);
-        if (!positive) blockers.push(`H7-02:EVIDENCE_NOT_POSITIVE:${evidence.path}`);
+        if (!positive) blockers.push(`${item.id}:EVIDENCE_NOT_POSITIVE:${evidence.path}`);
+      }
+      const subagentsDigest = typeof record.binding?.subagentsBundleSha256 === 'string' ? record.binding.subagentsBundleSha256 : typeof record.builds?.subagentsBundleSha256 === 'string' ? record.builds.subagentsBundleSha256 : undefined;
+      const gateDigest = typeof record.binding?.gateSha256 === 'string' ? record.binding.gateSha256 : typeof record.builds?.gateBundleSha256 === 'string' ? record.builds.gateBundleSha256 : undefined;
+      if (typeof environment.bundles?.subagents === 'string' && subagentsDigest !== undefined && subagentsDigest !== environment.bundles.subagents) blockers.push(`${item.id}:EVIDENCE_SUBAGENTS_BUNDLE_MISMATCH:${evidence.path}`);
+      if (typeof environment.bundles?.gate === 'string' && gateDigest !== undefined && gateDigest !== environment.bundles.gate) blockers.push(`${item.id}:EVIDENCE_GATE_MISMATCH:${evidence.path}`);
+      if (enforced && (subagentsDigest === undefined || gateDigest === undefined)) blockers.push(`${item.id}:EVIDENCE_BUNDLE_UNBOUND:${evidence.path}`);
+      if (item.id === 'H7-02') {
+        if (tarballDigest === undefined) blockers.push(`H7-02:EVIDENCE_TARBALL_UNBOUND:${evidence.path}`);
+        else if (typeof expectedTarball === 'string' && tarballDigest !== expectedTarball) blockers.push(`H7-02:EVIDENCE_TARBALL_MISMATCH:${evidence.path}`);
       }
     }
   }

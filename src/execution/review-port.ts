@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { parseReviewReport, type Dimension, type ReviewReport } from '../evidence/review-schema.ts';
 
 export type ReviewVerdict = 'pass' | 'fail' | 'blocked';
 
@@ -20,6 +21,8 @@ export interface ReviewResult {
   readonly verdict: ReviewVerdict;
   readonly digest: string;
   readonly model: string;
+  readonly dimensions: { readonly spec: Dimension; readonly quality: Dimension };
+  readonly attemptId: string;
   readonly summary?: string;
 }
 
@@ -27,20 +30,17 @@ export interface ReviewPort {
   review(input: ReviewRequest): Promise<ReviewResult>;
 }
 
-export function parseReviewOutput(text: string): { verdict: ReviewVerdict; summary?: string } | undefined {
+export function parseReviewOutput(text: string, kind: 'code' | 'document' = 'code'): ReviewReport | undefined {
   const start = text.indexOf('{');
   const end = text.lastIndexOf('}');
   if (start < 0 || end <= start) return undefined;
   let parsed: unknown;
   try { parsed = JSON.parse(text.slice(start, end + 1)); } catch { return undefined; }
-  if (parsed === null || typeof parsed !== 'object') return undefined;
-  const record = parsed as { verdict?: unknown; summary?: unknown };
-  const verdict = typeof record.verdict === 'string' ? record.verdict.toLowerCase() : '';
-  if (verdict !== 'pass' && verdict !== 'fail' && verdict !== 'blocked') return undefined;
-  return { verdict, ...(typeof record.summary === 'string' ? { summary: record.summary } : {}) };
+  try { return parseReviewReport(parsed, { kind }); } catch { return undefined; }
 }
 
 function reviewPrompt(input: ReviewRequest): string {
+  const isDocument = input.kind === 'writing' || input.kind === 'investigation' || input.kind === 'spec';
   const rubric = input.kind === 'writing'
     ? 'Accept only if the note includes preconditions, concrete steps, verification, rollback, and explicit approval. Fail unsafe or incomplete recovery.'
     : input.kind === 'investigation'
@@ -49,7 +49,8 @@ function reviewPrompt(input: ReviewRequest): string {
   return [
     `You are an independent reviewer for a ${input.kind} artifact.`,
     rubric,
-    'Return JSON only: {"verdict":"pass|fail|blocked","summary":string,"findings":[{"severity":"critical|high|medium|low","message":"..."}]}',
+    `Return JSON only with exactly: {"version":1,"verdict":"pass|fail|blocked","dimensions":{"spec":"pass|fail${isDocument ? '|not_applicable' : ''}","quality":"pass|fail|not_applicable"},"summary":string,"findings":[{"severity":"critical|high|medium|low","message":"..."}]}`,
+    'A pass verdict requires spec=pass; for code reviews quality must also be pass. Pass with critical or high findings is invalid.',
     'Do not edit files. Do not run commands.',
     '',
     input.content,
@@ -91,9 +92,11 @@ export function createLocalReviewPort(options: {
           else resolve(stdout);
         });
         const output = await promise;
-        const parsed = parseReviewOutput(output);
+        const reviewKind = input.kind === 'writing' || input.kind === 'investigation' || input.kind === 'spec' ? 'document' : 'code';
+        const parsed = parseReviewOutput(output, reviewKind);
         if (parsed === undefined) throw new Error('REVIEW_OUTPUT_INVALID');
-        return { reviewer: `${input.reviewer}:${randomUUID()}`, verdict: parsed.verdict, digest: input.digest, model, ...(parsed.summary === undefined ? {} : { summary: parsed.summary }) };
+        const attemptId = randomUUID();
+        return { reviewer: `${input.reviewer}:${attemptId}`, verdict: parsed.verdict, digest: input.digest, model, dimensions: parsed.dimensions, attemptId, summary: parsed.summary };
       } finally {
         rmSync(root, { recursive: true, force: true });
       }

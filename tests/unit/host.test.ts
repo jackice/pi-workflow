@@ -427,7 +427,7 @@ test('[H4-02] host gates complex drafts behind independent review before approva
       proposedRisk: 'complex',
       review: {
         async review({ digest, reviewer }) {
-          return { reviewer: `${reviewer}:host`, verdict: 'pass' as const, digest, model: 'fake' };
+          return { reviewer: `${reviewer}:host`, verdict: 'pass' as const, digest, model: 'fake', dimensions: { spec: 'pass' as const, quality: 'pass' as const }, attemptId: 'fake-attempt' };
         },
       },
       entry: () => ({

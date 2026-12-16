@@ -9,7 +9,7 @@ test('[H3-01] managed check orders Gate lease -> claim -> spawn -> release claim
   const calls: string[] = [];
   const result = await runManagedCheck({
     definition, root: '.',
-    lease: { async acquire() { calls.push('lease-acquire'); return { leaseId: 'l', token: 'lt' }; }, async release() { calls.push('lease-release'); } },
+    lease: { async acquire() { calls.push('lease-acquire'); return { leaseId: 'l', token: 'lt' }; }, async release() { calls.push('lease-release'); return true; } },
     claim: { async acquire() { calls.push('claim-acquire'); return { claimRef: 'c', token: 'ct' }; }, async release() { calls.push('claim-release'); } },
     spawn: async () => { calls.push('spawn'); return evidence; },
   });
@@ -21,7 +21,7 @@ test('[H3-01] claim acquisition failure releases the Gate lease without spawning
   const calls: string[] = [];
   await assert.rejects(runManagedCheck({
     definition, root: '.',
-    lease: { async acquire() { calls.push('lease-acquire'); return { leaseId: 'l', token: 'lt' }; }, async release() { calls.push('lease-release'); } },
+    lease: { async acquire() { calls.push('lease-acquire'); return { leaseId: 'l', token: 'lt' }; }, async release() { calls.push('lease-release'); return true; } },
     claim: { async acquire() { calls.push('claim-acquire'); throw new Error('CLAIM_BUSY'); }, async release() { calls.push('claim-release'); } },
     spawn: async () => { calls.push('spawn'); return evidence; },
   }), /CLAIM_BUSY/u);
@@ -32,7 +32,7 @@ test('[H3-01] spawn failure releases claim and lease in reverse order', async ()
   const calls: string[] = [];
   await assert.rejects(runManagedCheck({
     definition, root: '.',
-    lease: { async acquire() { calls.push('lease-acquire'); return { leaseId: 'l', token: 'lt' }; }, async release() { calls.push('lease-release'); } },
+    lease: { async acquire() { calls.push('lease-acquire'); return { leaseId: 'l', token: 'lt' }; }, async release() { calls.push('lease-release'); return true; } },
     claim: { async acquire() { calls.push('claim-acquire'); return { claimRef: 'c', token: 'ct' }; }, async release() { calls.push('claim-release'); } },
     spawn: async () => { calls.push('spawn'); throw new Error('SPAWN_FAILED'); },
   }), /SPAWN_FAILED/u);

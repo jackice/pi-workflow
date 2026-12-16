@@ -115,6 +115,12 @@ export function parseReviewReport(input: unknown, options: { kind?: 'code' | 'do
   if (value.verdict === 'pass' && findings.some((finding) => finding.severity === 'critical' || finding.severity === 'high')) {
     throw new ReviewReportError('VERDICT_CONTRADICTION', 'pass verdict contradicts critical/high findings');
   }
+  if (value.verdict === 'pass') {
+    if (dimensions.spec !== 'pass') throw new ReviewReportError('VERDICT_CONTRADICTION', 'pass verdict requires spec pass');
+    if (options.kind !== 'document' ? dimensions.quality !== 'pass' : dimensions.quality === 'fail') {
+      throw new ReviewReportError('VERDICT_CONTRADICTION', 'pass verdict contradicts failing quality dimension');
+    }
+  }
   return {
     version: 1,
     verdict: value.verdict,

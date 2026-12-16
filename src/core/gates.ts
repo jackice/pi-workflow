@@ -85,7 +85,7 @@ function reviewValid(review: GateReviewEvidence | undefined, kind: 'code' | 'doc
   if (attempt === undefined || attempt.runId.length === 0 || attempt.attemptId.length === 0) reasons.push('REVIEW_ATTEMPT_MISSING');
   if (kind === 'code' && (review.dimensions.spec !== 'pass' || review.dimensions.quality !== 'pass')) reasons.push('REVIEW_DIMENSIONS_INCOMPLETE');
   if (kind === 'document' && review.dimensions.spec !== 'pass') reasons.push('REVIEW_SPEC_DIMENSION_MISSING');
-  if (review.currentPackageDigest !== undefined && review.packageDigest !== review.currentPackageDigest) reasons.push('REVIEW_PACKAGE_DRIFT');
+  if (review.currentPackageDigest === undefined || review.packageDigest !== review.currentPackageDigest) reasons.push('REVIEW_PACKAGE_DRIFT');
   if (review.verdict !== 'pass') reasons.push(`REVIEW_${review.verdict.toUpperCase()}`);
   return reasons;
 }
@@ -163,7 +163,7 @@ export function evaluateGate(gate: GateId, context: GateContext): GateResult {
       return reasons.length === 0 ? pass('G3') : failed('G3', ...reasons);
     }
     case 'G4': {
-      const reasons = reviewValid(context.review, 'code');
+      const reasons = reviewValid(context.review, context.run.mode === 'coding' ? 'code' : 'document');
       if (reasons.includes('REVIEW_MISSING')) return blocked('G4', 'REVIEW_MISSING');
       return reasons.length === 0 ? pass('G4') : failed('G4', ...reasons);
     }
@@ -190,9 +190,13 @@ export function evaluateGate(gate: GateId, context: GateContext): GateResult {
       if (tasks.length === 0) reasons.push('TASKS_MISSING');
       if (tasks.some((task) => task.status !== 'done')) reasons.push('TASKS_NOT_DONE');
       if (!checkPassed(context.integration)) reasons.push('INTEGRATION_NOT_PASSED');
-      if (context.review === undefined) reasons.push('REVIEW_MISSING');
-      else if (context.review.verdict !== 'pass') reasons.push('REVIEW_NOT_PASS');
-      if (context.run.risk === 'complex' && context.finalReview?.verdict !== 'pass') reasons.push('FINAL_REVIEW_MISSING');
+      const reviewReasons = reviewValid(context.review, 'code');
+      reasons.push(...reviewReasons);
+      if (context.run.risk === 'complex') {
+        const finalReasons = reviewValid(context.finalReview, 'code');
+        if (finalReasons.includes('REVIEW_MISSING')) reasons.push('FINAL_REVIEW_MISSING');
+        else reasons.push(...finalReasons.map((reason) => `FINAL_${reason}`));
+      }
       if ((context.pendingHandoffs ?? 0) > 0) reasons.push('HANDOFF_PENDING');
       if ((context.unknownExecutions ?? 0) > 0) reasons.push('EXECUTION_UNKNOWN');
       if (context.snapshot === undefined) reasons.push('SNAPSHOT_MISSING');
