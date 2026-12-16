@@ -1,41 +1,28 @@
 {
   "binding": {
-    "candidateHead": "817a9d1b1e3a0ba10a2ecc5bf391bac39e1859d2",
-    "workflowTarballSha256": "6a21faf7e9d83e5c533b73d80ed894d8997708a6d48dc267970a849345253d38",
-    "workflowBundleSha256": "d51852c4c87e228b2a48bfd1b6293967f30cf85957913b3279cab48b2506ef9b",
+    "candidateHead": "64ef594c0a221d6df65992aa6047502cf1b3d274",
+    "workflowTarballSha256": "5170d8ec755d298abc08247034629464c70bb53b57d48b4992631a1cda7aa870",
+    "workflowBundleSha256": "623f80da73ba11245184aacdeb77ddf86d5bdf777716a44bcba54da27d843ad6",
     "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "generatedAt": "2026-12-15T06:46:36.507Z",
-  "model": "gpt5-proxy/gpt-6.1-sol",
+  "generatedAt": "2026-12-16T02:36:36.886Z",
+  "model": "faux-h1/faux-1",
   "steps": [
     {
-      "name": "start",
-      "runs": 1
+      "name": "start"
     },
     {
-      "name": "artifact"
-    },
-    {
-      "name": "review"
-    },
-    {
-      "name": "advance-1"
-    },
-    {
-      "name": "check"
-    },
-    {
-      "name": "advance-2"
+      "name": "drive"
     }
   ],
-  "runId": "74619284-23b6-418b-8fab-063ba754d043",
+  "runId": "d2cdc63e-b2b4-4627-ad8f-a55b44d6bf00",
   "state": {
     "version": 1,
-    "id": "74619284-23b6-418b-8fab-063ba754d043",
-    "sessionId": "h7-managed-writing",
-    "revision": 8,
+    "id": "d2cdc63e-b2b4-4627-ad8f-a55b44d6bf00",
+    "sessionId": "h7-abnormal",
+    "revision": 4,
     "status": "blocked",
     "mode": "writing",
     "risk": "standard",
@@ -69,5 +56,5 @@
     "blocked": true
   },
   "allPassed": true,
-  "stderr": "Warning: No project session found with id 'h7-managed-writing'; creating a new session with that id.\n"
+  "stderr": "Warning: No project session found with id 'h7-abnormal'; creating a new session with that id.\n"
 }

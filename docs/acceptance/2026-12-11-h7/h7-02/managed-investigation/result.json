@@ -1,14 +1,14 @@
 {
   "binding": {
-    "candidateHead": "817a9d1b1e3a0ba10a2ecc5bf391bac39e1859d2",
-    "workflowTarballSha256": "6a21faf7e9d83e5c533b73d80ed894d8997708a6d48dc267970a849345253d38",
-    "workflowBundleSha256": "d51852c4c87e228b2a48bfd1b6293967f30cf85957913b3279cab48b2506ef9b",
+    "candidateHead": "64ef594c0a221d6df65992aa6047502cf1b3d274",
+    "workflowTarballSha256": "5170d8ec755d298abc08247034629464c70bb53b57d48b4992631a1cda7aa870",
+    "workflowBundleSha256": "623f80da73ba11245184aacdeb77ddf86d5bdf777716a44bcba54da27d843ad6",
     "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "generatedAt": "2026-12-15T06:28:19.315Z",
-  "model": "gpt5-proxy/gpt-6.1-sol",
+  "generatedAt": "2026-12-16T01:44:16.109Z",
+  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
   "steps": [
     {
       "name": "start",
@@ -24,6 +24,12 @@
       "name": "advance-1"
     },
     {
+      "name": "synthesize-artifact"
+    },
+    {
+      "name": "synthesize-review"
+    },
+    {
       "name": "advance-2"
     },
     {
@@ -33,10 +39,10 @@
       "name": "advance-4"
     }
   ],
-  "runId": "af6b4a52-eff8-4592-b1fc-cac76358bb6d",
+  "runId": "b73c706d-e085-4ddc-838d-897a5b82a76b",
   "state": {
     "version": 1,
-    "id": "af6b4a52-eff8-4592-b1fc-cac76358bb6d",
+    "id": "b73c706d-e085-4ddc-838d-897a5b82a76b",
     "sessionId": "h7-managed-investigation",
     "revision": 6,
     "status": "completed",
@@ -53,7 +59,7 @@
     "tasks": [],
     "approvals": [],
     "evidenceIds": [
-      "ca36c62a26374f982129e70e108191a63d48eecda3e5090976d1054c4f28c65b"
+      "42951824528db69539284c86ce0ed6670be6784e6d1b47c3081515c051c844c9"
     ],
     "intents": [],
     "receipts": [],
@@ -64,7 +70,9 @@
     }
   },
   "artifacts": [
-    "1-ca36c62a26374f982129e70e108191a63d48eecda3e5090976d1054c4f28c65b.md"
+    "1-0197ddabccce8d1f5983955e6aeee9eed0bd320007c5d908f844a800a9012ac0.md",
+    "1-308598a534e25db305cf80f625ed2d333fbadd96980ade3b049eaf6fc7154648.md",
+    "2-42951824528db69539284c86ce0ed6670be6784e6d1b47c3081515c051c844c9.md"
   ],
   "checks": {
     "runCreated": true,

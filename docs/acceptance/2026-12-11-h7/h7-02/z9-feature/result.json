@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "schema": "h7-packed-sdd@1",
+  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+  "results": [
+    {
+      "name": "feature-simple",
+      "status": "failed",
+      "reasons": [
+        "REVIEW_NOT_ELIGIBLE:task-a:INVALID_REPORT:unexpected finding field title"
+      ],
+      "playbookId": "feature-standard",
+      "a22GateBusyBlocked": false,
+      "completed": [],
+      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-I9S8wp/subagents/runtime-v2/worktrees/68aa9109-c561-5d96-bd7f-b25f2e4aef31",
+      "resultFile": "result-1797326119580.json",
+      "result": {
+        "status": "failed",
+        "reasons": [
+          "REVIEW_NOT_ELIGIBLE:task-a:INVALID_REPORT:unexpected finding field title"
+        ],
+        "completed": [],
+        "approvals": [
+          {
+            "kind": "scope",
+            "targetDigest": "022d23397d97641bb331f3c13fcb4890767d9b4d2774ff6e93ca1c292a1000db",
+            "revision": 1
+          },
+          {
+            "kind": "spec",
+            "targetDigest": "feb99a17765ec1c2f5092d14a777fccdbb7d8f5229d912755f9ad65b63e92be9",
+            "revision": 1
+          },
+          {
+            "kind": "plan",
+            "targetDigest": "9cc88957e94a00ae9e4018e49a22ac9f82ecd5d4a998621f8a2ceced91334e88",
+            "revision": 1
+          },
+          {
+            "kind": "check-manifest",
+            "targetDigest": "a43674c439bb7f01e4bc20775e5f016c20c912da41dc359ff5d83cf4b8919da4",
+            "revision": 1
+          }
+        ],
+        "evidence": {}
+      },
+      "usage": {
+        "mainModel": {
+          "input": 2016,
+          "output": 140,
+          "cacheRead": 1408,
+          "cacheWrite": 0,
+          "totalTokens": 3564,
+          "cost": 0
+        },
+        "nestedTasks": {
+          "modelRequests": 10,
+          "input": 5355,
+          "output": 1725,
+          "cacheRead": 14848
+        }
+      },
+      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-I9S8wp"
+    }
+  ],
+  "ok": false,
+  "generatedAt": "2026-12-15T09:15:25.554Z",
+  "builds": {
+    "workflowBundleSha256": "a4aff978cd70fd250ccdba11fb042c43674e64cfb373cdb0db3ca0b927de26ae",
+    "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
+    "gateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "approvalGate": "packed"
+  },
+  "candidateHead": "d010b669466f4f6957153bf04fe020110a3842e7",
+  "transcripts": {
+    "feature-simple": "21c8d4c2488e051ca50e9deb7fe7500fd6990e99dbd7deadb4f08146106cc9a8"
+  }
+}

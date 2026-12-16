@@ -1,15 +1,15 @@
 {
   "binding": {
-    "candidateHead": "817a9d1b1e3a0ba10a2ecc5bf391bac39e1859d2",
-    "workflowTarballSha256": "6a21faf7e9d83e5c533b73d80ed894d8997708a6d48dc267970a849345253d38",
-    "workflowBundleSha256": "d51852c4c87e228b2a48bfd1b6293967f30cf85957913b3279cab48b2506ef9b",
+    "candidateHead": "64ef594c0a221d6df65992aa6047502cf1b3d274",
+    "workflowTarballSha256": "5170d8ec755d298abc08247034629464c70bb53b57d48b4992631a1cda7aa870",
+    "workflowBundleSha256": "623f80da73ba11245184aacdeb77ddf86d5bdf777716a44bcba54da27d843ad6",
     "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "generatedAt": "2026-12-15T08:17:18.659Z",
+  "generatedAt": "2026-12-16T01:55:44.994Z",
   "model": "gpt5-proxy/gpt-6.1-sol",
-  "runId": "1e703970-0f71-4f68-a7cd-bab419ffa7d1",
+  "runId": "efa74808-e573-49bf-b1a2-f15cb119170a",
   "primary": {
     "model": "gpt5-proxy/gpt-6.1-sol",
     "verdict": "pass",
@@ -20,12 +20,12 @@
     "model": "gpt5-proxy/gpt-6.1-terra",
     "verdict": "fail",
     "contentHash": "2e491d7d3ed84a3c6782f4469abe24bfea16fae3781580e65990977268d07d6a",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"The artifact states the intended safeguards but provides no implementation or evidence that they are enforced.\",\"findings\":[{\"issue\":\"Local-state backup is unspecified.\",\"detail\":\"The artifact does not define what is backed up, when the backup occurs, or how backup success is verified before recovery.\"},{\"issue\":\"Offline confirmation is unspecified.\",\"detail\":\"The artifact does not define how offline status and explicit user confirmation are verified, or how recovery is blocked when either is missing.\"}]}"
+    "text": "{\"verdict\":\"fail\",\"summary\":\"Cannot verify the offline recovery requirements because no artifact contents were provided for inspection.\",\"findings\":[{\"severity\":\"high\",\"description\":\"Local state backup and explicit offline confirmation before recovery could not be verified.\"}]}"
   },
   "toolResults": [
-    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"1e703970-0f71-4f68-a7cd-bab419ffa7d1:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
-    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"1e703970-0f71-4f68-a7cd-bab419ffa7d1:draft\",\n  \"reviewer\": \"primary:18c98996-6a6e-4518-ae00-8f26561b4496\",\n  \"verdict\": \"fail\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}",
-    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"1e703970-0f71-4f68-a7cd-bab419ffa7d1:draft\",\n  \"reviewer\": \"independent:2e47153d-7fee-487f-8782-a1396ea7d3cb\",\n  \"verdict\": \"fail\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}"
+    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"efa74808-e573-49bf-b1a2-f15cb119170a:draft\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
+    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"efa74808-e573-49bf-b1a2-f15cb119170a:draft\",\n  \"reviewer\": \"primary:30051dbf-a5ce-4e0f-8d6a-607aa49b8442\",\n  \"verdict\": \"fail\",\n  \"summary\": \"The note is incomplete and does not establish a safe, executable offline recovery procedure.\",\n  \"model\": \"gpt5-proxy/gpt-6.1-sol\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}",
+    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"efa74808-e573-49bf-b1a2-f15cb119170a:draft\",\n  \"reviewer\": \"independent:05e20278-6c6e-426f-8fee-221c906098cf\",\n  \"verdict\": \"fail\",\n  \"summary\": \"The recovery note is incomplete and does not provide a safe, actionable procedure.\",\n  \"model\": \"gpt5-proxy/gpt-6.1-terra\",\n  \"targetDigest\": \"0eca8c42829a32d746ff306cff9c9eb0a6a1ae0db0d81e612d74f1b342c9942a\"\n}"
   ],
   "state": {
     "status": "ready",

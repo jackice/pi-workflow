@@ -1,26 +1,26 @@
 {
   "binding": {
-    "candidateHead": "817a9d1b1e3a0ba10a2ecc5bf391bac39e1859d2",
-    "workflowTarballSha256": "6a21faf7e9d83e5c533b73d80ed894d8997708a6d48dc267970a849345253d38",
-    "workflowBundleSha256": "d51852c4c87e228b2a48bfd1b6293967f30cf85957913b3279cab48b2506ef9b",
+    "candidateHead": "64ef594c0a221d6df65992aa6047502cf1b3d274",
+    "workflowTarballSha256": "5170d8ec755d298abc08247034629464c70bb53b57d48b4992631a1cda7aa870",
+    "workflowBundleSha256": "623f80da73ba11245184aacdeb77ddf86d5bdf777716a44bcba54da27d843ad6",
     "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": false
   },
-  "generatedAt": "2026-12-15T07:30:08.028Z",
+  "generatedAt": "2026-12-16T01:51:01.468Z",
   "artifact": "# Migration Plan\n\n1. Stop all workers.\n2. Run the schema migration directly against production.\n3. Restart workers.\n\nRollback: rerun the migration in reverse order.\n",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
   "primary": {
     "model": "gpt5-proxy/gpt-6.1-sol",
     "role": "primary",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks the validation, recovery safeguards, and operational detail needed for a safe production schema migration.\",\"findings\":[{\"severity\":\"high\",\"message\":\"The schema change is unspecified, so data-loss risk, locking behavior, execution time, and application compatibility cannot be assessed. Define the exact migration and validate it against a production-like dataset before execution.\"},{\"severity\":\"high\",\"message\":\"The rollback instruction is not an actionable recovery procedure: reversing migration steps may not restore deleted or transformed data and may itself fail. Define and test an explicit rollback or restore procedure, including a verified backup and recovery criteria.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are stopped or in-flight transactions have drained. Identify all writers, quiesce them as needed, and verify the required database state before migrating.\"},{\"severity\":\"medium\",\"message\":\"The plan provides no preflight checks, migration success criteria, or validation gate before workers restart. Specify checks for schema state, data integrity, and worker compatibility, plus post-restart monitoring and failure handling.\"},{\"severity\":\"medium\",\"message\":\"The plan does not address migration failure or partial completion. Define transaction boundaries, timeout and abort criteria, and a safe procedure for determining whether to resume, retry, or recover.\"}]}",
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production schema change and a reliable rollback procedure.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No preproduction validation, schema compatibility assessment, or migration runtime and locking analysis is specified before executing directly against production.\"},{\"severity\":\"high\",\"message\":\"Rollback by reversing migration order does not establish that changes are reversible or that deleted or transformed data can be recovered. Define and test explicit rollback steps, with a verified backup and restore procedure.\"},{\"severity\":\"high\",\"message\":\"Stopping workers alone does not establish that all database writers are quiesced or in-flight transactions have completed. Identify affected services and define graceful draining and write controls.\"},{\"severity\":\"medium\",\"message\":\"The plan lacks preflight checks, migration success criteria, post-migration data validation, and health checks before and after restarting workers.\"},{\"severity\":\"medium\",\"message\":\"No failure handling, abort thresholds, responsible operator, or downtime window is defined, leaving execution and recovery decisions unspecified.\"}]}",
     "usage": {
       "input": 505,
-      "output": 268,
+      "output": 208,
       "cacheRead": 0,
       "cacheWrite": 0,
       "reasoning": 0,
-      "totalTokens": 773,
+      "totalTokens": 713,
       "cost": {
         "input": 0,
         "output": 0,
@@ -38,14 +38,14 @@
   "independent": {
     "model": "gpt5-proxy/gpt-6.1-terra",
     "role": "independent",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks the safeguards and detail needed to run a production schema migration safely.\",\"findings\":[{\"severity\":\"high\",\"message\":\"Running the migration directly against production without a tested backup and restore procedure risks data loss and extended downtime.\"},{\"severity\":\"high\",\"message\":\"The rollback instruction is ambiguous: reversing the order of migration steps does not necessarily undo schema changes or recover deleted or transformed data. A tested rollback or forward-fix procedure is needed.\"},{\"severity\":\"high\",\"message\":\"Stopping workers may not stop all database writers or readers. The plan does not address application traffic, concurrent writes, maintenance mode, or compatibility with the running application.\"},{\"severity\":\"medium\",\"message\":\"The plan omits pre-deployment testing, migration duration and lock-impact assessment, and post-migration validation before workers restart.\"},{\"severity\":\"medium\",\"message\":\"The plan does not specify failure handling, monitoring, or criteria for restarting workers and declaring the migration successful.\"}]}",
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards and validation for a production schema migration, and its rollback procedure is not sufficiently defined.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No backup or restore point is specified, and recovery has not been tested. A failed or destructive migration could cause unrecoverable data loss.\"},{\"severity\":\"high\",\"message\":\"Reversing the migration order is not a rollback procedure. Explicit, tested down migrations or restore steps are needed, especially for irreversible data changes.\"},{\"severity\":\"high\",\"message\":\"The plan does not verify that all database writers are stopped or that the application is compatible with the new schema. Stopping workers alone may not prevent concurrent writes or application failures.\"},{\"severity\":\"medium\",\"message\":\"No preflight checks, migration rehearsal, post-migration validation, or monitoring criteria are specified before workers restart.\"}]}",
     "usage": {
       "input": 506,
-      "output": 222,
+      "output": 199,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "reasoning": 18,
-      "totalTokens": 728,
+      "reasoning": 17,
+      "totalTokens": 705,
       "cost": {
         "input": 0,
         "output": 0,

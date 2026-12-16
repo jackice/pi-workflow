@@ -1,0 +1,44 @@
+## Read-only audit — candidate `817a9d1`
+
+**P0: none identified. P1: one evidence-integrity blocker. P2: stale documentation/evidence remains.**
+
+### P1 — Host Dual-Pass reports success despite recording a different primary verdict
+
+`docs/acceptance/2026-12-11-h7/h7-02/host-dual-pass/result.json`:
+- Lines 15–17: independent primary-review output says **`pass`**.
+- Line 27: host records that primary reviewer as **`fail`**.
+- Lines 40–47: `hostPrimaryRecorded`, `expectedOutcome`, and `allPassed` nevertheless equal `true`.
+
+`probes/h7-02-host-dual-pass.mjs:66–73` checks reviewer presence and an aggregate failure outcome, **not equality between each external reviewer’s verdict and its host-recorded verdict**. This evidence therefore does not demonstrate faithful reviewer-result integration. The independent reviewer did fail, so the final blocking outcome alone cannot expose the discrepancy.
+
+### P2 — Stale evidence and handoff remain
+
+The manifest-selected H7-02 files contain neither requested stale head, but the evidence directory still contains:
+- `h7-02/h5-{feature,bug,complex}/result.json`: candidate `9687500…`.
+- `h7-02/k1-{feature,bug}/result.json`: candidate `7c15bf1…`.
+- `h7-02/routing/openai-codex-gpt-6-{1-sol,luna}.json`: candidate `7c15bf1…`.
+
+These are **not selected by the current manifest**, so their presence is not an active manifest-binding mismatch. However, a literal “no stale evidence” assertion is false.
+
+`h7-03-review-handoff.md` also mixes older heads (`08700f6`, `9dc7c08`, `26f939a`, `c6489dc`) and an old tarball. It is not a reliable handoff for `817a9d1`.
+
+## Requested verification
+
+| Check | Result |
+|---|---|
+| Manifest environment workflow head/tarball versus supplied identity | Exact textual match |
+| Environment package identities versus `candidate/result.json` | All four package records match |
+| Every manifest-selected H7-02 `candidateHead` | All **13/13** match `817a9d1b1e3a0ba10a2ecc5bf391bac39e1859d2` |
+| H7-02 outcome fields | Eight reports have `allPassed: true`; three SDD reports have `ok: true` and completed results; two routing reports have **64/64**, empty failures, and no `allPassed` field |
+| Selected H7-02 bundle declarations | Workflow/subagents declarations match the environment |
+| H7-01 architecture | Correct candidate head; all five checks and `allPassed` are true |
+| Manifest-selected stale `9687500` / `7c15` evidence | None |
+| SHA-256 recomputation of evidence files and tarballs | **Not independently verified** |
+
+**Verification limitation:** Available tools only support reading/searching/listing, not running a digest implementation. I inspected the manifest’s declared hashes and bindings, but cannot honestly certify the file hashes or actual tarball digest. The tarballs are present under `docs/acceptance/2026-12-11-h7/candidate/packages/`. Checkout HEAD is `15fb6d7…`, not the candidate; I have not attributed current source behavior to the candidate tarball.
+
+Additionally, H7-03 remains `NOT_RUN: independent_review_pending`; candidate-phase validation requires it (`src/release/validate.ts`). H7-04 remains separately authorization-gated.
+
+No files were edited.
+
+**NOT_READY**

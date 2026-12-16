@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "schema": "h7-packed-sdd@1",
+  "model": "gpt5-proxy/gpt-6.1-sol",
+  "results": [
+    {
+      "name": "complex-two-task",
+      "status": "failed",
+      "reasons": [
+        "SDD_RESULT_MISSING"
+      ],
+      "playbookId": "feature-standard",
+      "stderr": "Preparing worktree (detached HEAD ca3954b)\n",
+      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-Ilxz3c"
+    }
+  ],
+  "ok": false,
+  "generatedAt": "2026-12-15T08:59:00.469Z",
+  "builds": {
+    "workflowBundleSha256": "f52902b3f3cb44336b74af3e27eee470e080450be6733757c3a43843a5ad72a7",
+    "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
+    "gateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "approvalGate": "packed"
+  },
+  "candidateHead": "d010b669466f4f6957153bf04fe020110a3842e7",
+  "transcripts": {
+    "complex-two-task": "d1e0c6c36959ed02c52c94c4166b078ba53a0df029329342eb5538d23eba7450"
+  }
+}

@@ -1,0 +1,12 @@
+## Findings in the available working tree
+
+**Scope limitation:** The checkout is at `15fb6d7`, not candidate `817a9d1`. The available tools cannot inspect that commit directly or establish whether these lines are identical there. The findings below therefore require confirmation against the candidate; they are **not attributed to it**.
+
+- **P1 — Evidence binding is optional.** `src/release/validate.ts:124-132` accepts evidence with no candidate head, non-JSON evidence, and JSON without a positive result. A manifest can therefore mark unrelated evidence PASS without binding it to the candidate.
+- **P1 — Dual review can be satisfied by repeating one role.** `src/integrations/host.ts:832-849` lets the caller choose `primary` repeatedly; `src/execution/review-port.ts:95` generates a new reviewer identity each time, and `src/execution/readonly-artifacts.ts:119-121` counts identities rather than requiring both roles.
+- **P1 — Successor rebuild is not universally managed.** `src/execution/serial-sdd.ts:101-111` trusts the supplied rebuild port to run its check; it does not enforce managed execution itself. The host adapter supplies a managed runner (`src/integrations/sdd-host.ts:130-139`), but another port implementation can bypass it.
+- **P2 — Unknown claim states are treated as cleared.** `src/execution/claim-guard.ts:8-10` rejects only the literal `active` state, despite accepting arbitrary state strings. An unexpected or unknown state passes the finalization guard.
+
+The inspected host removes the legacy review actions and requires a managed-check port for SDD. I could not verify those properties, the validator, or the findings against `817a9d1`, and did not run tests or edit files.
+
+**NOT_READY**

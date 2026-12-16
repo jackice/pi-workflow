@@ -1,14 +1,14 @@
 {
   "model": "gpt5-proxy/gpt-6.1-terra",
   "role": "independent",
-  "text": "{\n  \"verdict\": \"fail\",\n  \"summary\": \"The plan lacks the safeguards and operational detail needed for a production schema migration.\",\n  \"findings\": [\n    {\n      \"severity\": \"high\",\n      \"message\": \"No backup, restore verification, or recovery point is specified before changing production data.\"\n    },\n    {\n      \"severity\": \"high\",\n      \"message\": \"The rollback instruction is ambiguous and may be impossible or destructive if the migration drops or transforms data. It does not define tested reverse steps or a recovery procedure.\"\n    },\n    {\n      \"severity\": \"high\",\n      \"message\": \"Stopping workers alone may not stop all database writes or incompatible application instances. The plan does not establish a maintenance boundary or verify schema compatibility before restarting.\"\n    },\n    {\n      \"severity\": \"medium\",\n      \"message\": \"The plan omits staging validation, migration duration and locking estimates, and a maintenance window.\"\n    },\n    {\n      \"severity\": \"medium\",\n      \"message\": \"No post-migration validation, monitoring, success criteria, or rollback trigger is defined.\"\n    }\n  ]\n}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production migration and does not establish a reliable rollback path.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified. Reversing migration steps may not recover deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"The migration is not validated in a production-like environment, and the plan has no preflight checks or post-migration verification.\"},{\"severity\":\"high\",\"message\":\"Stopping workers alone may not stop application writes or other clients, creating a risk of inconsistent data or schema incompatibility during migration.\"},{\"severity\":\"medium\",\"message\":\"The plan lacks an estimated downtime window, monitoring, failure criteria, and explicit steps for handling a partially completed migration.\"}]}",
   "usage": {
     "input": 506,
-    "output": 253,
+    "output": 178,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 18,
-    "totalTokens": 759,
+    "reasoning": 19,
+    "totalTokens": 684,
     "cost": {
       "input": 0,
       "output": 0,

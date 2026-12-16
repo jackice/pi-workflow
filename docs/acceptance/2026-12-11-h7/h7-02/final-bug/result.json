@@ -1,7 +1,7 @@
 {
   "version": 1,
   "schema": "h7-packed-sdd@1",
-  "model": "faux-h1/faux-1",
+  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
   "results": [
     {
       "name": "bug-fix-simple",
@@ -12,8 +12,8 @@
       "completed": [
         "task-a"
       ],
-      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-GMfgIV/subagents/runtime-v2/worktrees/b8d6d653-36ac-5d47-b35e-9c0ec78be7a9",
-      "resultFile": "result-1797001109477.json",
+      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-lATlJh/subagents/runtime-v2/worktrees/ee62e0f3-6683-5fd9-b9aa-c6ed16522be8",
+      "resultFile": "result-1797381885714.json",
       "result": {
         "status": "completed",
         "reasons": [],
@@ -23,7 +23,7 @@
         "approvals": [
           {
             "kind": "scope",
-            "targetDigest": "4784d280ff5719580291dd2d5d8e16093f68684c8f271c7ec6a15cff20762ae8",
+            "targetDigest": "0cc906f8b2b1391f0fa13e9b4e4ae02e1767eda6c26d431271b0caec292f6d30",
             "revision": 1
           },
           {
@@ -53,41 +53,41 @@
               "exitCode": 0
             },
             "package": {
-              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-GMfgIV/workflows/v2/runs/455a223e-be33-46c8-970d-d67dfc7e7a24/sdd-evidence/2c128e72-3cba-47f7-af14-e88c3b9f825b",
-              "digest": "8783384b5efe09f4a2905fa7da857a0d2b059ffbe74c018ecc7b8fc50d13ae79"
+              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-lATlJh/workflows/v2/runs/6947f0f4-e10f-4f68-ad13-bb3ce975a931/sdd-evidence/db839bbc-5b31-41f7-9e94-16ce3e7b4f6b",
+              "digest": "a130047fcec13fc543e8e0c0795d6cfe591c04d6aba0e0fd2bda14919c7b2408"
             }
           }
         }
       },
       "usage": {
         "mainModel": {
-          "input": 0,
-          "output": 34,
-          "cacheRead": 1009,
-          "cacheWrite": 1436,
-          "totalTokens": 2479,
+          "input": 2340,
+          "output": 191,
+          "cacheRead": 1408,
+          "cacheWrite": 0,
+          "totalTokens": 3939,
           "cost": 0
         },
         "nestedTasks": {
-          "modelRequests": 10,
-          "input": 8584,
-          "output": 460,
-          "cacheRead": 5888
+          "modelRequests": 16,
+          "input": 9073,
+          "output": 3449,
+          "cacheRead": 24832
         }
       },
-      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-GMfgIV"
+      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-lATlJh"
     }
   ],
   "ok": true,
-  "generatedAt": "2026-12-11T14:58:30.622Z",
+  "generatedAt": "2026-12-16T00:44:49.304Z",
   "builds": {
-    "workflowBundleSha256": "2e85daeb0fa8de4f8cbb64f2bdb8358de6f33dd6131778aa993f8bc76b9f64c0",
+    "workflowBundleSha256": "1a867095ae1adb587ceadaeac434e99d880116b0bf1216ba220e4c0cc09cbdc4",
     "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
     "gateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "approvalGate": "packed"
   },
-  "candidateHead": "99ec144b5ccda440e290dadbd9ff38199ed9cc51",
+  "candidateHead": "001c412eefa316728419aacea5f1a62717fe3796",
   "transcripts": {
-    "bug-fix-simple": "2731cbfef02ddf7a5ee392b1def8d6ffb5387c9e11dddb7710e6ba7d892161a6"
+    "bug-fix-simple": "f4928e03b71e897dd3b9826dd5d8b620ecdb6197a4e92564791fb403f617f3d5"
   }
 }

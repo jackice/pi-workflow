@@ -1,0 +1,19 @@
+## Findings
+
+- **P1 — SDD reviewer freshness and identity are asserted, not established** (`src/integrations/sdd-host.ts:92-97`). The adapter unconditionally reports `fresh: true` and `reused: false`, and fabricates an attempt reference when the task host supplies none. It also permits `config.reviewer` to equal the implementer. Consequently, `runFreshReviewer` can accept a self-review or an unverified/reused attempt as independent. Require host-issued attempt identity and freshness evidence, and reject self-review.
+
+- **P1 — Release validation accepts unbound or unrelated passing evidence** (`src/release/validate.ts:117-131`). A hash-matching text file or JSON `{}` satisfies a PASS item: candidate binding and positive success fields are optional. Even when binding exists, only `candidateHead` is compared; the recorded tarball and bundle hashes are not. Thus evidence from another build—or evidence with no demonstrated test result—can authorize candidate or production release.
+
+- **P1 — Successor Red can run against the implemented delivery tree** (`src/execution/serial-sdd.ts:98-114`). If `rebuildSuccessorRed` is absent, a dependent task silently falls back to a direct check. A matching failure in the current tree can be credited as successor Red without demonstrating failure on the predecessor-only tree. Require the rebuild port for dependent tasks.
+
+- **P1 — Rebuild cleanup is reported confirmed before removal occurs** (`src/execution/red-rebuild.ts:79-88`). The return value is constructed with `cleanup: 'confirmed'` before the `finally` block removes the worktree. If removal fails, the local `cleanup` variable changes but the returned value does not; the caller can proceed with a leaked worktree or registration.
+
+- **P2 — Successor reconstruction omits predecessor state** (`src/execution/serial-sdd.ts:100-106`). It copies only direct dependencies’ owned paths, treating each as a readable file and silently ignoring failures. Directory/glob ownership, deleted files, and transitive predecessor changes are not reconstructed. The resulting Red may test a different tree and credit an unrelated failure.
+
+- **P2 — Finalization failure leaves a persisted completed result** (`src/integrations/host.ts:899-900,917-930`). The completed SDD result is written before the leftover-claim check and finalization. If either fails, only the returned `finalResult` becomes blocked; `evidenceFile` still points to a `completed` result. Persist the final disposition after finalization.
+
+- **P2 — Dual-review probe does not establish host reviewer independence** (`probes/h7-02-host-dual-pass.mjs:8-25` and `:68-78`). Its distinct-model and verdict checks refer to two separately spawned reviewers, not the reviewers invoked by the host. The host checks only look for role-prefixed identities, so the probe can pass without proving the host used those distinct models.
+
+Read-only review; no files edited or tests run.
+
+**NOT_READY**
