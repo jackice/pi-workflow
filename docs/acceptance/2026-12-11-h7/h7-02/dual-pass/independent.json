@@ -1,20 +1,20 @@
 {
-  "model": "gpt5-proxy/gpt-6.1-terra",
+  "model": "openai-codex/gpt-6.1-sol",
   "role": "independent",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks the safeguards and detail required for a safe production migration and rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No verified backup or restore procedure is specified before changing the production schema.\"},{\"severity\":\"high\",\"message\":\"The rollback instruction is ambiguous and may be impossible or destructive: reversing migration order does not necessarily reverse schema changes or recover lost data.\"},{\"severity\":\"high\",\"message\":\"The plan does not assess compatibility with the running application or coordinate application downtime and deployment; stopping workers alone may not prevent production writes or failures.\"},{\"severity\":\"medium\",\"message\":\"No preflight testing, migration duration or locking assessment, or operational monitoring is specified.\"},{\"severity\":\"medium\",\"message\":\"No post-migration validation, success criteria, or decision point is defined before restarting workers.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production execution, validation, and recovery.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No backup or tested restore procedure is specified. Reversing a migration may not recover deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal, migration review, or assessment of locking, runtime, and destructive changes is included.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are stopped or in-flight work is drained.\"},{\"severity\":\"high\",\"message\":\"Rollback is not actionable: reverse operation order alone does not guarantee reversibility. Define tested rollback steps, triggers, and application/schema compatibility.\"},{\"severity\":\"medium\",\"message\":\"No preflight checks, post-migration data validation, worker health checks, or monitoring criteria are defined.\"},{\"severity\":\"medium\",\"message\":\"No maintenance window, downtime estimate, execution owner, or abort criteria are specified.\"}]}",
   "usage": {
-    "input": 506,
-    "output": 171,
+    "input": 505,
+    "output": 196,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 677,
+    "totalTokens": 701,
     "cost": {
-      "input": 0,
-      "output": 0,
+      "input": 0.00101,
+      "output": 0.00196,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0,
+      "total": 0.00297,
       "totalFromProvider": false
     }
   },

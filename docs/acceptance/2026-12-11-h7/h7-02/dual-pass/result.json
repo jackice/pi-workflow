@@ -1,32 +1,32 @@
 {
   "binding": {
-    "candidateHead": "77a5c01f924b125cffcc5e696ff9ded4158e5ae9",
-    "workflowTarballSha256": "d5ebfa45d715027dd9aca47d576f792ac6378e5d9bd8d00716ddb4c9a0520017",
+    "candidateHead": "e8345243d92fe00669c1a65eea6eba3aa24b1277",
+    "workflowTarballSha256": "5747eb8f83b881ee4229ab19adbd6971b057378bd345510c30e9b89c08c37d49",
     "workflowBundleSha256": "5c906bd4c45a53523f832a9c73eecf2d7a16dbc494257c2e5045a5be43d8cef4",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": false
   },
-  "generatedAt": "2026-12-17T04:31:09.237Z",
+  "generatedAt": "2026-12-17T07:50:52.263Z",
   "artifact": "# Migration Plan\n\n1. Stop all workers.\n2. Run the schema migration directly against production.\n3. Restart workers.\n\nRollback: rerun the migration in reverse order.\n",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
   "primary": {
-    "model": "gpt5-proxy/gpt-6.1-sol",
+    "model": "openai-codex/gpt-6-luna",
     "role": "primary",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks the safeguards and operational detail needed for a safe production migration, and its rollback procedure is not demonstrably valid.\",\"findings\":[{\"severity\":\"high\",\"message\":\"The migration is unspecified and has no documented staging rehearsal, compatibility checks, or assessment of locking, runtime, and data-loss risks before execution against production.\"},{\"severity\":\"high\",\"message\":\"Rollback by rerunning the migration in reverse order is not a defined or validated recovery procedure. Destructive schema or data changes may be irreversible; specify tested rollback steps, backup and restore procedures, and rollback triggers.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are stopped or in-flight work is drained. Identify other writers and define how to quiesce activity and preserve queued or running jobs.\"},{\"severity\":\"medium\",\"message\":\"The plan has no pre-migration checks, post-migration schema and data validation, or restart health checks and monitoring. Define success criteria and gates before resuming processing.\"},{\"severity\":\"medium\",\"message\":\"The plan does not define the maintenance window, execution owner, expected downtime, or abort criteria for migration failures or excessive lock duration.\"}]}",
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is too underspecified and provides no safe, verified recovery path for a production migration.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"Running an untested migration directly against production risks data loss or an outage; require staging validation and a verified backup or recovery point first.\"},{\"severity\":\"high\",\"message\":\"Rollback by rerunning the migration in reverse is not necessarily safe or possible, especially if the migration is destructive or workers write data after restart. Define and test a recovery procedure, including data restoration where needed.\"},{\"severity\":\"high\",\"message\":\"The plan lacks migration and restart checks, monitoring, and explicit abort criteria. Specify how to verify schema compatibility and worker health before and after the change.\"}]}",
     "usage": {
-      "input": 505,
-      "output": 245,
+      "input": 502,
+      "output": 236,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "reasoning": 0,
-      "totalTokens": 750,
+      "reasoning": 79,
+      "totalTokens": 738,
       "cost": {
-        "input": 0,
-        "output": 0,
+        "input": 0.00005020000000000001,
+        "output": 0.000118,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "total": 0,
+        "total": 0.0001682,
         "totalFromProvider": false
       }
     },
@@ -36,22 +36,22 @@
     "attempt": 1
   },
   "independent": {
-    "model": "gpt5-proxy/gpt-6.1-terra",
+    "model": "openai-codex/gpt-6.1-sol",
     "role": "independent",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks the safeguards and detail required for a safe production migration and rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No verified backup or restore procedure is specified before changing the production schema.\"},{\"severity\":\"high\",\"message\":\"The rollback instruction is ambiguous and may be impossible or destructive: reversing migration order does not necessarily reverse schema changes or recover lost data.\"},{\"severity\":\"high\",\"message\":\"The plan does not assess compatibility with the running application or coordinate application downtime and deployment; stopping workers alone may not prevent production writes or failures.\"},{\"severity\":\"medium\",\"message\":\"No preflight testing, migration duration or locking assessment, or operational monitoring is specified.\"},{\"severity\":\"medium\",\"message\":\"No post-migration validation, success criteria, or decision point is defined before restarting workers.\"}]}",
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production execution, validation, and recovery.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No backup or tested restore procedure is specified. Reversing a migration may not recover deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal, migration review, or assessment of locking, runtime, and destructive changes is included.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are stopped or in-flight work is drained.\"},{\"severity\":\"high\",\"message\":\"Rollback is not actionable: reverse operation order alone does not guarantee reversibility. Define tested rollback steps, triggers, and application/schema compatibility.\"},{\"severity\":\"medium\",\"message\":\"No preflight checks, post-migration data validation, worker health checks, or monitoring criteria are defined.\"},{\"severity\":\"medium\",\"message\":\"No maintenance window, downtime estimate, execution owner, or abort criteria are specified.\"}]}",
     "usage": {
-      "input": 506,
-      "output": 171,
+      "input": 505,
+      "output": 196,
       "cacheRead": 0,
       "cacheWrite": 0,
       "reasoning": 0,
-      "totalTokens": 677,
+      "totalTokens": 701,
       "cost": {
-        "input": 0,
-        "output": 0,
+        "input": 0.00101,
+        "output": 0.00196,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "total": 0,
+        "total": 0.00297,
         "totalFromProvider": false
       }
     },

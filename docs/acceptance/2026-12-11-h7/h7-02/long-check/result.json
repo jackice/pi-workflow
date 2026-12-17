@@ -1,14 +1,14 @@
 {
   "binding": {
-    "candidateHead": "77a5c01f924b125cffcc5e696ff9ded4158e5ae9",
-    "workflowTarballSha256": "d5ebfa45d715027dd9aca47d576f792ac6378e5d9bd8d00716ddb4c9a0520017",
+    "candidateHead": "e8345243d92fe00669c1a65eea6eba3aa24b1277",
+    "workflowTarballSha256": "5747eb8f83b881ee4229ab19adbd6971b057378bd345510c30e9b89c08c37d49",
     "workflowBundleSha256": "5c906bd4c45a53523f832a9c73eecf2d7a16dbc494257c2e5045a5be43d8cef4",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "generatedAt": "2026-12-17T06:12:27.511Z",
-  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+  "generatedAt": "2026-12-17T08:07:31.598Z",
+  "model": "openai-codex/gpt-6.1-sol",
   "steps": [
     {
       "name": "start",
@@ -28,10 +28,10 @@
       "status": "completed"
     }
   ],
-  "runId": "a80fccf0-cd1c-4b0f-8644-9c5fccba28eb",
+  "runId": "546e039d-bec3-4f7f-9e7b-67826b0e4d04",
   "state": {
     "version": 1,
-    "id": "a80fccf0-cd1c-4b0f-8644-9c5fccba28eb",
+    "id": "546e039d-bec3-4f7f-9e7b-67826b0e4d04",
     "sessionId": "h7-managed-writing",
     "revision": 6,
     "status": "completed",
@@ -48,7 +48,7 @@
     "tasks": [],
     "approvals": [],
     "evidenceIds": [
-      "331380b7-1895-4ceb-a7d5-daa6f5a0acd1",
+      "776519f9-4fbb-4d4d-ab5c-8b657b7670ee",
       "d47094650b0b9a292885e96899dbc5c1ade6f3a45393421239bedf6a9d28fa10"
     ],
     "intents": [],
@@ -71,25 +71,25 @@
     "usageRecorded": true
   },
   "timing": {
-    "startedAt": 1797487209283,
-    "endedAt": 1797487947508,
-    "wallMs": 738225,
-    "checkMs": 305081
+    "startedAt": 1797494097477,
+    "endedAt": 1797494851597,
+    "wallMs": 754120,
+    "checkMs": 305049
   },
   "usage": {
-    "input": 2549,
-    "output": 568,
-    "cacheRead": 8832,
+    "input": 2782,
+    "output": 347,
+    "cacheRead": 6288,
     "cacheWrite": 0,
-    "totalTokens": 11949,
-    "cost": 0
+    "totalTokens": 9417,
+    "cost": 0.009662800000000001
   },
   "slo": {
     "minCheckMs": 300000,
-    "checkMs": 305081,
+    "checkMs": 305049,
     "checkPassed": true,
-    "wallMs": 738225,
-    "usageTotalTokens": 11949,
+    "wallMs": 754120,
+    "usageTotalTokens": 9417,
     "usageRecorded": true
   },
   "allPassed": true,
