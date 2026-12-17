@@ -1,22 +1,23 @@
-# H7-03 Review Handoff (candidate 64ef594)
+# H7-03 Review Handoff (candidate 249be5c)
 
 ## 目标
 
 复审 H7 候选是否可进入 H7-03 通过：
 
-1. H7-02 全部证据绑定候选 `64ef594`。
-2. managed Writing/Investigation 与 host Dual-Pass 真实经过宿主路径。
-3. 新增 Host check 执行、Gate 证据合并、非 coding 完成路径是否安全一致。
-4. 是否存在阻断 P0/P1。
+1. H7-02 全部证据绑定候选 `249be5c`。
+2. G4 对 draft 状态与 review kind 的判定是否安全。
+3. routing 探针是否只把 `stopReason:"stop"` 且 usage > 0 的真实模型调用记为 PASS。
+4. H7/H0 manifest 是否全部重绑到当前候选与证据哈希。
+5. 是否存在阻断 P0/P1。
 
 ## 范围
 
-- candidate gitHead：`9fc3d80880ef57e111edf7b37f57b69bbefe5cc1`
-- workflow tarball：`547449b7102cc10a18fd1b97145e55f5f96410bada7660fa942f9561ec6d5e85`
-- workflow bundle：`29ff3632fa9e0f7b9282e3eae4c382115d18b4b7df0b0ab8933f0d72a2be137c`
+- candidate gitHead：`249be5c39124199ec76037ef8da5ef5582449dbd`
+- workflow tarball：`0032ef05ba13e1f5280e80476f2afe58ae990428a0f5de35bb95f04c313fe9fe`
+- workflow bundle：`f02a174d85d72b0e310784933d9fd3a0a5ac7215206564f56cc8fad40045b5d3`
 - subagents：`ccb276fda6133614c990ea555b72ab1308a55f1a41650eb7f7d55ee00bf5b349`
 - gate：`a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d`
-- 重点：`src/integrations/host.ts`、`index.ts`、`src/core/gates.ts`、`src/core/reducer.ts`、`src/release/validate.ts`、`src/validate-cli.ts`、`probes/h7-02-*.mjs`
+- 重点：`src/integrations/host.ts`、`src/core/gates.ts`、`src/release/validate.ts`、`probes/h7-02-routing-run.mjs`、`probes/h7-02-packed-real-parent.mjs`
 - 证据根：`docs/acceptance/2026-12-11-h7/`
 
 ## 计划依据
@@ -26,43 +27,38 @@
 
 ## 实现摘要
 
-本轮修复：
+本轮修复（`249be5c`）：
 
-- Gate check 经 `runManagedCheck` 获取 Gate lease。
-- check 失败会阻断 verify/complete。
-- check 证据按 `endedAt` 排序。
-- Writing/Plan G5 要求 reviewed/approved deliverable。
-- `checkId` 进入 tool schema。
-- `checks.json` 摘要写入 run 的 `check-manifest.json`，变化即阻断。
-- `/workflow start` 支持 `risk:complex`；slash 命令不再触发 auto activation。
-- complex entry 补 `shortPlanDigest`。
-- validator 强制 `--manifest`，并校验 environment 与 candidate/result.json 一致。
-- routing fixture 增加 `writeAllowed`/`expectedGate`/`unacceptable`/`maxTurns`，并补 active-run/pin/mis-route。
-- Host Dual-Pass 改为两个真实 reviewer 审同一 host artifact。
-- 各探针报告增加 candidate/bundle/gate 绑定。
-- 新增 abnormal check 与 long-task 证据。
+- G4 按 `review.kind` 判定 code/document；spec 文档评审允许 `quality:"not_applicable"`，coding run 不再误拒。
+- `derivedReview` 仅在 draft 状态为 `reviewed`/`approved` 时生效；pass+fail 的 blocked draft 不再通过 G4。
+- routing 探针要求 `stopReason:"stop"` 且 `usage.totalTokens > 0`，并记录 `modelOk`/`errorMessage`/`attempts`；瞬时模型错误有界重试，并发降为 2。
+- `h7-02-packed-real-parent.mjs` 报告写入 `candidateBinding`（candidateHead/tarball/bundle/gate）。
+- H7 expected-evidence 重绑到候选 `249be5c` 与全部新证据哈希；H0 expected-evidence A21–A27 同步重绑。
+- 新增 G4 kind 与 blocked draft 回归测试。
 
 ## 验证证据
 
-- `npm test`：226/226。
+- `npm test`：228/228。
 - `tsc --noEmit`：通过。
-- preflight validator：`ok=true`，H7-03/H7-04 排除。
-- 冻结候选 64ef594：
-  - Feature/Bug：completed
-  - Routing：64/64 ×2
+- preflight validator：`ok=true`。
+- candidate validator：仅 `H7-03:NOT_RUN:independent_review_pending`。
+- 冻结候选 249be5c：
+  - Feature/Bug/Complex：completed
+  - Routing：64/64 ×2（openai-codex/gpt-6-luna、openai-codex/gpt-6.1-terra；64/64 modelOk，attempts max 1）
   - Chat/Plan：allPassed
   - Managed Writing：completed，check evidence
-  - Managed Investigation：completed（plan 模式，无 check）
-  - Host Dual-Pass：complex risk，两 reviewer 记录
-  - Direct Dual-Pass：两 verdict
+  - Managed Investigation：completed，synthesize artifact + review
+  - Abnormal：blocked 于 check，check evidence
+  - Dual-Pass / Dual-Conflict / Host Dual-Pass：allPassed
+  - Long-check：completed，check evidence（305s check）
 
 ## 已知限制
 
-- Host Dual-Pass verdict 由两个独立 reviewer 子进程产生，再由父模型写入 host；host 校验 reviewer 名称与 artifact digest，不密码学证明来源。
+- Host Dual-Pass verdict 由 host 签发 reviewer 子进程产生；host 校验 reviewer、model、digest，不密码学证明来源。
 - `checks.json` 仍是 agentDir 内用户配置，当前只做 run 内摘要冻结，不是 ApprovalStore 用户审批。
 - non-coding check 的 workspace claim 为显式 N/A，仅使用 Gate lease。
 - H7-04 未授权。
 
 ## 候选与仓库 HEAD
 
-候选源码冻结于 `64ef594`。
+候选源码冻结于 `249be5c`；证据与 probe 修正随后单独提交。

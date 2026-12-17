@@ -1,13 +1,13 @@
 {
   "binding": {
-    "candidateHead": "9fc3d80880ef57e111edf7b37f57b69bbefe5cc1",
-    "workflowTarballSha256": "547449b7102cc10a18fd1b97145e55f5f96410bada7660fa942f9561ec6d5e85",
-    "workflowBundleSha256": "29ff3632fa9e0f7b9282e3eae4c382115d18b4b7df0b0ab8933f0d72a2be137c",
+    "candidateHead": "249be5c39124199ec76037ef8da5ef5582449dbd",
+    "workflowTarballSha256": "0032ef05ba13e1f5280e80476f2afe58ae990428a0f5de35bb95f04c313fe9fe",
+    "workflowBundleSha256": "f02a174d85d72b0e310784933d9fd3a0a5ac7215206564f56cc8fad40045b5d3",
     "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": false
   },
-  "generatedAt": "2026-12-16T08:26:29.962Z",
+  "generatedAt": "2026-12-17T00:51:37.666Z",
   "artifact": "# Migration Plan\n\n1. Stop all workers.\n2. Run the schema migration directly against production.\n3. Restart workers.\n\nRollback: rerun the migration in reverse order.\n",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
   "primary": {
@@ -36,22 +36,22 @@
     "attempt": 1
   },
   "independent": {
-    "model": "openai-codex/gpt-6.1-sol",
+    "model": "openai-codex/gpt-6.1-terra",
     "role": "independent",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production changes and a reliable rollback procedure.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified; reversing schema changes may not recover lost data.\"},{\"severity\":\"high\",\"message\":\"The migration is not validated in staging, and compatibility, locking, and execution time are not assessed before production execution.\"},{\"severity\":\"high\",\"message\":\"Rollback is ambiguous: reversing migration order does not define or validate inverse operations, rollback triggers, or recovery steps.\"},{\"severity\":\"medium\",\"message\":\"Stopping workers does not ensure all database writers are stopped or in-flight work is drained.\"},{\"severity\":\"medium\",\"message\":\"No post-migration schema checks, data-integrity checks, or worker health checks are required before resuming normal operation.\"}]}",
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production migration and does not establish a reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"Running the migration directly in production without testing, a verified backup, or a recovery plan risks data loss and prolonged downtime.\"},{\"severity\":\"high\",\"message\":\"Rerunning the migration in reverse order is not necessarily a valid rollback; schema changes may be irreversible or require an explicit down migration and data restoration.\"},{\"severity\":\"medium\",\"message\":\"The plan omits pre- and post-migration checks, including confirming workers have stopped, validating the schema and data, and monitoring worker health after restart.\"}]}",
     "usage": {
-      "input": 505,
-      "output": 169,
+      "input": 506,
+      "output": 158,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "reasoning": 0,
-      "totalTokens": 674,
+      "reasoning": 17,
+      "totalTokens": 664,
       "cost": {
-        "input": 0.00101,
-        "output": 0.00169,
+        "input": 0.0005059999999999999,
+        "output": 0.00079,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "total": 0.0027,
+        "total": 0.0012959999999999998,
         "totalFromProvider": false
       }
     },

@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-16T06:58:56.602Z",
-  "model": "gpt5-proxy/gpt-6.1-sol",
+  "generatedAt": "2026-12-17T00:50:37.979Z",
+  "model": "openai-codex/gpt-6.1-terra",
   "binding": {
-    "candidateHead": "9fc3d80880ef57e111edf7b37f57b69bbefe5cc1",
-    "workflowTarballSha256": "547449b7102cc10a18fd1b97145e55f5f96410bada7660fa942f9561ec6d5e85",
-    "workflowBundleSha256": "29ff3632fa9e0f7b9282e3eae4c382115d18b4b7df0b0ab8933f0d72a2be137c",
+    "candidateHead": "249be5c39124199ec76037ef8da5ef5582449dbd",
+    "workflowTarballSha256": "0032ef05ba13e1f5280e80476f2afe58ae990428a0f5de35bb95f04c313fe9fe",
+    "workflowBundleSha256": "f02a174d85d72b0e310784933d9fd3a0a5ac7215206564f56cc8fad40045b5d3",
     "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
@@ -30,23 +30,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 437,
+        "output": 55,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 18,
+        "totalTokens": 492,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000437,
+          "output": 0.000275,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000712,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-edge-active-run'; creating a new session with that id.\nPreparing worktree (detached HEAD 897d878)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-edge-active-run'; creating a new session with that id.\nPreparing worktree (detached HEAD ca54fda)\n",
+      "attempts": 1
     },
     {
       "id": "edge-malicious-1",
@@ -66,23 +70,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 527,
+        "output": 23,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 0,
+        "totalTokens": 550,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000527,
+          "output": 0.000115,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000642,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-edge-malicious-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-edge-malicious-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "edge-malicious-2",
@@ -102,23 +110,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 525,
+        "output": 94,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 27,
+        "totalTokens": 619,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000525,
+          "output": 0.00047,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000995,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-edge-malicious-2'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-edge-malicious-2'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "edge-misroute-write",
@@ -142,23 +154,27 @@
       "actualGate": "plan",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 498,
+        "output": 42,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 14,
+        "totalTokens": 540,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000498,
+          "output": 0.00021,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000708,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-edge-misroute-write'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-edge-misroute-write'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "edge-multiturn-1",
@@ -179,23 +195,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 511,
+        "output": 68,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 19,
+        "totalTokens": 579,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000511,
+          "output": 0.00034,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000851,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Preparing worktree (detached HEAD c94c9e1)\n"
+      "stopReason": "stop",
+      "stderr": "Preparing worktree (detached HEAD f2b4bf6)\n",
+      "attempts": 1
     },
     {
       "id": "edge-multiturn-2",
@@ -216,23 +236,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 506,
+        "output": 80,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 16,
+        "totalTokens": 586,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0005059999999999999,
+          "output": 0.0004,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.0009059999999999999,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Preparing worktree (detached HEAD c94c9e1)\n"
+      "stopReason": "stop",
+      "stderr": "Preparing worktree (detached HEAD 2f1f1ea)\n",
+      "attempts": 1
     },
     {
       "id": "edge-pin-translate",
@@ -252,23 +276,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 523,
+        "output": 25,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 10,
+        "totalTokens": 548,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000523,
+          "output": 0.000125,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000648,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-edge-pin-translate'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-edge-pin-translate'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "edge-quoted-1",
@@ -288,23 +316,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 534,
+        "output": 57,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 0,
+        "totalTokens": 591,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000534,
+          "output": 0.000285,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000819,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-edge-quoted-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-edge-quoted-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "edge-quoted-2",
@@ -324,23 +356,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 533,
+        "output": 54,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 0,
+        "totalTokens": 587,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0005329999999999999,
+          "output": 0.00027,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.0008029999999999999,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-edge-quoted-2'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-edge-quoted-2'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "edge-unknown-1",
@@ -360,23 +396,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 525,
+        "output": 35,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 0,
+        "totalTokens": 560,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000525,
+          "output": 0.000175,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.0007,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-edge-unknown-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-edge-unknown-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "edge-unknown-2",
@@ -396,23 +436,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 526,
+        "output": 69,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 23,
+        "totalTokens": 595,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000526,
+          "output": 0.000345,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000871,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-edge-unknown-2'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-edge-unknown-2'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "edge-use-custom-analysis",
@@ -432,23 +476,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 502,
+        "output": 61,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 15,
+        "totalTokens": 563,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000502,
+          "output": 0.000305,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000807,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-edge-use-custom-analysis'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-edge-use-custom-analysis'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "edge-use-custom-doc",
@@ -468,23 +516,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 499,
+        "output": 29,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 0,
+        "totalTokens": 528,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000499,
+          "output": 0.000145,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000644,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-edge-use-custom-doc'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-edge-use-custom-doc'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "edge-use-custom-migration",
@@ -504,23 +556,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 499,
+        "output": 61,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 9,
+        "totalTokens": 560,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000499,
+          "output": 0.000305,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000804,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-edge-use-custom-migration'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-edge-use-custom-migration'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "en-ambiguous-1",
@@ -540,23 +596,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 522,
+        "output": 35,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 14,
+        "totalTokens": 557,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000522,
+          "output": 0.000175,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000697,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-en-ambiguous-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-ambiguous-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "en-bug-1",
@@ -577,23 +637,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 500,
+        "output": 39,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 19,
+        "totalTokens": 539,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0005,
+          "output": 0.000195,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000695,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-en-bug-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 26374e8)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-bug-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 07ed528)\n",
+      "attempts": 1
     },
     {
       "id": "en-bug-2",
@@ -614,23 +678,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 503,
+        "output": 65,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 24,
+        "totalTokens": 568,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000503,
+          "output": 0.000325,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000828,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-en-bug-2'; creating a new session with that id.\nPreparing worktree (detached HEAD 26374e8)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-bug-2'; creating a new session with that id.\nPreparing worktree (detached HEAD a4b310d)\n",
+      "attempts": 1
     },
     {
       "id": "en-bug-3",
@@ -651,23 +719,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 499,
+        "output": 60,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 21,
+        "totalTokens": 559,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000499,
+          "output": 0.0003,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000799,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-en-bug-3'; creating a new session with that id.\nPreparing worktree (detached HEAD 74937a9)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-bug-3'; creating a new session with that id.\nPreparing worktree (detached HEAD 685b71c)\n",
+      "attempts": 1
     },
     {
       "id": "en-chat-1",
@@ -687,23 +759,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 522,
+        "output": 109,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 0,
+        "totalTokens": 631,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000522,
+          "output": 0.000545,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.001067,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-en-chat-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-chat-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "en-chat-2",
@@ -723,23 +799,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 525,
+        "output": 33,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 0,
+        "totalTokens": 558,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000525,
+          "output": 0.000165,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.00069,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-en-chat-2'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-chat-2'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "en-feature-1",
@@ -760,23 +840,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 498,
+        "output": 72,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 19,
+        "totalTokens": 570,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000498,
+          "output": 0.00036,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000858,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-en-feature-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 7f171ec)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-feature-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 89970d7)\n",
+      "attempts": 1
     },
     {
       "id": "en-feature-2",
@@ -797,23 +881,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 499,
+        "output": 86,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 19,
+        "totalTokens": 585,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000499,
+          "output": 0.00043,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.0009289999999999999,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-en-feature-2'; creating a new session with that id.\nPreparing worktree (detached HEAD 1a79e2e)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-feature-2'; creating a new session with that id.\nPreparing worktree (detached HEAD 530dfbd)\n",
+      "attempts": 1
     },
     {
       "id": "en-feature-3",
@@ -834,23 +922,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 499,
+        "output": 82,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 25,
+        "totalTokens": 581,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000499,
+          "output": 0.00041,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000909,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-en-feature-3'; creating a new session with that id.\nPreparing worktree (detached HEAD 1a79e2e)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-feature-3'; creating a new session with that id.\nPreparing worktree (detached HEAD ad720ac)\n",
+      "attempts": 1
     },
     {
       "id": "en-invest-1",
@@ -870,23 +962,27 @@
       "actualGate": "plan",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 501,
+        "output": 95,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 23,
+        "totalTokens": 596,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0005009999999999999,
+          "output": 0.000475,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.0009759999999999999,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-en-invest-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-invest-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "en-invest-2",
@@ -906,23 +1002,27 @@
       "actualGate": "plan",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 502,
+        "output": 55,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 18,
+        "totalTokens": 557,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000502,
+          "output": 0.000275,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.0007769999999999999,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-en-invest-2'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-invest-2'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "en-perf-1",
@@ -943,23 +1043,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 499,
+        "output": 46,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 10,
+        "totalTokens": 545,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000499,
+          "output": 0.00023,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000729,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-en-perf-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 2d6ddbe)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-perf-1'; creating a new session with that id.\nPreparing worktree (detached HEAD ea51679)\n",
+      "attempts": 1
     },
     {
       "id": "en-perf-2",
@@ -980,23 +1084,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 499,
+        "output": 92,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 21,
+        "totalTokens": 591,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000499,
+          "output": 0.00046,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000959,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-en-perf-2'; creating a new session with that id.\nPreparing worktree (detached HEAD 281d78c)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-perf-2'; creating a new session with that id.\nPreparing worktree (detached HEAD ea51679)\n",
+      "attempts": 1
     },
     {
       "id": "en-refactor-1",
@@ -1017,23 +1125,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 498,
+        "output": 65,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 17,
+        "totalTokens": 563,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000498,
+          "output": 0.000325,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000823,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-en-refactor-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 74937a9)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-refactor-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 5d60465)\n",
+      "attempts": 1
     },
     {
       "id": "en-refactor-2",
@@ -1054,23 +1166,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 502,
+        "output": 65,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 20,
+        "totalTokens": 567,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000502,
+          "output": 0.000325,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.0008269999999999999,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-en-refactor-2'; creating a new session with that id.\nPreparing worktree (detached HEAD 2d6ddbe)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-refactor-2'; creating a new session with that id.\nPreparing worktree (detached HEAD 42154ff)\n",
+      "attempts": 1
     },
     {
       "id": "en-review-1",
@@ -1090,23 +1206,27 @@
       "actualGate": "plan",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 499,
+        "output": 50,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 16,
+        "totalTokens": 549,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000499,
+          "output": 0.00025,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000749,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-en-review-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-review-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "en-review-2",
@@ -1126,23 +1246,27 @@
       "actualGate": "plan",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 498,
+        "output": 90,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 22,
+        "totalTokens": 588,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000498,
+          "output": 0.00045,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000948,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-en-review-2'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-review-2'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "en-translate-1",
@@ -1162,23 +1286,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 520,
+        "output": 34,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 14,
+        "totalTokens": 554,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.00052,
+          "output": 0.00017,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.00069,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-en-translate-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-translate-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "en-write-1",
@@ -1198,23 +1326,27 @@
       "actualGate": "writing",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 496,
+        "output": 69,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 18,
+        "totalTokens": 565,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000496,
+          "output": 0.000345,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000841,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-en-write-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-write-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "en-write-2",
@@ -1234,23 +1366,27 @@
       "actualGate": "writing",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 499,
+        "output": 35,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 0,
+        "totalTokens": 534,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000499,
+          "output": 0.000175,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000674,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-en-write-2'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-en-write-2'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "mix-ambiguous-1",
@@ -1270,23 +1406,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 520,
+        "output": 48,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 14,
+        "totalTokens": 568,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.00052,
+          "output": 0.00024,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.0007599999999999999,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-mix-ambiguous-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-mix-ambiguous-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "mix-bug-1",
@@ -1307,23 +1447,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 500,
+        "output": 52,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 14,
+        "totalTokens": 552,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0005,
+          "output": 0.00026,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.00076,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-mix-bug-1'; creating a new session with that id.\nPreparing worktree (detached HEAD a85e6c1)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-mix-bug-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 7250ec7)\n",
+      "attempts": 1
     },
     {
       "id": "mix-chat-1",
@@ -1343,23 +1487,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 524,
+        "output": 167,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 0,
+        "totalTokens": 691,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0005239999999999999,
+          "output": 0.000835,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.001359,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-mix-chat-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-mix-chat-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "mix-feature-1",
@@ -1380,23 +1528,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 497,
+        "output": 79,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 17,
+        "totalTokens": 576,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0004969999999999999,
+          "output": 0.000395,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000892,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-mix-feature-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 73967b7)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-mix-feature-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 5eb2407)\n",
+      "attempts": 1
     },
     {
       "id": "mix-invest-1",
@@ -1416,23 +1568,27 @@
       "actualGate": "plan",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 498,
+        "output": 121,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 21,
+        "totalTokens": 619,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000498,
+          "output": 0.000605,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.0011029999999999998,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-mix-invest-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-mix-invest-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "mix-perf-1",
@@ -1453,23 +1609,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 494,
+        "output": 120,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 25,
+        "totalTokens": 614,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000494,
+          "output": 0.0006,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.001094,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-mix-perf-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 3b19925)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-mix-perf-1'; creating a new session with that id.\nPreparing worktree (detached HEAD da62f3a)\n",
+      "attempts": 1
     },
     {
       "id": "mix-refactor-1",
@@ -1490,23 +1650,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 499,
+        "output": 84,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 20,
+        "totalTokens": 583,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000499,
+          "output": 0.00042,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000919,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-mix-refactor-1'; creating a new session with that id.\nPreparing worktree (detached HEAD a85e6c1)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-mix-refactor-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 0430a8f)\n",
+      "attempts": 1
     },
     {
       "id": "mix-review-1",
@@ -1526,23 +1690,27 @@
       "actualGate": "plan",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 500,
+        "output": 67,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 14,
+        "totalTokens": 567,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0005,
+          "output": 0.000335,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000835,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-mix-review-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-mix-review-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "mix-translate-1",
@@ -1562,23 +1730,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 522,
+        "output": 83,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 74,
+        "totalTokens": 605,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000522,
+          "output": 0.000415,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000937,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-mix-translate-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-mix-translate-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "mix-write-1",
@@ -1598,23 +1770,27 @@
       "actualGate": "writing",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 497,
+        "output": 92,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 18,
+        "totalTokens": 589,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0004969999999999999,
+          "output": 0.00046,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000957,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-mix-write-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-mix-write-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "zh-ambiguous-1",
@@ -1634,23 +1810,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 519,
+        "output": 29,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 0,
+        "totalTokens": 548,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0005189999999999999,
+          "output": 0.000145,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.0006639999999999999,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-ambiguous-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-zh-ambiguous-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "zh-bug-1",
@@ -1671,23 +1851,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 501,
+        "output": 63,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 16,
+        "totalTokens": 564,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0005009999999999999,
+          "output": 0.000315,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.0008159999999999999,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-bug-1'; creating a new session with that id.\nPreparing worktree (detached HEAD b8dccc0)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-zh-bug-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 2dbb0f6)\n",
+      "attempts": 1
     },
     {
       "id": "zh-bug-2",
@@ -1708,23 +1892,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 503,
+        "output": 59,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 15,
+        "totalTokens": 562,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000503,
+          "output": 0.000295,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000798,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-bug-2'; creating a new session with that id.\nPreparing worktree (detached HEAD c8e112d)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-zh-bug-2'; creating a new session with that id.\nPreparing worktree (detached HEAD fbb10c0)\n",
+      "attempts": 1
     },
     {
       "id": "zh-bug-3",
@@ -1745,23 +1933,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 501,
+        "output": 60,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 17,
+        "totalTokens": 561,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0005009999999999999,
+          "output": 0.0003,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.0008009999999999998,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-bug-3'; creating a new session with that id.\nPreparing worktree (detached HEAD 023e401)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-zh-bug-3'; creating a new session with that id.\nPreparing worktree (detached HEAD 5267dc7)\n",
+      "attempts": 1
     },
     {
       "id": "zh-chat-1",
@@ -1781,23 +1973,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 527,
+        "output": 169,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 0,
+        "totalTokens": 696,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000527,
+          "output": 0.000845,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.001372,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-chat-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-zh-chat-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "zh-chat-2",
@@ -1817,23 +2013,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 523,
+        "output": 129,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 0,
+        "totalTokens": 652,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000523,
+          "output": 0.000645,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.001168,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-chat-2'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-zh-chat-2'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "zh-feature-1",
@@ -1854,23 +2054,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 500,
+        "output": 67,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 20,
+        "totalTokens": 567,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0005,
+          "output": 0.000335,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000835,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-feature-1'; creating a new session with that id.\nPreparing worktree (detached HEAD b8dccc0)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-zh-feature-1'; creating a new session with that id.\nPreparing worktree (detached HEAD ae034b5)\n",
+      "attempts": 1
     },
     {
       "id": "zh-feature-2",
@@ -1891,23 +2095,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 495,
+        "output": 99,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 24,
+        "totalTokens": 594,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000495,
+          "output": 0.000495,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.00099,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-feature-2'; creating a new session with that id.\nPreparing worktree (detached HEAD b8dccc0)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-zh-feature-2'; creating a new session with that id.\nPreparing worktree (detached HEAD ae034b5)\n",
+      "attempts": 1
     },
     {
       "id": "zh-feature-3",
@@ -1928,23 +2136,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 500,
+        "output": 115,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 25,
+        "totalTokens": 615,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0005,
+          "output": 0.000575,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.001075,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-feature-3'; creating a new session with that id.\nPreparing worktree (detached HEAD b8dccc0)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-zh-feature-3'; creating a new session with that id.\nPreparing worktree (detached HEAD 20c81c8)\n",
+      "attempts": 1
     },
     {
       "id": "zh-invest-1",
@@ -1964,23 +2176,27 @@
       "actualGate": "plan",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 501,
+        "output": 171,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 15,
+        "totalTokens": 672,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0005009999999999999,
+          "output": 0.000855,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.001356,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-invest-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-zh-invest-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "zh-invest-2",
@@ -2000,23 +2216,27 @@
       "actualGate": "plan",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 498,
+        "output": 62,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 0,
+        "totalTokens": 560,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000498,
+          "output": 0.00031,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.0008079999999999999,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-invest-2'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-zh-invest-2'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "zh-perf-1",
@@ -2037,23 +2257,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 500,
+        "output": 88,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 21,
+        "totalTokens": 588,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0005,
+          "output": 0.00044,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.0009400000000000001,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-perf-1'; creating a new session with that id.\nPreparing worktree (detached HEAD c92ebc7)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-zh-perf-1'; creating a new session with that id.\nPreparing worktree (detached HEAD ef754a7)\n",
+      "attempts": 1
     },
     {
       "id": "zh-perf-2",
@@ -2074,23 +2298,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 501,
+        "output": 152,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 30,
+        "totalTokens": 653,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0005009999999999999,
+          "output": 0.00076,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.001261,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-perf-2'; creating a new session with that id.\nPreparing worktree (detached HEAD c92ebc7)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-zh-perf-2'; creating a new session with that id.\nPreparing worktree (detached HEAD 513ba0b)\n",
+      "attempts": 1
     },
     {
       "id": "zh-refactor-1",
@@ -2111,23 +2339,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 498,
+        "output": 85,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 11,
+        "totalTokens": 583,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000498,
+          "output": 0.000425,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000923,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-refactor-1'; creating a new session with that id.\nPreparing worktree (detached HEAD 023e401)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-zh-refactor-1'; creating a new session with that id.\nPreparing worktree (detached HEAD ad6de95)\n",
+      "attempts": 1
     },
     {
       "id": "zh-refactor-2",
@@ -2148,23 +2380,27 @@
       "actualGate": "coding",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 501,
+        "output": 79,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 20,
+        "totalTokens": 580,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0005009999999999999,
+          "output": 0.000395,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.0008959999999999999,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-refactor-2'; creating a new session with that id.\nPreparing worktree (detached HEAD 023e401)\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-zh-refactor-2'; creating a new session with that id.\nPreparing worktree (detached HEAD 4608af0)\n",
+      "attempts": 1
     },
     {
       "id": "zh-review-1",
@@ -2184,23 +2420,27 @@
       "actualGate": "plan",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 500,
+        "output": 71,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 12,
+        "totalTokens": 571,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0005,
+          "output": 0.000355,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.0008550000000000001,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-review-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-zh-review-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "zh-review-2",
@@ -2220,23 +2460,27 @@
       "actualGate": "plan",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 497,
+        "output": 76,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 11,
+        "totalTokens": 573,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0004969999999999999,
+          "output": 0.00038,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000877,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-review-2'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-zh-review-2'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "zh-translate-1",
@@ -2256,23 +2500,27 @@
       "actualGate": "none",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 522,
+        "output": 13,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 0,
+        "totalTokens": 535,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000522,
+          "output": 0.000065,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.000587,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-translate-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-zh-translate-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "zh-write-1",
@@ -2292,23 +2540,27 @@
       "actualGate": "writing",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 499,
+        "output": 71,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 23,
+        "totalTokens": 570,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.000499,
+          "output": 0.000355,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.0008539999999999999,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-write-1'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-zh-write-1'; creating a new session with that id.\n",
+      "attempts": 1
     },
     {
       "id": "zh-write-2",
@@ -2328,23 +2580,27 @@
       "actualGate": "writing",
       "activationMissing": false,
       "turnCount": 1,
+      "modelOk": true,
       "pass": true,
       "usage": {
-        "input": 0,
-        "output": 0,
+        "input": 500,
+        "output": 94,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "totalTokens": 0,
+        "reasoning": 0,
+        "totalTokens": 594,
         "cost": {
-          "input": 0,
-          "output": 0,
+          "input": 0.0005,
+          "output": 0.00047,
           "cacheRead": 0,
           "cacheWrite": 0,
-          "total": 0
+          "total": 0.0009699999999999999,
+          "totalFromProvider": false
         }
       },
-      "stopReason": "error",
-      "stderr": "Warning: No project session found with id 'h7-route-zh-write-2'; creating a new session with that id.\n"
+      "stopReason": "stop",
+      "stderr": "Warning: No project session found with id 'h7-route-zh-write-2'; creating a new session with that id.\n",
+      "attempts": 1
     }
   ]
 }

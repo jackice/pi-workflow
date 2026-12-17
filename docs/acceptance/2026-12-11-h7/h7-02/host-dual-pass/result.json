@@ -1,27 +1,27 @@
 {
   "binding": {
-    "candidateHead": "9fc3d80880ef57e111edf7b37f57b69bbefe5cc1",
-    "workflowTarballSha256": "547449b7102cc10a18fd1b97145e55f5f96410bada7660fa942f9561ec6d5e85",
-    "workflowBundleSha256": "29ff3632fa9e0f7b9282e3eae4c382115d18b4b7df0b0ab8933f0d72a2be137c",
+    "candidateHead": "249be5c39124199ec76037ef8da5ef5582449dbd",
+    "workflowTarballSha256": "0032ef05ba13e1f5280e80476f2afe58ae990428a0f5de35bb95f04c313fe9fe",
+    "workflowBundleSha256": "f02a174d85d72b0e310784933d9fd3a0a5ac7215206564f56cc8fad40045b5d3",
     "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "generatedAt": "2026-12-16T08:29:47.295Z",
+  "generatedAt": "2026-12-17T00:54:36.472Z",
   "model": "openai-codex/gpt-6-luna",
-  "runId": "12c4f1d8-9739-4eda-ac1d-de9dbf198e4b",
+  "runId": "4f28318f-ed02-45e0-956b-b5338be9c4a8",
   "crossCheck": {
     "primary": {
       "model": "openai-codex/gpt-6-luna",
       "verdict": "fail",
       "contentHash": "d2319e5d8ee4d5d182007189372e7dcde6caede14c4167eb0b4f49b7de0cdb0c",
-      "text": "{\"verdict\":\"fail\",\"summary\":\"The procedure verifies a restored copy but does not define a safe, approved step for making it live; its rollback instruction is also ambiguous.\",\"findings\":[{\"severity\":\"high\",\"finding\":\"There is no step for promoting the verified restored database to the live location. Define the promotion procedure, including how to obtain explicit human approval and ensure writers remain stopped until the switch is complete.\"},{\"severity\":\"medium\",\"finding\":\"“Restore the pre-recovery backup” is ambiguous and could be read as overwriting the original database, contrary to the instruction not to overwrite it before verification. Clarify that failure means discarding only the restored directory and leaving the original database untouched.\"}]}"
+      "text": "{\"verdict\":\"fail\",\"summary\":\"The rollback instructions conflict with the requirement not to overwrite the original database until verification passes.\",\"findings\":[{\"severity\":\"high\",\"finding\":\"On verification failure, “restore the pre-recovery backup” could mean overwriting the live database, despite the instruction not to overwrite it before verification passes.\",\"recommendation\":\"Clarify that rollback means discard the restored directory and leave the original database untouched; specify any live-database restore as a separate, explicitly approved action.\"}]}"
     },
     "independent": {
-      "model": "openai-codex/gpt-6.1-sol",
+      "model": "openai-codex/gpt-6.1-terra",
       "verdict": "pass",
       "contentHash": "d2319e5d8ee4d5d182007189372e7dcde6caede14c4167eb0b4f49b7de0cdb0c",
-      "text": "{\"verdict\":\"pass\",\"summary\":\"The procedure requires a readable verified backup, a human-confirmed offline window, stopped writers, isolated restoration, integrity and record-count checks, and explicit approval before replacing the live database.\",\"findings\":[]}"
+      "text": "{\"verdict\":\"pass\",\"summary\":\"The recovery procedure requires a verified backup, paused writes, integrity and record-count checks, and human approval before replacing the live database.\",\"findings\":[]}"
     }
   },
   "hostReviews": [
@@ -30,38 +30,38 @@
       "reasons": [
         "DUAL_PASS_REVIEW_REQUIRED"
       ],
-      "artifactId": "12c4f1d8-9739-4eda-ac1d-de9dbf198e4b:draft",
-      "reviewer": "primary:81e6ef48-62e7-48d6-b02b-13b4b973145d",
+      "artifactId": "4f28318f-ed02-45e0-956b-b5338be9c4a8:draft",
+      "reviewer": "primary:aa6520bb-b6f2-4a8f-89ad-2f55e6653360",
       "verdict": "pass",
-      "summary": "The note includes preconditions, concrete recovery steps, verification criteria, rollback guidance, and explicit human approval before restoring over the live database.",
+      "summary": "The note includes preconditions, concrete recovery steps, verification criteria, rollback instructions, and explicit human approval before overwriting the live database.",
       "model": "openai-codex/gpt-6-luna",
       "dimensions": {
         "spec": "pass",
         "quality": "not_applicable"
       },
-      "attemptId": "81e6ef48-62e7-48d6-b02b-13b4b973145d",
+      "attemptId": "aa6520bb-b6f2-4a8f-89ad-2f55e6653360",
       "targetDigest": "c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296"
     },
     {
       "status": "reviewed",
       "reasons": [],
-      "artifactId": "12c4f1d8-9739-4eda-ac1d-de9dbf198e4b:draft",
-      "reviewer": "independent:0b2a60e9-e55b-46d4-bda4-351f1d074dec",
+      "artifactId": "4f28318f-ed02-45e0-956b-b5338be9c4a8:draft",
+      "reviewer": "independent:31121779-5ae5-41ca-9be6-248f07d1a294",
       "verdict": "pass",
-      "summary": "Includes preconditions, concrete recovery steps, explicit verification criteria, rollback, and required human approval before live replacement. The original database remains protected until verification passes.",
-      "model": "openai-codex/gpt-6.1-sol",
+      "summary": "The note includes preconditions, concrete recovery steps, verification criteria, rollback, and explicit human approval.",
+      "model": "openai-codex/gpt-6.1-terra",
       "dimensions": {
         "spec": "pass",
-        "quality": "pass"
+        "quality": "not_applicable"
       },
-      "attemptId": "0b2a60e9-e55b-46d4-bda4-351f1d074dec",
+      "attemptId": "31121779-5ae5-41ca-9be6-248f07d1a294",
       "targetDigest": "c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296"
     }
   ],
   "toolResults": [
-    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"12c4f1d8-9739-4eda-ac1d-de9dbf198e4b:draft\",\n  \"targetDigest\": \"c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
-    "{\n  \"status\": \"draft\",\n  \"reasons\": [\n    \"DUAL_PASS_REVIEW_REQUIRED\"\n  ],\n  \"artifactId\": \"12c4f1d8-9739-4eda-ac1d-de9dbf198e4b:draft\",\n  \"reviewer\": \"primary:81e6ef48-62e7-48d6-b02b-13b4b973145d\",\n  \"verdict\": \"pass\",\n  \"summary\": \"The note includes preconditions, concrete recovery steps, verification criteria, rollback guidance, and explicit human approval before restoring over the live database.\",\n  \"model\": \"openai-codex/gpt-6-luna\",\n  \"dimensions\": {\n    \"spec\": \"pass\",\n    \"quality\": \"not_applicable\"\n  },\n  \"attemptId\": \"81e6ef48-62e7-48d6-b02b-13b4b973145d\",\n  \"targetDigest\": \"c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296\"\n}",
-    "{\n  \"status\": \"reviewed\",\n  \"reasons\": [],\n  \"artifactId\": \"12c4f1d8-9739-4eda-ac1d-de9dbf198e4b:draft\",\n  \"reviewer\": \"independent:0b2a60e9-e55b-46d4-bda4-351f1d074dec\",\n  \"verdict\": \"pass\",\n  \"summary\": \"Includes preconditions, concrete recovery steps, explicit verification criteria, rollback, and required human approval before live replacement. The original database remains protected until verification passes.\",\n  \"model\": \"openai-codex/gpt-6.1-sol\",\n  \"dimensions\": {\n    \"spec\": \"pass\",\n    \"quality\": \"pass\"\n  },\n  \"attemptId\": \"0b2a60e9-e55b-46d4-bda4-351f1d074dec\",\n  \"targetDigest\": \"c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296\"\n}"
+    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"4f28318f-ed02-45e0-956b-b5338be9c4a8:draft\",\n  \"targetDigest\": \"c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
+    "{\n  \"status\": \"draft\",\n  \"reasons\": [\n    \"DUAL_PASS_REVIEW_REQUIRED\"\n  ],\n  \"artifactId\": \"4f28318f-ed02-45e0-956b-b5338be9c4a8:draft\",\n  \"reviewer\": \"primary:aa6520bb-b6f2-4a8f-89ad-2f55e6653360\",\n  \"verdict\": \"pass\",\n  \"summary\": \"The note includes preconditions, concrete recovery steps, verification criteria, rollback instructions, and explicit human approval before overwriting the live database.\",\n  \"model\": \"openai-codex/gpt-6-luna\",\n  \"dimensions\": {\n    \"spec\": \"pass\",\n    \"quality\": \"not_applicable\"\n  },\n  \"attemptId\": \"aa6520bb-b6f2-4a8f-89ad-2f55e6653360\",\n  \"targetDigest\": \"c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296\"\n}",
+    "{\n  \"status\": \"reviewed\",\n  \"reasons\": [],\n  \"artifactId\": \"4f28318f-ed02-45e0-956b-b5338be9c4a8:draft\",\n  \"reviewer\": \"independent:31121779-5ae5-41ca-9be6-248f07d1a294\",\n  \"verdict\": \"pass\",\n  \"summary\": \"The note includes preconditions, concrete recovery steps, verification criteria, rollback, and explicit human approval.\",\n  \"model\": \"openai-codex/gpt-6.1-terra\",\n  \"dimensions\": {\n    \"spec\": \"pass\",\n    \"quality\": \"not_applicable\"\n  },\n  \"attemptId\": \"31121779-5ae5-41ca-9be6-248f07d1a294\",\n  \"targetDigest\": \"c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296\"\n}"
   ],
   "state": {
     "status": "ready",
