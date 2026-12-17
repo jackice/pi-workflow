@@ -98,6 +98,11 @@ if (h7_01?.evidence) {
 }
 const h7_02 = existing.get('H7-02');
 if (h7_02?.evidence) {
+  h7_02.evidence = h7_02.evidence.filter((entry) => !entry.path.includes('/routing/'));
+  for (const name of ['openai-codex-gpt-6-luna.json', 'openai-codex-gpt-6-1-sol.json']) {
+    const relative = `2026-12-11-h7/h7-02/routing/${name}`;
+    if (existsSync(path.join(docsRoot, relative))) h7_02.evidence.push({ path: relative, sha256: sha256File(path.join(docsRoot, relative)) });
+  }
   const sloRef = '2026-12-11-h7/h7-02/a27-slo.json';
   if (existsSync(path.join(docsRoot, sloRef)) && !h7_02.evidence.some((entry) => entry.path === sloRef)) {
     h7_02.evidence.push({ path: sloRef, sha256: sha256File(path.join(docsRoot, sloRef)) });
@@ -119,6 +124,12 @@ for (const id of candidateIds) {
     continue;
   }
   items.push({ id, phase: 'candidate', requiredAt: id === 'A32' ? 'H7-03' : 'H7-03', status: 'PASS', evidence: denominatorRefs.get(id) });
+}
+for (const item of items) {
+  for (const evidence of item.evidence ?? []) {
+    const file = path.join(docsRoot, evidence.path);
+    if (existsSync(file)) evidence.sha256 = sha256File(file);
+  }
 }
 manifest.environment = environment;
 manifest.items = items;

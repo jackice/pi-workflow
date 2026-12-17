@@ -29,7 +29,7 @@ const checks = {
 };
 const architecture = {
   generatedAt: new Date().toISOString(),
-  candidateHead: process.env.H7_CANDIDATE_HEAD ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+  candidateHead: candidate.packages.workflow.gitHead,
   binding,
   checks,
   allPassed: Object.values(checks).every(Boolean),
