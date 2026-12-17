@@ -65,7 +65,7 @@ function validateEnvironmentIdentity(manifest: ReleaseManifest, docsRoot: string
   const reasons: string[] = [];
   if (typeof environment.workflowHead !== 'string' || !/^[0-9a-f]{40}$/u.test(environment.workflowHead)) reasons.push('ENVIRONMENT_WORKFLOW_HEAD_INVALID');
   if (typeof environment.subagentsHead !== 'string' || !/^[0-9a-f]{40}$/u.test(environment.subagentsHead)) reasons.push('ENVIRONMENT_SUBAGENTS_HEAD_INVALID');
-  for (const key of ['workflow', 'subagents'] as const) {
+  for (const key of ['workflow', 'subagents', 'gate'] as const) {
     if (typeof environment.bundles?.[key] !== 'string' || !/^[0-9a-f]{64}$/u.test(environment.bundles[key])) reasons.push(`ENVIRONMENT_${key.toUpperCase()}_BUNDLE_INVALID`);
   }
   const candidateFile = path.join(docsRoot, '2026-12-11-h7/candidate/result.json');
@@ -86,10 +86,19 @@ function hashFile(file: string): string {
   return createHash('sha256').update(readFileSync(file)).digest('hex');
 }
 
+const CANDIDATE_REQUIRED: readonly string[] = [
+  'H7-01', 'H7-02', 'H7-03',
+  ...Array.from({ length: 36 }, (_, index) => `A${String(index + 1).padStart(2, '0')}`),
+  ...Array.from({ length: 25 }, (_, index) => `ARC${String(index + 1).padStart(2, '0')}`),
+  'HC09',
+  ...Array.from({ length: 15 }, (_, index) => `UI${String(index + 1).padStart(2, '0')}`),
+  ...Array.from({ length: 24 }, (_, index) => `V${String(index + 1).padStart(2, '0')}`),
+];
+
 const REQUIRED: Readonly<Record<ReleasePhase, readonly string[]>> = {
   preflight: ['H7-01'],
-  candidate: ['H7-01', 'H7-02', 'H7-03'],
-  production: ['H7-01', 'H7-02', 'H7-03', 'H7-04'],
+  candidate: CANDIDATE_REQUIRED,
+  production: [...CANDIDATE_REQUIRED, 'H7-04'],
 };
 
 export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: string; phase: ReleasePhase }): ValidationResult {
@@ -120,7 +129,8 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
         continue;
       }
       if (hashFile(file) !== evidence.sha256) blockers.push(`${item.id}:EVIDENCE_HASH_MISMATCH:${evidence.path}`);
-      const enforced = item.id === 'H7-02' || /^A2[1-7]$/u.test(item.id);
+      const enforced = item.id === 'H7-02' || item.id === 'H7-03' || item.id === 'H7-04'
+        || /^(?:A[0-3][0-9]|ARC[0-2][0-9]|HC09|UI[0-1][0-9]|V[0-2][0-9])$/u.test(item.id);
       if (!file.endsWith('.json')) {
         if (enforced) blockers.push(`${item.id}:EVIDENCE_NOT_JSON:${evidence.path}`);
         continue;
@@ -166,6 +176,48 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
       if (item.id === 'H7-02') {
         if (tarballDigest === undefined) blockers.push(`H7-02:EVIDENCE_TARBALL_UNBOUND:${evidence.path}`);
         else if (typeof expectedTarball === 'string' && tarballDigest !== expectedTarball) blockers.push(`H7-02:EVIDENCE_TARBALL_MISMATCH:${evidence.path}`);
+      }
+    }
+  }
+  const h7_01 = included.find((item) => item.id === 'H7-01');
+  const bindingEnvironment = input.manifest.environment as unknown as {
+    workflowHead?: unknown;
+    bundles?: { workflow?: unknown; subagents?: unknown; gate?: unknown };
+    candidate?: { workflow?: { sha256?: unknown } };
+  };
+  if (h7_01?.status === 'PASS' && (bindingEnvironment.workflowHead !== undefined || bindingEnvironment.bundles !== undefined)) {
+    const refs = h7_01.evidence ?? [];
+    let bindingPath: string | undefined;
+    let bindingBody: { binding?: Record<string, unknown>; artifacts?: unknown; allPassed?: unknown } | undefined;
+    for (const ref of refs) {
+      if (!ref.path.endsWith('.json')) continue;
+      const file = path.join(input.docsRoot, ref.path);
+      if (!existsSync(file)) continue;
+      try {
+        const parsed = JSON.parse(readFileSync(file, 'utf8')) as { binding?: Record<string, unknown>; artifacts?: unknown; allPassed?: unknown };
+        if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) && Array.isArray(parsed.artifacts) && parsed.binding !== null && typeof parsed.binding === 'object') {
+          bindingPath = ref.path;
+          bindingBody = parsed;
+          break;
+        }
+      } catch { /* invalid JSON already reported by evidence loop */ }
+    }
+    if (bindingPath === undefined || bindingBody === undefined) {
+      blockers.push('H7-01:EVIDENCE_BINDING_MISSING');
+    } else {
+      const binding = bindingBody.binding as Record<string, unknown>;
+      if (binding.candidateHead !== bindingEnvironment.workflowHead) blockers.push('H7-01:EVIDENCE_CANDIDATE_MISMATCH');
+      if (binding.workflowTarballSha256 !== bindingEnvironment.candidate?.workflow?.sha256) blockers.push('H7-01:EVIDENCE_TARBALL_MISMATCH');
+      if (binding.workflowBundleSha256 !== bindingEnvironment.bundles?.workflow) blockers.push('H7-01:EVIDENCE_BUNDLE_MISMATCH');
+      if (binding.subagentsBundleSha256 !== bindingEnvironment.bundles?.subagents) blockers.push('H7-01:EVIDENCE_SUBAGENTS_BUNDLE_MISMATCH');
+      if (binding.gateSha256 !== bindingEnvironment.bundles?.gate) blockers.push('H7-01:EVIDENCE_GATE_MISMATCH');
+      if (bindingBody.allPassed !== true) blockers.push('H7-01:EVIDENCE_BINDING_FAILED');
+      const artifacts = Array.isArray(bindingBody.artifacts) ? bindingBody.artifacts as Array<{ path?: unknown; sha256?: unknown }> : [];
+      for (const ref of refs) {
+        if (ref.path === bindingPath) continue;
+        const artifact = artifacts.find((entry) => entry.path === ref.path);
+        if (artifact === undefined) blockers.push(`H7-01:EVIDENCE_ARTIFACT_UNBOUND:${ref.path}`);
+        else if (artifact.sha256 !== ref.sha256) blockers.push(`H7-01:EVIDENCE_ARTIFACT_HASH_MISMATCH:${ref.path}`);
       }
     }
   }

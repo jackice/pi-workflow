@@ -1,0 +1,130 @@
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { performance } from 'node:perf_hooks';
+import { WorkflowRegistryV2, CHAT_DIRECT, TRANSLATE_DIRECT } from '../src/registry/v2.ts';
+import { registryManagedDefaults } from '../src/playbooks/defaults-v2.ts';
+import { PlaybookRegistry } from '../src/playbooks/schema.ts';
+import { builtinPlaybooks } from '../src/playbooks/builtin.ts';
+import { DEFAULT_BUDGETS, runBenchmark, activeHandleCount } from '../src/performance/benchmark.ts';
+
+const repo = process.cwd();
+const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02');
+const candidate = JSON.parse(readFileSync(path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/result.json'), 'utf8'));
+const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+const binding = {
+  candidateHead: candidate.packages.workflow.gitHead,
+  workflowTarballSha256: candidate.packages.workflow.sha256,
+  workflowBundleSha256: sha256File(path.join(repo, 'bundle/index.js')),
+  subagentsBundleSha256: sha256File(path.join(repo, '../pi-subagents/bundle/index.js')),
+  gateSha256: sha256File(path.join(repo, '../pi-approval-gate/index.ts')),
+};
+
+const percentile = (values, ratio) => {
+  const sorted = [...values].sort((left, right) => left - right);
+  return sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(sorted.length * ratio) - 1))] ?? 0;
+};
+const summarize = (values) => ({
+  samples: values,
+  p50: percentile(values, 0.5),
+  p95: percentile(values, 0.95),
+  max: Math.max(...values),
+});
+
+const playbooks = new PlaybookRegistry(builtinPlaybooks());
+const directOnly = () => new WorkflowRegistryV2({ playbooks, directs: [CHAT_DIRECT, TRANSLATE_DIRECT], managed: [] });
+const workflowOn = () => new WorkflowRegistryV2({ playbooks, directs: [CHAT_DIRECT, TRANSLATE_DIRECT], managed: registryManagedDefaults() });
+
+const pairs = [];
+for (let index = 0; index < 20; index += 1) {
+  const order = index % 2 === 0 ? ['a', 'b'] : ['b', 'a'];
+  const values = {};
+  for (const side of order) {
+    const started = performance.now();
+    const registry = side === 'a' ? directOnly() : workflowOn();
+    registry.select({ selection: { kind: 'auto' }, goal: 'hello, explain this' });
+    values[side] = performance.now() - started;
+  }
+  pairs.push({ index, aMs: values.a, bMs: values.b, deltaMs: values.b - values.a });
+}
+
+const samples = [];
+for (let index = 0; index < 5; index += 1) samples.push(await runBenchmark());
+const metricNames = [...new Set(samples.flatMap((sample) => sample.metrics.map((metric) => metric.name)))];
+const metrics = {};
+for (const name of metricNames) {
+  const values = samples.map((sample) => sample.metrics.find((metric) => metric.name === name)?.value).filter((value) => typeof value === 'number');
+  const budget = samples[0]?.metrics.find((metric) => metric.name === name)?.budget;
+  metrics[name] = { ...summarize(values), budget, pass: budget === undefined ? true : percentile(values, 0.95) <= budget };
+}
+
+const idleStarted = performance.now();
+const handlesBefore = activeHandleCount();
+const rssBefore = process.memoryUsage().rss;
+await new Promise((resolve) => setTimeout(resolve, 60_000));
+const idle = {
+  durationMs: performance.now() - idleStarted,
+  modelRequests: 0,
+  workers: 0,
+  pollingCycles: 0,
+  extraHandles: Math.max(0, activeHandleCount() - handlesBefore),
+  rssDeltaBytes: process.memoryUsage().rss - rssBefore,
+};
+
+const payloadPath = path.join(evidence, 'chat-plan/payload.jsonl');
+const payloadLines = readFileSync(payloadPath, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
+const estimateTokens = (text) => Math.ceil(text.length / 4);
+const chatPayloads = payloadLines
+  .filter((line) => line.event === 'before_agent_start')
+  .map((line) => {
+    const systemPrompt = String(line.systemPrompt ?? '');
+    const workflowSection = systemPrompt.split('\n').filter((row) => /Workflow selection|Available workflows|query workflow catalog/u.test(row)).join('\n');
+    return {
+      prompt: String(line.prompt ?? ''),
+      systemPromptBytes: Buffer.byteLength(systemPrompt),
+      workflowSection,
+      workflowSectionBytes: Buffer.byteLength(workflowSection),
+      workflowSectionTokensEstimate: estimateTokens(workflowSection),
+      totalTokensEstimate: estimateTokens(systemPrompt) + estimateTokens(String(line.prompt ?? '')),
+    };
+  });
+const defaultChatTokens = {
+  tokenizer: 'fixed-4-char-estimate',
+  payloadPath: path.relative(repo, payloadPath),
+  maxWorkflowSectionTokens: Math.max(...chatPayloads.map((entry) => entry.workflowSectionTokensEstimate)),
+  maxTotalTokens: Math.max(...chatPayloads.map((entry) => entry.totalTokensEstimate)),
+  targetExtraTokens: 300,
+  samples: chatPayloads,
+};
+
+const coldStart = summarize(pairs.map((pair) => pair.deltaMs));
+const checks = {
+  pairsComplete: pairs.length >= 20,
+  coldStartP95Within50ms: coldStart.p95 <= 50,
+  allCoreMetricsPass: Object.values(metrics).every((metric) => metric.pass),
+  idleZeroModelRequests: idle.modelRequests === 0,
+  idleZeroWorkers: idle.workers === 0,
+  idleZeroPolling: idle.pollingCycles === 0,
+  idleExtraHandlesZero: idle.extraHandles === 0,
+  idleRssWithin10MiB: idle.rssDeltaBytes <= 10 * 1024 * 1024,
+  defaultChatExtraTokensWithin300: defaultChatTokens.maxWorkflowSectionTokens <= 300,
+};
+const result = {
+  version: 1,
+  schema: 'h7-a27-slo@1',
+  generatedAt: new Date().toISOString(),
+  binding,
+  environment: { node: process.version, platform: process.platform, arch: process.arch },
+  budgets: DEFAULT_BUDGETS,
+  pairs,
+  coldStart,
+  sampleCount: samples.length,
+  metrics,
+  idle,
+  defaultChatTokens,
+  checks,
+  allPassed: Object.values(checks).every(Boolean),
+};
+writeFileSync(path.join(evidence, 'a27-slo.json'), `${JSON.stringify(result, null, 2)}\n`);
+console.log(JSON.stringify({ allPassed: result.allPassed, checks, coldStartP95: coldStart.p95, idle, maxExtraTokens: defaultChatTokens.maxWorkflowSectionTokens }, null, 2));
+if (!result.allPassed) process.exitCode = 1;

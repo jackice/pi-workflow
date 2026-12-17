@@ -1,9 +1,20 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { runBenchmark } from '../src/performance/benchmark.ts';
 const repo = process.cwd();
 const out = path.join(repo, 'docs/acceptance/2026-12-11-h7/preflight');
+const docsRoot = path.join(repo, 'docs/acceptance');
+const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+const candidate = JSON.parse(readFileSync(path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/result.json'), 'utf8'));
+const binding = {
+  candidateHead: candidate.packages.workflow.gitHead,
+  workflowTarballSha256: candidate.packages.workflow.sha256,
+  workflowBundleSha256: sha256File(path.join(repo, 'bundle/index.js')),
+  subagentsBundleSha256: sha256File(path.join(repo, '../pi-subagents/bundle/index.js')),
+  gateSha256: sha256File(path.join(repo, '../pi-approval-gate/index.ts')),
+};
 const grep = (pattern, dirs) => {
   try { execFileSync('rg', ['-n', pattern, ...dirs], { cwd: repo, stdio: 'pipe' }); return true; } catch { return false; }
 };
@@ -16,8 +27,30 @@ const checks = {
   noExecutableLegacySddCommand: !grep("registerCommand\\(['\"]sdd", workflowSrc),
   noLegacyTaskFields: !grep('\\b(deliveryId|nodeId)\\s*:', workflowSrc),
 };
-const architecture = { generatedAt: new Date().toISOString(), candidateHead: process.env.H7_CANDIDATE_HEAD ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), checks, allPassed: Object.values(checks).every(Boolean) };
+const architecture = {
+  generatedAt: new Date().toISOString(),
+  candidateHead: process.env.H7_CANDIDATE_HEAD ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+  binding,
+  checks,
+  allPassed: Object.values(checks).every(Boolean),
+};
 writeFileSync(path.join(out, 'architecture.json'), `${JSON.stringify(architecture, null, 2)}\n`);
-const performance = await runBenchmark({});
+const performance = { ...(await runBenchmark({})), binding };
 writeFileSync(path.join(out, 'performance.json'), `${JSON.stringify(performance, null, 2)}\n`);
+const artifactNames = [
+  'architecture.json', 'performance.json',
+  'workflow-tests.log', 'workflow-tests.exit', 'workflow-tsc.log', 'workflow-tsc.exit',
+  'subagents-tests.log', 'subagents-tests.exit', 'subagents-tsc.log', 'subagents-tsc.exit',
+];
+const artifacts = artifactNames
+  .filter((name) => existsSync(path.join(out, name)))
+  .map((name) => ({ path: path.relative(docsRoot, path.join(out, name)), sha256: sha256File(path.join(out, name)) }));
+const bindingRecord = {
+  version: 1,
+  generatedAt: new Date().toISOString(),
+  binding,
+  allPassed: architecture.allPassed && performance.pass,
+  artifacts,
+};
+writeFileSync(path.join(out, 'h7-01-binding.json'), `${JSON.stringify(bindingRecord, null, 2)}\n`);
 console.log(JSON.stringify({ architecture: architecture.allPassed, performance: performance.pass, head: architecture.candidateHead }));

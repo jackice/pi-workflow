@@ -13,6 +13,7 @@ import { buildProgressiveContext } from './context.ts';
 export interface Budgets {
   readonly journalAppend1000Ms: number;
   readonly journalReplay1000Ms: number;
+  readonly durableTransitionP95Ms: number;
   readonly workflowStartLoadMs: number;
   readonly reduce100TasksMs: number;
   readonly projection1000Ms: number;
@@ -25,9 +26,10 @@ export interface Budgets {
 
 export const DEFAULT_BUDGETS: Budgets = {
   journalAppend1000Ms: 10_000,
-  journalReplay1000Ms: 500,
+  journalReplay1000Ms: 250,
+  durableTransitionP95Ms: 50,
   workflowStartLoadMs: 500,
-  reduce100TasksMs: 200,
+  reduce100TasksMs: 10,
   projection1000Ms: 200,
   cycles100Ms: 1_000,
   longTaskOvershootMs: 1_000,
@@ -83,6 +85,17 @@ export async function runBenchmark(input: { longSeconds?: number; events?: numbe
     const replayMs = performance.now() - started;
     metrics.push({ name: 'journalReplay1000Ms', value: replayMs, budget: DEFAULT_BUDGETS.journalReplay1000Ms, pass: replayMs <= DEFAULT_BUDGETS.journalReplay1000Ms, unit: 'ms' });
     metrics.push({ name: 'replayRecords', value: replayed.length, budget: events, pass: replayed.length === events, unit: 'count' });
+
+    const transitionJournal = new Journal(path.join(dir, 'transition'), { maxBytes: 4 * 1024 * 1024 });
+    const transitionSamples: number[] = [];
+    for (let index = 0; index < 20; index += 1) {
+      const transitionStarted = performance.now();
+      transitionJournal.append({ kind: 'transition', index });
+      transitionSamples.push(performance.now() - transitionStarted);
+    }
+    const transitionSorted = [...transitionSamples].sort((left, right) => left - right);
+    const transitionP95 = transitionSorted[Math.min(transitionSorted.length - 1, Math.ceil(transitionSorted.length * 0.95) - 1)] ?? 0;
+    metrics.push({ name: 'durableTransitionP95Ms', value: transitionP95, budget: DEFAULT_BUDGETS.durableTransitionP95Ms, pass: transitionP95 <= DEFAULT_BUDGETS.durableTransitionP95Ms, unit: 'ms' });
 
     const runDir = path.join(dir, 'run');
     const store = new WorkflowStore(runDir);
