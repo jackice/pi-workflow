@@ -21,7 +21,7 @@ export interface ReleaseItem {
 
 export interface ReleaseManifest {
   readonly version: 1;
-  readonly environment: Readonly<Record<string, string>>;
+  readonly environment: Readonly<Record<string, unknown>>;
   readonly items: readonly ReleaseItem[];
 }
 
@@ -120,10 +120,17 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
         continue;
       }
       if (hashFile(file) !== evidence.sha256) blockers.push(`${item.id}:EVIDENCE_HASH_MISMATCH:${evidence.path}`);
-      if (!file.endsWith('.json')) continue;
+      const enforced = item.id === 'H7-02' || /^A2[1-7]$/u.test(item.id);
+      if (!file.endsWith('.json')) {
+        if (enforced) blockers.push(`${item.id}:EVIDENCE_NOT_JSON:${evidence.path}`);
+        continue;
+      }
       let body: unknown;
       try { body = JSON.parse(readFileSync(file, 'utf8')); } catch { blockers.push(`${item.id}:EVIDENCE_JSON_INVALID:${evidence.path}`); continue; }
-      if (body === null || typeof body !== 'object') continue;
+      if (body === null || typeof body !== 'object' || Array.isArray(body)) {
+        if (enforced) blockers.push(`${item.id}:EVIDENCE_NOT_OBJECT:${evidence.path}`);
+        continue;
+      }
       const record = body as {
         binding?: { candidateHead?: unknown; workflowTarballSha256?: unknown; workflowBundleSha256?: unknown; subagentsBundleSha256?: unknown; gateSha256?: unknown };
         candidateHead?: unknown; allPassed?: unknown; ok?: unknown; passed?: unknown; total?: unknown;
@@ -144,7 +151,6 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
       const tarballDigest = typeof record.binding?.workflowTarballSha256 === 'string' ? record.binding.workflowTarballSha256 : undefined;
       const expectedTarball = environment.candidate?.workflow?.sha256;
       if (tarballDigest !== undefined && typeof expectedTarball === 'string' && tarballDigest !== expectedTarball) blockers.push(`${item.id}:EVIDENCE_TARBALL_MISMATCH:${evidence.path}`);
-      const enforced = item.id === 'H7-02' || /^A2[1-7]$/u.test(item.id);
       if (enforced) {
         if (boundHead === undefined) blockers.push(`${item.id}:EVIDENCE_UNBOUND:${evidence.path}`);
         if (bundleDigest === undefined) blockers.push(`${item.id}:EVIDENCE_BUNDLE_UNBOUND:${evidence.path}`);

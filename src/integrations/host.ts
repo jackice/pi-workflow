@@ -658,6 +658,13 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           if (decided.status === 'approved') {
             state.approvals.push({ kind: record.kind as GateApproval['kind'], targetDigest: record.targetDigest });
             if (record.kind === 'scope') { state.scopeAuthorized = true; state.scopeDigest = record.targetDigest; }
+            if (record.kind === 'draft' && state.drafts !== undefined) {
+              const artifact = state.drafts.list().filter((entry) => entry.id.startsWith(`${run.id}:`) && entry.digest === record.targetDigest).at(-1);
+              if (artifact !== undefined) {
+                state.drafts.approve({ artifactId: artifact.id, artifactDigest: record.targetDigest, approver: state.sessionId ?? 'unknown-session' });
+                persistDrafts();
+              }
+            }
           }
           ctx.ui?.notify?.(`approval ${decided.status}`, decided.status === 'approved' ? 'info' : 'error');
           return;
@@ -823,7 +830,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           }
         }
         const record = state.approvalStore.request({
-          kind: kind as ApprovalKind,
+          kind: (kind === 'writing' ? 'draft' : kind) as ApprovalKind,
           runId: run.id,
           sessionId: state.sessionId ?? 'unknown-session',
           generation: state.generation,
@@ -1304,11 +1311,12 @@ Managed workflow activated. Available workflows: ${catalog}`,
         currentPackageDigest: stageDeliverable.digest,
         schemaValid: true,
       } : undefined);
+      const currentStage = state.playbook.stages.find((stage) => stage.id === run.cursor.stageId);
       const gate = evaluateTransitionGates({
         playbook: state.playbook,
         currentStageId: run.cursor.stageId,
         nextStageId: next.id,
-        context: { ...evidence, checks, ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), ...(deliverable === undefined || deliverableState === undefined ? {} : { deliverable: { digest: deliverable.digest, state: deliverableState } }), ...(derivedReview === undefined ? {} : { review: derivedReview }), run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
+        context: { ...evidence, checks, ...(currentStage === undefined ? {} : { stage: { kind: currentStage.kind, ...('target' in currentStage && typeof currentStage.target === 'string' ? { target: currentStage.target } : {}) } }), ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), ...(deliverable === undefined || deliverableState === undefined ? {} : { deliverable: { digest: deliverable.digest, state: deliverableState } }), ...(derivedReview === undefined ? {} : { review: derivedReview }), run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
       });
       state.gateResults.save({ runRevision: run.revision, results: gate.results });
       if (!gate.ok) {
@@ -1430,6 +1438,14 @@ Managed workflow activated. Available workflows: ${catalog}`,
         const record = state.approvalStore.get(event.requestId);
         if (record !== undefined && !state.approvals.some((approval) => approval.kind === record.kind && approval.targetDigest === record.targetDigest)) {
           state.approvals.push({ kind: record.kind as GateApproval['kind'], targetDigest: record.targetDigest });
+        }
+        if (record !== undefined && record.kind === 'draft' && state.drafts !== undefined) {
+          const active = current();
+          const artifact = active === undefined ? undefined : state.drafts.list().filter((entry) => entry.id.startsWith(`${active.id}:`) && entry.digest === record.targetDigest).at(-1);
+          if (artifact !== undefined) {
+            state.drafts.approve({ artifactId: artifact.id, artifactDigest: record.targetDigest, approver: state.sessionId ?? 'unknown-session' });
+            persistDrafts();
+          }
         }
       }
       return ack;

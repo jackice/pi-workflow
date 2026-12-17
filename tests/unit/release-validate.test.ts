@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -73,6 +73,40 @@ test('[H7-05] failing evidence cannot satisfy PASS', () => {
     const manifest: ReleaseManifest = { ...env.manifest, items: [{ id: 'H7-01', phase: 'preflight', requiredAt: 'H7-01', status: 'PASS', evidence: [{ path: 'failed.json', sha256: sha }] }] };
     const result = validateRelease({ manifest, docsRoot: env.docs, phase: 'preflight' });
     assert.ok(result.blockers.includes('H7-01:EVIDENCE_FAILED:failed.json'));
+  } finally { env.cleanup(); }
+});
+
+test('[H7-06] enforced evidence must be a bound positive JSON object', () => {
+  const env = setup();
+  try {
+    const head = 'a'.repeat(40);
+    const subagentsHead = 'b'.repeat(40);
+    const bundle = 'c'.repeat(64);
+    const subagentsBundle = 'd'.repeat(64);
+    const packages = {
+      workflow: { gitHead: head, sha256: '1'.repeat(64) },
+      subagents: { gitHead: subagentsHead, sha256: '2'.repeat(64) },
+      gate: { gitHead: 'e'.repeat(40), sha256: '3'.repeat(64) },
+      todo: { gitHead: 'f'.repeat(40), sha256: '4'.repeat(64) },
+    };
+    mkdirSync(path.join(env.docs, '2026-12-11-h7/candidate'), { recursive: true });
+    writeFileSync(path.join(env.docs, '2026-12-11-h7/candidate/result.json'), `${JSON.stringify({ packages })}\n`);
+    writeFileSync(path.join(env.docs, 'notes.txt'), 'notes\n');
+    writeFileSync(path.join(env.docs, 'array.json'), '[]\n');
+    const sha = (file: string) => createHash('sha256').update(readFileSync(path.join(env.docs, file))).digest('hex');
+    const base: ReleaseManifest = {
+      version: 1,
+      environment: { pi: '1.8.0', workflowHead: head, subagentsHead, bundles: { workflow: bundle, subagents: subagentsBundle, gate: '5'.repeat(64) }, candidate: packages },
+      items: [
+        { id: 'H7-01', phase: 'preflight', requiredAt: 'H7-01', status: 'PASS', evidence: [{ path: 'preflight.json', sha256: env.sha }] },
+        { id: 'H7-02', phase: 'candidate', requiredAt: 'H7-02', status: 'PASS', evidence: [{ path: 'notes.txt', sha256: sha('notes.txt') }, { path: 'array.json', sha256: sha('array.json') }] },
+        { id: 'H7-03', phase: 'candidate', requiredAt: 'H7-03', status: 'NOT_RUN' },
+        { id: 'H7-04', phase: 'production', requiredAt: 'H7-04', status: 'NOT_RUN' },
+      ],
+    };
+    const result = validateRelease({ manifest: base, docsRoot: env.docs, phase: 'candidate' });
+    assert.ok(result.blockers.includes('H7-02:EVIDENCE_NOT_JSON:notes.txt'));
+    assert.ok(result.blockers.includes('H7-02:EVIDENCE_NOT_OBJECT:array.json'));
   } finally { env.cleanup(); }
 });
 

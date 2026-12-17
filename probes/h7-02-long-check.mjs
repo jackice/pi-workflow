@@ -6,6 +6,7 @@ import { candidateBinding } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
 const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02/long-check'); mkdirSync(evidence, { recursive: true });
+const startedAt = Date.now();
 const root = `/tmp/h7-managed-write-${process.pid}-${Date.now()}`; const agentDir = path.join(root, 'agent'); const project = path.join(root, 'project'); mkdirSync(agentDir, { recursive: true }); mkdirSync(project, { recursive: true });
 for (const file of ['auth.json', 'models.json', 'models-store.json']) if (existsSync(path.join(production, file))) cpSync(path.join(production, file), path.join(agentDir, file));
 mkdirSync(path.join(agentDir, 'workflows'), { recursive: true });
@@ -66,8 +67,30 @@ Recovery requires explicit operator confirmation before any replay; the confirma
 const runs = existsSync(runsRoot) ? readdirSync(runsRoot) : []; const runId = runs[0];
 const state = runId === undefined ? undefined : JSON.parse(readFileSync(path.join(runsRoot, runId, 'state.json'), 'utf8')).state;
 const artifacts = runId === undefined || !existsSync(path.join(runsRoot, runId, 'artifacts')) ? [] : readdirSync(path.join(runsRoot, runId, 'artifacts'));
-const checks = { runCreated: runId !== undefined, writingMode: state?.mode === 'writing', checkEvidence: existsSync(path.join(runsRoot, runId ?? '', 'check-evidence')) && readdirSync(path.join(runsRoot, runId, 'check-evidence')).length > 0, completed: state?.status === 'completed' };
-const report = { binding: candidateBinding(repo), generatedAt: new Date().toISOString(), model: process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna', steps, runId, state, artifacts, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-3000) };
-writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`); writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
-console.log(JSON.stringify({ checks, state: { mode: state?.mode, status: state?.status, stage: state?.cursor?.stageId }, artifacts }, null, 2));
-rmSync(root, { recursive: true, force: true }); if (!report.allPassed) process.exitCode = 1;
+const checkDir = path.join(runsRoot, runId ?? '', 'check-evidence');
+const checkRecords = existsSync(checkDir) ? readdirSync(checkDir).filter((name) => name.endsWith('.json')).map((name) => JSON.parse(readFileSync(path.join(checkDir, name), 'utf8'))) : [];
+const checkRecord = checkRecords.find((record) => record.checkId === 'writing-check');
+const checkMs = checkRecord === undefined ? 0 : Number(checkRecord.endedAt) - Number(checkRecord.startedAt);
+const usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: 0 };
+for (const line of out.split('\n')) {
+  try {
+    const record = JSON.parse(line);
+    if (record?.type === 'message_end' && record.message?.role === 'assistant' && record.message.usage !== undefined) {
+      const u = record.message.usage;
+      for (const key of ['input', 'output', 'cacheRead', 'cacheWrite', 'totalTokens']) usage[key] += u[key] ?? 0;
+      usage.cost += u.cost?.total ?? 0;
+    }
+  } catch { /* partial line */ }
+}
+const endedAt = Date.now();
+const wallMs = endedAt - startedAt;
+const slo = { minCheckMs: 300000, checkMs, checkPassed: checkMs >= 300000, wallMs, usageTotalTokens: usage.totalTokens, usageRecorded: usage.totalTokens > 0 };
+const checks = { runCreated: runId !== undefined, writingMode: state?.mode === 'writing', checkEvidence: checkRecords.length > 0, completed: state?.status === 'completed', checkDuration: slo.checkPassed, usageRecorded: slo.usageRecorded };
+const allPassed = Object.values(checks).every(Boolean);
+const binding = candidateBinding(repo);
+const report = { binding, generatedAt: new Date().toISOString(), model: process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna', steps, runId, state, artifacts, checks, timing: { startedAt, endedAt, wallMs, checkMs }, usage, slo, allPassed, stderr: err.slice(-3000) };
+writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
+writeFileSync(path.join(evidence, 'evidence.json'), `${JSON.stringify({ binding, generatedAt: report.generatedAt, timing: report.timing, usage, slo, checks, allPassed }, null, 2)}\n`);
+writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
+console.log(JSON.stringify({ checks, timing: report.timing, slo, state: { mode: state?.mode, status: state?.status, stage: state?.cursor?.stageId }, artifacts }, null, 2));
+rmSync(root, { recursive: true, force: true }); if (!allPassed) process.exitCode = 1;

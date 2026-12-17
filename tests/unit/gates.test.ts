@@ -91,6 +91,30 @@ test('[H7-06] G4 uses review kind instead of run mode', () => {
   assert.equal(evaluateGate('G4', context({ review: codeReview })).reasons.includes('REVIEW_DIMENSIONS_INCOMPLETE'), true);
 });
 
+test('[H7-06] G4/G5 require explicit draft approval for complex writing', () => {
+  const writing = run({ mode: 'writing', risk: 'complex' });
+  const approvalStage = context({ run: writing, stage: { kind: 'approval', target: 'draft' }, approvals: [{ kind: 'draft', targetDigest: 'p' }] });
+  assert.equal(evaluateGate('G4', approvalStage).status, 'pass');
+  const missingApproval = context({ run: writing, stage: { kind: 'approval', target: 'draft' } });
+  assert.equal(evaluateGate('G4', missingApproval).status, 'blocked');
+  assert.equal(evaluateGate('G4', missingApproval).reasons.includes('DRAFT_APPROVAL_MISSING'), true);
+  const reviewed = context({
+    run: writing,
+    deliverable: { digest: 'p', state: 'reviewed' },
+    integrations: [{ ...green, phase: 'integration', accessBinding: { leaseRef: 'l', claimRef: 'c', ownerRef: 'o', releaseConfirmed: true }, deliverableDigest: 'p' }],
+    approvals: [{ kind: 'draft', targetDigest: 'p' }],
+  });
+  assert.equal(evaluateGate('G5', reviewed).status, 'blocked');
+  assert.equal(evaluateGate('G5', reviewed).reasons.includes('DELIVERABLE_NOT_APPROVED'), true);
+  const approved = context({
+    run: writing,
+    deliverable: { digest: 'p', state: 'approved' },
+    integrations: [{ ...green, phase: 'integration', accessBinding: { leaseRef: 'l', claimRef: 'c', ownerRef: 'o', releaseConfirmed: true }, deliverableDigest: 'p' }],
+    approvals: [{ kind: 'draft', targetDigest: 'p' }],
+  });
+  assert.equal(evaluateGate('G5', approved).status, 'pass');
+});
+
 test('[H2-04] G5 requires done tasks, integration, final review, final snapshot and no pending work', () => {
   const delivered = context({ run: run({ tasks: [task()] }), integration: green, finalReview: review() });
   assert.equal(evaluateGate('G5', delivered).status, 'pass');

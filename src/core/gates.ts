@@ -36,6 +36,7 @@ export interface GateApproval {
 
 export interface GateContext {
   readonly run: WorkflowRun;
+  readonly stage?: { readonly kind: string; readonly target?: string } | undefined;
   readonly scope?: { readonly revision: number; readonly digest: string; readonly baseClean: boolean } | undefined;
   readonly plan?: { readonly standardPlanDigest?: string } | undefined;
   readonly checks: readonly GateCheckEvidence[];
@@ -167,6 +168,11 @@ export function evaluateGate(gate: GateId, context: GateContext): GateResult {
       const kind = context.review?.kind ?? (context.run.mode === 'coding' ? 'code' : 'document');
       const reasons = reviewValid(context.review, kind);
       if (reasons.includes('REVIEW_MISSING')) return blocked('G4', 'REVIEW_MISSING');
+      if (context.stage?.kind === 'approval' && context.stage.target === 'draft') {
+        const approval = approvalDigest(context.approvals, 'draft');
+        if (approval === undefined) return blocked('G4', 'DRAFT_APPROVAL_MISSING');
+        if (context.review?.packageDigest !== approval || context.review?.currentPackageDigest !== approval) reasons.push('DRAFT_APPROVAL_DIGEST_MISMATCH');
+      }
       return reasons.length === 0 ? pass('G4') : failed('G4', ...reasons);
     }
     case 'G5': {
@@ -177,6 +183,11 @@ export function evaluateGate(gate: GateId, context: GateContext): GateResult {
         if (context.deliverable === undefined) return blocked('G5', 'DELIVERABLE_MISSING');
         if (!integrations.every((check) => check.deliverableDigest === context.deliverable?.digest)) return blocked('G5', 'INTEGRATION_DELIVERABLE_MISMATCH');
         if (context.deliverable.state !== 'reviewed' && context.deliverable.state !== 'approved') return blocked('G5', 'DELIVERABLE_NOT_REVIEWED');
+        if (context.run.risk === 'complex') {
+          if (context.deliverable.state !== 'approved') return blocked('G5', 'DELIVERABLE_NOT_APPROVED');
+          const approval = approvalDigest(context.approvals, 'draft');
+          if (approval === undefined || approval !== context.deliverable.digest) return blocked('G5', 'DRAFT_APPROVAL_MISSING');
+        }
         if ((context.pendingHandoffs ?? 0) > 0) return blocked('G5', 'HANDOFF_PENDING');
         if ((context.unknownExecutions ?? 0) > 0) return blocked('G5', 'EXECUTION_UNKNOWN');
         return pass('G5');

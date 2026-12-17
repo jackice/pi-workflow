@@ -167,7 +167,7 @@ async function runFixture(name, tasks, checks, allowedPaths, integrationCheck) {
       await sleep(300);
     }
     let busyNote = '';
-    if (process.env.H3_A22 !== '0') {
+    if (name === 'complex-two-task' || process.env.H3_A22 === '1') {
       await rpc.command('prompt', { message: '/h3-hold' }, 30000);
       const workflowEndsBefore = rpc.events.filter((event) => event.type === 'tool_execution_end' && event.toolName === 'workflow').length;
       await rpc.command('prompt', { message: `Call the workflow tool exactly once with action "sdd_run" and path "${configFile}". Do not call any other tool. After it returns, reply DONE.` }, 60000);
@@ -223,7 +223,7 @@ const results = [];
 const only = process.env.H7_ONLY ?? 'all';
 if (only !== 'complex') results.push(await runFixture(process.env.H7_FIXTURE_NAME ?? 'feature-simple', [taskA], { add: addCheck('add') }, ['calc.js'], featureIntegration));
 if (only !== 'simple') results.push(await runFixture('complex-two-task', [taskA, taskB], { add: addCheck('add'), multiply: multiplyCheck('multiply') }, ['calc.js', 'multiply.test.mjs', 'all-tests.mjs'], complexIntegration));
-const report = { version: 1, schema: 'h7-packed-sdd@1', model, results, ok: results.every((entry) => entry.status === 'completed'), generatedAt: new Date().toISOString(), binding: candidateBinding('/Users/jackice/dev/src/github.com/jackice/pi-workflow'), builds: { workflowBundleSha256: createHash('sha256').update(readFileSync(workflowBundle)).digest('hex'), subagentsBundleSha256: createHash('sha256').update(readFileSync(subagentsBundle)).digest('hex'), gateBundleSha256: createHash('sha256').update(readFileSync(gateBundle)).digest('hex'), approvalGate: 'packed' }, candidateHead: process.env.H7_CANDIDATE_HEAD ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), transcripts: Object.fromEntries(results.map((entry) => [entry.name, createHash('sha256').update(readFileSync(path.join(outDir, `${entry.name}.jsonl`))).digest('hex')])) };
+const report = { version: 1, schema: 'h7-packed-sdd@1', model, results, ok: results.every((entry) => entry.status === 'completed' && (entry.name !== 'complex-two-task' || entry.a22GateBusyBlocked === true)), generatedAt: new Date().toISOString(), binding: candidateBinding('/Users/jackice/dev/src/github.com/jackice/pi-workflow'), builds: { workflowBundleSha256: createHash('sha256').update(readFileSync(workflowBundle)).digest('hex'), subagentsBundleSha256: createHash('sha256').update(readFileSync(subagentsBundle)).digest('hex'), gateBundleSha256: createHash('sha256').update(readFileSync(gateBundle)).digest('hex'), approvalGate: 'packed' }, candidateHead: process.env.H7_CANDIDATE_HEAD ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), transcripts: Object.fromEntries(results.map((entry) => [entry.name, createHash('sha256').update(readFileSync(path.join(outDir, `${entry.name}.jsonl`))).digest('hex')])) };
 writeFileSync(path.join(outDir, 'result.json'), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify({ ok: report.ok, results: results.map((entry) => ({ name: entry.name, status: entry.status, reasons: entry.reasons, completed: entry.completed })) }, null, 2));
 process.exit(report.ok ? 0 : 1);
