@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-10T10:37:05.612Z",
+  "generatedAt": "2026-12-11T02:44:22.967Z",
   "packages": {
-    "workflow": "a39ea1c8d1ace470254423365e80bc956d338d0663d9eb1cba314dc60eba412f",
-    "subagents": "03f918fc8cfe17b9384d3fa6d1557d7a9388d519645ac97a77127f7154bc62ba",
+    "workflow": "a423981b73145f0c1fc12805031e6c2f15b08b331f276ef6a1623ccd7e65a5b6",
+    "subagents": "9de1e045dbb2f389bb0160265d20e4551e9cc9a8b3941d2fbc7c4688b6915969",
     "gate": "f3211f25922814a4f89d3b15ccaa92557c320e1772f03ce9bf3597c50581ac63"
   },
   "checks": {
@@ -35,7 +35,7 @@
       "G4": "pass",
       "G5": "pass"
     },
-    "packageDigest": "6847a6a4d93d68172f63c03c236705e828eef7d7ebd06c286fded77506d71f05",
+    "packageDigest": "17641e96dbf4e9e33f8d258daa9d01b22630015ea1b6dee85282542414bb9c17",
     "evidenceIds": [
       "e2e:red",
       "e2e:green",
@@ -47,17 +47,17 @@
     "gateContext": {
       "run": {
         "version": 1,
-        "id": "c3ce8965-80b5-4d34-8d85-acc72a049593",
+        "id": "6e4893bd-1716-4327-ba5e-b9e7c67ff999",
         "sessionId": "h2-loop-session",
         "revision": 1,
         "status": "running",
         "mode": "coding",
         "risk": "standard",
-        "playbookId": "bug-fix-simple",
-        "playbookDigest": "34f630d3975a820570ca929d4973c136c54463867ed8fc01e102b29d9b57f343",
+        "playbookId": "bug-fix-standard",
+        "playbookDigest": "efd59b8749eeeb0d979ecdb065de09db3c09860b0812cc6358ee2fc777e820e6",
         "goal": "fix the broken add function",
         "cursor": {
-          "stageId": "reproduce",
+          "stageId": "discover",
           "step": "enter",
           "round": 0
         },
@@ -94,11 +94,11 @@
       },
       "scope": {
         "revision": 1,
-        "digest": "3c6a4e98d5b779e4cf74b33bcb1b0d8c7a6b83b0bd6db3b12d4c08c44dcbac0b",
+        "digest": "8ba6da9a88800cab2956768735cf2ade09cd3370e8c1aaa7764129573200b930",
         "baseClean": true
       },
       "plan": {
-        "standardPlanDigest": "6847a6a4d93d68172f63c03c236705e828eef7d7ebd06c286fded77506d71f05"
+        "standardPlanDigest": "17641e96dbf4e9e33f8d258daa9d01b22630015ea1b6dee85282542414bb9c17"
       },
       "checks": [
         {
@@ -128,7 +128,7 @@
         },
         "binding": {
           "logicalDigest": "0e4e17e61fd4fd722066b5432a5d1d60acee82dbbe25460cdca2ea05fb31d215",
-          "executionDigest": "b4d1d6c873e928b4d93ba532e8699141af344ac57716243cda544fb02b16f950"
+          "executionDigest": "81f189c982a44f1d2fd128ae2153ed532a2e08f93db6a7185cbf3a858f17fd01"
         },
         "redEvidenceId": "red",
         "greenEvidenceId": "green"
@@ -145,17 +145,17 @@
           "runId": "review-2",
           "attemptId": "attempt-2"
         },
-        "packageDigest": "6847a6a4d93d68172f63c03c236705e828eef7d7ebd06c286fded77506d71f05",
-        "currentPackageDigest": "6847a6a4d93d68172f63c03c236705e828eef7d7ebd06c286fded77506d71f05",
+        "packageDigest": "17641e96dbf4e9e33f8d258daa9d01b22630015ea1b6dee85282542414bb9c17",
+        "currentPackageDigest": "17641e96dbf4e9e33f8d258daa9d01b22630015ea1b6dee85282542414bb9c17",
         "schemaValid": true
       },
       "snapshot": {
-        "ref": "/tmp/h2-loop-72016-1796899018568/agent/auto-bugfix/c3ce8965-80b5-4d34-8d85-acc72a049593/de092150-ac9d-450a-844e-bc8a98050acb",
-        "digest": "6847a6a4d93d68172f63c03c236705e828eef7d7ebd06c286fded77506d71f05"
+        "ref": "/tmp/h2-loop-21143-1796957055825/agent/auto-bugfix/6e4893bd-1716-4327-ba5e-b9e7c67ff999/098da4cb-7304-44d8-9319-c58af178997a",
+        "digest": "17641e96dbf4e9e33f8d258daa9d01b22630015ea1b6dee85282542414bb9c17"
       },
       "report": {
-        "snapshotRef": "/tmp/h2-loop-72016-1796899018568/agent/auto-bugfix/c3ce8965-80b5-4d34-8d85-acc72a049593/de092150-ac9d-450a-844e-bc8a98050acb",
-        "snapshotDigest": "6847a6a4d93d68172f63c03c236705e828eef7d7ebd06c286fded77506d71f05"
+        "snapshotRef": "/tmp/h2-loop-21143-1796957055825/agent/auto-bugfix/6e4893bd-1716-4327-ba5e-b9e7c67ff999/098da4cb-7304-44d8-9319-c58af178997a",
+        "snapshotDigest": "17641e96dbf4e9e33f8d258daa9d01b22630015ea1b6dee85282542414bb9c17"
       },
       "handoff": {
         "permitted": true,

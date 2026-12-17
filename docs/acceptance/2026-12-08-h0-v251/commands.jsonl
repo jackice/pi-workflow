@@ -1,0 +1,35 @@
+{"argv":["pi","--version"],"cwd":"/Users/jackice/dev/src/github.com/jackice","result":"1.8.0","kind":"version"}
+{"argv":["node","-v"],"result":"v25.9.0","kind":"version"}
+{"argv":["bun","--version"],"result":"1.3.14","kind":"version"}
+{"argv":["npm","--version"],"result":"11.15.0","kind":"version"}
+{"argv":["git","--version"],"result":"git version 2.55.0","kind":"version"}
+{"argv":["tmux","-V"],"result":"tmux 3.8","kind":"version"}
+{"argv":["shasum","-a","256","dotfiles/docs/pi-workflow/pi-workflow-implementation-plan-v2.5.1.md"],"result":"c2a1811abd28d3a74b7120812e14b2cf5097cc457dca13d10e6a880f4c57ed31","kind":"plan-sha"}
+{"argv":["git","-C","<repo>","rev-parse","HEAD"],"cwd":"/Users/jackice/dev/src/github.com/jackice","result":"pi-workflow a75648a; pi-subagents 0612282; pi-approval-gate a82152d (ahead 2); pi-annotate 4484333 (ahead 1)","kind":"repo-heads"}
+{"argv":["git","-C","dotfiles","status","--porcelain"],"result":"21 entries: 5 deletions, 3 modifications, 13 untracked workflow-run files","kind":"dirty"}
+{"argv":["jq","-r",".packages | to_entries[] | select(.key|test(\"^node_modules/@jackice/[^/]+$\"))","dotfiles/pi/.pi/agent/npm/package-lock.json"],"result":"15 canonical @jackice entries; pi-subagents lock 0.1.2 while installed 0.2.2","kind":"integrity"}
+{"argv":["shasum","-a","256","<bundle>/index.js"],"result":"workflow afa95349…; subagents 28d9075b…; installed equals local build","kind":"bundle-hash"}
+{"argv":["grep","-rn","0dcde62e|28d9075b","pi-workflow/docs/acceptance/2026-12-08-h7"],"result":"expected-evidence and packed-sdd use 0dcde62e (0.2.0 candidate); production-switch uses 28d9075b (0.2.2 installed)","kind":"h7-hash"}
+{"argv":["jq","-c",".state | {id,status,mode,playbookId,goal}","<agentDir>/workflows/v2/runs/*/state.json"],"result":"7 runs, all status=ready, mode=coding, playbookId=feature-standard","kind":"workflow-runs"}
+{"argv":["find","<agentDir>/subagents/runtime-v2","-maxdepth","3"],"result":"admissions=10, prepared=10, receipts=10, owners=7 (3 active), workspaces=7 (3 ready), worktrees=7, sessions=84","kind":"runtime"}
+{"argv":["jq","-r",".hashes.settings","pi-workflow/docs/acceptance/2026-12-08-h7/probes/production-switch/result.json"],"result":"082994de5df9584e44c26ec7e52a96ed77fabdd842234225fa95fc1cf5c11b5e; equals current settings","kind":"settings"}
+{"argv":["shasum","-a","256","<installed>/pi-annotate/workflow-review.ts","pi-annotate/workflow-review.ts"],"result":"both 72c2e108…; installed annotate includes v2 bridge","kind":"annotate"}
+{"argv":["ls","<installed>/pi-approval-gate/src"],"result":"no execution-activity.ts; local develop adds it in 818186b/a82152d","kind":"gate"}
+{"argv":["git","-C","pi-subagents","show","67729cd:package.json"],"result":"version 0.2.0; expected-evidence environment.subagentsHead=67729cd","kind":"h7-candidate"}
+{"argv":["git","-C","pi-subagents","show","07d452f:package.json"],"result":"version 0.1.2; /private/tmp/h7-subagents-candidate is a leftover build tree, not candidate identity","kind":"h7-build-tree"}
+{"argv":["git","-C","pi-subagents","status","--porcelain"],"result":"14 entries at refreeze (7 modified + 7 untracked); 0 at first scan","kind":"drift"}
+{"argv":["jq","-c",".pi","<installed>/*/package.json"],"result":"20 package extension/skill/prompt entries recorded in manifest.toolRegistrationSources","kind":"tool-sources"}
+{"argv":["shasum","-a","256","<C01-C12 fixtures>"],"result":"18 fixture hashes recorded in manifest.cItems","kind":"fixture-identity"}
+{"argv":["node","probes/scripts/h0-host-probe-v251.mjs"],"result":"18 scenarios: 15 PASS, 3 FAIL (local Gate load with empty settings); evidence under probes/","kind":"h0-03-host"}
+{"argv":["node","probes/scripts/h0-host-gate-patched.mjs","tool-bash-gate-allow","tool-bash-gate-deny","user-bash-fallthrough","user-bash-lease-blocked","tool-bash-lease-blocked"],"result":"5/5 PASS; deferring activity init fixes load; lease blocks both Bash entries","kind":"h0-03-gate-patched"}
+{"argv":["node","probes/scripts/h0-host-gate-installed.mjs", "..."],"result":"allow/deny/fallthrough PASS; 2 lease scenarios FAIL by design (installed 0.2.2 has no activity)","kind":"h0-03-gate-installed"}
+{"argv":["node","probes/scripts/h0-ui-inventory-v251.mjs"],"result":"ok=true; pi-ui 0.10.3, 43 exports, 16 primitives; tool-ui nested 0.11.1","kind":"h0-05-ui"}
+{"argv":["node","probes/scripts/h0-check-probe-v251.mjs"],"result":"Node/Bun/Python/Rust/Java Red/Green + process group PASS","kind":"h0-05-check"}
+{"argv":["node","probes/scripts/h0-go-check-v251.mjs"],"result":"Go 1.25.14 Red=1 Green=0 PASS","kind":"h0-05-go"}
+{"argv":["node","probes/scripts/h0-regression-probe-v251.mjs"],"result":"ok=true; weakened digest change, rebuild Red, cross-tree identity","kind":"h0-05-regression"}
+{"argv":["node","probes/scripts/h0-git-probe-v251.mjs"],"result":"ok=true; space/newline/unicode/rename/untracked; symlink tracked","kind":"h0-05-git"}
+{"argv":["node","--test","tests/unit/review-package.test.ts","tests/unit/journal.test.ts"],"result":"7 tests, 7 pass; symlink rejection + journal fsync/rotation","kind":"h0-05-tests"}
+{"argv":["./node_modules/.bin/vitest","run"],"cwd":"pi-approval-gate","result":"10 files, 140 tests pass (was 139; +1 empty-settings regression)","kind":"gate-tests"}
+{"argv":["./node_modules/.bin/tsc","-p","tsconfig.json","--noEmit"],"cwd":"pi-approval-gate","result":"exit 0","kind":"gate-tsc"}
+{"argv":["node","probes/scripts/h0-host-gate-fixed.mjs","tool-bash-gate-allow","tool-bash-gate-deny","user-bash-fallthrough","user-bash-lease-blocked","tool-bash-lease-blocked"],"result":"5/5 PASS on real fixed source (not temporary patch)","kind":"h0-03-gate-fixed"}
+{"argv":["node","probes/scripts/h0-host-probe-v251.mjs"],"result":"18/18 PASS after Gate fix; pre-fix 3 failures archived under probes/pre-fix-gate","kind":"h0-03-host-rerun"}

@@ -1,0 +1,22 @@
+{"ms":119,"event":"extension_load","pid":83941,"cwd":"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/settle-continue-invalid-83712-1796743122857/work"}
+{"ms":139,"event":"faux_registered","responses":2}
+{"ms":139,"event":"extension_ready"}
+{"ms":163,"event":"session_start","type":"session_start","reason":"startup","sessionId":"01a2563c-500f-7339-a101-80ec1f410788"}
+{"ms":163,"event":"input","text":"First answer.","source":"interactive"}
+{"ms":163,"event":"before_agent_start","type":"before_agent_start"}
+{"ms":164,"event":"agent_start","type":"agent_start"}
+{"ms":164,"event":"turn_start","type":"turn_start","turnIndex":0}
+{"ms":164,"event":"message_start","type":"message_start","role":"system"}
+{"ms":164,"event":"message_end","type":"message_end","role":"system"}
+{"ms":165,"event":"message_start","type":"message_start","role":"user"}
+{"ms":165,"event":"message_end","type":"message_end","role":"user"}
+{"ms":166,"event":"provider_call","call":1,"pending":2}
+{"ms":166,"event":"message_start","type":"message_start","role":"assistant"}
+{"ms":167,"event":"message_end","type":"message_end","role":"assistant"}
+{"ms":167,"event":"turn_end","type":"turn_end","turnIndex":0,"outcome":"completed","role":"assistant","toolResults":0}
+{"ms":167,"event":"agent_end","type":"agent_end"}
+{"ms":167,"event":"agent_before_settle","type":"agent_before_settle","outcome":"completed","continue":false,"entries":0}
+{"ms":168,"event":"settle_continue_only_requested"}
+{"ms":168,"event":"agent_settled","type":"agent_settled","aborted":false}
+{"ms":168,"event":"provider_calls_total","providerCalls":1}
+{"ms":168,"event":"session_shutdown","type":"session_shutdown","reason":"quit"}

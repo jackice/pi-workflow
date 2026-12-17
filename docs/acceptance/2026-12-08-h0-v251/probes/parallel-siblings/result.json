@@ -1,0 +1,192 @@
+{
+  "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/parallel-siblings-83712-1796743122222",
+  "name": "parallel-siblings",
+  "ok": true,
+  "toolCalls": [
+    "h0_slow_tool",
+    "h0_fast_tool"
+  ],
+  "order": [
+    19,
+    21,
+    24
+  ],
+  "events": [
+    {
+      "ms": 120,
+      "event": "extension_load"
+    },
+    {
+      "ms": 140,
+      "event": "faux_registered"
+    },
+    {
+      "ms": 141,
+      "event": "extension_ready"
+    },
+    {
+      "ms": 159,
+      "event": "session_start"
+    },
+    {
+      "ms": 159,
+      "event": "input"
+    },
+    {
+      "ms": 160,
+      "event": "before_agent_start"
+    },
+    {
+      "ms": 160,
+      "event": "agent_start"
+    },
+    {
+      "ms": 160,
+      "event": "turn_start"
+    },
+    {
+      "ms": 160,
+      "event": "message_start"
+    },
+    {
+      "ms": 161,
+      "event": "message_end"
+    },
+    {
+      "ms": 161,
+      "event": "message_start"
+    },
+    {
+      "ms": 161,
+      "event": "message_end"
+    },
+    {
+      "ms": 162,
+      "event": "provider_call"
+    },
+    {
+      "ms": 162,
+      "event": "message_start"
+    },
+    {
+      "ms": 163,
+      "event": "message_end"
+    },
+    {
+      "ms": 163,
+      "event": "tool_execution_start",
+      "toolName": "h0_slow_tool"
+    },
+    {
+      "ms": 163,
+      "event": "tool_call",
+      "toolName": "h0_slow_tool"
+    },
+    {
+      "ms": 163,
+      "event": "tool_execution_start",
+      "toolName": "h0_fast_tool"
+    },
+    {
+      "ms": 164,
+      "event": "tool_call",
+      "toolName": "h0_fast_tool"
+    },
+    {
+      "ms": 164,
+      "event": "h0_slow_tool_start"
+    },
+    {
+      "ms": 164,
+      "event": "h0_fast_tool_start"
+    },
+    {
+      "ms": 175,
+      "event": "h0_fast_tool_end"
+    },
+    {
+      "ms": 175,
+      "event": "tool_result",
+      "toolName": "h0_fast_tool"
+    },
+    {
+      "ms": 175,
+      "event": "tool_execution_end",
+      "toolName": "h0_fast_tool"
+    },
+    {
+      "ms": 415,
+      "event": "h0_slow_tool_end"
+    },
+    {
+      "ms": 416,
+      "event": "tool_result",
+      "toolName": "h0_slow_tool"
+    },
+    {
+      "ms": 416,
+      "event": "tool_execution_end",
+      "toolName": "h0_slow_tool"
+    },
+    {
+      "ms": 417,
+      "event": "message_start"
+    },
+    {
+      "ms": 417,
+      "event": "message_end"
+    },
+    {
+      "ms": 417,
+      "event": "message_start"
+    },
+    {
+      "ms": 418,
+      "event": "message_end"
+    },
+    {
+      "ms": 419,
+      "event": "turn_end"
+    },
+    {
+      "ms": 420,
+      "event": "turn_start"
+    },
+    {
+      "ms": 421,
+      "event": "provider_call"
+    },
+    {
+      "ms": 422,
+      "event": "message_start"
+    },
+    {
+      "ms": 422,
+      "event": "message_end"
+    },
+    {
+      "ms": 423,
+      "event": "turn_end"
+    },
+    {
+      "ms": 423,
+      "event": "agent_end"
+    },
+    {
+      "ms": 424,
+      "event": "agent_before_settle"
+    },
+    {
+      "ms": 425,
+      "event": "agent_settled"
+    },
+    {
+      "ms": 425,
+      "event": "provider_calls_total"
+    },
+    {
+      "ms": 426,
+      "event": "session_shutdown"
+    }
+  ]
+}

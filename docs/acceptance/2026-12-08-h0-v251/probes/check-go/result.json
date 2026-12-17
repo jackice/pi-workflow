@@ -1,0 +1,25 @@
+{
+  "name": "check-go",
+  "ok": true,
+  "red": {
+    "exitCode": 1,
+    "signal": null,
+    "cleanup": "confirmed",
+    "durationMs": 2201,
+    "stdout": "--- FAIL: TestAdd (0.00s)\n    calc_test.go:7: invalid sum must be rejected: got -1\nFAIL\nFAIL\th0check\t1.076s\nFAIL\n",
+    "stderr": "",
+    "stdoutHash": "4074956ebaa066ed7118736cbb367c3beeb4f1b52d6fb93bf000baf04c1f06da",
+    "stderrHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "green": {
+    "exitCode": 0,
+    "signal": null,
+    "cleanup": "confirmed",
+    "durationMs": 1885,
+    "stdout": "ok  \th0check\t1.761s\n",
+    "stderr": "",
+    "stdoutHash": "0e3822ee6c5f2cbc7e147d0386325d86593f786a857f7d8129ccae5e180a5ca3",
+    "stderrHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "toolchain": "go version go1.25.14 darwin/arm64"
+}

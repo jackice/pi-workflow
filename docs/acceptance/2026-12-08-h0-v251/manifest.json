@@ -1,0 +1,671 @@
+{
+  "schema": "h0-01-manifest@1",
+  "runId": "2026-12-08-h0-v251",
+  "generatedAt": "2026-12-08T14:49:57Z",
+  "firstScanAt": "2026-12-08T14:29:12Z",
+  "snapshotNote": "point-in-time; pi-subagents working tree changed during handoff (0 -> 14 entries). Re-scan before H0 Exit; do not treat this as an atomic snapshot.",
+  "collectionMode": "read-only; no Pi session, no build, no tests, no production write",
+  "plan": {
+    "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/docs/pi-workflow/pi-workflow-implementation-plan-v2.5.1.md",
+    "sha256": "c2a1811abd28d3a74b7120812e14b2cf5097cc457dca13d10e6a880f4c57ed31",
+    "revision": "v2.5.1 + errata 1 (P1: 0.1.2 -> 0.2.2 baseline)",
+    "tracked": false,
+    "excludedBy": "dotfiles/.git/info/exclude:36 /docs"
+  },
+  "host": {
+    "os": "macOS 26.7.3",
+    "build": "25G342",
+    "kernel": "Darwin 25.6.0",
+    "arch": "arm64",
+    "soc": "T6050",
+    "hostname": "jackicedeMacBook-Pro.local"
+  },
+  "tools": {
+    "pi": { "version": "1.8.0", "path": "/Users/jackice/.bun/bin/pi" },
+    "node": { "version": "v25.9.0", "path": "/Users/jackice/.local/share/mise/installs/node/25/bin/node" },
+    "bun": { "version": "1.3.14", "path": "/opt/homebrew/bin/bun" },
+    "npm": { "version": "11.15.0", "path": "/Users/jackice/.local/share/mise/installs/node/25/bin/npm" },
+    "git": { "version": "2.55.0", "path": "/opt/homebrew/bin/git" },
+    "tmux": { "version": "3.8", "path": "/opt/homebrew/bin/tmux" }
+  },
+  "agentDir": {
+    "configuredPath": "/Users/jackice/.pi/agent",
+    "realpath": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent",
+    "symlink": "/Users/jackice/.pi -> dev/src/github.com/jackice/dotfiles/pi/.pi",
+    "settingsPath": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/settings.json",
+    "settingsSha256": "082994de5df9584e44c26ec7e52a96ed77fabdd842234225fa95fc1cf5c11b5e",
+    "settingsMatchesH7ProductionSnapshot": true,
+    "authJsonPresent": true,
+    "authJsonRead": false
+  },
+  "repos": [
+    {
+      "name": "pi-workflow",
+      "path": "/Users/jackice/dev/src/github.com/jackice/pi-workflow",
+      "remote": "git@github.com:jackice/pi-workflow.git",
+      "branch": "main",
+      "head": "a75648a0cde58322d4b4af40154cf4d2d5143e3e",
+      "headTime": "2026-12-08T22:04:43+08:00",
+      "package": "@jackice/pi-workflow 0.2.0",
+      "dirtyCountAtFirstScan": 0,
+      "dirtyCount": 5,
+      "dirtyClassification": "untracked H0-01 handoff artifacts produced by this run",
+      "dirtyEntries": [
+        "?? docs/acceptance/2026-12-08-h0-v251/commands.jsonl",
+        "?? docs/acceptance/2026-12-08-h0-v251/handoff-v24.md",
+        "?? docs/acceptance/2026-12-08-h0-v251/manifest.json",
+        "?? docs/acceptance/2026-12-08-h0-v251/migration-inventory.md",
+        "?? docs/acceptance/2026-12-08-h0-v251/review-handoff.md"
+      ],
+      "upstream": "origin/main",
+      "ahead": 0,
+      "behind": 0
+    },
+    {
+      "name": "pi-subagents",
+      "path": "/Users/jackice/dev/src/github.com/jackice/pi-subagents",
+      "remote": "git@github.com:jackice/pi-subagents.git",
+      "branch": "main",
+      "head": "0612282a7f5bca919af2f96ac4ba226ef1490f87",
+      "headTime": "2026-12-08T21:47:48+08:00",
+      "package": "@jackice/pi-subagents 0.2.2",
+      "dirtyCountAtFirstScan": 0,
+      "dirtyCount": 14,
+      "dirtyClassification": "observed drift during handoff; unrelated UI-conformance/perf work, not modified by this run",
+      "dirtyEntries": [
+        " M bun.lock",
+        " M probes/h0/host-renderer-probe.mjs",
+        " M probes/h5/faux-task-extension.mjs",
+        " M probes/h5/task-ui-tmux.sh",
+        " M scripts/perf-render.mjs",
+        " M tests/pty/task-export.py",
+        " M tests/pty/task-pad.py",
+        "?? docs/hardening/ui-conformance/baseline.md",
+        "?? tests/fixtures/ui-conformance-control-h0.test.ts",
+        "?? tests/fixtures/ui-conformance-h0.test.ts",
+        "?? tests/fixtures/ui-conformance-runtime-h0.test.ts",
+        "?? tests/pty/host-viewport-provider.mjs",
+        "?? tests/pty/host-viewport.py",
+        "?? tests/pty/pty_support.py"
+      ],
+      "upstream": "origin/main",
+      "ahead": 0,
+      "behind": 0
+    },
+    {
+      "name": "pi-session-todo",
+      "path": "/Users/jackice/dev/src/github.com/jackice/pi-session-todo",
+      "remote": "git@github.com:jackice/pi-session-todo.git",
+      "branch": "develop",
+      "head": "9989b434dd1be83a472e91342c12042f215a3b05",
+      "package": "@jackice/pi-session-todo 0.1.3",
+      "dirtyCount": 1,
+      "dirtyEntries": ["?? docs/evidence/ecosystem-layout/candidate-0.10.2.json"],
+      "upstream": null
+    },
+    {
+      "name": "pi-approval-gate",
+      "path": "/Users/jackice/dev/src/github.com/jackice/pi-approval-gate",
+      "remote": "git@github.com:jackice/pi-approval-gate.git",
+      "branch": "develop",
+      "head": "a82152dc94b42622d2280fd508dccc1881648e09",
+      "package": "@jackice/pi-approval-gate 0.2.2",
+      "dirtyCount": 1,
+      "dirtyEntries": ["?? docs/evidence/ecosystem-layout/candidate-0.10.2.json"],
+      "upstream": "origin/develop",
+      "ahead": 2,
+      "behind": 0,
+      "unpushedCommits": [
+        { "sha": "818186b", "subject": "feat(activity): 执行活动登记与 quiescence lease" },
+        { "sha": "a82152d", "subject": "test(activity): 审批在途跨重载仍保持 busy" }
+      ]
+    },
+    {
+      "name": "pi-dap",
+      "path": "/Users/jackice/dev/src/github.com/jackice/pi-dap",
+      "remote": "git@github.com:jackice/pi-dap.git",
+      "branch": "develop",
+      "head": "8cc664e7b75369b5f1a3dd7bad3133703bfcd857",
+      "package": "@jackice/pi-dap 0.5.0",
+      "dirtyCount": 2,
+      "dirtyEntries": [
+        "?? docs/evidence/ecosystem-layout/candidate-0.10.2.json",
+        "?? test/pty/dap-joint-provider.ts"
+      ],
+      "upstream": "origin/develop",
+      "ahead": 0,
+      "behind": 0
+    },
+    {
+      "name": "pi-lsp",
+      "path": "/Users/jackice/dev/src/github.com/jackice/pi-lsp",
+      "remote": "git@github.com:jackice/pi-lsp.git",
+      "branch": "main",
+      "head": "0bb15749335ea1f855df8136296c499ab3476173",
+      "package": "@jackice/pi-lsp 0.2.1",
+      "dirtyCount": 2,
+      "dirtyEntries": [
+        "?? docs/evidence/ecosystem-layout/candidate-0.10.2.json",
+        "?? test/pty/lsp-joint-provider.ts"
+      ],
+      "upstream": "origin/main",
+      "ahead": 0,
+      "behind": 0
+    },
+    {
+      "name": "pi-ui",
+      "path": "/Users/jackice/dev/src/github.com/jackice/pi-ui",
+      "remote": "git@github.com:jackice/pi-ui.git",
+      "branch": "develop",
+      "head": "9768b83540189746d5139d475838ac31f2299b2a",
+      "package": "@jackice/pi-ui 0.11.1",
+      "dirtyCount": 0,
+      "upstream": "origin/develop",
+      "ahead": 0,
+      "behind": 0
+    },
+    {
+      "name": "pi-annotate",
+      "path": "/Users/jackice/dev/src/github.com/jackice/pi-annotate",
+      "remote": "git@github.com:jackice/pi-annotate.git",
+      "branch": "develop",
+      "head": "44843330b4b64b771db9511c0224fd99f917b8a2",
+      "package": "@jackice/pi-annotate 0.3.3",
+      "dirtyCount": 0,
+      "upstream": "origin/develop",
+      "ahead": 1,
+      "behind": 0,
+      "unpushedCommits": [
+        { "sha": "4484333", "subject": "feat: add Annotate review v2 byte-bound bridge" }
+      ]
+    },
+    {
+      "name": "pi-tool-ui",
+      "path": "/Users/jackice/dev/src/github.com/jackice/pi-tool-ui",
+      "remote": "git@github.com:jackice/pi-tool-ui.git",
+      "branch": "main",
+      "head": "f041f85e66d41243605c425818d54ed2705ffbf6",
+      "package": "@jackice/pi-tool-ui 1.3.3",
+      "dirtyCount": 0,
+      "upstream": "origin/main",
+      "ahead": 0,
+      "behind": 0
+    },
+    {
+      "name": "pi-prompt",
+      "path": "/Users/jackice/dev/src/github.com/jackice/pi-prompt",
+      "remote": "git@github.com:jackice/pi-prompt.git",
+      "branch": "develop",
+      "head": "a9081a58587fc64bc7379112490f75be759a6800",
+      "package": "@jackice/pi-prompt 0.4.2",
+      "dirtyCount": 38,
+      "dirtyScope": "27 docs/evidence, 8 tests/pty, 2 tests/host, 1 tests/fixtures (untracked, unrelated conversation-UX work)",
+      "upstream": "origin/develop",
+      "ahead": 0,
+      "behind": 0
+    },
+    {
+      "name": "pi-ask",
+      "path": "/Users/jackice/dev/src/github.com/jackice/pi-ask",
+      "remote": "git@github.com:jackice/pi-ask.git",
+      "branch": "main",
+      "head": "bc7c4358f4e352813d12948518da4ba0724eadb6",
+      "package": "@jackice/pi-ask 0.1.0",
+      "dirtyCount": 14,
+      "dirtyScope": "5 docs/evidence, 2 tests/pty, 2 tests/unit, evidence/p6, docs/review-handoff, package.json, src/history.ts (unrelated)",
+      "upstream": "origin/main",
+      "ahead": 0,
+      "behind": 0
+    },
+    {
+      "name": "dotfiles",
+      "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles",
+      "remote": "git@github.com:jackice/dotfiles.git",
+      "branch": "feat/refactor-pi",
+      "head": "1c0b9071952e506431b48050afc892547af9f12b",
+      "headTime": "2026-12-08T11:17:09+08:00",
+      "dirtyCount": 21,
+      "dirtyEntries": [
+        " M omp/.omp/agent/config.yml",
+        " D pi/.pi/agent/agents/quality-reviewer.md",
+        " D pi/.pi/agent/agents/spec-reviewer.md",
+        " D pi/.pi/agent/extensions/review.ts",
+        " D pi/.pi/agent/extensions/todos.ts",
+        " M pi/.pi/agent/settings.json",
+        " M zsh/.zshrc",
+        "?? pi/.pi/agent/workflows/v2/runs/086153ae-d6e1-44ec-bcb5-e84e10041411/events.jsonl",
+        "?? pi/.pi/agent/workflows/v2/runs/086153ae-d6e1-44ec-bcb5-e84e10041411/state.json",
+        "?? pi/.pi/agent/workflows/v2/runs/0c93f507-1101-41f7-b9f5-3f4b2c578fae/events.jsonl",
+        "?? pi/.pi/agent/workflows/v2/runs/0c93f507-1101-41f7-b9f5-3f4b2c578fae/state.json",
+        "?? pi/.pi/agent/workflows/v2/runs/178c06ec-49cf-4533-8007-a6b4f81a8832/events.jsonl",
+        "?? pi/.pi/agent/workflows/v2/runs/178c06ec-49cf-4533-8007-a6b4f81a8832/state.json",
+        "?? pi/.pi/agent/workflows/v2/runs/995c2656-58a2-41a8-b2d3-775a1c5e3f39/events.jsonl",
+        "?? pi/.pi/agent/workflows/v2/runs/995c2656-58a2-41a8-b2d3-775a1c5e3f39/state.json",
+        "?? pi/.pi/agent/workflows/v2/runs/c5c41f7a-10eb-4c72-bb30-5d05d4d715cc/events.jsonl",
+        "?? pi/.pi/agent/workflows/v2/runs/c5c41f7a-10eb-4c72-bb30-5d05d4d715cc/state.json",
+        "?? pi/.pi/agent/workflows/v2/runs/ee3d3e69-572b-470d-b285-4ac27516098d/events.jsonl",
+        "?? pi/.pi/agent/workflows/v2/runs/ee3d3e69-572b-470d-b285-4ac27516098d/state.json",
+        "?? pi/.pi/agent/workflows/v2/runs/fd0c8ce2-a1ce-495e-b978-3e0a57384554/events.jsonl",
+        "?? pi/.pi/agent/workflows/v2/runs/fd0c8ce2-a1ce-495e-b978-3e0a57384554/state.json"
+      ],
+      "upstream": "origin/feat/refactor-pi",
+      "ahead": 0,
+      "behind": 0
+    }
+  ],
+  "installed": {
+    "root": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules",
+    "lockPath": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/package-lock.json",
+    "lockSha256": "212ec6ecd1b9a000bfaba7dcaed63ca4ead47be54aa7a4b730a9faeb16833f74",
+    "manifestPath": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/package.json",
+    "manifestSha256": "28f9617047a01a0c89b853f3b017fba185ae89b698bb62737b5a680e6961ec4f",
+    "packages": [
+      { "name": "@jackice/hashline", "version": "0.1.2", "integrity": "sha512-08S32d1SV2H1c3HAW0K2rX3pImWpVJoQnTnU72T/W3zIyzFkVFBaO4woNoXptqsQz00sDfZimuq2EUzLLkUtSQ==" },
+      { "name": "@jackice/pi-annotate", "version": "0.3.3", "integrity": "sha512-aAMyyrbxyTD8Sb5N6mDkkxgcnvTo4s0HSwPJiNaL0kPB9xrM6EcRVTg2VbgzWB7nDfr2KHdk0HR+k7b5I8JtnA==", "workflowReviewTsSha256": "72c2e1088c376d96cbeb005467c13f56ed72c8e8bb1e300f7fbadb8fb64b115b" },
+      { "name": "@jackice/pi-approval-gate", "version": "0.2.2", "integrity": "sha512-Qgo+Thf0iOSVkPf6YjYFVqN4Uo65xg/YlwDgKjBe+RwFw0WP8H1i+yj61VrmcpdkSFU22dSP0P61lygzqn+Dpw==", "hasExecutionActivity": false },
+      { "name": "@jackice/pi-ask", "version": "0.1.0", "integrity": "sha512-ARYVea1IjHZ5u9wgcrtvsuafs3QIYDLeDDBkkyo6nFj9cjyV6DUFVu1xDbDBWCb8TsygjVLn1sKoBnjQux2Bog==" },
+      { "name": "@jackice/pi-dap", "version": "0.5.0", "integrity": "sha512-g5CjMUQ8uqC4OBugh1PxC4wSzCnUip9CD0nUkepblezdKWpEX72KBnPrLa9ycVnYwJ941wHmlRBcH485jJDjXw==" },
+      { "name": "@jackice/pi-handoff", "version": "0.1.4", "integrity": "sha512-xQbIS6iU8yt5iiMNhP/5JglG7LSOx9bxH4BGEkJVL9/OHhSUBf7l/WU12XQgCr9vu0euctDLxa0rlca1Kypf+w==" },
+      { "name": "@jackice/pi-lsp", "version": "0.2.1", "integrity": "sha512-Ar2ICLVya/ojr9h2tr7J98BatSv/P1ux1WzN/MRk+qfTLynBvk5gPXUj5m4IBeLwahcUqDqT8ogwW6ts2jUBhw==" },
+      { "name": "@jackice/pi-memory-rust", "version": "0.1.19", "integrity": "sha512-5EfnDe9ATVgRDR7HSC574DMjAiLtc1gr3ON2BKBDVwytsqjd8IsUBXnI8oks5VJvPhhC2nOQWKHSpmjpjNsrsg==" },
+      { "name": "@jackice/pi-memory-rust-darwin-arm64", "version": "0.1.19", "integrity": "sha512-zSz+8j+7ARX+0ROGnueyv14p02yEzqgVSAVP6umpDxSVaxFhjSLDapvplBjw0ZnXLvriIgltwqsKkyJi4w26HA==" },
+      { "name": "@jackice/pi-message-metrics", "version": "0.2.0", "integrity": "sha512-h6qkWXytX+vQuajz0YMTJzoerleLIGGzKDsnGzbucL+Z+b47uv0gXhaV8PjikdPrIJSZh+kAJTdvSneDSn11/g==" },
+      { "name": "@jackice/pi-prompt", "version": "0.4.2", "integrity": "sha512-tXcdDBBdI3K7Pl/exlO8R4ViTNA1kvTblmCIYkkiSm5w4tgd8EmldeWYlM/sgZpVW9zqIZHz4NJOxMcdfRN5nA==" },
+      { "name": "@jackice/pi-session-todo", "version": "0.1.3", "integrity": "sha512-48lRqmpzWpfI8uESPVVmjSrE1L9DwFO73zUWR2IddoK/fccc/fFm8GkHPFttIiHA2bDdANIidnsxqY5p9cFCMA==" },
+      { "name": "@jackice/pi-sources", "version": "0.1.5", "integrity": "sha512-XXannijvHzLLZMAhBEgYVNxWLaHQE0k1CHZM9w2vH8f8hUpO/0jn0pW542Napq8HIkm5w9Va1Vsnyvf1efJ9HQ==" },
+      {
+        "name": "@jackice/pi-subagents",
+        "installedVersion": "0.2.2",
+        "lockVersion": "0.1.2",
+        "lockIntegrity": "sha512-La4U9ro9HAWFxNU3XAYj8eU5ydTf6kVnF3Ov97E8OqlAR2IiO4Mvq5Pu+KzJL72//EGtmYDoJ0cPJ0WGkY5VLQ==",
+        "bundleSha256": "28d9075bbcb63fb422e3555bf093f3f6a18a6cdf53f5d364e13f50ea34c99ca7",
+        "lockStale": true
+      },
+      { "name": "@jackice/pi-tool-ui", "version": "1.3.3", "integrity": "sha512-2VwsDVM+F6bAmzB0Q4zqVD1CHgYHlyPDVniJLdo+a18CF2+swbp8Fk/B3n/l31W2QE7iEm7BIA8KH36IspCU2g==", "nestedPiUi": "0.11.1" },
+      { "name": "@jackice/pi-ui", "version": "0.10.3", "integrity": "sha512-2FzdS11WmJt6VvbLuanWoOtq74z0iTDX3iHfYYNMyhyvNwrJwEP5vNnuZfyXaI7PG7I5t0tJ0P6OAAyyDJSG1A==" }
+    ],
+    "piWorkflow": {
+      "source": "local path (settings packages entry)",
+      "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/pi-workflow",
+      "name": "@jackice/pi-workflow",
+      "version": "0.2.0",
+      "bundleSha256": "afa95349513922c3cb50bbcc56c8ff42130f8fa560aab60be20b36437b4a7a00",
+      "packageJsonSha256": "df6a222a858dfe7b4bb406d159ecca41edb714748aabb8fbc8abbf9db0fad3f9",
+      "installedTreeSha256": "2430dfa1f10fde64e2f999b55494f39b775d03b29190a16386bf490f29dd679a",
+      "matchesLocalRepoBundle": true,
+      "integritySource": "bundle sha256; local path has no npm integrity"
+    }
+  },
+  "config": {
+    "settingsSha256": "082994de5df9584e44c26ec7e52a96ed77fabdd842234225fa95fc1cf5c11b5e",
+    "packages": [
+      "npm:pi-design-deck",
+      "npm:pi-interactive-shell",
+      "npm:pi-interview",
+      "npm:@jackice/pi-annotate",
+      "npm:@jackice/hashline",
+      "npm:@jackice/pi-session-todo",
+      "npm:@jackice/pi-prompt",
+      "npm:glimpseui",
+      "npm:@jackice/pi-handoff",
+      "npm:@jackice/pi-memory-rust",
+      "npm:surf-cli",
+      "npm:@jackice/pi-approval-gate",
+      "npm:@jackice/pi-tool-ui",
+      "npm:@jackice/pi-lsp",
+      "npm:@jackice/pi-sources",
+      "npm:@jackice/pi-dap",
+      "npm:@jackice/pi-subagents",
+      "npm:@jackice/pi-ask",
+      "npm:@jackice/pi-message-metrics",
+      "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/pi-workflow"
+    ],
+    "approvalGate": { "guard": "uv" },
+    "subagentsOverrides": [
+      "architect",
+      "evidence-auditor",
+      "integrator",
+      "oracle",
+      "planner",
+      "quality-reviewer",
+      "reviewer",
+      "spec-reviewer",
+      "tester",
+      "worker"
+    ],
+    "customAgents": ["architect.md", "integrator.md", "planner.md", "tester.md", "worker.md"],
+    "builtinAgents": ["reviewer", "evidence-auditor", "oracle"],
+    "skillsCount": 28,
+    "localExtensionEntries": 11,
+    "workflowsSettingsJson": "absent",
+    "workflowJournal": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/workflows/v2/runs"
+  },
+  "runtime": {
+    "workflowRuns": {
+      "count": 7,
+      "statuses": { "ready": 7 },
+      "playbookIds": ["feature-standard"],
+      "modes": ["coding"],
+      "allHaveIntentsOrReceipts": false,
+      "runs": [
+        { "id": "086153ae-d6e1-44ec-bcb5-e84e10041411", "goal": "production smoke", "status": "ready" },
+        { "id": "0c93f507-1101-41f7-b9f5-3f4b2c578fae", "goal": "production smoke", "status": "ready" },
+        { "id": "178c06ec-49cf-4533-8007-a6b4f81a8832", "goal": "ui verification", "status": "ready" },
+        { "id": "995c2656-58a2-41a8-b2d3-775a1c5e3f39", "goal": "production smoke", "status": "ready" },
+        { "id": "c5c41f7a-10eb-4c72-bb30-5d05d4d715cc", "goal": "unspecified goal", "status": "ready" },
+        { "id": "ee3d3e69-572b-470d-b285-4ac27516098d", "goal": "最近和ai相关比较火热的话题", "status": "ready" },
+        { "id": "fd0c8ce2-a1ce-495e-b978-3e0a57384554", "goal": "帮我美化一下博客页面", "status": "ready" }
+      ]
+    },
+    "subagentsV1": { "runs": 39, "states": { "succeeded": 25, "failed": 12, "cancelled": 2 } },
+    "subagentsV2": {
+      "admissions": 10,
+      "prepared": 10,
+      "receipts": 10,
+      "owners": { "total": 7, "active": 3, "closed": 4 },
+      "workspaces": { "total": 7, "ready": 3, "closed": 4, "claims": 0 },
+      "managedWorktrees": 7,
+      "quarantineFiles": 7,
+      "sessions": 84
+    },
+    "gateActivity": {
+      "installedVersion": "0.2.2",
+      "executionActivityPresent": false,
+      "localSourceVersion": "develop a82152d (unpushed)",
+      "executionActivityPresentLocally": true
+    }
+  },
+  "handoffFindings": [
+    {
+      "id": "HF-01",
+      "level": "P1",
+      "summary": "H7 candidate and production subagents bundles differ",
+      "candidate": { "version": "0.2.0", "commit": "67729cd", "bundleSha256": "0dcde62e423b5abfbf7f8bf497d0d5939d409cdbbc2a42226ce9958a2c9b0069" },
+      "candidateBuildWorktree": { "path": "/private/tmp/h7-subagents-candidate", "head": "07d452f", "packageVersion": "0.1.2", "note": "leftover build tree at 07d452f; not the candidate identity recorded by expected-evidence (67729cd)" },
+      "production": { "version": "0.2.2", "commit": "0612282", "bundleSha256": "28d9075bbcb63fb422e3555bf093f3f6a18a6cdf53f5d364e13f50ea34c99ca7" },
+      "impact": "A30/A32 production evidence does not bind to the candidate bundle; not reusable as v2.5 candidate evidence"
+    },
+    {
+      "id": "HF-02",
+      "level": "P1",
+      "summary": "H7-04 production row in contract-matrix labels 0dcde while production-switch and installed bundle are 28d9075",
+      "contractMatrix": "0dcde62e423b5abfbf7f8bf497d0d5939d409cdbbc2a42226ce9958a2c9b0069",
+      "expectedEvidenceAndPackedSdd": "0dcde62e423b5abfbf7f8bf497d0d5939d409cdbbc2a42226ce9958a2c9b0069",
+      "productionSwitch": "28d9075bbcb63fb422e3555bf093f3f6a18a6cdf53f5d364e13f50ea34c99ca7",
+      "installed": "28d9075bbcb63fb422e3555bf093f3f6a18a6cdf53f5d364e13f50ea34c99ca7"
+    },
+    {
+      "id": "HF-03",
+      "level": "P1",
+      "summary": "Production has non-terminal durable state; no active claims/executions",
+      "detail": "7 READY workflow runs; 3 ACTIVE owners with 3 READY workspaces and 0 claims; 10 admissions/10 prepared/10 receipts; 7 managed worktrees (4 closed). Must close/archive explicitly before migration; do not take over."
+    },
+    {
+      "id": "HF-04",
+      "level": "P1",
+      "summary": "Production config is the dotfiles working tree and is dirty",
+      "detail": "~/.pi is a symlink to dotfiles/pi/.pi; 21 dirty entries incl. deleted legacy review.ts/todos.ts/spec-reviewer/quality-reviewer and modified settings.json; settings hash equals H7 snapshot 082994de…"
+    },
+    {
+      "id": "HF-05",
+      "level": "P2",
+      "summary": "Gate quiescence lease exists only in local unpushed develop; installed 0.2.2 lacks it",
+      "detail": "pi-approval-gate a82152d (ahead 2) implements ExecutionActivityStore + lease; production package has no execution-activity.ts"
+    },
+    {
+      "id": "HF-06",
+      "level": "P2",
+      "summary": "pi-ui resolution split",
+      "detail": "root @jackice/pi-ui 0.10.3, nested under pi-tool-ui 0.11.1, local repo 0.11.1; pi-lsp peer ^0.10.1"
+    },
+    {
+      "id": "HF-07",
+      "level": "P2",
+      "summary": "No generic implementer role; only 3 read-only builtins + 5 custom agents",
+      "detail": "builtin: reviewer/evidence-auditor/oracle; custom: architect/integrator/planner/tester/worker"
+    },
+    {
+      "id": "HF-08",
+      "level": "P2",
+      "summary": "pi-subagents working tree changed during handoff",
+      "detail": "0 dirty entries at first scan; 14 at refreeze (UI-conformance/perf work). Not modified by this run; user-owned drift. Treat baseline as point-in-time and re-scan before H0 Exit."
+    },
+    {
+      "id": "HF-09",
+      "level": "P2",
+      "summary": "H0-05 UI baseline drifted",
+      "detail": "H0-05 evidence reports no nested pi-ui copy; current pi-tool-ui 1.3.3 nests pi-ui 0.11.1 while root is 0.10.3. H0-05 must be re-run before UI evidence is reused."
+    },
+    {
+      "id": "HF-10",
+      "level": "P0",
+      "summary": "Local Gate activity fails to load with empty settings (fixed)",
+      "status": "fixed",
+      "detail": "pi-approval-gate/index.ts:69-72 activityEnabled() called approvalGateSettings(pi) during extension load; with empty settings and no PI_APPROVAL_ACTIVITY=1, Pi 1.8.0 failed with 'Extension runtime not initialized'. Fixed by lazy resolution on session_start/first entry; regression test 'loads when settings are unavailable and resolves activity lazily'; gate 140/140 and tsc pass; gate-fixed probe 5/5; root host rerun 18/18."
+    },
+    {
+      "id": "HF-11",
+      "level": "P1",
+      "summary": "Production Gate 0.2.2 has no activity/lease",
+      "detail": "Lease scenarios execute normally on installed 0.2.2; both entries are blocked only by the local/patched activity implementation. F04 remains open until a new Gate release is packed."
+    },
+    {
+      "id": "HF-12",
+      "level": "P2",
+      "summary": "Remaining H0-03/05 gaps",
+      "detail": "Real workflow.select+write same-batch, session tree/reopen, live TUI status/Todo/Task/approval, default Chat pre-inference injection, and real model payload are still NOT_RUN."
+    }
+  ],
+  "toolRegistrationSources": {
+    "installed": [
+      { "name": "@jackice/hashline", "version": "0.1.2", "extensions": ["./index.ts"] },
+      { "name": "@jackice/pi-annotate", "version": "0.3.3", "extensions": ["./index.ts"] },
+      { "name": "@jackice/pi-approval-gate", "version": "0.2.2", "extensions": ["./index.ts"] },
+      { "name": "@jackice/pi-ask", "version": "0.1.0", "extensions": ["./dist/index.js"] },
+      { "name": "@jackice/pi-dap", "version": "0.5.0", "extensions": ["./dist/index.js"] },
+      { "name": "@jackice/pi-handoff", "version": "0.1.4", "extensions": ["./index.ts"] },
+      { "name": "@jackice/pi-lsp", "version": "0.2.1", "extensions": ["./dist/index.js"] },
+      { "name": "@jackice/pi-memory-rust", "version": "0.1.19", "extensions": ["./index.ts"] },
+      { "name": "@jackice/pi-message-metrics", "version": "0.2.0", "extensions": ["./dist/index.js"] },
+      { "name": "@jackice/pi-prompt", "version": "0.4.2", "extensions": ["./index.ts"] },
+      { "name": "@jackice/pi-session-todo", "version": "0.1.3", "extensions": ["./index.ts"] },
+      { "name": "@jackice/pi-sources", "version": "0.1.5", "extensions": ["./dist/index.js"] },
+      { "name": "@jackice/pi-subagents", "version": "0.2.2", "extensions": ["./bundle/index.js"] },
+      { "name": "@jackice/pi-tool-ui", "version": "1.3.3", "extensions": ["./dist/index.js"] },
+      { "name": "@jackice/pi-workflow", "version": "0.2.0", "extensions": ["./bundle/index.js"] },
+      { "name": "pi-design-deck", "version": "0.6.0", "extensions": ["./index.ts"], "skills": ["./skills"], "prompts": ["./prompts"] },
+      { "name": "pi-interactive-shell", "version": "0.18.0", "extensions": ["./index.ts"], "skills": ["./skills"] },
+      { "name": "pi-interview", "version": "0.14.1", "extensions": ["./index.ts"] },
+      { "name": "glimpseui", "version": "0.8.1", "skills": ["./skills"] },
+      { "name": "surf-cli", "version": "2.26.0", "extensions": ["./pi-extension/surf.ts"], "skills": ["./skills"], "subagents": ["./agents"] }
+    ],
+    "local": [
+      { "path": "extensions/btw.ts", "sha256": "2e69fd7c10ecafc83e5bad5c5bbc14945ef29312551a6d1ee966f8c3b0efddad" },
+      { "path": "extensions/context.ts", "sha256": "0413abbb7d7d60296619cc88f74104682c1337f0fdf50cc025f5fd747de1d017" },
+      { "path": "extensions/dap-host-policy.ts", "sha256": "e74bd9b32fdb012cf0a0c024710f4bab7c5a76e561dd698aa46b086191c44c95" },
+      { "path": "extensions/goal.ts", "sha256": "a908b2ba043524ba10a70ebde71d5d58de0422f426a591311ed5a61493bbef09" },
+      { "path": "extensions/notify.ts", "sha256": "87bc4fe07dce89a879ba297b73db3eb92ea2cc0df0a1e2b6cf4320bd8638b5fe" },
+      { "path": "extensions/superset-hooks.ts", "sha256": "be1e75fddde614ed89be6a6be735304291cbdc2fe66714adf86e322e6bac2f92" },
+      { "path": "extensions/whimsical.ts", "sha256": "be0bc3440ee3395e5fc7e8c381f12c9ea860d7a6aca520109e10f76506ff415f" },
+      { "path": "extensions/answer/index.ts", "sha256": "7c4b96d8480f35f88fd7d2f4e60665bb19370111c320959b4a31e2ec69ce3fae" },
+      { "path": "extensions/pi-shell-compressor/index.ts", "sha256": "b130e6659c877f7621bd4de028e5e4aca9b8280f2c75fdec698af1c2c618622c" }
+    ],
+    "runtimeToolNames": "NOT_RUN (requires H0-03 getAllTools probe)",
+    "notes": "Static sources only. Local powerline-footer/ and todos/ are not active extension entries; extensions/todos.ts is deleted in the working tree."
+  },
+  "cItems": [
+    {
+      "id": "C01",
+      "sources": ["pi-workflow/src/integrations/host.ts"],
+      "fixtures": [
+        { "path": "pi-workflow/tests/unit/host.test.ts", "sha256": "4a92557696097fad825e7186aa4a2f6172a6aa146c36f367b54cdaf15fb10648" }
+      ],
+      "packageIdentity": { "pi-workflow": "0.2.0@a75648a bundle afa95349513922c3cb50bbcc56c8ff42130f8fa560aab60be20b36437b4a7a00", "pi-subagents": "0.2.2@0612282 bundle 28d9075bbcb63fb422e3555bf093f3f6a18a6cdf53f5d364e13f50ea34c99ca7" },
+      "v25Tasks": ["H2-06"],
+      "status": "open"
+    },
+    {
+      "id": "C02",
+      "sources": ["pi-workflow/src/playbooks/builtin.ts", "pi-workflow/src/playbooks/schema.ts", "pi-workflow/src/playbooks/yaml.ts"],
+      "fixtures": [
+        { "path": "pi-workflow/tests/unit/playbooks.test.ts", "sha256": "e7bba61f069338c1a3c8a3375b47b65c8c703a6200b2853678d06c6ddde06732" },
+        { "path": "pi-workflow/tests/unit/playbook-yaml.test.ts", "sha256": "aee61a9510611eeaeeefb9ef19aaeb583177260e1bbb133314902cb75af20180" }
+      ],
+      "packageIdentity": { "pi-workflow": "0.2.0@a75648a bundle afa95349513922c3cb50bbcc56c8ff42130f8fa560aab60be20b36437b4a7a00" },
+      "v25Tasks": ["H2-01", "H2-06", "H4-05"],
+      "status": "open"
+    },
+    {
+      "id": "C03",
+      "sources": ["pi-subagents/src/api/facade-v2.ts", "pi-subagents/src/api/protocol-v2.ts"],
+      "fixtures": [
+        { "path": "pi-subagents/tests/unit/protocol-v2.test.ts", "sha256": "a55b452bacc4eb50757d5d1a51f99cc38d492c9a0244160df0a7e838f220a4dd" },
+        { "path": "pi-subagents/tests/integration/facade.test.ts", "sha256": "8098d8c535ccad388651ea3c3e2aea2c37d42b0f0095645df2b5a17b47bf551b" }
+      ],
+      "packageIdentity": { "pi-subagents": "0.2.2@0612282 bundle 28d9075bbcb63fb422e3555bf093f3f6a18a6cdf53f5d364e13f50ea34c99ca7" },
+      "v25Tasks": ["H1-02", "H1-03", "H1-06"],
+      "status": "open"
+    },
+    {
+      "id": "C04",
+      "sources": ["pi-subagents/src/api/facade-v2.ts"],
+      "fixtures": [
+        { "path": "pi-subagents/tests/integration/facade.test.ts", "sha256": "8098d8c535ccad388651ea3c3e2aea2c37d42b0f0095645df2b5a17b47bf551b" },
+        { "path": "pi-subagents/tests/unit/owner-store.test.ts", "sha256": "bdbe18455a322f61fb47c2ea125f3784a32f28fee243fd6bcfb4d76322317939" }
+      ],
+      "packageIdentity": { "pi-subagents": "0.2.2@0612282 bundle 28d9075bbcb63fb422e3555bf093f3f6a18a6cdf53f5d364e13f50ea34c99ca7" },
+      "v25Tasks": ["H1-03"],
+      "status": "open"
+    },
+    {
+      "id": "C05",
+      "sources": ["pi-workflow/src/integrations/runtime-ports.ts", "pi-workflow/src/integrations/host.ts", "pi-subagents/src/api/facade-v2.ts", "pi-subagents/src/worktree/managed.ts"],
+      "fixtures": [
+        { "path": "pi-workflow/tests/unit/runtime-ports.test.ts", "sha256": "0ab925e7fabb2a1e1131bf2dd335ab2c7a6fd8cecd7a218b8e644d252af09414" },
+        { "path": "pi-subagents/tests/unit/managed-workspace.test.ts", "sha256": "62d931bcff59fc945b6c4558271d6f20dda5c1abdd17d997019b3e7511986dfd" }
+      ],
+      "packageIdentity": { "pi-workflow": "0.2.0@a75648a bundle afa95349513922c3cb50bbcc56c8ff42130f8fa560aab60be20b36437b4a7a00", "pi-subagents": "0.2.2@0612282 bundle 28d9075bbcb63fb422e3555bf093f3f6a18a6cdf53f5d364e13f50ea34c99ca7" },
+      "v25Tasks": ["H1-03", "H2-02", "H3-01"],
+      "status": "open"
+    },
+    {
+      "id": "C06",
+      "sources": ["pi-subagents/src/integration/subagent-tool.ts", "pi-subagents/src/integration/tool-schema.ts"],
+      "fixtures": [
+        { "path": "pi-subagents/tests/integration/release-default-tool.test.ts", "sha256": "f7cce3919e01480e54c4c6d7283d037b9f73726f2d8d460bd0775844344446bd" },
+        { "path": "pi-subagents/tests/integration/worktree-write.test.ts", "sha256": "5023aba88f0495c493ac82cc7a829142b02ca2c8afc5240b3c76d754beda61a7" }
+      ],
+      "packageIdentity": { "pi-subagents": "0.2.2@0612282 bundle 28d9075bbcb63fb422e3555bf093f3f6a18a6cdf53f5d364e13f50ea34c99ca7" },
+      "v25Tasks": ["H1-02", "H3-01", "H6-02"],
+      "status": "open"
+    },
+    {
+      "id": "C07",
+      "sources": ["pi-workflow/src/integrations/host.ts", "pi-workflow/src/integrations/sdd-host.ts"],
+      "fixtures": [
+        { "path": "pi-workflow/tests/unit/review-schema.test.ts", "sha256": "442e4011ee6c5b966a03b4af2d7ea4e212658324f762f337584a076cfb334599" },
+        { "path": "pi-workflow/tests/unit/host-sdd.test.ts", "sha256": "c695306159e4daaf29194c8461e37e7d8454335163d270e2b7b1a68001fe7706" }
+      ],
+      "packageIdentity": { "pi-workflow": "0.2.0@a75648a bundle afa95349513922c3cb50bbcc56c8ff42130f8fa560aab60be20b36437b4a7a00" },
+      "v25Tasks": ["H2-04", "H3-03", "H4-05"],
+      "status": "open"
+    },
+    {
+      "id": "C08",
+      "sources": ["pi-workflow/index.ts", "pi-workflow/src/integrations/host.ts"],
+      "fixtures": [
+        { "path": "pi-workflow/tests/unit/gates.test.ts", "sha256": "baafbdb70e390f328da0727066d545eaa1a7f4c03fbcc82c6a71abc573aa8d9d" },
+        { "path": "pi-workflow/tests/unit/gate-orchestration.test.ts", "sha256": "74ff4e7f13c29f910078b790d5cba3706303332925587cc75f22259ebaf37a86" }
+      ],
+      "packageIdentity": { "pi-workflow": "0.2.0@a75648a bundle afa95349513922c3cb50bbcc56c8ff42130f8fa560aab60be20b36437b4a7a00" },
+      "v25Tasks": ["H2-02", "H2-03", "H2-04", "H3-03"],
+      "status": "open"
+    },
+    {
+      "id": "C09",
+      "sources": ["pi-workflow/src/integrations/host.ts"],
+      "fixtures": [
+        { "path": "pi-workflow/tests/unit/host.test.ts", "sha256": "4a92557696097fad825e7186aa4a2f6172a6aa146c36f367b54cdaf15fb10648" },
+        { "path": "pi-workflow/tests/unit/serial-sdd.test.ts", "sha256": "296837afa8e590174ae5f33da7de6c83718705162d3bf067657b4716d53fe468" }
+      ],
+      "packageIdentity": { "pi-workflow": "0.2.0@a75648a bundle afa95349513922c3cb50bbcc56c8ff42130f8fa560aab60be20b36437b4a7a00" },
+      "v25Tasks": ["H2-02", "H2-06"],
+      "status": "open"
+    },
+    {
+      "id": "C10",
+      "sources": ["pi-workflow/src/integrations/packed-plan.ts", "pi-workflow/index.ts", "pi-workflow/src/integrations/host.ts"],
+      "fixtures": [
+        { "path": "pi-workflow/tests/unit/packed-plan.test.ts", "sha256": "a4d78c1d2a2a14bf911b7134b6770b796ec1c410cc24b2fda65b842114fefbc9" }
+      ],
+      "packageIdentity": { "pi-workflow": "0.2.0@a75648a bundle afa95349513922c3cb50bbcc56c8ff42130f8fa560aab60be20b36437b4a7a00" },
+      "v25Tasks": ["H2-02", "H4-02"],
+      "status": "open"
+    },
+    {
+      "id": "C11",
+      "sources": ["pi-subagents/src/definitions/builtin-agents.ts"],
+      "fixtures": [
+        { "path": "pi-subagents/tests/unit/builtin-agents.test.ts", "sha256": "6ac7b59ef0ac3bbdc9b5dd3465b5c610c0ddea87800ffafa7722e59f94acd9f8" }
+      ],
+      "packageIdentity": { "pi-subagents": "0.2.2@0612282 bundle 28d9075bbcb63fb422e3555bf093f3f6a18a6cdf53f5d364e13f50ea34c99ca7" },
+      "v25Tasks": ["H1-06", "H4-05"],
+      "status": "open"
+    },
+    {
+      "id": "C12",
+      "sources": ["pi-subagents/index.ts", "pi-subagents/src/integration/subagent-tool.ts", "pi-workflow/index.ts"],
+      "fixtures": [
+        { "path": "pi-workflow/tests/unit/migration.test.ts", "sha256": "ebd443c137df418afd31c48ff13aad2256f110031837ca6b2f46a99222b51b46" },
+        { "path": "pi-subagents/tests/integration/release-default-tool.test.ts", "sha256": "f7cce3919e01480e54c4c6d7283d037b9f73726f2d8d460bd0775844344446bd" }
+      ],
+      "packageIdentity": { "pi-workflow": "0.2.0@a75648a bundle afa95349513922c3cb50bbcc56c8ff42130f8fa560aab60be20b36437b4a7a00", "pi-subagents": "0.2.2@0612282 bundle 28d9075bbcb63fb422e3555bf093f3f6a18a6cdf53f5d364e13f50ea34c99ca7" },
+      "v25Tasks": ["H6-02"],
+      "status": "open"
+    }
+  ],
+  "consumers": {
+    "userWorkflowYaml": { "present": false, "detail": "no user YAML; 21 builtin TS variants across 7 families; chat absent" },
+    "sessionPreference": { "present": false, "detail": "no persisted pin/use/selection state found in pi-workflow src or agentDir" },
+    "journal": { "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/workflows/v2/runs", "runs": 7 },
+    "projection": { "publishedProtocol": null, "detail": "no jackice:workflow:projection producer/consumer found; only internal TodoProjectionConsumer/UI model" },
+    "legacySddState": { "detail": ".pi/sdd was archived/restored during H6-02; legacy commands default disabled/read-only" }
+  },
+  "review": {
+    "agent": "H0HandoffReview",
+    "completed": true,
+    "findings": "review/findings.json",
+    "resolution": "review/resolution.md",
+    "summary": "P0=0 (document review); P1=2; P2=3. H0-03/05 probes then ran: host 18/18 after Gate P0 fix, H0-05 pass. H0-07 remains partial."
+  },
+  "probes": {
+    "host": {
+      "scenarios": 18,
+      "pass": 18,
+      "fail": 0,
+      "failures": [],
+      "preFixFailures": 3,
+      "preFixPath": "probes/pre-fix-gate",
+      "preFixSummary": "probes/summary-pre-fix.json",
+      "summary": "probes/summary.json",
+      "report": "probes/report.md"
+    },
+    "gatePatched": { "scenarios": 5, "pass": 5, "path": "probes/gate-patched", "note": "temporary deferral proof before source fix" },
+    "gateFixed": { "scenarios": 5, "pass": 5, "path": "probes/gate-fixed", "gateTests": "140/140", "typecheck": true },
+    "gateInstalled": { "scenarios": 5, "pass": 3, "expectedLeaseFailures": 2, "path": "probes/gate-installed" },
+    "ui": { "ok": true, "piUiVersion": "0.10.3", "exports": 43, "nestedPiUi": "0.11.1", "path": "probes/ui-inventory" },
+    "check": { "ok": true, "languages": ["node", "bun", "python", "rust", "java"], "processGroup": true, "path": "probes/check-adapter" },
+    "checkGo": { "ok": true, "toolchain": "go1.25.14", "path": "probes/check-go" },
+    "regression": { "ok": true, "path": "probes/regression-binding" },
+    "git": { "ok": true, "path": "probes/git-baseline" },
+    "targetedTests": { "reviewPackage": "7/7", "journal": "7/7" }
+  },
+  "notRun": [
+    "actual registered tool names (getAllTools; H0-03 partial)",
+    "real workflow.select + same-batch write (H2-06)",
+    "session tree/reopen (H2/H5)",
+    "live TUI status/Todo/Task/approval rendering (H5)",
+    "default Chat pre-inference injection (H2/H5)",
+    "real model payload capture (H0-07/H2/H5; requires authorization)"
+  ]
+}

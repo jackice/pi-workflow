@@ -1,0 +1,514 @@
+[
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-68012-1796742130300",
+    "name": "tool-bash-gate-allow",
+    "ok": true,
+    "markerExists": true,
+    "events": [
+      {
+        "ms": 123,
+        "event": "extension_load"
+      },
+      {
+        "ms": 143,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 143,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 286,
+        "event": "session_start"
+      },
+      {
+        "ms": 287,
+        "event": "input"
+      },
+      {
+        "ms": 287,
+        "event": "before_agent_start"
+      },
+      {
+        "ms": 288,
+        "event": "agent_start"
+      },
+      {
+        "ms": 288,
+        "event": "turn_start"
+      },
+      {
+        "ms": 288,
+        "event": "message_start"
+      },
+      {
+        "ms": 288,
+        "event": "message_end"
+      },
+      {
+        "ms": 288,
+        "event": "message_start"
+      },
+      {
+        "ms": 288,
+        "event": "message_end"
+      },
+      {
+        "ms": 289,
+        "event": "provider_call"
+      },
+      {
+        "ms": 290,
+        "event": "message_start"
+      },
+      {
+        "ms": 290,
+        "event": "message_end"
+      },
+      {
+        "ms": 290,
+        "event": "tool_execution_start",
+        "toolName": "bash"
+      },
+      {
+        "ms": 291,
+        "event": "tool_call",
+        "toolName": "bash"
+      },
+      {
+        "ms": 297,
+        "event": "tool_result",
+        "toolName": "bash"
+      },
+      {
+        "ms": 297,
+        "event": "tool_execution_end",
+        "toolName": "bash"
+      },
+      {
+        "ms": 297,
+        "event": "message_start"
+      },
+      {
+        "ms": 297,
+        "event": "message_end"
+      },
+      {
+        "ms": 298,
+        "event": "turn_end"
+      },
+      {
+        "ms": 298,
+        "event": "turn_start"
+      },
+      {
+        "ms": 298,
+        "event": "provider_call"
+      },
+      {
+        "ms": 299,
+        "event": "message_start"
+      },
+      {
+        "ms": 299,
+        "event": "message_end"
+      },
+      {
+        "ms": 299,
+        "event": "turn_end"
+      },
+      {
+        "ms": 299,
+        "event": "agent_end"
+      },
+      {
+        "ms": 299,
+        "event": "agent_before_settle"
+      },
+      {
+        "ms": 299,
+        "event": "agent_settled"
+      },
+      {
+        "ms": 299,
+        "event": "provider_calls_total"
+      },
+      {
+        "ms": 300,
+        "event": "session_shutdown"
+      }
+    ]
+  },
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-deny-68012-1796742130624",
+    "name": "tool-bash-gate-deny",
+    "ok": true,
+    "markerExists": false,
+    "bashResults": [
+      {
+        "ms": 169,
+        "event": "tool_result",
+        "toolName": "bash",
+        "toolCallId": "tool:1796742130761:pfqotd8a517",
+        "isError": true
+      }
+    ],
+    "events": [
+      {
+        "ms": 116,
+        "event": "extension_load"
+      },
+      {
+        "ms": 136,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 136,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 164,
+        "event": "session_start"
+      },
+      {
+        "ms": 164,
+        "event": "input"
+      },
+      {
+        "ms": 165,
+        "event": "before_agent_start"
+      },
+      {
+        "ms": 165,
+        "event": "agent_start"
+      },
+      {
+        "ms": 166,
+        "event": "turn_start"
+      },
+      {
+        "ms": 166,
+        "event": "message_start"
+      },
+      {
+        "ms": 166,
+        "event": "message_end"
+      },
+      {
+        "ms": 166,
+        "event": "message_start"
+      },
+      {
+        "ms": 166,
+        "event": "message_end"
+      },
+      {
+        "ms": 167,
+        "event": "provider_call"
+      },
+      {
+        "ms": 167,
+        "event": "message_start"
+      },
+      {
+        "ms": 168,
+        "event": "message_end"
+      },
+      {
+        "ms": 168,
+        "event": "tool_execution_start",
+        "toolName": "bash"
+      },
+      {
+        "ms": 169,
+        "event": "tool_call",
+        "toolName": "bash"
+      },
+      {
+        "ms": 169,
+        "event": "tool_result",
+        "toolName": "bash"
+      },
+      {
+        "ms": 169,
+        "event": "tool_execution_end",
+        "toolName": "bash"
+      },
+      {
+        "ms": 169,
+        "event": "message_start"
+      },
+      {
+        "ms": 169,
+        "event": "message_end"
+      },
+      {
+        "ms": 170,
+        "event": "turn_end"
+      },
+      {
+        "ms": 170,
+        "event": "turn_start"
+      },
+      {
+        "ms": 170,
+        "event": "provider_call"
+      },
+      {
+        "ms": 170,
+        "event": "message_start"
+      },
+      {
+        "ms": 170,
+        "event": "message_end"
+      },
+      {
+        "ms": 171,
+        "event": "turn_end"
+      },
+      {
+        "ms": 171,
+        "event": "agent_end"
+      },
+      {
+        "ms": 171,
+        "event": "agent_before_settle"
+      },
+      {
+        "ms": 171,
+        "event": "agent_settled"
+      },
+      {
+        "ms": 171,
+        "event": "provider_calls_total"
+      },
+      {
+        "ms": 171,
+        "event": "session_shutdown"
+      }
+    ]
+  },
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/user-bash-fallthrough-68012-1796742130802",
+    "name": "user-bash-fallthrough",
+    "ok": true,
+    "response": {
+      "id": "bash-1",
+      "type": "response",
+      "command": "bash",
+      "success": true,
+      "data": {
+        "output": "",
+        "exitCode": 0,
+        "cancelled": false,
+        "truncated": false
+      }
+    },
+    "sawUserBash": true,
+    "markerExists": true,
+    "events": [
+      {
+        "ms": 116,
+        "event": "extension_load"
+      },
+      {
+        "ms": 136,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 136,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 164,
+        "event": "session_start"
+      },
+      {
+        "ms": 703,
+        "event": "user_bash"
+      }
+    ]
+  },
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/user-bash-lease-blocked-68012-1796742131943",
+    "name": "user-bash-lease-blocked",
+    "ok": true,
+    "blocked": true,
+    "markerExists": false,
+    "response": {
+      "id": "lease-bash-1",
+      "type": "response",
+      "command": "bash",
+      "success": true,
+      "data": {
+        "output": "Blocked: managed quiescence lease is active; retry after it is released.",
+        "exitCode": 1,
+        "cancelled": true,
+        "truncated": false
+      }
+    },
+    "events": [
+      {
+        "ms": 184,
+        "event": "extension_load"
+      },
+      {
+        "ms": 205,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 205,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 234,
+        "event": "session_start"
+      },
+      {
+        "ms": 705,
+        "event": "user_bash"
+      }
+    ]
+  },
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-lease-blocked-68012-1796742133064",
+    "name": "tool-bash-lease-blocked",
+    "ok": true,
+    "markerExists": false,
+    "bashResults": 1,
+    "events": [
+      {
+        "ms": 135,
+        "event": "extension_load"
+      },
+      {
+        "ms": 155,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 155,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 184,
+        "event": "session_start"
+      },
+      {
+        "ms": 184,
+        "event": "input"
+      },
+      {
+        "ms": 184,
+        "event": "before_agent_start"
+      },
+      {
+        "ms": 185,
+        "event": "agent_start"
+      },
+      {
+        "ms": 185,
+        "event": "turn_start"
+      },
+      {
+        "ms": 185,
+        "event": "message_start"
+      },
+      {
+        "ms": 185,
+        "event": "message_end"
+      },
+      {
+        "ms": 185,
+        "event": "message_start"
+      },
+      {
+        "ms": 186,
+        "event": "message_end"
+      },
+      {
+        "ms": 187,
+        "event": "provider_call"
+      },
+      {
+        "ms": 187,
+        "event": "message_start"
+      },
+      {
+        "ms": 187,
+        "event": "message_end"
+      },
+      {
+        "ms": 188,
+        "event": "tool_execution_start",
+        "toolName": "bash"
+      },
+      {
+        "ms": 188,
+        "event": "tool_call",
+        "toolName": "bash"
+      },
+      {
+        "ms": 189,
+        "event": "tool_result",
+        "toolName": "bash"
+      },
+      {
+        "ms": 189,
+        "event": "tool_execution_end",
+        "toolName": "bash"
+      },
+      {
+        "ms": 189,
+        "event": "message_start"
+      },
+      {
+        "ms": 189,
+        "event": "message_end"
+      },
+      {
+        "ms": 189,
+        "event": "turn_end"
+      },
+      {
+        "ms": 190,
+        "event": "turn_start"
+      },
+      {
+        "ms": 190,
+        "event": "provider_call"
+      },
+      {
+        "ms": 190,
+        "event": "message_start"
+      },
+      {
+        "ms": 190,
+        "event": "message_end"
+      },
+      {
+        "ms": 190,
+        "event": "turn_end"
+      },
+      {
+        "ms": 190,
+        "event": "agent_end"
+      },
+      {
+        "ms": 190,
+        "event": "agent_before_settle"
+      },
+      {
+        "ms": 191,
+        "event": "agent_settled"
+      },
+      {
+        "ms": 191,
+        "event": "provider_calls_total"
+      },
+      {
+        "ms": 191,
+        "event": "session_shutdown"
+      }
+    ]
+  }
+]

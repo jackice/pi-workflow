@@ -1,0 +1,224 @@
+diff --git a/index.ts b/index.ts
+index 273da30..66f2690 100644
+--- a/index.ts
++++ b/index.ts
+@@ -66,22 +66,36 @@ export default function approvalGateExtension(pi: ExtensionAPI): void {
+   const timeoutMs = () =>
+     numberFlag(pi, "approval-timeout-ms", "PI_APPROVAL_TIMEOUT_MS", DEFAULT_TIMEOUT_MS);
+   const gate = new ApprovalGate({ timeoutMs, maxPending: MAX_PENDING });
+-  const activityEnabled = (): boolean => process.env.PI_APPROVAL_ACTIVITY === "1" || approvalGateSettings(pi) !== undefined && (approvalGateSettings(pi) as { activity?: unknown }).activity === true;
+-  const activity = activityEnabled()
+-    ? new ExecutionActivityStore(path.join(process.env.PI_CODING_AGENT_DIR ?? path.join(homedir(), ".pi", "agent"), "approval-gate", "activity"))
+-    : undefined;
++  let activityStore: ExecutionActivityStore | undefined;
++  let activityResolved = false;
++  const resolveActivity = (): ExecutionActivityStore | undefined => {
++    if (activityStore !== undefined) return activityStore;
++    if (activityResolved) return undefined;
++    try {
++      const settings = approvalGateSettings(pi) as { activity?: unknown } | undefined;
++      const enabled = process.env.PI_APPROVAL_ACTIVITY === "1" || settings?.activity === true;
++      activityResolved = true;
++      if (enabled) {
++        activityStore = new ExecutionActivityStore(path.join(process.env.PI_CODING_AGENT_DIR ?? path.join(homedir(), ".pi", "agent"), "approval-gate", "activity"));
++      }
++    } catch {
++      // settings 在扩展加载早期不可读；首次真实入口时重试
++    }
++    return activityStore;
++  };
+   const selfPath = fileURLToPath(import.meta.url);
+   let shadowed = false;
+ 
+   const template = createBashToolDefinition(process.cwd(), {
+     spawnHook: (context) => verifyFinalBinding(undefined, undefined, context, undefined, policyConfig()),
+   });
+   pi.registerTool({
+     ...template,
+     executionMode: "sequential",
+     async execute(toolCallId, params, signal, onUpdate, ctx) {
+       const command = params.command;
+       const cwd = ctx.cwd;
++      const activity = resolveActivity();
+       if (activity !== undefined) {
+         try {
+           if (activity.activeLease() !== undefined) {
+@@ -205,6 +219,7 @@ export default function approvalGateExtension(pi: ExtensionAPI): void {
+   });
+ 
+   pi.on("session_start", (_event, ctx) => {
++    resolveActivity();
+     const active = pi.getAllTools().find((tool) => tool.name === "bash");
+     shadowed = active === undefined || !sameSourceFile(active.sourceInfo.path, selfPath);
+     if (shadowed && ctx.hasUI) {
+@@ -230,6 +245,7 @@ export default function approvalGateExtension(pi: ExtensionAPI): void {
+   });
+ 
+   pi.on("user_bash", async (event, ctx) => {
++    const activity = resolveActivity();
+     if (activity !== undefined) {
+       try {
+         if (activity.activeLease() !== undefined) {
+@@ -342,52 +358,52 @@ export default function approvalGateExtension(pi: ExtensionAPI): void {
+     };
+   });
+ 
+-  if (activity !== undefined) {
+-    pi.events?.on(ACTIVITY_REQUEST, (raw: unknown) => {
+-      void (async () => {
+-        let id = "";
+-        try {
+-          if (raw === null || typeof raw !== "object") throw new Error("invalid request");
+-          const record = raw as Record<string, unknown>;
+-          id = typeof record.id === "string" ? record.id : "";
+-          if (typeof record.method !== "string") throw new Error("method is required");
+-          if (record.v !== 1) throw new Error("unsupported version");
+-          const params = record.params !== null && typeof record.params === "object" ? record.params as Record<string, unknown> : {};
+-          let result: unknown;
+-          switch (record.method) {
+-            case "hello":
+-              result = { version: 1, generation: 1, methods: ["hello", "query", "tryAcquire", "release", "recoverRelease"] };
+-              break;
+-            case "query":
+-              result = activity.query();
+-              break;
+-            case "tryAcquire":
+-              result = activity.tryAcquire({
+-                ownerRef: String(params.ownerRef ?? ""),
+-                requestId: String(params.requestId ?? ""),
+-              });
+-              break;
+-            case "release":
+-              result = { released: activity.release({ leaseId: String(params.leaseId ?? ""), token: String(params.token ?? "") }) };
+-              break;
+-            case "recoverRelease":
+-              result = activity.recoverRelease({ leaseId: String(params.leaseId ?? ""), requestId: String(params.requestId ?? "") });
+-              break;
+-            default:
+-              throw new Error(`unknown method: ${String(record.method)}`);
+-          }
+-          pi.events?.emit(activityReplyTopic(id), { v: 1, id, ok: true, result });
+-        } catch (error) {
+-          pi.events?.emit(activityReplyTopic(id), {
+-            v: 1,
+-            id,
+-            ok: false,
+-            error: { code: error instanceof ActivityError ? error.code : "INVALID_REQUEST", message: error instanceof Error ? error.message : String(error) },
+-          });
++  pi.events?.on(ACTIVITY_REQUEST, (raw: unknown) => {
++    void (async () => {
++      let id = "";
++      try {
++        if (raw === null || typeof raw !== "object") throw new Error("invalid request");
++        const record = raw as Record<string, unknown>;
++        id = typeof record.id === "string" ? record.id : "";
++        if (typeof record.method !== "string") throw new Error("method is required");
++        if (record.v !== 1) throw new Error("unsupported version");
++        const params = record.params !== null && typeof record.params === "object" ? record.params as Record<string, unknown> : {};
++        const activity = resolveActivity();
++        if (activity === undefined) throw new ActivityError("ACTIVITY_UNAVAILABLE", "execution activity is not enabled");
++        let result: unknown;
++        switch (record.method) {
++          case "hello":
++            result = { version: 1, generation: 1, methods: ["hello", "query", "tryAcquire", "release", "recoverRelease"] };
++            break;
++          case "query":
++            result = activity.query();
++            break;
++          case "tryAcquire":
++            result = activity.tryAcquire({
++              ownerRef: String(params.ownerRef ?? ""),
++              requestId: String(params.requestId ?? ""),
++            });
++            break;
++          case "release":
++            result = { released: activity.release({ leaseId: String(params.leaseId ?? ""), token: String(params.token ?? "") }) };
++            break;
++          case "recoverRelease":
++            result = activity.recoverRelease({ leaseId: String(params.leaseId ?? ""), requestId: String(params.requestId ?? "") });
++            break;
++          default:
++            throw new Error(`unknown method: ${String(record.method)}`);
+         }
+-      })();
+-    });
+-  }
++        pi.events?.emit(activityReplyTopic(id), { v: 1, id, ok: true, result });
++      } catch (error) {
++        pi.events?.emit(activityReplyTopic(id), {
++          v: 1,
++          id,
++          ok: false,
++          error: { code: error instanceof ActivityError ? error.code : "INVALID_REQUEST", message: error instanceof Error ? error.message : String(error) },
++        });
++      }
++    })();
++  });
+ 
+   pi.on("session_shutdown", () => gate.cancelAll());
+ }
+diff --git a/src/execution-activity.ts b/src/execution-activity.ts
+index 0ff0e33..69d4de6 100644
+--- a/src/execution-activity.ts
++++ b/src/execution-activity.ts
+@@ -52,7 +52,7 @@ export type LeaseGrant =
+   | { readonly granted: true; readonly leaseId: string; readonly token: string; readonly record: LeaseRecord }
+   | { readonly granted: false; readonly reason: "busy" | "lease_active" | "corrupt" };
+ 
+-export type ActivityErrorCode = "ACTIVITY_CORRUPT" | "LEASE_NOT_FOUND" | "LEASE_TOKEN" | "LEASE_ACTIVE" | "LEASE_CLEANUP_UNKNOWN";
++export type ActivityErrorCode = "ACTIVITY_CORRUPT" | "ACTIVITY_UNAVAILABLE" | "LEASE_NOT_FOUND" | "LEASE_TOKEN" | "LEASE_ACTIVE" | "LEASE_CLEANUP_UNKNOWN";
+ 
+ export class ActivityError extends Error {
+   readonly code: ActivityErrorCode;
+diff --git a/tests/extension-activity.test.ts b/tests/extension-activity.test.ts
+index 60e7337..df8be94 100644
+--- a/tests/extension-activity.test.ts
++++ b/tests/extension-activity.test.ts
+@@ -30,16 +30,16 @@ afterEach(() => {
+   rmSync(dir, { recursive: true, force: true });
+ });
+ 
+-function harness() {
++function harness(overrides: { getSettings?: () => unknown } = {}) {
+   const handlers = new Map<string, Handler>();
+   const tools: Array<{ name: string; execute: (...args: never[]) => Promise<unknown> }> = [];
+   const listeners = new Map<string, (payload: unknown) => void>();
+   const api = {
+     on(event: string, handler: Handler) { handlers.set(event, handler); },
+     registerFlag: vi.fn(),
+     registerTool: (tool: { name: string; execute: (...args: never[]) => Promise<unknown> }) => { tools.push(tool); },
+     getFlag: () => undefined,
+-    getSettings: () => ({}),
++    getSettings: overrides.getSettings ?? (() => ({})),
+     getAllTools: () => [{ name: "bash", sourceInfo: { path: "" } }],
+     events: {
+       on(topic: string, handler: (payload: unknown) => void) { listeners.set(topic, handler); },
+@@ -58,6 +58,28 @@ const ctx = {
+   ui: {},
+ } as unknown as ExtensionContext;
+ 
++it("loads when settings are unavailable and resolves activity lazily", async () => {
++  delete process.env.PI_APPROVAL_ACTIVITY;
++  let runtimeReady = false;
++  let settingsCalls = 0;
++  const { handlers } = harness({
++    getSettings: () => {
++      settingsCalls += 1;
++      if (!runtimeReady) throw new Error("Extension runtime not initialized");
++      return { approvalGate: { activity: true } };
++    },
++  });
++  expect(settingsCalls).toBe(0);
++  runtimeReady = true;
++  const result = await handlers.get("user_bash")?.({ command: "printf lazy-activity", cwd: "/tmp" }, ctx) as { operations?: { exec: (command: string, cwd: string, options: { env?: NodeJS.ProcessEnv }) => Promise<unknown> } };
++  expect(result.operations).toBeDefined();
++  const store = new ExecutionActivityStore(join(dir, "approval-gate", "activity"));
++  expect(store.query().busy).toBe(true);
++  const output = await result.operations?.exec("printf lazy-activity", "/tmp", { env: process.env, onData: () => undefined } as never);
++  expect(output).toMatchObject({ exitCode: 0 });
++  expect(store.query().busy).toBe(false);
++});
++
+ it("wraps the no-guard no-approval user_bash branch with activity and owns execution", async () => {
+   const { handlers } = harness();
+   const store = new ExecutionActivityStore(join(dir, "approval-gate", "activity"));

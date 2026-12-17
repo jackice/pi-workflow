@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-10T08:03:50.832Z",
+  "generatedAt": "2026-12-11T02:44:37.742Z",
   "packages": {
-    "workflow": "9a29438be252d4a038d3c0b22d34af93817d4dc9dba967da2845d84054284f86",
-    "subagents": "e27dd5ae75e552ebf4968ccc6faad60edd55f67b779f038f463f4ee9a1bfcb48",
+    "workflow": "a423981b73145f0c1fc12805031e6c2f15b08b331f276ef6a1623ccd7e65a5b6",
+    "subagents": "9de1e045dbb2f389bb0160265d20e4551e9cc9a8b3941d2fbc7c4688b6915969",
     "gate": "f3211f25922814a4f89d3b15ccaa92557c320e1772f03ce9bf3597c50581ac63"
   },
   "checks": {
@@ -10,9 +10,9 @@
     "chatPayloadInjected": true,
     "explicitTranslateNoRun": true,
     "pinnedChatNoRun": true,
-    "autoBugFixRun": true
+    "autoBugFixRun": false
   },
-  "allPassed": true,
+  "allPassed": false,
   "payloads": [
     {
       "prompt": "hello, explain this API",
@@ -28,7 +28,7 @@
     },
     {
       "prompt": "fix the broken parser",
-      "selected": "bug-fix"
+      "selected": "chat"
     }
   ],
   "evidence": {

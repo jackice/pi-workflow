@@ -1,0 +1,57 @@
+{
+  "schema": "h0-07-review@1",
+  "reviewer": "H0HandoffReview",
+  "mode": "read-only",
+  "conclusion": "H0-01 可作为有条件接受的临时基线；H0-07 只能标记部分完成。P0=0。",
+  "findings": [
+    {
+      "id": "P1-1",
+      "severity": "P1",
+      "title": "H7 候选 commit 错标为 07d452f，实际 0.2.0 为 67729cd",
+      "location": "handoff-v24.md:31; manifest.json HF-01",
+      "verification": "git show 07d452f:package.json = 0.1.2; git show 67729cd:package.json = 0.2.0; expected-evidence.environment.subagentsHead = 67729cd",
+      "resolution": "candidate commit 改为 67729cd；注明 /private/tmp/h7-subagents-candidate 是 07d452f/0.1.2 的残留构建树，不是候选身份",
+      "status": "fixed"
+    },
+    {
+      "id": "P1-2",
+      "severity": "P1",
+      "title": "H0-07 缺少逐任务证据身份与消费者清单",
+      "location": "handoff-v24.md:18-25,42-51",
+      "verification": "计划 §10.4 要求每个已实施 H 任务的 commit/diff、evidence ID+hash、测试/运行入口，以及已有 YAML/session preference/journal/projection 消费者",
+      "resolution": "新增 §2.1 阶段证据身份表（证据 SHA-256/提交/入口）；新增 §4.1 消费者清单；C01–C12 增加 fixture 哈希；manifest 增加 cItems/consumers",
+      "status": "fixed"
+    },
+    {
+      "id": "P2-1",
+      "severity": "P2",
+      "title": "pi-subagents 脏状态漏记，冻结非原子",
+      "location": "manifest.json:61; migration-inventory.md:31; handoff-v24.md:10",
+      "verification": "首次扫描 0 项；复审时 5 项；refreeze 时 14 项（bun.lock、probes/scripts、tests/pty、UI-conformance fixtures）",
+      "resolution": "记录 0 -> 14 漂移与 dirtyEntries；generatedAt 改为 refreeze 时间并新增 firstScanAt/snapshotNote；H0 Exit 前复扫",
+      "status": "fixed"
+    },
+    {
+      "id": "P2-2",
+      "severity": "P2",
+      "title": "工具注册来源未冻结，11 只是目录条目",
+      "location": "manifest.json:310; migration-inventory.md:22",
+      "verification": "extensions 顶层 11 项，实际入口 9 个；安装包通过 package.json.pi.extensions 注册，清单未列",
+      "resolution": "新增 toolRegistrationSources：20 个安装包 pi 入口 + 9 个本地入口 SHA-256；实际工具名标 NOT_RUN（H0-03）",
+      "status": "fixed"
+    },
+    {
+      "id": "P2-3",
+      "severity": "P2",
+      "title": "C01–C12 映射未固定 fixture 与实际代码/包身份",
+      "location": "handoff-v24.md:55-68",
+      "verification": "原表只有源码/测试文件名，无 fixture hash、source commit、包版本",
+      "resolution": "manifest.cItems 增加每项 sources/fixtures+sha256/packageIdentity/v25Tasks/status；handoff §5 增加关键 fixture 哈希表",
+      "status": "fixed"
+    }
+  ],
+  "limits": [
+    "reviewer 未运行 Pi/构建/测试探针",
+    "H0-07 仍缺 input provenance、角色 digest、默认 Chat 注入、same-batch guard 实测"
+  ]
+}

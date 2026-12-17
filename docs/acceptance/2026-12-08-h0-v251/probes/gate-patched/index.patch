@@ -1,0 +1,17 @@
+--- /Users/jackice/dev/src/github.com/jackice/pi-approval-gate/index.ts	2026-12-08 09:17:42.070337261 +0800
++++ /tmp/gate-h0-patched/index.ts	2026-12-08 23:02:03.539626805 +0800
+@@ -66,7 +66,13 @@
+   const timeoutMs = () =>
+     numberFlag(pi, "approval-timeout-ms", "PI_APPROVAL_TIMEOUT_MS", DEFAULT_TIMEOUT_MS);
+   const gate = new ApprovalGate({ timeoutMs, maxPending: MAX_PENDING });
+-  const activityEnabled = (): boolean => process.env.PI_APPROVAL_ACTIVITY === "1" || approvalGateSettings(pi) !== undefined && (approvalGateSettings(pi) as { activity?: unknown }).activity === true;
++  const activityEnabled = (): boolean => {
++    try {
++      return process.env.PI_APPROVAL_ACTIVITY === "1" || (approvalGateSettings(pi) as { activity?: unknown } | undefined)?.activity === true;
++    } catch {
++      return process.env.PI_APPROVAL_ACTIVITY === "1";
++    }
++  };
+   const activity = activityEnabled()
+     ? new ExecutionActivityStore(path.join(process.env.PI_CODING_AGENT_DIR ?? path.join(homedir(), ".pi", "agent"), "approval-gate", "activity"))
+     : undefined;

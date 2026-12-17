@@ -1,0 +1,41 @@
+{
+  "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/user-bash-lease-blocked-83712-1796743132678",
+  "name": "user-bash-lease-blocked",
+  "ok": true,
+  "blocked": true,
+  "markerExists": false,
+  "response": {
+    "id": "lease-bash-1",
+    "type": "response",
+    "command": "bash",
+    "success": true,
+    "data": {
+      "output": "Blocked: managed quiescence lease is active; retry after it is released.",
+      "exitCode": 1,
+      "cancelled": true,
+      "truncated": false
+    }
+  },
+  "events": [
+    {
+      "ms": 142,
+      "event": "extension_load"
+    },
+    {
+      "ms": 163,
+      "event": "faux_registered"
+    },
+    {
+      "ms": 163,
+      "event": "extension_ready"
+    },
+    {
+      "ms": 191,
+      "event": "session_start"
+    },
+    {
+      "ms": 704,
+      "event": "user_bash"
+    }
+  ]
+}
