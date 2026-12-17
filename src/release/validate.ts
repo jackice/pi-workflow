@@ -86,11 +86,50 @@ function hashFile(file: string): string {
   return createHash('sha256').update(readFileSync(file)).digest('hex');
 }
 
+function hasFalseCheck(value: unknown): boolean {
+  if (value === null || typeof value !== 'object') return false;
+  if (Array.isArray(value)) return value.some(hasFalseCheck);
+  for (const entry of Object.values(value)) {
+    if (entry === false) return true;
+    if (hasFalseCheck(entry)) return true;
+  }
+  return false;
+}
+
+function sourcePositive(body: unknown): boolean {
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) return true;
+  const record = body as Record<string, unknown>;
+  if (record.allPassed === false || record.ok === false || record.status === 'FAIL' || record.status === 'NOT_RUN') return false;
+  if (typeof record.passed === 'number' && typeof record.total === 'number' && (record.total <= 0 || record.passed !== record.total)) return false;
+  return true;
+}
+
+function reviewSummaryValid(docsRoot: string, summary: unknown): string[] {
+  const reasons: string[] = [];
+  if (summary === null || typeof summary !== 'object' || Array.isArray(summary)) return ['REVIEW_SUMMARY_INVALID'];
+  const record = summary as { reviewers?: unknown };
+  const reviewers = Array.isArray(record.reviewers) ? record.reviewers as Array<{ name?: unknown; verdict?: unknown; file?: unknown; sha256?: unknown }> : [];
+  if (reviewers.length < 4) reasons.push('REVIEW_SUMMARY_INSUFFICIENT');
+  const names = new Set<string>();
+  for (const reviewer of reviewers) {
+    if (typeof reviewer.name !== 'string' || reviewer.name.length === 0 || names.has(reviewer.name)) reasons.push('REVIEWER_IDENTITY_INVALID');
+    else names.add(reviewer.name);
+    if (reviewer.verdict !== 'READY') reasons.push(`REVIEWER_NOT_READY:${String(reviewer.name)}`);
+    if (typeof reviewer.file !== 'string' || reviewer.file.includes('..') || path.isAbsolute(reviewer.file)) reasons.push('REVIEW_FILE_INVALID');
+    else {
+      const file = path.join(docsRoot, reviewer.file);
+      if (!existsSync(file)) reasons.push(`REVIEW_FILE_MISSING:${reviewer.file}`);
+      else if (reviewer.sha256 !== hashFile(file)) reasons.push(`REVIEW_FILE_HASH_MISMATCH:${reviewer.file}`);
+    }
+  }
+  return reasons;
+}
+
 const CANDIDATE_REQUIRED: readonly string[] = [
   'H7-01', 'H7-02', 'H7-03',
   ...Array.from({ length: 36 }, (_, index) => `A${String(index + 1).padStart(2, '0')}`),
   ...Array.from({ length: 25 }, (_, index) => `ARC${String(index + 1).padStart(2, '0')}`),
-  'HC09',
+  ...Array.from({ length: 10 }, (_, index) => `HC${String(index + 1).padStart(2, '0')}`),
   ...Array.from({ length: 15 }, (_, index) => `UI${String(index + 1).padStart(2, '0')}`),
   ...Array.from({ length: 24 }, (_, index) => `V${String(index + 1).padStart(2, '0')}`),
 ];
@@ -143,9 +182,30 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
       }
       const record = body as {
         binding?: { candidateHead?: unknown; workflowTarballSha256?: unknown; workflowBundleSha256?: unknown; subagentsBundleSha256?: unknown; gateSha256?: unknown };
-        candidateHead?: unknown; allPassed?: unknown; ok?: unknown; passed?: unknown; total?: unknown;
+        candidateHead?: unknown; allPassed?: unknown; ok?: unknown; passed?: unknown; total?: unknown; status?: unknown;
         builds?: { workflowBundleSha256?: unknown; subagentsBundleSha256?: unknown; gateBundleSha256?: unknown };
+        checks?: unknown; review?: { verdict?: unknown }; sourceEvidence?: Array<{ path?: unknown; sha256?: unknown }>;
+        reviewers?: unknown; reviewSummary?: unknown;
       };
+      if (record.checks !== undefined && hasFalseCheck(record.checks)) blockers.push(`${item.id}:EVIDENCE_CHECKS_FAILED:${evidence.path}`);
+      if (record.review !== undefined && record.review !== null && typeof record.review === 'object' && typeof record.review.verdict === 'string' && !['pass', 'reviewed', 'READY'].includes(record.review.verdict)) blockers.push(`${item.id}:EVIDENCE_REVIEW_FAILED:${evidence.path}`);
+      if (Array.isArray(record.sourceEvidence)) {
+        if (record.sourceEvidence.length === 0) blockers.push(`${item.id}:SOURCE_EVIDENCE_EMPTY:${evidence.path}`);
+        for (const source of record.sourceEvidence) {
+          if (typeof source.path !== 'string' || source.path.includes('..') || path.isAbsolute(source.path)) { blockers.push(`${item.id}:SOURCE_EVIDENCE_UNSAFE:${evidence.path}`); continue; }
+          const sourceFile = path.join(input.docsRoot, source.path);
+          if (!existsSync(sourceFile)) { blockers.push(`${item.id}:SOURCE_EVIDENCE_MISSING:${source.path}`); continue; }
+          if (hashFile(sourceFile) !== source.sha256) blockers.push(`${item.id}:SOURCE_EVIDENCE_HASH_MISMATCH:${source.path}`);
+          if (sourceFile.endsWith('.json')) {
+            try {
+              const sourceBody = JSON.parse(readFileSync(sourceFile, 'utf8'));
+              if (!sourcePositive(sourceBody)) blockers.push(`${item.id}:SOURCE_EVIDENCE_FAILED:${source.path}`);
+            } catch { blockers.push(`${item.id}:SOURCE_EVIDENCE_INVALID_JSON:${source.path}`); }
+          }
+        }
+      } else if (body !== null && typeof body === 'object' && 'sourceEvidence' in (body as Record<string, unknown>)) {
+        blockers.push(`${item.id}:SOURCE_EVIDENCE_INVALID:${evidence.path}`);
+      }
       const environment = input.manifest.environment as unknown as {
         workflowHead?: string;
         bundles?: { workflow?: string; subagents?: string; gate?: string };
@@ -173,11 +233,45 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
       if (typeof environment.bundles?.subagents === 'string' && subagentsDigest !== undefined && subagentsDigest !== environment.bundles.subagents) blockers.push(`${item.id}:EVIDENCE_SUBAGENTS_BUNDLE_MISMATCH:${evidence.path}`);
       if (typeof environment.bundles?.gate === 'string' && gateDigest !== undefined && gateDigest !== environment.bundles.gate) blockers.push(`${item.id}:EVIDENCE_GATE_MISMATCH:${evidence.path}`);
       if (enforced && (subagentsDigest === undefined || gateDigest === undefined)) blockers.push(`${item.id}:EVIDENCE_BUNDLE_UNBOUND:${evidence.path}`);
-      if (item.id === 'H7-02') {
-        if (tarballDigest === undefined) blockers.push(`H7-02:EVIDENCE_TARBALL_UNBOUND:${evidence.path}`);
-        else if (typeof expectedTarball === 'string' && tarballDigest !== expectedTarball) blockers.push(`H7-02:EVIDENCE_TARBALL_MISMATCH:${evidence.path}`);
+      if (enforced) {
+        if (tarballDigest === undefined) blockers.push(`${item.id}:EVIDENCE_TARBALL_UNBOUND:${evidence.path}`);
+        else if (typeof expectedTarball === 'string' && tarballDigest !== expectedTarball) blockers.push(`${item.id}:EVIDENCE_TARBALL_MISMATCH:${evidence.path}`);
       }
     }
+  }
+  const h7_02 = included.find((item) => item.id === 'H7-02');
+  if (h7_02?.status === 'PASS') {
+    const paths = (h7_02.evidence ?? []).map((entry) => entry.path);
+    const requiredSurfaces = ['feature', 'bug', 'complex', 'chat-plan', 'managed-writing', 'managed-investigation', 'abnormal', 'dual-pass', 'dual-conflict', 'host-dual-pass', 'host-conflict', 'long-check', 'routing/openai-codex-gpt-6-luna.json', 'routing/openai-codex-gpt-6-1-sol.json', 'a27-slo.json'];
+    for (const surface of requiredSurfaces) {
+      if (!paths.some((entry) => entry.includes(surface))) blockers.push(`H7-02:SURFACE_MISSING:${surface}`);
+    }
+  }
+  for (const id of ['H7-03', 'H7-04', 'A32', 'V24']) {
+    const item = included.find((entry) => entry.id === id);
+    if (item?.status !== 'PASS') continue;
+    let found = false;
+    for (const ref of item.evidence ?? []) {
+      if (!ref.path.endsWith('.json')) continue;
+      const file = path.join(input.docsRoot, ref.path);
+      if (!existsSync(file)) continue;
+      try {
+        const body = JSON.parse(readFileSync(file, 'utf8')) as { reviewers?: unknown; reviewSummary?: unknown };
+        if (Array.isArray(body.reviewers)) {
+          found = true;
+          for (const reason of reviewSummaryValid(input.docsRoot, body)) blockers.push(`${id}:${reason}`);
+        } else if (typeof body.reviewSummary === 'string') {
+          found = true;
+          const summaryFile = path.join(input.docsRoot, body.reviewSummary);
+          if (!existsSync(summaryFile)) blockers.push(`${id}:REVIEW_SUMMARY_MISSING:${body.reviewSummary}`);
+          else {
+            try { for (const reason of reviewSummaryValid(input.docsRoot, JSON.parse(readFileSync(summaryFile, 'utf8')))) blockers.push(`${id}:${reason}`); }
+            catch { blockers.push(`${id}:REVIEW_SUMMARY_INVALID_JSON`); }
+          }
+        }
+      } catch { /* invalid JSON already reported */ }
+    }
+    if (!found) blockers.push(`${id}:REVIEW_SUMMARY_MISSING`);
   }
   const h7_01 = included.find((item) => item.id === 'H7-01');
   const bindingEnvironment = input.manifest.environment as unknown as {
@@ -185,7 +279,7 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
     bundles?: { workflow?: unknown; subagents?: unknown; gate?: unknown };
     candidate?: { workflow?: { sha256?: unknown } };
   };
-  if (h7_01?.status === 'PASS' && (bindingEnvironment.workflowHead !== undefined || bindingEnvironment.bundles !== undefined)) {
+  if (h7_01?.status === 'PASS' && (input.phase !== 'preflight' || bindingEnvironment.workflowHead !== undefined || bindingEnvironment.bundles !== undefined)) {
     const refs = h7_01.evidence ?? [];
     let bindingPath: string | undefined;
     let bindingBody: { binding?: Record<string, unknown>; artifacts?: unknown; allPassed?: unknown } | undefined;
@@ -213,6 +307,22 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
       if (binding.gateSha256 !== bindingEnvironment.bundles?.gate) blockers.push('H7-01:EVIDENCE_GATE_MISMATCH');
       if (bindingBody.allPassed !== true) blockers.push('H7-01:EVIDENCE_BINDING_FAILED');
       const artifacts = Array.isArray(bindingBody.artifacts) ? bindingBody.artifacts as Array<{ path?: unknown; sha256?: unknown }> : [];
+      const requiredArtifacts = ['architecture.json', 'performance.json', 'performance.exit', 'workflow-tests.log', 'workflow-tests.exit', 'workflow-tsc.log', 'workflow-tsc.exit', 'subagents-tests.log', 'subagents-tests.exit', 'subagents-tsc.log', 'subagents-tsc.exit'];
+      for (const name of requiredArtifacts) {
+        const artifact = artifacts.find((entry) => typeof entry.path === 'string' && entry.path.endsWith(`/preflight/${name}`));
+        if (artifact === undefined) blockers.push(`H7-01:EVIDENCE_ARTIFACT_MISSING:${name}`);
+        else if (typeof artifact.path === 'string') {
+          const artifactFile = path.join(input.docsRoot, artifact.path);
+          if (!existsSync(artifactFile)) blockers.push(`H7-01:EVIDENCE_ARTIFACT_FILE_MISSING:${artifact.path}`);
+          else if (artifact.sha256 !== hashFile(artifactFile)) blockers.push(`H7-01:EVIDENCE_ARTIFACT_HASH_MISMATCH:${artifact.path}`);
+        }
+      }
+      for (const artifact of artifacts) {
+        if (typeof artifact.path !== 'string' || artifact.path.includes('..') || path.isAbsolute(artifact.path)) { blockers.push('H7-01:EVIDENCE_ARTIFACT_UNSAFE'); continue; }
+        const artifactFile = path.join(input.docsRoot, artifact.path);
+        if (!existsSync(artifactFile)) blockers.push(`H7-01:EVIDENCE_ARTIFACT_FILE_MISSING:${artifact.path}`);
+        else if (artifact.sha256 !== hashFile(artifactFile)) blockers.push(`H7-01:EVIDENCE_ARTIFACT_HASH_MISMATCH:${artifact.path}`);
+      }
       for (const ref of refs) {
         if (ref.path === bindingPath) continue;
         const artifact = artifacts.find((entry) => entry.path === ref.path);

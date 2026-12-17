@@ -32,7 +32,8 @@ const h0Path = path.join(docsRoot, '2026-12-07-h0/expected-evidence.json');
 const h0 = JSON.parse(readFileSync(h0Path, 'utf8'));
 const h0CandidateIds = h0.ids.filter((entry) => entry.evidencePhase === 'candidate').map((entry) => entry.id);
 const vIds = Array.from({ length: 24 }, (_, index) => `V${String(index + 1).padStart(2, '0')}`);
-const candidateIds = [...new Set([...h0CandidateIds, ...vIds])];
+const hcIds = Array.from({ length: 10 }, (_, index) => `HC${String(index + 1).padStart(2, '0')}`);
+const candidateIds = [...new Set([...h0CandidateIds, ...hcIds, ...vIds])];
 
 const exists = (relative) => existsSync(path.join(docsRoot, relative));
 const refs = (paths) => paths.filter(exists).map((relative) => ({ path: relative, sha256: sha256File(path.join(docsRoot, relative)) }));
@@ -64,6 +65,7 @@ const sourceFor = (id) => {
   if (id === 'A35') return ['2026-12-11-h5/projection/result.json', '2026-12-11-h5/ui/a25-a35.md'];
   if (id === 'A36') return ['2026-12-11-h4/fanout-dispatch/result.json', '2026-12-11-h4/h4-04.md'];
   if (id.startsWith('ARC')) return ['2026-12-11-h7/preflight/architecture.json', '2026-12-11-h6/preflight.json'];
+  if (/^HC0[1-8]$|^HC10$/u.test(id)) return ['2026-12-11-h7/h7-02/d2-feature/result.json', '2026-12-11-h7/h7-02/d2-bug/result.json', '2026-12-11-h7/h7-02/abnormal/result.json', '2026-12-11-h7/h7-02/long-check/result.json', '2026-12-11-h7/h7-02/host-conflict/result.json'];
   if (id === 'HC09' || id.startsWith('UI')) return ['2026-12-11-h5/ui/matrix.md', '2026-12-11-h5/ui/result.json'];
   if (/^V(?:0[1-9]|1[0-3])$/u.test(id)) return ['2026-12-10-h2/h2-06-exit.md', '2026-12-11-h5/h5-05.md', '2026-12-11-h5/h5-05/paired-bench.json', '2026-12-10-h2/v10-v12/result.json', '2026-12-10-h2/v11-v13/result.json', '2026-12-10-h2/v12-reverse/result.json', '2026-12-10-h2/v20-ab/result.json'];
   if (/^V(?:1[4-9]|2[0-2])$/u.test(id)) return ['2026-12-10-h1-exit/h1-exit.md', '2026-12-10-h3/h3-exit-summary.md', '2026-12-11-h4/h4-exit-summary.md', '2026-12-11-h5/h5-05.md', '2026-12-11-h5/performance/current.json', '2026-12-11-h5/performance/long-300.json', '2026-12-11-h5/ui/gallery-ansi.txt'];
@@ -75,11 +77,28 @@ const denominatorDir = path.join(h7Root, 'candidate/denominator');
 mkdirSync(denominatorDir, { recursive: true });
 const pending = new Set(['A32', 'V24']);
 const denominatorRefs = new Map();
+const denominatorStatus = new Map();
+const sourceOk = (ref) => {
+  if (!ref.path.endsWith('.json')) return true;
+  try {
+    const body = JSON.parse(readFileSync(path.join(docsRoot, ref.path), 'utf8'));
+    if (body === null || typeof body !== 'object' || Array.isArray(body)) return true;
+    if (body.allPassed === false || body.ok === false || body.status === 'FAIL' || body.status === 'NOT_RUN') return false;
+    if (typeof body.passed === 'number' && typeof body.total === 'number' && (body.total <= 0 || body.passed !== body.total)) return false;
+    if (body.checks !== undefined) {
+      const walk = (value) => value !== null && typeof value === 'object' && Object.values(value).some((entry) => entry === false || walk(entry));
+      if (walk(body.checks)) return false;
+    }
+    return true;
+  } catch { return false; }
+};
 for (const id of candidateIds) {
   if (pending.has(id)) continue;
   const sourceEvidence = refs(sourceFor(id));
   if (sourceEvidence.length === 0) throw new Error(`NO_SOURCE_EVIDENCE:${id}`);
-  const record = { version: 1, id, status: 'PASS', binding, allPassed: true, sourceEvidence };
+  const passed = sourceEvidence.every(sourceOk);
+  denominatorStatus.set(id, passed ? 'PASS' : 'FAIL');
+  const record = { version: 1, id, status: passed ? 'PASS' : 'FAIL', binding, allPassed: passed, sourceEvidence };
   const relative = `2026-12-11-h7/candidate/denominator/${id}.json`;
   const file = path.join(docsRoot, relative);
   writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`);
@@ -94,6 +113,16 @@ if (h7_01?.evidence) {
   const bindingRef = '2026-12-11-h7/preflight/h7-01-binding.json';
   if (existsSync(path.join(docsRoot, bindingRef)) && !h7_01.evidence.some((entry) => entry.path === bindingRef)) {
     h7_01.evidence.push({ path: bindingRef, sha256: sha256File(path.join(docsRoot, bindingRef)) });
+  }
+  if (existsSync(path.join(docsRoot, bindingRef))) {
+    try {
+      const bindingRecord = JSON.parse(readFileSync(path.join(docsRoot, bindingRef), 'utf8'));
+      for (const artifact of bindingRecord.artifacts ?? []) {
+        if (typeof artifact.path === 'string' && !h7_01.evidence.some((entry) => entry.path === artifact.path)) {
+          h7_01.evidence.push({ path: artifact.path, sha256: sha256File(path.join(docsRoot, artifact.path)) });
+        }
+      }
+    } catch { /* validator 会报告 binding JSON 错误 */ }
   }
 }
 const h7_02 = existing.get('H7-02');
@@ -123,7 +152,8 @@ for (const id of candidateIds) {
     items.push({ id, phase: 'candidate', requiredAt: id === 'A32' ? 'H7-03' : 'H7-03', status: 'NOT_RUN', reason: 'independent_review_pending', evidence: null });
     continue;
   }
-  items.push({ id, phase: 'candidate', requiredAt: id === 'A32' ? 'H7-03' : 'H7-03', status: 'PASS', evidence: denominatorRefs.get(id) });
+  const status = denominatorStatus.get(id) ?? 'FAIL';
+  items.push({ id, phase: 'candidate', requiredAt: id === 'A32' ? 'H7-03' : 'H7-03', status, evidence: denominatorRefs.get(id) });
 }
 for (const item of items) {
   for (const evidence of item.evidence ?? []) {
@@ -143,8 +173,9 @@ for (const entry of h0.ids) {
     entry.reason = 'independent_review_pending';
     entry.evidence = [];
   } else if (ref) {
-    entry.status = 'PASS';
-    delete entry.reason;
+    entry.status = denominatorStatus.get(entry.id) ?? 'FAIL';
+    if (entry.status === 'PASS') delete entry.reason;
+    else entry.reason = 'source_evidence_failed';
     entry.evidence = ref.map((item) => ({ path: `../${item.path}`, sha256: item.sha256 }));
   }
 }

@@ -125,3 +125,42 @@ test('[H7-01] missing required phase IDs fail closed', () => {
     assert.ok(validateRelease({ manifest: duplicate, docsRoot: env.docs, phase: 'preflight' }).blockers.includes('H7-01:DUPLICATE'));
   } finally { env.cleanup(); }
 });
+test('[H7-07] aggregate review evidence cannot satisfy H7-03', () => {
+  const env = setup();
+  try {
+    const review = { binding: { candidateHead: 'a'.repeat(40), workflowTarballSha256: '1'.repeat(64), workflowBundleSha256: '2'.repeat(64), subagentsBundleSha256: '3'.repeat(64), gateSha256: '4'.repeat(64) }, allPassed: true, reviewers: [{ name: 'one', verdict: 'READY', file: 'review.txt', sha256: '0'.repeat(64) }] };
+    writeFileSync(path.join(env.docs, 'review.json'), `${JSON.stringify(review)}\n`);
+    writeFileSync(path.join(env.docs, 'review.txt'), 'READY\n');
+    const sha = createHash('sha256').update(readFileSync(path.join(env.docs, 'review.json'))).digest('hex');
+    const manifest: ReleaseManifest = { ...env.manifest, items: [{ id: 'H7-03', phase: 'candidate', requiredAt: 'H7-03', status: 'PASS', evidence: [{ path: 'review.json', sha256: sha }] }] };
+    const result = validateRelease({ manifest, docsRoot: env.docs, phase: 'candidate' });
+    assert.ok(result.blockers.some((blocker) => blocker.startsWith('H7-03:REVIEW_SUMMARY_INSUFFICIENT')));
+    assert.ok(result.blockers.some((blocker) => blocker.startsWith('H7-03:REVIEW_FILE_HASH_MISMATCH')));
+  } finally { env.cleanup(); }
+});
+
+test('[H7-07] denominator source evidence failure is rejected', () => {
+  const env = setup();
+  try {
+    writeFileSync(path.join(env.docs, 'failed-source.json'), '{"allPassed":false}\n');
+    const sourceSha = createHash('sha256').update(readFileSync(path.join(env.docs, 'failed-source.json'))).digest('hex');
+    const wrapper = { binding: { candidateHead: 'a'.repeat(40), workflowTarballSha256: '1'.repeat(64), workflowBundleSha256: '2'.repeat(64), subagentsBundleSha256: '3'.repeat(64), gateSha256: '4'.repeat(64) }, allPassed: true, sourceEvidence: [{ path: 'failed-source.json', sha256: sourceSha }] };
+    writeFileSync(path.join(env.docs, 'a01.json'), `${JSON.stringify(wrapper)}\n`);
+    const sha = createHash('sha256').update(readFileSync(path.join(env.docs, 'a01.json'))).digest('hex');
+    const manifest: ReleaseManifest = { ...env.manifest, items: [{ id: 'A01', phase: 'candidate', requiredAt: 'H7-03', status: 'PASS', evidence: [{ path: 'a01.json', sha256: sha }] }] };
+    const result = validateRelease({ manifest, docsRoot: env.docs, phase: 'candidate' });
+    assert.ok(result.blockers.includes('A01:SOURCE_EVIDENCE_FAILED:failed-source.json'));
+  } finally { env.cleanup(); }
+});
+
+test('[H7-07] H7-02 nested checks false is rejected', () => {
+  const env = setup();
+  try {
+    const resultBody = { binding: { candidateHead: 'a'.repeat(40), workflowTarballSha256: '1'.repeat(64), workflowBundleSha256: '2'.repeat(64), subagentsBundleSha256: '3'.repeat(64), gateSha256: '4'.repeat(64) }, allPassed: true, checks: { all: true, nested: { failed: false } } };
+    writeFileSync(path.join(env.docs, 'h7-02.json'), `${JSON.stringify(resultBody)}\n`);
+    const sha = createHash('sha256').update(readFileSync(path.join(env.docs, 'h7-02.json'))).digest('hex');
+    const manifest: ReleaseManifest = { ...env.manifest, items: [{ id: 'H7-02', phase: 'candidate', requiredAt: 'H7-02', status: 'PASS', evidence: [{ path: 'h7-02.json', sha256: sha }] }] };
+    const result = validateRelease({ manifest, docsRoot: env.docs, phase: 'candidate' });
+    assert.ok(result.blockers.includes('H7-02:EVIDENCE_CHECKS_FAILED:h7-02.json'));
+  } finally { env.cleanup(); }
+});

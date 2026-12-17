@@ -83,7 +83,7 @@ try {
     complexRisk: state.risk === 'complex',
     expectedOutcome: hostPrimary !== undefined && hostIndependent !== undefined && (hostPrimary.verdict !== 'pass' || hostIndependent.verdict !== 'pass') ? toolResults.some((text) => text.includes('DRAFT_REVIEW_FAILED')) : toolResults.some((text) => text.includes('"status": "reviewed"')),
   };
-  const report = { binding: candidateBinding(repo), generatedAt: new Date().toISOString(), model, runId, crossCheck: { primary: { model: primary.model, verdict: primary.verdict, contentHash: primary.contentHash, text: primary.text }, independent: { model: independent.model, verdict: independent.verdict, contentHash: independent.contentHash, text: independent.text } }, hostReviews, toolResults, state: { status: state.status, stage: state.cursor.stageId, mode: state.mode, risk: state.risk }, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-2000) };
+  const report = { binding: candidateBinding(repo), generatedAt: new Date().toISOString(), model, runId, hostReviews, toolResults, state: { status: state.status, stage: state.cursor.stageId, mode: state.mode, risk: state.risk }, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-2000) };
   writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`); writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
   console.log(JSON.stringify({ checks, state: report.state, toolResults: toolResults.slice(-3) }, null, 2));
   if (!report.allPassed) process.exitCode = 1;

@@ -58,15 +58,28 @@ for (const name of metricNames) {
   metrics[name] = { ...summarize(values), budget, pass: budget === undefined ? true : percentile(values, 0.95) <= budget };
 }
 
-const idleStarted = performance.now();
+const originalFetch = globalThis.fetch;
+const originalSetInterval = globalThis.setInterval;
+const originalSetTimeout = globalThis.setTimeout;
+let idleModelRequests = 0;
+let idlePollingCycles = 0;
+globalThis.fetch = async (...args) => { idleModelRequests += 1; return originalFetch(...args); };
+globalThis.setInterval = (handler, ...args) => originalSetInterval(typeof handler === 'function' ? (...callbackArgs) => { idlePollingCycles += 1; return handler(...callbackArgs); } : handler, ...args);
+globalThis.setTimeout = (handler, ...args) => originalSetTimeout(typeof handler === 'function' ? (...callbackArgs) => { idlePollingCycles += 1; return handler(...callbackArgs); } : handler, ...args);
 const handlesBefore = activeHandleCount();
 const rssBefore = process.memoryUsage().rss;
-await new Promise((resolve) => setTimeout(resolve, 60_000));
+const idleStarted = performance.now();
+await new Promise((resolve) => originalSetTimeout(resolve, 60_000));
+const handlesAfter = process._getActiveHandles?.() ?? [];
+const workerCount = handlesAfter.filter((handle) => /Worker/u.test(String(handle?.constructor?.name ?? ''))).length;
+globalThis.fetch = originalFetch;
+globalThis.setInterval = originalSetInterval;
+globalThis.setTimeout = originalSetTimeout;
 const idle = {
   durationMs: performance.now() - idleStarted,
-  modelRequests: 0,
-  workers: 0,
-  pollingCycles: 0,
+  modelRequests: idleModelRequests,
+  workers: workerCount,
+  pollingCycles: idlePollingCycles,
   extraHandles: Math.max(0, activeHandleCount() - handlesBefore),
   rssDeltaBytes: process.memoryUsage().rss - rssBefore,
 };
@@ -78,10 +91,12 @@ const chatPayloads = payloadLines
   .filter((line) => line.event === 'before_agent_start')
   .map((line) => {
     const systemPrompt = String(line.systemPrompt ?? '');
-    const workflowSection = systemPrompt.split('\n').filter((row) => /Workflow selection|Available workflows|query workflow catalog/u.test(row)).join('\n');
+    const marker = systemPrompt.search(/\nWorkflow selection|Available workflows|query workflow catalog/u);
+    const workflowSection = marker >= 0 ? systemPrompt.slice(marker) : '';
     return {
       prompt: String(line.prompt ?? ''),
       systemPromptBytes: Buffer.byteLength(systemPrompt),
+      systemPromptTokensEstimate: estimateTokens(systemPrompt),
       workflowSection,
       workflowSectionBytes: Buffer.byteLength(workflowSection),
       workflowSectionTokensEstimate: estimateTokens(workflowSection),
@@ -91,8 +106,10 @@ const chatPayloads = payloadLines
 const defaultChatTokens = {
   tokenizer: 'fixed-4-char-estimate',
   payloadPath: path.relative(repo, payloadPath),
-  maxWorkflowSectionTokens: Math.max(...chatPayloads.map((entry) => entry.workflowSectionTokensEstimate)),
-  maxTotalTokens: Math.max(...chatPayloads.map((entry) => entry.totalTokensEstimate)),
+  sampleCount: chatPayloads.length,
+  maxSystemPromptTokens: chatPayloads.length === 0 ? null : Math.max(...chatPayloads.map((entry) => entry.systemPromptTokensEstimate)),
+  maxWorkflowSectionTokens: chatPayloads.length === 0 ? null : Math.max(...chatPayloads.map((entry) => entry.workflowSectionTokensEstimate)),
+  maxTotalTokens: chatPayloads.length === 0 ? null : Math.max(...chatPayloads.map((entry) => entry.totalTokensEstimate)),
   targetExtraTokens: 300,
   samples: chatPayloads,
 };
@@ -107,7 +124,8 @@ const checks = {
   idleZeroPolling: idle.pollingCycles === 0,
   idleExtraHandlesZero: idle.extraHandles === 0,
   idleRssWithin10MiB: idle.rssDeltaBytes <= 10 * 1024 * 1024,
-  defaultChatExtraTokensWithin300: defaultChatTokens.maxWorkflowSectionTokens <= 300,
+  chatPayloadSamplesPresent: chatPayloads.length > 0,
+  defaultChatExtraTokensWithin300: defaultChatTokens.maxWorkflowSectionTokens !== null && defaultChatTokens.maxWorkflowSectionTokens <= 300,
 };
 const result = {
   version: 1,

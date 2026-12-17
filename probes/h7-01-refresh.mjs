@@ -37,13 +37,10 @@ const architecture = {
 writeFileSync(path.join(out, 'architecture.json'), `${JSON.stringify(architecture, null, 2)}\n`);
 const performance = { ...(await runBenchmark({})), binding };
 writeFileSync(path.join(out, 'performance.json'), `${JSON.stringify(performance, null, 2)}\n`);
-const artifactNames = [
-  'architecture.json', 'performance.json',
-  'workflow-tests.log', 'workflow-tests.exit', 'workflow-tsc.log', 'workflow-tsc.exit',
-  'subagents-tests.log', 'subagents-tests.exit', 'subagents-tsc.log', 'subagents-tsc.exit',
-];
-const artifacts = artifactNames
-  .filter((name) => existsSync(path.join(out, name)))
+writeFileSync(path.join(out, 'performance.exit'), `${performance.pass ? '0' : '1'}\n`);
+const artifacts = readdirSync(out)
+  .filter((name) => name !== 'h7-01-binding.json')
+  .sort()
   .map((name) => ({ path: path.relative(docsRoot, path.join(out, name)), sha256: sha256File(path.join(out, name)) }));
 const bindingRecord = {
   version: 1,
