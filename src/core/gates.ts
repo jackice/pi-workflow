@@ -169,9 +169,9 @@ export function evaluateGate(gate: GateId, context: GateContext): GateResult {
       const reasons = reviewValid(context.review, kind);
       if (reasons.includes('REVIEW_MISSING')) return blocked('G4', 'REVIEW_MISSING');
       if (context.stage?.kind === 'approval' && context.stage.target === 'draft') {
-        const approval = approvalDigest(context.approvals, 'draft');
-        if (approval === undefined) return blocked('G4', 'DRAFT_APPROVAL_MISSING');
-        if (context.review?.packageDigest !== approval || context.review?.currentPackageDigest !== approval) reasons.push('DRAFT_APPROVAL_DIGEST_MISMATCH');
+        const approvals = context.approvals ?? [];
+        if (!approvals.some((approval) => approval.kind === 'draft')) return blocked('G4', 'DRAFT_APPROVAL_MISSING');
+        if (!approvals.some((approval) => approval.kind === 'draft' && approval.targetDigest === context.review?.packageDigest && approval.targetDigest === context.review?.currentPackageDigest)) reasons.push('DRAFT_APPROVAL_DIGEST_MISMATCH');
       }
       return reasons.length === 0 ? pass('G4') : failed('G4', ...reasons);
     }
@@ -185,8 +185,7 @@ export function evaluateGate(gate: GateId, context: GateContext): GateResult {
         if (context.deliverable.state !== 'reviewed' && context.deliverable.state !== 'approved') return blocked('G5', 'DELIVERABLE_NOT_REVIEWED');
         if (context.run.risk === 'complex') {
           if (context.deliverable.state !== 'approved') return blocked('G5', 'DELIVERABLE_NOT_APPROVED');
-          const approval = approvalDigest(context.approvals, 'draft');
-          if (approval === undefined || approval !== context.deliverable.digest) return blocked('G5', 'DRAFT_APPROVAL_MISSING');
+          if (!(context.approvals ?? []).some((approval) => approval.kind === 'draft' && approval.targetDigest === context.deliverable?.digest)) return blocked('G5', 'DRAFT_APPROVAL_MISSING');
         }
         if ((context.pendingHandoffs ?? 0) > 0) return blocked('G5', 'HANDOFF_PENDING');
         if ((context.unknownExecutions ?? 0) > 0) return blocked('G5', 'EXECUTION_UNKNOWN');

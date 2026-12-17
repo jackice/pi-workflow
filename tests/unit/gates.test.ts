@@ -110,9 +110,11 @@ test('[H7-06] G4/G5 require explicit draft approval for complex writing', () => 
     run: writing,
     deliverable: { digest: 'p', state: 'approved' },
     integrations: [{ ...green, phase: 'integration', accessBinding: { leaseRef: 'l', claimRef: 'c', ownerRef: 'o', releaseConfirmed: true }, deliverableDigest: 'p' }],
-    approvals: [{ kind: 'draft', targetDigest: 'p' }],
+    approvals: [{ kind: 'draft', targetDigest: 'old' }, { kind: 'draft', targetDigest: 'p' }],
   });
   assert.equal(evaluateGate('G5', approved).status, 'pass');
+  const multipleApprovals = context({ run: writing, stage: { kind: 'approval', target: 'draft' }, approvals: [{ kind: 'draft', targetDigest: 'old' }, { kind: 'draft', targetDigest: 'p' }] });
+  assert.equal(evaluateGate('G4', multipleApprovals).status, 'pass');
 });
 
 test('[H2-04] G5 requires done tasks, integration, final review, final snapshot and no pending work', () => {
