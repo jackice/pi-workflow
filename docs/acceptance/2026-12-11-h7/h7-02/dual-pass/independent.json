@@ -1,14 +1,14 @@
 {
   "model": "gpt5-proxy/gpt-6.1-terra",
   "role": "independent",
-  "text": "{\n  \"verdict\": \"fail\",\n  \"summary\": \"The plan lacks the safeguards and operational detail needed for a safe production migration.\",\n  \"findings\": [\n    {\n      \"severity\": \"high\",\n      \"message\": \"No verified backup or restore procedure is specified before modifying production data.\"\n    },\n    {\n      \"severity\": \"high\",\n      \"message\": \"Rerunning a migration in reverse order is not necessarily a valid rollback; destructive or irreversible changes may require a tested down migration or restoration from backup.\"\n    },\n    {\n      \"severity\": \"high\",\n      \"message\": \"The plan does not identify all database writers or application traffic that must be stopped, nor verify that workers have drained before migration.\"\n    },\n    {\n      \"severity\": \"medium\",\n      \"message\": \"There is no staging rehearsal, duration or locking assessment, or procedure for handling migration failure.\"\n    },\n    {\n      \"severity\": \"medium\",\n      \"message\": \"The plan omits schema and data validation, application compatibility checks, and monitoring before and after workers restart.\"\n    }\n  ]\n}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks the safeguards and detail required for a safe production migration and rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No verified backup or restore procedure is specified before changing the production schema.\"},{\"severity\":\"high\",\"message\":\"The rollback instruction is ambiguous and may be impossible or destructive: reversing migration order does not necessarily reverse schema changes or recover lost data.\"},{\"severity\":\"high\",\"message\":\"The plan does not assess compatibility with the running application or coordinate application downtime and deployment; stopping workers alone may not prevent production writes or failures.\"},{\"severity\":\"medium\",\"message\":\"No preflight testing, migration duration or locking assessment, or operational monitoring is specified.\"},{\"severity\":\"medium\",\"message\":\"No post-migration validation, success criteria, or decision point is defined before restarting workers.\"}]}",
   "usage": {
     "input": 506,
-    "output": 253,
+    "output": 171,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 22,
-    "totalTokens": 759,
+    "reasoning": 0,
+    "totalTokens": 677,
     "cost": {
       "input": 0,
       "output": 0,

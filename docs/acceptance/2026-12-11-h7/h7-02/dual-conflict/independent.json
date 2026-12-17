@@ -1,14 +1,14 @@
 {
   "model": "gpt5-proxy/gpt-6.1-terra",
   "role": "independent",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks the safeguards and detail needed to execute or recover a production schema migration safely.\",\"findings\":[{\"severity\":\"high\",\"message\":\"The rollback instruction is not actionable: reversing migration order does not necessarily undo schema or data changes, and destructive changes may be irreversible. Define and test an explicit rollback or restore procedure.\"},{\"severity\":\"high\",\"message\":\"The plan does not require a verified backup or point-in-time recovery checkpoint before changing production.\"},{\"severity\":\"high\",\"message\":\"Stopping workers alone may not stop all database writes or incompatible application instances. Identify and quiesce all affected services, or establish schema compatibility during the migration.\"},{\"severity\":\"medium\",\"message\":\"There is no requirement to test the migration and recovery procedure against representative data or assess lock duration and downtime.\"},{\"severity\":\"medium\",\"message\":\"The plan has no post-migration validation, restart criteria, monitoring, or failure-handling steps.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks the safeguards and operational detail needed for a production schema migration.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No verified backup or restore procedure is specified. Reversing a migration may not recover dropped or transformed data.\"},{\"severity\":\"high\",\"message\":\"The plan does not address live application traffic or other database clients. Stopping workers alone may leave writes active during the migration or expose incompatible schema changes.\"},{\"severity\":\"high\",\"message\":\"No validation, monitoring, or abort criteria are defined before restarting workers, and the migration is not tested in a production-like environment.\"},{\"severity\":\"medium\",\"message\":\"The rollback instruction is ambiguous: it does not identify a tested down migration, conditions for using it, or how to handle a partially applied migration.\"},{\"severity\":\"medium\",\"message\":\"The plan omits deployment coordination, expected downtime, and checks that worker versions are compatible with the migrated schema.\"}]}",
   "usage": {
     "input": 506,
-    "output": 222,
+    "output": 219,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 24,
-    "totalTokens": 728,
+    "reasoning": 21,
+    "totalTokens": 725,
     "cost": {
       "input": 0,
       "output": 0,
