@@ -1,7 +1,7 @@
 {
   "version": 1,
   "schema": "h7-packed-sdd@1",
-  "model": "faux-h1/faux-1",
+  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
   "results": [
     {
       "name": "bug-fix-simple",
@@ -12,8 +12,8 @@
       "completed": [
         "task-a"
       ],
-      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-QUvWcG/subagents/runtime-v2/worktrees/817ccd30-ed8c-57f2-9264-a46d008b545f",
-      "resultFile": "result-1797228717325.json",
+      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-9BSjQq/subagents/runtime-v2/worktrees/240caae6-2e2f-5e80-b124-cc26c15fc7cc",
+      "resultFile": "result-1797474641100.json",
       "result": {
         "status": "completed",
         "reasons": [],
@@ -23,7 +23,7 @@
         "approvals": [
           {
             "kind": "scope",
-            "targetDigest": "f1157acadd22c91e4e7e3162834574fd86f31babe1c52c0cd537bb4bc92e3ca3",
+            "targetDigest": "6f1e2fd0ea52adecfcc5ce022d5efe884ef2b3b754cf381a1dd44f1f77f6b455",
             "revision": 1
           },
           {
@@ -53,41 +53,49 @@
               "exitCode": 0
             },
             "package": {
-              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-QUvWcG/workflows/v2/runs/b38a504a-9ad3-40a4-af84-84dbc4c441b8/sdd-evidence/07e7882f-4e46-400b-83ca-19f10050f3bf",
-              "digest": "3081a1303e66a039ffcd0dbc25c5d518effa4ea9393b4f7b9767a5ece79a6ea9"
+              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-9BSjQq/workflows/v2/runs/ffc6fed8-df19-4447-a45c-ed049b206aeb/sdd-evidence/f9358de3-4c19-47b6-97ce-1a080d7097da",
+              "digest": "a9a6f320c50d8db357dadcc7e46d25605d6ccccabb043d007f3bf283ec7d4b35"
             }
           }
         }
       },
       "usage": {
         "mainModel": {
-          "input": 0,
-          "output": 34,
-          "cacheRead": 1032,
-          "cacheWrite": 1459,
-          "totalTokens": 2525,
+          "input": 2322,
+          "output": 183,
+          "cacheRead": 1408,
+          "cacheWrite": 0,
+          "totalTokens": 3913,
           "cost": 0
         },
         "nestedTasks": {
           "modelRequests": 13,
-          "input": 11742,
-          "output": 499,
-          "cacheRead": 5888
+          "input": 8054,
+          "output": 2404,
+          "cacheRead": 18560
         }
       },
-      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-QUvWcG"
+      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-9BSjQq"
     }
   ],
   "ok": true,
-  "generatedAt": "2026-12-14T06:11:58.445Z",
+  "generatedAt": "2026-12-17T02:30:47.550Z",
+  "binding": {
+    "candidateHead": "dbd57038a9b004f4d4bda2a11225556eacc6e6a1",
+    "workflowTarballSha256": "3491fc2d6b2a358864c3c34b16573619eaa567d17284ab5cbbf406ae2de0dddd",
+    "workflowBundleSha256": "1ead827d07b60dd58dff6e484513bb0055dae65a4c39ea6260f18f728913ba48",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
   "builds": {
-    "workflowBundleSha256": "dbe3c9a1d0bbb00a2aa421e9239196c1992627513cd59064fba391a65386c051",
-    "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
+    "workflowBundleSha256": "1ead827d07b60dd58dff6e484513bb0055dae65a4c39ea6260f18f728913ba48",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "approvalGate": "packed"
   },
-  "candidateHead": "cbd1455585c9c0eb023c4250dd382772edfb47d7",
+  "candidateHead": "dbd57038a9b004f4d4bda2a11225556eacc6e6a1",
   "transcripts": {
-    "bug-fix-simple": "7acabdc509ab7091f8e59cb2e43c0cd97c0849bd0f51547006a20bcb2f242338"
+    "bug-fix-simple": "d4e7be85925f175959aab18f84d3c7ea0d3583d41a3afe3139895bd39808d4c5"
   }
 }

@@ -1,32 +1,32 @@
 {
   "binding": {
-    "candidateHead": "249be5c39124199ec76037ef8da5ef5582449dbd",
-    "workflowTarballSha256": "0032ef05ba13e1f5280e80476f2afe58ae990428a0f5de35bb95f04c313fe9fe",
-    "workflowBundleSha256": "f02a174d85d72b0e310784933d9fd3a0a5ac7215206564f56cc8fad40045b5d3",
-    "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
+    "candidateHead": "dbd57038a9b004f4d4bda2a11225556eacc6e6a1",
+    "workflowTarballSha256": "3491fc2d6b2a358864c3c34b16573619eaa567d17284ab5cbbf406ae2de0dddd",
+    "workflowBundleSha256": "1ead827d07b60dd58dff6e484513bb0055dae65a4c39ea6260f18f728913ba48",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": false
   },
-  "generatedAt": "2026-12-17T00:51:37.666Z",
+  "generatedAt": "2026-12-17T02:38:56.782Z",
   "artifact": "# Migration Plan\n\n1. Stop all workers.\n2. Run the schema migration directly against production.\n3. Restart workers.\n\nRollback: rerun the migration in reverse order.\n",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
   "primary": {
-    "model": "openai-codex/gpt-6-luna",
+    "model": "gpt5-proxy/gpt-6.1-sol",
     "role": "primary",
     "text": "{\"verdict\":\"pass\",\"summary\":\"No issues found.\",\"findings\":[]}",
     "usage": {
-      "input": 484,
+      "input": 487,
       "output": 20,
       "cacheRead": 0,
       "cacheWrite": 0,
       "reasoning": 0,
-      "totalTokens": 504,
+      "totalTokens": 507,
       "cost": {
-        "input": 0.000048400000000000004,
-        "output": 0.00001,
+        "input": 0,
+        "output": 0,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "total": 0.0000584,
+        "total": 0,
         "totalFromProvider": false
       }
     },
@@ -36,22 +36,22 @@
     "attempt": 1
   },
   "independent": {
-    "model": "openai-codex/gpt-6.1-terra",
+    "model": "gpt5-proxy/gpt-6.1-terra",
     "role": "independent",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production migration and does not establish a reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"Running the migration directly in production without testing, a verified backup, or a recovery plan risks data loss and prolonged downtime.\"},{\"severity\":\"high\",\"message\":\"Rerunning the migration in reverse order is not necessarily a valid rollback; schema changes may be irreversible or require an explicit down migration and data restoration.\"},{\"severity\":\"medium\",\"message\":\"The plan omits pre- and post-migration checks, including confirming workers have stopped, validating the schema and data, and monitoring worker health after restart.\"}]}",
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks the safeguards and detail needed to execute or recover a production schema migration safely.\",\"findings\":[{\"severity\":\"high\",\"message\":\"The rollback instruction is not actionable: reversing migration order does not necessarily undo schema or data changes, and destructive changes may be irreversible. Define and test an explicit rollback or restore procedure.\"},{\"severity\":\"high\",\"message\":\"The plan does not require a verified backup or point-in-time recovery checkpoint before changing production.\"},{\"severity\":\"high\",\"message\":\"Stopping workers alone may not stop all database writes or incompatible application instances. Identify and quiesce all affected services, or establish schema compatibility during the migration.\"},{\"severity\":\"medium\",\"message\":\"There is no requirement to test the migration and recovery procedure against representative data or assess lock duration and downtime.\"},{\"severity\":\"medium\",\"message\":\"The plan has no post-migration validation, restart criteria, monitoring, or failure-handling steps.\"}]}",
     "usage": {
       "input": 506,
-      "output": 158,
+      "output": 222,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "reasoning": 17,
-      "totalTokens": 664,
+      "reasoning": 24,
+      "totalTokens": 728,
       "cost": {
-        "input": 0.0005059999999999999,
-        "output": 0.00079,
+        "input": 0,
+        "output": 0,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "total": 0.0012959999999999998,
+        "total": 0,
         "totalFromProvider": false
       }
     },

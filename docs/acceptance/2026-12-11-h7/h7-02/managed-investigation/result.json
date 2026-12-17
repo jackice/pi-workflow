@@ -1,14 +1,14 @@
 {
   "binding": {
-    "candidateHead": "249be5c39124199ec76037ef8da5ef5582449dbd",
-    "workflowTarballSha256": "0032ef05ba13e1f5280e80476f2afe58ae990428a0f5de35bb95f04c313fe9fe",
-    "workflowBundleSha256": "f02a174d85d72b0e310784933d9fd3a0a5ac7215206564f56cc8fad40045b5d3",
-    "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
+    "candidateHead": "dbd57038a9b004f4d4bda2a11225556eacc6e6a1",
+    "workflowTarballSha256": "3491fc2d6b2a358864c3c34b16573619eaa567d17284ab5cbbf406ae2de0dddd",
+    "workflowBundleSha256": "1ead827d07b60dd58dff6e484513bb0055dae65a4c39ea6260f18f728913ba48",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "generatedAt": "2026-12-16T13:51:27.351Z",
-  "model": "openai-codex/gpt-6-luna",
+  "generatedAt": "2026-12-17T02:46:05.720Z",
+  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
   "steps": [
     {
       "name": "start",
@@ -39,12 +39,12 @@
       "name": "advance-4"
     }
   ],
-  "runId": "987b9f7a-b2a0-4613-a252-0beb25a01ad1",
+  "runId": "1b53ad1d-9f5d-42f3-9dd3-e4d60202c5b0",
   "state": {
     "version": 1,
-    "id": "987b9f7a-b2a0-4613-a252-0beb25a01ad1",
+    "id": "1b53ad1d-9f5d-42f3-9dd3-e4d60202c5b0",
     "sessionId": "h7-managed-investigation",
-    "revision": 6,
+    "revision": 9,
     "status": "completed",
     "mode": "plan",
     "risk": "standard",
@@ -67,7 +67,8 @@
     "budget": {
       "admitted": 0,
       "reserved": 0
-    }
+    },
+    "blockReason": "G5:blocked:DELIVERABLE_NOT_REVIEWED;repair:round-2"
   },
   "artifacts": [
     "1-308598a534e25db305cf80f625ed2d333fbadd96980ade3b049eaf6fc7154648.md"

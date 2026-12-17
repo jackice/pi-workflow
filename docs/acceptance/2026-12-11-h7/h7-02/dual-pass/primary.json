@@ -1,20 +1,20 @@
 {
-  "model": "openai-codex/gpt-6-luna",
+  "model": "gpt5-proxy/gpt-6.1-sol",
   "role": "primary",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is unsafe for production: it lacks safeguards, verification, and a reliable rollback strategy.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"Running an unvalidated migration directly against production risks data loss or an outage. Test it on a production-like environment and define preflight checks first.\"},{\"severity\":\"high\",\"message\":\"No backup or recovery point is specified before changing production data.\"},{\"severity\":\"high\",\"message\":\"“Rerun the migration in reverse order” is not a defined rollback and may be impossible or destructive, especially for irreversible data changes.\"},{\"severity\":\"medium\",\"message\":\"The plan omits worker draining, post-migration checks, and criteria for safely restarting workers.\"}]}",
+  "text": "{\n  \"verdict\": \"fail\",\n  \"summary\": \"The plan lacks sufficient safeguards, validation, and a reliable rollback procedure for a production schema migration.\",\n  \"findings\": [\n    {\n      \"severity\": \"high\",\n      \"message\": \"There is no pre-production rehearsal, compatibility assessment, or evaluation of migration locking, runtime, and data-loss risks before execution against production.\"\n    },\n    {\n      \"severity\": \"high\",\n      \"message\": \"The rollback instruction is not executable or demonstrably safe. Reversing migration steps may not restore deleted or transformed data. Specify tested rollback commands, recovery criteria, and a verified backup or point-in-time recovery procedure.\"\n    },\n    {\n      \"severity\": \"high\",\n      \"message\": \"Stopping workers does not establish that all database writes have stopped. Identify other writers, drain in-flight work, and verify the required write-quiescence conditions before migration.\"\n    },\n    {\n      \"severity\": \"medium\",\n      \"message\": \"The plan has no success checks or restart gates. Define schema and data-integrity validation, application smoke tests, and post-restart monitoring with explicit abort or rollback thresholds.\"\n    }\n  ]\n}",
   "usage": {
-    "input": 501,
-    "output": 223,
+    "input": 505,
+    "output": 270,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 69,
-    "totalTokens": 724,
+    "reasoning": 21,
+    "totalTokens": 775,
     "cost": {
-      "input": 0.000050100000000000005,
-      "output": 0.0001115,
+      "input": 0,
+      "output": 0,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.0001616,
+      "total": 0,
       "totalFromProvider": false
     }
   },
