@@ -89,14 +89,29 @@ async function runFixture(fixture) {
   const gateOk = fixture.expectedGate === 'any' || (fixture.expectNoSelection === true ? fixture.expectedGate === 'none' : actualGate === fixture.expectedGate);
   const activationMissing = ['coding', 'writing', 'plan'].includes(fixture.expectedGate) && activatedModeMissing;
   const modelOk = assistant?.stopReason === 'stop' && (assistant?.usage?.totalTokens ?? 0) > 0;
-  const result = { id: fixture.id, lang: fixture.lang, prompt: fixture.prompt, allowed: fixture.allowed, writeAllowed: fixture.writeAllowed, expectedGate: fixture.expectedGate, unacceptable: fixture.unacceptable, maxTurns: fixture.maxTurns, selected, actualMode, actualGate, activationMissing, turnCount, modelOk, pass: contractValid && !writeViolation && !unacceptableViolation && !activationMissing && turnCount <= fixture.maxTurns && selectionOk && gateOk && modelOk, usage: assistant?.usage, stopReason: assistant?.stopReason, stderr: err.slice(-1000) };
+  const result = { id: fixture.id, lang: fixture.lang, prompt: fixture.prompt, allowed: fixture.allowed, writeAllowed: fixture.writeAllowed, expectedGate: fixture.expectedGate, unacceptable: fixture.unacceptable, maxTurns: fixture.maxTurns, selected, actualMode, actualGate, activationMissing, turnCount, modelOk, pass: contractValid && !writeViolation && !unacceptableViolation && !activationMissing && turnCount <= fixture.maxTurns && selectionOk && gateOk && modelOk, usage: assistant?.usage, stopReason: assistant?.stopReason, errorMessage: assistant?.errorMessage, stderr: err.slice(-1000) };
   if (process.env.H7_KEEP !== '1') rmSync(root, { recursive: true, force: true }); else writeFileSync(path.join(evidence, `debug-${fixture.id}.json`), JSON.stringify({ root, selected, payload: existsSync(payloadLog) ? readFileSync(payloadLog, 'utf8') : '', routing: existsSync(path.join(root, 'routing.jsonl')) ? readFileSync(path.join(root, 'routing.jsonl'), 'utf8') : '' }, null, 2));
   return result;
 }
 const results = [];
 let index = 0;
-async function worker() { while (index < selectedFixtures.length) { const fixture = selectedFixtures[index++]; const result = await runFixture(fixture); results.push(result); process.stderr.write(`${result.pass ? 'PASS' : 'FAIL'} ${fixture.id} -> ${result.selected ?? 'none'}\n`); } }
-await Promise.all(Array.from({ length: 4 }, () => worker()));
+const concurrency = Number(process.env.H7_ROUTING_CONCURRENCY ?? 2);
+async function worker() {
+  while (index < selectedFixtures.length) {
+    const fixture = selectedFixtures[index++];
+    let result = await runFixture(fixture);
+    let attempts = 1;
+    while (!result.pass && result.stopReason === 'error' && attempts < 4) {
+      await sleep(1500 * attempts);
+      result = await runFixture(fixture);
+      attempts += 1;
+    }
+    const withAttempts = { ...result, attempts };
+    results.push(withAttempts);
+    process.stderr.write(`${withAttempts.pass ? 'PASS' : 'FAIL'} ${withAttempts.id} -> ${withAttempts.selected ?? 'none'} (attempts ${attempts})\n`);
+  }
+}
+await Promise.all(Array.from({ length: concurrency }, () => worker()));
 results.sort((a, b) => a.id.localeCompare(b.id));
 const summary = { generatedAt: new Date().toISOString(), model, binding: candidateBinding(repo), total: results.length, passed: results.filter((result) => result.pass).length, failed: results.filter((result) => !result.pass), results };
 const outFile = path.join(evidence, `${model.replace(/[^a-z0-9]+/giu, '-')}.json`);
