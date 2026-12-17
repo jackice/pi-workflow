@@ -808,7 +808,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           return text(JSON.stringify({ status: 'review_required', artifactId, targetDigest: digest, draft: draftStatus }, null, 2), submitted.artifact, draftStatus.state === 'blocked');
         }
         if (state.annotate !== undefined && pi.events !== undefined) {
-          const stage = kind === 'spec' || kind === 'outline' || kind === 'draft' ? kind : 'plan';
+          const stage = kind === 'spec' || kind === 'outline' || kind === 'draft' || kind === 'writing' ? (kind === 'writing' ? 'draft' : kind) : 'plan';
           const envelope = params.data as { dependencyDigests?: Record<string, string>; path?: string } | undefined;
           const dependencyDigests = envelope?.dependencyDigests ?? {};
           const autoAnnotate = run.risk === 'complex' || stage === 'spec' || Buffer.byteLength(content, 'utf8') > 4096 || Object.keys(dependencyDigests).length > 0;

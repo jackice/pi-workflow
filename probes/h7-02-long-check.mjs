@@ -58,11 +58,15 @@ Recovery requires explicit operator confirmation before any replay; the confirma
   if (!out.includes('reviewed')) throw new Error('LONG_CHECK_REVIEW_FAILED');
   steps.push({ name: 'review' });
   await rpc('Call the workflow tool exactly once with action "advance". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
-  steps.push({ name: 'advance-1' });
-  await rpc('Call the workflow tool exactly once with arguments {\"action\":\"run_check\",\"checkId\":\"writing-check\"}. Use the checkId field, not step. Do not call other tools. After it returns, reply DONE.'); await waitSettled();
-  steps.push({ name: 'check' });
-  await rpc('Call the workflow tool exactly once with action "advance". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
-  steps.push({ name: 'advance-2' });
+  steps.push({ name: 'advance' });
+  const runStateFile = path.join(runsRoot, readdirSync(runsRoot)[0] ?? '', 'state.json');
+  const doneDeadline = Date.now() + 420000;
+  let finalStatus = 'unknown';
+  while (Date.now() < doneDeadline) {
+    try { finalStatus = JSON.parse(readFileSync(runStateFile, 'utf8')).state.status; if (['completed', 'blocked', 'failed'].includes(finalStatus)) break; } catch { /* not yet */ }
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  steps.push({ name: 'check', status: finalStatus });
 } catch (error) { writeFileSync(path.join(evidence, 'failed-stdout.txt'), `${out}\n---STDERR---\n${err}`); throw error; } finally { child.stdin.end(); await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2000); child.on('close', () => { clearTimeout(timer); resolve(); }); }); }
 const runs = existsSync(runsRoot) ? readdirSync(runsRoot) : []; const runId = runs[0];
 const state = runId === undefined ? undefined : JSON.parse(readFileSync(path.join(runsRoot, runId, 'state.json'), 'utf8')).state;
@@ -90,7 +94,7 @@ const allPassed = Object.values(checks).every(Boolean);
 const binding = candidateBinding(repo);
 const report = { binding, generatedAt: new Date().toISOString(), model: process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna', steps, runId, state, artifacts, checks, timing: { startedAt, endedAt, wallMs, checkMs }, usage, slo, allPassed, stderr: err.slice(-3000) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
-writeFileSync(path.join(evidence, 'evidence.json'), `${JSON.stringify({ binding, generatedAt: report.generatedAt, timing: report.timing, usage, slo, checks, allPassed }, null, 2)}\n`);
+writeFileSync(path.join(evidence, 'evidence.json'), `${JSON.stringify({ binding, generatedAt: report.generatedAt, timing: report.timing, usage, slo, checks, allPassed, ...(checkRecord === undefined ? {} : { checkRecord }) }, null, 2)}\n`);
 writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
 console.log(JSON.stringify({ checks, timing: report.timing, slo, state: { mode: state?.mode, status: state?.status, stage: state?.cursor?.stageId }, artifacts }, null, 2));
 rmSync(root, { recursive: true, force: true }); if (!allPassed) process.exitCode = 1;

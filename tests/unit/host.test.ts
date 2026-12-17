@@ -731,6 +731,57 @@ test('[H6-03] advance ignores model-supplied stageId and follows the cursor', as
 });
 
 
+test('[H7-06] writing complex Annotate approval records draft kind', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-writing-annotate-'));
+  try {
+    const { api, handlers, commands, tools, events } = fakePi();
+    const playbook: PlaybookDefinition = {
+      version: 1,
+      id: 'writing-complex',
+      mode: 'coding',
+      risk: 'complex',
+      stages: [
+        { id: 'draft', kind: 'artifact', skill: 'writing-plans', produces: 'draft' },
+        { id: 'draft-review', kind: 'review', target: 'draft' },
+        { id: 'draft-approval', kind: 'approval', target: 'draft' },
+        { id: 'done', kind: 'complete' },
+      ],
+    };
+    createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry([playbook]),
+      defaultPlaybookId: 'writing-complex',
+      planPlaybookId: 'writing-complex',
+      proposedRisk: 'complex',
+      annotate: true,
+      review: {
+        async review({ digest, reviewer }) {
+          return { reviewer: `${reviewer}:host`, verdict: 'pass' as const, digest, model: 'fake', dimensions: { spec: 'pass' as const, quality: 'pass' as const }, attemptId: 'a' };
+        },
+      },
+      entry: () => ({
+        goalDigest: 'g'.repeat(64), scopeDigest: 's'.repeat(64), shortPlanDigest: 'p'.repeat(64),
+        specApprovalDigest: 'a'.repeat(64), planApprovalDigest: 'b'.repeat(64),
+      }),
+    });
+    const { ctx } = context('session-main');
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start draft note', ctx);
+    const first = (await tools.get('workflow')?.execute('w-1', { action: 'submit_artifact', kind: 'writing', content: 'DRAFT' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+    assert.equal(JSON.parse(first.content[0]?.text as string).status, 'review_required');
+    const primary = (await tools.get('workflow')?.execute('w-2', { action: 'review', reviewer: 'primary' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+    assert.equal(JSON.parse(primary.content[0]?.text as string).status, 'draft');
+    const independent = (await tools.get('workflow')?.execute('w-3', { action: 'review', reviewer: 'independent' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+    assert.equal(JSON.parse(independent.content[0]?.text as string).status, 'reviewed');
+    const approval = (await tools.get('workflow')?.execute('w-4', { action: 'submit_artifact', kind: 'writing', content: 'DRAFT' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+    assert.equal(JSON.parse(approval.content[0]?.text as string).status, 'review_requested');
+    const open = events.find((event) => event.name === 'pi-annotate:review:v2:open');
+    assert.equal(open?.data?.request?.stage, 'draft');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('[H6-03] annotate complex artifact still requires independent draft review', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'host-annotate-review-'));
   try {

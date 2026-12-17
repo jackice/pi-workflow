@@ -66,7 +66,7 @@ const checks = {
   conflictBlocked: primaryBody.status === 'draft' && independentBody.status === 'blocked',
 };
 const state = { status: independentBody.status, stage: independentBody.status, blockReason: String(independentBody.reasons) };
-const report = { binding: candidateBinding(repo), generatedAt: new Date().toISOString(), mode: 'source-host', checks, state: { status: state.status, stage: state.cursor?.stageId, blockReason: state.blockReason }, allPassed: Object.values(checks).every(Boolean) };
+const report = { binding: candidateBinding(repo, { workflowLoaded: false }), generatedAt: new Date().toISOString(), mode: 'source-host', checks, state: { status: state.status, stage: state.cursor?.stageId, blockReason: state.blockReason }, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
 rmSync(dir, { recursive: true, force: true });
 console.log(JSON.stringify(report, null, 2));
