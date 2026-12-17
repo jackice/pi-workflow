@@ -1,20 +1,20 @@
-# H7-03 Review Handoff (candidate dbd5703)
+# H7-03 Review Handoff (candidate 77a5c01)
 
 ## 目标
 
 复审 H7 候选是否可进入 H7-03 通过：
 
-1. H7-02 全部证据绑定候选 `dbd5703`。
-2. G4/G5 对 draft 审批与 writing complex 完成路径是否 fail-closed。
+1. H7-02 全部证据绑定候选 `77a5c01`。
+2. G4/G5 对 draft 审批与 writing complex（含默认 Annotate 路径）是否 fail-closed。
 3. Validator 对 enforced evidence 是否拒绝非 JSON/非对象/未绑定/失败证据。
-4. A22 gate busy 与 A27 long-check 原始样本/SLO 是否真实覆盖。
+4. A22 gate busy、A27 long-check 原始样本/SLO、owner release 幂等与 host conflict 是否真实覆盖。
 5. 是否存在阻断 P0/P1。
 
 ## 范围
 
-- candidate gitHead：`dbd57038a9b004f4d4bda2a11225556eacc6e6a1`
-- workflow tarball：`3491fc2d6b2a358864c3c34b16573619eaa567d17284ab5cbbf406ae2de0dddd`
-- workflow bundle：`1ead827d07b60dd58dff6e484513bb0055dae65a4c39ea6260f18f728913ba48`
+- candidate gitHead：`77a5c01f924b125cffcc5e696ff9ded4158e5ae9`
+- workflow tarball：`d5ebfa45d715027dd9aca47d576f792ac6378e5d9bd8d00716ddb4c9a0520017`
+- workflow bundle：`5c906bd4c45a53523f832a9c73eecf2d7a16dbc494257c2e5045a5be43d8cef4`
 - subagents：`e579fef2931b266e18ea33e68136bb8ee4b3893886b40c0d1e8f7afe43ada27c`（gitHead `0e26e9c2230ffffd7504f5791fd94cb3df3b94a6`）
 - gate：`a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d`
 - 重点：`src/integrations/host.ts`、`src/core/gates.ts`、`src/release/validate.ts`、`probes/h7-02-packed-real-parent.mjs`、`probes/h7-02-long-check.mjs`、`probes/h7-02-host-conflict.mjs`
@@ -27,31 +27,31 @@
 
 ## 实现摘要
 
-本轮修复（`dbd5703` + subagents `0e26e9c`）：
+本轮修复（`77a5c01` + subagents `0e26e9c`）：
 
-- G4 在 `approval` 阶段 `target=draft` 要求 `draft` 审批且与 review digest 一致。
-- G5 writing complex 要求 deliverable `approved` 且 `draft` 审批摘要匹配。
-- writing `submit_artifact` 审批 kind 归一为 `draft`；`/workflow approve` 与 Annotate approve 同步调用 `drafts.approve`。
+- G4 在 `approval` 阶段 `target=draft` 要求存在匹配当前 review digest 的 `draft` 审批；支持多 draft 审批中匹配当前摘要。
+- G5 writing complex 要求 deliverable `approved` 且存在匹配摘要的 `draft` 审批。
+- writing `submit_artifact` 在 native 与默认 Annotate 分支均将审批 kind 归一为 `draft`；`/workflow approve` 与 Annotate approve 同步调用 `drafts.approve`。
 - Validator 对 H7-02/A21–A27 的非 JSON、非对象 JSON 直接报 blocker，不再跳过绑定/正向断言。
 - Owner `release` 对同 token 重放幂等，修复 finalize 回执丢失重试的 `OWNER_TOKEN`。
-- A22 packed probe 强制 complex 执行 gate busy 负测，并纳入 `ok`；A27 long-check 记录 `timing`/`usage`/`slo` 并输出独立 `evidence.json`。
-- 新增 source-host `host-conflict` 探针：primary pass / independent fail → draft blocked。
+- A22 packed probe 强制 complex 执行 gate busy 负测并纳入 `ok`；A27 long-check 记录 `timing`/`usage`/`slo`/原始 `checkRecord` 并输出独立 `evidence.json`。
+- `host-conflict` 使用 source host 注入 fixture review port，验证 primary pass / independent fail → `DRAFT_REVIEW_FAILED`。
 
 ## 验证证据
 
-- pi-workflow `npm test`：230/230；`tsc --noEmit`：通过。
+- pi-workflow `npm test`：231/231；`tsc --noEmit`：通过。
 - pi-subagents `npm test`：589/589。
 - preflight validator：`ok=true`。
 - candidate validator：仅 `H7-03:NOT_RUN:independent_review_pending`。
-- 冻结候选 dbd5703：
+- 冻结候选 77a5c01：
   - Feature/Bug/Complex：completed；Complex `a22GateBusyBlocked=true`
-  - Routing：64/64 ×2（gpt5-proxy/gpt-6.1-sol、gpt5-proxy/gpt-6.1-terra）
+  - Routing：64/64 ×2（gpt5-proxy/gpt-6.1-sol、zkdn-ds-proxy/deepseek-v4.1-flash）
   - Chat/Plan：allPassed
   - Managed Writing：completed，check evidence
   - Managed Investigation：completed，synthesize artifact + review
   - Abnormal：blocked 于 check，check evidence
   - Dual-Pass / Dual-Conflict / Host Dual-Pass / Host-Conflict：allPassed
-  - Long-check：completed，check 305016ms，usage 14481 tokens，独立 `evidence.json`
+  - Long-check：completed，check 305081ms，usage 11949 tokens，原始 checkRecord 绑定
 
 ## 已知限制
 
@@ -63,4 +63,4 @@
 
 ## 候选与仓库 HEAD
 
-候选源码冻结于 `dbd5703`；证据与 probe 修正随后单独提交（`c8db73e`）。
+候选源码冻结于 `77a5c01`；证据与 probe 修正随后单独提交（`dbad3ce`）。
