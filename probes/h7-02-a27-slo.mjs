@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { WorkflowRegistryV2, CHAT_DIRECT, TRANSLATE_DIRECT } from '../src/registry/v2.ts';
@@ -114,6 +114,8 @@ const defaultChatTokens = {
   samples: chatPayloads,
 };
 
+const runtimePath = path.join(evidence, 'a27-runtime.json');
+const runtime = existsSync(runtimePath) ? JSON.parse(readFileSync(runtimePath, 'utf8')) : undefined;
 const coldStart = summarize(pairs.map((pair) => pair.deltaMs));
 const checks = {
   pairsComplete: pairs.length >= 20,
@@ -126,6 +128,9 @@ const checks = {
   idleRssWithin10MiB: idle.rssDeltaBytes <= 10 * 1024 * 1024,
   chatPayloadSamplesPresent: chatPayloads.length > 0,
   defaultChatExtraTokensWithin300: defaultChatTokens.maxWorkflowSectionTokens !== null && defaultChatTokens.maxWorkflowSectionTokens <= 300,
+  runtimeBaselinePresent: runtime?.allPassed === true,
+  runtimeTaskP95Within10Pct: runtime?.checks?.p95Within10Pct === true,
+  runtimeRssWithin10Pct: runtime?.checks?.rssMaxWithin10Pct === true && runtime?.checks?.rssP50Within10Pct === true,
 };
 const result = {
   version: 1,
@@ -140,6 +145,7 @@ const result = {
   metrics,
   idle,
   defaultChatTokens,
+  ...(runtime === undefined ? {} : { runtimeBaseline: { baseline: runtime.baseline, current: runtime.current, comparison: runtime.comparison, checks: runtime.checks } }),
   checks,
   allPassed: Object.values(checks).every(Boolean),
 };

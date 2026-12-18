@@ -1,0 +1,41 @@
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+
+const repo = process.cwd();
+const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02/a23-scope');
+mkdirSync(evidence, { recursive: true });
+const candidate = JSON.parse(readFileSync(path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/result.json'), 'utf8'));
+const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+const binding = {
+  candidateHead: candidate.packages.workflow.gitHead,
+  workflowTarballSha256: candidate.packages.workflow.sha256,
+  workflowBundleSha256: sha256File(path.join(repo, 'bundle/index.js')),
+  subagentsBundleSha256: sha256File(path.join(repo, '../pi-subagents/bundle/index.js')),
+  gateSha256: sha256File(path.join(repo, '../pi-approval-gate/index.ts')),
+};
+const files = ['tests/unit/serial-sdd.test.ts', 'tests/unit/fresh-reviewer.test.ts', 'tests/unit/inline-coding.test.ts'];
+const result = spawnSync(process.execPath, ['--test', '--test-reporter=spec', ...files], { cwd: repo, encoding: 'utf8', timeout: 180_000, maxBuffer: 16 * 1024 * 1024 });
+const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
+writeFileSync(path.join(evidence, 'tests.log'), output);
+const checks = {
+  testsPassed: result.status === 0,
+  scopeViolationCovered: /SCOPE_VIOLATION|scope violation|out of scope/iu.test(output),
+  packageDriftCovered: /package drift|invalidates the review/iu.test(output),
+  weakenedInputCovered: /weakened test input|invalidates the binding/iu.test(output),
+};
+const summary = {
+  version: 1,
+  schema: 'h7-a23-scope@1',
+  generatedAt: new Date().toISOString(),
+  binding,
+  candidateHead: binding.candidateHead,
+  testFiles: files,
+  exitCode: result.status,
+  checks,
+  allPassed: Object.values(checks).every(Boolean),
+};
+writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(summary, null, 2)}\n`);
+console.log(JSON.stringify({ allPassed: summary.allPassed, checks }, null, 2));
+if (!summary.allPassed) process.exitCode = 1;

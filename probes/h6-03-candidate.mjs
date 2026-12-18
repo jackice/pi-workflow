@@ -7,7 +7,7 @@ const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const subagents = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
 const gate = '/Users/jackice/dev/src/github.com/jackice/pi-approval-gate';
 const todo = '/Users/jackice/dev/src/github.com/jackice/pi-session-todo';
-const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h6/h6-03');
+const evidence = process.env.H6_EVIDENCE_DIR ? path.resolve(process.env.H6_EVIDENCE_DIR) : path.join(repo, 'docs/acceptance/2026-12-11-h6/h6-03');
 const work = `/tmp/h6-03-${process.pid}-${Date.now()}`;
 const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 const sha = (value) => createHash('sha256').update(value).digest('hex');
@@ -21,7 +21,20 @@ function pack(name, dir, build = false) {
   return { packageDir, tarball, sha256: sha(readFileSync(tarball)), gitHead: run('git', ['rev-parse', 'HEAD'], dir).trim(), version: JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')).version };
 }
 rmSync(evidence, { recursive: true, force: true }); rmSync(work, { recursive: true, force: true }); mkdirSync(evidence, { recursive: true }); mkdirSync(work, { recursive: true });
-const packages = { workflow: pack('workflow', repo, true), subagents: pack('subagents', subagents, true), gate: pack('gate', gate), todo: pack('todo', todo) };
+const candidateRoot = path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate');
+const candidate = process.env.H6_USE_CANDIDATE === '1' ? JSON.parse(readFileSync(path.join(candidateRoot, 'result.json'), 'utf8')) : undefined;
+const packageDirs = { workflow: repo, subagents, gate, todo };
+const packages = candidate === undefined
+  ? { workflow: pack('workflow', repo, true), subagents: pack('subagents', subagents, true), gate: pack('gate', gate), todo: pack('todo', todo) }
+  : Object.fromEntries(Object.entries(packageDirs).map(([name, dir]) => {
+    const meta = candidate.packages[name];
+    const tarball = path.join(candidateRoot, 'packages', meta.tarball);
+    const extract = path.join(work, `${name}-extract`); mkdirSync(extract, { recursive: true });
+    run('tar', ['-xzf', tarball, '-C', extract], work);
+    const packageDir = path.join(extract, 'package');
+    symlinkSync(path.join(dir, 'node_modules'), path.join(packageDir, 'node_modules'), 'dir');
+    return [name, { packageDir, tarball, sha256: sha(readFileSync(tarball)), gitHead: meta.gitHead, version: JSON.parse(readFileSync(path.join(packageDir, 'package.json'), 'utf8')).version }];
+  }));
 const entries = [path.join(packages.workflow.packageDir, 'bundle/index.js'), path.join(packages.subagents.packageDir, 'bundle/index.js'), path.join(packages.gate.packageDir, 'index.ts'), path.join(packages.todo.packageDir, 'index.ts')];
 const agentDir = path.join(work, 'agent'); mkdirSync(agentDir, { recursive: true }); writeFileSync(path.join(agentDir, 'settings.json'), '{}\n');
 const piEntry = '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/index.js';
@@ -50,7 +63,14 @@ const checks = {
   isolatedAgentDir: agentDir.startsWith('/tmp/'),
   statusAccepted: status?.success === true,
 };
-const summary = { generatedAt: new Date().toISOString(), packages: Object.fromEntries(Object.entries(packages).map(([name, value]) => [name, { version: value.version, gitHead: value.gitHead, sha256: value.sha256, tarball: path.basename(value.tarball) }])), entries, commands, toolNames: tools.map(([name]) => name).sort(), taskProperties: properties, checks, allPassed: Object.values(checks).every(Boolean) };
+const binding = {
+  candidateHead: packages.workflow.gitHead,
+  workflowTarballSha256: packages.workflow.sha256,
+  workflowBundleSha256: sha(readFileSync(path.join(packages.workflow.packageDir, 'bundle/index.js'))),
+  subagentsBundleSha256: sha(readFileSync(path.join(packages.subagents.packageDir, 'bundle/index.js'))),
+  gateSha256: sha(readFileSync(path.join(packages.gate.packageDir, 'index.ts'))),
+};
+const summary = { generatedAt: new Date().toISOString(), binding, packages: Object.fromEntries(Object.entries(packages).map(([name, value]) => [name, { version: value.version, gitHead: value.gitHead, sha256: value.sha256, tarball: path.basename(value.tarball) }])), entries, commands, toolNames: tools.map(([name]) => name).sort(), taskProperties: properties, checks, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(summary, null, 2)}\n`);
 writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
 console.log(JSON.stringify(summary, null, 2));

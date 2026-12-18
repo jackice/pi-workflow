@@ -96,15 +96,44 @@ function hasFalseCheck(value: unknown): boolean {
   return false;
 }
 
+function sourceFailure(record: Record<string, unknown>): boolean {
+  if (record.allPassed === false || record.ok === false || record.pass === false || record.status === 'FAIL' || record.status === 'NOT_RUN') return true;
+  if (record.readyForMigration === false || record.apply === false) return true;
+  if (typeof record.passed === 'number' && typeof record.total === 'number' && (record.total <= 0 || record.passed !== record.total)) return true;
+  if (Array.isArray(record.blockers) && record.blockers.length > 0) return true;
+  if (Array.isArray(record.errors) && record.errors.length > 0) return true;
+  if (Array.isArray(record.metrics) && record.metrics.some((metric) => metric !== null && typeof metric === 'object' && (metric as { pass?: unknown }).pass === false)) return true;
+  if (record.comparison !== null && typeof record.comparison === 'object' && (record.comparison as { ok?: unknown }).ok === false) return true;
+  if (record.checks !== undefined && hasFalseCheck(record.checks)) return true;
+  const inspection = record.inspection;
+  if (inspection !== null && typeof inspection === 'object' && !Array.isArray(inspection)) {
+    const value = inspection as { canUpgrade?: unknown; noop?: unknown; blockers?: unknown };
+    if (value.canUpgrade === false || value.noop === false) return true;
+    if (Array.isArray(value.blockers) && value.blockers.length > 0) return true;
+  }
+  return false;
+}
+
+function sourceDomainPositive(record: Record<string, unknown>): boolean {
+  if (record.pass === true) return true;
+  if (record.readyForMigration === true && Array.isArray(record.blockers) && record.blockers.length === 0) return true;
+  if (record.apply === true && Array.isArray(record.errors) && record.errors.length === 0) return true;
+  const inspection = record.inspection;
+  if (inspection !== null && typeof inspection === 'object' && !Array.isArray(inspection)) {
+    const value = inspection as { canUpgrade?: unknown; noop?: unknown; blockers?: unknown };
+    if (value.canUpgrade === true && value.noop === true && Array.isArray(value.blockers) && value.blockers.length === 0) return true;
+  }
+  return false;
+}
+
 function sourcePositive(body: unknown, requirePositive = false): boolean {
   if (body === null || typeof body !== 'object' || Array.isArray(body)) return true;
   const record = body as Record<string, unknown>;
-  if (record.allPassed === false || record.ok === false || record.status === 'FAIL' || record.status === 'NOT_RUN') return false;
-  if (typeof record.passed === 'number' && typeof record.total === 'number' && (record.total <= 0 || record.passed !== record.total)) return false;
-  if (record.checks !== undefined && hasFalseCheck(record.checks)) return false;
+  if (sourceFailure(record)) return false;
   if (requirePositive) {
     const positive = record.allPassed === true || record.ok === true || record.status === 'PASS'
-      || (typeof record.passed === 'number' && typeof record.total === 'number' && record.total > 0 && record.passed === record.total);
+      || (typeof record.passed === 'number' && typeof record.total === 'number' && record.total > 0 && record.passed === record.total)
+      || sourceDomainPositive(record);
     if (!positive) return false;
   }
   return true;
