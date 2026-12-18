@@ -37,6 +37,7 @@ import type { SddApproval } from '../execution/sdd.ts';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 const READ_ONLY_TOOLS: readonly string[] = ['read', 'grep', 'find', 'ls'];
+const NATIVE_WRITE_TOOLS: readonly string[] = ['write', 'edit', 'bash'];
 
 function readCheckDefinitions(agentDir: string): Readonly<Record<string, CheckDefinition>> {
   const file = path.join(agentDir, 'workflows', 'checks.json');
@@ -1206,6 +1207,9 @@ Managed workflow activated. Available workflows: ${catalog}`,
     if (run === undefined) return undefined;
     if (state.scopeRequired === true && run.mode === 'coding' && state.scopeAuthorized !== true && payload.toolName !== WORKFLOW_TOOL && !READ_ONLY_TOOLS.includes(payload.toolName)) {
       return block('SCOPE_AUTHORIZATION_REQUIRED: submit and approve scope before writing');
+    }
+    if (run.mode === 'coding' && NATIVE_WRITE_TOOLS.includes(payload.toolName)) {
+      return block('CODING_NATIVE_WRITE_BLOCKED: coding writes must go through managed Task/SDD');
     }
     if (payload.toolName === 'task' && run.status === 'running' && state.runtime?.workspace !== undefined && payload.input !== undefined) {
       if (payload.input.deliveryId !== undefined) return block('LEGACY_SDD_DISABLED: use workspaceRef Task dispatch');

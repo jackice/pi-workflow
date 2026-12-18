@@ -37,8 +37,15 @@ async function review(model, role) {
 }
 const primary = await review(process.env.H7_PRIMARY_MODEL ?? 'gpt5-proxy/gpt-6.1-sol', 'primary');
 const independent = await review(process.env.H7_INDEPENDENT_MODEL ?? 'gpt5-proxy/gpt-6.1-terra', 'independent');
+const verdictOf = (text) => { const match = /"verdict"\s*:\s*"(pass|fail|blocked)"/u.exec(text); return match?.[1]; };
+const primaryVerdict = verdictOf(primary.text);
+const independentVerdict = verdictOf(independent.text);
+const expectedOutcome = conflict
+  ? primaryVerdict === 'pass' && independentVerdict === 'fail'
+  : primaryVerdict === 'fail' && independentVerdict === 'fail';
 const checks = { sameArtifact: primary.artifactDigest === independent.artifactDigest, distinctModels: primary.model !== independent.model, bothStopped: primary.stopReason === 'stop' && independent.stopReason === 'stop',
-  bothNonEmpty: primary.text.trim().length > 0 && independent.text.trim().length > 0, bothVerdicts: /"verdict"\s*:/u.test(primary.text) && /"verdict"\s*:/u.test(independent.text), ...(conflict ? { conflictObserved: /"verdict"\s*:\s*"pass"/u.test(primary.text) && /"verdict"\s*:\s*"fail"/u.test(independent.text) } : {}) };
+  bothNonEmpty: primary.text.trim().length > 0 && independent.text.trim().length > 0, bothVerdicts: /"verdict"\s*:/u.test(primary.text) && /"verdict"\s*:/u.test(independent.text),
+  expectedOutcome, ...(conflict ? { conflictObserved: primaryVerdict === 'pass' && independentVerdict === 'fail' } : {}) };
 const report = { binding: candidateBinding(repo, { workflowLoaded: false }), generatedAt: new Date().toISOString(), artifact, artifactDigest: digest, primary, independent, checks, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
 console.log(JSON.stringify({ checks, primary: primary.text.slice(0, 500), independent: independent.text.slice(0, 500) }, null, 2));

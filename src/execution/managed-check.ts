@@ -36,19 +36,24 @@ export async function runManagedCheck(input: {
   } catch (error) {
     failure = error;
   } finally {
-    try {
-      if (claim !== undefined) {
-        await input.claim.release({ claimRef: claim.claimRef, token: claim.token });
-        claimReleased = true;
+    const cleanupConfirmed = evidence === undefined || evidence.cleanup === 'confirmed';
+    if (cleanupConfirmed) {
+      try {
+        if (claim !== undefined) {
+          await input.claim.release({ claimRef: claim.claimRef, token: claim.token });
+          claimReleased = true;
+        }
+      } catch (error) {
+        if (failure === undefined) failure = error;
       }
-    } catch (error) {
-      if (failure === undefined) failure = error;
-    }
-    try {
-      const result = await input.lease.release({ leaseId: lease.leaseId, token: lease.token });
-      leaseReleased = result === true;
-    } catch (error) {
-      if (failure === undefined) failure = error;
+      try {
+        const result = await input.lease.release({ leaseId: lease.leaseId, token: lease.token });
+        leaseReleased = result === true;
+      } catch (error) {
+        if (failure === undefined) failure = error;
+      }
+    } else if (failure === undefined) {
+      failure = new Error('CHECK_CLEANUP_UNPROVEN');
     }
   }
   if (persisted && evidence !== undefined && input.persist !== undefined) {

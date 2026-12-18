@@ -29,6 +29,9 @@ export interface FreshReviewResult {
   readonly reasons: readonly string[];
   readonly report?: ReviewReport;
   readonly attempt?: ReviewAttemptRef;
+  readonly fresh?: boolean;
+  readonly reused?: boolean;
+  readonly cleanup?: 'confirmed' | 'unknown';
 }
 
 /**
@@ -51,20 +54,22 @@ export async function runFreshReviewer(input: {
     schemaDigest,
     kind: input.kind,
   });
-  if (result.fresh !== true || result.reused === true) {
-    return { status: 'rejected', reasons: ['SELF_OR_REUSED_REVIEW'], attempt: result.attempt };
+  const fresh = result.fresh === true;
+  const reused = result.reused === true;
+  if (!fresh || reused) {
+    return { status: 'rejected', reasons: ['SELF_OR_REUSED_REVIEW'], attempt: result.attempt, fresh, reused, cleanup: result.cleanup };
   }
-  if (result.status !== 'succeeded') return { status: 'rejected', reasons: [`EXECUTION_${result.status.toUpperCase()}`], attempt: result.attempt };
-  if (result.cleanup !== 'confirmed') return { status: 'rejected', reasons: ['CLEANUP_UNKNOWN'], attempt: result.attempt };
-  if (result.schemaDigest !== schemaDigest) return { status: 'rejected', reasons: ['SCHEMA_MISMATCH'], attempt: result.attempt };
+  if (result.status !== 'succeeded') return { status: 'rejected', reasons: [`EXECUTION_${result.status.toUpperCase()}`], attempt: result.attempt, fresh, reused, cleanup: result.cleanup };
+  if (result.cleanup !== 'confirmed') return { status: 'rejected', reasons: ['CLEANUP_UNKNOWN'], attempt: result.attempt, fresh, reused, cleanup: result.cleanup };
+  if (result.schemaDigest !== schemaDigest) return { status: 'rejected', reasons: ['SCHEMA_MISMATCH'], attempt: result.attempt, fresh, reused, cleanup: result.cleanup };
   let report: ReviewReport;
   try {
     report = parseReviewReport(result.structured, { kind: input.kind });
   } catch (error) {
     const code = error instanceof ReviewReportError ? error.code : 'INVALID_REPORT';
-    return { status: 'rejected', reasons: [`${code}:${error instanceof Error ? error.message : String(error)}`], attempt: result.attempt };
+    return { status: 'rejected', reasons: [`${code}:${error instanceof Error ? error.message : String(error)}`], attempt: result.attempt, fresh, reused, cleanup: result.cleanup };
   }
   const after = await input.verifyPackage(input.packageRef, input.packageDigest);
-  if (!after.valid) return { status: 'rejected', reasons: ['PACKAGE_DRIFT', ...after.reasons], attempt: result.attempt };
-  return { status: 'accepted', reasons: [], report, attempt: result.attempt };
+  if (!after.valid) return { status: 'rejected', reasons: ['PACKAGE_DRIFT', ...after.reasons], attempt: result.attempt, fresh, reused, cleanup: result.cleanup };
+  return { status: 'accepted', reasons: [], report, attempt: result.attempt, fresh, reused, cleanup: result.cleanup };
 }

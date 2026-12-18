@@ -109,9 +109,9 @@ export async function runSddFromConfig(input: {
       verifyPackage: async (packageRef, packageDigest) => verifyReviewPackage(packageRef, packageDigest),
     });
     if (result.status !== 'accepted' || result.report === undefined || result.attempt === undefined) {
-      return { fresh: false, reused: false, cleanup: 'confirmed', verdict: 'fail', schemaValid: false, attempt: result.attempt ?? { runId: 'review-rejected', attemptId: 'review-rejected' }, reasons: result.reasons };
+      return { fresh: result.fresh === true, reused: result.reused === true, cleanup: result.cleanup ?? 'unknown', verdict: 'fail', schemaValid: false, attempt: result.attempt ?? { runId: 'review-rejected', attemptId: 'review-rejected' }, reasons: result.reasons };
     }
-    return { fresh: true, reused: false, cleanup: 'confirmed', verdict: result.report.verdict === 'pass' ? 'pass' : 'fail', schemaValid: true, attempt: result.attempt };
+    return { fresh: result.fresh === true, reused: result.reused === true, cleanup: result.cleanup ?? 'confirmed', verdict: result.report.verdict === 'pass' ? 'pass' : 'fail', schemaValid: true, attempt: result.attempt };
   };
 
   const ports: SerialSddPorts = {

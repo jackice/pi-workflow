@@ -96,11 +96,17 @@ function hasFalseCheck(value: unknown): boolean {
   return false;
 }
 
-function sourcePositive(body: unknown): boolean {
+function sourcePositive(body: unknown, requirePositive = false): boolean {
   if (body === null || typeof body !== 'object' || Array.isArray(body)) return true;
   const record = body as Record<string, unknown>;
   if (record.allPassed === false || record.ok === false || record.status === 'FAIL' || record.status === 'NOT_RUN') return false;
   if (typeof record.passed === 'number' && typeof record.total === 'number' && (record.total <= 0 || record.passed !== record.total)) return false;
+  if (record.checks !== undefined && hasFalseCheck(record.checks)) return false;
+  if (requirePositive) {
+    const positive = record.allPassed === true || record.ok === true || record.status === 'PASS'
+      || (typeof record.passed === 'number' && typeof record.total === 'number' && record.total > 0 && record.passed === record.total);
+    if (!positive) return false;
+  }
   return true;
 }
 
@@ -169,7 +175,7 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
       }
       if (hashFile(file) !== evidence.sha256) blockers.push(`${item.id}:EVIDENCE_HASH_MISMATCH:${evidence.path}`);
       const enforced = item.id === 'H7-02' || item.id === 'H7-03' || item.id === 'H7-04'
-        || /^(?:A[0-3][0-9]|ARC[0-2][0-9]|HC09|UI[0-1][0-9]|V[0-2][0-9])$/u.test(item.id);
+        || /^(?:A[0-3][0-9]|ARC[0-2][0-9]|HC(?:0[1-9]|10)|UI[0-1][0-9]|V[0-2][0-9])$/u.test(item.id);
       if (!file.endsWith('.json')) {
         if (enforced) blockers.push(`${item.id}:EVIDENCE_NOT_JSON:${evidence.path}`);
         continue;
@@ -199,7 +205,13 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
           if (sourceFile.endsWith('.json')) {
             try {
               const sourceBody = JSON.parse(readFileSync(sourceFile, 'utf8'));
-              if (!sourcePositive(sourceBody)) blockers.push(`${item.id}:SOURCE_EVIDENCE_FAILED:${source.path}`);
+              if (!sourcePositive(sourceBody, enforced)) blockers.push(`${item.id}:SOURCE_EVIDENCE_FAILED:${source.path}`);
+              if (sourceBody !== null && typeof sourceBody === 'object' && !Array.isArray(sourceBody)) {
+                const sourceRecord = sourceBody as { binding?: { candidateHead?: unknown }; candidateHead?: unknown };
+                const sourceHead = typeof sourceRecord.binding?.candidateHead === 'string' ? sourceRecord.binding.candidateHead : typeof sourceRecord.candidateHead === 'string' ? sourceRecord.candidateHead : undefined;
+                const expectedHead = (input.manifest.environment as { workflowHead?: unknown }).workflowHead;
+                if (sourceHead !== undefined && typeof expectedHead === 'string' && sourceHead !== expectedHead) blockers.push(`${item.id}:SOURCE_EVIDENCE_CANDIDATE_MISMATCH:${source.path}`);
+              }
             } catch { blockers.push(`${item.id}:SOURCE_EVIDENCE_INVALID_JSON:${source.path}`); }
           }
         }
