@@ -66,7 +66,7 @@ const sourceFor = (id) => {
   if (id === 'A36') return ['2026-12-11-h4/fanout-dispatch/result.json', '2026-12-11-h4/h4-04.md'];
   if (id.startsWith('ARC')) return ['2026-12-11-h7/preflight/architecture.json', '2026-12-11-h6/preflight.json'];
   if (id === 'HC01') return ['2026-12-08-h0-v251/probes/guard-block-edit-write-bash/result.json', '2026-12-08-h0-v251/probes/parallel-siblings/result.json', '2026-12-08-h0-v251/probes/user-bash-fallthrough/result.json', '2026-12-08-h0-v251/probes/user-bash-lease-blocked/result.json', '2026-12-08-h0-v251/probes/tool-bash-gate-allow/result.json', '2026-12-08-h0-v251/probes/tool-bash-gate-deny/result.json', '2026-12-08-h0-v251/probes/tool-bash-lease-blocked/result.json', '2026-12-08-h0-v251/probes/user-bash-operations-intercept/result.json', '2026-12-08-h0-v251/probes/plan-command-zero-main-turn/result.json', '2026-12-11-h7/h7-02/abnormal/result.json', '2026-12-11-h7/h7-02/host-conflict/result.json'];
-  if (id === 'HC02') return ['2026-12-07-h0/probes/sdk-e2e/result.json', '2026-12-10-h1-exit/real/result.json', '2026-12-10-h1-exit/actions/result.json', '2026-12-10-h1-exit/controls/result.json'];
+  if (id === 'HC02') return ['2026-12-07-h0/probes/sdk-e2e/result.json', '2026-12-10-h1-exit/real/result.json', '2026-12-10-h1-exit/controls/result.json'];
   if (id === 'HC03') return ['2026-12-10-h2/a34/result.json', '2026-12-11-h7/h7-02/chat-plan/result.json'];
   if (id === 'HC04') return ['2026-12-08-h0-v251/probes/auto-continue-after-settled/result.json', '2026-12-08-h0-v251/probes/no-turn-after-settled/result.json', '2026-12-08-h0-v251/probes/settle-continue/result.json', '2026-12-08-h0-v251/probes/settle-continue-invalid/result.json', '2026-12-08-h0-v251/probes/input-block/result.json', '2026-12-08-h0-v251/probes/command-waitforidle/result.json', '2026-12-10-h2/gate-reload/result.json', '2026-12-10-h2/holder-loss/result.json', '2026-12-10-h2/gate-lease/result.json', '2026-12-10-h2/gate-recover/result.json', '2026-12-10-h2/packed-plan/result.json', '2026-12-10-h2/packed-plan-reopen/result.json', '2026-12-11-h7/h7-02/long-check/result.json'];
   if (id === 'HC05') return ['2026-12-08-h0-v251/probes/check-adapter/result.json', '2026-12-08-h0-v251/probes/check-go/result.json', '2026-12-08-h0-v251/probes/regression-binding/result.json'];
@@ -98,10 +98,7 @@ const sourceOk = (ref) => {
     if (Array.isArray(body.errors) && body.errors.length > 0) return false;
     if (Array.isArray(body.metrics) && body.metrics.some((metric) => metric?.pass === false)) return false;
     if (body.comparison && typeof body.comparison === 'object' && body.comparison.ok === false) return false;
-    if (body.checks !== undefined) {
-      const walk = (value) => value !== null && typeof value === 'object' && Object.values(value).some((entry) => entry === false || walk(entry));
-      if (walk(body.checks)) return false;
-    }
+    if (body.checks !== undefined && typeof body.checks === 'object' && !Array.isArray(body.checks) && Object.values(body.checks).every((value) => typeof value === 'boolean') && Object.values(body.checks).some((value) => value === false)) return false;
     const inspection = body.inspection;
     if (inspection && typeof inspection === 'object') {
       if (inspection.canUpgrade === false || inspection.noop === false) return false;

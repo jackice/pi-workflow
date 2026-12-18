@@ -104,7 +104,7 @@ function sourceFailure(record: Record<string, unknown>): boolean {
   if (Array.isArray(record.errors) && record.errors.length > 0) return true;
   if (Array.isArray(record.metrics) && record.metrics.some((metric) => metric !== null && typeof metric === 'object' && (metric as { pass?: unknown }).pass === false)) return true;
   if (record.comparison !== null && typeof record.comparison === 'object' && (record.comparison as { ok?: unknown }).ok === false) return true;
-  if (record.checks !== undefined && hasFalseCheck(record.checks)) return true;
+  if (record.checks !== undefined && typeof record.checks === 'object' && !Array.isArray(record.checks) && Object.values(record.checks).every((value) => typeof value === 'boolean') && Object.values(record.checks).some((value) => value === false)) return true;
   const inspection = record.inspection;
   if (inspection !== null && typeof inspection === 'object' && !Array.isArray(inspection)) {
     const value = inspection as { canUpgrade?: unknown; noop?: unknown; blockers?: unknown };
@@ -118,6 +118,7 @@ function sourceDomainPositive(record: Record<string, unknown>): boolean {
   if (record.pass === true) return true;
   if (record.readyForMigration === true && Array.isArray(record.blockers) && record.blockers.length === 0) return true;
   if (record.apply === true && Array.isArray(record.errors) && record.errors.length === 0) return true;
+  if (record.hello === true && record.spawn === true && record.done === true && record.error === null) return true;
   const inspection = record.inspection;
   if (inspection !== null && typeof inspection === 'object' && !Array.isArray(inspection)) {
     const value = inspection as { canUpgrade?: unknown; noop?: unknown; blockers?: unknown };

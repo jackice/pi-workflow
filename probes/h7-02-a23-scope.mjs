@@ -21,9 +21,10 @@ const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
 writeFileSync(path.join(evidence, 'tests.log'), output);
 const checks = {
   testsPassed: result.status === 0,
-  scopeViolationCovered: /SCOPE_VIOLATION|scope violation|out of scope/iu.test(output),
+  scopeViolationCovered: /out-of-scope|SCOPE_VIOLATION|scope violation/iu.test(output),
   packageDriftCovered: /package drift|invalidates the review/iu.test(output),
   weakenedInputCovered: /weakened test input|invalidates the binding/iu.test(output),
+  repairLoopCovered: /review fail enters bounded repair/iu.test(output),
 };
 const summary = {
   version: 1,

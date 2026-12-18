@@ -3,33 +3,57 @@
   "id": "HC01",
   "status": "PASS",
   "binding": {
-    "candidateHead": "d471f5e0f8ed182f87947d66ff387d27b641a697",
-    "workflowTarballSha256": "627f3755ac34a37ef04ada1a0ff205ad123e854bbf4e483df2b2e6c8ec289a35",
-    "workflowBundleSha256": "5c906bd4c45a53523f832a9c73eecf2d7a16dbc494257c2e5045a5be43d8cef4",
+    "candidateHead": "cba829c4c8480b42883eceb9b4cdd2441bc43fe1",
+    "workflowTarballSha256": "91e13b5eb7488f64deca6f218ebdd37f342b5ddd511ed5673de9c00a1c0901cc",
+    "workflowBundleSha256": "7ee51eddc75fd72c483f7f4d42cf4524df8a92881700cbbc95ed019ffb772769",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
   "allPassed": true,
   "sourceEvidence": [
     {
-      "path": "2026-12-11-h7/h7-02/d2-feature/result.json",
-      "sha256": "ae6d86399665493db84c8a2d859e77f7743605013a483ce287d74c67b1f67103"
+      "path": "2026-12-08-h0-v251/probes/guard-block-edit-write-bash/result.json",
+      "sha256": "94cd4e44478a80dae6f170aeb3e33fe1c44e8d49aa91f5ef616001bffed9e82e"
     },
     {
-      "path": "2026-12-11-h7/h7-02/d2-bug/result.json",
-      "sha256": "2948037a6aeb47f900d9f32cde01d8d6a9120ec79b47d049b0aa76bccbfec71f"
+      "path": "2026-12-08-h0-v251/probes/parallel-siblings/result.json",
+      "sha256": "f68f053a125d40c45f6d3172dbf7fa44b5539999a571d8649708ac4409ffa374"
+    },
+    {
+      "path": "2026-12-08-h0-v251/probes/user-bash-fallthrough/result.json",
+      "sha256": "8aaec6c6a4a80c4182d45417932d47db11e22ec8e935682eb795d6219d948c58"
+    },
+    {
+      "path": "2026-12-08-h0-v251/probes/user-bash-lease-blocked/result.json",
+      "sha256": "7e913d146cb152cfe65c39e8812c1de51ff915ded67024af3549faf02e078e56"
+    },
+    {
+      "path": "2026-12-08-h0-v251/probes/tool-bash-gate-allow/result.json",
+      "sha256": "c648cc07591092a221a447f09f64d3373da4efb29fda135b6e87e76b4bafc75f"
+    },
+    {
+      "path": "2026-12-08-h0-v251/probes/tool-bash-gate-deny/result.json",
+      "sha256": "16a4bfbbd0a16ed31cd8f00ef24a204d32750574ae3577a85ff193e16efe902a"
+    },
+    {
+      "path": "2026-12-08-h0-v251/probes/tool-bash-lease-blocked/result.json",
+      "sha256": "b8193e27b314a48a7921c25f5dd6db17f2a2efb41c0e9629f1156e6db9ce4707"
+    },
+    {
+      "path": "2026-12-08-h0-v251/probes/user-bash-operations-intercept/result.json",
+      "sha256": "1165edd8fcf73f8526251ef6e4392118daddf06bad339dece28fb1f06d5e9bd5"
+    },
+    {
+      "path": "2026-12-08-h0-v251/probes/plan-command-zero-main-turn/result.json",
+      "sha256": "fd32a25da65d5842a1fca5caf5cdecbca49b47e2f37503c3a573aa18bcd3d856"
     },
     {
       "path": "2026-12-11-h7/h7-02/abnormal/result.json",
-      "sha256": "7f7cae16211feb2e64dbbd9b3272856b00346b398a7f1debaa45c96c680f115b"
-    },
-    {
-      "path": "2026-12-11-h7/h7-02/long-check/result.json",
-      "sha256": "eb2c4ad42c7f731d9473da61d8f22160b45667b87a196b3e29359b62abd1291f"
+      "sha256": "f2ef573ab44fd07585d467f9c4f2fcd84b00c76ea2dabd30e58fc3f148a02cd9"
     },
     {
       "path": "2026-12-11-h7/h7-02/host-conflict/result.json",
-      "sha256": "99350bca57f302004f3b06770a9bedd34e2f916a8ba083141154682c7c04f9df"
+      "sha256": "feefd3ba3cc6118177563cc071c7b35f7096b7a168605262cf026219afe9e6aa"
     }
   ]
 }

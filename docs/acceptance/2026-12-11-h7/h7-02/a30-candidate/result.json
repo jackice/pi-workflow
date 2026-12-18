@@ -1,0 +1,78 @@
+{
+  "generatedAt": "2026-12-18T08:09:49.033Z",
+  "binding": {
+    "candidateHead": "cba829c4c8480b42883eceb9b4cdd2441bc43fe1",
+    "workflowTarballSha256": "91e13b5eb7488f64deca6f218ebdd37f342b5ddd511ed5673de9c00a1c0901cc",
+    "workflowBundleSha256": "7ee51eddc75fd72c483f7f4d42cf4524df8a92881700cbbc95ed019ffb772769",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+  },
+  "packages": {
+    "workflow": {
+      "version": "0.2.0",
+      "gitHead": "cba829c4c8480b42883eceb9b4cdd2441bc43fe1",
+      "sha256": "91e13b5eb7488f64deca6f218ebdd37f342b5ddd511ed5673de9c00a1c0901cc",
+      "tarball": "jackice-pi-workflow-0.2.0.tgz"
+    },
+    "subagents": {
+      "version": "0.3.15",
+      "gitHead": "0e26e9c2230ffffd7504f5791fd94cb3df3b94a6",
+      "sha256": "e579fef2931b266e18ea33e68136bb8ee4b3893886b40c0d1e8f7afe43ada27c",
+      "tarball": "jackice-pi-subagents-0.3.15.tgz"
+    },
+    "gate": {
+      "version": "0.2.3",
+      "gitHead": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
+      "sha256": "a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d",
+      "tarball": "jackice-pi-approval-gate-0.2.3.tgz"
+    },
+    "todo": {
+      "version": "0.1.4",
+      "gitHead": "232f5f600a6dd20c2e1db0de64221ef03a4d4c30",
+      "sha256": "82b59e0e4005d4f4119328185f9d57b35d065cf052f912c0896d8ccf7685401d",
+      "tarball": "jackice-pi-session-todo-0.1.4.tgz"
+    }
+  },
+  "entries": [
+    "/tmp/h6-03-65555-1797581386887/workflow-extract/package/bundle/index.js",
+    "/tmp/h6-03-65555-1797581386887/subagents-extract/package/bundle/index.js",
+    "/tmp/h6-03-65555-1797581386887/gate-extract/package/index.ts",
+    "/tmp/h6-03-65555-1797581386887/todo-extract/package/index.ts"
+  ],
+  "commands": [
+    "session-todo",
+    "subagents",
+    "workflow"
+  ],
+  "toolNames": [
+    "bash",
+    "session_todo",
+    "task",
+    "workflow"
+  ],
+  "taskProperties": [
+    "action",
+    "agent",
+    "attemptId",
+    "delegationId",
+    "goal",
+    "message",
+    "mode",
+    "runId",
+    "task",
+    "tasks",
+    "workspaceRef"
+  ],
+  "checks": {
+    "noLoadErrors": true,
+    "noLoadWarnings": true,
+    "workflowTool": true,
+    "workflowCommand": true,
+    "subagentsCommand": true,
+    "sessionTodoTool": true,
+    "noLegacyTaskFields": true,
+    "isolatedAgentDir": true,
+    "statusAccepted": true
+  },
+  "allPassed": true
+}

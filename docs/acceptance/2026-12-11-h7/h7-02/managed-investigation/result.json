@@ -1,13 +1,13 @@
 {
   "binding": {
-    "candidateHead": "d471f5e0f8ed182f87947d66ff387d27b641a697",
-    "workflowTarballSha256": "627f3755ac34a37ef04ada1a0ff205ad123e854bbf4e483df2b2e6c8ec289a35",
-    "workflowBundleSha256": "5c906bd4c45a53523f832a9c73eecf2d7a16dbc494257c2e5045a5be43d8cef4",
+    "candidateHead": "cba829c4c8480b42883eceb9b4cdd2441bc43fe1",
+    "workflowTarballSha256": "91e13b5eb7488f64deca6f218ebdd37f342b5ddd511ed5673de9c00a1c0901cc",
+    "workflowBundleSha256": "7ee51eddc75fd72c483f7f4d42cf4524df8a92881700cbbc95ed019ffb772769",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "generatedAt": "2026-12-17T10:35:36.610Z",
+  "generatedAt": "2026-12-18T08:35:15.088Z",
   "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
   "steps": [
     {
@@ -39,12 +39,12 @@
       "name": "advance-4"
     }
   ],
-  "runId": "940193b3-46c5-42e5-8de8-3a8f9a2bb3b9",
+  "runId": "2aba6b77-ab45-4e3e-afca-c7fe3aca469b",
   "state": {
     "version": 1,
-    "id": "940193b3-46c5-42e5-8de8-3a8f9a2bb3b9",
+    "id": "2aba6b77-ab45-4e3e-afca-c7fe3aca469b",
     "sessionId": "h7-managed-investigation",
-    "revision": 6,
+    "revision": 9,
     "status": "completed",
     "mode": "plan",
     "risk": "standard",
@@ -67,12 +67,11 @@
     "budget": {
       "admitted": 0,
       "reserved": 0
-    }
+    },
+    "blockReason": "G5:blocked:DELIVERABLE_NOT_REVIEWED;repair:round-2"
   },
   "artifacts": [
-    "1-308598a534e25db305cf80f625ed2d333fbadd96980ade3b049eaf6fc7154648.md",
-    "1-64f71573fa65b943aca19ee5db5f2f875d2223aad9ed321bcc43dc315773d2f0.md",
-    "2-308598a534e25db305cf80f625ed2d333fbadd96980ade3b049eaf6fc7154648.md"
+    "1-308598a534e25db305cf80f625ed2d333fbadd96980ade3b049eaf6fc7154648.md"
   ],
   "checks": {
     "runCreated": true,

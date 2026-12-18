@@ -25,7 +25,7 @@ const catalog = workflows.map((workflow) => ({
   id: workflow.id,
   kind: workflow.kind,
   variants: workflow.kind === 'managed' ? Object.keys(workflow.variants).sort() : [],
-  evidenceKinds: workflow.evidence.map((entry) => entry.kind).sort(),
+  evidenceKinds: (workflow.evidence ?? []).map((entry) => entry.kind).sort(),
 }));
 const managedDefaults = registryManagedDefaults();
 const playbooks = new PlaybookRegistry(builtinPlaybooks());

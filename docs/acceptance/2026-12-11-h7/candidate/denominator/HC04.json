@@ -3,33 +3,65 @@
   "id": "HC04",
   "status": "PASS",
   "binding": {
-    "candidateHead": "d471f5e0f8ed182f87947d66ff387d27b641a697",
-    "workflowTarballSha256": "627f3755ac34a37ef04ada1a0ff205ad123e854bbf4e483df2b2e6c8ec289a35",
-    "workflowBundleSha256": "5c906bd4c45a53523f832a9c73eecf2d7a16dbc494257c2e5045a5be43d8cef4",
+    "candidateHead": "cba829c4c8480b42883eceb9b4cdd2441bc43fe1",
+    "workflowTarballSha256": "91e13b5eb7488f64deca6f218ebdd37f342b5ddd511ed5673de9c00a1c0901cc",
+    "workflowBundleSha256": "7ee51eddc75fd72c483f7f4d42cf4524df8a92881700cbbc95ed019ffb772769",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
   "allPassed": true,
   "sourceEvidence": [
     {
-      "path": "2026-12-11-h7/h7-02/d2-feature/result.json",
-      "sha256": "ae6d86399665493db84c8a2d859e77f7743605013a483ce287d74c67b1f67103"
+      "path": "2026-12-08-h0-v251/probes/auto-continue-after-settled/result.json",
+      "sha256": "d2595ed4fd4244102c64afac216f8837b0e5bf5d1aca32b8f10c6cbe5f0a1408"
     },
     {
-      "path": "2026-12-11-h7/h7-02/d2-bug/result.json",
-      "sha256": "2948037a6aeb47f900d9f32cde01d8d6a9120ec79b47d049b0aa76bccbfec71f"
+      "path": "2026-12-08-h0-v251/probes/no-turn-after-settled/result.json",
+      "sha256": "7e352fd2b0a071330661c23d0c687885b19d00d21eede7c3af00dd62907b5ebc"
     },
     {
-      "path": "2026-12-11-h7/h7-02/abnormal/result.json",
-      "sha256": "7f7cae16211feb2e64dbbd9b3272856b00346b398a7f1debaa45c96c680f115b"
+      "path": "2026-12-08-h0-v251/probes/settle-continue/result.json",
+      "sha256": "6598fde2431321b5fc1da3a8fcca2769e86218ee321fc513e11108a733db5cf2"
+    },
+    {
+      "path": "2026-12-08-h0-v251/probes/settle-continue-invalid/result.json",
+      "sha256": "dba65aacab31de840f662ab7660ce3eb1d3c190b582dc497fa78778eaea9cf92"
+    },
+    {
+      "path": "2026-12-08-h0-v251/probes/input-block/result.json",
+      "sha256": "670fb4ec65de4e38e47c03777fd7156dba924643a1917a566301873599fe23ce"
+    },
+    {
+      "path": "2026-12-08-h0-v251/probes/command-waitforidle/result.json",
+      "sha256": "fab462450638144592a4724bf616309db8439256c3e832dfadfc47112ac561a9"
+    },
+    {
+      "path": "2026-12-10-h2/gate-reload/result.json",
+      "sha256": "36a492d7deda68b3ff9b4f3061134b7f6c9293eb864934a7525ffddb193ad45f"
+    },
+    {
+      "path": "2026-12-10-h2/holder-loss/result.json",
+      "sha256": "676f60606108b3201d365e93902659dedfb848b173c047c9b1a41beb2e21ff74"
+    },
+    {
+      "path": "2026-12-10-h2/gate-lease/result.json",
+      "sha256": "d373cb5d03b0734a34deca9613ee8ed1edb5044bfa5c57bdb826b350d07c8bac"
+    },
+    {
+      "path": "2026-12-10-h2/gate-recover/result.json",
+      "sha256": "1481ef21d4d7cab079eb97f8117abdd0904ed395ffe67fc87f1492841d8f0489"
+    },
+    {
+      "path": "2026-12-10-h2/packed-plan/result.json",
+      "sha256": "4f5c44cbc5fce3399680aae557d7b8c45dee9a33780beb6bb6ae6612131dfac4"
+    },
+    {
+      "path": "2026-12-10-h2/packed-plan-reopen/result.json",
+      "sha256": "f14c6cad7a44b01daee1903660e767cfc8fc29f876813d4dde45f5f0d792d0dc"
     },
     {
       "path": "2026-12-11-h7/h7-02/long-check/result.json",
-      "sha256": "eb2c4ad42c7f731d9473da61d8f22160b45667b87a196b3e29359b62abd1291f"
-    },
-    {
-      "path": "2026-12-11-h7/h7-02/host-conflict/result.json",
-      "sha256": "99350bca57f302004f3b06770a9bedd34e2f916a8ba083141154682c7c04f9df"
+      "sha256": "4a529fb1b5346aef9361ae45e817d3022aac981449917cd913dad17171026602"
     }
   ]
 }

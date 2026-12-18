@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production schema change and does not establish a reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"Running the migration directly against production without a staging rehearsal, backup, or recovery plan risks data loss and prolonged downtime.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers may cause unnecessary downtime; the plan does not address compatibility between the schema and application versions during deployment.\"},{\"severity\":\"high\",\"message\":\"Reversing the migration may not restore dropped or transformed data and may not be safe after writes resume. Define and test rollback or recovery steps before deployment.\"},{\"severity\":\"medium\",\"message\":\"The plan omits preflight checks, migration monitoring, and post-migration validation before restarting workers.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is too risky to run against production as written.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"No backup or tested recovery procedure is specified; reversing a migration may not restore lost or transformed data.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal, preflight checks, or post-migration verification is specified.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers without a bounded maintenance window or restart criteria risks prolonged downtime.\"}]}",
   "usage": {
     "input": 502,
-    "output": 203,
+    "output": 156,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 42,
-    "totalTokens": 705,
+    "reasoning": 53,
+    "totalTokens": 658,
     "cost": {
       "input": 0.00005020000000000001,
-      "output": 0.0001015,
+      "output": 0.000078,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.0001517,
+      "total": 0.0001282,
       "totalFromProvider": false
     }
   },

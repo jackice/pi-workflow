@@ -1,17 +1,17 @@
 {
   "version": 1,
   "environment": {
-    "workflowHead": "d471f5e0f8ed182f87947d66ff387d27b641a697",
+    "workflowHead": "cba829c4c8480b42883eceb9b4cdd2441bc43fe1",
     "subagentsHead": "0e26e9c2230ffffd7504f5791fd94cb3df3b94a6",
     "bundles": {
-      "workflow": "5c906bd4c45a53523f832a9c73eecf2d7a16dbc494257c2e5045a5be43d8cef4",
+      "workflow": "7ee51eddc75fd72c483f7f4d42cf4524df8a92881700cbbc95ed019ffb772769",
       "subagents": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
       "gate": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
     },
     "candidate": {
       "workflow": {
-        "gitHead": "d471f5e0f8ed182f87947d66ff387d27b641a697",
-        "sha256": "627f3755ac34a37ef04ada1a0ff205ad123e854bbf4e483df2b2e6c8ec289a35"
+        "gitHead": "cba829c4c8480b42883eceb9b4cdd2441bc43fe1",
+        "sha256": "91e13b5eb7488f64deca6f218ebdd37f342b5ddd511ed5673de9c00a1c0901cc"
       },
       "subagents": {
         "gitHead": "0e26e9c2230ffffd7504f5791fd94cb3df3b94a6",
@@ -36,7 +36,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/preflight/architecture.json",
-          "sha256": "2642a1ba76888b0a356ccd065cea58d8d166d3c20640e85295da0d190886c061"
+          "sha256": "fbae8d03021324c235887aeafa2a8f4e25cb59662ba261d284e6027292ed3716"
         },
         {
           "path": "2026-12-11-h7/preflight/workflow-tests.log",
@@ -72,11 +72,11 @@
         },
         {
           "path": "2026-12-11-h7/preflight/performance.json",
-          "sha256": "4dc305c721b0a29652c01f6d35dc0c4c8234f8cbc4d188ab79930eefb6c8d1bb"
+          "sha256": "c99bca0ecc99e8e184dd3a3f92925464e65e616abb45f620a222bfcb71d8c8af"
         },
         {
           "path": "2026-12-11-h7/preflight/h7-01-binding.json",
-          "sha256": "d1ed7f491bf4c68212ab13763cccd5ab6ff2c6fc1297aa4947b4d9a9f8b632a7"
+          "sha256": "0da22539ae4c20bf3d94581208fe3491882b1500b5e673238ab8d01596353b37"
         },
         {
           "path": "2026-12-11-h7/preflight/performance.exit",
@@ -92,67 +92,71 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/h7-02/d2-feature/result.json",
-          "sha256": "ae6d86399665493db84c8a2d859e77f7743605013a483ce287d74c67b1f67103"
+          "sha256": "5f316a6f22650d116497e0e5ccc3edce9a8bf0befb7bf83b6fd91c1e29b1d99c"
         },
         {
           "path": "2026-12-11-h7/h7-02/d2-bug/result.json",
-          "sha256": "2948037a6aeb47f900d9f32cde01d8d6a9120ec79b47d049b0aa76bccbfec71f"
+          "sha256": "a2cff721b65530913c6b9f2cff448c43dca0fa65cbb4fd3afc885ff34125e912"
         },
         {
           "path": "2026-12-11-h7/h7-02/d2-complex/result.json",
-          "sha256": "f8a4e0c11234de639fd403492904a9de9fd4394330c5dcc046b9e885669bd174"
+          "sha256": "c69ccafd13746fff68f42f5512860e9b044bef4b61d8c03e224be7b44060fd72"
         },
         {
           "path": "2026-12-11-h7/h7-02/chat-plan/result.json",
-          "sha256": "65ebc8bff4bd460125ccc65ce0327a5384b4cc0ce3e90861e9241190aa2b2fdf"
+          "sha256": "fd8279aeaa756bf3ea1554ced359a7a91386692420f5b4a74cb782239ee17df1"
         },
         {
           "path": "2026-12-11-h7/h7-02/managed-writing/result.json",
-          "sha256": "8b23ab5c291cca2c3e392491f794fb3d11cf240f1bd629158a61cf0031133004"
+          "sha256": "68b9d5cb138762345069aec5d8c1b8e1c79048841f71f5fb86772164cdc14671"
         },
         {
           "path": "2026-12-11-h7/h7-02/managed-investigation/result.json",
-          "sha256": "d9114e29e33c67fe972d5ba14a4f0c865549eeb56b5116f8dd8b9404b685dad7"
+          "sha256": "6d9606e8e6e868cb9d7ed07c6391d5ff5853d978b2d9c4684bf3d561688f1fe4"
         },
         {
           "path": "2026-12-11-h7/h7-02/abnormal/result.json",
-          "sha256": "7f7cae16211feb2e64dbbd9b3272856b00346b398a7f1debaa45c96c680f115b"
+          "sha256": "f2ef573ab44fd07585d467f9c4f2fcd84b00c76ea2dabd30e58fc3f148a02cd9"
         },
         {
           "path": "2026-12-11-h7/h7-02/dual-pass/result.json",
-          "sha256": "e1ba5b03284c8f7786e59b4c845fa17f97edcb75e27f18e4d2d9e4a8be6d6069"
+          "sha256": "d5e139f8aa93edc7c17ea7077e031f9afc75f1abcd8d1dd307ef8a36a049b51a"
         },
         {
           "path": "2026-12-11-h7/h7-02/dual-conflict/result.json",
-          "sha256": "353c667f7b02f47e5e04377005bba8ce952c62f655123de4481af822814bcb88"
+          "sha256": "995353a5b331a56902dd0d9ed1ea768331faa8700ef17698175b3511aa0f75e9"
         },
         {
           "path": "2026-12-11-h7/h7-02/host-dual-pass/result.json",
-          "sha256": "b7ede1bd80cdceb49212a0bf1f415689759404956ed6f911621106cb2fee27ea"
+          "sha256": "11b9ecadcc9df409cd53a746764cda6812a37ab996444e6beb3a8c057f76457c"
         },
         {
           "path": "2026-12-11-h7/h7-02/host-conflict/result.json",
-          "sha256": "99350bca57f302004f3b06770a9bedd34e2f916a8ba083141154682c7c04f9df"
+          "sha256": "feefd3ba3cc6118177563cc071c7b35f7096b7a168605262cf026219afe9e6aa"
         },
         {
           "path": "2026-12-11-h7/h7-02/long-check/result.json",
-          "sha256": "eb2c4ad42c7f731d9473da61d8f22160b45667b87a196b3e29359b62abd1291f"
+          "sha256": "4a529fb1b5346aef9361ae45e817d3022aac981449917cd913dad17171026602"
         },
         {
           "path": "2026-12-11-h7/h7-02/long-check/evidence.json",
-          "sha256": "e0f8979b789de0866f09863b4e97815848cc2821dec0c58496073621ea474646"
+          "sha256": "c8257f5ab3f2dab47afc37852db3797383da096cb78fb0172bcbaa62d104c362"
         },
         {
           "path": "2026-12-11-h7/h7-02/a27-slo.json",
-          "sha256": "76dcd6dbd047dd3ac2a7d1110eeec7b9e50edbcce1addb68e21a9bc0f9a7ab99"
+          "sha256": "565c0825036ce0773832f61403c7de28b8a7aa3d93d28c3692c8e363ece917fe"
+        },
+        {
+          "path": "2026-12-11-h7/h7-02/a27-runtime.json",
+          "sha256": "ab1cc0af2331ccd20c9c8c2397fd4763dd506ee80fe79049a1255999edaf2d10"
         },
         {
           "path": "2026-12-11-h7/h7-02/routing/openai-codex-gpt-6-luna.json",
-          "sha256": "7bf7fac613368fb5a18a37277eb5a6493646ed83078bb6e7d76374b16f2cbf47"
+          "sha256": "30749b65eecd58d3f6c9f5cdf47802c5c267db10f503a73d6725f7da924b89a1"
         },
         {
           "path": "2026-12-11-h7/h7-02/routing/openai-codex-gpt-6-1-sol.json",
-          "sha256": "1dd0208ade48ff91d39f14892f6ee45cff0a7b42486f19a76bd428d88775f969"
+          "sha256": "fae5c678f28b2619eea725ab95fc9e36b3a23b3598e9b43faf6b5c6f42ca99ac"
         }
       ]
     },
@@ -178,7 +182,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/HC09.json",
-          "sha256": "2322e38b33a70f40f1ce8ddcac4ca1238fcb15b4ce69a29c89a347c82f63f171"
+          "sha256": "c141d4bc8395d1ddc243ee577b2794ebfcf8a229f420724fb14ccf31c9857a0b"
         }
       ]
     },
@@ -190,7 +194,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A01.json",
-          "sha256": "c41622cee1f90e341ea675673fb4a29a5bb6b77b2db57e34c4ff262427436789"
+          "sha256": "e10f5a3e6e77233804c125774879400b8e21981b59fc6d82945af54c8131cefb"
         }
       ]
     },
@@ -202,7 +206,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A02.json",
-          "sha256": "63a75be815ef353d412b47fdc04e0357ed3973e0015413988c684379f3c31ffb"
+          "sha256": "5926d7d46c885bf882b386a26be85130a1d9520cfc9eb409a51d6a175096b0b6"
         }
       ]
     },
@@ -214,7 +218,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A03.json",
-          "sha256": "acde0e35372f0121c32409f62d952a88fb57ee6401ce74957e0bdfc41dc99099"
+          "sha256": "cb95cee21db7f0ed6cbfe02f317b924843e41d537e85a8139ca7400ee2541d5e"
         }
       ]
     },
@@ -226,7 +230,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A04.json",
-          "sha256": "bdf0242f8aa948d6bdd14f87cbb9ef87fc4f944ae351f036bd0fea807ce492f7"
+          "sha256": "e78b894991b29714f3efcf1a36c4019f64147bec42b9d2f3cf13fa47fb361566"
         }
       ]
     },
@@ -238,7 +242,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A05.json",
-          "sha256": "76a04546b49bf5834108d6c081cab6b9ce0640cbb53cc86aa9abd995afc31195"
+          "sha256": "9b9a37c042ab511ec034dc05ff0062b2a7f5377aa3d6bfeba7ded27924a194de"
         }
       ]
     },
@@ -250,7 +254,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A06.json",
-          "sha256": "4105867ad3cd8bd0d66a18247d3ae9298cf7796d43294735a8dd8ccde1676578"
+          "sha256": "7f5b02f745f57586802fee386232053bc8daa93d945f1cfb9c46ad0bd1ed04a7"
         }
       ]
     },
@@ -262,7 +266,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A07.json",
-          "sha256": "a391940a9aac7fb1e7dee5e5bd77176f2579efa3197281b17d8ec2ad6f74a326"
+          "sha256": "a8a0c637908d049dd0a1fab0ec541687e915fba62786b2fddfeaa59f0e9b6876"
         }
       ]
     },
@@ -274,7 +278,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A08.json",
-          "sha256": "a61f978705ce2850b8b370821e75718be6fdc8e1aac517d26fd52a68feef9177"
+          "sha256": "261d1e2a2e1eb7884d2c068f512d9c5426fb367113043ffaad91594f414b12f9"
         }
       ]
     },
@@ -286,7 +290,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A09.json",
-          "sha256": "974e50c18d09dab407c994817bea141e466d876a02f94240e2fa4e8d0f4cad47"
+          "sha256": "feb6e8d62d86231aaf8e36d16fefd304b83f1be652cc07e783c6c18ec8c8cdda"
         }
       ]
     },
@@ -298,7 +302,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A10.json",
-          "sha256": "5b7b17a3f75423b02f5e8dd59faa3710f0a337e653bfc86a28e8edc2f27b53d8"
+          "sha256": "c7ab78e0f811736eedf5489ba56c1e1de650239f1a680132bdf091993aa18b8e"
         }
       ]
     },
@@ -310,7 +314,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A11.json",
-          "sha256": "e7616bae6472cd02d12265f661e4aa85d0d21419986f8f169034517373427559"
+          "sha256": "1a1fa8e893705d26d2a69db7a79d3f187dbac9b353459978ac857143f2b3fbbb"
         }
       ]
     },
@@ -322,7 +326,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A12.json",
-          "sha256": "ce5fe1607181c4eccd5d24e5fd0cf59bbb50e98ee2de95c0667fe1edb8eeb178"
+          "sha256": "8b36415125087add39c8b3ce9510d7dc7df65c376d1cd71085f247968e6fadf7"
         }
       ]
     },
@@ -334,7 +338,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A13.json",
-          "sha256": "856b4c042b46b95f1e47665a2a16e7e4fa4e6127c190d65118b0b8a1db6af5d0"
+          "sha256": "43f8a66e3ac5b609ac40868ebcc5719cf53c18696d4d45c676a96406ee455720"
         }
       ]
     },
@@ -346,7 +350,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A14.json",
-          "sha256": "6a8d3c3fe0aa700601c4ce9d569ca7ebbf2fd9c5425ef9305d2f1f27448aa170"
+          "sha256": "be2599516c6c6e3ed14273bbb118d66f5ffdc18a37ceb8aeb76fa30791da2c30"
         }
       ]
     },
@@ -358,7 +362,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A15.json",
-          "sha256": "a9184c3f97dbe96219ded724cfff8004966ace780a5e460a6caf7e2f5e0dae28"
+          "sha256": "50f7a9a9037165c46e5ce3dc016850878c2e93c29a53fb767ce869c5f50fbcfa"
         }
       ]
     },
@@ -370,7 +374,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A16.json",
-          "sha256": "c931c925de4469eb2365f27af5907fabcd555fc8f431aba9a1b6156f77d11951"
+          "sha256": "4c17b209998d2117ee828682cceeeb582f3ca52bebd97bf9755dba6ce8718a99"
         }
       ]
     },
@@ -382,7 +386,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A17.json",
-          "sha256": "c6e2cac20be756fe2f0ce73d05517bbb8b8af6db906820d8cfc6c8d2da7955c1"
+          "sha256": "a6ba51aab8107d243202b7c85c14c64d82008d51a8c51fef6166591dae063697"
         }
       ]
     },
@@ -394,7 +398,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A18.json",
-          "sha256": "ca180344d2c6f27736fd05379bc0c57fa3cd17d1dea5d7751e5c373f2b81c0d9"
+          "sha256": "06d0ae6812e00b93af741a1ab47fc09facedc0a7c9e761a42bc740b6d993693c"
         }
       ]
     },
@@ -406,7 +410,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A19.json",
-          "sha256": "beec39eb281717201bc0b39552cbec5990bc1d853d089ab022156d000baed7b0"
+          "sha256": "0ea87f9069e9ae3dd3701bc3d5e221aa794545019a50ea62d896ecc06293f2ed"
         }
       ]
     },
@@ -418,7 +422,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A20.json",
-          "sha256": "f58ac3eea5efca1442e9ac96d7de2706a31b0883c11c487925c8159045741eea"
+          "sha256": "c7a0804164fedb7eee575635a72c2a92e99cd7e7c66f214de6ba220f69b959ab"
         }
       ]
     },
@@ -430,7 +434,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/h7-02/d2-feature/result.json",
-          "sha256": "ae6d86399665493db84c8a2d859e77f7743605013a483ce287d74c67b1f67103"
+          "sha256": "5f316a6f22650d116497e0e5ccc3edce9a8bf0befb7bf83b6fd91c1e29b1d99c"
         }
       ]
     },
@@ -442,7 +446,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/h7-02/d2-complex/result.json",
-          "sha256": "f8a4e0c11234de639fd403492904a9de9fd4394330c5dcc046b9e885669bd174"
+          "sha256": "c69ccafd13746fff68f42f5512860e9b044bef4b61d8c03e224be7b44060fd72"
         }
       ]
     },
@@ -454,7 +458,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/h7-02/d2-bug/result.json",
-          "sha256": "2948037a6aeb47f900d9f32cde01d8d6a9120ec79b47d049b0aa76bccbfec71f"
+          "sha256": "a2cff721b65530913c6b9f2cff448c43dca0fa65cbb4fd3afc885ff34125e912"
         }
       ]
     },
@@ -466,11 +470,11 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/h7-02/managed-writing/result.json",
-          "sha256": "8b23ab5c291cca2c3e392491f794fb3d11cf240f1bd629158a61cf0031133004"
+          "sha256": "68b9d5cb138762345069aec5d8c1b8e1c79048841f71f5fb86772164cdc14671"
         },
         {
           "path": "2026-12-11-h7/h7-02/managed-investigation/result.json",
-          "sha256": "d9114e29e33c67fe972d5ba14a4f0c865549eeb56b5116f8dd8b9404b685dad7"
+          "sha256": "6d9606e8e6e868cb9d7ed07c6391d5ff5853d978b2d9c4684bf3d561688f1fe4"
         }
       ]
     },
@@ -482,7 +486,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A25.json",
-          "sha256": "3af7ed8d9775800925ca78e3e5f9297133ba48502ee8ab8486dc9a3605d72ae3"
+          "sha256": "b2e18a607a724c881b849a3bd7f58d1eb20a3cc19820603e993f0d98752e0169"
         }
       ]
     },
@@ -494,7 +498,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A26.json",
-          "sha256": "9bc481314d705672b1dc7531467ee107ddca963d9110edf3a6f20d32f4bb6332"
+          "sha256": "4dfaf38d3b5510cbfffeff092a7839e1770c428f14d0c4bc70a6158ef2072f66"
         }
       ]
     },
@@ -506,11 +510,11 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/h7-02/long-check/result.json",
-          "sha256": "eb2c4ad42c7f731d9473da61d8f22160b45667b87a196b3e29359b62abd1291f"
+          "sha256": "4a529fb1b5346aef9361ae45e817d3022aac981449917cd913dad17171026602"
         },
         {
           "path": "2026-12-11-h7/h7-02/long-check/evidence.json",
-          "sha256": "e0f8979b789de0866f09863b4e97815848cc2821dec0c58496073621ea474646"
+          "sha256": "c8257f5ab3f2dab47afc37852db3797383da096cb78fb0172bcbaa62d104c362"
         }
       ]
     },
@@ -522,7 +526,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A28.json",
-          "sha256": "4a4b21f349adbff1ac516dc7315d9e7fd9c9a1bb43b6cffcb4c97dadd54cd7e4"
+          "sha256": "a057f3fd54c43ff1b3a53dc8f5d25781d5dd5609d47aeded40abdab5045f6256"
         }
       ]
     },
@@ -534,7 +538,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A29.json",
-          "sha256": "91841ab34be5ca8b6a410eb4c1c8b183ad5cf5ad718b3866608cb61fe38e2ef0"
+          "sha256": "e36755a4caa65b1efca984c5fc88a96b0f14c4f61b0a054e7adbc1b6afe882ab"
         }
       ]
     },
@@ -546,7 +550,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A30.json",
-          "sha256": "d71e9a14f5ed8074c7419eb74febcb0de8c7af53ec8782bb5628841af9943e75"
+          "sha256": "bd344fdfcdddaf993bc69eef1f337baf2d599127a3c78f047b8f7adc215410db"
         }
       ]
     },
@@ -558,7 +562,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A31.json",
-          "sha256": "9d186412485d1bb2e24bd3b44a7548a1b205b9ca4cf7a56c5f76d01d8373f478"
+          "sha256": "06f4043853fa12ec1a96b9728ed93b96238f19900c6c272304e8cd0eb3a157a8"
         }
       ]
     },
@@ -578,7 +582,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A33.json",
-          "sha256": "29b9a90c372aa3bc38370994b3154694025aa0d73c8e3479e44b7834963ddffa"
+          "sha256": "4b6f6688c6ce14a4fb9f42f91e08293e3450610cd6731689a7f10ffee630f2fc"
         }
       ]
     },
@@ -590,7 +594,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A34.json",
-          "sha256": "e373e19a7ef655316587a371786393823ba538d8e22889e1b76f8ee3f0e1c1fc"
+          "sha256": "e5bb938b9cafbe8343566e49f806e746a480829e85227c109c71bb3e9330f166"
         }
       ]
     },
@@ -602,7 +606,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A35.json",
-          "sha256": "366980e741e38743db881f4cd20b8f5a43d1e57195156c5c0d83bebe4e50fa38"
+          "sha256": "780c839455c4bab579dd22637a4fe9f0dc3361e7b88f9b3c8efab14d48ff4f05"
         }
       ]
     },
@@ -614,7 +618,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/A36.json",
-          "sha256": "21ecdc7114ba00d9ef8dfc3ef39c6ed7b1239a3143ff2f91529d5d4fcd630555"
+          "sha256": "eb2d0ae461cb8899365eeec7fdfa47ea21ef536b8958c86c1ea1669c35c48896"
         }
       ]
     },
@@ -626,7 +630,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC01.json",
-          "sha256": "80ca66fd51b53f26b4f4195ff6dea94d66f00ee908aaaf23a534052e14a9bd58"
+          "sha256": "d6f24d659738cb23ac53ebc7354acbd5f4eff02b760fa0d050fdfc57cdeeb0df"
         }
       ]
     },
@@ -638,7 +642,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC02.json",
-          "sha256": "ef8cf575ecb68fec345601d3d1e3335b82785939a7744e1c92e0e0062b9f0cbe"
+          "sha256": "b3c20c9fa5d3fb86d9b489c092437afc2fd332ec050df1be3b353b1bed2ccf83"
         }
       ]
     },
@@ -650,7 +654,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC03.json",
-          "sha256": "428aea3ac0af0b53b877b627ff70d59d31a1dd040e98bc29c1d617ace21025b5"
+          "sha256": "7ccd6259ffcc717f47a72eb7e8d480bc75ccf1d378dd2bbd2ff76725d924ef65"
         }
       ]
     },
@@ -662,7 +666,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC04.json",
-          "sha256": "9d5cc7a5095caacd7c1705f288ceefd4ae31113ebd1ead9ba91a9b4415ef61d0"
+          "sha256": "d2a226122d3dae9ec6ccebd5b8700919513e9a812e6b7543c2acfdd89c4aa6b7"
         }
       ]
     },
@@ -674,7 +678,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC05.json",
-          "sha256": "86383e8c64ec89065c851e56f054038169052e551ea008aeecb8801de3ee6116"
+          "sha256": "53afdee84b0bac2d6303c98bddf08bf05df52240ac1e307de65516d4dc1bca80"
         }
       ]
     },
@@ -686,7 +690,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC06.json",
-          "sha256": "5903c3eae1900b5dba72ff92ae1f64fe63ddfecc0bfe6c4af7b77094bc9771a9"
+          "sha256": "cc1186bb19c2a0920795aa73773c6f65ecc5c8fa3ffe25bb2421ea3372cc7ebd"
         }
       ]
     },
@@ -698,7 +702,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC07.json",
-          "sha256": "08d24abb25b56ec65d4f6af62111f743ffd30197d6d96d459909b5e4caeae760"
+          "sha256": "a75296b9f37069d41911c5ea5594e8bfc60a59e6a16cfa7e773a7e2c54f7dfe6"
         }
       ]
     },
@@ -710,7 +714,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC08.json",
-          "sha256": "731518da667c52a736c002a9c7dd27231947acc339bddbd5c9b3b3bab8376c2a"
+          "sha256": "d2149f751e95035f82869f6c0d6f2d4656a017ae6df35bb4b5a1bb94d17f8774"
         }
       ]
     },
@@ -722,7 +726,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC09.json",
-          "sha256": "1830dba4bc21574f9e65dd0caf49291af6bcc591720c9eed6aff5154f640d472"
+          "sha256": "e95adf75d2e2345c8431ff97e3176b0479bc77dfa6e0c82caaf0f2e5a65961b8"
         }
       ]
     },
@@ -734,7 +738,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC10.json",
-          "sha256": "e502af2638050bcfd083b346a871413f9d500ee86ff256d945d48c462681be7c"
+          "sha256": "a26888599a72190a9780892c807501e31c98aa0b355bee35e833faa306508fd1"
         }
       ]
     },
@@ -746,7 +750,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC11.json",
-          "sha256": "1fdb5b84455c113407143be4adc7e123b011d94b46807b97fb3f6fac1826ee42"
+          "sha256": "9f751a401823d3cc173c0397dfc9736c6a3ccefe011618a1939a6d03295ab234"
         }
       ]
     },
@@ -758,7 +762,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC12.json",
-          "sha256": "4be9836fe919f9193845f3b1ba00c029a7cd5dc1dc689c21b5ac8637f927eaaa"
+          "sha256": "2c95d868f1d4c47916dae60a72f55804643bc3a417008710ba9017954822eb31"
         }
       ]
     },
@@ -770,7 +774,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC13.json",
-          "sha256": "306142e710aa2d26c7912f33a2524318b2de6d4225d9c84b9a51a7aae515deb9"
+          "sha256": "572f4401654776e99f771648e04dc08676bfd10aec48b70ac70e0db1df65ced1"
         }
       ]
     },
@@ -782,7 +786,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC14.json",
-          "sha256": "ff656deb23e2e9740614e36ff1c348339747c0ca2930308c4deea31b287ac821"
+          "sha256": "3ff1bc870eaeabb30b76271ea9fe065cdb5947dc01e2eb7e4a8c07b49f386e52"
         }
       ]
     },
@@ -794,7 +798,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC15.json",
-          "sha256": "b3c9a5b8400979235573b9e40b27cd346d8153fef21a4af44428bd70f645016a"
+          "sha256": "c52efd5bcc03ae0349b0a3c2181044f20f4a066d4a0999f2702191cdb876e9c6"
         }
       ]
     },
@@ -806,7 +810,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC16.json",
-          "sha256": "3408c8db9762b5c722aeb845a494f787c81e69a0ba1065c082b5c65a055464d0"
+          "sha256": "47e5fd327500bd569028855c93a8efb4318e524f8b45b7444a67fff95dc42ce1"
         }
       ]
     },
@@ -818,7 +822,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC17.json",
-          "sha256": "884b0b44a6c1196f21d0194e55bb5f04eb9990a3319eff0302f62072048e9c13"
+          "sha256": "80b6d8d0eeece870aeeecd9af3edbade8e2888c4f64b16970c5a6251369dae58"
         }
       ]
     },
@@ -830,7 +834,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC18.json",
-          "sha256": "0ea093ac1c2bc8e96aeeb547e5459404388faf1b9abe2b7dada640d4f6d64732"
+          "sha256": "05a5517e2c83f58ac57326d17109459231aa094a44bd34541885fa9573df7140"
         }
       ]
     },
@@ -842,7 +846,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC19.json",
-          "sha256": "c4042158684d59faea48342d237749838efb3e9bb514a3a5cb05d256c0d6de1b"
+          "sha256": "fb605d68ae0dd984474d85736e994a5653a590701c31b0c113fb87ff87d69f17"
         }
       ]
     },
@@ -854,7 +858,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC20.json",
-          "sha256": "edf08cfbbf1f2014407d6af46b1f36d4b7b41cd6a942078221e4663e389067ea"
+          "sha256": "94a088060a6556b1a8893e8c9607062d587f0525cc64020f18328c1e73e8bb3e"
         }
       ]
     },
@@ -866,7 +870,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC21.json",
-          "sha256": "ca1d366e763c4b6105f334b2f533948d28bde0a56bdba3abe80976bea47f214f"
+          "sha256": "ff292cc4355c0c026988ca1262829c8eb13824be638c15fdaeb4bd151882a942"
         }
       ]
     },
@@ -878,7 +882,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC22.json",
-          "sha256": "8833bd7e4f5a6bbf67e8a145591110d4486f7120e1d711a19bd97f13ab4ebf22"
+          "sha256": "b41ecb5ee3fd46e1a423e83c600f4b44f180e5b3a5900bf0d5621457ac3e1614"
         }
       ]
     },
@@ -890,7 +894,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC23.json",
-          "sha256": "08b14cac8b036eef11b839443c20db23947198350b7e3c5651741d83c32b7209"
+          "sha256": "de4f73066168aeed11f8f6bceff9c47a6c78550d9fc17b0cfa3f8b0120e0b15a"
         }
       ]
     },
@@ -902,7 +906,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC24.json",
-          "sha256": "94c2409e39027d7c3cf3fa234ce83549b98f2e27eda7383a182a72326557f299"
+          "sha256": "243fce34c9e3c22b89a33caf7d58f664ef4b1ee61a634612c410db54aaeb1a2a"
         }
       ]
     },
@@ -914,7 +918,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/ARC25.json",
-          "sha256": "91464e566f14e8eb2a3fd92a389d2d904d7cc24c30c7e9b99b5a8993fe74f639"
+          "sha256": "933634982b434d0bf4e22ba4583c0ab5f66b1271a12f8339f29fa225a7be37fc"
         }
       ]
     },
@@ -926,7 +930,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/UI01.json",
-          "sha256": "c86bbaffa530ca5d3ba9d0d8117cdf925078a00eb6ca3d115ae057538624ee75"
+          "sha256": "ae130ac0f16631ed922729a00fc405c99e480263fb4035f46d05ec3664f4e88c"
         }
       ]
     },
@@ -938,7 +942,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/UI02.json",
-          "sha256": "50bd2a419f84201de6a95fe964d0cb056f3b36f3ffc5138e2f482fe9d1a13446"
+          "sha256": "8efaf8e2a95127da730eddce2215dd29cac08367a0d1f7147c3e53935f16090f"
         }
       ]
     },
@@ -950,7 +954,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/UI03.json",
-          "sha256": "fb4f8e2a7924cc05116b607aff281f3cb48b6ee30a4701dfeb808b4df1cc393a"
+          "sha256": "25d325b1fdfa719766ee9c65e593b9ea3af45e5ab6452bc8ab19c689ecc563dc"
         }
       ]
     },
@@ -962,7 +966,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/UI04.json",
-          "sha256": "e60b4469b3c6b1e3ba10cd02ce868f09517ea7384f496d86527e7ee970e4581a"
+          "sha256": "a9dd8946bb548777f150178a007f549b55df2a8ae6316a188e68069129bbcc9d"
         }
       ]
     },
@@ -974,7 +978,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/UI05.json",
-          "sha256": "4d16c9b1d43a5d02eef3555dc2b1d505c4459652a3cf65c4ead1dcb8b9f0e77f"
+          "sha256": "63c55661d4596354bd83ff0135363bc9b54cf872a4f6d3be1825f5e346db42d9"
         }
       ]
     },
@@ -986,7 +990,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/UI06.json",
-          "sha256": "8e7b8ea2a3a4b8eaa9a1bc1e6f10f0d1901fd36ba9c5a5c24f85c50fb661707d"
+          "sha256": "27440edfe6ed2619d75dfb232fb16251e6bba2525ca1128776a68eadd6dfafe7"
         }
       ]
     },
@@ -998,7 +1002,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/UI07.json",
-          "sha256": "4b5df37e44c06f539f69d663458f87671a2f73e575d86d6ec2dafd81457e23c5"
+          "sha256": "a9ce37581c2e4aed0be9df3416e371b35d451f6545c02b69790a811d8343b164"
         }
       ]
     },
@@ -1010,7 +1014,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/UI08.json",
-          "sha256": "2cf71b04616664464af2424e83cabd6ec8d516596b91205e847247f909e29879"
+          "sha256": "ceb9b609e4aa3bcaaf0d90e1e63f171848be2b5bbf2cb06b3ddd5eae68cb91f2"
         }
       ]
     },
@@ -1022,7 +1026,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/UI09.json",
-          "sha256": "0d839acb7bd7068c0ecde83134e2ebf63223c7c9481a26b85ac87b94f4302b48"
+          "sha256": "8b00d90602503ecc6e774a3ce1d9c870c94859fd1fd9dbd0dd85be9720f79fa8"
         }
       ]
     },
@@ -1034,7 +1038,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/UI10.json",
-          "sha256": "d77bc33303ac102d2d9cb7c59d6a16311694981066da2773059ba29c8130e554"
+          "sha256": "178c13169b37998eb113c6840dd5a4553646a6bed6661850b55e6fb80a074b71"
         }
       ]
     },
@@ -1046,7 +1050,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/UI11.json",
-          "sha256": "5f97957cbd0f51838e1d1b575912620454b25eb322ce4804a7cbf3300f9eb96f"
+          "sha256": "17d0a48fe9296351b392812dcfed884aa5f8aaf926857a72c12645defe9fa77d"
         }
       ]
     },
@@ -1058,7 +1062,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/UI12.json",
-          "sha256": "bcfd7773f642337b0036d22967113490df8c1cfcd0505106e12bf78e9a8db1b4"
+          "sha256": "76ec73c5b1de5cc9a6ed800aa2ae39904a6e68c5d9c7ce8064c587d37820d1fd"
         }
       ]
     },
@@ -1070,7 +1074,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/UI13.json",
-          "sha256": "1cd874ad19d547f9203265704b2e3d07ce4a3678c58a46df8898333b7c4b9143"
+          "sha256": "b22bb300def4fc2557c59710c4052880fa31a7d654c6a0483031d780ac98c945"
         }
       ]
     },
@@ -1082,7 +1086,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/UI14.json",
-          "sha256": "9293597593b8b44e8dad09c3b27b10380b8035aec82fd77721fff20cb7c2e17a"
+          "sha256": "e6bee6b5a7a85c160d919cb32c374832cd19f02f08b8cfa0aa31a725f7e57d8e"
         }
       ]
     },
@@ -1094,7 +1098,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/UI15.json",
-          "sha256": "f1410fa762c6e09eb0705bfc13c920c62b082bcc3e1a6626c7a433a2585bc4c2"
+          "sha256": "6771e875940245d24b5bf03d957dd0fbca72d7dd7441c260100b5b0d6b6cdc86"
         }
       ]
     },
@@ -1106,7 +1110,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/HC01.json",
-          "sha256": "d7d360dd60a4bdf488fa6e035b4907fb3402179bc61e5f8f71d24a0c14e11196"
+          "sha256": "00942686af1511c7bbef860a12a788b98cb0c3bfd9e6009744054ecc44cfb881"
         }
       ]
     },
@@ -1118,7 +1122,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/HC02.json",
-          "sha256": "466d8f55b8e7a8f5a539a06a7e2fba2f4dcc3ba12a9a2a976dbf869a3e48b18f"
+          "sha256": "6b18dc0589659036637c57e064cc82d8f20e2ada91e06e97c6ed0e9d0eb96449"
         }
       ]
     },
@@ -1130,7 +1134,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/HC03.json",
-          "sha256": "3a0196f31c346feb487270467552d668d355e4a3d92a7ffe11e5d060c0c71a43"
+          "sha256": "cde9648ec252b5324ba804ec5935c897ba2775db9c1b449ac8c6032ebb2f0430"
         }
       ]
     },
@@ -1142,7 +1146,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/HC04.json",
-          "sha256": "60c4d060221a75975326a46f671373b7a86c81754cd4973b1cf1a11e8db0d3fe"
+          "sha256": "31936343e8b7db9324fdc0f341b8fb4aaa10fd310e7741b7739959b3228bbd6c"
         }
       ]
     },
@@ -1154,7 +1158,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/HC05.json",
-          "sha256": "7ac6ba648e6f54e77fea907ca2e31188049275d36dd4d38f999cfa0aebbd6a92"
+          "sha256": "2ee7946124176471d21080316044ceef222a0d314ce9478010bcc1abb72dd73c"
         }
       ]
     },
@@ -1166,7 +1170,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/HC06.json",
-          "sha256": "c2541181a8852fc261e0c142b3bb5b0807f57fb8fcbe9d39fd6968e514b9d22e"
+          "sha256": "2a3ccb40bbede7fbaf2eee357515e7cd745510c953f73a064daae76e43efa766"
         }
       ]
     },
@@ -1178,7 +1182,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/HC07.json",
-          "sha256": "7f038c125dc08258818bdb7e6b208915019030f6542a710265c6e5e147e7b572"
+          "sha256": "bb380df740483a0a984c511f622f3e69920ffac9be89be6a0326b86e64531a65"
         }
       ]
     },
@@ -1190,7 +1194,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/HC08.json",
-          "sha256": "423303dc5e84a83ca8594059086fb9e223f3c5fcc31702cde414e971770478f7"
+          "sha256": "0df9d7de6a8310b64c9babb3022d3c4dca7e440834ce62c9252120b6a4411c8d"
         }
       ]
     },
@@ -1202,7 +1206,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/HC10.json",
-          "sha256": "183216474250b138b124b3cbe9ea07f8ddf330e25bc0245f893731efe629e5df"
+          "sha256": "02a9690d6d0246035faab5f9d91f6ef5bc41a34c8698d251e1fc5e9a0992fa7e"
         }
       ]
     },
@@ -1214,7 +1218,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V01.json",
-          "sha256": "b77c7ac7e776a67f2d9cb6399dc99ed0f66ef88578c1b953deb88d9d231a1018"
+          "sha256": "01bc3bb850da0564d7775b2e45a2221c4a005708edb3242e2c8486b79ae0bedc"
         }
       ]
     },
@@ -1226,7 +1230,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V02.json",
-          "sha256": "31f003e1a312f307209ce473ed6199409e4429f359106146401b6e3214596182"
+          "sha256": "2b8c1e3b068da6e75030110e1666c089f7df061c55fcab119a1ead7799d131cf"
         }
       ]
     },
@@ -1238,7 +1242,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V03.json",
-          "sha256": "6456f9b48a5d74cbd27ec7232f63bd46119d75f09155728868de813c29599afa"
+          "sha256": "0371026055fd86d2f59929ed5a76572e0e68ba4c443140014076b6b58db654c5"
         }
       ]
     },
@@ -1250,7 +1254,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V04.json",
-          "sha256": "177cdc1c2959fa84aff4a3cc21e837e86c6298457cf06109190a3b7c9c2d143e"
+          "sha256": "454b7bf784e8de976695cdb9162b75a9139979253349c8b217812774fc93c1c6"
         }
       ]
     },
@@ -1262,7 +1266,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V05.json",
-          "sha256": "e8b2f0a343d29d9886ab6e2bdfaa38efc85f2764372cb4d31acd38175d1bc8af"
+          "sha256": "7611104be165682bba4df3e9d55c5956fa4da2b1eb014ae1527a36b4ff557335"
         }
       ]
     },
@@ -1274,7 +1278,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V06.json",
-          "sha256": "0457f285d42cf9a02aaba4713742cbebd3339b61df6428b198c32a246507e613"
+          "sha256": "9180136a26a3e1d0af44b5351b1cbc6da2f589a89da56f2900d9ec50455d0075"
         }
       ]
     },
@@ -1286,7 +1290,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V07.json",
-          "sha256": "c63f2849f59960920b0fd3c8d11cf6d19986d456489fbab2828e0b41b2c81693"
+          "sha256": "8ed56b17be834f314ca8de59543e35544456154216a62ff12ecf8743038b8d59"
         }
       ]
     },
@@ -1298,7 +1302,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V08.json",
-          "sha256": "5ac6819f03b10107e5ba5e0b918fe752354a0c01f674ca31fabf45502a6e1bed"
+          "sha256": "98bffb1f391e4b45b82509efe247cd77d2e10663da8da1329974219df081529b"
         }
       ]
     },
@@ -1310,7 +1314,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V09.json",
-          "sha256": "8e84eb734a6c4e714e2609c99846eb9d1f0e336e754d52dca108669fe53d4f6a"
+          "sha256": "5805b39862e6f3f52e9487d05353570bae22f25137f5233d47bf116406c06794"
         }
       ]
     },
@@ -1322,7 +1326,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V10.json",
-          "sha256": "78ecf2b4d3ff02d5e64af8e30297c589b1392f58dd68524ff7b0def9ab6f1efe"
+          "sha256": "aedcf3c67819201d6f13978834b1dbbb83e8daa65478ee6b741e3011b1d3f011"
         }
       ]
     },
@@ -1334,7 +1338,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V11.json",
-          "sha256": "684c97d5f2c967ae5337534c35b7561a90f335b797f96f95fa74950e641aff8b"
+          "sha256": "5008f7945b3dcb585864590b05e5cb4d92acbd87505f61beeb715fcd920e384b"
         }
       ]
     },
@@ -1346,7 +1350,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V12.json",
-          "sha256": "7f8853dd055fa670fdbf2ba51487fe311583f0eb9214966027ff035401468b45"
+          "sha256": "d6dcd72ef7313f11bd783cab77cac8cf73c095546b6e50e38efc68eee327b06e"
         }
       ]
     },
@@ -1358,7 +1362,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V13.json",
-          "sha256": "42d1a120cc0db9f3bb2d5de98280d423c9075c535a76e53bd377d6b0f4e3115e"
+          "sha256": "e47d4f680a7c21dcb747147a9244af9a159a9a9862394e5be4074e76272f2bf2"
         }
       ]
     },
@@ -1370,7 +1374,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V14.json",
-          "sha256": "7aee186da7892b990e4d3d257903de89d390e261975b79796ec8320886bb90c9"
+          "sha256": "aa6a2041e9e6be32c42fb8dcf4954c4e68659656c6f6cb1def9d276b9b242adb"
         }
       ]
     },
@@ -1382,7 +1386,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V15.json",
-          "sha256": "f616b3447f6a9857a1aa2da39b34302d260e574164843b89cc76eed0a5bb8b18"
+          "sha256": "b5d0dad9af45c9baaffe43ae9f60bfb0fe7bf17576788b909a8c82cc5a8035e9"
         }
       ]
     },
@@ -1394,7 +1398,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V16.json",
-          "sha256": "9b00beba0aa79b02e6bb2fe8df2515e385ecdf14ce5b9b3d115d62236054410b"
+          "sha256": "ab956c6beb9dd007336adda552981919deae727c1c6d1a272af0767559241e8c"
         }
       ]
     },
@@ -1406,7 +1410,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V17.json",
-          "sha256": "2c31428a3c86fa64be1b261bec5709f76d357fe7a865f40ee542eb8e6250ae22"
+          "sha256": "7b86e2e2e813e1119fe55280f9a27c97bba5907288514efdeef836d61f28e652"
         }
       ]
     },
@@ -1418,7 +1422,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V18.json",
-          "sha256": "ba242b040a3e84f3dbf7ad44109916612c956eef7de112f347cafb6803af4e2a"
+          "sha256": "607f277a6cd041ab19b782359298f83e666df703c2e730cbacb6e9fb835e0475"
         }
       ]
     },
@@ -1430,7 +1434,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V19.json",
-          "sha256": "25960f4ca31d02bca91337d3e7e511569e596300f5fa72064d7eae8699986d9e"
+          "sha256": "8c63a53511d9b8e4ce84c571b0055574b17d41ee98ff9ce906ffd55ef28370d4"
         }
       ]
     },
@@ -1442,7 +1446,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V20.json",
-          "sha256": "323b2ba3e27087c3ffc4cc4b4c15ad9b0150e8d1a2576941a72145541cd66b94"
+          "sha256": "bddf94d373198ec81fd312662da0e6de8ca753ace231d722d76dbb6b7926bdaa"
         }
       ]
     },
@@ -1454,7 +1458,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V21.json",
-          "sha256": "8be911126d42a908df0fcd49f2e429205ea12d01400fa3357262da4f10428dd5"
+          "sha256": "60732f7cd01930927412f3b2305421d9b427831c1f9effd67edb12e1193d6c1d"
         }
       ]
     },
@@ -1466,7 +1470,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V22.json",
-          "sha256": "eb3639493e586080f95d042c16c88759193aba70eb7c3f75ded2a28c2ea42d6e"
+          "sha256": "e180a517c444953147a0106231cc4a3a5cdc4d7f3f93c42549ae116a33f2dffc"
         }
       ]
     },
@@ -1478,7 +1482,7 @@
       "evidence": [
         {
           "path": "2026-12-11-h7/candidate/denominator/V23.json",
-          "sha256": "36220e42c60ed51910c85b45a290ac5f0b35db6608d86322722fddd6c51c3701"
+          "sha256": "e48e6ffeae0697779933c9b254bbe1383ba2f1592c2e316744f71ff094579a86"
         }
       ]
     },
