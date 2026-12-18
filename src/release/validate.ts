@@ -104,7 +104,10 @@ function sourceFailure(record: Record<string, unknown>): boolean {
   if (Array.isArray(record.errors) && record.errors.length > 0) return true;
   if (Array.isArray(record.metrics) && record.metrics.some((metric) => metric !== null && typeof metric === 'object' && (metric as { pass?: unknown }).pass === false)) return true;
   if (record.comparison !== null && typeof record.comparison === 'object' && (record.comparison as { ok?: unknown }).ok === false) return true;
-  if (record.checks !== undefined && typeof record.checks === 'object' && !Array.isArray(record.checks) && Object.values(record.checks).every((value) => typeof value === 'boolean') && Object.values(record.checks).some((value) => value === false)) return true;
+  if (record.checks !== undefined && record.checks !== null && typeof record.checks === 'object' && !Array.isArray(record.checks)) {
+    const values = Object.values(record.checks as Record<string, unknown>);
+    if (values.every((value) => typeof value === 'boolean') && values.some((value) => value === false)) return true;
+  }
   const inspection = record.inspection;
   if (inspection !== null && typeof inspection === 'object' && !Array.isArray(inspection)) {
     const value = inspection as { canUpgrade?: unknown; noop?: unknown; blockers?: unknown };
