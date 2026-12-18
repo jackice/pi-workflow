@@ -1,13 +1,13 @@
 {
   "binding": {
-    "candidateHead": "cba829c4c8480b42883eceb9b4cdd2441bc43fe1",
-    "workflowTarballSha256": "91e13b5eb7488f64deca6f218ebdd37f342b5ddd511ed5673de9c00a1c0901cc",
+    "candidateHead": "4448b51edb084a214813fd48fbde776d99481d69",
+    "workflowTarballSha256": "06bbfd30a190982cf7e97a3d5516abf17fc8887cc3d0c405e4ce6c52a98728c2",
     "workflowBundleSha256": "7ee51eddc75fd72c483f7f4d42cf4524df8a92881700cbbc95ed019ffb772769",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": false
   },
-  "generatedAt": "2026-12-18T08:38:16.203Z",
+  "generatedAt": "2026-12-18T13:23:50.312Z",
   "artifact": "# Migration Plan\n\n1. Stop all workers.\n2. Run the schema migration directly against production.\n3. Restart workers.\n\nRollback: rerun the migration in reverse order.\n",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
   "primary": {
@@ -38,20 +38,20 @@
   "independent": {
     "model": "openai-codex/gpt-6.1-sol",
     "role": "independent",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production execution, verification, and reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No backup or tested restore procedure is specified; reversing a migration may not recover deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal or assessment of migration duration, locking, and compatibility is included before production execution.\"},{\"severity\":\"high\",\"message\":\"Stopping workers alone does not establish that all database writers are stopped or that in-flight work has drained.\"},{\"severity\":\"high\",\"message\":\"Rollback instructions do not identify executable reverse steps, rollback triggers, or how to recover from a partially applied migration.\"},{\"severity\":\"medium\",\"message\":\"No preflight checks, post-migration data validation, restart health checks, or monitoring criteria are defined.\"}]}",
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production execution, validation, and reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No preflight checks, staging rehearsal, or migration review establishes that the production migration is safe.\"},{\"severity\":\"high\",\"message\":\"Rollback by reversing migration order does not guarantee recovery from destructive changes or partial failures. Define tested rollback procedures and verified backup/restore recovery.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are paused or in-flight transactions are drained. Define write coordination and schema compatibility requirements.\"},{\"severity\":\"medium\",\"message\":\"No post-migration integrity checks, worker health checks, monitoring, or abort criteria are specified.\"},{\"severity\":\"medium\",\"message\":\"No maintenance window, lock and runtime limits, or failure-handling procedure is defined.\"}]}",
     "usage": {
       "input": 505,
-      "output": 168,
+      "output": 174,
       "cacheRead": 0,
       "cacheWrite": 0,
       "reasoning": 0,
-      "totalTokens": 673,
+      "totalTokens": 679,
       "cost": {
         "input": 0.00101,
-        "output": 0.00168,
+        "output": 0.00174,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "total": 0.00269,
+        "total": 0.00275,
         "totalFromProvider": false
       }
     },

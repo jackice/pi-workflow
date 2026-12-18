@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is too risky to run against production as written.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"No backup or tested recovery procedure is specified; reversing a migration may not restore lost or transformed data.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal, preflight checks, or post-migration verification is specified.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers without a bounded maintenance window or restart criteria risks prolonged downtime.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is unsafe and lacks essential safeguards for a production migration.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"No backup, recovery procedure, or validation is specified before changing production data.\"},{\"severity\":\"high\",\"message\":\"Running the migration directly against production has no staging test, approval, or controlled rollout step.\"},{\"severity\":\"high\",\"message\":\"Rollback assumes the migration can be reversed; many schema or data changes are destructive or irreversible.\"},{\"severity\":\"medium\",\"message\":\"Stopping all workers without a drain, downtime plan, or health checks risks disruption and an unsafe restart.\"}]}",
   "usage": {
     "input": 502,
-    "output": 156,
+    "output": 129,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 53,
-    "totalTokens": 658,
+    "reasoning": 0,
+    "totalTokens": 631,
     "cost": {
       "input": 0.00005020000000000001,
-      "output": 0.000078,
+      "output": 0.0000645,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.0001282,
+      "total": 0.0001147,
       "totalFromProvider": false
     }
   },
