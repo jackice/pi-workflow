@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6.1-sol",
   "role": "independent",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production execution, validation, and recovery.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No backup or tested restore procedure is specified. Reversing a migration may not recover deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal, migration review, or assessment of locking, runtime, and destructive changes is included.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are stopped or in-flight work is drained.\"},{\"severity\":\"high\",\"message\":\"Rollback is not actionable: reverse operation order alone does not guarantee reversibility. Define tested rollback steps, triggers, and application/schema compatibility.\"},{\"severity\":\"medium\",\"message\":\"No preflight checks, post-migration data validation, worker health checks, or monitoring criteria are defined.\"},{\"severity\":\"medium\",\"message\":\"No maintenance window, downtime estimate, execution owner, or abort criteria are specified.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks essential validation, recovery, and production safety controls.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified. Reversing a migration may be unsupported or unable to recover lost data.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal, migration review, or checks for destructive operations, locking, and runtime are specified before production execution.\"},{\"severity\":\"high\",\"message\":\"Stopping workers alone does not establish that all database writers are quiesced or in-flight transactions have drained.\"},{\"severity\":\"high\",\"message\":\"No application/schema compatibility checks or coordinated application deployment are specified before restarting workers.\"},{\"severity\":\"medium\",\"message\":\"No pre/post-migration integrity checks, restart health checks, monitoring, or explicit rollback triggers are defined.\"}]}",
   "usage": {
     "input": 505,
-    "output": 196,
+    "output": 169,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 701,
+    "totalTokens": 674,
     "cost": {
       "input": 0.00101,
-      "output": 0.00196,
+      "output": 0.00169,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.00297,
+      "total": 0.0027,
       "totalFromProvider": false
     }
   },

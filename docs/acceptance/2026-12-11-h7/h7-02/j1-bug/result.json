@@ -12,8 +12,8 @@
       "completed": [
         "task-a"
       ],
-      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-rqZ68F/subagents/runtime-v2/worktrees/b802e840-ea29-54c6-baea-25cdaf11e524",
-      "resultFile": "result-1797469985366.json",
+      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-d5xDPj/subagents/runtime-v2/worktrees/9b41f84f-b442-5929-ba16-9f4130c7108d",
+      "resultFile": "result-1797501165343.json",
       "result": {
         "status": "completed",
         "reasons": [],
@@ -23,7 +23,7 @@
         "approvals": [
           {
             "kind": "scope",
-            "targetDigest": "0d1309bcf1acdd93cf05549a271ca3e94459d3f7ce584bc8e9f28630412705b1",
+            "targetDigest": "c87e01e1ad3e66b45df890699b2ea74e4fa186d60aa4b0ff6c2bc155f66f7688",
             "revision": 1
           },
           {
@@ -53,49 +53,49 @@
               "exitCode": 0
             },
             "package": {
-              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-rqZ68F/workflows/v2/runs/375eddca-ae87-4315-9980-ba7341b7601b/sdd-evidence/d41b6f1d-9188-45c6-b8de-48595c56b84c",
-              "digest": "f11eea109ba50614b8d9e99d5f6a939676c1840c35daeb727b31038e06e71d04"
+              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-d5xDPj/workflows/v2/runs/52de32a2-59ed-476a-8721-8abb28d4f336/sdd-evidence/9eb92e9a-f994-4be5-b898-1641d0fe1eed",
+              "digest": "2803796d085d1fa160a5eda81978e1754da582eb97ed0bec60351e6fba4e2dd4"
             }
           }
         }
       },
       "usage": {
         "mainModel": {
-          "input": 2279,
-          "output": 144,
-          "cacheRead": 1408,
+          "input": 1435,
+          "output": 127,
+          "cacheRead": 0,
           "cacheWrite": 0,
-          "totalTokens": 3831,
+          "totalTokens": 1562,
           "cost": 0
         },
         "nestedTasks": {
-          "modelRequests": 13,
-          "input": 7276,
-          "output": 1842,
-          "cacheRead": 18304
+          "modelRequests": 14,
+          "input": 7178,
+          "output": 3088,
+          "cacheRead": 21760
         }
       },
-      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-rqZ68F"
+      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-d5xDPj"
     }
   ],
   "ok": true,
-  "generatedAt": "2026-12-17T01:13:14.860Z",
+  "generatedAt": "2026-12-17T09:52:47.011Z",
   "binding": {
-    "candidateHead": "249be5c39124199ec76037ef8da5ef5582449dbd",
-    "workflowTarballSha256": "0032ef05ba13e1f5280e80476f2afe58ae990428a0f5de35bb95f04c313fe9fe",
-    "workflowBundleSha256": "f02a174d85d72b0e310784933d9fd3a0a5ac7215206564f56cc8fad40045b5d3",
-    "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
+    "candidateHead": "d471f5e0f8ed182f87947d66ff387d27b641a697",
+    "workflowTarballSha256": "627f3755ac34a37ef04ada1a0ff205ad123e854bbf4e483df2b2e6c8ec289a35",
+    "workflowBundleSha256": "5c906bd4c45a53523f832a9c73eecf2d7a16dbc494257c2e5045a5be43d8cef4",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
   "builds": {
-    "workflowBundleSha256": "f02a174d85d72b0e310784933d9fd3a0a5ac7215206564f56cc8fad40045b5d3",
-    "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
+    "workflowBundleSha256": "5c906bd4c45a53523f832a9c73eecf2d7a16dbc494257c2e5045a5be43d8cef4",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "approvalGate": "packed"
   },
-  "candidateHead": "249be5c39124199ec76037ef8da5ef5582449dbd",
+  "candidateHead": "d471f5e0f8ed182f87947d66ff387d27b641a697",
   "transcripts": {
-    "bug-fix-simple": "72c1a411e79b64f6c5a07e0336211f9df590e0702d472728ec64d1c1d31992cc"
+    "bug-fix-simple": "11f3d8b0145d180d8d2e76366063abfed8a865926449ad0a3c7daad82fc739a3"
   }
 }

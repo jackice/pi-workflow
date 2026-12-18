@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6.1-sol",
   "role": "independent",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards, validation, and a reliable rollback procedure for a production migration.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified; reversing a migration may not recover deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal, migration review, or compatibility checks are specified before execution against production.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are paused or in-flight transactions have drained.\"},{\"severity\":\"high\",\"message\":\"Rollback is ambiguous: reversing migration order does not define executable inverse operations, rollback triggers, or recovery validation.\"},{\"severity\":\"medium\",\"message\":\"No preflight checks, post-migration integrity checks, restart health checks, or monitoring criteria are defined.\"},{\"severity\":\"medium\",\"message\":\"No maintenance window, execution owner, or limits on migration duration and database locking are specified.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production migration, verification, and reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified before modifying production.\"},{\"severity\":\"high\",\"message\":\"Reversing migration steps is not a reliable rollback strategy: destructive schema changes may permanently lose data. Define and test rollback or recovery procedures.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal, migration review, or assessment of locking, runtime, and application compatibility is specified.\"},{\"severity\":\"high\",\"message\":\"Stopping workers alone does not establish that all database writers are paused or in-flight transactions have drained.\"},{\"severity\":\"medium\",\"message\":\"No preflight checks, post-migration validation, monitoring, or criteria for restarting workers and declaring success are defined.\"}]}",
   "usage": {
     "input": 505,
-    "output": 191,
+    "output": 168,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 696,
+    "totalTokens": 673,
     "cost": {
       "input": 0.00101,
-      "output": 0.00191,
+      "output": 0.00168,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.00292,
+      "total": 0.00269,
       "totalFromProvider": false
     }
   },

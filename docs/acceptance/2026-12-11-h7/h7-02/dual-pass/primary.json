@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is too underspecified and provides no safe, verified recovery path for a production migration.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"Running an untested migration directly against production risks data loss or an outage; require staging validation and a verified backup or recovery point first.\"},{\"severity\":\"high\",\"message\":\"Rollback by rerunning the migration in reverse is not necessarily safe or possible, especially if the migration is destructive or workers write data after restart. Define and test a recovery procedure, including data restoration where needed.\"},{\"severity\":\"high\",\"message\":\"The plan lacks migration and restart checks, monitoring, and explicit abort criteria. Specify how to verify schema compatibility and worker health before and after the change.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production schema change and does not establish a reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"Running the migration directly against production without a staging rehearsal, backup, or recovery plan risks data loss and prolonged downtime.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers may cause unnecessary downtime; the plan does not address compatibility between the schema and application versions during deployment.\"},{\"severity\":\"high\",\"message\":\"Reversing the migration may not restore dropped or transformed data and may not be safe after writes resume. Define and test rollback or recovery steps before deployment.\"},{\"severity\":\"medium\",\"message\":\"The plan omits preflight checks, migration monitoring, and post-migration validation before restarting workers.\"}]}",
   "usage": {
     "input": 502,
-    "output": 236,
+    "output": 203,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 79,
-    "totalTokens": 738,
+    "reasoning": 42,
+    "totalTokens": 705,
     "cost": {
       "input": 0.00005020000000000001,
-      "output": 0.000118,
+      "output": 0.0001015,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.0001682,
+      "total": 0.0001517,
       "totalFromProvider": false
     }
   },

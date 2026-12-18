@@ -12,8 +12,8 @@
       "completed": [
         "task-a"
       ],
-      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-f4RObu/subagents/runtime-v2/worktrees/041b9da7-b3e9-5a17-9920-af766de1f9f3",
-      "resultFile": "result-1797469921427.json",
+      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-VNBe4M/subagents/runtime-v2/worktrees/3cd551ba-b24d-5216-8c3d-f60105103693",
+      "resultFile": "result-1797501097294.json",
       "result": {
         "status": "completed",
         "reasons": [],
@@ -23,7 +23,7 @@
         "approvals": [
           {
             "kind": "scope",
-            "targetDigest": "2d59097145c81008fccd78b16538a490c3135c656f20fbf54bac73905a960ea9",
+            "targetDigest": "eb98c72e057da2e967e49c50f764e703aebafd8e00ac4f3364d8d076ef9e4540",
             "revision": 1
           },
           {
@@ -53,49 +53,49 @@
               "exitCode": 0
             },
             "package": {
-              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-f4RObu/workflows/v2/runs/d1daab8f-6534-4334-b00e-47376ed7afe9/sdd-evidence/435f76eb-4fd4-47c5-a3e6-c90f3a3c6b3c",
-              "digest": "deffd1d00f5ff1f919defc87242a5a5c9700e4a57fdc66f7bfd221b3650b806a"
+              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-VNBe4M/workflows/v2/runs/c047051f-1612-4f24-9687-7223516de9a8/sdd-evidence/dcf1c13e-e696-4afc-b83e-68b18bc94193",
+              "digest": "adafa264cb6bdd2c28e6417dd348aad5eaae1eb8c12314f13b5b58f9af8bd267"
             }
           }
         }
       },
       "usage": {
         "mainModel": {
-          "input": 2260,
-          "output": 126,
-          "cacheRead": 1408,
+          "input": 1434,
+          "output": 168,
+          "cacheRead": 0,
           "cacheWrite": 0,
-          "totalTokens": 3794,
+          "totalTokens": 1602,
           "cost": 0
         },
         "nestedTasks": {
-          "modelRequests": 14,
-          "input": 8344,
-          "output": 2133,
-          "cacheRead": 20864
+          "modelRequests": 13,
+          "input": 7739,
+          "output": 1778,
+          "cacheRead": 18048
         }
       },
-      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-f4RObu"
+      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-VNBe4M"
     }
   ],
   "ok": true,
-  "generatedAt": "2026-12-17T01:12:05.494Z",
+  "generatedAt": "2026-12-17T09:51:38.909Z",
   "binding": {
-    "candidateHead": "249be5c39124199ec76037ef8da5ef5582449dbd",
-    "workflowTarballSha256": "0032ef05ba13e1f5280e80476f2afe58ae990428a0f5de35bb95f04c313fe9fe",
-    "workflowBundleSha256": "f02a174d85d72b0e310784933d9fd3a0a5ac7215206564f56cc8fad40045b5d3",
-    "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
+    "candidateHead": "d471f5e0f8ed182f87947d66ff387d27b641a697",
+    "workflowTarballSha256": "627f3755ac34a37ef04ada1a0ff205ad123e854bbf4e483df2b2e6c8ec289a35",
+    "workflowBundleSha256": "5c906bd4c45a53523f832a9c73eecf2d7a16dbc494257c2e5045a5be43d8cef4",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
   "builds": {
-    "workflowBundleSha256": "f02a174d85d72b0e310784933d9fd3a0a5ac7215206564f56cc8fad40045b5d3",
-    "subagentsBundleSha256": "683bcb0a06c569c1ddfb258ae87508142692923f76ac636fdb82e0c865c50451",
+    "workflowBundleSha256": "5c906bd4c45a53523f832a9c73eecf2d7a16dbc494257c2e5045a5be43d8cef4",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "approvalGate": "packed"
   },
-  "candidateHead": "249be5c39124199ec76037ef8da5ef5582449dbd",
+  "candidateHead": "d471f5e0f8ed182f87947d66ff387d27b641a697",
   "transcripts": {
-    "feature-simple": "62bb97db5a8f5c1c085cfdcfc0842a9255be7c2a8af0c3fcdb91fb54b7dd7155"
+    "feature-simple": "0acc9c13fa339a9c4ef0addb2bcf96fd01a6266b2289798fbcc1af134abc8522"
   }
 }
