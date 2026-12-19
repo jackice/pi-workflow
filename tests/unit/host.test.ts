@@ -1375,10 +1375,10 @@ test('[H5-05/V21] status and projection show definition source', async () => {
   }
 });
 
-test('[H7-05] reconcile requires cleanup proof and releases retained lease', async () => {
+test('[H7-05] reconcile requires user confirmation, claim-before-lease order and fail-closed recovery', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'host-reconcile-'));
   try {
-    const { api, handlers, commands, tools } = fakePi();
+    const { api, handlers, commands } = fakePi();
     const recovered: string[] = [];
     const gate = {
       async hello() { return { version: 1, methods: ['hello', 'query', 'tryAcquire', 'release', 'recoverRelease'] }; },
@@ -1387,31 +1387,55 @@ test('[H7-05] reconcile requires cleanup proof and releases retained lease', asy
       async release() { return true; },
       async recoverRelease(input: { leaseId: string; requestId: string }) { recovered.push(`lease:${input.leaseId}:${input.requestId}`); return { leaseId: input.leaseId, ownerRef: 'session-1', requestId: input.requestId, generation: 1, state: 'released' as const }; },
     };
+    const runtime: HostRuntimePorts = {
+      async openOwner() { return { token: 'owner-token', generation: 1 }; },
+      async closeOwner() {},
+      async openWorkspace() { return { ref: { workspaceId: 'ws-1', generation: 1 }, root: path.join(dir, 'ws') }; },
+      async inspectWorkspace() { return { state: 'ready', claims: [] }; },
+      async acquireWorkspaceClaim() { return { claimRef: 'claim-1', token: 'claim-token' }; },
+      async releaseWorkspaceClaim() {},
+      async recoverWorkspaceClaim() { recovered.push('claim'); },
+      async closeWorkspace() {},
+    };
     createWorkflowHost(api as never, {
       agentDir: dir,
       playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
       defaultPlaybookId: 'feature-standard',
       planPlaybookId: 'plan-command',
       gate,
+      runtime,
     });
-    const { ctx } = context();
+    execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: dir });
+    execFileSync('git', ['config', 'user.email', 'h@example.com'], { cwd: dir });
+    execFileSync('git', ['config', 'user.name', 'H'], { cwd: dir });
+    writeFileSync(path.join(dir, 'a.txt'), 'base');
+    execFileSync('git', ['add', '-A'], { cwd: dir });
+    execFileSync('git', ['commit', '-qm', 'base'], { cwd: dir });
+    const { ctx: baseCtx } = context();
+    const ctx = Object.assign({}, baseCtx as object, { cwd: dir }) as never;
     await handlers.get('session_start')?.({}, ctx);
     await commands.get('workflow')?.('start implement the feature', ctx);
     const runId = runDirs(dir)[0] as string;
     const checkDir = path.join(dir, 'workflows', 'v2', 'runs', runId, 'check-evidence');
     mkdirSync(checkDir, { recursive: true });
     const evidenceFile = path.join(checkDir, 'ev-1.json');
-    writeFileSync(evidenceFile, JSON.stringify({ id: 'ev-1', checkId: 'unit', accessBinding: { leaseRef: 'l1', claimRef: 'non-coding', ownerRef: 'session-1', requestId: 'req-1', releaseConfirmed: false } }));
+    writeFileSync(evidenceFile, JSON.stringify({ id: 'ev-1', checkId: 'unit', accessBinding: { leaseRef: 'l1', claimRef: 'claim-1', ownerRef: 'session-1', requestId: 'req-1', workspaceRef: { workspaceId: 'ws-1', generation: 1 }, releaseConfirmed: false } }));
     const blocked = handlers.get('tool_call')?.({ toolName: 'bash', input: {} }, ctx) as { block?: boolean; reason?: string };
     assert.equal(blocked.block, true);
     assert.match(String(blocked.reason), /RECONCILE_REQUIRED/u);
-    const unproven = await tools.get('workflow')?.execute('r-1', { action: 'reconcile' }, undefined, undefined, ctx) as { isError?: boolean };
-    assert.equal(unproven.isError, true);
+    const declinedCtx = Object.assign({}, ctx as object, { ui: { notify() {}, setStatus() {}, confirm: async () => false } }) as never;
+    await commands.get('workflow')?.('reconcile', declinedCtx);
     assert.deepEqual(recovered, []);
-    const ok = await tools.get('workflow')?.execute('r-2', { action: 'reconcile', cleanupConfirmed: true }, undefined, undefined, ctx) as { isError?: boolean };
-    assert.equal(ok.isError, false);
-    assert.deepEqual(recovered, ['lease:l1:req-1']);
+    assert.equal(JSON.parse(readFileSync(evidenceFile, 'utf8')).accessBinding.releaseConfirmed, false);
+    const confirmedCtx = Object.assign({}, ctx as object, { ui: { notify() {}, setStatus() {}, confirm: async () => true } }) as never;
+    await commands.get('workflow')?.('reconcile', confirmedCtx);
+    assert.deepEqual(recovered, ['claim', 'lease:l1:req-1']);
     assert.equal(JSON.parse(readFileSync(evidenceFile, 'utf8')).accessBinding.releaseConfirmed, true);
+
+    const legacyFile = path.join(checkDir, 'ev-legacy.json');
+    writeFileSync(legacyFile, JSON.stringify({ id: 'ev-legacy', checkId: 'legacy', accessBinding: { releaseConfirmed: false } }));
+    await commands.get('workflow')?.('reconcile', confirmedCtx);
+    assert.equal(JSON.parse(readFileSync(legacyFile, 'utf8')).accessBinding.releaseConfirmed, false);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -1430,7 +1454,7 @@ test('[H7-05] reload restores runtime binding and fails closed when workspace is
       async openOwner() { return { token: 'owner-token', generation: 1 }; },
       async closeOwner() {},
       async openWorkspace() { return { ref: { workspaceId: 'ws-1', generation: 1 }, root: path.join(root, 'ws') }; },
-      async inspectWorkspace() { return { state, claims: [] }; },
+      async inspectWorkspace() { return { state, ...(state === 'ready' ? { root: path.join(root, 'ws') } : {}), claims: [] }; },
       async acquireWorkspaceClaim() { return { claimRef: 'claim-1', token: 'claim-token' }; },
       async releaseWorkspaceClaim() {},
       async recoverWorkspaceClaim() {},

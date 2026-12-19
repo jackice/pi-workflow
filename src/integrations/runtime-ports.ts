@@ -19,7 +19,7 @@ export interface HostRuntimePorts {
   openOwner(input: { ownerRef: string; operationId: string; nonce: string }): Promise<HostRuntimeOwner>;
   closeOwner(input: { ownerRef: string; token: string }): Promise<void>;
   openWorkspace(input: { ownerRef: string; operationId: string; baseOid: string }): Promise<HostRuntimeWorkspace>;
-  inspectWorkspace(input: { ref: HostRuntimeWorkspace['ref'] }): Promise<{ state: string; claims: readonly { claimRef: string; access: string; state: string }[] }>;
+  inspectWorkspace(input: { ref: HostRuntimeWorkspace['ref'] }): Promise<{ state: string; root?: string; claims: readonly { claimRef: string; access: string; state: string }[] }>;
   acquireWorkspaceClaim(input: { ownerRef: string; operationId: string; ref: HostRuntimeWorkspace['ref']; access: 'read' | 'write' }): Promise<HostRuntimeWorkspaceClaim>;
   releaseWorkspaceClaim(input: { operationId: string; ref: HostRuntimeWorkspace['ref']; claimToken: string }): Promise<void>;
   recoverWorkspaceClaim(input: { operationId: string; ref: HostRuntimeWorkspace['ref']; claimRef: string; cleanupConfirmed: boolean }): Promise<void>;
@@ -88,9 +88,9 @@ export function createSubagentsRuntimePorts(pi: EventsApi, options: { timeoutMs?
     },
     async inspectWorkspace(input) {
       await ensureEpoch();
-      const result = await request('workspace.inspect', { workspaceId: input.ref.workspaceId, generation: input.ref.generation }) as { state?: string; claims?: Array<{ claimRef?: string; access?: string; state?: string }> };
+      const result = await request('workspace.inspect', { workspaceId: input.ref.workspaceId, generation: input.ref.generation }) as { state?: string; root?: string; claims?: Array<{ claimRef?: string; access?: string; state?: string }> };
       if (typeof result.state !== 'string' || !Array.isArray(result.claims)) throw new Error('WORKSPACE_INSPECT_INVALID');
-      return { state: result.state, claims: result.claims.filter((claim) => typeof claim.claimRef === 'string' && typeof claim.access === 'string' && typeof claim.state === 'string') as never };
+      return { state: result.state, ...(typeof result.root === 'string' ? { root: result.root } : {}), claims: result.claims.filter((claim) => typeof claim.claimRef === 'string' && typeof claim.access === 'string' && typeof claim.state === 'string') as never };
     },
     async acquireWorkspaceClaim(input) {
       await ensureEpoch();

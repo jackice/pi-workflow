@@ -241,6 +241,7 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
               if (!sourcePositive(sourceBody, enforced)) blockers.push(`${item.id}:SOURCE_EVIDENCE_FAILED:${source.path}`);
               if (sourceBody !== null && typeof sourceBody === 'object' && !Array.isArray(sourceBody)) {
                 const sourceRecord = sourceBody as { binding?: { candidateHead?: unknown }; candidateHead?: unknown };
+                if (typeof sourceRecord.binding?.candidateHead === 'string' && typeof sourceRecord.candidateHead === 'string' && sourceRecord.binding.candidateHead !== sourceRecord.candidateHead) blockers.push(`${item.id}:SOURCE_EVIDENCE_CANDIDATE_CONFLICT:${source.path}`);
                 const sourceHead = typeof sourceRecord.binding?.candidateHead === 'string' ? sourceRecord.binding.candidateHead : typeof sourceRecord.candidateHead === 'string' ? sourceRecord.candidateHead : undefined;
                 const expectedHead = (input.manifest.environment as { workflowHead?: unknown }).workflowHead;
                 if (sourceHead !== undefined && typeof expectedHead === 'string' && sourceHead !== expectedHead) blockers.push(`${item.id}:SOURCE_EVIDENCE_CANDIDATE_MISMATCH:${source.path}`);
@@ -256,6 +257,7 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
         bundles?: { workflow?: string; subagents?: string; gate?: string };
         candidate?: { workflow?: { sha256?: string } };
       };
+      if (typeof record.binding?.candidateHead === 'string' && typeof record.candidateHead === 'string' && record.binding.candidateHead !== record.candidateHead) blockers.push(`${item.id}:EVIDENCE_CANDIDATE_CONFLICT:${evidence.path}`);
       const boundHead = typeof record.binding?.candidateHead === 'string' ? record.binding.candidateHead : typeof record.candidateHead === 'string' ? record.candidateHead : undefined;
       const workflowHead = environment.workflowHead;
       if (boundHead !== undefined && typeof workflowHead === 'string' && boundHead !== workflowHead) blockers.push(`${item.id}:EVIDENCE_CANDIDATE_MISMATCH:${evidence.path}`);

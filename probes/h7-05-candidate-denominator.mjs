@@ -52,7 +52,7 @@ const sourceFor = (id) => {
   if (id === 'A21') return ['2026-12-11-h7/h7-02/d2-feature/result.json'];
   if (id === 'A22') return ['2026-12-11-h7/h7-02/d2-complex/result.json'];
   if (id === 'A23') return ['2026-12-11-h7/h7-02/a23-pack/result.json', '2026-12-11-h7/h7-02/a23-scope/result.json', '2026-12-11-h7/h7-02/d2-bug/result.json'];
-  if (id === 'A24') return ['2026-12-11-h7/h7-02/a24-matrix/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json', '2026-12-11-h7/h7-02/managed-investigation/result.json'];
+  if (id === 'A24') return ['2026-12-11-h7/h7-02/a24-matrix/result.json', '2026-12-11-h7/h7-02/d2-feature/result.json', '2026-12-11-h7/h7-02/d2-complex/result.json', '2026-12-11-h7/h7-02/d2-bug/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json', '2026-12-11-h7/h7-02/managed-investigation/result.json'];
   if (id === 'A25') return ['2026-12-11-h5/ui/a25-a35.md', '2026-12-11-h5/ui/result.json'];
   if (id === 'A26') return ['2026-12-11-h5/ui/matrix.md', '2026-12-11-h5/ui/result.json'];
   if (id === 'A27') return ['2026-12-11-h7/h7-02/a27-slo.json', '2026-12-11-h7/h7-02/a27-runtime.json', '2026-12-11-h7/h7-02/long-check/result.json', '2026-12-11-h7/h7-02/long-check/evidence.json'];
@@ -65,14 +65,14 @@ const sourceFor = (id) => {
   if (id === 'A35') return ['2026-12-11-h5/projection/result.json', '2026-12-11-h5/ui/a25-a35.md'];
   if (id === 'A36') return ['2026-12-11-h4/fanout-dispatch/result.json', '2026-12-11-h4/h4-04.md'];
   if (id.startsWith('ARC')) return ['2026-12-11-h7/preflight/architecture.json', '2026-12-11-h6/preflight.json'];
-  if (id === 'HC01') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/abnormal/result.json', '2026-12-11-h7/h7-02/host-conflict/result.json'];
-  if (id === 'HC02') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/host-dual-pass/result.json', '2026-12-11-h7/h7-02/dual-pass/result.json'];
-  if (id === 'HC03') return ['2026-12-11-h7/h7-02/chat-plan/result.json', '2026-12-11-h7/h7-02/long-check/result.json', '2026-12-11-h7/h7-02/a27-slo.json'];
+  if (id === 'HC01') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/abnormal/result.json', '2026-12-11-h7/h7-02/host-dual-pass/result.json'];
+  if (id === 'HC02') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/host-dual-pass/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json'];
+  if (id === 'HC03') return ['2026-12-11-h7/h7-02/chat-plan/result.json', '2026-12-11-h7/h7-02/long-check/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json'];
   if (id === 'HC04') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/long-check/result.json', '2026-12-11-h7/h7-02/abnormal/result.json'];
   if (id === 'HC05') return ['2026-12-11-h7/h7-02/hc05-check-runner/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json'];
-  if (id === 'HC06') return ['2026-12-11-h7/h7-02/d2-feature/result.json', '2026-12-11-h7/h7-02/a23-scope/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json'];
-  if (id === 'HC07') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/host-dual-pass/result.json', '2026-12-11-h7/h7-02/dual-pass/result.json'];
-  if (id === 'HC08') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/a24-matrix/result.json', '2026-12-11-h7/h7-02/host-conflict/result.json'];
+  if (id === 'HC06') return ['2026-12-11-h7/h7-02/d2-feature/result.json', '2026-12-11-h7/h7-02/d2-complex/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json'];
+  if (id === 'HC07') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/host-dual-pass/result.json', '2026-12-11-h7/h7-02/long-check/result.json'];
+  if (id === 'HC08') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/a24-matrix/result.json', '2026-12-11-h7/h7-02/host-dual-pass/result.json'];
   if (id === 'HC09') return ['2026-12-11-h7/preflight/architecture.json', '2026-12-11-h7/preflight/h7-01-binding.json', '2026-12-11-h7/preflight/performance.json'];
   if (id === 'HC10') return ['2026-12-11-h7/h7-02/d2-feature/result.json', '2026-12-11-h7/h7-02/d2-bug/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json'];
   if (id.startsWith('UI')) return ['2026-12-11-h5/ui/matrix.md', '2026-12-11-h5/ui/result.json'];
@@ -98,8 +98,10 @@ const hasCandidateBinding = (relative) => {
   if (!relative.endsWith('.json')) return false;
   try {
     const body = JSON.parse(readFileSync(path.join(docsRoot, relative), 'utf8'));
-    const head = typeof body?.binding?.candidateHead === 'string' ? body.binding.candidateHead : typeof body?.candidateHead === 'string' ? body.candidateHead : undefined;
-    return head === candidate.packages.workflow.gitHead;
+    const head = typeof body?.binding?.candidateHead === 'string' ? body.binding.candidateHead : undefined;
+    if (head !== candidate.packages.workflow.gitHead) return false;
+    if (body?.binding?.workflowLoaded === false) return false;
+    return true;
   } catch { return false; }
 };
 

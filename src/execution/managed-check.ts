@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { runCheck, type CheckRunEvidence } from '../evidence/check-runner.ts';
 import type { CheckDefinition } from '../evidence/check.ts';
 
@@ -22,6 +23,7 @@ export interface ManagedCheckBinding {
   readonly requestId?: string;
   readonly workspaceRef?: ManagedCheckWorkspaceRef;
   readonly cleanupUnconfirmed?: boolean;
+  readonly pendingId?: string;
 }
 
 /** H3-01：先 Gate quiescence lease，再 workspace claim，最后 spawn；反序释放。cleanup 未证实时不释放保护并记录对账信息。 */
@@ -32,6 +34,7 @@ export async function runManagedCheck(input: {
   claim: ManagedCheckClaimPort;
   spawn?: (input: { definition: CheckDefinition; root: string }) => Promise<CheckRunEvidence>;
   persist?: (evidence: CheckRunEvidence, binding: ManagedCheckBinding) => Promise<void>;
+  persistPending?: (pending: { pendingId: string; checkId: string }, binding: ManagedCheckBinding) => Promise<void>;
 }): Promise<CheckRunEvidence> {
   const lease = await input.lease.acquire();
   let claim: { claimRef: string; token: string; workspaceRef?: ManagedCheckWorkspaceRef } | undefined;
@@ -41,12 +44,21 @@ export async function runManagedCheck(input: {
   let leaseReleased = false;
   let persisted = false;
   let cleanupConfirmed = false;
+  const pendingId = randomUUID();
   const recovery = () => ({
     ...(lease.requestId === undefined ? {} : { requestId: lease.requestId }),
     ...(claim?.workspaceRef === undefined ? {} : { workspaceRef: claim.workspaceRef }),
   });
   try {
     claim = await input.claim.acquire();
+    if (input.persistPending !== undefined) {
+      await input.persistPending({ pendingId, checkId: input.definition.id }, {
+        leaseId: lease.leaseId,
+        claimRef: claim.claimRef,
+        releaseConfirmed: false,
+        ...recovery(),
+      });
+    }
     evidence = await (input.spawn ?? runCheck)({ definition: input.definition, root: input.root });
     cleanupConfirmed = evidence.cleanup === 'confirmed';
     if (evidence !== undefined && input.persist !== undefined) {
@@ -54,6 +66,7 @@ export async function runManagedCheck(input: {
         leaseId: lease.leaseId,
         claimRef: claim.claimRef,
         releaseConfirmed: false,
+        pendingId,
         ...recovery(),
         ...(cleanupConfirmed ? {} : { cleanupUnconfirmed: true }),
       });
@@ -64,19 +77,23 @@ export async function runManagedCheck(input: {
   } finally {
     cleanupConfirmed = evidence === undefined || evidence.cleanup === 'confirmed';
     if (cleanupConfirmed) {
+      let claimFailure = false;
       try {
         if (claim !== undefined) {
           await input.claim.release({ claimRef: claim.claimRef, token: claim.token });
           claimReleased = true;
         }
       } catch (error) {
+        claimFailure = true;
         if (failure === undefined) failure = error;
       }
-      try {
-        const result = await input.lease.release({ leaseId: lease.leaseId, token: lease.token });
-        leaseReleased = result === true;
-      } catch (error) {
-        if (failure === undefined) failure = error;
+      if (!claimFailure) {
+        try {
+          const result = await input.lease.release({ leaseId: lease.leaseId, token: lease.token });
+          leaseReleased = result === true;
+        } catch (error) {
+          if (failure === undefined) failure = error;
+        }
       }
     } else if (failure === undefined) {
       failure = new Error('CHECK_CLEANUP_UNPROVEN');
@@ -87,6 +104,7 @@ export async function runManagedCheck(input: {
       leaseId: lease.leaseId,
       claimRef: claim?.claimRef ?? 'unknown',
       releaseConfirmed: claimReleased && leaseReleased,
+      pendingId,
       ...recovery(),
       ...(cleanupConfirmed ? {} : { cleanupUnconfirmed: true }),
     });

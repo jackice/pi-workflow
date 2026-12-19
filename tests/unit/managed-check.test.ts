@@ -69,3 +69,30 @@ test('[H7-05] cleanup unknown retains lease/claim and persists reconciliation me
   assert.equal(bindings.at(-1)?.requestId, 'req-1');
   assert.deepEqual(bindings.at(-1)?.workspaceRef, { workspaceId: 'ws', generation: 1 });
 });
+
+test('[H7-05] pending intent is persisted before spawn and cleared by binding pendingId', async () => {
+  const calls: string[] = [];
+  await runManagedCheck({
+    definition, root: '.',
+    lease: { async acquire() { return { leaseId: 'l', token: 'lt', requestId: 'req-1' }; }, async release() { calls.push('lease-release'); return true; } },
+    claim: { async acquire() { return { claimRef: 'c', token: 'ct' }; }, async release() { calls.push('claim-release'); } },
+    persistPending: async (pending) => { calls.push(`pending:${pending.checkId}`); },
+    spawn: async () => { calls.push('spawn'); return evidence; },
+    persist: async (_e, binding) => { calls.push(`persist:${binding.pendingId !== undefined}`); },
+  });
+  assert.deepEqual(calls, ['pending:unit', 'spawn', 'persist:true', 'claim-release', 'lease-release', 'persist:true']);
+});
+
+test('[H7-05] claim release failure keeps the Gate lease held', async () => {
+  const calls: string[] = [];
+  const bindings: Array<{ releaseConfirmed: boolean }> = [];
+  await assert.rejects(runManagedCheck({
+    definition, root: '.',
+    lease: { async acquire() { return { leaseId: 'l', token: 'lt' }; }, async release() { calls.push('lease-release'); return true; } },
+    claim: { async acquire() { return { claimRef: 'c', token: 'ct' }; }, async release() { calls.push('claim-release'); throw new Error('CLAIM_RELEASE_FAILED'); } },
+    spawn: async () => evidence,
+    persist: async (_e, binding) => { bindings.push(binding); },
+  }), /CLAIM_RELEASE_FAILED/u);
+  assert.deepEqual(calls, ['claim-release']);
+  assert.equal(bindings.at(-1)?.releaseConfirmed, false);
+});

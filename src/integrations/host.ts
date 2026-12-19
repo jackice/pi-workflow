@@ -95,10 +95,16 @@ async function executeHostCheck(input: {
     lease,
     claim,
     spawn: ({ definition, root }) => runCheck({ definition, root }),
+    persistPending: async (pending, binding) => {
+      const dir = path.join(input.runDir, 'check-evidence');
+      mkdirSync(dir, { recursive: true });
+      atomicWriteFile(path.join(dir, `pending-${pending.pendingId}.json`), `${JSON.stringify({ id: pending.pendingId, checkId: pending.checkId, pending: true, accessBinding: { leaseRef: binding.leaseId, claimRef: binding.claimRef, ownerRef: input.ownerRef, releaseConfirmed: false, ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }) } }, null, 2)}\n`);
+    },
     persist: async (evidence, binding) => {
       const dir = path.join(input.runDir, 'check-evidence');
       mkdirSync(dir, { recursive: true });
       atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify({ ...evidence, definition: input.definition, accessBinding: { leaseRef: binding.leaseId, claimRef: binding.claimRef, ownerRef: input.ownerRef, releaseConfirmed: binding.releaseConfirmed, ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }), ...(binding.cleanupUnconfirmed === true ? { cleanupUnconfirmed: true } : {}) }, ...(input.deliverableDigest === undefined ? {} : { deliverableDigest: input.deliverableDigest }) }, null, 2)}\n`);
+      if (binding.pendingId !== undefined) rmSync(path.join(dir, `pending-${binding.pendingId}.json`), { force: true });
     },
   });
 }
@@ -320,19 +326,30 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       state.runtime = undefined;
       const runtimeFile = path.join(runDir, 'runtime.json');
       if (deps.runtime !== undefined && existsSync(runtimeFile)) {
+        let openedOwner: HostRuntimeOwner | undefined;
+        let openedOwnerRef: string | undefined;
         try {
           const meta = JSON.parse(readFileSync(runtimeFile, 'utf8')) as { ownerRef?: unknown; operationId?: unknown; nonce?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown }; root?: unknown };
-          if (typeof meta.ownerRef === 'string' && typeof meta.operationId === 'string' && typeof meta.nonce === 'string') {
-            const owner = await deps.runtime.openOwner({ ownerRef: meta.ownerRef, operationId: meta.operationId, nonce: meta.nonce });
+          if (process.env.PI_WORKFLOW_DEBUG === '1') console.error(`[workflow-restore-meta] ${JSON.stringify({ meta, runId: run.id, sessionId: run.sessionId })}`);
+          if (typeof meta.ownerRef === 'string' && typeof meta.operationId === 'string' && typeof meta.nonce === 'string' && meta.operationId === run.id && meta.ownerRef === run.sessionId) {
+            openedOwnerRef = meta.ownerRef;
+            openedOwner = await deps.runtime.openOwner({ ownerRef: meta.ownerRef, operationId: meta.operationId, nonce: meta.nonce });
             let workspace: HostRuntimeWorkspace | undefined;
-            if (meta.workspaceRef !== null && typeof meta.workspaceRef === 'object' && typeof meta.workspaceRef.workspaceId === 'string' && typeof meta.workspaceRef.generation === 'number' && typeof meta.root === 'string') {
-              const ref = { workspaceId: meta.workspaceRef.workspaceId, generation: meta.workspaceRef.generation };
+            if (meta.workspaceRef !== null && typeof meta.workspaceRef === 'object' && typeof meta.workspaceRef.workspaceId === 'string' && Number.isInteger(meta.workspaceRef.generation) && typeof meta.root === 'string') {
+              const ref = { workspaceId: meta.workspaceRef.workspaceId, generation: meta.workspaceRef.generation as number };
               const viewed = await deps.runtime.inspectWorkspace({ ref });
-              if (viewed.state === 'ready') workspace = { ref, root: meta.root };
+              if (process.env.PI_WORKFLOW_DEBUG === '1') console.error(`[workflow-restore-workspace] ${JSON.stringify({ viewed, metaRoot: meta.root })}`);
+              if (viewed.state === 'ready' && viewed.root === meta.root) workspace = { ref, root: viewed.root };
             }
-            state.runtime = { owner, ...(workspace === undefined ? {} : { workspace }), ownerRef: meta.ownerRef };
+            state.runtime = { owner: openedOwner, ...(workspace === undefined ? {} : { workspace }), ownerRef: meta.ownerRef };
           }
-        } catch { state.runtime = undefined; }
+        } catch (error) {
+          if (process.env.PI_WORKFLOW_DEBUG === '1') console.error(`[workflow-restore] ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+          if (openedOwner !== undefined && openedOwnerRef !== undefined) {
+            try { await deps.runtime.closeOwner({ ownerRef: openedOwnerRef, token: openedOwner.token }); } catch { /* best effort */ }
+          }
+          state.runtime = undefined;
+        }
       }
       state.runtimeRestoreRequired = run.mode === 'coding' && state.runtime?.workspace === undefined;
       state.reconcileRequired = pendingReconcileFiles(runDir).length > 0;
@@ -352,6 +369,61 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       render(ctx);
       return;
     }
+  };
+
+  const recoveryGate = (): GateClient | undefined => {
+    if (deps.gate !== undefined) return deps.gate;
+    const candidate = deps.plan?.gate as unknown as Partial<GateClient> | undefined;
+    if (candidate !== undefined && typeof candidate.query === 'function' && typeof candidate.recoverRelease === 'function') return candidate as GateClient;
+    return undefined;
+  };
+  const reconcileRetainedChecks = async (runDir: string, checkId?: string): Promise<{ recovered: Array<{ evidenceId: string; checkId: string; leaseRecovered: boolean; claimRecovered: boolean }>; failed: Array<{ evidenceId: string; checkId: string; reason: string }> }> => {
+    const dir = path.join(runDir, 'check-evidence');
+    const recovered: Array<{ evidenceId: string; checkId: string; leaseRecovered: boolean; claimRecovered: boolean }> = [];
+    const failed: Array<{ evidenceId: string; checkId: string; reason: string }> = [];
+    if (!existsSync(dir)) return { recovered, failed };
+    const gate = recoveryGate();
+    for (const name of readdirSync(dir).filter((entry) => entry.endsWith('.json'))) {
+      const file = path.join(dir, name);
+      let raw: Record<string, unknown>;
+      try { raw = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>; } catch { continue; }
+      const binding = raw.accessBinding as { leaseRef?: unknown; claimRef?: unknown; ownerRef?: unknown; requestId?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown }; releaseConfirmed?: unknown } | undefined;
+      if (binding === undefined || binding.releaseConfirmed !== false) continue;
+      if (checkId !== undefined && raw.checkId !== checkId) continue;
+      const evidenceId = String(raw.id ?? name);
+      const recordCheckId = String(raw.checkId ?? '');
+      const problems: string[] = [];
+      const needsLease = typeof binding.leaseRef === 'string' && binding.leaseRef.length > 0;
+      const needsClaim = typeof binding.claimRef === 'string' && binding.claimRef !== 'non-coding' && binding.workspaceRef !== undefined;
+      if (!needsLease && !needsClaim) problems.push('RECOVERY_BINDING_MISSING');
+      let claimRecovered = false;
+      if (needsClaim) {
+        if (deps.runtime === undefined) problems.push('RUNTIME_UNAVAILABLE');
+        else if (typeof binding.claimRef !== 'string' || binding.workspaceRef === undefined || typeof binding.workspaceRef.workspaceId !== 'string' || !Number.isInteger(binding.workspaceRef.generation)) problems.push('CLAIM_BINDING_INVALID');
+        else {
+          try {
+            await deps.runtime.recoverWorkspaceClaim({ operationId: `reconcile-${evidenceId}`, ref: { workspaceId: binding.workspaceRef.workspaceId, generation: binding.workspaceRef.generation as number }, claimRef: binding.claimRef, cleanupConfirmed: true });
+            claimRecovered = true;
+          } catch (error) { problems.push(`CLAIM_RECOVER_FAILED:${error instanceof Error ? error.message : String(error)}`); }
+        }
+      }
+      let leaseRecovered = false;
+      if (needsLease && problems.length === 0) {
+        if (gate === undefined) problems.push('GATE_RECOVERY_UNAVAILABLE');
+        else if (typeof binding.ownerRef !== 'string' || typeof binding.requestId !== 'string') problems.push('LEASE_RECOVERY_BINDING_INVALID');
+        else {
+          try {
+            const result = await recoverManagedCheckLease({ gate, ownerRef: binding.ownerRef, requestId: binding.requestId, cleanupConfirmed: true });
+            leaseRecovered = result.recovered;
+          } catch (error) { problems.push(`LEASE_RECOVER_FAILED:${error instanceof Error ? error.message : String(error)}`); }
+        }
+      }
+      if (problems.length > 0) { failed.push({ evidenceId, checkId: recordCheckId, reason: problems.join(',') }); continue; }
+      raw.accessBinding = { ...binding, releaseConfirmed: true, reconciledAt: Date.now(), ...(leaseRecovered ? { leaseRecovered: true } : {}), ...(claimRecovered ? { claimRecovered: true } : {}) };
+      atomicWriteFile(file, `${JSON.stringify(raw, null, 2)}\n`);
+      recovered.push({ evidenceId, checkId: recordCheckId, leaseRecovered, claimRecovered });
+    }
+    return { recovered, failed };
   };
 
   const sddDir = (): string => {
@@ -561,7 +633,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           return;
         }
         if (command === 'help' || (rawArgs.trim().length === 0)) {
-          ctx.ui?.notify?.('usage: /workflow status | status-json | select | plan-on | plan-off | use <id> [goal] | pin <id> | unpin | start <goal> | plan <goal> | refine <goal> | sdd-prepare <config> | approve | repair <rounds> <hypothesis> <evidence> | pause | resume | cancel | off', 'info');
+          ctx.ui?.notify?.('usage: /workflow status | status-json | select | plan-on | plan-off | use <id> [goal] | pin <id> | unpin | start <goal> | plan <goal> | refine <goal> | sdd-prepare <config> | approve | reconcile [checkId] | repair <rounds> <hypothesis> <evidence> | pause | resume | cancel | off', 'info');
           return;
         }
         if (command === 'status') {
@@ -573,6 +645,24 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           const run = current();
           if (run === undefined) throw new Error('no active workflow');
           ctx.ui?.notify?.(JSON.stringify({ run, definitionSource: run === undefined ? undefined : sourceOf(run.playbookId), runtime: state.runtime, approvals: state.approvals, repair: state.repairLoop?.snapshot(), planResult: state.planResult, planGoal: state.planGoal, manualTodo: state.todoBridge?.state }, null, 2), 'info');
+          return;
+        }
+        if (command === 'reconcile') {
+          const run = current();
+          if (run === undefined || state.controller === undefined) throw new Error('no active workflow');
+          const checkId = rest[0];
+          const runDir = state.controller.runDir;
+          const pending = pendingReconcileFiles(runDir).filter((name) => {
+            if (checkId === undefined) return true;
+            try { return (JSON.parse(readFileSync(path.join(runDir, 'check-evidence', name), 'utf8')) as { checkId?: unknown }).checkId === checkId; } catch { return false; }
+          });
+          if (pending.length === 0) { ctx.ui?.notify?.('no retained check protection to reconcile', 'info'); return; }
+          if (ctx.hasUI !== true || ctx.ui?.confirm === undefined) throw new Error('RECONCILE_UI_REQUIRED: interactive confirmation required');
+          const confirmed = await ctx.ui.confirm('Reconcile retained check protection', `Confirm cleanup is proven for ${pending.length} retained check record(s) before releasing lease/claim.`);
+          if (confirmed !== true) { ctx.ui?.notify?.('reconcile cancelled', 'info'); return; }
+          const result = await reconcileRetainedChecks(runDir, checkId);
+          state.reconcileRequired = pendingReconcileFiles(runDir).length > 0;
+          ctx.ui?.notify?.(JSON.stringify({ status: result.failed.length === 0 ? 'reconciled' : 'reconcile_incomplete', recovered: result.recovered, failed: result.failed }, null, 2), result.failed.length === 0 ? 'info' : 'error');
           return;
         }
         if (command === 'todo-status') {
@@ -775,7 +865,6 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         data: { type: 'object' },
         path: { type: 'string' },
         checkId: { type: 'string' },
-        cleanupConfirmed: { type: 'boolean' },
       },
       required: ['action'],
       additionalProperties: false,
@@ -797,39 +886,6 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       const run = current();
       if (run === undefined) return text('no active workflow', null, true);
       if (action === 'status') return text(JSON.stringify({ run, handoffPending: run.pendingHandoff !== undefined, approvals: state.approvals, scopeAuthorized: state.scopeAuthorized === true, ...(state.runtime === undefined ? {} : { runtime: state.runtime }), reconcileRequired: state.reconcileRequired === true, ...(state.repairLoop === undefined ? {} : { repair: state.repairLoop.snapshot() }) }, null, 2), run);
-      if (action === 'reconcile') {
-        const runDir = state.controller?.runDir;
-        if (runDir === undefined) return text('no active run directory', null, true);
-        if (params.cleanupConfirmed !== true) return text('RECONCILE_UNPROVEN: cleanupConfirmed must be true before releasing retained lease/claim', null, true);
-        const checkId = typeof params.checkId === 'string' ? params.checkId : undefined;
-        const dir = path.join(runDir, 'check-evidence');
-        if (!existsSync(dir)) return text(JSON.stringify({ status: 'reconciled', count: 0 }, null, 2), { count: 0 });
-        const gate = deps.gate;
-        const recovered: Array<{ evidenceId: string; checkId: string; leaseRecovered: boolean; claimRecovered: boolean }> = [];
-        for (const name of readdirSync(dir).filter((entry) => entry.endsWith('.json'))) {
-          const file = path.join(dir, name);
-          let raw: Record<string, unknown>;
-          try { raw = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>; } catch { continue; }
-          const binding = raw.accessBinding as { leaseRef?: unknown; claimRef?: unknown; ownerRef?: unknown; requestId?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown }; releaseConfirmed?: unknown } | undefined;
-          if (binding === undefined || binding.releaseConfirmed !== false) continue;
-          if (checkId !== undefined && raw.checkId !== checkId) continue;
-          let leaseRecovered = false;
-          if (typeof binding.leaseRef === 'string' && typeof binding.ownerRef === 'string' && typeof binding.requestId === 'string' && gate !== undefined) {
-            const result = await recoverManagedCheckLease({ gate, ownerRef: binding.ownerRef, requestId: binding.requestId, cleanupConfirmed: true });
-            leaseRecovered = result.recovered;
-          }
-          let claimRecovered = false;
-          if (typeof binding.claimRef === 'string' && binding.claimRef !== 'non-coding' && binding.workspaceRef !== undefined && typeof binding.workspaceRef.workspaceId === 'string' && typeof binding.workspaceRef.generation === 'number' && deps.runtime !== undefined) {
-            await deps.runtime.recoverWorkspaceClaim({ operationId: `reconcile-${String(raw.id ?? name)}`, ref: { workspaceId: binding.workspaceRef.workspaceId, generation: binding.workspaceRef.generation }, claimRef: binding.claimRef, cleanupConfirmed: true });
-            claimRecovered = true;
-          }
-          raw.accessBinding = { ...binding, releaseConfirmed: true, reconciledAt: Date.now(), ...(leaseRecovered ? { leaseRecovered: true } : {}), ...(claimRecovered ? { claimRecovered: true } : {}) };
-          atomicWriteFile(file, `${JSON.stringify(raw, null, 2)}\n`);
-          recovered.push({ evidenceId: String(raw.id ?? name), checkId: String(raw.checkId ?? ''), leaseRecovered, claimRecovered });
-        }
-        state.reconcileRequired = pendingReconcileFiles(runDir).length > 0;
-        return text(JSON.stringify({ status: 'reconciled', count: recovered.length, recovered }, null, 2), { recovered });
-      }
       if (action === 'submit_scope') {
         if (state.approvalStore === undefined) return text('approvals are unavailable', null, true);
         const content = typeof params.content === 'string' && params.content.trim().length > 0 ? params.content : JSON.stringify({ goal: run.goal, cwd: ctx.cwd, playbookId: run.playbookId });
@@ -989,7 +1045,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
               async acquire() { return { ...(await runtimePorts.acquireWorkspaceClaim({ ownerRef: state.runtime?.ownerRef ?? 'unknown-session', operationId: `sdd-check-${randomUUID()}`, ref: runtimeWorkspace.ref, access: 'write' })), workspaceRef: runtimeWorkspace.ref }; },
               async release(input: { claimRef: string; token: string }) { await runtimePorts.releaseWorkspaceClaim({ operationId: `sdd-check-release-${randomUUID()}`, ref: runtimeWorkspace.ref, claimToken: input.token }); },
             },
-            async persist(evidence: { id: string; checkId: string }, binding: ManagedCheckBinding) { const dir = path.join(state.controller?.runDir ?? deps.agentDir, 'check-evidence'); mkdirSync(dir, { recursive: true }); atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify({ ...evidence, accessBinding: { leaseRef: binding.leaseId, claimRef: binding.claimRef, ownerRef: state.runtime?.ownerRef ?? 'unknown-session', releaseConfirmed: binding.releaseConfirmed, ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }), ...(binding.cleanupUnconfirmed === true ? { cleanupUnconfirmed: true } : {}) } }, null, 2)}\n`); },
+            async persistPending(pending: { pendingId: string; checkId: string }, binding: ManagedCheckBinding) { const dir = path.join(state.controller?.runDir ?? deps.agentDir, 'check-evidence'); mkdirSync(dir, { recursive: true }); atomicWriteFile(path.join(dir, `pending-${pending.pendingId}.json`), `${JSON.stringify({ id: pending.pendingId, checkId: pending.checkId, pending: true, accessBinding: { leaseRef: binding.leaseId, claimRef: binding.claimRef, ownerRef: state.runtime?.ownerRef ?? 'unknown-session', releaseConfirmed: false, ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }) } }, null, 2)}\n`); },
+            async persist(evidence: { id: string; checkId: string }, binding: ManagedCheckBinding) { const dir = path.join(state.controller?.runDir ?? deps.agentDir, 'check-evidence'); mkdirSync(dir, { recursive: true }); atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify({ ...evidence, accessBinding: { leaseRef: binding.leaseId, claimRef: binding.claimRef, ownerRef: state.runtime?.ownerRef ?? 'unknown-session', releaseConfirmed: binding.releaseConfirmed, ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }), ...(binding.cleanupUnconfirmed === true ? { cleanupUnconfirmed: true } : {}) } }, null, 2)}\n`); if (binding.pendingId !== undefined) rmSync(path.join(dir, `pending-${binding.pendingId}.json`), { force: true }); },
           };
           if (managedCheck === undefined) return text('SDD_MANAGED_CHECK_REQUIRED: Gate/runtime ports unavailable', null, true);
           const sddGate = deps.gate;
@@ -1099,8 +1156,9 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     },
   });
 
-  pi.on('session_shutdown', () => {
-    if (deps.runtime !== undefined && state.runtime !== undefined) {
+  pi.on('session_shutdown', (rawEvent) => {
+    const reason = (rawEvent as { reason?: unknown } | null)?.reason;
+    if (reason !== 'reload' && deps.runtime !== undefined && state.runtime !== undefined) {
       void (async () => {
         try { if (state.runtime?.workspace !== undefined) await deps.runtime?.closeWorkspace({ operationId: 'session-shutdown', ref: state.runtime.workspace.ref }); } catch { /* best effort */ }
         try { await deps.runtime?.closeOwner({ ownerRef: state.runtime?.ownerRef ?? 'unknown-session', token: state.runtime?.owner.token ?? '' }); } catch { /* best effort */ }
@@ -1110,6 +1168,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       state.controller.lock.release(state.controller.token);
       state.controller = undefined;
     }
+    state.store = undefined;
+    state.playbook = undefined;
   });
 
   pi.on('before_agent_start', async (rawEvent, ctx) => {
@@ -1255,12 +1315,6 @@ Managed workflow activated. Available workflows: ${catalog}`,
     return undefined;
   });
 
-  pi.on('session_shutdown', () => {
-    state.controller?.lock.release(state.controller.token);
-    state.controller = undefined;
-    state.store = undefined;
-    state.playbook = undefined;
-  });
 
   pi.on('message_end', (raw) => {
     const message = (raw as { message?: { role?: string; content?: Array<{ type?: string; name?: string }> } })?.message;
@@ -1296,8 +1350,9 @@ Managed workflow activated. Available workflows: ${catalog}`,
     if (run.mode === 'coding' && NATIVE_WRITE_TOOLS.includes(payload.toolName)) {
       return block('CODING_NATIVE_WRITE_BLOCKED: coding writes must go through managed Task/SDD');
     }
-    if (run.mode === 'coding' && state.runtime?.workspace === undefined && payload.toolName === 'task') {
-      return block('RUNTIME_WORKSPACE_REQUIRED: managed workspace runtime is not attached');
+    if (run.mode === 'coding' && payload.toolName === 'task') {
+      if (state.runtime?.workspace === undefined) return block('RUNTIME_WORKSPACE_REQUIRED: managed workspace runtime is not attached');
+      if (run.status !== 'running') return block(`TASK_REQUIRES_RUNNING: coding Task is only allowed while run is running (${run.status})`);
     }
     if (payload.toolName === 'task' && run.status === 'running' && state.runtime?.workspace !== undefined && payload.input !== undefined) {
       if (payload.input.deliveryId !== undefined) return block('LEGACY_SDD_DISABLED: use workspaceRef Task dispatch');

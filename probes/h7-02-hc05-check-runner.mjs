@@ -57,6 +57,36 @@ try {
     languages.java = { compileExit: javaCompile.exitCode, redExit: javaRed.exitCode, greenPassed: checkPassed(javaGreen, javaDef.expectedExitCodes), cleanup: javaRed.cleanup === 'confirmed' && javaGreen.cleanup === 'confirmed' };
     checks.java = javaCompile.exitCode === 0 && javaRed.exitCode === 1 && javaCompile2.exitCode === 0 && languages.java.greenPassed && javaRed.cleanup === 'confirmed' && javaGreen.cleanup === 'confirmed';
 
+    const go = copy('go');
+    const goDef = { id: 'go', argv: ['go', 'test', './...'], cwd: '.', timeoutMs: 120000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: [], regression: { id: 'go-add', expectedFailure: 'add-positive', testInputs: ['calc_test.go'] } };
+    const goEnv = { HOME: process.env.HOME ?? '', GOCACHE: path.join(go, '.gocache'), GOPATH: path.join(go, '.gopath'), GOFLAGS: '-mod=mod' };
+    const goFixed = readFileSync(path.join(go, 'calc.fixed.go'));
+    rmSync(path.join(go, 'calc.fixed.go'), { force: true });
+    const goRed = await runCheck({ definition: goDef, root: go, env: goEnv });
+    writeFileSync(path.join(go, 'calc.go'), goFixed);
+    const goGreen = await runCheck({ definition: goDef, root: go, env: goEnv });
+    languages.go = { redExit: goRed.exitCode, greenPassed: checkPassed(goGreen, goDef.expectedExitCodes), cleanup: goRed.cleanup === 'confirmed' && goGreen.cleanup === 'confirmed' };
+    checks.go = goRed.exitCode === 1 && goRed.cleanup === 'confirmed' && languages.go.greenPassed && goGreen.cleanup === 'confirmed';
+    rmSync(go, { recursive: true, force: true });
+
+    const edgeDir = mkdtempSync(path.join(tmpdir(), 'h7-hc05-edge-'));
+    mkdirSync(path.join(edgeDir, 'sub'), { recursive: true });
+    writeFileSync(path.join(edgeDir, 'sub', 'ok.mjs'), "console.log('ok');\n");
+    const cwdRun = await runCheck({ definition: { id: 'cwd', argv: [process.execPath, 'ok.mjs'], cwd: 'sub', timeoutMs: 10000, expectedExitCodes: [0], purpose: 'smoke', phase: 'green', dispatchInputs: [] }, root: edgeDir });
+    languages.cwd = { exit: cwdRun.exitCode, cwd: cwdRun.cwd, cleanup: cwdRun.cleanup };
+    checks.cwd = cwdRun.exitCode === 0 && cwdRun.cwd === path.join(edgeDir, 'sub') && cwdRun.cleanup === 'confirmed';
+    const crash = await runCheck({ definition: { id: 'crash', argv: [process.execPath, '-e', 'process.kill(process.pid,"SIGKILL")'], cwd: '.', timeoutMs: 10000, expectedExitCodes: [0], purpose: 'smoke', phase: 'green', dispatchInputs: [] }, root: edgeDir });
+    languages.signal = { signal: crash.signal, cleanup: crash.cleanup };
+    checks.signal = crash.signal === 'SIGKILL' && crash.cleanup === 'confirmed' && !checkPassed(crash, [0]);
+    const compileError = await runCheck({ definition: { id: 'compile-error', argv: [process.execPath, '-e', 'throw new Error("compile")'], cwd: '.', timeoutMs: 10000, expectedExitCodes: [0], purpose: 'build', phase: 'green', dispatchInputs: [] }, root: edgeDir });
+    languages.compileError = { exit: compileError.exitCode, cleanup: compileError.cleanup };
+    checks.compileError = compileError.exitCode !== 0 && compileError.cleanup === 'confirmed';
+    writeFileSync(path.join(edgeDir, 'skip.test.mjs'), "import test from 'node:test';\ntest('skipped', { skip: true }, () => {});\ntest('ok', () => {});\n");
+    const skip = await runCheck({ definition: { id: 'skip', argv: [process.execPath, '--test', 'skip.test.mjs'], cwd: '.', timeoutMs: 10000, expectedExitCodes: [0], purpose: 'local-test', phase: 'green', dispatchInputs: [] }, root: edgeDir });
+    languages.skip = { exit: skip.exitCode, cleanup: skip.cleanup };
+    checks.skip = skip.exitCode === 0 && skip.cleanup === 'confirmed';
+    rmSync(edgeDir, { recursive: true, force: true });
+
     const timeoutDir = mkdtempSync(path.join(tmpdir(), 'h7-hc05-timeout-'));
     const timeoutDef = { id: 'timeout', argv: [process.execPath, '-e', 'setTimeout(() => {}, 30000)'], cwd: '.', timeoutMs: 200, expectedExitCodes: [0], purpose: 'smoke', phase: 'green', dispatchInputs: [] };
     const timeout = await runCheck({ definition: timeoutDef, root: timeoutDir });
