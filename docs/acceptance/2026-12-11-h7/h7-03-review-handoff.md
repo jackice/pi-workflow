@@ -1,57 +1,57 @@
-# H7-03 Review Handoff (candidate d471f5e)
+# H7-03 Review Handoff (candidate 4e7fede)
 
 ## 目标
 
 复审 H7 候选是否可进入 H7-03 通过：
 
-1. H7-01 证据是否绑定候选包与全部 preflight 文件。
-2. H7 manifest 候选分母是否完整，validator 是否 fail-closed。
-3. A27 SLO 是否具备 A/B 配对、idle/worker/轮询 0/0/0、默认 Chat token 与 §13 预算原始样本。
-4. H7-02 全部表面是否绑定候选 `d471f5e`。
-5. 是否存在阻断 P0/P1。
+1. H7-01 证据是否绑定候选包与全部 preflight 文件，测试日志是否在候选提交上重生成。
+2. H7 manifest 候选分母是否完整，validator 是否 fail-closed，A23/A24/A27 是否指向候选分母记录。
+3. HC01–HC10 分母是否由候选绑定证据支撑，历史可行性证据是否分离。
+4. H7-02 全部表面是否绑定候选 `4e7fede`。
+5. cleanup unknown 后 lease/claim 恢复路径与 restoreRun runtime 重建是否关闭 P1。
+6. 是否存在阻断 P0/P1。
 
 ## 范围
 
-- candidate gitHead：`d471f5e0f8ed182f87947d66ff387d27b641a697`
-- workflow tarball：`627f3755ac34a37ef04ada1a0ff205ad123e854bbf4e483df2b2e6c8ec289a35`
-- workflow bundle：`5c906bd4c45a53523f832a9c73eecf2d7a16dbc494257c2e5045a5be43d8cef4`
+- candidate gitHead：`4e7fede558e18f1430093f6e108f8ec695e23f93`
+- workflow tarball：`15e215b5e0700ad1c0769c9071eaa8464ce62881dd1d620c9cc7e40794a106af`
+- workflow bundle：`499c1935e0b617587b3a72af5053b2737d89f04c32171fe00d5230dbb240c006`
 - subagents：`b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75`（gitHead `0e26e9c2230ffffd7504f5791fd94cb3df3b94a6`）
 - gate：`3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b`
-- 重点：`src/release/validate.ts`、`src/performance/benchmark.ts`、`probes/h7-01-refresh.mjs`、`probes/h7-02-a27-slo.mjs`、`probes/h7-05-candidate-denominator.mjs`
+- 重点：`src/execution/managed-check.ts`、`src/integrations/host.ts`、`src/release/validate.ts`、`probes/h7-05-candidate-denominator.mjs`、`probes/h7-02-hc-host.mjs`、`probes/h7-02-hc05-check-runner.mjs`
 - 证据根：`docs/acceptance/2026-12-11-h7/`
 
 ## 计划依据
 
 - `dotfiles/docs/pi-workflow/pi-workflow-implementation-plan-v2.5.1.md`
-- H7-01/H7-02/H7-03、§12.5 A30/A32/V24、§13
+- H7-01/H7-02/H7-03、§8.5、§9.2、§12.5 A30/A32/V24、§13
 
-## 本轮修复（d471f5e）
+## 本轮修复（4e7fede）
 
-- `probes/h7-01-refresh.mjs` 写入 `preflight/h7-01-binding.json`，绑定 candidate head/tarball/bundle/subagents/gate，并列出全部 preflight 证据哈希；architecture/performance 也带 binding。
-- `src/release/validate.ts`：
-  - H7-01 强制 binding 与全部证据 artifact 覆盖校验。
-  - 候选分母强制覆盖 `A01–A36`、`ARC01–ARC25`、`HC09`、`UI01–UI15`、`V01–V24`、`H7-01/02/03`。
-  - `environment.bundles.gate` 强制。
-  - H7-03/H7-04 及所有候选 ID evidence 走 bound positive JSON 校验。
-- `probes/h7-05-candidate-denominator.mjs` 生成 `candidate/denominator/<ID>.json` 并重绑 H7 manifest 与 H0 expected-evidence。
-- `src/performance/benchmark.ts` 预算对齐 §13：replay 250ms、reduce100Tasks 10ms、durableTransitionP95 50ms。
-- `probes/h7-02-a27-slo.mjs` 生成 `h7-02/a27-slo.json`：20 对 cold start、5 次完整 benchmark、60s idle 0/0/0、默认 Chat token 估算（标记 tokenizer）、RSS。
+- cleanup unknown 后保留 lease/claim，持久化 `requestId/workspaceRef/cleanupUnconfirmed`；host 新增 `reconcile` 动作，只有 `cleanupConfirmed:true` 时调用 `recoverRelease` 与 `recoverWorkspaceClaim` 并更新 evidence；未确认时拒绝并阻断后续工具。
+- `create` 持久化 `runtime.json`；`restoreRun` 重新 `openOwner` 并校验 `inspectWorkspace === ready`；runtime 缺失时 coding `task` 被 `RUNTIME_WORKSPACE_REQUIRED` 阻断。
+- 分母脚本移除 A21/A22/A23/A24/A27 的旧证据旁路，统一指向 `candidate/denominator/<ID>.json`。
+- HC 分母改为候选绑定证据，历史证据移入 `feasibilityEvidence`，并强制校验 `binding.candidateHead`。
+- 新增 `h7-02-hc-host.mjs`（16 个 H0 host 场景 + 独立会话 + 加载顺序）与 `h7-02-hc05-check-runner.mjs`（五语言 red/green/timeout/cleanup）。
+- 重生成 workflow/subagents 测试与 tsc 日志并刷新 H7-01 binding。
 
 ## 验证证据
 
-- pi-workflow `npm test`：234/234；`tsc --noEmit`：通过。
+- pi-workflow `npm test`：237/237；`tsc --noEmit`：通过。
 - pi-subagents `npm test`：589/589；`tsc --noEmit`：通过。
 - preflight validator：`ok=true`。
 - candidate validator：仅 `H7-03:NOT_RUN:independent_review_pending`、`A32:NOT_RUN`、`V24:NOT_RUN`。
-- H7-02（均绑定 `d471f5e`）：
-  - Feature/Bug/Complex：completed；Complex `a22GateBusyBlocked=true`
+- H7-02（均绑定 `4e7fede`）：
+  - Feature/Bug/Complex：completed
   - Routing：64/64 ×2（openai-codex/gpt-6-luna、openai-codex/gpt-6.1-sol）
   - Chat/Plan：allPassed
   - Managed Writing/Investigation：completed
   - Abnormal：blocked @ check，checkEvidence true
   - Dual-Pass / Dual-Conflict / Host Dual-Pass / Host-Conflict：allPassed
-  - Long-check：completed，check 305023ms，usage recorded，原始 checkRecord 绑定
-- A27：`h7-02/a27-slo.json` 全部 checks true（coldStart p95 0.082ms、idle 0/0/0、maxExtraTokens 54、sampleCount 5）。
+  - Long-check：completed，checkEvidence true
+  - HC host：allPassed（16 场景 + 独立会话 + 加载顺序）
+  - HC05 check-runner：allPassed（node/python/rust/java/timeout/cleanup）
+- 分母：A01–A36/ARC/HC/UI/V 均为候选绑定记录；A23/A24/A27 指向 `candidate/denominator/*.json`。
 
 ## 已知限制
 
@@ -64,4 +64,4 @@
 
 ## 候选与仓库 HEAD
 
-候选源码冻结于 `d471f5e`；证据与 probe 修正随后单独提交。
+候选源码冻结于 `4e7fede`；证据与 probe 修正随后单独提交（`96997f0`）。
