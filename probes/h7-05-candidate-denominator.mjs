@@ -76,7 +76,7 @@ const sourceFor = (id) => {
   if (id === 'HC06') return ['2026-12-11-h7/h7-02/d2-feature/result.json', '2026-12-11-h7/h7-02/d2-complex/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json'];
   if (id === 'HC07') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/hc-gate-negatives/result.json', '2026-12-11-h7/h7-02/hc02-controls/result.json', '2026-12-11-h7/h7-02/host-dual-pass/result.json', '2026-12-11-h7/h7-02/long-check/result.json'];
   if (id === 'HC08') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/a24-matrix/result.json', '2026-12-11-h7/h7-02/host-dual-pass/result.json'];
-  if (id === 'HC09') return ['2026-12-11-h7/preflight/architecture.json', '2026-12-11-h7/preflight/h7-01-binding.json', '2026-12-11-h7/preflight/performance.json'];
+  if (id === 'HC09') return ['2026-12-11-h7/h7-02/hc09-version/result.json', '2026-12-11-h7/preflight/architecture.json', '2026-12-11-h7/preflight/h7-01-binding.json', '2026-12-11-h7/preflight/performance.json'];
   if (id === 'HC10') return ['2026-12-11-h7/h7-02/d2-feature/result.json', '2026-12-11-h7/h7-02/d2-bug/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json'];
   if (id.startsWith('UI')) return ['2026-12-11-h5/ui/matrix.md', '2026-12-11-h5/ui/result.json'];
   if (/^V(?:0[1-9]|1[0-3])$/u.test(id)) return ['2026-12-10-h2/h2-06-exit.md', '2026-12-11-h5/h5-05.md', '2026-12-11-h5/h5-05/paired-bench.json', '2026-12-10-h2/v10-v12/result.json', '2026-12-10-h2/v11-v13/result.json', '2026-12-10-h2/v12-reverse/result.json', '2026-12-10-h2/v20-ab/result.json'];
