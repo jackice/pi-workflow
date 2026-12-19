@@ -1,42 +1,68 @@
 import { runCheck, type CheckRunEvidence } from '../evidence/check-runner.ts';
 import type { CheckDefinition } from '../evidence/check.ts';
 
+export interface ManagedCheckWorkspaceRef {
+  readonly workspaceId: string;
+  readonly generation: number;
+}
+
 export interface ManagedCheckLeasePort {
-  acquire(): Promise<{ leaseId: string; token: string }>;
+  acquire(): Promise<{ leaseId: string; token: string; requestId?: string }>;
   release(input: { leaseId: string; token: string }): Promise<unknown>;
 }
 export interface ManagedCheckClaimPort {
-  acquire(): Promise<{ claimRef: string; token: string }>;
+  acquire(): Promise<{ claimRef: string; token: string; workspaceRef?: ManagedCheckWorkspaceRef }>;
   release(input: { claimRef: string; token: string }): Promise<void>;
 }
 
-/** H3-01：先 Gate quiescence lease，再 workspace claim，最后 spawn；反序释放。 */
+export interface ManagedCheckBinding {
+  readonly leaseId: string;
+  readonly claimRef: string;
+  readonly releaseConfirmed: boolean;
+  readonly requestId?: string;
+  readonly workspaceRef?: ManagedCheckWorkspaceRef;
+  readonly cleanupUnconfirmed?: boolean;
+}
+
+/** H3-01：先 Gate quiescence lease，再 workspace claim，最后 spawn；反序释放。cleanup 未证实时不释放保护并记录对账信息。 */
 export async function runManagedCheck(input: {
   definition: CheckDefinition;
   root: string;
   lease: ManagedCheckLeasePort;
   claim: ManagedCheckClaimPort;
   spawn?: (input: { definition: CheckDefinition; root: string }) => Promise<CheckRunEvidence>;
-  persist?: (evidence: CheckRunEvidence, binding: { readonly leaseId: string; readonly claimRef: string; readonly releaseConfirmed: boolean }) => Promise<void>;
+  persist?: (evidence: CheckRunEvidence, binding: ManagedCheckBinding) => Promise<void>;
 }): Promise<CheckRunEvidence> {
   const lease = await input.lease.acquire();
-  let claim: { claimRef: string; token: string } | undefined;
+  let claim: { claimRef: string; token: string; workspaceRef?: ManagedCheckWorkspaceRef } | undefined;
   let evidence: CheckRunEvidence | undefined;
   let failure: unknown;
   let claimReleased = false;
   let leaseReleased = false;
   let persisted = false;
+  let cleanupConfirmed = false;
+  const recovery = () => ({
+    ...(lease.requestId === undefined ? {} : { requestId: lease.requestId }),
+    ...(claim?.workspaceRef === undefined ? {} : { workspaceRef: claim.workspaceRef }),
+  });
   try {
     claim = await input.claim.acquire();
     evidence = await (input.spawn ?? runCheck)({ definition: input.definition, root: input.root });
+    cleanupConfirmed = evidence.cleanup === 'confirmed';
     if (evidence !== undefined && input.persist !== undefined) {
-      await input.persist(evidence, { leaseId: lease.leaseId, claimRef: claim.claimRef, releaseConfirmed: false });
+      await input.persist(evidence, {
+        leaseId: lease.leaseId,
+        claimRef: claim.claimRef,
+        releaseConfirmed: false,
+        ...recovery(),
+        ...(cleanupConfirmed ? {} : { cleanupUnconfirmed: true }),
+      });
       persisted = true;
     }
   } catch (error) {
     failure = error;
   } finally {
-    const cleanupConfirmed = evidence === undefined || evidence.cleanup === 'confirmed';
+    cleanupConfirmed = evidence === undefined || evidence.cleanup === 'confirmed';
     if (cleanupConfirmed) {
       try {
         if (claim !== undefined) {
@@ -57,7 +83,13 @@ export async function runManagedCheck(input: {
     }
   }
   if (persisted && evidence !== undefined && input.persist !== undefined) {
-    await input.persist(evidence, { leaseId: lease.leaseId, claimRef: claim?.claimRef ?? 'unknown', releaseConfirmed: claimReleased && leaseReleased });
+    await input.persist(evidence, {
+      leaseId: lease.leaseId,
+      claimRef: claim?.claimRef ?? 'unknown',
+      releaseConfirmed: claimReleased && leaseReleased,
+      ...recovery(),
+      ...(cleanupConfirmed ? {} : { cleanupUnconfirmed: true }),
+    });
   }
   if (failure !== undefined) throw failure;
   if (!claimReleased || !leaseReleased) throw new Error('CHECK_RELEASE_UNCONFIRMED');

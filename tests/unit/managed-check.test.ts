@@ -51,3 +51,21 @@ test('[H3-01] recoverRelease only runs with confirmed cleanup and matching owner
   assert.deepEqual(calls, ['recover:lease-1:req']);
   assert.deepEqual(await recoverManagedCheckLease({ gate, ownerRef: 'other', requestId: 'req', cleanupConfirmed: true }), { recovered: false });
 });
+
+test('[H7-05] cleanup unknown retains lease/claim and persists reconciliation metadata', async () => {
+  const calls: string[] = [];
+  const bindings: Array<{ leaseId: string; claimRef: string; releaseConfirmed: boolean; requestId?: string; workspaceRef?: { workspaceId: string; generation: number }; cleanupUnconfirmed?: boolean }> = [];
+  const unknown = { ...evidence, cleanup: 'unknown' as const };
+  await assert.rejects(runManagedCheck({
+    definition, root: '.',
+    lease: { async acquire() { return { leaseId: 'l', token: 'lt', requestId: 'req-1' }; }, async release() { calls.push('lease-release'); return true; } },
+    claim: { async acquire() { return { claimRef: 'c', token: 'ct', workspaceRef: { workspaceId: 'ws', generation: 1 } }; }, async release() { calls.push('claim-release'); } },
+    spawn: async () => unknown,
+    persist: async (_e, binding) => { bindings.push(binding); },
+  }), /CHECK_CLEANUP_UNPROVEN/u);
+  assert.deepEqual(calls, []);
+  assert.equal(bindings.at(-1)?.releaseConfirmed, false);
+  assert.equal(bindings.at(-1)?.cleanupUnconfirmed, true);
+  assert.equal(bindings.at(-1)?.requestId, 'req-1');
+  assert.deepEqual(bindings.at(-1)?.workspaceRef, { workspaceId: 'ws', generation: 1 });
+});

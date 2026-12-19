@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { writeFileSync } from 'node:fs';
@@ -11,6 +11,7 @@ import { PlaybookRegistry, type PlaybookDefinition } from '../../src/playbooks/s
 import { gamePlaybook, planPlaybook } from '../fixtures/playbooks.ts';
 import { builtinPlaybook, builtinPlaybooks } from '../../src/playbooks/builtin.ts';
 import { CHAT_DIRECT, WorkflowRegistryV2, bugFixFixture } from '../../src/registry/v2.ts';
+import type { HostRuntimePorts } from '../../src/integrations/runtime-ports.ts';
 
 function passGateContext(run: import('../../src/core/reducer.ts').WorkflowRun): import('../../src/core/gates.ts').GateContext {
   const task = { id: 't', title: 't', briefRef: 'b', briefDigest: 'a'.repeat(64), acceptance: [], dependencies: [], ownedPaths: [], checkIds: [], status: 'done' as const, round: 1, evidenceIds: [] };
@@ -1371,5 +1372,106 @@ test('[H5-05/V21] status and projection show definition source', async () => {
     assert.equal(projection?.definitionSource, 'project');
   } finally {
     await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H7-05] reconcile requires cleanup proof and releases retained lease', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-reconcile-'));
+  try {
+    const { api, handlers, commands, tools } = fakePi();
+    const recovered: string[] = [];
+    const gate = {
+      async hello() { return { version: 1, methods: ['hello', 'query', 'tryAcquire', 'release', 'recoverRelease'] }; },
+      async query() { return { busy: false, executions: [], leases: [{ leaseId: 'l1', ownerRef: 'session-1', requestId: 'req-1', generation: 1, state: 'active' as const }] }; },
+      async tryAcquire() { return { granted: true as const, leaseId: 'l1', token: 't1', record: { leaseId: 'l1', ownerRef: 'session-1', requestId: 'req-1', generation: 1, state: 'active' as const } }; },
+      async release() { return true; },
+      async recoverRelease(input: { leaseId: string; requestId: string }) { recovered.push(`lease:${input.leaseId}:${input.requestId}`); return { leaseId: input.leaseId, ownerRef: 'session-1', requestId: input.requestId, generation: 1, state: 'released' as const }; },
+    };
+    createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+      gate,
+    });
+    const { ctx } = context();
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement the feature', ctx);
+    const runId = runDirs(dir)[0] as string;
+    const checkDir = path.join(dir, 'workflows', 'v2', 'runs', runId, 'check-evidence');
+    mkdirSync(checkDir, { recursive: true });
+    const evidenceFile = path.join(checkDir, 'ev-1.json');
+    writeFileSync(evidenceFile, JSON.stringify({ id: 'ev-1', checkId: 'unit', accessBinding: { leaseRef: 'l1', claimRef: 'non-coding', ownerRef: 'session-1', requestId: 'req-1', releaseConfirmed: false } }));
+    const blocked = handlers.get('tool_call')?.({ toolName: 'bash', input: {} }, ctx) as { block?: boolean; reason?: string };
+    assert.equal(blocked.block, true);
+    assert.match(String(blocked.reason), /RECONCILE_REQUIRED/u);
+    const unproven = await tools.get('workflow')?.execute('r-1', { action: 'reconcile' }, undefined, undefined, ctx) as { isError?: boolean };
+    assert.equal(unproven.isError, true);
+    assert.deepEqual(recovered, []);
+    const ok = await tools.get('workflow')?.execute('r-2', { action: 'reconcile', cleanupConfirmed: true }, undefined, undefined, ctx) as { isError?: boolean };
+    assert.equal(ok.isError, false);
+    assert.deepEqual(recovered, ['lease:l1:req-1']);
+    assert.equal(JSON.parse(readFileSync(evidenceFile, 'utf8')).accessBinding.releaseConfirmed, true);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H7-05] reload restores runtime binding and fails closed when workspace is not ready', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'host-reload-'));
+  try {
+    execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: root });
+    execFileSync('git', ['config', 'user.email', 'h@example.com'], { cwd: root });
+    execFileSync('git', ['config', 'user.name', 'H'], { cwd: root });
+    writeFileSync(path.join(root, 'a.txt'), 'base');
+    execFileSync('git', ['add', '-A'], { cwd: root });
+    execFileSync('git', ['commit', '-qm', 'base'], { cwd: root });
+    const runtime = (state: string): HostRuntimePorts => ({
+      async openOwner() { return { token: 'owner-token', generation: 1 }; },
+      async closeOwner() {},
+      async openWorkspace() { return { ref: { workspaceId: 'ws-1', generation: 1 }, root: path.join(root, 'ws') }; },
+      async inspectWorkspace() { return { state, claims: [] }; },
+      async acquireWorkspaceClaim() { return { claimRef: 'claim-1', token: 'claim-token' }; },
+      async releaseWorkspaceClaim() {},
+      async recoverWorkspaceClaim() {},
+      async closeWorkspace() {},
+    });
+    const make = (runtimePorts: HostRuntimePorts) => {
+      const { api, handlers, commands, tools } = fakePi();
+      const host = createWorkflowHost(api as never, {
+        agentDir: path.join(root, 'agent'),
+        playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
+        defaultPlaybookId: 'feature-standard',
+        planPlaybookId: 'plan-command',
+        runtime: runtimePorts,
+      });
+      return { host, handlers, commands, tools };
+    };
+    const ctx = Object.assign({}, context().ctx as object, { cwd: root }) as never;
+    const first = make(runtime('ready'));
+    await first.handlers.get('session_start')?.({}, ctx);
+    await first.commands.get('workflow')?.('start implement the feature', ctx);
+    await first.tools.get('workflow')?.execute('a-1', { action: 'advance' }, undefined, undefined, ctx);
+    await first.handlers.get('agent_settled')?.({}, ctx);
+    const runId = runDirs(path.join(root, 'agent'))[0] as string;
+    first.host.state.controller?.lock.release(first.host.state.controller.token);
+
+    const ready = make(runtime('ready'));
+    await ready.handlers.get('session_start')?.({}, ctx);
+    assert.equal(ready.host.state.runtime?.workspace?.ref.workspaceId, 'ws-1');
+    const taskInput: Record<string, unknown> = { action: 'run', goal: 'g', mode: 'foreground', tasks: [{ agent: 'worker', task: 't' }] };
+    assert.equal(ready.handlers.get('tool_call')?.({ toolName: 'task', input: taskInput }, ctx), undefined);
+    assert.deepEqual(taskInput.workspaceRef, { workspaceId: 'ws-1', generation: 1 });
+    ready.host.state.controller?.lock.release(ready.host.state.controller.token);
+
+    const closed = make(runtime('closed'));
+    await closed.handlers.get('session_start')?.({}, ctx);
+    assert.equal(closed.host.state.runtime?.workspace, undefined);
+    const blocked = closed.handlers.get('tool_call')?.({ toolName: 'task', input: { action: 'run', goal: 'g', mode: 'foreground', tasks: [{ agent: 'worker', task: 't' }] } }, ctx) as { block?: boolean; reason?: string };
+    assert.equal(blocked.block, true);
+    assert.match(String(blocked.reason), /RUNTIME_WORKSPACE_REQUIRED/u);
+    assert.equal(runId.length > 0, true);
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });

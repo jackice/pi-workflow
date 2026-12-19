@@ -8,11 +8,12 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '..');
-const evidenceRoot = path.join(repo, 'docs/acceptance/2026-12-07-h0/probes');
+const evidenceRoot = process.env.H0_EVIDENCE_ROOT !== undefined ? path.resolve(process.env.H0_EVIDENCE_ROOT) : path.join(repo, 'docs/acceptance/2026-12-07-h0/probes');
 const probe = path.join(repo, 'probes/h0-host-probe.mjs');
-const gatePath = path.resolve(repo, '../dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-approval-gate/index.ts');
+const gatePath = process.env.H0_GATE_PATH !== undefined ? path.resolve(process.env.H0_GATE_PATH) : path.resolve(repo, '../dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-approval-gate/index.ts');
+const extraExtensions = (process.env.H0_EXTRA_EXTENSIONS ?? '').split(',').map((entry) => entry.trim()).filter((entry) => entry.length > 0);
 const piAi = '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js';
-const piBin = '/Users/jackice/.bun/bin/pi';
+const piBin = process.env.H0_PI_BIN ?? '/Users/jackice/.bun/bin/pi';
 
 const now = () => Date.now();
 function sh(value) {
@@ -48,6 +49,7 @@ function piArgs(workspace, { gate = false, extra = [] } = {}) {
     '--no-extensions',
     '-e', probe,
     ...(gate ? ['-e', gatePath] : []),
+    ...extraExtensions.flatMap((entry) => ['-e', entry]),
     '--offline',
     '--no-session',
     '--no-skills',
