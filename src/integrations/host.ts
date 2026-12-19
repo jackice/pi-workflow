@@ -587,9 +587,9 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     const signals = typeof deps.riskSignals === 'function' ? deps.riskSignals(ctx, input) : deps.riskSignals ?? {};
     const { risk } = effectiveRisk(input.riskOverride ?? deps.proposedRisk ?? configuredRisk ?? 'standard', signals);
     const family = basePlaybookId.replace(/-(simple|standard|complex)$/u, '');
-    const playbook = input.playbookId !== undefined && input.riskOverride === undefined
+    const playbook = input.playbookId !== undefined && input.riskOverride === undefined && configuredRisk === risk
       ? deps.playbooks.get(input.playbookId) ?? (() => { throw new Error(`playbook not found: ${input.playbookId}`); })()
-      : deps.autoPlaybook === true || input.riskOverride !== undefined
+      : deps.autoPlaybook === true || input.riskOverride !== undefined || input.playbookId !== undefined
         ? deps.playbooks.selectVariant({ mode, playbook: family, risk })
         : deps.playbooks.select({ mode, playbookId: basePlaybookId, risk });
     if (playbook.mode !== mode) throw new Error(`playbook ${playbook.id} belongs to mode ${playbook.mode}`);

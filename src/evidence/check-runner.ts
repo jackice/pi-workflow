@@ -69,7 +69,9 @@ export async function runCheck(input: {
   const executable = resolveExecutable(definition.argv[0] as string, cwd, env.PATH);
   const argv = [executable, ...definition.argv.slice(1)];
   const startedAt = Date.now();
-  const reportExistedBefore = definition.report === undefined ? false : existsSync(path.resolve(cwd, definition.report.path));
+  const reportFile = definition.report === undefined ? undefined : path.resolve(cwd, definition.report.path);
+  const reportExistedBefore = reportFile === undefined ? false : existsSync(reportFile);
+  const reportBeforeMtimeMs = reportFile !== undefined && reportExistedBefore ? statSync(reportFile).mtimeMs : undefined;
   return await new Promise((resolve, reject) => {
     const child = spawn(executable, argv.slice(1), { cwd, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
     let stdout = '';
@@ -98,7 +100,7 @@ export async function runCheck(input: {
       clearTimeout(timer);
       if (killTimer !== undefined) clearTimeout(killTimer);
       const alive = child.pid === undefined ? false : groupAlive(child.pid);
-      const report = definition.report === undefined ? undefined : readCheckReport({ root: cwd, contract: definition.report, startedAt, existedBefore: reportExistedBefore });
+      const report = definition.report === undefined ? undefined : readCheckReport({ root: cwd, contract: definition.report, startedAt, existedBefore: reportExistedBefore, beforeMtimeMs: reportBeforeMtimeMs });
       resolve({
         id: randomUUID(),
         checkId: definition.id,

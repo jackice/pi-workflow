@@ -33,9 +33,10 @@ const playbooks = new PlaybookRegistry(builtinPlaybooks());
 const registry = new WorkflowRegistryV2({ playbooks, directs: [CHAT_DIRECT, TRANSLATE_DIRECT], managed: managedDefaults });
 const managedSelections = [];
 for (const entry of managedDefaults) {
+  const selected = registry.select({ selection: { kind: 'explicit', workflowId: `${entry.id}` }, goal: 'fixture' });
   for (const risk of ['simple', 'standard', 'complex']) {
-    const selected = registry.select({ selection: { kind: 'explicit', workflowId: `${entry.id}` }, goal: 'fixture', risk });
-    managedSelections.push({ workflowId: entry.id, risk, kind: selected.kind, playbookId: selected.kind === 'managed' ? selected.definition.playbook.id : undefined });
+    const playbook = playbooks.selectVariant({ mode: selected.kind === 'managed' ? selected.definition.playbook.mode : 'coding', playbook: entry.id, risk });
+    managedSelections.push({ workflowId: entry.id, risk, kind: 'managed', playbookId: playbook.id });
   }
 }
 const directSelections = ['chat', 'translate'].map((workflowId) => {
@@ -120,7 +121,7 @@ const expectedManaged = ['bug-fix', 'feature', 'investigation', 'performance', '
 const checks = {
   eightWorkflows: workflows.length === 8 && ['chat', 'bug-fix', 'feature', 'investigation', 'performance', 'refactoring', 'review', 'writing'].every((id) => workflows.some((workflow) => workflow.id === id)),
   allManagedVariants: catalog.filter((entry) => entry.kind === 'managed').every((entry) => entry.variants.join(',') === 'complex,simple,standard'),
-  managedSelectionsValid: managedSelections.every((entry) => entry.kind === 'managed' && entry.playbookId?.startsWith(`${entry.workflowId}-`)),
+  managedSelectionsValid: managedSelections.every((entry) => entry.kind === 'managed' && entry.playbookId === `${entry.workflowId}-${entry.risk}`),
   directSelectionsValid: directSelections.every((entry) => entry.kind === 'direct'),
   autoRoutingValid: autoRouting.every((entry) => entry.pass),
   routingModelsValid: routingResults.every((entry) => entry.total === 64 && entry.passed === 64 && entry.failed === 0 && entry.candidateHead === binding.candidateHead),

@@ -44,7 +44,7 @@ export interface SerialSddPorts {
     productionFiles: readonly FileSnapshot[];
     testFiles: readonly FileSnapshot[];
     check: CheckDefinition;
-  }): Promise<{ exitCode: number | null; cleanup: 'confirmed' | 'unknown'; currentTreeUnchanged: boolean; stderr: string }>;
+  }): Promise<{ exitCode: number | null; cleanup: 'confirmed' | 'unknown'; currentTreeUnchanged: boolean; stderr: string; evidence?: CheckRunEvidence }>;
   integrationCheck: CheckDefinition;
   finalReview(input: { round: number; packages: readonly SddPackageRef[] }): Promise<SddReviewOutcome>;
   /** H3-01：受管检查必须先 Gate lease，再 workspace claim，再 spawn。 */
@@ -119,8 +119,9 @@ export async function runSerialSdd(input: {
       const testFiles = (entry.redCheck.regression?.testInputs ?? []).map((relative) => ({ path: relative, content: readFileSync(path.join(input.root, relative), 'utf8') }));
       const rebuilt = await input.ports.rebuildSuccessorRed({ repoRoot: input.root, baseOid, productionFiles, testFiles, check: entry.redCheck });
       if (rebuilt.cleanup !== 'confirmed' || !rebuilt.currentTreeUnchanged) return { status: 'failed', reasons: [`RED_REBUILD_UNSAFE:${entry.task.id}`], completed, evidence };
-      if (rebuilt.exitCode === null || !expectedRed.includes(rebuilt.exitCode) || !rebuilt.stderr.includes(entry.redCheck.regression?.expectedFailure ?? '')) return { status: 'failed', reasons: [`RED_REBUILD_NOT_ASSERTION:${entry.task.id}`], completed, evidence };
-      red = { id: `${entry.task.id}-rebuilt`, checkId: entry.redCheck.id, argv: entry.redCheck.argv, cwd: input.root, startedAt: 0, endedAt: 0, exitCode: rebuilt.exitCode, signal: null, timedOut: false, cleanup: 'confirmed', stdout: '', stderr: rebuilt.stderr, stdoutHash: createHash('sha256').update('').digest('hex'), stderrHash: createHash('sha256').update(rebuilt.stderr).digest('hex') };
+      const rebuiltEvidence: CheckRunEvidence = rebuilt.evidence ?? { id: `${entry.task.id}-rebuilt`, checkId: entry.redCheck.id, argv: entry.redCheck.argv, cwd: input.root, startedAt: 0, endedAt: 0, exitCode: rebuilt.exitCode, signal: null, timedOut: false, cleanup: 'confirmed', stdout: '', stderr: rebuilt.stderr, stdoutHash: createHash('sha256').update('').digest('hex'), stderrHash: createHash('sha256').update(rebuilt.stderr).digest('hex') };
+      if (!redAssertionObserved(rebuiltEvidence, entry.redCheck)) return { status: 'failed', reasons: [`RED_REBUILD_NOT_ASSERTION:${entry.task.id}`], completed, evidence };
+      red = rebuiltEvidence;
     } else {
       red = await runCheckPort(entry.redCheck);
       if (!redAssertionObserved(red, entry.redCheck)) {

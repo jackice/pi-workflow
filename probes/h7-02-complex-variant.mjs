@@ -49,6 +49,7 @@ writeFileSync(path.join(workDir, 'README.md'), '# fixture\n');
 execFileSync('git', ['add', '-A'], { cwd: workDir });
 execFileSync('git', ['commit', '-qm', 'base'], { cwd: workDir });
 const logFile = path.join(evidence, 'events.jsonl');
+rmSync(logFile, { force: true });
 const child = spawn(piBin, [
   '--agent-dir', agentDir, '--session-id', 'h7-complex', '--session-dir', path.join(agentDir, 'sessions'),
   '--no-extensions', '-e', h0Probe, '-e', gateEntry, '-e', workflowBundle, '-e', subagentsBundle,
@@ -86,19 +87,18 @@ const rpc = (message, timeout = 30000) => new Promise((resolve) => {
   child.stdout.on('data', onData);
   child.stdin.write(`${JSON.stringify({ id, type: 'prompt', message })}\n`);
 });
-const waitSettled = () => new Promise((resolve) => {
-  const count = () => ((existsSync(logFile) ? readFileSync(logFile, 'utf8') : '').match(/"event":"agent_settled"/g) ?? []).length;
-  const before = count();
+const waitRun = async () => {
+  const runsRoot = path.join(agentDir, 'workflows/v2/runs');
   const started = Date.now();
-  const timer = setInterval(() => {
-    if (count() > before || Date.now() - started > 30000) { clearInterval(timer); resolve(); }
-  }, 200);
-});
+  while (Date.now() - started < 5000) {
+    if (existsSync(runsRoot) && readdirSync(runsRoot).length > 0) return;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+};
 try {
   await new Promise((resolve) => setTimeout(resolve, 800));
   const start = await rpc('/workflow start --risk complex implement the feature');
-  await waitSettled();
-  await new Promise((resolve) => setTimeout(resolve, 500));
+  await waitRun();
   const runsRoot = path.join(agentDir, 'workflows/v2/runs');
   const runIds = existsSync(runsRoot) ? readdirSync(runsRoot) : [];
   const runId = runIds[0];

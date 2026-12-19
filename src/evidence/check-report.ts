@@ -46,11 +46,11 @@ function parseJunit(content: string): CheckReportCase[] {
     const name = [attr(attrs, 'classname'), attr(attrs, 'name')].filter((entry) => entry !== undefined && entry.length > 0).join('.');
     if (name.length === 0) continue;
     if (/<error\b/u.test(body)) {
-      const errorMatch = /<error\b([^>]*)>([\s\S]*?)<\/error>/u.exec(body);
+      const errorMatch = /<error\b([^>]*?)(?:\/>|>([\s\S]*?)<\/error>)/u.exec(body);
       const message = errorMatch === null ? undefined : (attr(errorMatch[1] ?? '', 'message') ?? decodeXml(errorMatch[2] ?? '').trim());
       cases.push({ name, status: 'error', ...(message === undefined || message.length === 0 ? {} : { message }) });
     } else if (/<failure\b/u.test(body)) {
-      const failureMatch = /<failure\b([^>]*)>([\s\S]*?)<\/failure>/u.exec(body);
+      const failureMatch = /<failure\b([^>]*?)(?:\/>|>([\s\S]*?)<\/failure>)/u.exec(body);
       const message = failureMatch === null ? undefined : (attr(failureMatch[1] ?? '', 'message') ?? decodeXml(failureMatch[2] ?? '').trim());
       cases.push({ name, status: 'failed', ...(message === undefined || message.length === 0 ? {} : { message }) });
     } else if (/<skipped\b/u.test(body)) {
@@ -79,8 +79,15 @@ function parseTap(content: string): CheckReportCase[] {
     const name = (directive === null ? description : description.slice(0, directive.index)).trim();
     if (name.length === 0) continue;
     const diagnostics: string[] = [];
+    let inYaml = false;
     for (let next = index + 1; next < lines.length; next += 1) {
       const diagnostic = lines[next]!.trim();
+      if (diagnostic === '---') { inYaml = true; continue; }
+      if (inYaml) {
+        if (diagnostic === '...') { inYaml = false; break; }
+        if (diagnostic.length > 0) diagnostics.push(diagnostic);
+        continue;
+      }
       if (!diagnostic.startsWith('#')) break;
       diagnostics.push(diagnostic.replace(/^#\s*/u, ''));
     }
@@ -159,6 +166,7 @@ export function readCheckReport(input: {
   contract: CheckReportContract;
   startedAt: number;
   existedBefore: boolean;
+  beforeMtimeMs?: number | undefined;
 }): CheckReportSummary {
   const file = path.resolve(input.root, input.contract.path);
   if (!existsSync(file)) {
@@ -174,7 +182,8 @@ export function readCheckReport(input: {
   } catch (error) {
     return { format: input.contract.format, path: input.contract.path, digest: '', stale: input.existedBefore, cases: [], parseError: `REPORT_READ_FAILED:${error instanceof Error ? error.message : String(error)}` };
   }
-  const stale = statSync(file).mtimeMs < input.startedAt;
+  const afterMtimeMs = statSync(file).mtimeMs;
+  const stale = input.beforeMtimeMs !== undefined ? afterMtimeMs <= input.beforeMtimeMs : afterMtimeMs < input.startedAt;
   return parseCheckReport({ contract: input.contract, content, stale });
 }
 
@@ -191,7 +200,7 @@ const BUILD_OR_ENV_ERROR = /(?:SyntaxError|ReferenceError|Cannot find module|ERR
 
 function matchingCases(summary: CheckReportSummary, expectedCase: string | undefined): readonly CheckReportCase[] {
   if (expectedCase === undefined || expectedCase.length === 0) return summary.cases;
-  return summary.cases.filter((entry) => entry.name === expectedCase || entry.name.includes(expectedCase));
+  return summary.cases.filter((entry) => entry.name === expectedCase);
 }
 
 function reportHealthy(summary: CheckReportSummary): boolean {
@@ -228,5 +237,5 @@ export function greenPassed(evidence: CheckEvidenceView, check: CheckDefinition)
   if (summary.cases.some((entry) => entry.status === 'failed' || entry.status === 'error' || entry.status === 'xfail')) return false;
   const matched = matchingCases(summary, check.report.expectedCase);
   if (check.report.expectedCase !== undefined) return matched.length === 1 && matched[0]!.status === 'passed';
-  return summary.cases.every((entry) => entry.status === 'passed' || entry.status === 'skipped');
+  return summary.cases.every((entry) => entry.status === 'passed');
 }

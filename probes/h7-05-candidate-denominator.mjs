@@ -97,6 +97,8 @@ const feasibilityFor = (id) => {
   if (id === 'HC10') return ['2026-12-08-h0-v251/probes/guard-block-edit-write-bash/result.json', '2026-12-10-h2/packed-e2e/result.json'];
   return [];
 };
+const expectedBindingFile = path.join(docsRoot, '2026-12-11-h7/preflight/h7-01-binding.json');
+const expectedBinding = existsSync(expectedBindingFile) ? JSON.parse(readFileSync(expectedBindingFile, 'utf8'))?.binding : undefined;
 const hasCandidateBinding = (relative) => {
   if (!relative.endsWith('.json')) return false;
   try {
@@ -104,6 +106,8 @@ const hasCandidateBinding = (relative) => {
     const head = typeof body?.binding?.candidateHead === 'string' ? body.binding.candidateHead : undefined;
     if (head !== candidate.packages.workflow.gitHead) return false;
     if (body?.binding?.workflowLoaded === false) return false;
+    if (body?.binding?.workflowTarballSha256 !== candidate.packages.workflow.sha256) return false;
+    if (typeof expectedBinding?.workflowBundleSha256 === 'string' && body?.binding?.workflowBundleSha256 !== expectedBinding.workflowBundleSha256) return false;
     return true;
   } catch { return false; }
 };
