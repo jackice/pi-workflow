@@ -11,7 +11,7 @@ import { buildReviewPackage, verifyReviewPackage } from '../evidence/review-pack
 import { reviewSchemaDigest } from '../evidence/review-schema.ts';
 import { createRedRebuildPort } from '../execution/red-rebuild.ts';
 import type { SerialSddPorts, SddReviewOutcome } from '../execution/serial-sdd.ts';
-import { runManagedCheck, type ManagedCheckClaimPort, type ManagedCheckLeasePort } from '../execution/managed-check.ts';
+import { runManagedCheck, type ManagedCheckBinding, type ManagedCheckClaimPort, type ManagedCheckLeasePort } from '../execution/managed-check.ts';
 
 export interface SddHostConfig {
   readonly root: string;
@@ -72,7 +72,13 @@ export async function runSddFromConfig(input: {
   runDir: string;
   approvals: readonly SddApproval[];
   executeTask: (agent: string, task: string, name: string) => Promise<HostTaskOutcome>;
-  managedCheck?: { lease: ManagedCheckLeasePort; claim: ManagedCheckClaimPort; persist?: (evidence: import('../evidence/check-runner.ts').CheckRunEvidence, binding: { leaseId: string; claimRef: string; releaseConfirmed: boolean }) => Promise<void> };
+  managedCheck?: {
+    lease: ManagedCheckLeasePort;
+    claim: ManagedCheckClaimPort;
+    persist?: (evidence: import('../evidence/check-runner.ts').CheckRunEvidence, binding: ManagedCheckBinding) => Promise<void>;
+    persistPending?: (pending: { pendingId: string; checkId: string }, binding: ManagedCheckBinding) => Promise<void>;
+    finalizePending?: (pending: { pendingId: string; checkId: string; cleanupConfirmed: boolean; releaseConfirmed: boolean }, binding: ManagedCheckBinding) => Promise<void>;
+  };
   gate?: { query(): Promise<{ busy: boolean }> };
 }): Promise<SddHostResult> {
   const { config } = input;
@@ -143,6 +149,8 @@ export async function runSddFromConfig(input: {
           lease: input.managedCheck!.lease,
           claim: input.managedCheck!.claim,
           ...(input.managedCheck!.persist === undefined ? {} : { persist: input.managedCheck!.persist }),
+          ...(input.managedCheck!.persistPending === undefined ? {} : { persistPending: input.managedCheck!.persistPending }),
+          ...(input.managedCheck!.finalizePending === undefined ? {} : { finalizePending: input.managedCheck!.finalizePending }),
         }),
       }),
     }),

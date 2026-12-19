@@ -8,7 +8,7 @@ import path from 'node:path';
 import type { FileSnapshot } from './red-rebuild.ts';
 import type { EngineeringTask } from '../core/reducer.ts';
 import { RepairLoop } from './repair-loop.ts';
-import { runManagedCheck, type ManagedCheckClaimPort, type ManagedCheckLeasePort } from './managed-check.ts';
+import { runManagedCheck, type ManagedCheckBinding, type ManagedCheckClaimPort, type ManagedCheckLeasePort } from './managed-check.ts';
 import type { ReviewCheckSummary } from '../evidence/review-package.ts';
 
 export interface SddTaskInput {
@@ -47,7 +47,13 @@ export interface SerialSddPorts {
   integrationCheck: CheckDefinition;
   finalReview(input: { round: number; packages: readonly SddPackageRef[] }): Promise<SddReviewOutcome>;
   /** H3-01：受管检查必须先 Gate lease，再 workspace claim，再 spawn。 */
-  managedCheck?: { lease: ManagedCheckLeasePort; claim: ManagedCheckClaimPort; persist?: (evidence: CheckRunEvidence, binding: { leaseId: string; claimRef: string; releaseConfirmed: boolean }) => Promise<void> };
+  managedCheck?: {
+    lease: ManagedCheckLeasePort;
+    claim: ManagedCheckClaimPort;
+    persist?: (evidence: CheckRunEvidence, binding: ManagedCheckBinding) => Promise<void>;
+    persistPending?: (pending: { pendingId: string; checkId: string }, binding: ManagedCheckBinding) => Promise<void>;
+    finalizePending?: (pending: { pendingId: string; checkId: string; cleanupConfirmed: boolean; releaseConfirmed: boolean }, binding: ManagedCheckBinding) => Promise<void>;
+  };
 }
 
 export interface SerialSddResult {
@@ -82,6 +88,8 @@ export async function runSerialSdd(input: {
     lease: input.ports.managedCheck!.lease,
     claim: input.ports.managedCheck!.claim,
     ...(input.ports.managedCheck!.persist === undefined ? {} : { persist: input.ports.managedCheck!.persist }),
+    ...(input.ports.managedCheck!.persistPending === undefined ? {} : { persistPending: input.ports.managedCheck!.persistPending }),
+    ...(input.ports.managedCheck!.finalizePending === undefined ? {} : { finalizePending: input.ports.managedCheck!.finalizePending }),
   });
   const baseline = captureGitBaseline(input.root);
   const baseOid = execFileSync('git', ['-C', input.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();

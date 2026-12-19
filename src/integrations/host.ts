@@ -96,14 +96,15 @@ async function executeHostCheck(input: {
     claim,
     spawn: ({ definition, root }) => runCheck({ definition, root }),
     persistPending: async (pending, binding) => {
-      const dir = path.join(input.runDir, 'check-evidence');
-      mkdirSync(dir, { recursive: true });
-      atomicWriteFile(path.join(dir, `pending-${pending.pendingId}.json`), `${JSON.stringify({ id: pending.pendingId, checkId: pending.checkId, pending: true, accessBinding: { leaseRef: binding.leaseId, claimRef: binding.claimRef, ownerRef: input.ownerRef, releaseConfirmed: false, ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }) } }, null, 2)}\n`);
+      writePendingRecord(path.join(input.runDir, 'check-evidence'), input.ownerRef, pending, binding);
+    },
+    finalizePending: async (pending) => {
+      finalizePendingRecord(path.join(input.runDir, 'check-evidence'), pending.pendingId, pending.cleanupConfirmed, pending.releaseConfirmed);
     },
     persist: async (evidence, binding) => {
       const dir = path.join(input.runDir, 'check-evidence');
       mkdirSync(dir, { recursive: true });
-      atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify({ ...evidence, definition: input.definition, accessBinding: { leaseRef: binding.leaseId, claimRef: binding.claimRef, ownerRef: input.ownerRef, releaseConfirmed: binding.releaseConfirmed, ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }), ...(binding.cleanupUnconfirmed === true ? { cleanupUnconfirmed: true } : {}) }, ...(input.deliverableDigest === undefined ? {} : { deliverableDigest: input.deliverableDigest }) }, null, 2)}\n`);
+      atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify({ ...evidence, definition: input.definition, accessBinding: { leaseRef: binding.leaseId, claimRef: binding.claimRef, ownerRef: input.ownerRef, releaseConfirmed: binding.releaseConfirmed, ...(binding.pendingId === undefined ? {} : { pendingId: binding.pendingId }), ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }), ...(binding.cleanupUnconfirmed === true ? { cleanupUnconfirmed: true } : {}) }, ...(input.deliverableDigest === undefined ? {} : { deliverableDigest: input.deliverableDigest }) }, null, 2)}\n`);
       if (binding.pendingId !== undefined) rmSync(path.join(dir, `pending-${binding.pendingId}.json`), { force: true });
     },
   });
@@ -130,6 +131,29 @@ function readGateChecks(runDir: string): GateCheckEvidence[] {
     timedOut: raw.timedOut,
     cleanup: raw.cleanup,
   }));
+}
+function writePendingRecord(dir: string, ownerRef: string, pending: { pendingId: string; checkId: string }, binding: ManagedCheckBinding): void {
+  mkdirSync(dir, { recursive: true });
+  atomicWriteFile(path.join(dir, `pending-${pending.pendingId}.json`), `${JSON.stringify({ id: pending.pendingId, checkId: pending.checkId, pending: true, accessBinding: { leaseRef: binding.leaseId, claimRef: binding.claimRef, ownerRef, releaseConfirmed: false, pendingId: pending.pendingId, ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }) } }, null, 2)}\n`);
+}
+function finalizePendingRecord(dir: string, pendingId: string, cleanupConfirmed: boolean, releaseConfirmed: boolean): void {
+  const pendingFile = path.join(dir, `pending-${pendingId}.json`);
+  if (!existsSync(pendingFile)) return;
+  let hasEvidence = false;
+  for (const name of readdirSync(dir)) {
+    if (name.startsWith('pending-') || !name.endsWith('.json')) continue;
+    try {
+      const raw = JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as { accessBinding?: { pendingId?: unknown } };
+      if (raw.accessBinding?.pendingId === pendingId) { hasEvidence = true; break; }
+    } catch { /* 忽略损坏的旧证据文件 */ }
+  }
+  if (hasEvidence || (cleanupConfirmed && releaseConfirmed)) { rmSync(pendingFile, { force: true }); return; }
+  let raw: Record<string, unknown>;
+  try { raw = JSON.parse(readFileSync(pendingFile, 'utf8')) as Record<string, unknown>; } catch { return; }
+  raw.cleanup = cleanupConfirmed ? 'confirmed' : 'unknown';
+  const binding = (raw.accessBinding ?? {}) as Record<string, unknown>;
+  raw.accessBinding = { ...binding, releaseConfirmed: cleanupConfirmed && releaseConfirmed, ...(cleanupConfirmed ? {} : { cleanupUnconfirmed: true }) };
+  atomicWriteFile(pendingFile, `${JSON.stringify(raw, null, 2)}\n`);
 }
 function pendingReconcileFiles(runDir: string | undefined): string[] {
   if (runDir === undefined) return [];
@@ -354,8 +378,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       if (openedOwner !== undefined && openedOwnerRef !== undefined) {
         try { await deps.runtime.closeOwner({ ownerRef: openedOwnerRef, token: openedOwner.token }); } catch { /* best effort */ }
       }
-      state.runtime = undefined;
-      state.runtimeRestoreRequired = run.mode === 'coding';
+      if (state.store === store) {
+        state.runtime = undefined;
+        state.runtimeRestoreRequired = run.mode === 'coding';
+      }
     }
   };
 
@@ -414,19 +440,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     const failed: Array<{ evidenceId: string; checkId: string; reason: string }> = [];
     if (!existsSync(dir)) return { recovered, failed };
     const gate = recoveryGate();
-    for (const name of readdirSync(dir).filter((entry) => entry.endsWith('.json'))) {
-      const file = path.join(dir, name);
-      let raw: Record<string, unknown>;
-      try { raw = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>; } catch { continue; }
-      const binding = raw.accessBinding as { leaseRef?: unknown; claimRef?: unknown; ownerRef?: unknown; requestId?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown }; releaseConfirmed?: unknown; cleanupUnconfirmed?: unknown } | undefined;
-      if (binding === undefined || binding.releaseConfirmed !== false) continue;
-      if (checkId !== undefined && raw.checkId !== checkId) continue;
-      const evidenceId = String(raw.id ?? name);
-      const recordCheckId = String(raw.checkId ?? '');
-      if (raw.cleanup !== 'confirmed' || binding.cleanupUnconfirmed === true) {
-        failed.push({ evidenceId, checkId: recordCheckId, reason: 'CLEANUP_UNPROVEN_OFFLINE_REPAIR_REQUIRED' });
-        continue;
-      }
+    const recoverProtection = async (binding: { leaseRef?: unknown; claimRef?: unknown; ownerRef?: unknown; requestId?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown } }, evidenceId: string): Promise<{ problems: string[]; claimRecovered: boolean; leaseRecovered: boolean }> => {
       const problems: string[] = [];
       const needsLease = typeof binding.leaseRef === 'string' && binding.leaseRef.length > 0;
       const needsClaim = typeof binding.claimRef === 'string' && binding.claimRef !== 'non-coding' && binding.workspaceRef !== undefined;
@@ -453,9 +467,46 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           } catch (error) { problems.push(`LEASE_RECOVER_FAILED:${error instanceof Error ? error.message : String(error)}`); }
         }
       }
+      return { problems, claimRecovered, leaseRecovered };
+    };
+    const entries = readdirSync(dir).filter((entry) => entry.endsWith('.json'));
+    for (const name of entries.filter((entry) => !entry.startsWith('pending-'))) {
+      const file = path.join(dir, name);
+      let raw: Record<string, unknown>;
+      try { raw = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>; } catch { continue; }
+      const binding = raw.accessBinding as { leaseRef?: unknown; claimRef?: unknown; ownerRef?: unknown; requestId?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown }; releaseConfirmed?: unknown; cleanupUnconfirmed?: unknown; pendingId?: unknown } | undefined;
+      if (binding === undefined || binding.releaseConfirmed !== false) continue;
+      if (checkId !== undefined && raw.checkId !== checkId) continue;
+      const evidenceId = String(raw.id ?? name);
+      const recordCheckId = String(raw.checkId ?? '');
+      if (raw.cleanup !== 'confirmed' || binding.cleanupUnconfirmed === true) {
+        failed.push({ evidenceId, checkId: recordCheckId, reason: 'CLEANUP_UNPROVEN_OFFLINE_REPAIR_REQUIRED' });
+        continue;
+      }
+      const { problems, claimRecovered, leaseRecovered } = await recoverProtection(binding, evidenceId);
       if (problems.length > 0) { failed.push({ evidenceId, checkId: recordCheckId, reason: problems.join(',') }); continue; }
       raw.accessBinding = { ...binding, releaseConfirmed: true, reconciledAt: Date.now(), ...(leaseRecovered ? { leaseRecovered: true } : {}), ...(claimRecovered ? { claimRecovered: true } : {}) };
       atomicWriteFile(file, `${JSON.stringify(raw, null, 2)}\n`);
+      if (typeof binding.pendingId === 'string') rmSync(path.join(dir, `pending-${binding.pendingId}.json`), { force: true });
+      recovered.push({ evidenceId, checkId: recordCheckId, leaseRecovered, claimRecovered });
+    }
+    for (const name of entries.filter((entry) => entry.startsWith('pending-'))) {
+      const file = path.join(dir, name);
+      if (!existsSync(file)) continue;
+      let raw: Record<string, unknown>;
+      try { raw = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>; } catch { continue; }
+      const binding = raw.accessBinding as { leaseRef?: unknown; claimRef?: unknown; ownerRef?: unknown; requestId?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown }; releaseConfirmed?: unknown; pendingId?: unknown } | undefined;
+      if (binding === undefined || binding.releaseConfirmed !== false) continue;
+      if (checkId !== undefined && raw.checkId !== checkId) continue;
+      const evidenceId = String(raw.id ?? name);
+      const recordCheckId = String(raw.checkId ?? '');
+      if (raw.cleanup !== 'confirmed') {
+        failed.push({ evidenceId, checkId: recordCheckId, reason: 'CLEANUP_UNPROVEN_OFFLINE_REPAIR_REQUIRED' });
+        continue;
+      }
+      const { problems, claimRecovered, leaseRecovered } = await recoverProtection(binding, evidenceId);
+      if (problems.length > 0) { failed.push({ evidenceId, checkId: recordCheckId, reason: problems.join(',') }); continue; }
+      rmSync(file, { force: true });
       recovered.push({ evidenceId, checkId: recordCheckId, leaseRecovered, claimRecovered });
     }
     return { recovered, failed };
@@ -1080,8 +1131,9 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
               async acquire() { return { ...(await runtimePorts.acquireWorkspaceClaim({ ownerRef: state.runtime?.ownerRef ?? 'unknown-session', operationId: `sdd-check-${randomUUID()}`, ref: runtimeWorkspace.ref, access: 'write' })), workspaceRef: runtimeWorkspace.ref }; },
               async release(input: { claimRef: string; token: string }) { await runtimePorts.releaseWorkspaceClaim({ operationId: `sdd-check-release-${randomUUID()}`, ref: runtimeWorkspace.ref, claimToken: input.token }); },
             },
-            async persistPending(pending: { pendingId: string; checkId: string }, binding: ManagedCheckBinding) { const dir = path.join(state.controller?.runDir ?? deps.agentDir, 'check-evidence'); mkdirSync(dir, { recursive: true }); atomicWriteFile(path.join(dir, `pending-${pending.pendingId}.json`), `${JSON.stringify({ id: pending.pendingId, checkId: pending.checkId, pending: true, accessBinding: { leaseRef: binding.leaseId, claimRef: binding.claimRef, ownerRef: state.runtime?.ownerRef ?? 'unknown-session', releaseConfirmed: false, ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }) } }, null, 2)}\n`); },
-            async persist(evidence: { id: string; checkId: string }, binding: ManagedCheckBinding) { const dir = path.join(state.controller?.runDir ?? deps.agentDir, 'check-evidence'); mkdirSync(dir, { recursive: true }); atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify({ ...evidence, accessBinding: { leaseRef: binding.leaseId, claimRef: binding.claimRef, ownerRef: state.runtime?.ownerRef ?? 'unknown-session', releaseConfirmed: binding.releaseConfirmed, ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }), ...(binding.cleanupUnconfirmed === true ? { cleanupUnconfirmed: true } : {}) } }, null, 2)}\n`); if (binding.pendingId !== undefined) rmSync(path.join(dir, `pending-${binding.pendingId}.json`), { force: true }); },
+            async persistPending(pending: { pendingId: string; checkId: string }, binding: ManagedCheckBinding) { writePendingRecord(path.join(state.controller?.runDir ?? deps.agentDir, 'check-evidence'), state.runtime?.ownerRef ?? 'unknown-session', pending, binding); },
+            async finalizePending(pending: { pendingId: string; checkId: string; cleanupConfirmed: boolean; releaseConfirmed: boolean }) { finalizePendingRecord(path.join(state.controller?.runDir ?? deps.agentDir, 'check-evidence'), pending.pendingId, pending.cleanupConfirmed, pending.releaseConfirmed); },
+            async persist(evidence: { id: string; checkId: string }, binding: ManagedCheckBinding) { const dir = path.join(state.controller?.runDir ?? deps.agentDir, 'check-evidence'); mkdirSync(dir, { recursive: true }); atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify({ ...evidence, accessBinding: { leaseRef: binding.leaseId, claimRef: binding.claimRef, ownerRef: state.runtime?.ownerRef ?? 'unknown-session', releaseConfirmed: binding.releaseConfirmed, ...(binding.pendingId === undefined ? {} : { pendingId: binding.pendingId }), ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }), ...(binding.cleanupUnconfirmed === true ? { cleanupUnconfirmed: true } : {}) } }, null, 2)}\n`); if (binding.pendingId !== undefined) rmSync(path.join(dir, `pending-${binding.pendingId}.json`), { force: true }); },
           };
           if (managedCheck === undefined) return text('SDD_MANAGED_CHECK_REQUIRED: Gate/runtime ports unavailable', null, true);
           const sddGate = deps.gate;
@@ -1191,13 +1243,15 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     },
   });
 
-  pi.on('session_shutdown', (rawEvent) => {
+  pi.on('session_shutdown', async (rawEvent) => {
     const reason = (rawEvent as { reason?: unknown } | null)?.reason;
-    if (reason !== 'reload' && deps.runtime !== undefined && state.runtime !== undefined) {
-      void (async () => {
-        try { if (state.runtime?.workspace !== undefined) await deps.runtime?.closeWorkspace({ operationId: 'session-shutdown', ref: state.runtime.workspace.ref }); } catch { /* best effort */ }
-        try { await deps.runtime?.closeOwner({ ownerRef: state.runtime?.ownerRef ?? 'unknown-session', token: state.runtime?.owner.token ?? '' }); } catch { /* best effort */ }
-      })();
+    if (deps.runtime !== undefined && state.runtime !== undefined) {
+      const runtime = deps.runtime;
+      const currentRuntime = state.runtime;
+      if (reason !== 'reload' && currentRuntime.workspace !== undefined) {
+        try { await runtime.closeWorkspace({ operationId: 'session-shutdown', ref: currentRuntime.workspace.ref }); } catch { /* best effort */ }
+      }
+      try { await runtime.closeOwner({ ownerRef: currentRuntime.ownerRef, token: currentRuntime.owner.token }); } catch { /* best effort */ }
     }
     if (state.controller !== undefined) {
       state.controller.lock.release(state.controller.token);

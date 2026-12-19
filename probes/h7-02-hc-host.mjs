@@ -190,7 +190,10 @@ const activeReload = () => new Promise((resolve) => {
     }).at(-1);
     let statusBody;
     try { statusBody = JSON.parse(String(statusResult ?? '')); } catch { statusBody = undefined; }
-    const runtimeRestored = typeof statusBody?.runtime?.workspace?.ref?.workspaceId === 'string' && statusBody?.run?.id === runIds[0];
+    if (existsSync(logFile)) cpSync(logFile, path.join(scenarioRoot, 'hc07-active.log'));
+    const restoredRef = statusBody?.runtime?.workspace?.ref;
+    const metaRef = runtimeMeta?.workspaceRef;
+    const runtimeRestored = typeof restoredRef?.workspaceId === 'string' && restoredRef.workspaceId === metaRef?.workspaceId && restoredRef.generation === metaRef?.generation && statusBody?.run?.id === runIds[0];
     resolve({
       runCount: runIds.length,
       runtimeBefore,

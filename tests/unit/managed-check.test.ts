@@ -83,6 +83,38 @@ test('[H7-05] pending intent is persisted before spawn and cleared by binding pe
   assert.deepEqual(calls, ['pending:unit', 'spawn', 'persist:true', 'claim-release', 'lease-release', 'persist:true']);
 });
 
+test('[H7-05] finalizePending records cleanup/release state on spawn and release failures', async () => {
+  const finalized: Array<{ cleanupConfirmed: boolean; releaseConfirmed: boolean }> = [];
+  const base = {
+    definition, root: '.',
+    persistPending: async () => {},
+    finalizePending: async (pending: { cleanupConfirmed: boolean; releaseConfirmed: boolean }) => { finalized.push({ cleanupConfirmed: pending.cleanupConfirmed, releaseConfirmed: pending.releaseConfirmed }); },
+  };
+  await assert.rejects(runManagedCheck({
+    ...base,
+    lease: { async acquire() { return { leaseId: 'l', token: 'lt' }; }, async release() { return true; } },
+    claim: { async acquire() { return { claimRef: 'c', token: 'ct' }; }, async release() {} },
+    spawn: async () => { throw new Error('SPAWN_FAILED'); },
+  }), /SPAWN_FAILED/u);
+  assert.deepEqual(finalized.at(-1), { cleanupConfirmed: true, releaseConfirmed: true });
+  await assert.rejects(runManagedCheck({
+    ...base,
+    lease: { async acquire() { return { leaseId: 'l', token: 'lt' }; }, async release() { return true; } },
+    claim: { async acquire() { return { claimRef: 'c', token: 'ct' }; }, async release() { throw new Error('CLAIM_RELEASE_FAILED'); } },
+    spawn: async () => evidence,
+    persist: async () => {},
+  }), /CLAIM_RELEASE_FAILED/u);
+  assert.deepEqual(finalized.at(-1), { cleanupConfirmed: true, releaseConfirmed: false });
+  await assert.rejects(runManagedCheck({
+    ...base,
+    lease: { async acquire() { return { leaseId: 'l', token: 'lt' }; }, async release() { return true; } },
+    claim: { async acquire() { return { claimRef: 'c', token: 'ct' }; }, async release() {} },
+    spawn: async () => ({ ...evidence, cleanup: 'unknown' as const }),
+    persist: async () => {},
+  }), /CHECK_CLEANUP_UNPROVEN/u);
+  assert.deepEqual(finalized.at(-1), { cleanupConfirmed: false, releaseConfirmed: false });
+});
+
 test('[H7-05] claim release failure keeps the Gate lease held', async () => {
   const calls: string[] = [];
   const bindings: Array<{ releaseConfirmed: boolean }> = [];

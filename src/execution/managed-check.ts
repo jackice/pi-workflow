@@ -35,6 +35,7 @@ export async function runManagedCheck(input: {
   spawn?: (input: { definition: CheckDefinition; root: string }) => Promise<CheckRunEvidence>;
   persist?: (evidence: CheckRunEvidence, binding: ManagedCheckBinding) => Promise<void>;
   persistPending?: (pending: { pendingId: string; checkId: string }, binding: ManagedCheckBinding) => Promise<void>;
+  finalizePending?: (pending: { pendingId: string; checkId: string; cleanupConfirmed: boolean; releaseConfirmed: boolean }, binding: ManagedCheckBinding) => Promise<void>;
 }): Promise<CheckRunEvidence> {
   const lease = await input.lease.acquire();
   let claim: { claimRef: string; token: string; workspaceRef?: ManagedCheckWorkspaceRef } | undefined;
@@ -43,6 +44,7 @@ export async function runManagedCheck(input: {
   let claimReleased = false;
   let leaseReleased = false;
   let persisted = false;
+  let pendingWritten = false;
   let cleanupConfirmed = false;
   const pendingId = randomUUID();
   const recovery = () => ({
@@ -58,6 +60,7 @@ export async function runManagedCheck(input: {
         releaseConfirmed: false,
         ...recovery(),
       });
+      pendingWritten = true;
     }
     evidence = await (input.spawn ?? runCheck)({ definition: input.definition, root: input.root });
     cleanupConfirmed = evidence.cleanup === 'confirmed';
@@ -97,6 +100,21 @@ export async function runManagedCheck(input: {
       }
     } else if (failure === undefined) {
       failure = new Error('CHECK_CLEANUP_UNPROVEN');
+    }
+    if (pendingWritten && input.finalizePending !== undefined) {
+      const releaseConfirmed = claimReleased && leaseReleased;
+      try {
+        await input.finalizePending({ pendingId, checkId: input.definition.id, cleanupConfirmed, releaseConfirmed }, {
+          leaseId: lease.leaseId,
+          claimRef: claim?.claimRef ?? 'unknown',
+          releaseConfirmed,
+          pendingId,
+          ...recovery(),
+          ...(cleanupConfirmed ? {} : { cleanupUnconfirmed: true }),
+        });
+      } catch (error) {
+        if (failure === undefined) failure = error;
+      }
     }
   }
   if (persisted && evidence !== undefined && input.persist !== undefined) {

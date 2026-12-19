@@ -88,6 +88,36 @@ test('[H3-03] serial SDD runs task loop in dependency order with real checks', a
   }
 });
 
+test('[H7-05] serial SDD forwards pending persistence and finalization to managed checks', async () => {
+  const dir = repo();
+  try {
+    const events: string[] = [];
+    const p = ports({
+      async implement({ phase }) {
+        if (phase === 'green') writeFileSync(path.join(dir, 'calc.js'), readFileSync(path.join(dir, 'calc.fixed.js')));
+        return { cleanup: 'confirmed' as const };
+      },
+    });
+    p.base.managedCheck = {
+      ...p.base.managedCheck!,
+      persistPending: async (pending) => { events.push(`pending:${pending.checkId}`); },
+      finalizePending: async (pending) => { events.push(`final:${pending.cleanupConfirmed}:${pending.releaseConfirmed}`); },
+    };
+    const result = await runSerialSdd({
+      root: dir,
+      tasks: [{ task: task('t1'), redCheck: check('red'), greenCheck: check('green') }],
+      allowedPaths: ['calc.js', 'calc.fixed.js'],
+      ports: p.base,
+    });
+    assert.equal(result.status, 'completed', result.reasons.join(','));
+    assert.ok(events.includes('pending:red'));
+    assert.ok(events.includes('pending:green'));
+    assert.ok(events.every((entry) => entry === 'final:true:true' || entry.startsWith('pending:')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('[H3-03] dependency violations and red non-assertions block the run', async () => {
   const dir = repo();
   try {

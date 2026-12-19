@@ -1440,6 +1440,15 @@ test('[H7-05] reconcile requires user confirmation, claim-before-lease order and
     writeFileSync(unknownFile, JSON.stringify({ id: 'ev-unknown', checkId: 'unknown', cleanup: 'unknown', accessBinding: { leaseRef: 'l1', claimRef: 'non-coding', ownerRef: 'session-1', requestId: 'req-1', releaseConfirmed: false, cleanupUnconfirmed: true } }));
     await commands.get('workflow')?.('reconcile', confirmedCtx);
     assert.equal(JSON.parse(readFileSync(unknownFile, 'utf8')).accessBinding.releaseConfirmed, false);
+    const pendingConfirmed = path.join(checkDir, 'pending-p1.json');
+    writeFileSync(pendingConfirmed, JSON.stringify({ id: 'p1', checkId: 'pending-unit', pending: true, cleanup: 'confirmed', accessBinding: { leaseRef: 'l1', claimRef: 'non-coding', ownerRef: 'session-1', requestId: 'req-1', releaseConfirmed: false, pendingId: 'p1' } }));
+    const pendingUnknown = path.join(checkDir, 'pending-p2.json');
+    writeFileSync(pendingUnknown, JSON.stringify({ id: 'p2', checkId: 'pending-unknown', pending: true, cleanup: 'unknown', accessBinding: { leaseRef: 'l1', claimRef: 'non-coding', ownerRef: 'session-1', requestId: 'req-1', releaseConfirmed: false, pendingId: 'p2' } }));
+    recovered.length = 0;
+    await commands.get('workflow')?.('reconcile', confirmedCtx);
+    assert.deepEqual(recovered, ['lease:l1:req-1']);
+    assert.equal(existsSync(pendingConfirmed), false);
+    assert.equal(existsSync(pendingUnknown), true);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
