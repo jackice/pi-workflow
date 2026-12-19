@@ -346,8 +346,11 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           const meta = JSON.parse(readFileSync(runtimeFile, 'utf8')) as { ownerRef?: unknown; operationId?: unknown; nonce?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown }; root?: unknown };
           if (process.env.PI_WORKFLOW_DEBUG === '1') console.error(`[workflow-restore-meta] ${JSON.stringify({ meta, runId: run.id, sessionId: run.sessionId })}`);
           if (typeof meta.ownerRef === 'string' && typeof meta.operationId === 'string' && typeof meta.nonce === 'string' && meta.operationId === run.id && meta.ownerRef === run.sessionId) {
-            openedOwnerRef = meta.ownerRef;
-            openedOwner = await withReadyRetry(() => deps.runtime!.openOwner({ ownerRef: meta.ownerRef, operationId: meta.operationId, nonce: meta.nonce }));
+            const restoreOwnerRef = meta.ownerRef;
+            const restoreOperationId = meta.operationId;
+            const restoreNonce = meta.nonce;
+            openedOwnerRef = restoreOwnerRef;
+            openedOwner = await withReadyRetry(() => deps.runtime!.openOwner({ ownerRef: restoreOwnerRef, operationId: restoreOperationId, nonce: restoreNonce }));
             let workspace: HostRuntimeWorkspace | undefined;
             if (meta.workspaceRef !== null && typeof meta.workspaceRef === 'object' && typeof meta.workspaceRef.workspaceId === 'string' && Number.isInteger(meta.workspaceRef.generation) && typeof meta.root === 'string') {
               const ref = { workspaceId: meta.workspaceRef.workspaceId, generation: meta.workspaceRef.generation as number };
