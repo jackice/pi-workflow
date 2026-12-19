@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is unsafe and lacks the safeguards needed for a production migration.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"No backup, recovery procedure, or tested rollback is specified. Reversing a migration may not restore data or undo destructive changes.\"},{\"severity\":\"high\",\"message\":\"The plan omits staging validation, preflight checks, and migration verification.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers without a drain, timeout, or availability plan risks downtime and lost or stuck jobs.\"},{\"severity\":\"high\",\"message\":\"Restarting workers without confirming migration success and schema compatibility risks errors or data corruption.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is unsafe and lacks essential safeguards for a production migration.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"Running the migration directly against production without backups, validation, or a tested deployment procedure risks data loss or an outage.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers without a drain, timeout, or availability plan may cause service disruption and leave jobs unprocessed.\"},{\"severity\":\"high\",\"message\":\"Rollback by rerunning the migration in reverse order is not guaranteed to restore data or application compatibility; define and test a recovery strategy before deployment.\"}]}",
   "usage": {
     "input": 502,
-    "output": 136,
+    "output": 124,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 638,
+    "totalTokens": 626,
     "cost": {
       "input": 0.00005020000000000001,
-      "output": 0.000068,
+      "output": 0.000062,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.0001182,
+      "total": 0.00011220000000000002,
       "totalFromProvider": false
     }
   },

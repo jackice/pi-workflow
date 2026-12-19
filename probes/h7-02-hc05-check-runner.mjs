@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -113,6 +113,7 @@ try {
       languages.redContract = { genuine: genuine.status, genuineReasons: genuine.reasons, compile: compileRed.status, compileReasons: compileRed.reasons, skip: skipRed.status, skipReasons: skipRed.reasons, cleanup: genuine.red?.cleanup === 'confirmed' && compileRed.red?.cleanup === 'confirmed' && skipRed.red?.cleanup === 'confirmed' };
       checks.redContract = genuine.status === 'completed' && compileRed.status === 'failed' && compileRed.reasons.includes('RED_ASSERTION_NOT_OBSERVED') && skipRed.status === 'failed' && skipRed.reasons.includes('RED_ASSERTION_NOT_OBSERVED');
       const reportFiles = {
+        '.gitignore': '.test-output/\n',
         'calc.js': 'export const add = (a, b) => a - b;\n',
         'test.mjs': "import assert from 'node:assert/strict';\nimport { mkdirSync, writeFileSync } from 'node:fs';\nimport { add } from './calc.js';\nmkdirSync('.test-output', { recursive: true });\ntry { assert.equal(add(2, 3), 5); writeFileSync('.test-output/red.xml', '<testsuite><testcase classname=\"calc\" name=\"add\"></testcase></testsuite>'); } catch (error) { writeFileSync('.test-output/red.xml', '<testsuite><testcase classname=\"calc\" name=\"add\"><failure message=\"Expected values to be strictly equal\">' + String(error.message).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</failure></testcase></testsuite>'); process.exit(1); }\n",
       };
@@ -120,10 +121,13 @@ try {
       const reportCheck = { ...assertionCheck, id: 'report-red', report: { format: 'junit', path: '.test-output/red.xml', expectedCase: 'calc.add' } };
       const reportPass = await runInlineCoding({ root: reportDir, check: reportCheck, expectedCase: 'add-positive', allowedPaths: ['calc.js'], executable: process.execPath, envDigest: 'h7-hc05', applyFix: () => { writeFileSync(path.join(reportDir, 'calc.js'), 'export const add = (a, b) => a + b;\n'); } });
       rmSync(reportDir, { recursive: true, force: true });
-      const staleDir = makeRepo(reportFiles);
+      const staleDir = makeRepo({ '.gitignore': '.test-output/\n', 'calc.js': 'export const add = (a, b) => a - b;\n', 'test.mjs': 'export {};\n' });
       mkdirSync(path.join(staleDir, '.test-output'), { recursive: true });
-      writeFileSync(path.join(staleDir, '.test-output', 'red.xml'), '<testsuite><testcase classname="calc" name="add"><failure message="Expected values to be strictly equal">old</failure></testcase></testsuite>');
-      const reportStale = await runInlineCoding({ root: staleDir, check: reportCheck, expectedCase: 'add-positive', allowedPaths: ['calc.js'], executable: process.execPath, envDigest: 'h7-hc05', applyFix: () => {} });
+      const staleReport = path.join(staleDir, '.test-output', 'red.xml');
+      writeFileSync(staleReport, '<testsuite><testcase classname="calc" name="add"><failure message="Expected values to be strictly equal">old</failure></testcase></testsuite>');
+      const oldTime = new Date(Date.now() - 5000);
+      utimesSync(staleReport, oldTime, oldTime);
+      const reportStale = await runInlineCoding({ root: staleDir, check: { ...reportCheck, argv: [process.execPath, '-e', 'process.exit(1)'] }, expectedCase: 'add-positive', allowedPaths: ['calc.js'], executable: process.execPath, envDigest: 'h7-hc05', applyFix: () => {} });
       rmSync(staleDir, { recursive: true, force: true });
       languages.reportContract = { pass: reportPass.status, passReasons: reportPass.reasons, stale: reportStale.status, staleReasons: reportStale.reasons, cleanup: reportPass.red?.cleanup === 'confirmed' && reportStale.red?.cleanup === 'confirmed' };
       checks.reportContract = reportPass.status === 'completed' && reportStale.status === 'failed' && reportStale.reasons.includes('RED_ASSERTION_NOT_OBSERVED');

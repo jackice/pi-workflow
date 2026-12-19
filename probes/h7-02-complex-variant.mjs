@@ -110,6 +110,8 @@ try {
     complexPlaybook: typeof state?.playbookId === 'string' && state.playbookId.endsWith('-complex'),
     initialStage: state?.cursor?.stageId === 'discover',
   };
+  child.stdin.end();
+  await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2000); child.on('close', () => { clearTimeout(timer); resolve(); }); });
   const artifacts = existsSync(logFile) ? [{ path: 'events.jsonl', sha256: sha256File(logFile) }] : [];
   const report = {
     version: 1,
