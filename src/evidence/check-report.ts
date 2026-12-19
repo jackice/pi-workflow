@@ -174,7 +174,7 @@ export function readCheckReport(input: {
   } catch (error) {
     return { format: input.contract.format, path: input.contract.path, digest: '', stale: input.existedBefore, cases: [], parseError: `REPORT_READ_FAILED:${error instanceof Error ? error.message : String(error)}` };
   }
-  const stale = input.existedBefore || statSync(file).mtimeMs < input.startedAt;
+  const stale = statSync(file).mtimeMs < input.startedAt;
   return parseCheckReport({ contract: input.contract, content, stale });
 }
 

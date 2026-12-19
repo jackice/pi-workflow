@@ -581,17 +581,17 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     };
   };
   const create = async (input: { goal: string; plan: boolean; playbookId?: string; modeOverride?: 'coding' | 'writing' | 'plan'; riskOverride?: Risk }, ctx: HostContext): Promise<WorkflowRun> => {
-    const playbookId = input.plan ? deps.planPlaybookId : deps.defaultPlaybookId;
+    const basePlaybookId = input.plan ? deps.planPlaybookId : (input.playbookId ?? deps.defaultPlaybookId);
     const mode = input.modeOverride ?? (input.plan ? 'plan' : 'coding');
-    const configuredRisk = /-(simple|standard|complex)$/u.exec(playbookId)?.[1] as Risk | undefined;
+    const configuredRisk = /-(simple|standard|complex)$/u.exec(basePlaybookId)?.[1] as Risk | undefined;
     const signals = typeof deps.riskSignals === 'function' ? deps.riskSignals(ctx, input) : deps.riskSignals ?? {};
     const { risk } = effectiveRisk(input.riskOverride ?? deps.proposedRisk ?? configuredRisk ?? 'standard', signals);
-    const family = playbookId.replace(/-(simple|standard|complex)$/u, '');
+    const family = basePlaybookId.replace(/-(simple|standard|complex)$/u, '');
     const playbook = input.playbookId !== undefined && input.riskOverride === undefined
       ? deps.playbooks.get(input.playbookId) ?? (() => { throw new Error(`playbook not found: ${input.playbookId}`); })()
       : deps.autoPlaybook === true || input.riskOverride !== undefined
         ? deps.playbooks.selectVariant({ mode, playbook: family, risk })
-        : deps.playbooks.select({ mode, playbookId, risk });
+        : deps.playbooks.select({ mode, playbookId: basePlaybookId, risk });
     if (playbook.mode !== mode) throw new Error(`playbook ${playbook.id} belongs to mode ${playbook.mode}`);
     const entry = deps.entry?.(ctx, { goal: input.goal, plan: input.plan, playbook, risk });
     if (entry !== undefined) {

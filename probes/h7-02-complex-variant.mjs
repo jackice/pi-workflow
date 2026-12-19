@@ -87,11 +87,11 @@ const rpc = (message, timeout = 30000) => new Promise((resolve) => {
   child.stdin.write(`${JSON.stringify({ id, type: 'prompt', message })}\n`);
 });
 const waitSettled = () => new Promise((resolve) => {
-  const before = (existsSync(logFile) ? readFileSync(logFile, 'utf8').match(/"event":"agent_settled"/g) ?? []).length;
+  const count = () => ((existsSync(logFile) ? readFileSync(logFile, 'utf8') : '').match(/"event":"agent_settled"/g) ?? []).length;
+  const before = count();
   const started = Date.now();
   const timer = setInterval(() => {
-    const now = (existsSync(logFile) ? readFileSync(logFile, 'utf8').match(/"event":"agent_settled"/g) ?? []).length;
-    if (now > before || Date.now() - started > 30000) { clearInterval(timer); resolve(); }
+    if (count() > before || Date.now() - started > 30000) { clearInterval(timer); resolve(); }
   }, 200);
 });
 try {
