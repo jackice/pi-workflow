@@ -1,4 +1,4 @@
-# H7-03 Review Handoff (candidate 4e7fede)
+# H7-03 Review Handoff (candidate 7dc213b)
 
 ## 目标
 
@@ -13,9 +13,9 @@
 
 ## 范围
 
-- candidate gitHead：`4e7fede558e18f1430093f6e108f8ec695e23f93`
-- workflow tarball：`15e215b5e0700ad1c0769c9071eaa8464ce62881dd1d620c9cc7e40794a106af`
-- workflow bundle：`499c1935e0b617587b3a72af5053b2737d89f04c32171fe00d5230dbb240c006`
+- candidate gitHead：`7dc213bb34d0f0a542b3c7ff62fe7ff8d95e52ac`
+- workflow tarball：`a3ea21de98ad0e7019dd43dc0f76db117ea3667f1d676aed267c1cda126c3655`
+- workflow bundle：`c571f8c4f694945a65f8f40c722752940ea0c65ac5c690a4a70b54b334d209d8`
 - subagents：`b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75`（gitHead `0e26e9c2230ffffd7504f5791fd94cb3df3b94a6`）
 - gate：`3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b`
 - 重点：`src/execution/managed-check.ts`、`src/integrations/host.ts`、`src/release/validate.ts`、`probes/h7-05-candidate-denominator.mjs`、`probes/h7-02-hc-host.mjs`、`probes/h7-02-hc05-check-runner.mjs`
@@ -64,4 +64,4 @@
 
 ## 候选与仓库 HEAD
 
-候选源码冻结于 `4e7fede`；证据与 probe 修正随后单独提交（`96997f0`）。
+候选源码冻结于 `7dc213b`；证据与 probe 修正随后单独提交（`987685c`）。
