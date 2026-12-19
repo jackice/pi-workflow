@@ -302,6 +302,20 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     atomicWriteFile(state.repairFile, `${JSON.stringify(state.repairLoop.snapshot(), null, 2)}\n`);
   };
 
+  const withReadyRetry = async <T>(operation: () => Promise<T>): Promise<T> => {
+    let lastError: unknown;
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      try { return await operation(); }
+      catch (error) {
+        lastError = error;
+        const message = error instanceof Error ? error.message : String(error);
+        if (!/NOT_READY/u.test(message) || attempt === 19) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+    }
+    throw lastError;
+  };
+
   const restoreRun = async (ctx: HostContext): Promise<void> => {
     if (state.store !== undefined) return;
     const runsRoot = path.join(deps.agentDir, 'workflows', 'v2', 'runs');
@@ -333,11 +347,11 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           if (process.env.PI_WORKFLOW_DEBUG === '1') console.error(`[workflow-restore-meta] ${JSON.stringify({ meta, runId: run.id, sessionId: run.sessionId })}`);
           if (typeof meta.ownerRef === 'string' && typeof meta.operationId === 'string' && typeof meta.nonce === 'string' && meta.operationId === run.id && meta.ownerRef === run.sessionId) {
             openedOwnerRef = meta.ownerRef;
-            openedOwner = await deps.runtime.openOwner({ ownerRef: meta.ownerRef, operationId: meta.operationId, nonce: meta.nonce });
+            openedOwner = await withReadyRetry(() => deps.runtime!.openOwner({ ownerRef: meta.ownerRef, operationId: meta.operationId, nonce: meta.nonce }));
             let workspace: HostRuntimeWorkspace | undefined;
             if (meta.workspaceRef !== null && typeof meta.workspaceRef === 'object' && typeof meta.workspaceRef.workspaceId === 'string' && Number.isInteger(meta.workspaceRef.generation) && typeof meta.root === 'string') {
               const ref = { workspaceId: meta.workspaceRef.workspaceId, generation: meta.workspaceRef.generation as number };
-              const viewed = await deps.runtime.inspectWorkspace({ ref });
+              const viewed = await withReadyRetry(() => deps.runtime!.inspectWorkspace({ ref }));
               if (process.env.PI_WORKFLOW_DEBUG === '1') console.error(`[workflow-restore-workspace] ${JSON.stringify({ viewed, metaRoot: meta.root })}`);
               if (viewed.state === 'ready' && viewed.root === meta.root) workspace = { ref, root: viewed.root };
             }

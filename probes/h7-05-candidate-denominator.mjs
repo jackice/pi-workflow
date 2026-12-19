@@ -67,7 +67,7 @@ const sourceFor = (id) => {
   if (id.startsWith('ARC')) return ['2026-12-11-h7/preflight/architecture.json', '2026-12-11-h6/preflight.json'];
   if (id === 'HC01') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/abnormal/result.json', '2026-12-11-h7/h7-02/host-dual-pass/result.json'];
   if (id === 'HC02') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/host-dual-pass/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json'];
-  if (id === 'HC03') return ['2026-12-11-h7/h7-02/chat-plan/result.json', '2026-12-11-h7/h7-02/long-check/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json'];
+  if (id === 'HC03') return ['2026-12-11-h7/h7-02/hc03-payload/result.json', '2026-12-11-h7/h7-02/chat-plan/result.json', '2026-12-11-h7/h7-02/long-check/result.json'];
   if (id === 'HC04') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/long-check/result.json', '2026-12-11-h7/h7-02/abnormal/result.json'];
   if (id === 'HC05') return ['2026-12-11-h7/h7-02/hc05-check-runner/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json'];
   if (id === 'HC06') return ['2026-12-11-h7/h7-02/d2-feature/result.json', '2026-12-11-h7/h7-02/d2-complex/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json'];
