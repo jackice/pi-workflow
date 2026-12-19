@@ -1350,7 +1350,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
     if (run.mode === 'coding' && NATIVE_WRITE_TOOLS.includes(payload.toolName)) {
       return block('CODING_NATIVE_WRITE_BLOCKED: coding writes must go through managed Task/SDD');
     }
-    if (run.mode === 'coding' && payload.toolName === 'task') {
+    if (run.mode === 'coding' && payload.toolName === 'task' && state.sddActive !== true) {
       if (state.runtime?.workspace === undefined) return block('RUNTIME_WORKSPACE_REQUIRED: managed workspace runtime is not attached');
       if (run.status !== 'running') return block(`TASK_REQUIRES_RUNNING: coding Task is only allowed while run is running (${run.status})`);
     }
