@@ -404,11 +404,15 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       const file = path.join(dir, name);
       let raw: Record<string, unknown>;
       try { raw = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>; } catch { continue; }
-      const binding = raw.accessBinding as { leaseRef?: unknown; claimRef?: unknown; ownerRef?: unknown; requestId?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown }; releaseConfirmed?: unknown } | undefined;
+      const binding = raw.accessBinding as { leaseRef?: unknown; claimRef?: unknown; ownerRef?: unknown; requestId?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown }; releaseConfirmed?: unknown; cleanupUnconfirmed?: unknown } | undefined;
       if (binding === undefined || binding.releaseConfirmed !== false) continue;
       if (checkId !== undefined && raw.checkId !== checkId) continue;
       const evidenceId = String(raw.id ?? name);
       const recordCheckId = String(raw.checkId ?? '');
+      if (raw.cleanup !== 'confirmed' || binding.cleanupUnconfirmed === true) {
+        failed.push({ evidenceId, checkId: recordCheckId, reason: 'CLEANUP_UNPROVEN_OFFLINE_REPAIR_REQUIRED' });
+        continue;
+      }
       const problems: string[] = [];
       const needsLease = typeof binding.leaseRef === 'string' && binding.leaseRef.length > 0;
       const needsClaim = typeof binding.claimRef === 'string' && binding.claimRef !== 'non-coding' && binding.workspaceRef !== undefined;

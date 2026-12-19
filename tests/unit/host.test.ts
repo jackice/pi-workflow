@@ -1419,7 +1419,7 @@ test('[H7-05] reconcile requires user confirmation, claim-before-lease order and
     const checkDir = path.join(dir, 'workflows', 'v2', 'runs', runId, 'check-evidence');
     mkdirSync(checkDir, { recursive: true });
     const evidenceFile = path.join(checkDir, 'ev-1.json');
-    writeFileSync(evidenceFile, JSON.stringify({ id: 'ev-1', checkId: 'unit', accessBinding: { leaseRef: 'l1', claimRef: 'claim-1', ownerRef: 'session-1', requestId: 'req-1', workspaceRef: { workspaceId: 'ws-1', generation: 1 }, releaseConfirmed: false } }));
+    writeFileSync(evidenceFile, JSON.stringify({ id: 'ev-1', checkId: 'unit', cleanup: 'confirmed', accessBinding: { leaseRef: 'l1', claimRef: 'claim-1', ownerRef: 'session-1', requestId: 'req-1', workspaceRef: { workspaceId: 'ws-1', generation: 1 }, releaseConfirmed: false } }));
     const blocked = handlers.get('tool_call')?.({ toolName: 'bash', input: {} }, ctx) as { block?: boolean; reason?: string };
     assert.equal(blocked.block, true);
     assert.match(String(blocked.reason), /RECONCILE_REQUIRED/u);
@@ -1433,9 +1433,13 @@ test('[H7-05] reconcile requires user confirmation, claim-before-lease order and
     assert.equal(JSON.parse(readFileSync(evidenceFile, 'utf8')).accessBinding.releaseConfirmed, true);
 
     const legacyFile = path.join(checkDir, 'ev-legacy.json');
-    writeFileSync(legacyFile, JSON.stringify({ id: 'ev-legacy', checkId: 'legacy', accessBinding: { releaseConfirmed: false } }));
+    writeFileSync(legacyFile, JSON.stringify({ id: 'ev-legacy', checkId: 'legacy', cleanup: 'confirmed', accessBinding: { releaseConfirmed: false } }));
     await commands.get('workflow')?.('reconcile', confirmedCtx);
     assert.equal(JSON.parse(readFileSync(legacyFile, 'utf8')).accessBinding.releaseConfirmed, false);
+    const unknownFile = path.join(checkDir, 'ev-unknown.json');
+    writeFileSync(unknownFile, JSON.stringify({ id: 'ev-unknown', checkId: 'unknown', cleanup: 'unknown', accessBinding: { leaseRef: 'l1', claimRef: 'non-coding', ownerRef: 'session-1', requestId: 'req-1', releaseConfirmed: false, cleanupUnconfirmed: true } }));
+    await commands.get('workflow')?.('reconcile', confirmedCtx);
+    assert.equal(JSON.parse(readFileSync(unknownFile, 'utf8')).accessBinding.releaseConfirmed, false);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
