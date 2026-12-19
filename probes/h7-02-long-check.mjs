@@ -27,24 +27,24 @@ try {
 ## Preconditions
 - Operator has local shell access and a verified backup of local state.
 - Recovery target is offline and no other writer is active.
-- The backup manifest records the expected state digest and execution IDs.
+- The backup manifest records the expected SHA-256 state digest and execution IDs.
 
 ## Steps
 1. Stop the recovery service and record its process identity.
-2. Verify the backup digest against the last known-good manifest.
+2. Compute the SHA-256 digest of the backup and compare it with the last known-good manifest digest.
 3. Obtain explicit offline confirmation from the operator.
 4. Replay only confirmed execution IDs and reject unknown IDs.
 5. Record the replay result and the final state digest.
 
 ## Verification
-- Compare the final state digest with the expected digest from the verified manifest.
+- Compute the SHA-256 digest of the final state and compare it with the expected post-replay SHA-256 digest recorded in the verified manifest; record both digests. If replay is expected to leave state unchanged, compare against the original backup manifest digest.
 - Check invariants: no unknown execution ID was replayed, and every confirmed ID appears exactly once.
-- If any check fails, stop, run rollback, and do not mark recovery complete.
+- If any check fails, stop, run rollback to the verified backup so the restored state returns to the original backup manifest SHA-256 digest, and do not mark recovery complete.
 
 ## Rollback
 1. Stop the recovery service and keep it stopped.
 2. Restore the verified backup.
-3. Compare the restored state digest with the backup manifest digest.
+3. Compute the SHA-256 digest of the restored state and compare it with the backup manifest SHA-256 digest; record both digests.
 4. If the comparison fails, escalate and do not resume service.
 5. Record the rollback result and the restored digest.
 

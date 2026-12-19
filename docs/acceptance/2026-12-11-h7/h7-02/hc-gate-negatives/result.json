@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "schema": "h7-hc-gate-negatives@1",
+  "generatedAt": "2026-12-19T08:46:02.372Z",
+  "binding": {
+    "candidateHead": "3be5ee5b7fe9a02d03bcd07f0d97479f609e02a4",
+    "workflowTarballSha256": "8f1c8dd6778fa9d4cffdd099ceb1a9dbbb681517c1fd31074d98943c46af15fe",
+    "workflowBundleSha256": "1d393f00c23007b041a9cb8ba2267bcd130a857b0f87fd33993a59054bd6b86c",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
+  "gate": {
+    "tarballSha256": "a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d",
+    "gitHead": "bb4af819f42e4bc11cdc6d7687595b90a377e900"
+  },
+  "scenarios": [
+    {
+      "scenario": "lease",
+      "checks": {
+        "leaseGranted": true,
+        "blockedWhileLeased": true,
+        "toolBlockedWhileLeased": true,
+        "toolAllowedAfterRelease": true,
+        "releaseVisible": true,
+        "allowedAfterRelease": true,
+        "userBashSuccess": true
+      },
+      "allPassed": true
+    },
+    {
+      "scenario": "recover",
+      "checks": {
+        "leaseGranted": true,
+        "querySawActive": true,
+        "recoverReleased": true,
+        "queryAfterClean": true
+      },
+      "allPassed": true
+    },
+    {
+      "scenario": "reload",
+      "checks": {
+        "leaseGranted": true,
+        "reloadCommandAccepted": true,
+        "reloaded": true,
+        "leasePersisted": true
+      },
+      "allPassed": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "scenarios/lease/events.jsonl",
+      "sha256": "542f55bf1ceb5bcaa7591b7fd04693e9b60891553369f0a6849b1e54776b6fab"
+    },
+    {
+      "path": "scenarios/lease/stdout.txt",
+      "sha256": "21dfd62182e779415d61cf6f3457a9f5468d73b4050425c62af179bf73459f83"
+    },
+    {
+      "path": "scenarios/recover/events.jsonl",
+      "sha256": "930c8f0f3469e99860272e7bde31e978e3c6fe0f4e400e6acb4b82bcb9c8a52e"
+    },
+    {
+      "path": "scenarios/recover/stdout.txt",
+      "sha256": "9f3f0a9698fa98ea3b18499eb24bd36f34b447a47b846922e828930d0b0a8707"
+    },
+    {
+      "path": "scenarios/reload/events.jsonl",
+      "sha256": "9fb9475c4c359e790ba5c8abc559dc6a7d2c2adf5669ec38e171612ec327e421"
+    },
+    {
+      "path": "scenarios/reload/stdout.txt",
+      "sha256": "db768c281ee7a9d204c521cfca8975b72eb4c68b81245648753333189c9cb339"
+    }
+  ],
+  "checks": {
+    "lease": true,
+    "recover": true,
+    "reload": true
+  },
+  "allPassed": true,
+  "stderr": ""
+}

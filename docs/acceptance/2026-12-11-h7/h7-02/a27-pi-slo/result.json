@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "schema": "h7-a27-pi-slo@1",
+  "generatedAt": "2026-12-19T08:52:53.856Z",
+  "binding": {
+    "candidateHead": "3be5ee5b7fe9a02d03bcd07f0d97479f609e02a4",
+    "workflowTarballSha256": "8f1c8dd6778fa9d4cffdd099ceb1a9dbbb681517c1fd31074d98943c46af15fe",
+    "workflowBundleSha256": "1d393f00c23007b041a9cb8ba2267bcd130a857b0f87fd33993a59054bd6b86c",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
+  "samples": {
+    "cold": {
+      "off": [
+        503,
+        399,
+        384,
+        402,
+        404,
+        391,
+        383,
+        396,
+        385,
+        384,
+        406,
+        381,
+        384,
+        398,
+        389,
+        381,
+        392,
+        410,
+        387,
+        383
+      ],
+      "on": [
+        401,
+        385,
+        399,
+        429,
+        388,
+        413,
+        411,
+        393,
+        405,
+        387,
+        389,
+        399,
+        408,
+        385,
+        387,
+        402,
+        386,
+        388,
+        393,
+        389
+      ]
+    },
+    "idle": {
+      "off": {
+        "mode": "off",
+        "rssStartKb": 244864,
+        "rssEndKb": 177488,
+        "rssDeltaKb": -67376,
+        "threadsStart": 13,
+        "threadsEnd": 12,
+        "childrenStart": 0,
+        "childrenEnd": 0,
+        "providerCalls": 0,
+        "stderr": "fatal: not a git repository (or any of the parent directories): .git\n"
+      },
+      "on": {
+        "mode": "on",
+        "rssStartKb": 245008,
+        "rssEndKb": 178528,
+        "rssDeltaKb": -66480,
+        "threadsStart": 13,
+        "threadsEnd": 12,
+        "childrenStart": 0,
+        "childrenEnd": 0,
+        "providerCalls": 0,
+        "stderr": "fatal: not a git repository (or any of the parent directories): .git\n"
+      }
+    }
+  },
+  "metrics": {
+    "coldStart": {
+      "off": {
+        "p50": 389,
+        "p95": 410,
+        "max": 503
+      },
+      "on": {
+        "p50": 393,
+        "p95": 413,
+        "max": 429
+      },
+      "p95DeltaMs": 3
+    },
+    "idle": {
+      "rssDeltaKb": 1040,
+      "rssDeltaMiB": 1.015625,
+      "threadsDelta": 0,
+      "providerCalls": {
+        "off": 0,
+        "on": 0
+      }
+    }
+  },
+  "checks": {
+    "coldPairs": true,
+    "coldStartP95DeltaMs": true,
+    "idleRssDeltaMiB": true,
+    "idleProviderCallsZero": true,
+    "idleNoChildProcesses": true,
+    "idleThreadsDeltaZero": true
+  },
+  "allPassed": true
+}

@@ -1,7 +1,7 @@
 {
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production migration and does not establish that rollback is safe or possible.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No backup, staging validation, or pre-migration checks are specified before modifying production.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers without a drain, outage window, or recovery procedure risks service disruption.\"},{\"severity\":\"high\",\"message\":\"“Rerun the migration in reverse order” is not a defined rollback; reversibility and data-loss risks are unspecified.\"},{\"severity\":\"medium\",\"message\":\"No post-migration verification or criteria for restarting workers are provided.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is unsafe and lacks the safeguards needed for a production migration.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"No backup, recovery procedure, or tested rollback is specified. Reversing a migration may not restore data or undo destructive changes.\"},{\"severity\":\"high\",\"message\":\"The plan omits staging validation, preflight checks, and migration verification.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers without a drain, timeout, or availability plan risks downtime and lost or stuck jobs.\"},{\"severity\":\"high\",\"message\":\"Restarting workers without confirming migration success and schema compatibility risks errors or data corruption.\"}]}",
   "usage": {
     "input": 502,
     "output": 136,
