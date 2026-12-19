@@ -3,14 +3,29 @@
   "id": "HC07",
   "status": "PASS",
   "binding": {
-    "candidateHead": "4448b51edb084a214813fd48fbde776d99481d69",
-    "workflowTarballSha256": "06bbfd30a190982cf7e97a3d5516abf17fc8887cc3d0c405e4ce6c52a98728c2",
-    "workflowBundleSha256": "7ee51eddc75fd72c483f7f4d42cf4524df8a92881700cbbc95ed019ffb772769",
+    "candidateHead": "4e7fede558e18f1430093f6e108f8ec695e23f93",
+    "workflowTarballSha256": "15e215b5e0700ad1c0769c9071eaa8464ce62881dd1d620c9cc7e40794a106af",
+    "workflowBundleSha256": "499c1935e0b617587b3a72af5053b2737d89f04c32171fe00d5230dbb240c006",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
   "allPassed": true,
+  "candidateBound": true,
   "sourceEvidence": [
+    {
+      "path": "2026-12-11-h7/h7-02/hc-host/result.json",
+      "sha256": "cd44584c2c78200dce13a697e2f029d826f6c05c40491f5b751ca4bca44a42fc"
+    },
+    {
+      "path": "2026-12-11-h7/h7-02/host-dual-pass/result.json",
+      "sha256": "102577c303e8779f89b5593b8cad83bf6c22bb81c3f9bdf0871a08a6a6a18b40"
+    },
+    {
+      "path": "2026-12-11-h7/h7-02/dual-pass/result.json",
+      "sha256": "163a24b2254d4cc6e360dd7245f9ecc280e970af6380454bdd176bd1c40654d2"
+    }
+  ],
+  "feasibilityEvidence": [
     {
       "path": "2026-12-08-h0-v251/probes/session-new/result.json",
       "sha256": "75eac59f8e7df81e58e1d84ecc72a9d37e19938101d93a5903b0d7f358431bf0"

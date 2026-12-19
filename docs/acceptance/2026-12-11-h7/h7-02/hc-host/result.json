@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "schema": "h7-hc-host@1",
+  "generatedAt": "2026-12-19T03:29:35.243Z",
+  "binding": {
+    "candidateHead": "4e7fede558e18f1430093f6e108f8ec695e23f93",
+    "workflowTarballSha256": "15e215b5e0700ad1c0769c9071eaa8464ce62881dd1d620c9cc7e40794a106af",
+    "workflowBundleSha256": "499c1935e0b617587b3a72af5053b2737d89f04c32171fe00d5230dbb240c006",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
+  "scenarios": {
+    "guard-block-edit-write-bash": {
+      "ok": true
+    },
+    "parallel-siblings": {
+      "ok": true
+    },
+    "user-bash-fallthrough": {
+      "ok": true
+    },
+    "user-bash-operations-intercept": {
+      "ok": true
+    },
+    "tool-bash-gate-allow": {
+      "ok": true
+    },
+    "tool-bash-gate-deny": {
+      "ok": true
+    },
+    "plan-command-zero-main-turn": {
+      "ok": true
+    },
+    "auto-continue-after-settled": {
+      "ok": true
+    },
+    "no-turn-after-settled": {
+      "ok": true
+    },
+    "settle-continue": {
+      "ok": true
+    },
+    "settle-continue-invalid": {
+      "ok": true
+    },
+    "input-block": {
+      "ok": true
+    },
+    "command-waitforidle": {
+      "ok": true
+    },
+    "session-clone": {
+      "ok": true
+    },
+    "session-new": {
+      "ok": true
+    },
+    "extension-reload": {
+      "ok": true
+    }
+  },
+  "sessions": {
+    "orderA": {
+      "state": {
+        "model": {
+          "id": "faux-1",
+          "name": "Faux 1",
+          "reasoning": false,
+          "contextWindow": 128000,
+          "maxTokens": 8192,
+          "api": "faux",
+          "provider": "faux-h0",
+          "baseUrl": "http://127.0.0.1:1"
+        },
+        "thinkingLevel": "off",
+        "isStreaming": false,
+        "isCompacting": false,
+        "steeringMode": "one-at-a-time",
+        "followUpMode": "one-at-a-time",
+        "sessionId": "01a28c58-fd86-70bc-98e6-2edb72e0d93b",
+        "autoCompactionEnabled": true,
+        "messageCount": 0,
+        "pendingMessageCount": 0
+      },
+      "commandSuccess": true,
+      "stderr": "fatal: not a git repository (or any of the parent directories): .git\n"
+    },
+    "orderB": {
+      "state": {
+        "model": {
+          "id": "faux-1",
+          "name": "Faux 1",
+          "reasoning": false,
+          "contextWindow": 128000,
+          "maxTokens": 8192,
+          "api": "faux",
+          "provider": "faux-h0",
+          "baseUrl": "http://127.0.0.1:1"
+        },
+        "thinkingLevel": "off",
+        "isStreaming": false,
+        "isCompacting": false,
+        "steeringMode": "one-at-a-time",
+        "followUpMode": "one-at-a-time",
+        "sessionId": "01a28c59-00ce-7303-a8a4-ab08b239b4b3",
+        "autoCompactionEnabled": true,
+        "messageCount": 0,
+        "pendingMessageCount": 0
+      },
+      "commandSuccess": true,
+      "stderr": "fatal: not a git repository (or any of the parent directories): .git\n"
+    },
+    "hc02A": {
+      "state": {
+        "model": {
+          "id": "faux-1",
+          "name": "Faux 1",
+          "reasoning": false,
+          "contextWindow": 128000,
+          "maxTokens": 8192,
+          "api": "faux",
+          "provider": "faux-h0",
+          "baseUrl": "http://127.0.0.1:1"
+        },
+        "thinkingLevel": "off",
+        "isStreaming": false,
+        "isCompacting": false,
+        "steeringMode": "one-at-a-time",
+        "followUpMode": "one-at-a-time",
+        "sessionId": "01a28c59-0411-7074-82d4-5362f6fed5d8",
+        "autoCompactionEnabled": true,
+        "messageCount": 0,
+        "pendingMessageCount": 0
+      },
+      "commandSuccess": true
+    },
+    "hc02B": {
+      "state": {
+        "model": {
+          "id": "faux-1",
+          "name": "Faux 1",
+          "reasoning": false,
+          "contextWindow": 128000,
+          "maxTokens": 8192,
+          "api": "faux",
+          "provider": "faux-h0",
+          "baseUrl": "http://127.0.0.1:1"
+        },
+        "thinkingLevel": "off",
+        "isStreaming": false,
+        "isCompacting": false,
+        "steeringMode": "one-at-a-time",
+        "followUpMode": "one-at-a-time",
+        "sessionId": "01a28c59-0755-720f-846f-b3896ccdf606",
+        "autoCompactionEnabled": true,
+        "messageCount": 0,
+        "pendingMessageCount": 0
+      },
+      "commandSuccess": true
+    }
+  },
+  "checks": {
+    "scenarios": true,
+    "hc01Guard": true,
+    "hc04Settle": true,
+    "hc07Sessions": true,
+    "hc02IndependentSessions": true,
+    "hc02CommandsLoaded": true,
+    "hc08LoadOrder": true
+  },
+  "allPassed": true
+}

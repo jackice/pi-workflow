@@ -3,14 +3,29 @@
   "id": "HC10",
   "status": "PASS",
   "binding": {
-    "candidateHead": "4448b51edb084a214813fd48fbde776d99481d69",
-    "workflowTarballSha256": "06bbfd30a190982cf7e97a3d5516abf17fc8887cc3d0c405e4ce6c52a98728c2",
-    "workflowBundleSha256": "7ee51eddc75fd72c483f7f4d42cf4524df8a92881700cbbc95ed019ffb772769",
+    "candidateHead": "4e7fede558e18f1430093f6e108f8ec695e23f93",
+    "workflowTarballSha256": "15e215b5e0700ad1c0769c9071eaa8464ce62881dd1d620c9cc7e40794a106af",
+    "workflowBundleSha256": "499c1935e0b617587b3a72af5053b2737d89f04c32171fe00d5230dbb240c006",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
   "allPassed": true,
+  "candidateBound": true,
   "sourceEvidence": [
+    {
+      "path": "2026-12-11-h7/h7-02/d2-feature/result.json",
+      "sha256": "78a4c57587ee45c12052b0678525a49c59e391f8aef167a4c642a0839753ecdb"
+    },
+    {
+      "path": "2026-12-11-h7/h7-02/d2-bug/result.json",
+      "sha256": "f1fce2c8c1d00ffb6f2847f485cd14084e276df6e952a3a742b945995a841bbf"
+    },
+    {
+      "path": "2026-12-11-h7/h7-02/managed-writing/result.json",
+      "sha256": "7a9d95b6015f58b1d3bdd1c845438760bbd42046204e7e353216fb4c48b80642"
+    }
+  ],
+  "feasibilityEvidence": [
     {
       "path": "2026-12-08-h0-v251/probes/guard-block-edit-write-bash/result.json",
       "sha256": "94cd4e44478a80dae6f170aeb3e33fe1c44e8d49aa91f5ef616001bffed9e82e"
@@ -18,14 +33,6 @@
     {
       "path": "2026-12-10-h2/packed-e2e/result.json",
       "sha256": "0dd7b9f2df9f69db1184f9d5d73503c1d0d884e17fd07643129211a13daf8b7c"
-    },
-    {
-      "path": "2026-12-11-h7/h7-02/d2-feature/result.json",
-      "sha256": "327d67e3283c887ff55a17de034a42c213dbccbe18dd91cbf1c81dbc6bcdc5c8"
-    },
-    {
-      "path": "2026-12-11-h7/h7-02/d2-bug/result.json",
-      "sha256": "58508de50a356520ddbee68573277449dadb5ef8b0b343f237c9ecc15330170f"
     }
   ]
 }

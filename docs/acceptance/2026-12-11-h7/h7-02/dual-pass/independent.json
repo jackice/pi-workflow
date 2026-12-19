@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6.1-sol",
   "role": "independent",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production migration and a reliable rollback procedure.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No preproduction validation or schema compatibility checks are specified before migrating production.\"},{\"severity\":\"high\",\"message\":\"Rollback by reversing migration order is not sufficient: changes may be irreversible or lose data. Define and test explicit rollback steps and backup restoration.\"},{\"severity\":\"high\",\"message\":\"No verified backup or recovery checkpoint is required before production changes.\"},{\"severity\":\"medium\",\"message\":\"Stopping workers does not account for other database writers or in-flight jobs. Define how to drain work and control concurrent writes.\"},{\"severity\":\"medium\",\"message\":\"No migration success criteria, post-migration integrity checks, or health checks gate worker restart.\"},{\"severity\":\"medium\",\"message\":\"No failure-handling procedure specifies what to do if the migration partially completes.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production execution, verification, and reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified. Reversing migration steps may not recover deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal, migration review, or assessment of production locking, runtime, and application compatibility is included.\"},{\"severity\":\"high\",\"message\":\"Stopping workers alone does not ensure all database writers are paused or in-flight transactions have drained.\"},{\"severity\":\"medium\",\"message\":\"No preflight checks, post-migration validation, monitoring, or explicit success and rollback criteria are defined.\"},{\"severity\":\"medium\",\"message\":\"No failure-handling procedure covers partial migration completion or errors during worker restart.\"}]}",
   "usage": {
     "input": 505,
-    "output": 183,
+    "output": 163,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 688,
+    "totalTokens": 668,
     "cost": {
       "input": 0.00101,
-      "output": 0.00183,
+      "output": 0.00163,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.00284,
+      "total": 0.00264,
       "totalFromProvider": false
     }
   },
