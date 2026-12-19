@@ -1,4 +1,5 @@
-import { checkPassed, runCheck, type CheckRunEvidence } from '../evidence/check-runner.ts';
+import { runCheck, type CheckRunEvidence } from '../evidence/check-runner.ts';
+import { greenPassed, redAssertionObserved } from '../evidence/check-report.ts';
 import type { CheckDefinition } from '../evidence/check.ts';
 import { createRegressionBinding, verifyRegressionBinding, type RegressionBinding } from '../evidence/regression.ts';
 import { captureGitBaseline, validateScope } from '../evidence/scope.ts';
@@ -32,15 +33,14 @@ export async function runInlineCoding(input: {
   });
   const red = await runCheck({ definition: input.check, root: input.root });
   if (red.cleanup !== 'confirmed') return { status: 'failed', reasons: ['RED_CLEANUP_UNKNOWN'], binding, red };
-  const redCodes = input.check.redExpectedExitCodes ?? [];
-  if (red.exitCode === null || !redCodes.includes(red.exitCode) || !red.stderr.includes(binding.expectedFailure)) {
+  if (!redAssertionObserved(red, input.check)) {
     return { status: 'failed', reasons: ['RED_ASSERTION_NOT_OBSERVED'], binding, red };
   }
   await input.applyFix();
   const verified = verifyRegressionBinding({ binding, root: input.root, check: input.check, executable: input.executable, envDigest: input.envDigest });
   if (!verified.valid) return { status: 'failed', reasons: [...verified.reasons], binding, red };
   const green = await runCheck({ definition: input.check, root: input.root });
-  if (!checkPassed(green, input.check.expectedExitCodes)) return { status: 'failed', reasons: ['GREEN_NOT_PASSED'], binding, red, green };
+  if (!greenPassed(green, input.check)) return { status: 'failed', reasons: ['GREEN_NOT_PASSED'], binding, red, green };
   const after = captureGitBaseline(input.root);
   const changed = [...new Set([...baseline.changedPaths, ...after.changedPaths])].filter((entry) => !entry.endsWith('.test-output'));
   const scope = validateScope({ allowedPaths: input.allowedPaths, changedPaths: changed });

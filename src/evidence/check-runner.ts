@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { validateCheckDefinition, type CheckDefinition } from './check.ts';
+import { readCheckReport, type CheckReportSummary } from './check-report.ts';
 
 export interface CheckRunEvidence {
   readonly id: string;
@@ -20,6 +21,7 @@ export interface CheckRunEvidence {
   readonly stderr: string;
   readonly stdoutHash: string;
   readonly stderrHash: string;
+  readonly report?: CheckReportSummary | undefined;
 }
 
 const MAX_OUTPUT_BYTES = 1024 * 1024;
@@ -67,6 +69,7 @@ export async function runCheck(input: {
   const executable = resolveExecutable(definition.argv[0] as string, cwd, env.PATH);
   const argv = [executable, ...definition.argv.slice(1)];
   const startedAt = Date.now();
+  const reportExistedBefore = definition.report === undefined ? false : existsSync(path.resolve(cwd, definition.report.path));
   return await new Promise((resolve, reject) => {
     const child = spawn(executable, argv.slice(1), { cwd, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
     let stdout = '';
@@ -95,6 +98,7 @@ export async function runCheck(input: {
       clearTimeout(timer);
       if (killTimer !== undefined) clearTimeout(killTimer);
       const alive = child.pid === undefined ? false : groupAlive(child.pid);
+      const report = definition.report === undefined ? undefined : readCheckReport({ root: cwd, contract: definition.report, startedAt, existedBefore: reportExistedBefore });
       resolve({
         id: randomUUID(),
         checkId: definition.id,
@@ -110,6 +114,7 @@ export async function runCheck(input: {
         stderr,
         stdoutHash: hash(stdout),
         stderrHash: hash(stderr),
+        ...(report === undefined ? {} : { report }),
       });
     });
   });

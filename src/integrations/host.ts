@@ -443,7 +443,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     const recoverProtection = async (binding: { leaseRef?: unknown; claimRef?: unknown; ownerRef?: unknown; requestId?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown } }, evidenceId: string): Promise<{ problems: string[]; claimRecovered: boolean; leaseRecovered: boolean }> => {
       const problems: string[] = [];
       const needsLease = typeof binding.leaseRef === 'string' && binding.leaseRef.length > 0;
-      const needsClaim = typeof binding.claimRef === 'string' && binding.claimRef !== 'non-coding' && binding.workspaceRef !== undefined;
+      const needsClaim = typeof binding.claimRef === 'string' && binding.claimRef !== 'non-coding';
       if (!needsLease && !needsClaim) problems.push('RECOVERY_BINDING_MISSING');
       let claimRecovered = false;
       if (needsClaim) {
@@ -587,9 +587,9 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     const signals = typeof deps.riskSignals === 'function' ? deps.riskSignals(ctx, input) : deps.riskSignals ?? {};
     const { risk } = effectiveRisk(input.riskOverride ?? deps.proposedRisk ?? configuredRisk ?? 'standard', signals);
     const family = playbookId.replace(/-(simple|standard|complex)$/u, '');
-    const playbook = input.playbookId !== undefined
+    const playbook = input.playbookId !== undefined && input.riskOverride === undefined
       ? deps.playbooks.get(input.playbookId) ?? (() => { throw new Error(`playbook not found: ${input.playbookId}`); })()
-      : deps.autoPlaybook === true
+      : deps.autoPlaybook === true || input.riskOverride !== undefined
         ? deps.playbooks.selectVariant({ mode, playbook: family, risk })
         : deps.playbooks.select({ mode, playbookId, risk });
     if (playbook.mode !== mode) throw new Error(`playbook ${playbook.id} belongs to mode ${playbook.mode}`);
@@ -1245,20 +1245,20 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
 
   pi.on('session_shutdown', async (rawEvent) => {
     const reason = (rawEvent as { reason?: unknown } | null)?.reason;
-    if (deps.runtime !== undefined && state.runtime !== undefined) {
-      const runtime = deps.runtime;
-      const currentRuntime = state.runtime;
-      if (reason !== 'reload' && currentRuntime.workspace !== undefined) {
-        try { await runtime.closeWorkspace({ operationId: 'session-shutdown', ref: currentRuntime.workspace.ref }); } catch { /* best effort */ }
-      }
-      try { await runtime.closeOwner({ ownerRef: currentRuntime.ownerRef, token: currentRuntime.owner.token }); } catch { /* best effort */ }
-    }
+    const currentRuntime = state.runtime;
     if (state.controller !== undefined) {
       state.controller.lock.release(state.controller.token);
       state.controller = undefined;
     }
     state.store = undefined;
     state.playbook = undefined;
+    if (deps.runtime !== undefined && currentRuntime !== undefined) {
+      const runtime = deps.runtime;
+      if (reason !== 'reload' && currentRuntime.workspace !== undefined) {
+        try { await runtime.closeWorkspace({ operationId: 'session-shutdown', ref: currentRuntime.workspace.ref }); } catch { /* best effort */ }
+      }
+      try { await runtime.closeOwner({ ownerRef: currentRuntime.ownerRef, token: currentRuntime.owner.token }); } catch { /* best effort */ }
+    }
   });
 
   pi.on('before_agent_start', async (rawEvent, ctx) => {

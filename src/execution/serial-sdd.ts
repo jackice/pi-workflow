@@ -1,4 +1,5 @@
-import { checkPassed, runCheck, type CheckRunEvidence } from '../evidence/check-runner.ts';
+import { runCheck, type CheckRunEvidence } from '../evidence/check-runner.ts';
+import { greenPassed, redAssertionObserved } from '../evidence/check-report.ts';
 import type { CheckDefinition } from '../evidence/check.ts';
 import { captureGitBaseline, committedChangedPaths, validateScope } from '../evidence/scope.ts';
 import { createHash } from 'node:crypto';
@@ -122,8 +123,7 @@ export async function runSerialSdd(input: {
       red = { id: `${entry.task.id}-rebuilt`, checkId: entry.redCheck.id, argv: entry.redCheck.argv, cwd: input.root, startedAt: 0, endedAt: 0, exitCode: rebuilt.exitCode, signal: null, timedOut: false, cleanup: 'confirmed', stdout: '', stderr: rebuilt.stderr, stdoutHash: createHash('sha256').update('').digest('hex'), stderrHash: createHash('sha256').update(rebuilt.stderr).digest('hex') };
     } else {
       red = await runCheckPort(entry.redCheck);
-      if (red.cleanup !== 'confirmed' || red.exitCode === null || !expectedRed.includes(red.exitCode)
-        || !red.stderr.includes(entry.redCheck.regression?.expectedFailure ?? '')) {
+      if (!redAssertionObserved(red, entry.redCheck)) {
         return { status: 'failed', reasons: [`RED_NOT_ASSERTION:${entry.task.id}`], completed, evidence };
       }
     }
@@ -132,7 +132,7 @@ export async function runSerialSdd(input: {
       const greenPhase = await input.ports.implement({ task: entry.task, phase: 'green', round: repair.snapshot().attempts.length + 1 });
       if (greenPhase.cleanup !== 'confirmed') return { status: 'blocked', reasons: [`IMPLEMENT_GREEN_CLEANUP_UNKNOWN:${entry.task.id}`], completed, evidence };
       const green = await runCheckPort(entry.greenCheck);
-      if (!checkPassed(green, entry.greenCheck.expectedExitCodes)) {
+      if (!greenPassed(green, entry.greenCheck)) {
         repair.record({ passed: false, improved: false, failureReason: 'GREEN_NOT_PASSED' });
         const decision = repair.next();
         if (decision.action === 'blocked') return { status: 'blocked', reasons: [`TASK_REPAIR_BLOCKED:${entry.task.id}:${decision.reasons.join(',')}`], completed, evidence };
@@ -156,7 +156,7 @@ export async function runSerialSdd(input: {
   }
 
   const integration = await runCheckPort(input.ports.integrationCheck);
-  if (!checkPassed(integration, input.ports.integrationCheck.expectedExitCodes)) {
+  if (!greenPassed(integration, input.ports.integrationCheck)) {
     return { status: 'failed', reasons: ['INTEGRATION_NOT_PASSED'], completed, evidence };
   }
   const packages = Object.values(evidence).map((entry) => entry.package);

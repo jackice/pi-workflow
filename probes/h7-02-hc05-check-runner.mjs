@@ -1,4 +1,5 @@
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { candidateBinding } from './h7-candidate-binding.mjs';
@@ -19,6 +20,16 @@ try {
   const { runInlineCoding } = await import(path.join(extract, 'package/src/execution/inline-coding.ts'));
   const fixtures = path.join(repo, 'tests/fixtures/checks');
   const copy = (name) => { const dir = mkdtempSync(path.join(tmpdir(), `h7-hc05-${name}-`)); cpSync(path.join(fixtures, name), dir, { recursive: true }); return dir; };
+  const makeRepo = (files) => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'h7-hc05-red-'));
+    for (const [name, content] of Object.entries(files)) writeFileSync(path.join(dir, name), content);
+    execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: dir });
+    execFileSync('git', ['config', 'user.email', 'h7@example.test'], { cwd: dir });
+    execFileSync('git', ['config', 'user.name', 'h7'], { cwd: dir });
+    execFileSync('git', ['add', '-A'], { cwd: dir });
+    execFileSync('git', ['commit', '-qm', 'base'], { cwd: dir });
+    return dir;
+  };
   const checks = {};
   const languages = {};
   const node = copy('node');
@@ -101,6 +112,21 @@ try {
       const skipRed = await runInlineCoding({ root: redFixture, check: skipCheck, expectedCase: 'skip-case', allowedPaths: ['calc.js'], executable: process.execPath, envDigest: 'h7-hc05', applyFix: () => {} });
       languages.redContract = { genuine: genuine.status, genuineReasons: genuine.reasons, compile: compileRed.status, compileReasons: compileRed.reasons, skip: skipRed.status, skipReasons: skipRed.reasons, cleanup: genuine.red?.cleanup === 'confirmed' && compileRed.red?.cleanup === 'confirmed' && skipRed.red?.cleanup === 'confirmed' };
       checks.redContract = genuine.status === 'completed' && compileRed.status === 'failed' && compileRed.reasons.includes('RED_ASSERTION_NOT_OBSERVED') && skipRed.status === 'failed' && skipRed.reasons.includes('RED_ASSERTION_NOT_OBSERVED');
+      const reportFiles = {
+        'calc.js': 'export const add = (a, b) => a - b;\n',
+        'test.mjs': "import assert from 'node:assert/strict';\nimport { mkdirSync, writeFileSync } from 'node:fs';\nimport { add } from './calc.js';\nmkdirSync('.test-output', { recursive: true });\ntry { assert.equal(add(2, 3), 5); writeFileSync('.test-output/red.xml', '<testsuite><testcase classname=\"calc\" name=\"add\"></testcase></testsuite>'); } catch (error) { writeFileSync('.test-output/red.xml', '<testsuite><testcase classname=\"calc\" name=\"add\"><failure message=\"Expected values to be strictly equal\">' + String(error.message).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</failure></testcase></testsuite>'); process.exit(1); }\n",
+      };
+      const reportDir = makeRepo(reportFiles);
+      const reportCheck = { ...assertionCheck, id: 'report-red', report: { format: 'junit', path: '.test-output/red.xml', expectedCase: 'calc.add' } };
+      const reportPass = await runInlineCoding({ root: reportDir, check: reportCheck, expectedCase: 'add-positive', allowedPaths: ['calc.js'], executable: process.execPath, envDigest: 'h7-hc05', applyFix: () => { writeFileSync(path.join(reportDir, 'calc.js'), 'export const add = (a, b) => a + b;\n'); } });
+      rmSync(reportDir, { recursive: true, force: true });
+      const staleDir = makeRepo(reportFiles);
+      mkdirSync(path.join(staleDir, '.test-output'), { recursive: true });
+      writeFileSync(path.join(staleDir, '.test-output', 'red.xml'), '<testsuite><testcase classname="calc" name="add"><failure message="Expected values to be strictly equal">old</failure></testcase></testsuite>');
+      const reportStale = await runInlineCoding({ root: staleDir, check: reportCheck, expectedCase: 'add-positive', allowedPaths: ['calc.js'], executable: process.execPath, envDigest: 'h7-hc05', applyFix: () => {} });
+      rmSync(staleDir, { recursive: true, force: true });
+      languages.reportContract = { pass: reportPass.status, passReasons: reportPass.reasons, stale: reportStale.status, staleReasons: reportStale.reasons, cleanup: reportPass.red?.cleanup === 'confirmed' && reportStale.red?.cleanup === 'confirmed' };
+      checks.reportContract = reportPass.status === 'completed' && reportStale.status === 'failed' && reportStale.reasons.includes('RED_ASSERTION_NOT_OBSERVED');
     } finally {
       rmSync(redFixture, { recursive: true, force: true });
     }

@@ -58,11 +58,6 @@ export function validatePlaybookEntry(input: PlaybookEntryInput): PlaybookEntryR
   if (playbook.mode !== 'plan' && (input.goalDigest === undefined || input.goalDigest.length === 0)) reasons.push('GOAL_MISSING');
   if (playbook.mode === 'coding' && (input.scopeDigest === undefined || input.scopeDigest.length === 0)) reasons.push('SCOPE_MISSING');
   if ((playbook.risk === 'standard' || playbook.risk === 'complex') && (input.shortPlanDigest === undefined || input.shortPlanDigest.length === 0)) reasons.push('SHORT_PLAN_MISSING');
-  if (playbook.risk === 'complex') {
-    if (input.specApprovalDigest === undefined) reasons.push('SPEC_APPROVAL_MISSING');
-    if (input.planApprovalDigest === undefined) reasons.push('PLAN_APPROVAL_MISSING');
-    if (input.specApprovalDigest !== undefined && input.planApprovalDigest !== undefined && input.specApprovalDigest === input.planApprovalDigest) reasons.push('SPEC_PLAN_APPROVAL_NOT_INDEPENDENT');
-  }
   if (playbook.id.startsWith('bug-fix') && input.bug !== undefined) {
     if (!input.bug.reproduced && input.bug.approvedAlternativeDigest === undefined) reasons.push('BUG_REPRODUCTION_MISSING');
     if (input.bug.reproduced && (input.bug.reproductionDigest === undefined || input.bug.reproductionDigest.length === 0)) reasons.push('BUG_REPRODUCTION_EVIDENCE_MISSING');

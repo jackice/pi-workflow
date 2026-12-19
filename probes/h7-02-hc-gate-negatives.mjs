@@ -160,7 +160,7 @@ async function runScenario(scenario) {
       };
     }
     writeFileSync(path.join(scenarioEvidence, 'stdout.txt'), `${stdout}\n---STDERR---\n${stderr}`);
-    return { scenario, checks, allPassed: Object.values(checks).every(Boolean) };
+    return { scenario, checks, allPassed: Object.values(checks).every(Boolean), stderr: stderr.slice(-2000) };
   } finally {
     child.stdin.end();
     await new Promise((done) => { const timer = setTimeout(() => { child.kill('SIGKILL'); done(); }, 2000); child.on('close', () => { clearTimeout(timer); done(); }); });
@@ -195,7 +195,7 @@ try {
     artifacts,
     checks,
     allPassed: Object.values(checks).every(Boolean),
-    stderr: '',
+    stderr: results.map((entry) => entry.stderr ?? '').join('\n').slice(-4000),
   };
   writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
   console.log(JSON.stringify({ checks, allPassed: report.allPassed }, null, 2));

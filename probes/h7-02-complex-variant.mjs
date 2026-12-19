@@ -1,0 +1,135 @@
+import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { candidateBinding } from './h7-candidate-binding.mjs';
+
+const repo = process.cwd();
+const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02/complex-variant');
+mkdirSync(evidence, { recursive: true });
+const candidate = JSON.parse(readFileSync(path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/result.json'), 'utf8'));
+const packagesDir = path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/packages');
+const root = mkdtempSync(path.join(tmpdir(), 'h7-complex-'));
+const sourceNodeModules = {
+  workflow: path.join(repo, 'node_modules'),
+  subagents: path.resolve(repo, '../pi-subagents/node_modules'),
+  gate: path.resolve(repo, '../pi-approval-gate/node_modules'),
+};
+const extractPackage = (name) => {
+  const pkg = candidate.packages[name];
+  const tarball = path.join(packagesDir, pkg.tarball);
+  if (!existsSync(tarball)) throw new Error(`CANDIDATE_TARBALL_MISSING:${name}`);
+  const dest = path.join(root, name);
+  mkdirSync(dest, { recursive: true });
+  execFileSync('tar', ['-xzf', tarball, '-C', dest]);
+  const packageDir = path.join(dest, 'package');
+  if (existsSync(sourceNodeModules[name])) {
+    try { symlinkSync(sourceNodeModules[name], path.join(packageDir, 'node_modules')); } catch { /* best effort */ }
+  }
+  return packageDir;
+};
+const workflowBundle = path.join(extractPackage('workflow'), 'bundle/index.js');
+const subagentsBundle = path.join(extractPackage('subagents'), 'bundle/index.js');
+const gateEntry = path.join(extractPackage('gate'), 'index.ts');
+const h0Probe = path.join(repo, 'probes/h0-host-probe.mjs');
+const piBin = '/Users/jackice/.bun/bin/pi';
+const piAi = '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js';
+const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+
+const agentDir = path.join(root, 'agent');
+const workDir = path.join(root, 'work');
+mkdirSync(agentDir, { recursive: true });
+mkdirSync(workDir, { recursive: true });
+writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ approvalGate: { activity: true } }, null, 2));
+execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: workDir });
+execFileSync('git', ['config', 'user.email', 'h7@example.test'], { cwd: workDir });
+execFileSync('git', ['config', 'user.name', 'h7'], { cwd: workDir });
+writeFileSync(path.join(workDir, 'README.md'), '# fixture\n');
+execFileSync('git', ['add', '-A'], { cwd: workDir });
+execFileSync('git', ['commit', '-qm', 'base'], { cwd: workDir });
+const logFile = path.join(evidence, 'events.jsonl');
+const child = spawn(piBin, [
+  '--agent-dir', agentDir, '--session-id', 'h7-complex', '--session-dir', path.join(agentDir, 'sessions'),
+  '--no-extensions', '-e', h0Probe, '-e', gateEntry, '-e', workflowBundle, '-e', subagentsBundle,
+  '--offline', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files',
+  '--model', 'faux-h0/faux-1', '--mode', 'rpc',
+], {
+  cwd: workDir,
+  env: {
+    ...process.env,
+    PI_CODING_AGENT_DIR: agentDir,
+    H0_FAUX: '1',
+    H0_PI_AI: piAi,
+    H0_LOG: logFile,
+    H0_T0: String(Date.now()),
+    H0_FAUX_RESPONSES: JSON.stringify([{ calls: [{ name: 'workflow', args: { action: 'status' } }] }, 'DONE']),
+  },
+  stdio: ['pipe', 'pipe', 'pipe'],
+});
+let stderr = '';
+child.stderr.on('data', (chunk) => { stderr += chunk; });
+let seq = 0;
+const rpc = (message, timeout = 30000) => new Promise((resolve) => {
+  const id = `complex-${++seq}`;
+  let buffer = '';
+  const timer = setTimeout(() => { child.stdout.off('data', onData); resolve(undefined); }, timeout);
+  const onData = (chunk) => {
+    buffer += chunk;
+    for (const line of buffer.split('\n')) {
+      try {
+        const parsed = JSON.parse(line);
+        if (parsed?.type === 'response' && parsed.id === id) { clearTimeout(timer); child.stdout.off('data', onData); resolve(parsed); return; }
+      } catch { /* partial */ }
+    }
+  };
+  child.stdout.on('data', onData);
+  child.stdin.write(`${JSON.stringify({ id, type: 'prompt', message })}\n`);
+});
+const waitSettled = () => new Promise((resolve) => {
+  const before = (existsSync(logFile) ? readFileSync(logFile, 'utf8').match(/"event":"agent_settled"/g) ?? []).length;
+  const started = Date.now();
+  const timer = setInterval(() => {
+    const now = (existsSync(logFile) ? readFileSync(logFile, 'utf8').match(/"event":"agent_settled"/g) ?? []).length;
+    if (now > before || Date.now() - started > 30000) { clearInterval(timer); resolve(); }
+  }, 200);
+});
+try {
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  const start = await rpc('/workflow start --risk complex implement the feature');
+  await waitSettled();
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  const runsRoot = path.join(agentDir, 'workflows/v2/runs');
+  const runIds = existsSync(runsRoot) ? readdirSync(runsRoot) : [];
+  const runId = runIds[0];
+  const state = runId === undefined ? undefined : JSON.parse(readFileSync(path.join(runsRoot, runId, 'state.json'), 'utf8')).state;
+  const checks = {
+    startAccepted: start?.success === true,
+    runCreated: runId !== undefined,
+    complexRisk: state?.risk === 'complex',
+    complexPlaybook: typeof state?.playbookId === 'string' && state.playbookId.endsWith('-complex'),
+    initialStage: state?.cursor?.stageId === 'discover',
+  };
+  const artifacts = existsSync(logFile) ? [{ path: 'events.jsonl', sha256: sha256File(logFile) }] : [];
+  const report = {
+    version: 1,
+    schema: 'h7-complex-variant@1',
+    generatedAt: new Date().toISOString(),
+    binding: candidateBinding(repo, { workflowLoaded: true }),
+    runId,
+    playbookId: state?.playbookId,
+    risk: state?.risk,
+    stageId: state?.cursor?.stageId,
+    artifacts,
+    checks,
+    allPassed: Object.values(checks).every(Boolean),
+    stderr: stderr.slice(-2000),
+  };
+  writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
+  console.log(JSON.stringify({ checks, allPassed: report.allPassed, playbookId: report.playbookId, risk: report.risk }, null, 2));
+  if (!report.allPassed) process.exitCode = 1;
+} finally {
+  child.stdin.end();
+  await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2000); child.on('close', () => { clearTimeout(timer); resolve(); }); });
+  rmSync(root, { recursive: true, force: true });
+}

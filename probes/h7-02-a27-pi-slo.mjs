@@ -109,6 +109,12 @@ async function stop(proc) {
 }
 
 const cold = { off: [], on: [] };
+const coldLoaded = { off: [], on: [] };
+const workflowLoaded = (logFile) => {
+  const events = existsSync(logFile) ? readFileSync(logFile, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : [];
+  const sessionStart = events.find((event) => event.event === 'session_start');
+  return Array.isArray(sessionStart?.activeTools) && sessionStart.activeTools.includes('workflow');
+};
 for (let pair = 0; pair < 20; pair += 1) {
   const order = pair % 2 === 0 ? ['off', 'on'] : ['on', 'off'];
   for (const mode of order) {
@@ -116,6 +122,7 @@ for (let pair = 0; pair < 20; pair += 1) {
     try {
       const ms = await proc.ready;
       cold[mode].push(ms);
+      coldLoaded[mode].push(workflowLoaded(proc.logFile));
     } finally {
       await stop(proc);
     }
@@ -146,6 +153,7 @@ async function idleSample(mode) {
       childrenStart,
       childrenEnd,
       providerCalls,
+      workflowLoaded: workflowLoaded(proc.logFile),
       stderr: proc.stderr().slice(-1000),
     };
   } finally {
@@ -175,7 +183,8 @@ const checks = {
   idleRssDeltaMiB: idleRssDeltaMiB <= 10,
   idleProviderCallsZero: idleOff.providerCalls === 0 && idleOn.providerCalls === 0,
   idleNoChildProcesses: idleOff.childrenEnd === 0 && idleOn.childrenEnd === 0,
-  idleThreadsDeltaZero: idleThreadsDelta <= 0,
+  idleThreadsDeltaZero: idleThreadsDelta === 0,
+  workflowLoaded: coldLoaded.on.every(Boolean) && coldLoaded.off.every((loaded) => !loaded) && idleOn.workflowLoaded === true && idleOff.workflowLoaded === false,
 };
 const report = {
   version: 1,

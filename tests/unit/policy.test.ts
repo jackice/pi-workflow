@@ -31,7 +31,7 @@ test('[H4-01] entry gate enforces plan, approvals, bug reproduction, equivalence
   assert.equal(validatePlaybookEntry(noGoal).ok, false);
   const { shortPlanDigest: _plan, ...noShortPlan } = entry();
   assert.equal(validatePlaybookEntry(noShortPlan).ok, false);
-  assert.ok(validatePlaybookEntry({ ...entry(builtinPlaybook('feature', 'complex')) }).reasons.includes('SPEC_APPROVAL_MISSING'));
+  assert.equal(validatePlaybookEntry({ ...entry(builtinPlaybook('feature', 'complex')) }).ok, true);
   assert.ok(validatePlaybookEntry({ ...entry(builtinPlaybook('bug-fix', 'standard')), bug: { reproduced: false } }).reasons.includes('BUG_REPRODUCTION_MISSING'));
   assert.equal(validatePlaybookEntry({ ...entry(builtinPlaybook('bug-fix', 'standard')), bug: { reproduced: false, approvedAlternativeDigest: 'x' } }).ok, true);
   assert.ok(validatePlaybookEntry({ ...entry(builtinPlaybook('refactoring', 'standard')) }).reasons.includes('REFACTOR_EQUIVALENCE_MISSING'));

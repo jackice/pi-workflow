@@ -55,7 +55,7 @@ const sourceFor = (id) => {
   if (id === 'A21') return ['2026-12-11-h7/h7-02/d2-feature/result.json'];
   if (id === 'A22') return ['2026-12-11-h7/h7-02/d2-complex/result.json'];
   if (id === 'A23') return ['2026-12-11-h7/h7-02/a23-pack/result.json', '2026-12-11-h7/h7-02/a23-scope/result.json', '2026-12-11-h7/h7-02/d2-bug/result.json'];
-  if (id === 'A24') return ['2026-12-11-h7/h7-02/a24-matrix/result.json', '2026-12-11-h7/h7-02/d2-feature/result.json', '2026-12-11-h7/h7-02/d2-complex/result.json', '2026-12-11-h7/h7-02/d2-bug/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json', '2026-12-11-h7/h7-02/managed-investigation/result.json'];
+  if (id === 'A24') return ['2026-12-11-h7/h7-02/a24-matrix/result.json', '2026-12-11-h7/h7-02/complex-variant/result.json', '2026-12-11-h7/h7-02/d2-feature/result.json', '2026-12-11-h7/h7-02/d2-complex/result.json', '2026-12-11-h7/h7-02/d2-bug/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json', '2026-12-11-h7/h7-02/managed-investigation/result.json'];
   if (id === 'A25') return ['2026-12-11-h5/ui/a25-a35.md', '2026-12-11-h5/ui/result.json'];
   if (id === 'A26') return ['2026-12-11-h5/ui/matrix.md', '2026-12-11-h5/ui/result.json'];
   if (id === 'A27') return ['2026-12-11-h7/h7-02/a27-slo.json', '2026-12-11-h7/h7-02/a27-runtime.json', '2026-12-11-h7/h7-02/a27-pi-slo/result.json', '2026-12-11-h7/h7-02/long-check/result.json', '2026-12-11-h7/h7-02/long-check/evidence.json'];
