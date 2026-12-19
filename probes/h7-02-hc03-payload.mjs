@@ -16,7 +16,7 @@ mkdirSync(project, { recursive: true });
 for (const file of ['auth.json', 'models.json', 'models-store.json']) {
   if (existsSync(path.join(production, file))) cpSync(path.join(production, file), path.join(agentDir, file));
 }
-writeFileSync(path.join(agentDir, 'settings.json'), '{}\n');
+writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ compaction: { keepRecentTokens: 10 } }, null, 2));
 writeFileSync(path.join(project, 'README.md'), '# fixture\n');
 const payloadLog = path.join(evidence, 'payload.jsonl');
 writeFileSync(payloadLog, '');
@@ -28,11 +28,11 @@ const child = spawn('/Users/jackice/.bun/bin/pi', [
   '--session-dir', path.join(agentDir, 'sessions'),
   '--no-extensions',
   '--no-tools',
-  '-e', h2Payload,
-  '-e', h2DocInject,
   '-e', process.env.H7_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js'),
   '-e', process.env.H7_SUBAGENTS_BUNDLE ?? path.join(repo, '../pi-subagents/bundle/index.js'),
   '-e', process.env.H7_GATE_BUNDLE ?? path.join(repo, '../pi-approval-gate/index.ts'),
+  '-e', h2DocInject,
+  '-e', h2Payload,
   '--no-skills',
   '--no-prompt-templates',
   '--no-themes',
@@ -71,15 +71,20 @@ const waitSettled = () => new Promise((resolve) => {
 const rounds = 20;
 let completed = 0;
 let compactSuccess = false;
+let compactResponse;
 try {
   await new Promise((resolve) => setTimeout(resolve, 800));
   for (let index = 1; index <= rounds; index += 1) {
-    const response = await send({ type: 'prompt', message: `round ${index}: reply with the single word OK.` });
+    const filler = index === 1
+      ? ' Filler context for compaction: ' + Array.from({ length: 120 }, (_, entry) => `note-${entry}: idempotency and retry semantics must preserve exactly-once side effects.`).join(' ')
+      : '';
+    const response = await send({ type: 'prompt', message: `round ${index}: reply with the single word OK.${filler}` });
     if (response?.success === true) completed += 1;
     await waitSettled();
   }
   const compact = await send({ type: 'compact', customInstructions: 'compact the conversation' });
   compactSuccess = compact?.success === true;
+  compactResponse = compact;
   await new Promise((resolve) => setTimeout(resolve, 800));
   const after = await send({ type: 'prompt', message: 'after compaction: reply with the single word OK.' });
   if (after?.success === true) completed += 1;
@@ -107,6 +112,7 @@ const report = {
   rounds,
   completed,
   payloadCount: payloads.length,
+  compactResponse,
   checks,
   allPassed: Object.values(checks).every(Boolean),
   stderr: err.slice(-2000),

@@ -101,13 +101,17 @@ export async function runSddFromConfig(input: {
         return { status: 'succeeded', fresh: true, reused: false, cleanup: outcome.cleanup, attempt, schemaDigest, structured };
       },
     };
-    const result = await runFreshReviewer({
+    const runOnce = () => runFreshReviewer({
       packageRef: ref,
       packageDigest: digest,
       kind: 'code',
       delegation,
       verifyPackage: async (packageRef, packageDigest) => verifyReviewPackage(packageRef, packageDigest),
     });
+    let result = await runOnce();
+    for (let attempt = 0; attempt < 2 && result.status !== 'accepted' && (result.reasons ?? []).some((reason) => String(reason).includes('INVALID_REPORT')); attempt += 1) {
+      result = await runOnce();
+    }
     if (result.status !== 'accepted' || result.report === undefined || result.attempt === undefined) {
       return { fresh: result.fresh === true, reused: result.reused === true, cleanup: result.cleanup ?? 'unknown', verdict: 'fail', schemaValid: false, attempt: result.attempt ?? { runId: 'review-rejected', attemptId: 'review-rejected' }, reasons: result.reasons };
     }

@@ -240,6 +240,7 @@ export interface WorkflowHostState {
   todoBridge?: SessionTodoBridge | undefined;
   previousGoal?: string | undefined;
   runtimeRestoreRequired?: boolean | undefined;
+  runtimeAttach?: Promise<void> | undefined;
   reconcileRequired?: boolean | undefined;
 }
 
@@ -316,6 +317,48 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     throw lastError;
   };
 
+  const attachRuntime = async (runDir: string, run: WorkflowRun, ctx: HostContext, store: WorkflowStore): Promise<void> => {
+    const runtimeFile = path.join(runDir, 'runtime.json');
+    if (deps.runtime === undefined || !existsSync(runtimeFile)) {
+      state.runtimeRestoreRequired = run.mode === 'coding' && state.runtime?.workspace === undefined;
+      return;
+    }
+    let openedOwner: HostRuntimeOwner | undefined;
+    let openedOwnerRef: string | undefined;
+    try {
+      const meta = JSON.parse(readFileSync(runtimeFile, 'utf8')) as { ownerRef?: unknown; operationId?: unknown; nonce?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown }; root?: unknown };
+      if (process.env.PI_WORKFLOW_DEBUG === '1') console.error(`[workflow-restore-meta] ${JSON.stringify({ meta, runId: run.id, sessionId: run.sessionId })}`);
+      if (typeof meta.ownerRef === 'string' && typeof meta.operationId === 'string' && typeof meta.nonce === 'string' && meta.operationId === run.id && meta.ownerRef === run.sessionId) {
+        const restoreOwnerRef = meta.ownerRef;
+        const restoreOperationId = meta.operationId;
+        const restoreNonce = meta.nonce;
+        openedOwnerRef = restoreOwnerRef;
+        openedOwner = await withReadyRetry(() => deps.runtime!.openOwner({ ownerRef: restoreOwnerRef, operationId: restoreOperationId, nonce: restoreNonce }));
+        let workspace: HostRuntimeWorkspace | undefined;
+        if (meta.workspaceRef !== null && typeof meta.workspaceRef === 'object' && typeof meta.workspaceRef.workspaceId === 'string' && Number.isInteger(meta.workspaceRef.generation) && typeof meta.root === 'string') {
+          const ref = { workspaceId: meta.workspaceRef.workspaceId, generation: meta.workspaceRef.generation as number };
+          const viewed = await withReadyRetry(() => deps.runtime!.inspectWorkspace({ ref }));
+          if (process.env.PI_WORKFLOW_DEBUG === '1') console.error(`[workflow-restore-workspace] ${JSON.stringify({ viewed, metaRoot: meta.root })}`);
+          if (viewed.state === 'ready' && viewed.root === meta.root) workspace = { ref, root: viewed.root };
+        }
+        if (state.store !== store) {
+          try { await deps.runtime.closeOwner({ ownerRef: restoreOwnerRef, token: openedOwner.token }); } catch { /* best effort */ }
+          return;
+        }
+        state.runtime = { owner: openedOwner, ...(workspace === undefined ? {} : { workspace }), ownerRef: restoreOwnerRef };
+        state.runtimeRestoreRequired = run.mode === 'coding' && state.runtime?.workspace === undefined;
+        render(ctx);
+      }
+    } catch (error) {
+      if (process.env.PI_WORKFLOW_DEBUG === '1') console.error(`[workflow-restore] ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+      if (openedOwner !== undefined && openedOwnerRef !== undefined) {
+        try { await deps.runtime.closeOwner({ ownerRef: openedOwnerRef, token: openedOwner.token }); } catch { /* best effort */ }
+      }
+      state.runtime = undefined;
+      state.runtimeRestoreRequired = run.mode === 'coding';
+    }
+  };
+
   const restoreRun = async (ctx: HostContext): Promise<void> => {
     if (state.store !== undefined) return;
     const runsRoot = path.join(deps.agentDir, 'workflows', 'v2', 'runs');
@@ -338,37 +381,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       state.playbook = playbook;
       state.controller = { lock: new ControllerLock(runDir), token: controller.token, runDir };
       state.runtime = undefined;
-      const runtimeFile = path.join(runDir, 'runtime.json');
-      if (deps.runtime !== undefined && existsSync(runtimeFile)) {
-        let openedOwner: HostRuntimeOwner | undefined;
-        let openedOwnerRef: string | undefined;
-        try {
-          const meta = JSON.parse(readFileSync(runtimeFile, 'utf8')) as { ownerRef?: unknown; operationId?: unknown; nonce?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown }; root?: unknown };
-          if (process.env.PI_WORKFLOW_DEBUG === '1') console.error(`[workflow-restore-meta] ${JSON.stringify({ meta, runId: run.id, sessionId: run.sessionId })}`);
-          if (typeof meta.ownerRef === 'string' && typeof meta.operationId === 'string' && typeof meta.nonce === 'string' && meta.operationId === run.id && meta.ownerRef === run.sessionId) {
-            const restoreOwnerRef = meta.ownerRef;
-            const restoreOperationId = meta.operationId;
-            const restoreNonce = meta.nonce;
-            openedOwnerRef = restoreOwnerRef;
-            openedOwner = await withReadyRetry(() => deps.runtime!.openOwner({ ownerRef: restoreOwnerRef, operationId: restoreOperationId, nonce: restoreNonce }));
-            let workspace: HostRuntimeWorkspace | undefined;
-            if (meta.workspaceRef !== null && typeof meta.workspaceRef === 'object' && typeof meta.workspaceRef.workspaceId === 'string' && Number.isInteger(meta.workspaceRef.generation) && typeof meta.root === 'string') {
-              const ref = { workspaceId: meta.workspaceRef.workspaceId, generation: meta.workspaceRef.generation as number };
-              const viewed = await withReadyRetry(() => deps.runtime!.inspectWorkspace({ ref }));
-              if (process.env.PI_WORKFLOW_DEBUG === '1') console.error(`[workflow-restore-workspace] ${JSON.stringify({ viewed, metaRoot: meta.root })}`);
-              if (viewed.state === 'ready' && viewed.root === meta.root) workspace = { ref, root: viewed.root };
-            }
-            state.runtime = { owner: openedOwner, ...(workspace === undefined ? {} : { workspace }), ownerRef: meta.ownerRef };
-          }
-        } catch (error) {
-          if (process.env.PI_WORKFLOW_DEBUG === '1') console.error(`[workflow-restore] ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
-          if (openedOwner !== undefined && openedOwnerRef !== undefined) {
-            try { await deps.runtime.closeOwner({ ownerRef: openedOwnerRef, token: openedOwner.token }); } catch { /* best effort */ }
-          }
-          state.runtime = undefined;
-        }
-      }
-      state.runtimeRestoreRequired = run.mode === 'coding' && state.runtime?.workspace === undefined;
+      state.runtimeRestoreRequired = run.mode === 'coding';
+      state.runtimeAttach = attachRuntime(runDir, run, ctx, store);
       state.reconcileRequired = pendingReconcileFiles(runDir).length > 0;
       state.gateResults = new GateResultsStore(runDir);
       state.repairFile = path.join(runDir, 'repair.json');

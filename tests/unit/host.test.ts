@@ -1486,6 +1486,7 @@ test('[H7-05] reload restores runtime binding and fails closed when workspace is
 
     const ready = make(runtime('ready'));
     await ready.handlers.get('session_start')?.({}, ctx);
+    await ready.host.state.runtimeAttach;
     assert.equal(ready.host.state.runtime?.workspace?.ref.workspaceId, 'ws-1');
     const taskInput: Record<string, unknown> = { action: 'run', goal: 'g', mode: 'foreground', tasks: [{ agent: 'worker', task: 't' }] };
     assert.equal(ready.handlers.get('tool_call')?.({ toolName: 'task', input: taskInput }, ctx), undefined);
