@@ -92,9 +92,10 @@ const rpcSession = (label, extensions) => new Promise((resolve) => {
   mkdirSync(agentDir, { recursive: true });
   mkdirSync(workDir, { recursive: true });
   writeFileSync(path.join(agentDir, 'settings.json'), '{}\n');
+  const logFile = path.join(agentDir, 'h0.log');
   const child = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agentDir, '--no-extensions', ...extensions.flatMap((entry) => ['-e', entry]), '--offline', '--no-session', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', 'faux-h0/faux-1', '--mode', 'rpc'], {
     cwd: workDir,
-    env: { ...process.env, H0_FAUX: '1', H0_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', PI_CODING_AGENT_DIR: agentDir },
+    env: { ...process.env, H0_FAUX: '1', H0_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', PI_CODING_AGENT_DIR: agentDir, H0_LOG: logFile },
     stdio: ['pipe', 'pipe', 'pipe'],
   });
   let out = '';
@@ -122,7 +123,9 @@ const rpcSession = (label, extensions) => new Promise((resolve) => {
     const command = await send({ id: 'cmd-1', type: 'prompt', message: '/workflow status' });
     child.stdin.end();
     await new Promise((done) => { const timer = setTimeout(() => { child.kill('SIGKILL'); done(); }, 2000); child.on('close', () => { clearTimeout(timer); done(); }); });
-    resolve({ label, state: state?.success === true ? state.data : undefined, commandSuccess: command?.success === true, stderr: err.slice(-2000) });
+    const events = existsSync(logFile) ? readFileSync(logFile, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : [];
+    const sessionStart = events.find((event) => event.event === 'session_start');
+    resolve({ label, state: state?.success === true ? state.data : undefined, commandSuccess: command?.success === true, activeTools: sessionStart?.activeTools, stderr: err.slice(-2000) });
   }, 800);
 });
 const h0Probe = path.join(repo, 'probes/h0-host-probe.mjs');
@@ -210,6 +213,18 @@ const activeReload = () => new Promise((resolve) => {
 });
 const orderA = await rpcSession('orderA', [h0Probe, gateEntry, workflowBundle, subagentsBundle]);
 const orderB = await rpcSession('orderB', [h0Probe, workflowBundle, subagentsBundle, gateEntry]);
+const todoEntry = path.join(extractPackage('todo'), 'index.ts');
+const orderC = await rpcSession('orderC', [
+  h0Probe,
+  path.resolve(repo, '../hashline/index.ts'),
+  path.resolve(repo, '../pi-tool-ui/src/index.ts'),
+  path.resolve(repo, '../pi-lsp/src/index.ts'),
+  path.resolve(repo, '../pi-dap/src/index.ts'),
+  todoEntry,
+  gateEntry,
+  workflowBundle,
+  subagentsBundle,
+]);
 const hc02A = await rpcSession('hc02A', [h0Probe, workflowBundle, subagentsBundle, gateEntry]);
 const hc02B = await rpcSession('hc02B', [h0Probe, workflowBundle, subagentsBundle, gateEntry]);
 const hc07Active = await activeReload();
@@ -223,7 +238,11 @@ const checks = {
   hc02IndependentSessions: hc02A.state?.sessionId !== undefined && hc02B.state?.sessionId !== undefined && hc02A.state.sessionId !== hc02B.state.sessionId,
   hc02CommandsLoaded: hc02A.commandSuccess === true && hc02B.commandSuccess === true,
   hc08LoadOrder: orderA.state?.sessionId !== undefined && orderB.state?.sessionId !== undefined && orderA.commandSuccess === true && orderB.commandSuccess === true
-    && !/Failed to load extension/u.test(orderA.stderr) && !/Failed to load extension/u.test(orderB.stderr),
+    && !/Failed to load extension/u.test(orderA.stderr) && !/Failed to load extension/u.test(orderB.stderr)
+    && Array.isArray(orderA.activeTools) && orderA.activeTools.includes('workflow') && orderA.activeTools.includes('task') && orderA.activeTools.includes('bash')
+    && Array.isArray(orderB.activeTools) && orderB.activeTools.length === orderA.activeTools.length && orderB.activeTools.every((tool) => orderA.activeTools.includes(tool))
+    && orderC.state?.sessionId !== undefined && orderC.commandSuccess === true && !/Failed to load extension/u.test(orderC.stderr)
+    && Array.isArray(orderC.activeTools) && orderC.activeTools.includes('workflow') && orderC.activeTools.includes('task') && orderC.activeTools.includes('bash'),
 };
 const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 const artifacts = [];
@@ -244,7 +263,7 @@ const report = {
   binding: candidateBinding(repo),
   artifacts,
   scenarios: scenarioResults,
-  sessions: { orderA: { state: orderA.state, commandSuccess: orderA.commandSuccess, stderr: orderA.stderr }, orderB: { state: orderB.state, commandSuccess: orderB.commandSuccess, stderr: orderB.stderr }, hc02A: { state: hc02A.state, commandSuccess: hc02A.commandSuccess }, hc02B: { state: hc02B.state, commandSuccess: hc02B.commandSuccess }, hc07Active },
+  sessions: { orderA: { state: orderA.state, commandSuccess: orderA.commandSuccess, activeTools: orderA.activeTools, stderr: orderA.stderr }, orderB: { state: orderB.state, commandSuccess: orderB.commandSuccess, activeTools: orderB.activeTools, stderr: orderB.stderr }, orderC: { state: orderC.state, commandSuccess: orderC.commandSuccess, activeTools: orderC.activeTools, stderr: orderC.stderr }, hc02A: { state: hc02A.state, commandSuccess: hc02A.commandSuccess }, hc02B: { state: hc02B.state, commandSuccess: hc02B.commandSuccess }, hc07Active },
   checks,
   allPassed: Object.values(checks).every(Boolean),
 };

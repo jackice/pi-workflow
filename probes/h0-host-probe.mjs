@@ -90,7 +90,10 @@ export default async function h0HostProbe(pi) {
         summary.outcome = payload?.outcome;
         summary.entries = payload?.entries?.length ?? 0;
       }
-      if (event === 'session_start') summary.sessionId = ctx?.sessionManager?.getSessionId?.();
+      if (event === 'session_start') {
+        summary.sessionId = ctx?.sessionManager?.getSessionId?.();
+        if (typeof pi.getActiveTools === 'function') summary.activeTools = pi.getActiveTools();
+      }
       log(event, summary);
       if (event === 'agent_before_settle' && process.env.H0_SETTLE_CONTINUE === '1' && !settleContinued) {
         settleContinued = true;

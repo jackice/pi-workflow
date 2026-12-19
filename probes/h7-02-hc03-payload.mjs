@@ -1,4 +1,5 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { candidateBinding } from './h7-candidate-binding.mjs';
@@ -108,6 +109,7 @@ const report = {
   schema: 'h7-hc03@1',
   generatedAt: new Date().toISOString(),
   binding: candidateBinding(repo),
+  payloadLog: { path: 'payload.jsonl', sha256: createHash('sha256').update(readFileSync(payloadLog)).digest('hex') },
   model,
   rounds,
   completed,

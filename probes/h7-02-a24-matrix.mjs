@@ -1,6 +1,7 @@
-import { spawnSync } from 'node:child_process';
+import { spawnSync, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { bundledWorkflowsV2, registryManagedDefaults } from '../src/playbooks/defaults-v2.ts';
 import { PlaybookRegistry } from '../src/playbooks/schema.ts';
@@ -47,6 +48,11 @@ const autoCases = [
   ['review this changeset', 'review'],
   ['translate this to French', 'translate'],
   ['hello there', 'chat'],
+  ['please explain this error without changing code', 'chat'],
+  ['修复 parser 崩溃', 'bug-fix'],
+  ['write a README for the parser', 'writing'],
+  ['investigate the parser failure', 'investigation'],
+  ['add support for a new parser feature', 'feature'],
 ];
 const autoRouting = autoCases.map(([goal, expected]) => ({ goal, expected, actual: autoWorkflowId(goal), pass: autoWorkflowId(goal) === expected }));
 const routingResults = ['openai-codex-gpt-6-luna.json', 'openai-codex-gpt-6-1-sol.json'].map((name) => {
@@ -57,6 +63,59 @@ const routingResults = ['openai-codex-gpt-6-luna.json', 'openai-codex-gpt-6-1-so
 const testFiles = ['tests/unit/workflow-catalog-v2.test.ts', 'tests/unit/registry-v2.test.ts', 'tests/unit/playbooks.test.ts', 'tests/unit/policy.test.ts', 'tests/unit/host.test.ts'];
 const testRun = spawnSync(process.execPath, ['--test', '--test-reporter=spec', ...testFiles], { cwd: repo, encoding: 'utf8', timeout: 180_000, maxBuffer: 16 * 1024 * 1024 });
 writeFileSync(path.join(evidence, 'tests.log'), `${testRun.stdout ?? ''}\n${testRun.stderr ?? ''}`);
+const candidateTarball = path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/packages', candidate.packages.workflow.tarball);
+const extractRoot = mkdtempSync(path.join(tmpdir(), 'h7-a24-candidate-'));
+let fauxFixtures;
+try {
+  mkdirSync(extractRoot, { recursive: true });
+  execFileSync('tar', ['-xzf', candidateTarball, '-C', extractRoot]);
+  const { runInlineCoding } = await import(path.join(extractRoot, 'package/src/execution/inline-coding.ts'));
+  const { parseReviewReport } = await import(path.join(extractRoot, 'package/src/evidence/review-schema.ts'));
+  const makeRepo = (files) => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'h7-a24-fixture-'));
+    for (const [name, content] of Object.entries(files)) writeFileSync(path.join(dir, name), content);
+    execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: dir });
+    execFileSync('git', ['config', 'user.email', 'h7@example.test'], { cwd: dir });
+    execFileSync('git', ['config', 'user.name', 'h7'], { cwd: dir });
+    execFileSync('git', ['add', '-A'], { cwd: dir });
+    execFileSync('git', ['commit', '-qm', 'base'], { cwd: dir });
+    return dir;
+  };
+  const baseFiles = {
+    'calc.js': 'export const add = (a, b) => a - b;\n',
+    'test.mjs': "import assert from 'node:assert/strict';\nimport { add } from './calc.js';\nassert.equal(add(2, 3), 5);\n",
+  };
+  const refactorCheck = { id: 'refactor-add', argv: [process.execPath, 'test.mjs'], cwd: '.', timeoutMs: 20000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js'], regression: { id: 'add-positive', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] } };
+  const refactorDir = makeRepo(baseFiles);
+  const refactorPass = await runInlineCoding({ root: refactorDir, check: refactorCheck, expectedCase: 'add-positive', allowedPaths: ['calc.js'], executable: process.execPath, envDigest: 'h7-a24', applyFix: () => { writeFileSync(path.join(refactorDir, 'calc.js'), 'export const add = (a, b) => a + b;\n'); } });
+  rmSync(refactorDir, { recursive: true, force: true });
+  const refactorFailDir = makeRepo(baseFiles);
+  const refactorFail = await runInlineCoding({ root: refactorFailDir, check: refactorCheck, expectedCase: 'add-positive', allowedPaths: ['calc.js'], executable: process.execPath, envDigest: 'h7-a24', applyFix: () => {} });
+  rmSync(refactorFailDir, { recursive: true, force: true });
+
+  const perfFiles = {
+    'bench.mjs': "import { latency } from './perf.js';\nif (!(latency() < 50)) { console.error('PERF_TARGET_EXCEEDED'); process.exit(1); }\n",
+    'perf.js': 'export const latency = () => 120;\n',
+  };
+  const perfCheck = { id: 'perf-target', argv: [process.execPath, 'bench.mjs'], cwd: '.', timeoutMs: 20000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'benchmark', phase: 'red-green', dispatchInputs: ['perf.js'], regression: { id: 'perf-target', expectedFailure: 'PERF_TARGET_EXCEEDED', testInputs: ['bench.mjs'] } };
+  const perfDir = makeRepo(perfFiles);
+  const perfPass = await runInlineCoding({ root: perfDir, check: perfCheck, expectedCase: 'perf-target', allowedPaths: ['perf.js'], executable: process.execPath, envDigest: 'h7-a24', applyFix: () => { writeFileSync(path.join(perfDir, 'perf.js'), 'export const latency = () => 10;\n'); } });
+  rmSync(perfDir, { recursive: true, force: true });
+  const perfFailDir = makeRepo(perfFiles);
+  const perfFail = await runInlineCoding({ root: perfFailDir, check: perfCheck, expectedCase: 'perf-target', allowedPaths: ['perf.js'], executable: process.execPath, envDigest: 'h7-a24', applyFix: () => {} });
+  rmSync(perfFailDir, { recursive: true, force: true });
+
+  const reviewPass = parseReviewReport({ version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [] });
+  let reviewInvalid = false;
+  try { parseReviewReport({ version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass', extra: 'pass' }, summary: 'ok', findings: [] }); } catch (error) { reviewInvalid = String(error?.code ?? error?.message ?? error).includes('INVALID_REPORT'); }
+  fauxFixtures = {
+    refactoring: { pass: refactorPass.status, passReasons: refactorPass.reasons, fail: refactorFail.status, failReasons: refactorFail.reasons },
+    performance: { pass: perfPass.status, passReasons: perfPass.reasons, fail: perfFail.status, failReasons: perfFail.reasons },
+    review: { pass: reviewPass.verdict, invalidRejected: reviewInvalid },
+  };
+} finally {
+  rmSync(extractRoot, { recursive: true, force: true });
+}
 const expectedManaged = ['bug-fix', 'feature', 'investigation', 'performance', 'refactoring', 'review', 'writing'];
 const checks = {
   eightWorkflows: workflows.length === 8 && ['chat', 'bug-fix', 'feature', 'investigation', 'performance', 'refactoring', 'review', 'writing'].every((id) => workflows.some((workflow) => workflow.id === id)),
@@ -66,7 +125,11 @@ const checks = {
   autoRoutingValid: autoRouting.every((entry) => entry.pass),
   routingModelsValid: routingResults.every((entry) => entry.total === 64 && entry.passed === 64 && entry.failed === 0 && entry.candidateHead === binding.candidateHead),
   testsPassed: testRun.status === 0,
+  fauxFixtures: fauxFixtures.refactoring.pass === 'completed' && fauxFixtures.refactoring.fail === 'failed' && fauxFixtures.refactoring.failReasons.includes('GREEN_NOT_PASSED')
+    && fauxFixtures.performance.pass === 'completed' && fauxFixtures.performance.fail === 'failed' && fauxFixtures.performance.failReasons.includes('GREEN_NOT_PASSED')
+    && fauxFixtures.review.pass === 'pass' && fauxFixtures.review.invalidRejected === true,
 };
+const artifacts = [{ path: 'tests.log', sha256: sha256File(path.join(evidence, 'tests.log')) }];
 const summary = {
   version: 1,
   schema: 'h7-a24-matrix@1',
@@ -77,7 +140,9 @@ const summary = {
   directSelections,
   autoRouting,
   routingResults,
+  fauxFixtures,
   testFiles,
+  artifacts,
   checks,
   allPassed: Object.values(checks).every(Boolean),
 };

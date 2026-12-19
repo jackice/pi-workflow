@@ -86,6 +86,20 @@ function hashFile(file: string): string {
   return createHash('sha256').update(readFileSync(file)).digest('hex');
 }
 
+function verifyEmbeddedArtifacts(baseDir: string, record: Record<string, unknown>, label: string, blockers: string[]): void {
+  const entries: Array<{ path: unknown; sha256: unknown }> = [];
+  if (Array.isArray(record.artifacts)) {
+    for (const entry of record.artifacts) if (entry !== null && typeof entry === 'object' && !Array.isArray(entry)) entries.push(entry as { path: unknown; sha256: unknown });
+  }
+  if (record.payloadLog !== null && typeof record.payloadLog === 'object' && !Array.isArray(record.payloadLog)) entries.push(record.payloadLog as { path: unknown; sha256: unknown });
+  for (const entry of entries) {
+    if (typeof entry.path !== 'string' || entry.path.includes('..') || path.isAbsolute(entry.path)) { blockers.push(`${label}:ARTIFACT_PATH_UNSAFE`); continue; }
+    const file = path.resolve(baseDir, entry.path);
+    if (!existsSync(file)) { blockers.push(`${label}:ARTIFACT_MISSING:${entry.path}`); continue; }
+    if (typeof entry.sha256 !== 'string' || hashFile(file) !== entry.sha256) blockers.push(`${label}:ARTIFACT_HASH_MISMATCH:${entry.path}`);
+  }
+}
+
 function hasFalseCheck(value: unknown): boolean {
   if (value === null || typeof value !== 'object') return false;
   if (Array.isArray(value)) return value.some(hasFalseCheck);
@@ -227,6 +241,7 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
         reviewers?: unknown; reviewSummary?: unknown;
       };
       if (record.checks !== undefined && hasFalseCheck(record.checks)) blockers.push(`${item.id}:EVIDENCE_CHECKS_FAILED:${evidence.path}`);
+      verifyEmbeddedArtifacts(path.dirname(file), record as unknown as Record<string, unknown>, item.id, blockers);
       if (record.review !== undefined && record.review !== null && typeof record.review === 'object' && typeof record.review.verdict === 'string' && !['pass', 'reviewed', 'READY'].includes(record.review.verdict)) blockers.push(`${item.id}:EVIDENCE_REVIEW_FAILED:${evidence.path}`);
       if (Array.isArray(record.sourceEvidence)) {
         if (record.sourceEvidence.length === 0) blockers.push(`${item.id}:SOURCE_EVIDENCE_EMPTY:${evidence.path}`);
@@ -240,7 +255,9 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
               const sourceBody = JSON.parse(readFileSync(sourceFile, 'utf8'));
               if (!sourcePositive(sourceBody, enforced)) blockers.push(`${item.id}:SOURCE_EVIDENCE_FAILED:${source.path}`);
               if (sourceBody !== null && typeof sourceBody === 'object' && !Array.isArray(sourceBody)) {
-                const sourceRecord = sourceBody as { binding?: { candidateHead?: unknown }; candidateHead?: unknown };
+                const sourceRecord = sourceBody as { binding?: { candidateHead?: unknown; workflowLoaded?: unknown }; candidateHead?: unknown };
+                verifyEmbeddedArtifacts(path.dirname(sourceFile), sourceBody as Record<string, unknown>, `${item.id}:${source.path}`, blockers);
+                if (sourceRecord.binding?.workflowLoaded === false) blockers.push(`${item.id}:SOURCE_EVIDENCE_WORKFLOW_NOT_LOADED:${source.path}`);
                 if (typeof sourceRecord.binding?.candidateHead === 'string' && typeof sourceRecord.candidateHead === 'string' && sourceRecord.binding.candidateHead !== sourceRecord.candidateHead) blockers.push(`${item.id}:SOURCE_EVIDENCE_CANDIDATE_CONFLICT:${source.path}`);
                 const sourceHead = typeof sourceRecord.binding?.candidateHead === 'string' ? sourceRecord.binding.candidateHead : typeof sourceRecord.candidateHead === 'string' ? sourceRecord.candidateHead : undefined;
                 const expectedHead = (input.manifest.environment as { workflowHead?: unknown }).workflowHead;

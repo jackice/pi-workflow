@@ -16,6 +16,7 @@ try {
   const { execFileSync } = await import('node:child_process');
   execFileSync('tar', ['-xzf', tarball, '-C', extract]);
   const { runCheck, checkPassed } = await import(path.join(extract, 'package/src/evidence/check-runner.ts'));
+  const { runInlineCoding } = await import(path.join(extract, 'package/src/execution/inline-coding.ts'));
   const fixtures = path.join(repo, 'tests/fixtures/checks');
   const copy = (name) => { const dir = mkdtempSync(path.join(tmpdir(), `h7-hc05-${name}-`)); cpSync(path.join(fixtures, name), dir, { recursive: true }); return dir; };
   const checks = {};
@@ -81,6 +82,28 @@ try {
     const compileError = await runCheck({ definition: { id: 'compile-error', argv: [process.execPath, '-e', 'throw new Error("compile")'], cwd: '.', timeoutMs: 10000, expectedExitCodes: [0], purpose: 'build', phase: 'green', dispatchInputs: [] }, root: edgeDir });
     languages.compileError = { exit: compileError.exitCode, cleanup: compileError.cleanup };
     checks.compileError = compileError.exitCode !== 0 && compileError.cleanup === 'confirmed';
+    const redFixture = mkdtempSync(path.join(tmpdir(), 'h7-hc05-red-'));
+    try {
+      const { execFileSync: git } = await import('node:child_process');
+      writeFileSync(path.join(redFixture, 'calc.js'), 'export const add = (a, b) => a - b;\n');
+      writeFileSync(path.join(redFixture, 'test.mjs'), "import assert from 'node:assert/strict';\nimport { add } from './calc.js';\nassert.equal(add(2, 3), 5);\n");
+      git('git', ['init', '-q', '-b', 'main'], { cwd: redFixture });
+      git('git', ['config', 'user.email', 'h7@example.test'], { cwd: redFixture });
+      git('git', ['config', 'user.name', 'h7'], { cwd: redFixture });
+      git('git', ['add', '-A'], { cwd: redFixture });
+      git('git', ['commit', '-qm', 'base'], { cwd: redFixture });
+      const assertionCheck = { id: 'assertion-red', argv: [process.execPath, 'test.mjs'], cwd: '.', timeoutMs: 20000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js'], regression: { id: 'add-positive', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] } };
+      const genuine = await runInlineCoding({ root: redFixture, check: assertionCheck, expectedCase: 'add-positive', allowedPaths: ['calc.js'], executable: process.execPath, envDigest: 'h7-hc05', applyFix: () => { writeFileSync(path.join(redFixture, 'calc.js'), 'export const add = (a, b) => a + b;\n'); } });
+      const compileCheck = { ...assertionCheck, id: 'compile-red', argv: [process.execPath, '-e', 'throw new Error("compile")'], regression: { id: 'compile-case', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] } };
+      const compileRed = await runInlineCoding({ root: redFixture, check: compileCheck, expectedCase: 'compile-case', allowedPaths: ['calc.js'], executable: process.execPath, envDigest: 'h7-hc05', applyFix: () => {} });
+      const skipCheck = { ...assertionCheck, id: 'skip-red', argv: [process.execPath, '--test', 'skip.test.mjs'], regression: { id: 'skip-case', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] } };
+      writeFileSync(path.join(redFixture, 'skip.test.mjs'), "import test from 'node:test';\ntest('skipped', { skip: true }, () => {});\n");
+      const skipRed = await runInlineCoding({ root: redFixture, check: skipCheck, expectedCase: 'skip-case', allowedPaths: ['calc.js'], executable: process.execPath, envDigest: 'h7-hc05', applyFix: () => {} });
+      languages.redContract = { genuine: genuine.status, genuineReasons: genuine.reasons, compile: compileRed.status, compileReasons: compileRed.reasons, skip: skipRed.status, skipReasons: skipRed.reasons, cleanup: genuine.red?.cleanup === 'confirmed' && compileRed.red?.cleanup === 'confirmed' && skipRed.red?.cleanup === 'confirmed' };
+      checks.redContract = genuine.status === 'completed' && compileRed.status === 'failed' && compileRed.reasons.includes('RED_ASSERTION_NOT_OBSERVED') && skipRed.status === 'failed' && skipRed.reasons.includes('RED_ASSERTION_NOT_OBSERVED');
+    } finally {
+      rmSync(redFixture, { recursive: true, force: true });
+    }
     writeFileSync(path.join(edgeDir, 'skip.test.mjs'), "import test from 'node:test';\ntest('skipped', { skip: true }, () => {});\ntest('ok', () => {});\n");
     const skip = await runCheck({ definition: { id: 'skip', argv: [process.execPath, '--test', 'skip.test.mjs'], cwd: '.', timeoutMs: 10000, expectedExitCodes: [0], purpose: 'local-test', phase: 'green', dispatchInputs: [] }, root: edgeDir });
     languages.skip = { exit: skip.exitCode, cleanup: skip.cleanup };

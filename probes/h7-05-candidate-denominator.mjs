@@ -36,7 +36,10 @@ const hcIds = Array.from({ length: 10 }, (_, index) => `HC${String(index + 1).pa
 const candidateIds = [...new Set([...h0CandidateIds, ...hcIds, ...vIds])];
 
 const exists = (relative) => existsSync(path.join(docsRoot, relative));
-const refs = (paths) => paths.filter(exists).map((relative) => ({ path: relative, sha256: sha256File(path.join(docsRoot, relative)) }));
+const refs = (paths, required = false) => {
+  if (required) for (const relative of paths) if (!exists(relative)) throw new Error(`SOURCE_EVIDENCE_MISSING:${relative}`);
+  return paths.filter(exists).map((relative) => ({ path: relative, sha256: sha256File(path.join(docsRoot, relative)) }));
+};
 
 const common = [
   '2026-12-11-h5/h5-02-mapping.md',
@@ -55,7 +58,7 @@ const sourceFor = (id) => {
   if (id === 'A24') return ['2026-12-11-h7/h7-02/a24-matrix/result.json', '2026-12-11-h7/h7-02/d2-feature/result.json', '2026-12-11-h7/h7-02/d2-complex/result.json', '2026-12-11-h7/h7-02/d2-bug/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json', '2026-12-11-h7/h7-02/managed-investigation/result.json'];
   if (id === 'A25') return ['2026-12-11-h5/ui/a25-a35.md', '2026-12-11-h5/ui/result.json'];
   if (id === 'A26') return ['2026-12-11-h5/ui/matrix.md', '2026-12-11-h5/ui/result.json'];
-  if (id === 'A27') return ['2026-12-11-h7/h7-02/a27-slo.json', '2026-12-11-h7/h7-02/a27-runtime.json', '2026-12-11-h7/h7-02/long-check/result.json', '2026-12-11-h7/h7-02/long-check/evidence.json'];
+  if (id === 'A27') return ['2026-12-11-h7/h7-02/a27-slo.json', '2026-12-11-h7/h7-02/a27-runtime.json', '2026-12-11-h7/h7-02/a27-pi-slo/result.json', '2026-12-11-h7/h7-02/long-check/result.json', '2026-12-11-h7/h7-02/long-check/evidence.json'];
   if (id === 'A28') return ['2026-12-11-h6/offline-close.json', '2026-12-11-h6/h6-01.md'];
   if (id === 'A29') return ['2026-12-11-h6/h6-02-packed.json', '2026-12-11-h6/h6-02.md'];
   if (id === 'A30') return ['2026-12-11-h7/h7-02/a30-candidate/result.json'];
@@ -65,13 +68,13 @@ const sourceFor = (id) => {
   if (id === 'A35') return ['2026-12-11-h5/projection/result.json', '2026-12-11-h5/ui/a25-a35.md'];
   if (id === 'A36') return ['2026-12-11-h4/fanout-dispatch/result.json', '2026-12-11-h4/h4-04.md'];
   if (id.startsWith('ARC')) return ['2026-12-11-h7/preflight/architecture.json', '2026-12-11-h6/preflight.json'];
-  if (id === 'HC01') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/abnormal/result.json', '2026-12-11-h7/h7-02/host-dual-pass/result.json'];
-  if (id === 'HC02') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/host-dual-pass/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json'];
+  if (id === 'HC01') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/hc-gate-negatives/result.json', '2026-12-11-h7/h7-02/abnormal/result.json', '2026-12-11-h7/h7-02/host-dual-pass/result.json'];
+  if (id === 'HC02') return ['2026-12-11-h7/h7-02/hc02-controls/result.json', '2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/host-dual-pass/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json'];
   if (id === 'HC03') return ['2026-12-11-h7/h7-02/hc03-payload/result.json', '2026-12-11-h7/h7-02/chat-plan/result.json', '2026-12-11-h7/h7-02/long-check/result.json'];
-  if (id === 'HC04') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/long-check/result.json', '2026-12-11-h7/h7-02/abnormal/result.json'];
+  if (id === 'HC04') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/hc-gate-negatives/result.json', '2026-12-11-h7/h7-02/long-check/result.json', '2026-12-11-h7/h7-02/abnormal/result.json'];
   if (id === 'HC05') return ['2026-12-11-h7/h7-02/hc05-check-runner/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json'];
   if (id === 'HC06') return ['2026-12-11-h7/h7-02/d2-feature/result.json', '2026-12-11-h7/h7-02/d2-complex/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json'];
-  if (id === 'HC07') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/host-dual-pass/result.json', '2026-12-11-h7/h7-02/long-check/result.json'];
+  if (id === 'HC07') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/hc-gate-negatives/result.json', '2026-12-11-h7/h7-02/hc02-controls/result.json', '2026-12-11-h7/h7-02/host-dual-pass/result.json', '2026-12-11-h7/h7-02/long-check/result.json'];
   if (id === 'HC08') return ['2026-12-11-h7/h7-02/hc-host/result.json', '2026-12-11-h7/h7-02/a24-matrix/result.json', '2026-12-11-h7/h7-02/host-dual-pass/result.json'];
   if (id === 'HC09') return ['2026-12-11-h7/preflight/architecture.json', '2026-12-11-h7/preflight/h7-01-binding.json', '2026-12-11-h7/preflight/performance.json'];
   if (id === 'HC10') return ['2026-12-11-h7/h7-02/d2-feature/result.json', '2026-12-11-h7/h7-02/d2-bug/result.json', '2026-12-11-h7/h7-02/managed-writing/result.json'];
@@ -133,7 +136,7 @@ const sourceOk = (ref) => {
 };
 for (const id of candidateIds) {
   if (pending.has(id)) continue;
-  const sourceEvidence = refs(sourceFor(id));
+  const sourceEvidence = refs(sourceFor(id), true);
   if (sourceEvidence.length === 0) throw new Error(`NO_SOURCE_EVIDENCE:${id}`);
   const feasibilityEvidence = refs(feasibilityFor(id));
   const hcBound = id.startsWith('HC') ? sourceEvidence.every((entry) => hasCandidateBinding(entry.path)) : true;
