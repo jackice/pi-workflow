@@ -1,13 +1,13 @@
 {
   "binding": {
-    "candidateHead": "4e7fede558e18f1430093f6e108f8ec695e23f93",
-    "workflowTarballSha256": "15e215b5e0700ad1c0769c9071eaa8464ce62881dd1d620c9cc7e40794a106af",
-    "workflowBundleSha256": "499c1935e0b617587b3a72af5053b2737d89f04c32171fe00d5230dbb240c006",
+    "candidateHead": "7dc213bb34d0f0a542b3c7ff62fe7ff8d95e52ac",
+    "workflowTarballSha256": "a3ea21de98ad0e7019dd43dc0f76db117ea3667f1d676aed267c1cda126c3655",
+    "workflowBundleSha256": "c571f8c4f694945a65f8f40c722752940ea0c65ac5c690a4a70b54b334d209d8",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "generatedAt": "2026-12-19T03:42:19.651Z",
+  "generatedAt": "2026-12-19T06:30:03.818Z",
   "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
   "steps": [
     {
@@ -39,12 +39,12 @@
       "name": "advance-4"
     }
   ],
-  "runId": "b8e55718-7b8d-4fee-bf76-aad2e54f814b",
+  "runId": "0a4735e0-c1c4-4e27-8706-bcd5909603f8",
   "state": {
     "version": 1,
-    "id": "b8e55718-7b8d-4fee-bf76-aad2e54f814b",
+    "id": "0a4735e0-c1c4-4e27-8706-bcd5909603f8",
     "sessionId": "h7-managed-investigation",
-    "revision": 6,
+    "revision": 9,
     "status": "completed",
     "mode": "plan",
     "risk": "standard",
@@ -67,7 +67,8 @@
     "budget": {
       "admitted": 0,
       "reserved": 0
-    }
+    },
+    "blockReason": "G5:blocked:DELIVERABLE_NOT_REVIEWED;repair:round-2"
   },
   "artifacts": [
     "1-308598a534e25db305cf80f625ed2d333fbadd96980ade3b049eaf6fc7154648.md"
@@ -80,5 +81,5 @@
     "synthesizeReviewed": true
   },
   "allPassed": true,
-  "stderr": "Warning: No project session found with id 'h7-managed-investigation'; creating a new session with that id.\n"
+  "stderr": "Warning: No project session found with id 'h7-managed-investigation'; creating a new session with that id.\n[workflow-block] bash workflow plan phase only allows read-only tools; bash is blocked\n[workflow-block] task workflow plan phase only allows read-only tools; task is blocked\n"
 }

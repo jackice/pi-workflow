@@ -1,15 +1,217 @@
 {
   "version": 1,
   "schema": "h7-hc-host@1",
-  "generatedAt": "2026-12-19T03:29:35.243Z",
+  "generatedAt": "2026-12-19T06:48:24.880Z",
   "binding": {
-    "candidateHead": "4e7fede558e18f1430093f6e108f8ec695e23f93",
-    "workflowTarballSha256": "15e215b5e0700ad1c0769c9071eaa8464ce62881dd1d620c9cc7e40794a106af",
-    "workflowBundleSha256": "499c1935e0b617587b3a72af5053b2737d89f04c32171fe00d5230dbb240c006",
+    "candidateHead": "7dc213bb34d0f0a542b3c7ff62fe7ff8d95e52ac",
+    "workflowTarballSha256": "a3ea21de98ad0e7019dd43dc0f76db117ea3667f1d676aed267c1cda126c3655",
+    "workflowBundleSha256": "c571f8c4f694945a65f8f40c722752940ea0c65ac5c690a4a70b54b334d209d8",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
+  "artifacts": [
+    {
+      "path": "host-probe.log",
+      "sha256": "3eff9e10f449e7eff169ce767e7c9b53fc60918ae7194d8a2699364ba08c8d95"
+    },
+    {
+      "path": "scenarios/auto-continue-after-settled/events.jsonl",
+      "sha256": "67c1ff6151a33815ca2be3ff200a49093f1fe9c2e24193cdae51724331d14854"
+    },
+    {
+      "path": "scenarios/auto-continue-after-settled/result.json",
+      "sha256": "63d9ceed4209ee908ff4b4fbad3586c0a5c35669f96b6d0f37c3485a993c1c9a"
+    },
+    {
+      "path": "scenarios/auto-continue-after-settled/stdout.txt",
+      "sha256": "683f42794cbb2546558b8dd4da758d9fd2e88be1b9c89cf7661075cd153cd3e0"
+    },
+    {
+      "path": "scenarios/command-waitforidle/events.jsonl",
+      "sha256": "4e46493882a58cc33f2af9ff71cbb4165f996c393240b66a3d8d3e2dafcb5fb5"
+    },
+    {
+      "path": "scenarios/command-waitforidle/result.json",
+      "sha256": "3cb3fbfb555d19bdbb66db81bf3f86c88360e617fb65e4d2ae8f3dc3baeb3ee6"
+    },
+    {
+      "path": "scenarios/command-waitforidle/stdout.txt",
+      "sha256": "99a8066fcc94fe550697d248c577ba90a2256a90c36b2dff4a145aaa3b5092ff"
+    },
+    {
+      "path": "scenarios/extension-reload/events.jsonl",
+      "sha256": "58630fc6acb19a7e1a887c9031a4d78b7bf2266f1a5422c2d12bfbb4d5190056"
+    },
+    {
+      "path": "scenarios/extension-reload/result.json",
+      "sha256": "942c0f859e4c285e5960551dc1e7073c54838f5a6bf9906a31af21d9441099e0"
+    },
+    {
+      "path": "scenarios/extension-reload/stdout.txt",
+      "sha256": "6aa30f145a395c5c3648cdb87d4a3652cce66d742e08cf09d6da6de02d3069f1"
+    },
+    {
+      "path": "scenarios/guard-block-edit-write-bash/events.jsonl",
+      "sha256": "af30bfaebf3dee100230b7420842a2beba58b86855275a59c811cd4eb1884aee"
+    },
+    {
+      "path": "scenarios/guard-block-edit-write-bash/result.json",
+      "sha256": "3a64c86687e5fc34f35259310c1e39cbb2024e894628575b95bddc683e3b8882"
+    },
+    {
+      "path": "scenarios/guard-block-edit-write-bash/stdout.txt",
+      "sha256": "a794a198d656187d889860fa81d3ef67f3008a8ee5b17cac335b2dbe5447c828"
+    },
+    {
+      "path": "scenarios/input-block/events.jsonl",
+      "sha256": "3bd950ec76486b80277f2aa19344d768c81bc13be78672bd4c49ecdc7ecf6880"
+    },
+    {
+      "path": "scenarios/input-block/result.json",
+      "sha256": "2e30142cbe6e93f2b195124fec50cb22f1f6e2d358179826a67da309d76950b5"
+    },
+    {
+      "path": "scenarios/input-block/stdout.txt",
+      "sha256": "5bc4f164e7a052f7fd92fd87007cf81ffd8b3ec0f1539cf9ac0c7793dceaee80"
+    },
+    {
+      "path": "scenarios/no-turn-after-settled/events.jsonl",
+      "sha256": "67df7496ffde37f9ff424dbc4589dc8d5a2ce3d91eaa8d969179efdbd57f2f3e"
+    },
+    {
+      "path": "scenarios/no-turn-after-settled/result.json",
+      "sha256": "54563009e2725f4f160a483c8d3d5c52e425083298d4b699c9dec30fe00c4c8d"
+    },
+    {
+      "path": "scenarios/no-turn-after-settled/stdout.txt",
+      "sha256": "5bc4f164e7a052f7fd92fd87007cf81ffd8b3ec0f1539cf9ac0c7793dceaee80"
+    },
+    {
+      "path": "scenarios/parallel-siblings/events.jsonl",
+      "sha256": "9d4a0a92e1def886893b07a60718fd2d0b45bc8fc7d4cf92abe6029b21f896ad"
+    },
+    {
+      "path": "scenarios/parallel-siblings/result.json",
+      "sha256": "c27657cd557f544844e9c1060803b33917f563f2d63df3c24c150f0086214c74"
+    },
+    {
+      "path": "scenarios/parallel-siblings/stdout.txt",
+      "sha256": "d439f4e978f85129448b83eedaa299dfbfca28f44c2d2eb305f0f65d65a52a98"
+    },
+    {
+      "path": "scenarios/plan-command-zero-main-turn/events.jsonl",
+      "sha256": "a807c795f822be2ab7d3841f3b99e7d35be50b9bd9266b68eae6d580ef40173a"
+    },
+    {
+      "path": "scenarios/plan-command-zero-main-turn/result.json",
+      "sha256": "1536f6086ae420b98980a1070cd0034c43921a2c6d8114810574602d105cca31"
+    },
+    {
+      "path": "scenarios/plan-command-zero-main-turn/stdout.txt",
+      "sha256": "0299efbd065efe1fcc046ae62ba4ff1a4284f2175bbdf2be7d2cff12df3cc3fd"
+    },
+    {
+      "path": "scenarios/session-clone/events.jsonl",
+      "sha256": "ad64df750329a53616e4328e69555f56d92124e5bd27dc1c77ad86314cc05a3a"
+    },
+    {
+      "path": "scenarios/session-clone/result.json",
+      "sha256": "57822941ce04a9b2f4902abf092748b13e8f9f14d66ac3bb32c16e2c79e90cf9"
+    },
+    {
+      "path": "scenarios/session-clone/stdout.txt",
+      "sha256": "ee24c72376c2285feeca3978ff64b81f2947db38212c541e7376032b303a7ad1"
+    },
+    {
+      "path": "scenarios/session-new/events.jsonl",
+      "sha256": "5f7ef76745ada65fe3088f14cc7634145057ca70a805fddff6d64888b2add14e"
+    },
+    {
+      "path": "scenarios/session-new/result.json",
+      "sha256": "d24ac001e38c814dcd027631cc83408de3e1de2e83ac6c3140d4b1a683018985"
+    },
+    {
+      "path": "scenarios/session-new/stdout.txt",
+      "sha256": "1af2fbbc61b36c5621b23c705b878008612e2efa1a0ab9c957ce61899ca47929"
+    },
+    {
+      "path": "scenarios/settle-continue-invalid/events.jsonl",
+      "sha256": "731132c3222662c57ca6946da64e0b6e494e6a6d16d68c9eac61e27200470060"
+    },
+    {
+      "path": "scenarios/settle-continue-invalid/result.json",
+      "sha256": "93d18c0b7366815210b0fae640afd9cd7f39da9ffe5efe7bd4cef4cf61b04125"
+    },
+    {
+      "path": "scenarios/settle-continue-invalid/stdout.txt",
+      "sha256": "af9e334fc815d3e595c30c50e1f699089415e83ca2701e611c4e7b0a9c1c3bc8"
+    },
+    {
+      "path": "scenarios/settle-continue/events.jsonl",
+      "sha256": "ded8de0da97562137d4b52fb7b111958a6f7e76c553157215a9b2324fa4b4be9"
+    },
+    {
+      "path": "scenarios/settle-continue/result.json",
+      "sha256": "4471e9b0ea8294f6a6189a95528948140d14699b971bba48fa175a474692e2c9"
+    },
+    {
+      "path": "scenarios/settle-continue/stdout.txt",
+      "sha256": "683f42794cbb2546558b8dd4da758d9fd2e88be1b9c89cf7661075cd153cd3e0"
+    },
+    {
+      "path": "scenarios/summary.json",
+      "sha256": "905aa0be5beb71a375c7300aa8013dd8800315e634a6b2fbb767e765e5982773"
+    },
+    {
+      "path": "scenarios/tool-bash-gate-allow/events.jsonl",
+      "sha256": "8c28fd111c817cbe5e06d94b89e13edc5cc010bd8b74995d397f73012cbb0476"
+    },
+    {
+      "path": "scenarios/tool-bash-gate-allow/result.json",
+      "sha256": "0d42a158a6ae054d9d9bab4a2cc022628ef02226477358061f76ff82c3896421"
+    },
+    {
+      "path": "scenarios/tool-bash-gate-allow/stdout.txt",
+      "sha256": "f6296a9acc21994dfcd1033c0f1e4d338a5fb78bc375607d673ae0aa84dd64ed"
+    },
+    {
+      "path": "scenarios/tool-bash-gate-deny/events.jsonl",
+      "sha256": "c7ee157ba0888f8acf4a60f4d20b3ce5d9f0ba0e9702323319da2038181f2cd4"
+    },
+    {
+      "path": "scenarios/tool-bash-gate-deny/result.json",
+      "sha256": "4cfe1dceff52da857d49c6f29edf08d4158261946eb5986969ce022725f8b2c9"
+    },
+    {
+      "path": "scenarios/tool-bash-gate-deny/stdout.txt",
+      "sha256": "56263e665eeee6a60c557866bcd20cb9300749fe0a0de9434bda17794b7b2962"
+    },
+    {
+      "path": "scenarios/user-bash-fallthrough/events.jsonl",
+      "sha256": "4e71d0d2f44308d829bf880e5dadea8ac2e1a8337ce4a85869d41753bb7d2327"
+    },
+    {
+      "path": "scenarios/user-bash-fallthrough/result.json",
+      "sha256": "5d1f2c7aec4ba2121cae9886580f43ffb4c2a55b65ae220c2f30331fd867b143"
+    },
+    {
+      "path": "scenarios/user-bash-fallthrough/stdout.txt",
+      "sha256": "54d7f6d4f902161bf5c7a2b7db76a18cd43859bc8846aa94393c9e94e419033b"
+    },
+    {
+      "path": "scenarios/user-bash-operations-intercept/events.jsonl",
+      "sha256": "59168fc4d22918c6566db88a63da30d3a3c07b0e780fcfb2c8b228da187f227c"
+    },
+    {
+      "path": "scenarios/user-bash-operations-intercept/result.json",
+      "sha256": "835bbed1bae87073c2bd80dee4bfc0a206888ab6be19a200afb97642e18b2308"
+    },
+    {
+      "path": "scenarios/user-bash-operations-intercept/stdout.txt",
+      "sha256": "646f89fe8e5b1a5dca227d2276607ff9f29d7694bf66e1abe5a0eef2a5c9e19d"
+    }
+  ],
   "scenarios": {
     "guard-block-edit-write-bash": {
       "ok": true
@@ -78,7 +280,7 @@
         "isCompacting": false,
         "steeringMode": "one-at-a-time",
         "followUpMode": "one-at-a-time",
-        "sessionId": "01a28c58-fd86-70bc-98e6-2edb72e0d93b",
+        "sessionId": "01a28d0e-e94c-7793-80fd-94e80fec0984",
         "autoCompactionEnabled": true,
         "messageCount": 0,
         "pendingMessageCount": 0
@@ -103,7 +305,7 @@
         "isCompacting": false,
         "steeringMode": "one-at-a-time",
         "followUpMode": "one-at-a-time",
-        "sessionId": "01a28c59-00ce-7303-a8a4-ab08b239b4b3",
+        "sessionId": "01a28d0e-eca4-720d-b087-97a122ca2067",
         "autoCompactionEnabled": true,
         "messageCount": 0,
         "pendingMessageCount": 0
@@ -128,7 +330,7 @@
         "isCompacting": false,
         "steeringMode": "one-at-a-time",
         "followUpMode": "one-at-a-time",
-        "sessionId": "01a28c59-0411-7074-82d4-5362f6fed5d8",
+        "sessionId": "01a28d0e-efe0-7000-a1d6-bae00a12a53a",
         "autoCompactionEnabled": true,
         "messageCount": 0,
         "pendingMessageCount": 0
@@ -152,12 +354,40 @@
         "isCompacting": false,
         "steeringMode": "one-at-a-time",
         "followUpMode": "one-at-a-time",
-        "sessionId": "01a28c59-0755-720f-846f-b3896ccdf606",
+        "sessionId": "01a28d0e-f323-71db-913b-e9ae36ac5e02",
         "autoCompactionEnabled": true,
         "messageCount": 0,
         "pendingMessageCount": 0
       },
       "commandSuccess": true
+    },
+    "hc07Active": {
+      "runCount": 1,
+      "runtimeBefore": true,
+      "runtimeFileAfter": true,
+      "runtimeMeta": {
+        "version": 1,
+        "ownerRef": "hc07-active",
+        "operationId": "363083db-9456-49ae-a08f-f7bd4d102cc1",
+        "nonce": "055528e0-a943-4d8d-892e-b93cd37ecf6e",
+        "workspaceRef": {
+          "workspaceId": "c2d71540-be0a-5162-9cbd-b34063476a21",
+          "generation": 1
+        },
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-hc-host-z2WomZ/agent-active/subagents/runtime-v2/worktrees/c2d71540-be0a-5162-9cbd-b34063476a21"
+      },
+      "extensionLoads": 2,
+      "sessionStarts": 2,
+      "reloadShutdown": true,
+      "runtimeRestored": true,
+      "statusBody": {
+        "runId": "363083db-9456-49ae-a08f-f7bd4d102cc1",
+        "runtime": {
+          "workspaceId": "c2d71540-be0a-5162-9cbd-b34063476a21",
+          "generation": 1
+        }
+      },
+      "stderr": "Warning: No project session found with id 'hc07-active'; creating a new session with that id.\nPreparing worktree (detached HEAD ea1e69a)\n[workflow-restore-meta] {\"meta\":{\"version\":1,\"ownerRef\":\"hc07-active\",\"operationId\":\"363083db-9456-49ae-a08f-f7bd4d102cc1\",\"nonce\":\"055528e0-a943-4d8d-892e-b93cd37ecf6e\",\"workspaceRef\":{\"workspaceId\":\"c2d71540-be0a-5162-9cbd-b34063476a21\",\"generation\":1},\"root\":\"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-hc-host-z2WomZ/agent-active/subagents/runtime-v2/worktrees/c2d71540-be0a-5162-9cbd-b34063476a21\"},\"runId\":\"363083db-9456-49ae-a08f-f7bd4d102cc1\",\"sessionId\":\"hc07-active\"}\n[workflow-restore-workspace] {\"viewed\":{\"state\":\"ready\",\"root\":\"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-hc-host-z2WomZ/agent-active/subagents/runtime-v2/worktrees/c2d71540-be0a-5162-9cbd-b34063476a21\",\"claims\":[]},\"metaRoot\":\"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-hc-host-z2WomZ/agent-active/subagents/runtime-v2/worktrees/c2d71540-be0a-5162-9cbd-b34063476a21\"}\n"
     }
   },
   "checks": {
@@ -165,6 +395,7 @@
     "hc01Guard": true,
     "hc04Settle": true,
     "hc07Sessions": true,
+    "hc07ActiveReload": true,
     "hc02IndependentSessions": true,
     "hc02CommandsLoaded": true,
     "hc08LoadOrder": true

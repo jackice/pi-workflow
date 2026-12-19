@@ -13,8 +13,8 @@
         "task-a",
         "task-b"
       ],
-      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-eDoPLs/subagents/runtime-v2/worktrees/ed4f7f5a-2a73-5ad1-8a35-e2ae801c8af4",
-      "resultFile": "result-1797648804614.json",
+      "workspaceRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-ZkPKss/subagents/runtime-v2/worktrees/dbe9fbbd-d642-5062-82e5-58abdfe9ed35",
+      "resultFile": "result-1797660908296.json",
       "result": {
         "status": "completed",
         "reasons": [],
@@ -25,7 +25,7 @@
         "approvals": [
           {
             "kind": "scope",
-            "targetDigest": "7f33960ea29bbb37c1bdfffa18284621c0909ceca4fcda53be94da232e9154b4",
+            "targetDigest": "18ac5e3c7710fbada21df7a72456a9eb6f1dedf4b62c91a3c144f9e3e6c2a462",
             "revision": 1
           },
           {
@@ -55,8 +55,8 @@
               "exitCode": 0
             },
             "package": {
-              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-eDoPLs/workflows/v2/runs/324bea9a-e322-45ca-9a13-7a66185c49fc/sdd-evidence/4de30709-c3f0-469d-b732-7a11cf05a467",
-              "digest": "8cebd76824b5bf7131129528281f4f3e88bc37121d084e72fcc129ed99f30479"
+              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-ZkPKss/workflows/v2/runs/4e515f37-0a8f-433d-b4f6-997afcf7162c/sdd-evidence/2878ebb6-da1f-49d3-8147-f86984287b4d",
+              "digest": "8d16fa00a9a3106f33d439f5444e6d3ff85126c0139696614b798fd472c9c1d2"
             }
           },
           "task-b": {
@@ -69,49 +69,49 @@
               "exitCode": 0
             },
             "package": {
-              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-eDoPLs/workflows/v2/runs/324bea9a-e322-45ca-9a13-7a66185c49fc/sdd-evidence/da8d6e4a-9df8-4880-af9d-bdd617bc5302",
-              "digest": "c970252f091c349733cacb7733f029b896143b20036bff45a68d5766e322bc92"
+              "ref": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-ZkPKss/workflows/v2/runs/4e515f37-0a8f-433d-b4f6-997afcf7162c/sdd-evidence/246ad480-90b0-4600-9047-c2173deab0fe",
+              "digest": "68f15afec76d53af5d2c9e4a79972bcb3936271d06e8927e842863be8e8f7ea5"
             }
           }
         }
       },
       "usage": {
         "mainModel": {
-          "input": 1777,
-          "output": 266,
+          "input": 1797,
+          "output": 366,
           "cacheRead": 3712,
           "cacheWrite": 0,
-          "totalTokens": 5755,
+          "totalTokens": 5875,
           "cost": 0
         },
         "nestedTasks": {
-          "modelRequests": 25,
-          "input": 15633,
-          "output": 6376,
-          "cacheRead": 42880
+          "modelRequests": 26,
+          "input": 12936,
+          "output": 5385,
+          "cacheRead": 44160
         }
       },
-      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-eDoPLs"
+      "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-packed-agent-ZkPKss"
     }
   ],
   "ok": true,
-  "generatedAt": "2026-12-19T02:53:26.159Z",
+  "generatedAt": "2026-12-19T06:15:09.843Z",
   "binding": {
-    "candidateHead": "4e7fede558e18f1430093f6e108f8ec695e23f93",
-    "workflowTarballSha256": "15e215b5e0700ad1c0769c9071eaa8464ce62881dd1d620c9cc7e40794a106af",
-    "workflowBundleSha256": "499c1935e0b617587b3a72af5053b2737d89f04c32171fe00d5230dbb240c006",
+    "candidateHead": "7dc213bb34d0f0a542b3c7ff62fe7ff8d95e52ac",
+    "workflowTarballSha256": "a3ea21de98ad0e7019dd43dc0f76db117ea3667f1d676aed267c1cda126c3655",
+    "workflowBundleSha256": "c571f8c4f694945a65f8f40c722752940ea0c65ac5c690a4a70b54b334d209d8",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
   "builds": {
-    "workflowBundleSha256": "499c1935e0b617587b3a72af5053b2737d89f04c32171fe00d5230dbb240c006",
+    "workflowBundleSha256": "c571f8c4f694945a65f8f40c722752940ea0c65ac5c690a4a70b54b334d209d8",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "approvalGate": "packed"
   },
-  "candidateHead": "d471f5e0f8ed182f87947d66ff387d27b641a697",
+  "candidateHead": "7dc213bb34d0f0a542b3c7ff62fe7ff8d95e52ac",
   "transcripts": {
-    "complex-two-task": "70da96edb1a29c67396cfda8c2511eef58225281a04f237bc3a1ae1912d4b0e7"
+    "complex-two-task": "ff38c0a98bea00eba73f2db065a33dd4eab6191bcd3cebd86084b921f2487459"
   }
 }

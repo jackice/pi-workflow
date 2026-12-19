@@ -1,32 +1,32 @@
-{"ms":119,"event":"extension_load","pid":39876,"cwd":"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-38973-1797650962428/work"}
-{"ms":139,"event":"faux_registered","responses":2}
-{"ms":139,"event":"extension_ready"}
-{"ms":412,"event":"session_start","type":"session_start","reason":"startup","sessionId":"01a28c58-d864-7597-b5ca-22255ad42abe"}
-{"ms":413,"event":"input","text":"Run the command.","source":"interactive"}
-{"ms":413,"event":"before_agent_start","type":"before_agent_start"}
-{"ms":415,"event":"agent_start","type":"agent_start"}
-{"ms":415,"event":"turn_start","type":"turn_start","turnIndex":0}
-{"ms":415,"event":"message_start","type":"message_start","role":"system"}
-{"ms":415,"event":"message_end","type":"message_end","role":"system"}
-{"ms":415,"event":"message_start","type":"message_start","role":"user"}
-{"ms":415,"event":"message_end","type":"message_end","role":"user"}
-{"ms":416,"event":"provider_call","call":1,"pending":2}
-{"ms":417,"event":"message_start","type":"message_start","role":"assistant"}
-{"ms":417,"event":"message_end","type":"message_end","role":"assistant"}
-{"ms":417,"event":"tool_execution_start","type":"tool_execution_start","toolName":"bash","toolCallId":"tool:1797650962568:hqx9ornzzg8","args":{"command":"echo H0_TOOL_BASH > /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-38973-1797650962428/work/tool-bash-marker"}}
-{"ms":418,"event":"tool_call","toolName":"bash","toolCallId":"tool:1797650962568:hqx9ornzzg8","input":{"command":"echo H0_TOOL_BASH > /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-38973-1797650962428/work/tool-bash-marker"}}
-{"ms":423,"event":"tool_result","toolName":"bash","toolCallId":"tool:1797650962568:hqx9ornzzg8","isError":false}
-{"ms":424,"event":"tool_execution_end","type":"tool_execution_end","toolName":"bash","toolCallId":"tool:1797650962568:hqx9ornzzg8","isError":false}
-{"ms":424,"event":"message_start","type":"message_start","role":"toolResult"}
-{"ms":424,"event":"message_end","type":"message_end","role":"toolResult"}
-{"ms":424,"event":"turn_end","type":"turn_end","turnIndex":0,"outcome":"completed","role":"assistant","toolResults":1}
-{"ms":425,"event":"turn_start","type":"turn_start","turnIndex":1}
-{"ms":425,"event":"provider_call","call":2,"pending":1}
-{"ms":425,"event":"message_start","type":"message_start","role":"assistant"}
-{"ms":425,"event":"message_end","type":"message_end","role":"assistant"}
-{"ms":425,"event":"turn_end","type":"turn_end","turnIndex":1,"outcome":"completed","role":"assistant","toolResults":0}
-{"ms":425,"event":"agent_end","type":"agent_end"}
-{"ms":426,"event":"agent_before_settle","type":"agent_before_settle","outcome":"completed","continue":false,"entries":0}
-{"ms":426,"event":"agent_settled","type":"agent_settled","aborted":false}
-{"ms":426,"event":"provider_calls_total","providerCalls":2}
-{"ms":426,"event":"session_shutdown","type":"session_shutdown","reason":"quit"}
+{"ms":133,"event":"extension_load","pid":18226,"cwd":"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-17556-1797662884886/work"}
+{"ms":153,"event":"faux_registered","responses":2}
+{"ms":153,"event":"extension_ready"}
+{"ms":435,"event":"session_start","type":"session_start","reason":"startup","sessionId":"01a28d0e-c48c-76d3-a2c2-1adfba0cc03a"}
+{"ms":436,"event":"input","text":"Run the command.","source":"interactive"}
+{"ms":436,"event":"before_agent_start","type":"before_agent_start"}
+{"ms":438,"event":"agent_start","type":"agent_start"}
+{"ms":438,"event":"turn_start","type":"turn_start","turnIndex":0}
+{"ms":438,"event":"message_start","type":"message_start","role":"system"}
+{"ms":439,"event":"message_end","type":"message_end","role":"system"}
+{"ms":439,"event":"message_start","type":"message_start","role":"user"}
+{"ms":439,"event":"message_end","type":"message_end","role":"user"}
+{"ms":440,"event":"provider_call","call":1,"pending":2}
+{"ms":441,"event":"message_start","type":"message_start","role":"assistant"}
+{"ms":441,"event":"message_end","type":"message_end","role":"assistant"}
+{"ms":441,"event":"tool_execution_start","type":"tool_execution_start","toolName":"bash","toolCallId":"tool:1797662885039:8fkia2qlas","args":{"command":"echo H0_TOOL_BASH > /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-17556-1797662884886/work/tool-bash-marker"}}
+{"ms":442,"event":"tool_call","toolName":"bash","toolCallId":"tool:1797662885039:8fkia2qlas","input":{"command":"echo H0_TOOL_BASH > /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-17556-1797662884886/work/tool-bash-marker"}}
+{"ms":450,"event":"tool_result","toolName":"bash","toolCallId":"tool:1797662885039:8fkia2qlas","isError":false}
+{"ms":450,"event":"tool_execution_end","type":"tool_execution_end","toolName":"bash","toolCallId":"tool:1797662885039:8fkia2qlas","isError":false}
+{"ms":450,"event":"message_start","type":"message_start","role":"toolResult"}
+{"ms":450,"event":"message_end","type":"message_end","role":"toolResult"}
+{"ms":451,"event":"turn_end","type":"turn_end","turnIndex":0,"outcome":"completed","role":"assistant","toolResults":1}
+{"ms":451,"event":"turn_start","type":"turn_start","turnIndex":1}
+{"ms":452,"event":"provider_call","call":2,"pending":1}
+{"ms":452,"event":"message_start","type":"message_start","role":"assistant"}
+{"ms":452,"event":"message_end","type":"message_end","role":"assistant"}
+{"ms":452,"event":"turn_end","type":"turn_end","turnIndex":1,"outcome":"completed","role":"assistant","toolResults":0}
+{"ms":452,"event":"agent_end","type":"agent_end"}
+{"ms":452,"event":"agent_before_settle","type":"agent_before_settle","outcome":"completed","continue":false,"entries":0}
+{"ms":452,"event":"agent_settled","type":"agent_settled","aborted":false}
+{"ms":452,"event":"provider_calls_total","providerCalls":2}
+{"ms":453,"event":"session_shutdown","type":"session_shutdown","reason":"quit"}
