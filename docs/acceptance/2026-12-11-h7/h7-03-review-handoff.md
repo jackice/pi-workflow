@@ -1,4 +1,4 @@
-# H7-03 Review Handoff (candidate 73e700c)
+# H7-03 Review Handoff (candidate 03ed2bb)
 
 ## 目标
 
@@ -7,19 +7,19 @@
 1. H7-01 证据是否绑定候选包与全部 preflight 文件，测试日志是否在候选提交上重生成。
 2. H7 manifest 候选分母是否完整，validator 是否 fail-closed，A23/A24/A27 是否指向候选分母记录。
 3. HC01–HC10 分母是否由候选绑定证据支撑，历史可行性证据是否分离。
-4. H7-02 全部表面是否绑定候选 `73e700c`。
+4. H7-02 全部表面是否绑定候选 `03ed2bb`。
 5. 上一轮 Code/Safety/Spec/Evidence 复审 P1/P2 是否关闭。
 
 ## 范围
 
-- candidate gitHead：`73e700c8cedb7264e60c031313cacd33de2f2428`
+- candidate gitHead：`03ed2bb8cedb7264e60c031313cacd33de2f2428`
 - workflow tarball：`439f0b7be3377f3c57f17931d3c3ec1f4f448ec37be77c1aab2173c4149077b0`
 - workflow bundle：`75c89d2c1ba3d0139ed45fa3678c28597f14e3854eae0af527c782e47390c736`
 - subagents：`b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75`（gitHead `0e26e9c2230ffffd7504f5791fd94cb3df3b94a6`）
 - gate：`3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b`（gitHead `bb4af819f42e4bc11cdc6d7687595b90a377e900`）
 - todo：`82b59e0e4005d4f4119328185f9d57b35d065cf052f912c0896d8ccf7685401d`
 - 证据根：`docs/acceptance/2026-12-11-h7/`
-- 源码冻结于 `73e700c`；证据与 probe 修正随后单独提交（`eaa69d7`）。
+- 源码冻结于 `03ed2bb`；证据与 probe 修正随后单独提交（`eaa69d7`）。
 
 ## 计划依据
 
@@ -42,7 +42,7 @@
 - pi-subagents `npm test`：589/589；`tsc --noEmit`：通过。
 - preflight validator：`ok=true`。
 - candidate validator：仅 `H7-03:NOT_RUN:independent_review_pending`、`A32:NOT_RUN`、`V24:NOT_RUN`。
-- H7-02（均绑定 `73e700c`）：Feature/Bug/Complex completed；Routing 64/64×2；Chat/Plan、Managed Writing/Investigation、Abnormal、Dual/Host Dual/Conflict、Long-check、HC host、hc-gate-negatives、hc02-controls、hc03-payload、hc05-check-runner、hc09-version、complex-variant、a24-matrix、a27-pi-slo 全部 allPassed。
+- H7-02（均绑定 `03ed2bb`）：Feature/Bug/Complex completed；Routing 64/64×2；Chat/Plan、Managed Writing/Investigation、Abnormal、Dual/Host Dual/Conflict、Long-check、HC host、hc-gate-negatives、hc02-controls、hc03-payload、hc05-check-runner、hc09-version、complex-variant、a24-matrix、a27-pi-slo 全部 allPassed。
 - `complex-variant`：`sddRunBlockedAtDiscover=true`。
 - `long-check`：completed，check 305s，usage 已记录。
 - A27：cold p95 delta 3ms，idle RSS delta -0.19MiB，线程 delta 0，provider 0。
