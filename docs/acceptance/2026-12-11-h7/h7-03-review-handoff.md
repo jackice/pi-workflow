@@ -12,14 +12,14 @@
 
 ## 范围
 
-- candidate gitHead：`03ed2bb8cedb7264e60c031313cacd33de2f2428`
-- workflow tarball：`439f0b7be3377f3c57f17931d3c3ec1f4f448ec37be77c1aab2173c4149077b0`
-- workflow bundle：`75c89d2c1ba3d0139ed45fa3678c28597f14e3854eae0af527c782e47390c736`
+- candidate gitHead：`03ed2bb5a4d1593916d64adc67cf77753f0d2b55`
+- workflow tarball：`5ff6d3d6ccadc013984a81c7186ef1e83249d4c15eff2921554a152efd885cfd`
+- workflow bundle：`a6871f9f5a3de3282ef7a0e521a762bc8a2b9cada7f7989759870164b332d895`
 - subagents：`b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75`（gitHead `0e26e9c2230ffffd7504f5791fd94cb3df3b94a6`）
 - gate：`3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b`（gitHead `bb4af819f42e4bc11cdc6d7687595b90a377e900`）
 - todo：`82b59e0e4005d4f4119328185f9d57b35d065cf052f912c0896d8ccf7685401d`
 - 证据根：`docs/acceptance/2026-12-11-h7/`
-- 源码冻结于 `03ed2bb`；证据与 probe 修正随后单独提交（`eaa69d7`）。
+- 源码冻结于 `03ed2bb`；证据与 probe 修正随后单独提交（`780a6cb`）。
 
 ## 计划依据
 
