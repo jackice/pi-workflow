@@ -99,7 +99,7 @@ export async function runComplexSdd(input: ComplexSddInput): Promise<ComplexSddR
   if (!readiness.ok) return { status: 'blocked', reasons: readiness.reasons, completed: [], evidence: {}, readiness };
   const taskInputs: SddTaskInput[] = input.tasks.map((task) => {
     const check = input.checks[task.checkIds[0] as string] as CheckDefinition;
-    return { task, redCheck: { ...check, phase: 'red-green', redExpectedExitCodes: check.redExpectedExitCodes ?? [1] }, greenCheck: { ...check, expectedExitCodes: [0] } };
+    return { task, redCheck: { ...check, phase: 'red-green', redExpectedExitCodes: check.redExpectedExitCodes ?? [1] }, greenCheck: { ...check, phase: 'green', expectedExitCodes: [0] } };
   });
   const run = await runSerialSdd({ root: input.root, tasks: taskInputs, allowedPaths: input.allowedPaths, ports: input.ports });
   return { ...run, readiness };

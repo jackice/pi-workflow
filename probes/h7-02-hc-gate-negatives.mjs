@@ -124,6 +124,17 @@ async function runScenario(scenario) {
         recoverReleased: recovered.recovered?.state === 'released',
         queryAfterClean: recovered.after?.busy === false && recovered.after?.leases?.every((lease) => lease.state === 'released'),
       };
+    } else if (scenario === 'stale') {
+      const stale = await waitFor('stale_completed', 15000);
+      checks = {
+        leaseGranted: granted.grant?.granted === true,
+        released: stale.released?.released === true,
+        secondGranted: stale.secondGranted === true,
+        oldTokenAfterReleaseRejected: stale.oldTokenAfterReleaseRejected === true,
+        wrongTokenRejected: stale.wrongTokenRejected === true,
+        oldRecoveredTokenRejected: stale.oldRecoveredTokenRejected === true,
+        queryAfterClean: stale.after?.busy === false && stale.after?.leases?.every((lease) => lease.state === 'released'),
+      };
     } else if (scenario === 'reload') {
       const reload = await rpc({ type: 'prompt', message: '/h2-reload' });
       const visible = await waitFor('reload_lease_visible', 20000);
@@ -169,7 +180,7 @@ async function runScenario(scenario) {
 
 try {
   const results = [];
-  for (const scenario of ['lease', 'recover', 'reload']) results.push(await runScenario(scenario));
+  for (const scenario of ['lease', 'recover', 'stale', 'reload']) results.push(await runScenario(scenario));
   const artifacts = [];
   const collect = (dir) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -184,6 +195,7 @@ try {
     lease: results.find((entry) => entry.scenario === 'lease')?.allPassed === true,
     recover: results.find((entry) => entry.scenario === 'recover')?.allPassed === true,
     reload: results.find((entry) => entry.scenario === 'reload')?.allPassed === true,
+    stale: results.find((entry) => entry.scenario === 'stale')?.allPassed === true,
   };
   const report = {
     version: 1,

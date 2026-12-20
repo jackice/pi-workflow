@@ -1430,7 +1430,12 @@ test('[H7-05] reconcile requires user confirmation, claim-before-lease order and
     const confirmedCtx = Object.assign({}, ctx as object, { ui: { notify() {}, setStatus() {}, confirm: async () => true } }) as never;
     await commands.get('workflow')?.('reconcile', confirmedCtx);
     assert.deepEqual(recovered, ['claim', 'lease:l1:req-1']);
-    assert.equal(JSON.parse(readFileSync(evidenceFile, 'utf8')).accessBinding.releaseConfirmed, true);
+    const reconciled = JSON.parse(readFileSync(evidenceFile, 'utf8')).accessBinding;
+    assert.equal(reconciled.releaseConfirmed, false);
+    assert.equal(reconciled.reconciled, true);
+    recovered.length = 0;
+    await commands.get('workflow')?.('reconcile', confirmedCtx);
+    assert.deepEqual(recovered, []);
 
     const legacyFile = path.join(checkDir, 'ev-legacy.json');
     writeFileSync(legacyFile, JSON.stringify({ id: 'ev-legacy', checkId: 'legacy', cleanup: 'confirmed', accessBinding: { releaseConfirmed: false } }));

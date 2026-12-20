@@ -54,6 +54,20 @@ export default async function h2GateLeaseDriver(pi) {
         if (stateFile !== undefined) writeFileSync(stateFile, 'granted\n');
         log('lease_granted', { hello, grant: { granted: grant?.granted, leaseId: grant?.leaseId, record: grant?.record } });
         if (process.env.H2_SCENARIO === 'reload') return;
+        if (process.env.H2_SCENARIO === 'stale') {
+          const released = await request('release', { leaseId: grant.leaseId, token: grant.token });
+          let oldTokenAfterReleaseRejected = false;
+          try { await request('release', { leaseId: grant.leaseId, token: grant.token }); } catch { oldTokenAfterReleaseRejected = true; }
+          const second = await request('tryAcquire', { ownerRef: 'h2-probe', requestId: 'h2-request-2' });
+          let wrongTokenRejected = false;
+          try { await request('release', { leaseId: second.leaseId, token: grant.token }); } catch { wrongTokenRejected = true; }
+          const recovered = await request('recoverRelease', { leaseId: second.leaseId, requestId: 'h2-request-2' });
+          let oldRecoveredTokenRejected = false;
+          try { await request('release', { leaseId: second.leaseId, token: second.token }); } catch { oldRecoveredTokenRejected = true; }
+          const after = await request('query');
+          log('stale_completed', { released, secondGranted: second?.granted, recovered, after, oldTokenAfterReleaseRejected, wrongTokenRejected, oldRecoveredTokenRejected });
+          return;
+        }
         if (process.env.H2_SCENARIO === 'recover') {
           const before = await request('query');
           const recovered = await request('recoverRelease', { leaseId: grant.leaseId, requestId: 'h2-request' });

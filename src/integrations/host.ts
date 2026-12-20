@@ -164,8 +164,8 @@ function pendingReconcileFiles(runDir: string | undefined): string[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((name) => name.endsWith('.json')).filter((name) => {
     try {
-      const raw = JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as { accessBinding?: { releaseConfirmed?: unknown } };
-      return raw.accessBinding?.releaseConfirmed === false;
+      const raw = JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as { accessBinding?: { releaseConfirmed?: unknown; reconciled?: unknown } };
+      return raw.accessBinding?.releaseConfirmed === false && raw.accessBinding?.reconciled !== true;
     } catch { return false; }
   });
 }
@@ -477,8 +477,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       const file = path.join(dir, name);
       let raw: Record<string, unknown>;
       try { raw = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>; } catch { continue; }
-      const binding = raw.accessBinding as { leaseRef?: unknown; claimRef?: unknown; ownerRef?: unknown; requestId?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown }; releaseConfirmed?: unknown; cleanupUnconfirmed?: unknown; pendingId?: unknown } | undefined;
-      if (binding === undefined || binding.releaseConfirmed !== false) continue;
+      const binding = raw.accessBinding as { leaseRef?: unknown; claimRef?: unknown; ownerRef?: unknown; requestId?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown }; releaseConfirmed?: unknown; cleanupUnconfirmed?: unknown; pendingId?: unknown; reconciled?: unknown } | undefined;
+      if (binding === undefined || binding.releaseConfirmed !== false || binding.reconciled === true) continue;
       if (checkId !== undefined && raw.checkId !== checkId) continue;
       const evidenceId = String(raw.id ?? name);
       const recordCheckId = String(raw.checkId ?? '');
@@ -488,7 +488,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       }
       const { problems, claimRecovered, leaseRecovered } = await recoverProtection(binding, evidenceId);
       if (problems.length > 0) { failed.push({ evidenceId, checkId: recordCheckId, reason: problems.join(',') }); continue; }
-      raw.accessBinding = { ...binding, releaseConfirmed: true, reconciledAt: Date.now(), ...(leaseRecovered ? { leaseRecovered: true } : {}), ...(claimRecovered ? { claimRecovered: true } : {}) };
+      raw.accessBinding = { ...binding, releaseConfirmed: false, reconciled: true, reconciledAt: Date.now(), ...(leaseRecovered ? { leaseRecovered: true } : {}), ...(claimRecovered ? { claimRecovered: true } : {}) };
       atomicWriteFile(file, `${JSON.stringify(raw, null, 2)}\n`);
       if (typeof binding.pendingId === 'string') rmSync(path.join(dir, `pending-${binding.pendingId}.json`), { force: true });
       recovered.push({ evidenceId, checkId: recordCheckId, leaseRecovered, claimRecovered });
@@ -498,8 +498,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       if (!existsSync(file)) continue;
       let raw: Record<string, unknown>;
       try { raw = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>; } catch { continue; }
-      const binding = raw.accessBinding as { leaseRef?: unknown; claimRef?: unknown; ownerRef?: unknown; requestId?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown }; releaseConfirmed?: unknown; pendingId?: unknown } | undefined;
-      if (binding === undefined || binding.releaseConfirmed !== false) continue;
+      const binding = raw.accessBinding as { leaseRef?: unknown; claimRef?: unknown; ownerRef?: unknown; requestId?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown }; releaseConfirmed?: unknown; pendingId?: unknown; reconciled?: unknown } | undefined;
+      if (binding === undefined || binding.releaseConfirmed !== false || binding.reconciled === true) continue;
       if (checkId !== undefined && raw.checkId !== checkId) continue;
       const evidenceId = String(raw.id ?? name);
       const recordCheckId = String(raw.checkId ?? '');
