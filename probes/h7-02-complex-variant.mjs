@@ -64,7 +64,7 @@ const child = spawn(piBin, [
     H0_PI_AI: piAi,
     H0_LOG: logFile,
     H0_T0: String(Date.now()),
-    H0_FAUX_RESPONSES: JSON.stringify([{ calls: [{ name: 'workflow', args: { action: 'status' } }] }, 'DONE']),
+    H0_FAUX_RESPONSES: JSON.stringify([{ calls: [{ name: 'workflow', args: { action: 'sdd_run', path: '/nonexistent' } }] }, 'DONE']),
   },
   stdio: ['pipe', 'pipe', 'pipe'],
 });
@@ -103,12 +103,22 @@ try {
   const runIds = existsSync(runsRoot) ? readdirSync(runsRoot) : [];
   const runId = runIds[0];
   const state = runId === undefined ? undefined : JSON.parse(readFileSync(path.join(runsRoot, runId, 'state.json'), 'utf8')).state;
+  await rpc('Call the workflow tool exactly once with action "sdd_run" and path "/nonexistent". After it returns, reply DONE.');
+  const settledDeadline = Date.now() + 10000;
+  while (Date.now() < settledDeadline) {
+    const content = existsSync(logFile) ? readFileSync(logFile, 'utf8') : '';
+    if (content.includes('"event":"agent_settled"')) break;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  const events = existsSync(logFile) ? readFileSync(logFile, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : [];
+  const sddResult = events.filter((event) => event.event === 'tool_execution_end' && event.toolName === 'workflow').map((event) => String(event.result?.content?.[0]?.text ?? event.result?.content?.map?.((item) => item.text ?? '').join('') ?? '')).at(-1) ?? '';
   const checks = {
     startAccepted: start?.success === true,
     runCreated: runId !== undefined,
     complexRisk: state?.risk === 'complex',
     complexPlaybook: typeof state?.playbookId === 'string' && state.playbookId.endsWith('-complex'),
     initialStage: state?.cursor?.stageId === 'discover',
+    sddRunBlockedAtDiscover: sddResult.includes('SDD_STAGE_NOT_READY'),
   };
   child.stdin.end();
   await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2000); child.on('close', () => { clearTimeout(timer); resolve(); }); });

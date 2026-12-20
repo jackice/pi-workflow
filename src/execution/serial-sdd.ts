@@ -1,4 +1,4 @@
-import { runCheck, type CheckRunEvidence } from '../evidence/check-runner.ts';
+import type { CheckRunEvidence } from '../evidence/check-runner.ts';
 import { greenPassed, redAssertionObserved } from '../evidence/check-report.ts';
 import type { CheckDefinition } from '../evidence/check.ts';
 import { captureGitBaseline, committedChangedPaths, validateScope } from '../evidence/scope.ts';
@@ -106,7 +106,6 @@ export async function runSerialSdd(input: {
     }
     const redPhase = await input.ports.implement({ task: entry.task, phase: 'red', round: 1 });
     if (redPhase.cleanup !== 'confirmed') return { status: 'blocked', reasons: [`IMPLEMENT_RED_CLEANUP_UNKNOWN:${entry.task.id}`], completed, evidence };
-    const expectedRed = entry.redCheck.redExpectedExitCodes ?? [];
     let red: CheckRunEvidence;
     if (entry.task.dependencies.length > 0 && input.ports.rebuildSuccessorRed !== undefined) {
       const productionFiles: FileSnapshot[] = [];

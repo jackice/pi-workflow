@@ -127,6 +127,8 @@ function readGateChecks(runDir: string): GateCheckEvidence[] {
     expectedExitCodes: raw.definition?.expectedExitCodes,
     ...(raw.accessBinding === undefined ? {} : { accessBinding: raw.accessBinding }),
     ...(raw.deliverableDigest === undefined ? {} : { deliverableDigest: raw.deliverableDigest }),
+    ...(raw.report === undefined ? {} : { report: raw.report }),
+    ...(raw.definition === undefined ? {} : { definition: raw.definition }),
     exitCode: raw.exitCode,
     signal: raw.signal,
     timedOut: raw.timedOut,
@@ -943,6 +945,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         action: { type: 'string' },
         workflowId: { type: 'string' },
         goal: { type: 'string' },
+        tasks: { type: 'array' },
         stageId: { type: 'string' },
         step: { type: 'string' },
         kind: { type: 'string' },
@@ -973,6 +976,23 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       const run = current();
       if (run === undefined) return text('no active workflow', null, true);
       if (action === 'status') return text(JSON.stringify({ run, handoffPending: run.pendingHandoff !== undefined, approvals: state.approvals, scopeAuthorized: state.scopeAuthorized === true, ...(state.runtime === undefined ? {} : { runtime: state.runtime }), reconcileRequired: state.reconcileRequired === true, ...(state.repairLoop === undefined ? {} : { repair: state.repairLoop.snapshot() }) }, null, 2), run);
+      if (action === 'submit_tasks') {
+        const rawTasks = Array.isArray(params.tasks) ? params.tasks : [];
+        if (rawTasks.length === 0) return text('tasks must be a non-empty array', null, true);
+        const tasks: EngineeringTask[] = [];
+        for (const item of rawTasks) {
+          if (item === null || typeof item !== 'object' || Array.isArray(item)) return text('invalid task entry', null, true);
+          const entry = item as Record<string, unknown>;
+          if (typeof entry.id !== 'string' || entry.id.length === 0 || typeof entry.title !== 'string' || typeof entry.briefRef !== 'string' || typeof entry.briefDigest !== 'string'
+            || !Array.isArray(entry.acceptance) || !entry.acceptance.every((value) => typeof value === 'string')
+            || !Array.isArray(entry.dependencies) || !entry.dependencies.every((value) => typeof value === 'string')
+            || !Array.isArray(entry.ownedPaths) || !entry.ownedPaths.every((value) => typeof value === 'string')
+            || !Array.isArray(entry.checkIds) || !entry.checkIds.every((value) => typeof value === 'string')) return text('invalid task fields', null, true);
+          tasks.push({ id: entry.id, title: entry.title, briefRef: entry.briefRef, briefDigest: entry.briefDigest, acceptance: entry.acceptance as string[], dependencies: entry.dependencies as string[], ownedPaths: entry.ownedPaths as string[], checkIds: entry.checkIds as string[], status: 'pending', round: 1, evidenceIds: [] });
+        }
+        try { apply({ type: 'SET_TASKS', tasks }, ctx); } catch (error) { return text(error instanceof Error ? error.message : String(error), null, true); }
+        return text(JSON.stringify({ status: 'tasks_recorded', count: tasks.length, taskIds: tasks.map((task) => task.id) }, null, 2), tasks);
+      }
       if (action === 'submit_scope') {
         if (state.approvalStore === undefined) return text('approvals are unavailable', null, true);
         const content = typeof params.content === 'string' && params.content.trim().length > 0 ? params.content : JSON.stringify({ goal: run.goal, cwd: ctx.cwd, playbookId: run.playbookId });
@@ -1095,6 +1115,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       }
       if (action === 'sdd_prepare' || action === 'sdd_run') {
         if (state.approvalStore === undefined) return text('approvals are unavailable', null, true);
+        if (action === 'sdd_run' && run.risk === 'complex') {
+          const stage = state.playbook?.stages.find((entry) => entry.id === run.cursor.stageId);
+          if (stage?.kind !== 'task-loop') return text('SDD_STAGE_NOT_READY: complex run must pass spec/plan gates before sdd_run', null, true);
+        }
         const configPath = resolveSddPath(ctx, params.path);
         let config: SddHostConfig;
         try { config = readSddConfig(configPath); } catch (error) { return text(`SDD_CONFIG_INVALID: ${error instanceof Error ? error.message : String(error)}`, null, true); }
@@ -1107,7 +1131,6 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         if (ctx.executeTool === undefined) return text('SDD_EXECUTION_UNAVAILABLE: nested task tool required', null, true);
         if (run.mode !== 'coding') return text('SDD_MODE_INVALID: sdd_run requires coding mode', null, true);
         if (!['ready', 'running', 'waiting_approval'].includes(run.status)) return text(`SDD_STATUS_INVALID: ${run.status}`, null, true);
-        if (run.playbookId.endsWith('-complex') && run.cursor.stageId !== 'implement') return text('SDD_STAGE_NOT_READY: complex run must pass spec/plan gates before sdd_run', null, true);
         if (state.runtime?.workspace === undefined) return text('SDD_WORKSPACE_REQUIRED: managed workspace missing', null, true);
         if (path.resolve(config.root) !== path.resolve(state.runtime.workspace.root)) return text(`SDD_ROOT_MISMATCH: config ${config.root} != workspace ${state.runtime.workspace.root}`, null, true);
         const prepared = ensureSddApprovals(run, config);
@@ -1509,7 +1532,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
         if (definitions.length === 0) { blockHandoff('CHECK_MANIFEST_MISSING'); return; }
         for (const definition of definitions) {
           const latestCheck = readGateChecks(runDir).filter((check) => check.checkId === definition.id && check.phase === 'integration').at(-1);
-          const passing = latestCheck !== undefined && (latestCheck.expectedExitCodes ?? [0]).includes(latestCheck.exitCode ?? -1) && latestCheck.cleanup === 'confirmed' && !latestCheck.timedOut && latestCheck.signal === null && latestCheck.accessBinding?.releaseConfirmed === true && latestCheck.deliverableDigest === deliverableDigestFor(run.id);
+          const passing = latestCheck !== undefined && greenPassed({ cleanup: latestCheck.cleanup, timedOut: latestCheck.timedOut, signal: latestCheck.signal, exitCode: latestCheck.exitCode, stderr: '', report: latestCheck.report }, definition) && latestCheck.accessBinding?.releaseConfirmed === true && latestCheck.deliverableDigest === deliverableDigestFor(run.id);
           if (passing) continue;
           try {
             const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });
@@ -1559,14 +1582,18 @@ Managed workflow activated. Available workflows: ${catalog}`,
         };
       };
       const derivedReview: GateContext['review'] = evidence.review ?? reviewForDraft(stageDeliverable);
-      const specReview = evidence.specReview ?? reviewForDraft(state.drafts?.get(`${run.id}:spec`));
-      const planReview = evidence.planReview ?? reviewForDraft(state.drafts?.get(`${run.id}:plan`));
+      const specDraft = state.drafts?.list().find((artifact) => artifact.id.startsWith(`${run.id}:`) && artifact.kind === 'spec');
+      const planDraft = state.drafts?.list().find((artifact) => artifact.id.startsWith(`${run.id}:`) && artifact.kind === 'plan');
+      const specReview = evidence.specReview ?? reviewForDraft(specDraft);
+      const planReview = evidence.planReview ?? reviewForDraft(planDraft);
+      let declaredChecks = 0;
+      try { declaredChecks = Object.keys(readCheckDefinitions(deps.agentDir)).length; } catch { declaredChecks = 0; }
       const currentStage = state.playbook.stages.find((stage) => stage.id === run.cursor.stageId);
       const gate = evaluateTransitionGates({
         playbook: state.playbook,
         currentStageId: run.cursor.stageId,
         nextStageId: next.id,
-        context: { ...evidence, checks, tasks: run.tasks, ...(currentStage === undefined ? {} : { stage: { kind: currentStage.kind, ...('target' in currentStage && typeof currentStage.target === 'string' ? { target: currentStage.target } : {}) } }), ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), ...(deliverable === undefined || deliverableState === undefined ? {} : { deliverable: { digest: deliverable.digest, state: deliverableState } }), ...(derivedReview === undefined ? {} : { review: derivedReview }), ...(specReview === undefined ? {} : { specReview }), ...(planReview === undefined ? {} : { planReview }), run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
+        context: { ...evidence, checks, tasks: run.tasks, declaredChecks, ...(currentStage === undefined ? {} : { stage: { kind: currentStage.kind, ...('target' in currentStage && typeof currentStage.target === 'string' ? { target: currentStage.target } : {}) } }), ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), ...(deliverable === undefined || deliverableState === undefined ? {} : { deliverable: { digest: deliverable.digest, state: deliverableState } }), ...(derivedReview === undefined ? {} : { review: derivedReview }), ...(specReview === undefined ? {} : { specReview }), ...(planReview === undefined ? {} : { planReview }), run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
       });
       state.gateResults.save({ runRevision: run.revision, results: gate.results });
       if (!gate.ok) {
@@ -1628,7 +1655,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
         }
         for (const definition of definitions) {
           const candidate = latest(definition.id);
-          const passing = candidate !== undefined && (candidate.expectedExitCodes ?? [0]).includes(candidate.exitCode ?? -1) && candidate.cleanup === 'confirmed' && !candidate.timedOut && candidate.signal === null && candidate.accessBinding?.releaseConfirmed === true && candidate.deliverableDigest === deliverableDigestFor(run.id);
+          const passing = candidate !== undefined && greenPassed({ cleanup: candidate.cleanup, timedOut: candidate.timedOut, signal: candidate.signal, exitCode: candidate.exitCode, stderr: '', report: candidate.report }, definition) && candidate.accessBinding?.releaseConfirmed === true && candidate.deliverableDigest === deliverableDigestFor(run.id);
           if (passing) continue;
           try {
             const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });

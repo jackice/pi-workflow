@@ -86,6 +86,7 @@ export type WorkflowEvent =
   | { type: 'CONSUME_HANDOFF'; requestId: string; stageId: string; step: string; expectedRevision?: number }
   | { type: 'ABANDON_HANDOFF'; requestId: string; expectedRevision?: number }
   | { type: 'BLOCK'; reason: string; expectedRevision?: number }
+  | { type: 'SET_TASKS'; tasks: readonly EngineeringTask[]; expectedRevision?: number }
   | { type: 'COMPLETE'; evidenceIds: readonly string[]; completionProof: CompletionProof; expectedRevision?: number };
 
 export interface Effect {
@@ -287,6 +288,12 @@ export function reduce(run: WorkflowRun, event: WorkflowEvent): { run: WorkflowR
       transition(run, 'blocked');
       if (event.reason.trim().length === 0) throw new InvalidTransitionError('INVALID_TRANSITION', 'block reason is required');
       return { run: { ...nextRevision(run), status: 'blocked', blockReason: event.reason }, effects: [] };
+    }
+    case 'SET_TASKS': {
+      if (!Array.isArray(event.tasks) || event.tasks.length === 0) throw new InvalidTransitionError('INVALID_TRANSITION', 'tasks must be non-empty');
+      const ids = new Set(event.tasks.map((task) => task.id));
+      if (ids.size !== event.tasks.length) throw new InvalidTransitionError('INVALID_TRANSITION', 'task ids must be unique');
+      return { run: { ...nextRevision(run), tasks: [...event.tasks] }, effects: [] };
     }
     case 'COMPLETE': {
       if (event.evidenceIds.length === 0) throw new InvalidTransitionError('INVALID_TRANSITION', 'completion requires evidence');

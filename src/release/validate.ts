@@ -257,19 +257,24 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
               const sourceBody = JSON.parse(readFileSync(sourceFile, 'utf8'));
               if (!sourcePositive(sourceBody, enforced)) blockers.push(`${item.id}:SOURCE_EVIDENCE_FAILED:${source.path}`);
               if (sourceBody !== null && typeof sourceBody === 'object' && !Array.isArray(sourceBody)) {
-                const sourceRecord = sourceBody as { binding?: { candidateHead?: unknown; workflowLoaded?: unknown; workflowBundleSha256?: unknown; subagentsBundleSha256?: unknown; gateSha256?: unknown; workflowTarballSha256?: unknown }; candidateHead?: unknown };
+                const sourceRecord = sourceBody as { binding?: { candidateHead?: unknown; workflowLoaded?: unknown; workflowBundleSha256?: unknown; subagentsBundleSha256?: unknown; gateSha256?: unknown; workflowTarballSha256?: unknown }; builds?: { workflowBundleSha256?: unknown; subagentsBundleSha256?: unknown; gateBundleSha256?: unknown }; candidateHead?: unknown; workflowTarballSha256?: unknown };
                 verifyEmbeddedArtifacts(path.dirname(sourceFile), input.docsRoot, sourceBody as Record<string, unknown>, `${item.id}:${source.path}`, blockers);
                 if (sourceRecord.binding?.workflowLoaded === false) blockers.push(`${item.id}:SOURCE_EVIDENCE_WORKFLOW_NOT_LOADED:${source.path}`);
                 if (typeof sourceRecord.binding?.candidateHead === 'string' && typeof sourceRecord.candidateHead === 'string' && sourceRecord.binding.candidateHead !== sourceRecord.candidateHead) blockers.push(`${item.id}:SOURCE_EVIDENCE_CANDIDATE_CONFLICT:${source.path}`);
                 const sourceHead = typeof sourceRecord.binding?.candidateHead === 'string' ? sourceRecord.binding.candidateHead : typeof sourceRecord.candidateHead === 'string' ? sourceRecord.candidateHead : undefined;
                 const sourceEnv = input.manifest.environment as { workflowHead?: unknown; bundles?: { workflow?: unknown; subagents?: unknown; gate?: unknown }; candidate?: { workflow?: { sha256?: unknown } } };
                 if (sourceHead !== undefined && typeof sourceEnv.workflowHead === 'string' && sourceHead !== sourceEnv.workflowHead) blockers.push(`${item.id}:SOURCE_EVIDENCE_CANDIDATE_MISMATCH:${source.path}`);
-                if (sourceHead !== undefined && sourceRecord.binding !== undefined) {
-                  if (typeof sourceRecord.binding.workflowBundleSha256 !== 'string') blockers.push(`${item.id}:SOURCE_EVIDENCE_BUNDLE_MISSING:${source.path}`);
-                  else if (typeof sourceEnv.bundles?.workflow === 'string' && sourceRecord.binding.workflowBundleSha256 !== sourceEnv.bundles.workflow) blockers.push(`${item.id}:SOURCE_EVIDENCE_BUNDLE_MISMATCH:${source.path}`);
-                  if (typeof sourceRecord.binding.subagentsBundleSha256 === 'string' && typeof sourceEnv.bundles?.subagents === 'string' && sourceRecord.binding.subagentsBundleSha256 !== sourceEnv.bundles.subagents) blockers.push(`${item.id}:SOURCE_EVIDENCE_SUBAGENTS_MISMATCH:${source.path}`);
-                  if (typeof sourceRecord.binding.gateSha256 === 'string' && typeof sourceEnv.bundles?.gate === 'string' && sourceRecord.binding.gateSha256 !== sourceEnv.bundles.gate) blockers.push(`${item.id}:SOURCE_EVIDENCE_GATE_MISMATCH:${source.path}`);
-                  if (typeof sourceRecord.binding.workflowTarballSha256 === 'string' && typeof sourceEnv.candidate?.workflow?.sha256 === 'string' && sourceRecord.binding.workflowTarballSha256 !== sourceEnv.candidate.workflow.sha256) blockers.push(`${item.id}:SOURCE_EVIDENCE_TARBALL_MISMATCH:${source.path}`);
+                if (sourceHead !== undefined) {
+                  const workflowBundle = typeof sourceRecord.binding?.workflowBundleSha256 === 'string' ? sourceRecord.binding.workflowBundleSha256 : typeof sourceRecord.builds?.workflowBundleSha256 === 'string' ? sourceRecord.builds.workflowBundleSha256 : undefined;
+                  const subagentsBundle = typeof sourceRecord.binding?.subagentsBundleSha256 === 'string' ? sourceRecord.binding.subagentsBundleSha256 : typeof sourceRecord.builds?.subagentsBundleSha256 === 'string' ? sourceRecord.builds.subagentsBundleSha256 : undefined;
+                  const gateBundle = typeof sourceRecord.binding?.gateSha256 === 'string' ? sourceRecord.binding.gateSha256 : typeof sourceRecord.builds?.gateBundleSha256 === 'string' ? sourceRecord.builds.gateBundleSha256 : undefined;
+                  const workflowTarball = typeof sourceRecord.binding?.workflowTarballSha256 === 'string' ? sourceRecord.binding.workflowTarballSha256 : typeof sourceRecord.workflowTarballSha256 === 'string' ? sourceRecord.workflowTarballSha256 : undefined;
+                  if (workflowBundle === undefined) blockers.push(`${item.id}:SOURCE_EVIDENCE_BUNDLE_MISSING:${source.path}`);
+                  else if (typeof sourceEnv.bundles?.workflow === 'string' && workflowBundle !== sourceEnv.bundles.workflow) blockers.push(`${item.id}:SOURCE_EVIDENCE_BUNDLE_MISMATCH:${source.path}`);
+                  if (subagentsBundle !== undefined && typeof sourceEnv.bundles?.subagents === 'string' && subagentsBundle !== sourceEnv.bundles.subagents) blockers.push(`${item.id}:SOURCE_EVIDENCE_SUBAGENTS_MISMATCH:${source.path}`);
+                  if (gateBundle !== undefined && typeof sourceEnv.bundles?.gate === 'string' && gateBundle !== sourceEnv.bundles.gate) blockers.push(`${item.id}:SOURCE_EVIDENCE_GATE_MISMATCH:${source.path}`);
+                  if (workflowTarball === undefined) blockers.push(`${item.id}:SOURCE_EVIDENCE_TARBALL_MISSING:${source.path}`);
+                  else if (typeof sourceEnv.candidate?.workflow?.sha256 === 'string' && workflowTarball !== sourceEnv.candidate.workflow.sha256) blockers.push(`${item.id}:SOURCE_EVIDENCE_TARBALL_MISMATCH:${source.path}`);
                 }
               }
             } catch { blockers.push(`${item.id}:SOURCE_EVIDENCE_INVALID_JSON:${source.path}`); }

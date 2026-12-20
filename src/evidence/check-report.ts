@@ -182,7 +182,10 @@ export function readCheckReport(input: {
   } catch (error) {
     return { format: input.contract.format, path: input.contract.path, digest: '', stale: input.existedBefore, cases: [], parseError: `REPORT_READ_FAILED:${error instanceof Error ? error.message : String(error)}` };
   }
-  const afterMtimeMs = statSync(file).mtimeMs;
+  let afterMtimeMs: number;
+  try { afterMtimeMs = statSync(file).mtimeMs; } catch (error) {
+    return { format: input.contract.format, path: input.contract.path, digest: '', stale: true, cases: [], parseError: `REPORT_STAT_FAILED:${error instanceof Error ? error.message : String(error)}` };
+  }
   const stale = input.beforeMtimeMs !== undefined ? afterMtimeMs <= input.beforeMtimeMs : afterMtimeMs < input.startedAt;
   return parseCheckReport({ contract: input.contract, content, stale });
 }

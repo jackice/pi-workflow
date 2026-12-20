@@ -1,4 +1,6 @@
 import type { EngineeringTask, WorkflowRun } from './reducer.ts';
+import type { CheckDefinition } from '../evidence/check.ts';
+import { greenPassed, type CheckReportSummary } from '../evidence/check-report.ts';
 
 export type GateId = 'G0' | 'G1' | 'G2' | 'G3' | 'G4' | 'G5';
 export type GateStatus = 'pass' | 'fail' | 'blocked' | 'not_applicable';
@@ -15,6 +17,8 @@ export interface GateCheckEvidence {
   readonly timedOut: boolean;
   readonly cleanup: 'confirmed' | 'unknown';
   readonly assertionFailure?: boolean | undefined;
+  readonly report?: CheckReportSummary | undefined;
+  readonly definition?: CheckDefinition | undefined;
 }
 
 export interface GateReviewEvidence {
@@ -60,6 +64,7 @@ export interface GateContext {
   readonly finalReview?: GateReviewEvidence | undefined;
   readonly pendingHandoffs?: number | undefined;
   readonly unknownExecutions?: number | undefined;
+  readonly declaredChecks?: number | undefined;
 }
 
 export interface GateResult {
@@ -74,7 +79,11 @@ const blocked = (gate: GateId, ...reasons: string[]): GateResult => ({ gate, sta
 const failed = (gate: GateId, ...reasons: string[]): GateResult => ({ gate, status: 'fail', reasons });
 
 function checkPassed(evidence: GateCheckEvidence | undefined): boolean {
-  if (evidence === undefined || evidence.cleanup !== 'confirmed' || evidence.timedOut || evidence.signal !== null || evidence.exitCode === null) return false;
+  if (evidence === undefined) return false;
+  if (evidence.definition?.report !== undefined) {
+    return greenPassed({ cleanup: evidence.cleanup, timedOut: evidence.timedOut, signal: evidence.signal, exitCode: evidence.exitCode, stderr: '', report: evidence.report }, evidence.definition);
+  }
+  if (evidence.cleanup !== 'confirmed' || evidence.timedOut || evidence.signal !== null || evidence.exitCode === null) return false;
   return (evidence.expectedExitCodes ?? [0]).includes(evidence.exitCode);
 }
 
@@ -150,7 +159,7 @@ export function evaluateGate(gate: GateId, context: GateContext): GateResult {
       const reasons = reviewValid(review, 'code');
       if (review.digest !== approval || review.currentDigest !== approval) reasons.push('PLAN_DIGEST_MISMATCH');
       if ((context.tasks ?? []).length === 0) reasons.push('TASKS_MISSING');
-      if (context.checks.length === 0) reasons.push('CHECKS_MISSING');
+      if (context.checks.length === 0 && (context.declaredChecks ?? 0) === 0) reasons.push('CHECKS_MISSING');
       if (context.scope === undefined) reasons.push('SCOPE_MISSING');
       return reasons.length === 0 ? pass('G2') : failed('G2', ...reasons);
     }
