@@ -19,8 +19,8 @@
 
 - workflow 单测 245/245、tsc 通过；subagents 589/589
 - H7-02 全量 `8596471` 重跑通过；candidate validator 仅 `H7-03/A32/V24 NOT_RUN`
-- A27 真实 Pi：cold p95 delta 2ms、idle RSS delta -0.78MiB、线程 delta 0、provider 0
-- HC05 含三 fixture Red 报告契约 + Red 负测 + 冻结测试输入篡改负测
+- A27 真实 Pi：cold p95 delta 14ms（off p95 405 / on p95 419）、idle RSS delta 0.3125MiB（+320KB）、线程 delta 0、provider 0
+- HC05 含 node/python/rust/java/go 与 Red 报告契约、Red 负测、reportContract；冻结测试输入篡改负测位于 serial-sdd 单测与 a23-scope
 - 最近修复：移除生产 `runH2E2E` 自动修复夹具；Serial SDD 接入 `RegressionBinding`；SDD managed-check 持久化 `definition`；G3 检查拒绝 `releaseConfirmed:false`；报告路径拒绝 symlink/root 逃逸与超限前读取；Complex `sdd_run` 按 risk+stage 门禁。
 
 ## 未关闭/需重点审查
