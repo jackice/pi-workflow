@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is unsafe and lacks essential safeguards for a production migration.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"Running the migration directly against production without backups, validation, or a tested deployment procedure risks data loss or an outage.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers without a drain, timeout, or availability plan may cause service disruption and leave jobs unprocessed.\"},{\"severity\":\"high\",\"message\":\"Rollback by rerunning the migration in reverse order is not guaranteed to restore data or application compatibility; define and test a recovery strategy before deployment.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is unsafe and lacks the checks and safeguards needed for a production migration.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"No backup, preflight validation, or recovery procedure is specified before changing production.\"},{\"severity\":\"high\",\"message\":\"Running the migration directly against production without staging validation, maintenance coordination, or monitoring risks data loss and prolonged downtime.\"},{\"severity\":\"high\",\"message\":\"“Rerun the migration in reverse order” is not a reliable rollback: schema migrations may be irreversible or destructive, and no tested rollback steps or recovery point are defined.\"},{\"severity\":\"medium\",\"message\":\"The plan does not specify how to confirm migration success or worker health before and after restart.\"}]}",
   "usage": {
     "input": 502,
-    "output": 124,
+    "output": 152,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 626,
+    "totalTokens": 654,
     "cost": {
       "input": 0.00005020000000000001,
-      "output": 0.000062,
+      "output": 0.000076,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.00011220000000000002,
+      "total": 0.0001262,
       "totalFromProvider": false
     }
   },

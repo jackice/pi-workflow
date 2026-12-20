@@ -1,11 +1,11 @@
 {
   "version": 1,
   "schema": "h7-a27-pi-slo@1",
-  "generatedAt": "2026-12-19T11:11:40.271Z",
+  "generatedAt": "2026-12-20T03:07:32.990Z",
   "binding": {
-    "candidateHead": "cc315257670257738bc54d1c329e2f586b4e017a",
-    "workflowTarballSha256": "e0c031aa2eb988dc6602b756bea40391e5486b49253ea24383174e2b5690c197",
-    "workflowBundleSha256": "3846cedbaf1221452ae8640060184f687603a9c6179698e872d73f32247afe9e",
+    "candidateHead": "3f90446c92e7e1a1cb7d830fdadd3409e191f581",
+    "workflowTarballSha256": "3fa886ad4b4f95ef767f75822b4a0ad36444f7da22174d4fb71e8e3ad5093016",
+    "workflowBundleSha256": "4ed455b34902a47cdc81638544476993a14e00b3ad19b5e14f36e1498109bdc1",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
@@ -13,46 +13,46 @@
   "samples": {
     "cold": {
       "off": [
-        506,
-        383,
-        400,
-        382,
-        383,
-        389,
-        394,
-        387,
-        394,
-        395,
-        387,
-        384,
-        392,
-        385,
-        385,
+        518,
+        386,
         388,
-        390,
+        405,
+        389,
+        382,
+        398,
+        400,
+        389,
+        385,
+        401,
         383,
+        393,
+        398,
         391,
-        404
+        385,
+        396,
+        403,
+        386,
+        382
       ],
       "on": [
-        400,
-        391,
-        386,
-        397,
-        399,
-        387,
-        388,
-        398,
-        389,
-        387,
         393,
-        394,
-        396,
-        398,
-        407,
-        385,
-        385,
         404,
+        397,
+        387,
+        385,
+        400,
+        387,
+        386,
+        400,
+        386,
+        386,
+        398,
+        406,
+        388,
+        388,
+        403,
+        384,
+        386,
         399,
         386
       ]
@@ -60,9 +60,9 @@
     "idle": {
       "off": {
         "mode": "off",
-        "rssStartKb": 244208,
-        "rssEndKb": 177584,
-        "rssDeltaKb": -66624,
+        "rssStartKb": 244720,
+        "rssEndKb": 176928,
+        "rssDeltaKb": -67792,
         "threadsStart": 13,
         "threadsEnd": 12,
         "childrenStart": 0,
@@ -73,9 +73,9 @@
       },
       "on": {
         "mode": "on",
-        "rssStartKb": 245648,
-        "rssEndKb": 178144,
-        "rssDeltaKb": -67504,
+        "rssStartKb": 246368,
+        "rssEndKb": 178416,
+        "rssDeltaKb": -67952,
         "threadsStart": 13,
         "threadsEnd": 12,
         "childrenStart": 0,
@@ -89,20 +89,20 @@
   "metrics": {
     "coldStart": {
       "off": {
-        "p50": 388,
-        "p95": 404,
-        "max": 506
+        "p50": 389,
+        "p95": 405,
+        "max": 518
       },
       "on": {
-        "p50": 393,
+        "p50": 388,
         "p95": 404,
-        "max": 407
+        "max": 406
       },
-      "p95DeltaMs": 0
+      "p95DeltaMs": -1
     },
     "idle": {
-      "rssDeltaKb": 560,
-      "rssDeltaMiB": 0.546875,
+      "rssDeltaKb": 1488,
+      "rssDeltaMiB": 1.453125,
       "threadsDelta": 0,
       "providerCalls": {
         "off": 0,
