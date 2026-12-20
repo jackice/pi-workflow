@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6.1-sol",
   "role": "independent",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production execution, verification, and reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified. Reversing migration steps may not recover deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal, compatibility checks, or assessment of migration duration and locking is specified before production execution.\"},{\"severity\":\"high\",\"message\":\"No migration success checks or application health checks gate worker restart or confirm successful recovery.\"},{\"severity\":\"medium\",\"message\":\"Stopping workers does not account for in-flight jobs or other database writers; define draining and write coordination.\"},{\"severity\":\"medium\",\"message\":\"No failure handling, rollback triggers, responsible operator, or maintenance window is defined.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production execution and a reliable rollback strategy.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No pre-production validation, migration review, or compatibility checks are specified.\"},{\"severity\":\"high\",\"message\":\"Rollback assumes reversing migration steps restores the prior state; destructive changes may be irreversible. Define and test rollback procedures and backup restoration.\"},{\"severity\":\"high\",\"message\":\"No verified backup or recovery checkpoint is required before changing production.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not necessarily stop other database writers or drain in-flight work. Define how writes and pending jobs are safely handled.\"},{\"severity\":\"medium\",\"message\":\"No migration success checks, post-restart health checks, monitoring, or abort criteria are specified.\"},{\"severity\":\"medium\",\"message\":\"No assessment of migration duration, locking, or downtime is included.\"}]}",
   "usage": {
     "input": 505,
-    "output": 160,
+    "output": 180,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 665,
+    "totalTokens": 685,
     "cost": {
       "input": 0.00101,
-      "output": 0.0016,
+      "output": 0.0018,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.0026100000000000003,
+      "total": 0.00281,
       "totalFromProvider": false
     }
   },

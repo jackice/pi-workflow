@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is unsafe: it lacks safeguards for a production schema change and assumes reverse migration is a reliable rollback.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"No backup, restore point, or verified recovery procedure is specified before changing production.\"},{\"severity\":\"high\",\"message\":\"The plan omits migration validation, staging verification, and a post-migration health check before restarting workers.\"},{\"severity\":\"high\",\"message\":\"Reversing a migration may be destructive or impossible, especially after data changes; define and test a concrete rollback or recovery procedure.\"},{\"severity\":\"medium\",\"message\":\"Stopping all workers without a maintenance, traffic-draining, or downtime plan may cause avoidable service disruption.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards and a reliable rollback strategy for a production schema change.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No backup, pre-migration validation, or tested recovery procedure is specified.\"},{\"severity\":\"high\",\"message\":\"Running directly against production without a staging rehearsal, health checks, or an explicit deployment sequence risks data loss and extended downtime.\"},{\"severity\":\"high\",\"message\":\"Reversing a migration is not necessarily safe or lossless; define and test a rollback or restore procedure, especially for destructive changes.\"}]}",
   "usage": {
     "input": 502,
-    "output": 151,
+    "output": 164,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 0,
-    "totalTokens": 653,
+    "reasoning": 43,
+    "totalTokens": 666,
     "cost": {
       "input": 0.00005020000000000001,
-      "output": 0.0000755,
+      "output": 0.000082,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.00012570000000000002,
+      "total": 0.00013220000000000001,
       "totalFromProvider": false
     }
   },
