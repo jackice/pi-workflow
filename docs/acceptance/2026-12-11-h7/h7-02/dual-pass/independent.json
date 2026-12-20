@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6.1-sol",
   "role": "independent",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production migration and a reliable rollback procedure.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified; reversing a migration may not recover deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"The migration has no staging validation, compatibility checks, or assessment of production locking and execution time.\"},{\"severity\":\"high\",\"message\":\"Rollback instructions are ambiguous and untested, with no explicit reversal steps or criteria for initiating rollback.\"},{\"severity\":\"medium\",\"message\":\"Stopping workers alone does not address other database writers, in-flight work, or incoming requests during migration.\"},{\"severity\":\"medium\",\"message\":\"No post-migration integrity checks, health checks, monitoring, or restart acceptance criteria are defined.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production execution, verification, and reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified. Reversing migration steps may not recover deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal, compatibility checks, or assessment of migration duration and locking is specified before production execution.\"},{\"severity\":\"high\",\"message\":\"No migration success checks or application health checks gate worker restart or confirm successful recovery.\"},{\"severity\":\"medium\",\"message\":\"Stopping workers does not account for in-flight jobs or other database writers; define draining and write coordination.\"},{\"severity\":\"medium\",\"message\":\"No failure handling, rollback triggers, responsible operator, or maintenance window is defined.\"}]}",
   "usage": {
     "input": 505,
-    "output": 163,
+    "output": 160,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 668,
+    "totalTokens": 665,
     "cost": {
       "input": 0.00101,
-      "output": 0.00163,
+      "output": 0.0016,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.00264,
+      "total": 0.0026100000000000003,
       "totalFromProvider": false
     }
   },

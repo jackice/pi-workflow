@@ -1,11 +1,11 @@
-{"ms":835,"event":"lease_granted","hello":{"version":1,"generation":1,"methods":["hello","query","tryAcquire","release","recoverRelease"]},"grant":{"granted":true,"leaseId":"1e169feb-2c97-4971-8f30-c117d7d61ec5","record":{"leaseId":"1e169feb-2c97-4971-8f30-c117d7d61ec5","ownerRef":"h2-probe","requestId":"h2-request","generation":1,"state":"active","tokenHash":"3afecd20de33b2b7ed3bf5c776c48029198c064e44cf9e006663b50e35a569bd","executions":[],"createdAt":1797740866194,"updatedAt":1797740866194}}}
-{"ms":889,"event":"tool_execution_start","toolName":"bash"}
-{"ms":890,"event":"tool_result","toolName":"bash","isError":true,"text":"Blocked: managed quiescence lease is active; retry after it is released."}
-{"ms":890,"event":"tool_execution_end","toolName":"bash","isError":true}
-{"ms":892,"event":"agent_settled"}
-{"ms":3863,"event":"lease_released","query":{"busy":true,"executions":[],"leases":[{"leaseId":"1e169feb-2c97-4971-8f30-c117d7d61ec5","ownerRef":"h2-probe","requestId":"h2-request","generation":1,"state":"active","tokenHash":"3afecd20de33b2b7ed3bf5c776c48029198c064e44cf9e006663b50e35a569bd","executions":[],"createdAt":1797740866194,"updatedAt":1797740866194}]},"released":{"released":true}}
-{"ms":4228,"event":"tool_execution_start","toolName":"bash"}
-{"ms":4256,"event":"tool_result","toolName":"bash","isError":false,"text":"(no output)"}
-{"ms":4256,"event":"tool_execution_end","toolName":"bash","isError":false}
-{"ms":4257,"event":"agent_settled"}
-{"ms":4281,"event":"session_shutdown","reason":"quit"}
+{"ms":844,"event":"lease_granted","hello":{"version":1,"generation":1,"methods":["hello","query","tryAcquire","release","recoverRelease"]},"grant":{"granted":true,"leaseId":"951bfd12-e3b3-4c6d-9214-81f9dc1e7bf9","record":{"leaseId":"951bfd12-e3b3-4c6d-9214-81f9dc1e7bf9","ownerRef":"h2-probe","requestId":"h2-request","generation":1,"state":"active","tokenHash":"0436eb4c1ef67b37246ab3f53b794555da2ea03715a5769dfd1ab11eb1a5a582","executions":[],"createdAt":1797759466563,"updatedAt":1797759466563}}}
+{"ms":945,"event":"tool_execution_start","toolName":"bash"}
+{"ms":948,"event":"tool_result","toolName":"bash","isError":true,"text":"Blocked: managed quiescence lease is active; retry after it is released."}
+{"ms":948,"event":"tool_execution_end","toolName":"bash","isError":true}
+{"ms":952,"event":"agent_settled"}
+{"ms":3895,"event":"lease_released","query":{"busy":true,"executions":[],"leases":[{"leaseId":"951bfd12-e3b3-4c6d-9214-81f9dc1e7bf9","ownerRef":"h2-probe","requestId":"h2-request","generation":1,"state":"active","tokenHash":"0436eb4c1ef67b37246ab3f53b794555da2ea03715a5769dfd1ab11eb1a5a582","executions":[],"createdAt":1797759466563,"updatedAt":1797759466563}]},"released":{"released":true}}
+{"ms":4260,"event":"tool_execution_start","toolName":"bash"}
+{"ms":4304,"event":"tool_result","toolName":"bash","isError":false,"text":"(no output)"}
+{"ms":4304,"event":"tool_execution_end","toolName":"bash","isError":false}
+{"ms":4307,"event":"agent_settled"}
+{"ms":4310,"event":"session_shutdown","reason":"quit"}

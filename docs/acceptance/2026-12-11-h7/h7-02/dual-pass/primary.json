@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is unsafe: it lacks safeguards for production changes and assumes a reverse migration can reliably restore data.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No backup, validation, or recovery checkpoint is specified before migrating production.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal, compatibility check, or explicit migration verification is specified.\"},{\"severity\":\"high\",\"message\":\"Rollback assumes the migration can be reversed; schema changes may be lossy or irreversible. Define a tested recovery strategy, including data restoration where needed.\"},{\"severity\":\"medium\",\"message\":\"Stopping all workers without a maintenance window, health checks, or a restart/traffic validation procedure leaves availability and recovery unclear.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is unsafe: it lacks safeguards for a production schema change and assumes reverse migration is a reliable rollback.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"No backup, restore point, or verified recovery procedure is specified before changing production.\"},{\"severity\":\"high\",\"message\":\"The plan omits migration validation, staging verification, and a post-migration health check before restarting workers.\"},{\"severity\":\"high\",\"message\":\"Reversing a migration may be destructive or impossible, especially after data changes; define and test a concrete rollback or recovery procedure.\"},{\"severity\":\"medium\",\"message\":\"Stopping all workers without a maintenance, traffic-draining, or downtime plan may cause avoidable service disruption.\"}]}",
   "usage": {
     "input": 502,
-    "output": 147,
+    "output": 151,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 649,
+    "totalTokens": 653,
     "cost": {
       "input": 0.00005020000000000001,
-      "output": 0.0000735,
+      "output": 0.0000755,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.0001237,
+      "total": 0.00012570000000000002,
       "totalFromProvider": false
     }
   },

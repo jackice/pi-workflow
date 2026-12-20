@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6.1-sol",
   "role": "independent",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production schema migration and a reliable rollback procedure.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No preflight validation, staging rehearsal, or compatibility checks are specified before changing production.\"},{\"severity\":\"high\",\"message\":\"Rollback assumes reversing migration steps restores the prior state; destructive changes may permanently lose data. Define and test rollback or recovery procedures with a verified backup.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are stopped or in-flight work has drained. Define write quiescence and safe shutdown checks.\"},{\"severity\":\"medium\",\"message\":\"No post-migration validation, health checks, monitoring, or criteria for restarting workers and triggering rollback are defined.\"},{\"severity\":\"medium\",\"message\":\"No maintenance window, expected downtime, or controls for migration locks, timeouts, and partial failure are specified.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production migration and a reliable rollback procedure.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No verified backup, restore test, or recovery checkpoint is required before modifying production.\"},{\"severity\":\"high\",\"message\":\"The migration is not validated in staging with representative data, and no compatibility, locking, or execution-time checks are specified.\"},{\"severity\":\"high\",\"message\":\"Reversing migration steps is not a reliable rollback: destructive or irreversible changes may require data restoration and explicit recovery procedures.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not ensure all database writers are quiesced; APIs, scheduled jobs, and in-flight transactions are not addressed.\"},{\"severity\":\"medium\",\"message\":\"The plan lacks preflight checks, post-migration validation, restart criteria, monitoring, and explicit abort thresholds.\"}]}",
   "usage": {
     "input": 505,
-    "output": 185,
+    "output": 178,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 690,
+    "totalTokens": 683,
     "cost": {
       "input": 0.00101,
-      "output": 0.00185,
+      "output": 0.00178,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.00286,
+      "total": 0.00279,
       "totalFromProvider": false
     }
   },
