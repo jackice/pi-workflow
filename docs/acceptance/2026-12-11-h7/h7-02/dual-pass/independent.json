@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6.1-sol",
   "role": "independent",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production migration and a reliable rollback strategy.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or verified restore procedure is specified; reversing migration steps may not recover lost or transformed data.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal, migration validation, or compatibility checks are required before modifying production.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not ensure all database writers are stopped or in-flight transactions are drained.\"},{\"severity\":\"high\",\"message\":\"Rollback lacks explicit reversal scripts, failure handling for partially applied changes, and criteria for initiating recovery.\"},{\"severity\":\"medium\",\"message\":\"No post-migration integrity checks, worker health checks, monitoring, or success criteria are defined.\"},{\"severity\":\"medium\",\"message\":\"No maintenance window, expected downtime, or limits on migration duration and database locking are specified.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production migration and a reliable rollback procedure.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified; reversing a migration may not recover deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"The migration has no staging validation, compatibility checks, or assessment of production locking and execution time.\"},{\"severity\":\"high\",\"message\":\"Rollback instructions are ambiguous and untested, with no explicit reversal steps or criteria for initiating rollback.\"},{\"severity\":\"medium\",\"message\":\"Stopping workers alone does not address other database writers, in-flight work, or incoming requests during migration.\"},{\"severity\":\"medium\",\"message\":\"No post-migration integrity checks, health checks, monitoring, or restart acceptance criteria are defined.\"}]}",
   "usage": {
     "input": 505,
-    "output": 182,
+    "output": 163,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 687,
+    "totalTokens": 668,
     "cost": {
       "input": 0.00101,
-      "output": 0.00182,
+      "output": 0.00163,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.00283,
+      "total": 0.00264,
       "totalFromProvider": false
     }
   },

@@ -84,6 +84,10 @@ export default async function h0HostProbe(pi) {
       }
       if (payload && payload.message && typeof payload.message === 'object' && payload.message.role) summary.role = payload.message.role;
       if (event === 'tool_execution_start') summary.args = payload?.args;
+      if (event === 'tool_execution_end' || event === 'tool_result') {
+        const content = payload?.result?.content ?? payload?.content;
+        if (Array.isArray(content)) summary.resultText = content.map((item) => item?.text ?? '').join('').slice(0, 2000);
+      }
       if (event === 'turn_end') summary.toolResults = payload?.toolResults?.length ?? 0;
       if (event === 'agent_before_settle') {
         summary.continue = payload?.continue;

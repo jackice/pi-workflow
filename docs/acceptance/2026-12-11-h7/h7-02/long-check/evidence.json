@@ -1,33 +1,33 @@
 {
   "binding": {
-    "candidateHead": "3f90446c92e7e1a1cb7d830fdadd3409e191f581",
-    "workflowTarballSha256": "3fa886ad4b4f95ef767f75822b4a0ad36444f7da22174d4fb71e8e3ad5093016",
-    "workflowBundleSha256": "4ed455b34902a47cdc81638544476993a14e00b3ad19b5e14f36e1498109bdc1",
+    "candidateHead": "73e700c8cedb7264e60c031313cacd33de2f2428",
+    "workflowTarballSha256": "439f0b7be3377f3c57f17931d3c3ec1f4f448ec37be77c1aab2173c4149077b0",
+    "workflowBundleSha256": "75c89d2c1ba3d0139ed45fa3678c28597f14e3854eae0af527c782e47390c736",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "generatedAt": "2026-12-20T02:59:38.449Z",
+  "generatedAt": "2026-12-20T05:16:11.242Z",
   "timing": {
-    "startedAt": 1797734845530,
-    "endedAt": 1797735578448,
-    "wallMs": 732918,
-    "checkMs": 305032
+    "startedAt": 1797743039666,
+    "endedAt": 1797743771241,
+    "wallMs": 731575,
+    "checkMs": 305039
   },
   "usage": {
-    "input": 3021,
-    "output": 430,
-    "cacheRead": 6922,
+    "input": 2302,
+    "output": 567,
+    "cacheRead": 9204,
     "cacheWrite": 0,
-    "totalTokens": 10373,
-    "cost": 0.00058632
+    "totalTokens": 12073,
+    "cost": 0.00060574
   },
   "slo": {
     "minCheckMs": 300000,
-    "checkMs": 305032,
+    "checkMs": 305039,
     "checkPassed": true,
-    "wallMs": 732918,
-    "usageTotalTokens": 10373,
+    "wallMs": 731575,
+    "usageTotalTokens": 12073,
     "usageRecorded": true
   },
   "checks": {
@@ -40,16 +40,16 @@
   },
   "allPassed": true,
   "checkRecord": {
-    "id": "53d9a47e-e100-4069-a97b-6ef54295b10f",
+    "id": "2c43de3c-1564-419a-8211-06712e06c88e",
     "checkId": "writing-check",
     "argv": [
       "/Users/jackice/.local/share/mise/installs/node/25/bin/node",
       "-e",
       "setTimeout(() => process.exit(0), 305000)"
     ],
-    "cwd": "/private/tmp/h7-managed-write-27586-1797734845530/project",
-    "startedAt": 1797735273139,
-    "endedAt": 1797735578171,
+    "cwd": "/private/tmp/h7-managed-write-73300-1797743039666/project",
+    "startedAt": 1797743465902,
+    "endedAt": 1797743770941,
     "exitCode": 0,
     "signal": null,
     "timedOut": false,
@@ -75,13 +75,13 @@
       "dispatchInputs": []
     },
     "accessBinding": {
-      "leaseRef": "3ff53ef0-5bbb-4de4-8609-12d3718095c2",
+      "leaseRef": "ba518eb9-704f-4f7a-a319-b2b9711a9b27",
       "claimRef": "non-coding",
       "ownerRef": "h7-managed-writing",
       "releaseConfirmed": true,
-      "pendingId": "3c1e76db-826c-4fb7-b889-7c78d9387986",
-      "requestId": "6f602075-76e8-4f45-acba-2b8c59745131"
+      "pendingId": "b9f940e5-6e72-4476-afbe-ae300e6df8da",
+      "requestId": "eaba3682-2f06-48a3-a2bf-a23774a3c523"
     },
-    "deliverableDigest": "f1ecdc6fcf9d984aaaf67ef8f77a12ddf5096f6c05e4f9869232bc3528723f3e"
+    "deliverableDigest": "eff7bf0f6fdfd516580d3cb9d06b799e65446db71cf8581ad792bcb7b26e2dfc"
   }
 }

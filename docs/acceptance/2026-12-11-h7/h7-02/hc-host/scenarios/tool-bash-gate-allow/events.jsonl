@@ -1,32 +1,32 @@
-{"ms":135,"event":"extension_load","pid":1109,"cwd":"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-223-1797735600695/work"}
-{"ms":155,"event":"faux_registered","responses":2}
-{"ms":155,"event":"extension_ready"}
-{"ms":434,"event":"session_start","type":"session_start","reason":"startup","sessionId":"01a29164-52b0-73d9-a000-2d97960037c6","activeTools":["read","bash","edit","write","h0_probe_tool","h0_slow_tool","h0_fast_tool","workflow","task"]}
-{"ms":435,"event":"input","text":"Run the command.","source":"interactive"}
-{"ms":436,"event":"before_agent_start","type":"before_agent_start"}
-{"ms":438,"event":"agent_start","type":"agent_start"}
-{"ms":438,"event":"turn_start","type":"turn_start","turnIndex":0}
-{"ms":438,"event":"message_start","type":"message_start","role":"system"}
-{"ms":438,"event":"message_end","type":"message_end","role":"system"}
-{"ms":438,"event":"message_start","type":"message_start","role":"user"}
-{"ms":438,"event":"message_end","type":"message_end","role":"user"}
-{"ms":439,"event":"provider_call","call":1,"pending":2}
-{"ms":440,"event":"message_start","type":"message_start","role":"assistant"}
-{"ms":440,"event":"message_end","type":"message_end","role":"assistant"}
-{"ms":441,"event":"tool_execution_start","type":"tool_execution_start","toolName":"bash","toolCallId":"tool:1797735600852:lbz3dvpniyo","args":{"command":"echo H0_TOOL_BASH > /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-223-1797735600695/work/tool-bash-marker"}}
-{"ms":441,"event":"tool_call","toolName":"bash","toolCallId":"tool:1797735600852:lbz3dvpniyo","input":{"command":"echo H0_TOOL_BASH > /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-223-1797735600695/work/tool-bash-marker"}}
-{"ms":450,"event":"tool_result","toolName":"bash","toolCallId":"tool:1797735600852:lbz3dvpniyo","isError":false}
-{"ms":450,"event":"tool_execution_end","type":"tool_execution_end","toolName":"bash","toolCallId":"tool:1797735600852:lbz3dvpniyo","isError":false}
-{"ms":450,"event":"message_start","type":"message_start","role":"toolResult"}
-{"ms":450,"event":"message_end","type":"message_end","role":"toolResult"}
-{"ms":450,"event":"turn_end","type":"turn_end","turnIndex":0,"outcome":"completed","role":"assistant","toolResults":1}
-{"ms":451,"event":"turn_start","type":"turn_start","turnIndex":1}
-{"ms":451,"event":"provider_call","call":2,"pending":1}
-{"ms":451,"event":"message_start","type":"message_start","role":"assistant"}
-{"ms":452,"event":"message_end","type":"message_end","role":"assistant"}
-{"ms":452,"event":"turn_end","type":"turn_end","turnIndex":1,"outcome":"completed","role":"assistant","toolResults":0}
-{"ms":452,"event":"agent_end","type":"agent_end"}
-{"ms":452,"event":"agent_before_settle","type":"agent_before_settle","outcome":"completed","continue":false,"entries":0}
-{"ms":452,"event":"agent_settled","type":"agent_settled","aborted":false}
-{"ms":452,"event":"provider_calls_total","providerCalls":2}
-{"ms":453,"event":"session_shutdown","type":"session_shutdown","reason":"quit"}
+{"ms":114,"event":"extension_load","pid":34477,"cwd":"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-33589-1797740838323/work"}
+{"ms":133,"event":"faux_registered","responses":2}
+{"ms":133,"event":"extension_ready"}
+{"ms":397,"event":"session_start","type":"session_start","reason":"startup","sessionId":"01a291b4-3e16-708f-8e74-181ac5d966fb","activeTools":["read","bash","edit","write","h0_probe_tool","h0_slow_tool","h0_fast_tool","workflow","task"]}
+{"ms":398,"event":"input","text":"Run the command.","source":"interactive"}
+{"ms":398,"event":"before_agent_start","type":"before_agent_start"}
+{"ms":400,"event":"agent_start","type":"agent_start"}
+{"ms":400,"event":"turn_start","type":"turn_start","turnIndex":0}
+{"ms":400,"event":"message_start","type":"message_start","role":"system"}
+{"ms":400,"event":"message_end","type":"message_end","role":"system"}
+{"ms":400,"event":"message_start","type":"message_start","role":"user"}
+{"ms":400,"event":"message_end","type":"message_end","role":"user"}
+{"ms":402,"event":"provider_call","call":1,"pending":2}
+{"ms":402,"event":"message_start","type":"message_start","role":"assistant"}
+{"ms":403,"event":"message_end","type":"message_end","role":"assistant"}
+{"ms":403,"event":"tool_execution_start","type":"tool_execution_start","toolName":"bash","toolCallId":"tool:1797740838457:2mi5rv4uxvd","args":{"command":"echo H0_TOOL_BASH > /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-33589-1797740838323/work/tool-bash-marker"}}
+{"ms":403,"event":"tool_call","toolName":"bash","toolCallId":"tool:1797740838457:2mi5rv4uxvd","input":{"command":"echo H0_TOOL_BASH > /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-33589-1797740838323/work/tool-bash-marker"}}
+{"ms":412,"event":"tool_result","toolName":"bash","toolCallId":"tool:1797740838457:2mi5rv4uxvd","isError":false}
+{"ms":412,"event":"tool_execution_end","type":"tool_execution_end","toolName":"bash","toolCallId":"tool:1797740838457:2mi5rv4uxvd","isError":false}
+{"ms":412,"event":"message_start","type":"message_start","role":"toolResult"}
+{"ms":412,"event":"message_end","type":"message_end","role":"toolResult"}
+{"ms":413,"event":"turn_end","type":"turn_end","turnIndex":0,"outcome":"completed","role":"assistant","toolResults":1}
+{"ms":413,"event":"turn_start","type":"turn_start","turnIndex":1}
+{"ms":413,"event":"provider_call","call":2,"pending":1}
+{"ms":414,"event":"message_start","type":"message_start","role":"assistant"}
+{"ms":414,"event":"message_end","type":"message_end","role":"assistant"}
+{"ms":414,"event":"turn_end","type":"turn_end","turnIndex":1,"outcome":"completed","role":"assistant","toolResults":0}
+{"ms":414,"event":"agent_end","type":"agent_end"}
+{"ms":414,"event":"agent_before_settle","type":"agent_before_settle","outcome":"completed","continue":false,"entries":0}
+{"ms":414,"event":"agent_settled","type":"agent_settled","aborted":false}
+{"ms":414,"event":"provider_calls_total","providerCalls":2}
+{"ms":415,"event":"session_shutdown","type":"session_shutdown","reason":"quit"}

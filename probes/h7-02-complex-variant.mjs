@@ -111,7 +111,7 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
   const events = existsSync(logFile) ? readFileSync(logFile, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : [];
-  const sddResult = events.filter((event) => event.event === 'tool_execution_end' && event.toolName === 'workflow').map((event) => String(event.result?.content?.[0]?.text ?? event.result?.content?.map?.((item) => item.text ?? '').join('') ?? '')).at(-1) ?? '';
+  const sddResult = events.filter((event) => event.event === 'tool_execution_end' && event.toolName === 'workflow').map((event) => String(event.resultText ?? event.result?.content?.[0]?.text ?? event.result?.content?.map?.((item) => item.text ?? '').join('') ?? '')).at(-1) ?? '';
   const checks = {
     startAccepted: start?.success === true,
     runCreated: runId !== undefined,

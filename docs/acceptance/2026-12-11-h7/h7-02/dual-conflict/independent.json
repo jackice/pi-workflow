@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6.1-sol",
   "role": "independent",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production execution, validation, and reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup, restore procedure, or recovery checkpoint is specified; reversing a migration may not recover deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal or assessment of migration duration, locking, and application/schema compatibility is specified.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are stopped or in-flight transactions have drained.\"},{\"severity\":\"high\",\"message\":\"Rollback lacks explicit reversal steps, feasibility checks, execution criteria, and handling of writes made after workers restart.\"},{\"severity\":\"medium\",\"message\":\"No preflight checks, post-migration data validation, restart health checks, or monitoring gates are defined.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production schema migration and a reliable rollback procedure.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No preflight validation, staging rehearsal, or compatibility checks are specified before changing production.\"},{\"severity\":\"high\",\"message\":\"Rollback assumes reversing migration steps restores the prior state; destructive changes may permanently lose data. Define and test rollback or recovery procedures with a verified backup.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are stopped or in-flight work has drained. Define write quiescence and safe shutdown checks.\"},{\"severity\":\"medium\",\"message\":\"No post-migration validation, health checks, monitoring, or criteria for restarting workers and triggering rollback are defined.\"},{\"severity\":\"medium\",\"message\":\"No maintenance window, expected downtime, or controls for migration locks, timeouts, and partial failure are specified.\"}]}",
   "usage": {
     "input": 505,
-    "output": 168,
+    "output": 185,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 673,
+    "totalTokens": 690,
     "cost": {
       "input": 0.00101,
-      "output": 0.00168,
+      "output": 0.00185,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.00269,
+      "total": 0.00286,
       "totalFromProvider": false
     }
   },

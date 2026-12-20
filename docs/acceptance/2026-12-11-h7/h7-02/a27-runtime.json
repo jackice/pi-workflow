@@ -1,11 +1,11 @@
 {
   "version": 1,
   "schema": "h7-a27-runtime@1",
-  "generatedAt": "2026-12-20T03:03:54.222Z",
+  "generatedAt": "2026-12-20T04:31:07.287Z",
   "binding": {
-    "candidateHead": "3f90446c92e7e1a1cb7d830fdadd3409e191f581",
-    "workflowTarballSha256": "3fa886ad4b4f95ef767f75822b4a0ad36444f7da22174d4fb71e8e3ad5093016",
-    "workflowBundleSha256": "4ed455b34902a47cdc81638544476993a14e00b3ad19b5e14f36e1498109bdc1",
+    "candidateHead": "73e700c8cedb7264e60c031313cacd33de2f2428",
+    "workflowTarballSha256": "439f0b7be3377f3c57f17931d3c3ec1f4f448ec37be77c1aab2173c4149077b0",
+    "workflowBundleSha256": "75c89d2c1ba3d0139ed45fa3678c28597f14e3854eae0af527c782e47390c736",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
@@ -13,24 +13,24 @@
     "name": "H0 @jackice/pi-subagents 0.2.2",
     "commit": "0612282a7f5bca919af2f96ac4ba226ef1490f87",
     "path": "/Users/jackice/dev/src/github.com/jackice/.h7-runtime-baseline-022",
-    "readyMedianMs": 419.3196670000034,
-    "readyP95Ms": 452.07987500000036,
+    "readyMedianMs": 414.55762499999946,
+    "readyP95Ms": 448.59929099999863,
     "rss": {
       "samples": [
-        191610880,
-        191676416,
-        195411968,
-        202145792,
-        195657728,
-        195739648,
-        195870720,
-        202784768,
-        203063296,
-        203079680
+        188727296,
+        188907520,
+        192184320,
+        198950912,
+        192806912,
+        192823296,
+        194232320,
+        201031680,
+        201359360,
+        201359360
       ],
-      "p50": 195739648,
-      "p95": 203079680,
-      "max": 203079680
+      "p50": 192823296,
+      "p95": 201359360,
+      "max": 201359360
     },
     "leasesAfter5s": 0,
     "handles": [
@@ -39,34 +39,34 @@
       "PipeWrap"
     ],
     "process": {
-      "realSec": 67.24,
-      "userSec": 41.28,
-      "sysSec": 10.24,
-      "maxRssBytes": 203931648
+      "realSec": 67.11,
+      "userSec": 40.98,
+      "sysSec": 9.81,
+      "maxRssBytes": 202424320
     }
   },
   "current": {
     "name": "candidate @jackice/pi-subagents",
     "commit": "0e26e9c2230ffffd7504f5791fd94cb3df3b94a6",
     "path": "/Users/jackice/dev/src/github.com/jackice/pi-subagents",
-    "readyMedianMs": 421.6403329999994,
-    "readyP95Ms": 451.43033400000013,
+    "readyMedianMs": 420.89100000000326,
+    "readyP95Ms": 451.4737090000017,
     "rss": {
       "samples": [
-        187973632,
-        188055552,
-        193724416,
-        198557696,
-        192069632,
-        192233472,
-        199655424,
-        202244096,
-        202260480,
-        202276864
+        189169664,
+        189218816,
+        195002368,
+        199983104,
+        193495040,
+        193511424,
+        200261632,
+        202833920,
+        202866688,
+        202883072
       ],
-      "p50": 193724416,
-      "p95": 202276864,
-      "max": 202276864
+      "p50": 195002368,
+      "p95": 202883072,
+      "max": 202883072
     },
     "leasesAfter5s": 0,
     "handles": [
@@ -75,17 +75,17 @@
       "PipeWrap"
     ],
     "process": {
-      "realSec": 73.14,
-      "userSec": 41.74,
-      "sysSec": 10.33,
-      "maxRssBytes": 207552512
+      "realSec": 72.58,
+      "userSec": 41.3,
+      "sysSec": 10.22,
+      "maxRssBytes": 207241216
     }
   },
   "comparison": {
-    "p95Regression": -0.0014367837099588344,
-    "medianRegression": 0.005534360018453326,
-    "rssMaxRegression": -0.003953206938281565,
-    "rssP50Regression": -0.010295471666527162
+    "p95Regression": 0.006407540220573086,
+    "medianRegression": 0.015277429766256997,
+    "rssMaxRegression": 0.007567127746135069,
+    "rssP50Regression": 0.011300875180559096
   },
   "checks": {
     "baselineRuns": true,

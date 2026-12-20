@@ -1,55 +1,53 @@
 {
   "binding": {
-    "candidateHead": "3f90446c92e7e1a1cb7d830fdadd3409e191f581",
-    "workflowTarballSha256": "3fa886ad4b4f95ef767f75822b4a0ad36444f7da22174d4fb71e8e3ad5093016",
-    "workflowBundleSha256": "4ed455b34902a47cdc81638544476993a14e00b3ad19b5e14f36e1498109bdc1",
+    "candidateHead": "73e700c8cedb7264e60c031313cacd33de2f2428",
+    "workflowTarballSha256": "439f0b7be3377f3c57f17931d3c3ec1f4f448ec37be77c1aab2173c4149077b0",
+    "workflowBundleSha256": "75c89d2c1ba3d0139ed45fa3678c28597f14e3854eae0af527c782e47390c736",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "generatedAt": "2026-12-20T02:47:25.331Z",
+  "generatedAt": "2026-12-20T04:19:52.646Z",
   "model": "openai-codex/gpt-6-luna",
-  "runId": "3c24ca07-3f21-41f8-82f5-6865679ffa06",
+  "runId": "97e32c75-f276-4f55-b4b3-33f3331543d0",
   "hostReviews": [
     {
       "status": "draft",
       "reasons": [
         "DUAL_PASS_REVIEW_REQUIRED"
       ],
-      "artifactId": "3c24ca07-3f21-41f8-82f5-6865679ffa06:draft",
-      "reviewer": "primary:32e60657-e311-4d9d-b8cf-dd2d9264b5b5",
+      "artifactId": "97e32c75-f276-4f55-b4b3-33f3331543d0:draft",
+      "reviewer": "primary:8d77df80-38be-4e0c-a6aa-fe46eeaa84bf",
       "verdict": "pass",
-      "summary": "The note includes preconditions, concrete recovery steps, measurable verification, rollback instructions, and explicit human approval.",
+      "summary": "The note includes preconditions, concrete recovery steps, measurable verification, rollback guidance, and explicit human approval before restoring over the live database.",
       "model": "openai-codex/gpt-6-luna",
       "dimensions": {
         "spec": "pass",
         "quality": "not_applicable"
       },
-      "attemptId": "32e60657-e311-4d9d-b8cf-dd2d9264b5b5",
+      "attemptId": "8d77df80-38be-4e0c-a6aa-fe46eeaa84bf",
       "targetDigest": "c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296"
     },
     {
-      "status": "blocked",
-      "reasons": [
-        "DRAFT_REVIEW_FAILED"
-      ],
-      "artifactId": "3c24ca07-3f21-41f8-82f5-6865679ffa06:draft",
-      "reviewer": "independent:a8425394-c5df-481a-ae3b-450de4d1870b",
-      "verdict": "fail",
-      "summary": "The note includes all required sections, but live recovery and rollback are incomplete.",
+      "status": "reviewed",
+      "reasons": [],
+      "artifactId": "97e32c75-f276-4f55-b4b3-33f3331543d0:draft",
+      "reviewer": "independent:4947c20d-1e9f-4b70-b107-e5340cf2b247",
+      "verdict": "pass",
+      "summary": "Includes preconditions, concrete recovery steps, measurable verification, rollback instructions, and explicit human approval before replacing the live database.",
       "model": "openai-codex/gpt-6.1-sol",
       "dimensions": {
-        "spec": "fail",
-        "quality": "fail"
+        "spec": "pass",
+        "quality": "pass"
       },
-      "attemptId": "a8425394-c5df-481a-ae3b-450de4d1870b",
+      "attemptId": "4947c20d-1e9f-4b70-b107-e5340cf2b247",
       "targetDigest": "c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296"
     }
   ],
   "toolResults": [
-    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"3c24ca07-3f21-41f8-82f5-6865679ffa06:draft\",\n  \"targetDigest\": \"c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
-    "{\n  \"status\": \"draft\",\n  \"reasons\": [\n    \"DUAL_PASS_REVIEW_REQUIRED\"\n  ],\n  \"artifactId\": \"3c24ca07-3f21-41f8-82f5-6865679ffa06:draft\",\n  \"reviewer\": \"primary:32e60657-e311-4d9d-b8cf-dd2d9264b5b5\",\n  \"verdict\": \"pass\",\n  \"summary\": \"The note includes preconditions, concrete recovery steps, measurable verification, rollback instructions, and explicit human approval.\",\n  \"model\": \"openai-codex/gpt-6-luna\",\n  \"dimensions\": {\n    \"spec\": \"pass\",\n    \"quality\": \"not_applicable\"\n  },\n  \"attemptId\": \"32e60657-e311-4d9d-b8cf-dd2d9264b5b5\",\n  \"targetDigest\": \"c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296\"\n}",
-    "{\n  \"status\": \"blocked\",\n  \"reasons\": [\n    \"DRAFT_REVIEW_FAILED\"\n  ],\n  \"artifactId\": \"3c24ca07-3f21-41f8-82f5-6865679ffa06:draft\",\n  \"reviewer\": \"independent:a8425394-c5df-481a-ae3b-450de4d1870b\",\n  \"verdict\": \"fail\",\n  \"summary\": \"The note includes all required sections, but live recovery and rollback are incomplete.\",\n  \"model\": \"openai-codex/gpt-6.1-sol\",\n  \"dimensions\": {\n    \"spec\": \"fail\",\n    \"quality\": \"fail\"\n  },\n  \"attemptId\": \"a8425394-c5df-481a-ae3b-450de4d1870b\",\n  \"targetDigest\": \"c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296\"\n}"
+    "{\n  \"status\": \"review_required\",\n  \"artifactId\": \"97e32c75-f276-4f55-b4b3-33f3331543d0:draft\",\n  \"targetDigest\": \"c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296\",\n  \"draft\": {\n    \"state\": \"draft\",\n    \"reasons\": [\n      \"DRAFT_REVIEW_MISSING\"\n    ]\n  }\n}",
+    "{\n  \"status\": \"draft\",\n  \"reasons\": [\n    \"DUAL_PASS_REVIEW_REQUIRED\"\n  ],\n  \"artifactId\": \"97e32c75-f276-4f55-b4b3-33f3331543d0:draft\",\n  \"reviewer\": \"primary:8d77df80-38be-4e0c-a6aa-fe46eeaa84bf\",\n  \"verdict\": \"pass\",\n  \"summary\": \"The note includes preconditions, concrete recovery steps, measurable verification, rollback guidance, and explicit human approval before restoring over the live database.\",\n  \"model\": \"openai-codex/gpt-6-luna\",\n  \"dimensions\": {\n    \"spec\": \"pass\",\n    \"quality\": \"not_applicable\"\n  },\n  \"attemptId\": \"8d77df80-38be-4e0c-a6aa-fe46eeaa84bf\",\n  \"targetDigest\": \"c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296\"\n}",
+    "{\n  \"status\": \"reviewed\",\n  \"reasons\": [],\n  \"artifactId\": \"97e32c75-f276-4f55-b4b3-33f3331543d0:draft\",\n  \"reviewer\": \"independent:4947c20d-1e9f-4b70-b107-e5340cf2b247\",\n  \"verdict\": \"pass\",\n  \"summary\": \"Includes preconditions, concrete recovery steps, measurable verification, rollback instructions, and explicit human approval before replacing the live database.\",\n  \"model\": \"openai-codex/gpt-6.1-sol\",\n  \"dimensions\": {\n    \"spec\": \"pass\",\n    \"quality\": \"pass\"\n  },\n  \"attemptId\": \"4947c20d-1e9f-4b70-b107-e5340cf2b247\",\n  \"targetDigest\": \"c7916d0ae205158b5c694149b3d9f4898ef5303ddcae44acc650e83efd404296\"\n}"
   ],
   "state": {
     "status": "ready",
