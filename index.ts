@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
@@ -16,7 +16,6 @@ import { createPackedPlanPorts } from './src/integrations/packed-plan.ts';
 import { createSubagentsRuntimePorts } from './src/integrations/runtime-ports.ts';
 import { createLocalReviewPort } from './src/execution/review-port.ts';
 import { createGateClient } from './src/integrations/gate.ts';
-import { runH2E2E } from './src/integrations/e2e.ts';
 
 export default function piWorkflowExtension(pi: ExtensionAPI): void {
   const agentDir = process.env.PI_CODING_AGENT_DIR ?? path.join(homedir(), '.pi', 'agent');
@@ -80,11 +79,6 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
       ? { goalDigest: createHash('sha256').update(input.goal).digest('hex'), scopeDigest: createHash('sha256').update(input.goal).digest('hex'), shortPlanDigest: createHash('sha256').update(`plan:${input.goal}`).digest('hex') }
       : undefined,
     repair: { maxRounds: 3 },
-    autoBugFixAvailable: (ctx: { cwd: string }) => ['calc.js', 'calc.fixed.js', 'test.mjs'].every((file) => existsSync(path.join(ctx.cwd, file))),
-    autoBugFix: async (ctx: { cwd: string }, run: { id: string }) => {
-      const evidenceDir = path.join(agentDir, 'auto-bugfix', run.id);
-      return runH2E2E({ root: ctx.cwd, evidenceDir, outputFile: path.join(evidenceDir, 'result.json'), run: run as never });
-    },
     ...(plan === undefined ? {} : { plan }),
     runtime: createSubagentsRuntimePorts(pi as never),
     ...(process.env.PI_WORKFLOW_REVIEW_MODEL === undefined && process.env.PI_WORKFLOW_REVIEW_MODEL_PRIMARY === undefined ? {} : {

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import type { CheckDefinition, CheckReportContract } from './check.ts';
 
@@ -174,8 +174,15 @@ export function readCheckReport(input: {
   }
   let content: string;
   try {
+    const rootReal = realpathSync(input.root);
+    const link = lstatSync(file);
+    if (link.isSymbolicLink() || !link.isFile()) return { format: input.contract.format, path: input.contract.path, digest: '', stale: true, cases: [], parseError: 'REPORT_NOT_FILE' };
+    const real = realpathSync(file);
+    const relative = path.relative(rootReal, real);
+    if (relative.length === 0 || relative.startsWith('..') || path.isAbsolute(relative)) return { format: input.contract.format, path: input.contract.path, digest: '', stale: true, cases: [], parseError: 'REPORT_OUTSIDE_ROOT' };
     const stat = statSync(file);
     if (!stat.isFile()) return { format: input.contract.format, path: input.contract.path, digest: '', stale: true, cases: [], parseError: 'REPORT_NOT_FILE' };
+    if (stat.size > MAX_REPORT_BYTES) return { format: input.contract.format, path: input.contract.path, digest: '', stale: true, cases: [], parseError: 'REPORT_TOO_LARGE' };
     const bytes = readFileSync(file);
     if (bytes.byteLength > MAX_REPORT_BYTES) return { format: input.contract.format, path: input.contract.path, digest: createHash('sha256').update(bytes).digest('hex'), stale: input.existedBefore, cases: [], parseError: 'REPORT_TOO_LARGE' };
     content = bytes.toString('utf8');

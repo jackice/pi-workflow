@@ -24,6 +24,7 @@ export interface ManagedCheckBinding {
   readonly workspaceRef?: ManagedCheckWorkspaceRef;
   readonly cleanupUnconfirmed?: boolean;
   readonly pendingId?: string;
+  readonly definition?: CheckDefinition;
 }
 
 /** H3-01：先 Gate quiescence lease，再 workspace claim，最后 spawn；反序释放。cleanup 未证实时不释放保护并记录对账信息。 */
@@ -58,6 +59,7 @@ export async function runManagedCheck(input: {
         leaseId: lease.leaseId,
         claimRef: claim.claimRef,
         releaseConfirmed: false,
+        definition: input.definition,
         ...recovery(),
       });
       pendingWritten = true;
@@ -70,6 +72,7 @@ export async function runManagedCheck(input: {
         claimRef: claim.claimRef,
         releaseConfirmed: false,
         pendingId,
+        definition: input.definition,
         ...recovery(),
         ...(cleanupConfirmed ? {} : { cleanupUnconfirmed: true }),
       });
@@ -109,6 +112,7 @@ export async function runManagedCheck(input: {
           claimRef: claim?.claimRef ?? 'unknown',
           releaseConfirmed,
           pendingId,
+          definition: input.definition,
           ...recovery(),
           ...(cleanupConfirmed ? {} : { cleanupUnconfirmed: true }),
         });
@@ -123,6 +127,7 @@ export async function runManagedCheck(input: {
       claimRef: claim?.claimRef ?? 'unknown',
       releaseConfirmed: claimReleased && leaseReleased,
       pendingId,
+      definition: input.definition,
       ...recovery(),
       ...(cleanupConfirmed ? {} : { cleanupUnconfirmed: true }),
     });

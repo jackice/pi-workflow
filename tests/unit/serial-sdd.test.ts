@@ -88,6 +88,32 @@ test('[H3-03] serial SDD runs task loop in dependency order with real checks', a
   }
 });
 
+test('[H7-05] serial SDD rejects green that weakens frozen test inputs', async () => {
+  const dir = repo();
+  try {
+    const p = ports({
+      async implement({ phase }) {
+        if (phase === 'green') {
+          writeFileSync(path.join(dir, 'calc.js'), readFileSync(path.join(dir, 'calc.fixed.js')));
+          writeFileSync(path.join(dir, 'test.mjs'), 'export {};\n');
+        }
+        return { cleanup: 'confirmed' as const };
+      },
+    });
+    const result = await runSerialSdd({
+      root: dir,
+      tasks: [{ task: task('t1'), redCheck: check('red'), greenCheck: check('green') }],
+      allowedPaths: ['calc.js', 'calc.fixed.js', 'test.mjs'],
+      ports: p.base,
+    });
+    assert.equal(result.status, 'failed');
+    assert.match(result.reasons.join(','), /REGRESSION_BINDING_INVALID/);
+    assert.match(result.reasons.join(','), /TEST_INPUT_DRIFT/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('[H7-05] serial SDD forwards pending persistence and finalization to managed checks', async () => {
   const dir = repo();
   try {

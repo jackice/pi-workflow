@@ -2,6 +2,7 @@ import type { CheckRunEvidence } from '../evidence/check-runner.ts';
 import { greenPassed, redAssertionObserved } from '../evidence/check-report.ts';
 import type { CheckDefinition } from '../evidence/check.ts';
 import { captureGitBaseline, committedChangedPaths, validateScope } from '../evidence/scope.ts';
+import { createRegressionBinding, verifyRegressionBinding, type RegressionBinding } from '../evidence/regression.ts';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -61,7 +62,7 @@ export interface SerialSddResult {
   readonly status: 'completed' | 'blocked' | 'failed';
   readonly reasons: readonly string[];
   readonly completed: readonly string[];
-  readonly evidence: Readonly<Record<string, { red: CheckRunEvidence; green: CheckRunEvidence; package: SddPackageRef }>>;
+  readonly evidence: Readonly<Record<string, { red: CheckRunEvidence; green: CheckRunEvidence; package: SddPackageRef; binding?: RegressionBinding }>>;
 }
 
 export async function runSerialSdd(input: {
@@ -95,7 +96,7 @@ export async function runSerialSdd(input: {
   const baseline = captureGitBaseline(input.root);
   const baseOid = execFileSync('git', ['-C', input.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   const completed: string[] = [];
-  const evidence: Record<string, { red: CheckRunEvidence; green: CheckRunEvidence; package: SddPackageRef }> = {};
+  const evidence: Record<string, { red: CheckRunEvidence; green: CheckRunEvidence; package: SddPackageRef; binding?: RegressionBinding }> = {};
 
   for (const entry of input.tasks) {
     if (entry.task.dependencies.some((dependency) => !completed.includes(dependency))) {
@@ -127,10 +128,30 @@ export async function runSerialSdd(input: {
         return { status: 'failed', reasons: [`RED_NOT_ASSERTION:${entry.task.id}`], completed, evidence };
       }
     }
+    let binding: RegressionBinding;
+    try {
+      binding = createRegressionBinding({
+        root: input.root,
+        check: entry.greenCheck,
+        expectedCase: entry.greenCheck.report?.expectedCase ?? entry.redCheck.regression?.id ?? entry.redCheck.id,
+        executable: entry.greenCheck.argv[0] ?? 'unknown',
+        envDigest: 'sdd-managed',
+      });
+    } catch (error) {
+      return { status: 'blocked', reasons: [`REGRESSION_BINDING_MISSING:${entry.task.id}:${error instanceof Error ? error.message : String(error)}`], completed, evidence };
+    }
     const repair = new RepairLoop({ maxRounds: 3 });
     for (;;) {
       const greenPhase = await input.ports.implement({ task: entry.task, phase: 'green', round: repair.snapshot().attempts.length + 1 });
       if (greenPhase.cleanup !== 'confirmed') return { status: 'blocked', reasons: [`IMPLEMENT_GREEN_CLEANUP_UNKNOWN:${entry.task.id}`], completed, evidence };
+      const verified = verifyRegressionBinding({
+        binding,
+        root: input.root,
+        check: entry.greenCheck,
+        executable: entry.greenCheck.argv[0] ?? 'unknown',
+        envDigest: 'sdd-managed',
+      });
+      if (!verified.valid) return { status: 'failed', reasons: [`REGRESSION_BINDING_INVALID:${entry.task.id}:${verified.reasons.join(',')}`], completed, evidence };
       const green = await runCheckPort(entry.greenCheck);
       if (!greenPassed(green, entry.greenCheck)) {
         repair.record({ passed: false, improved: false, failureReason: 'GREEN_NOT_PASSED' });
@@ -145,7 +166,7 @@ export async function runSerialSdd(input: {
         return { status: 'failed', reasons: [`REVIEW_NOT_ELIGIBLE:${entry.task.id}${review.reasons && review.reasons.length > 0 ? `:${review.reasons.join(',')}` : ''}`], completed, evidence };
       }
       if (review.verdict === 'pass') {
-        evidence[entry.task.id] = { red, green, package: pkg };
+        evidence[entry.task.id] = { red, green, package: pkg, binding };
         completed.push(entry.task.id);
         break;
       }

@@ -78,8 +78,13 @@ const na = (gate: GateId): GateResult => ({ gate, status: 'not_applicable', reas
 const blocked = (gate: GateId, ...reasons: string[]): GateResult => ({ gate, status: 'blocked', reasons });
 const failed = (gate: GateId, ...reasons: string[]): GateResult => ({ gate, status: 'fail', reasons });
 
+function releaseConfirmed(evidence: GateCheckEvidence | undefined): boolean {
+  return evidence?.accessBinding === undefined || evidence.accessBinding.releaseConfirmed === true;
+}
+
 function checkPassed(evidence: GateCheckEvidence | undefined): boolean {
   if (evidence === undefined) return false;
+  if (!releaseConfirmed(evidence)) return false;
   if (evidence.definition?.report !== undefined) {
     return greenPassed({ cleanup: evidence.cleanup, timedOut: evidence.timedOut, signal: evidence.signal, exitCode: evidence.exitCode, stderr: '', report: evidence.report }, evidence.definition);
   }
@@ -118,9 +123,13 @@ function regressionReasons(context: GateContext): string[] {
     if (red.exitCode === 0) reasons.push('RED_EXIT_ZERO');
     if (red.assertionFailure !== true) reasons.push('RED_NOT_ASSERTION');
     if (red.cleanup !== 'confirmed') reasons.push('RED_CLEANUP_UNKNOWN');
+    if (!releaseConfirmed(red)) reasons.push('RED_RELEASE_UNCONFIRMED');
   }
   if (green === undefined) reasons.push('GREEN_MISSING');
-  else if (!checkPassed(green)) reasons.push('GREEN_NOT_PASSED');
+  else {
+    if (!releaseConfirmed(green)) reasons.push('GREEN_RELEASE_UNCONFIRMED');
+    if (!checkPassed(green)) reasons.push('GREEN_NOT_PASSED');
+  }
   if (context.regression === undefined) reasons.push('REGRESSION_BINDING_MISSING');
   else {
     if (!context.regression.verification.valid) reasons.push('REGRESSION_BINDING_INVALID', ...context.regression.verification.reasons);
