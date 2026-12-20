@@ -12,7 +12,8 @@ import type { ReviewPort } from '../execution/review-port.ts';
 import type { PlanCoverageSpec } from '../plan/coverage.ts';
 import { runCommandPlan, type CommandPlanResult, type PlanDelegationPort, type PlanLeasePort } from '../plan/runner.ts';
 import { evaluateGates, type GateCheckEvidence, type GateContext } from '../core/gates.ts';
-import { runCheck, checkPassed, type CheckRunEvidence } from '../evidence/check-runner.ts';
+import { runCheck, type CheckRunEvidence } from '../evidence/check-runner.ts';
+import { greenPassed } from '../evidence/check-report.ts';
 import { recoverManagedCheckLease, runManagedCheck, type ManagedCheckBinding } from '../execution/managed-check.ts';
 import { leftoverClaimReason } from '../execution/claim-guard.ts';
 import { validateCheckDefinition, type CheckDefinition } from '../evidence/check.ts';
@@ -991,7 +992,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         const runDir = state.controller?.runDir ?? deps.agentDir;
         try { bindCheckManifest(runDir, readCheckManifestDigest(deps.agentDir)); } catch (error) { return text(error instanceof Error ? error.message : String(error), null, true); }
         const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });
-        return text(JSON.stringify({ status: checkPassed(evidence, definition.expectedExitCodes) ? 'passed' : 'failed', checkId, evidenceId: evidence.id, exitCode: evidence.exitCode, cleanup: evidence.cleanup }, null, 2), evidence);
+        return text(JSON.stringify({ status: greenPassed(evidence, definition) ? 'passed' : 'failed', checkId, evidenceId: evidence.id, exitCode: evidence.exitCode, cleanup: evidence.cleanup }, null, 2), evidence);
       }
       if (action === 'advance' || action === 'verify' || action === 'request_review') {
         const stageId = run.cursor.stageId;
@@ -1106,6 +1107,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         if (ctx.executeTool === undefined) return text('SDD_EXECUTION_UNAVAILABLE: nested task tool required', null, true);
         if (run.mode !== 'coding') return text('SDD_MODE_INVALID: sdd_run requires coding mode', null, true);
         if (!['ready', 'running', 'waiting_approval'].includes(run.status)) return text(`SDD_STATUS_INVALID: ${run.status}`, null, true);
+        if (run.playbookId.endsWith('-complex') && run.cursor.stageId !== 'implement') return text('SDD_STAGE_NOT_READY: complex run must pass spec/plan gates before sdd_run', null, true);
         if (state.runtime?.workspace === undefined) return text('SDD_WORKSPACE_REQUIRED: managed workspace missing', null, true);
         if (path.resolve(config.root) !== path.resolve(state.runtime.workspace.root)) return text(`SDD_ROOT_MISMATCH: config ${config.root} != workspace ${state.runtime.workspace.root}`, null, true);
         const prepared = ensureSddApprovals(run, config);
@@ -1511,7 +1513,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
           if (passing) continue;
           try {
             const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });
-            if (!checkPassed(evidence, definition.expectedExitCodes)) { blockHandoff(`CHECK_FAILED:${definition.id}`); return; }
+            if (!greenPassed(evidence, definition)) { blockHandoff(`CHECK_FAILED:${definition.id}`); return; }
           } catch {
             blockHandoff('CHECK_EXECUTION_UNKNOWN');
             return;
@@ -1536,23 +1538,35 @@ Managed workflow activated. Available workflows: ${catalog}`,
         ? []
         : state.drafts.snapshot().reviews.filter((review) => review.artifactId === stageDeliverable.id && review.artifactDigest === stageDeliverable.digest && review.verdict === 'pass');
       const latestDraftReview = draftReviews.at(-1);
-      const derivedReview: GateContext['review'] = evidence.review ?? (stageDeliverable !== undefined && latestDraftReview?.schemaValid === true && latestDraftReview.dimensions !== undefined && latestDraftReview.attemptId !== undefined && latestDraftReview.verdict === 'pass' ? {
-        verdict: 'pass',
-        kind: stageDeliverable.kind === 'spec' || stageDeliverable.kind === 'investigation' || stageDeliverable.kind === 'writing' ? 'document' : 'code',
-        dimensions: latestDraftReview.dimensions,
-        fresh: true,
-        reused: false,
-        attempt: { runId: run.id, attemptId: latestDraftReview.attemptId },
-        packageDigest: stageDeliverable.digest,
-        currentPackageDigest: stageDeliverable.digest,
-        schemaValid: true,
-      } : undefined);
+      const reviewForDraft = (artifact: typeof stageDeliverable): (GateContext['review'] & { readonly digest: string; readonly currentDigest: string }) | undefined => {
+        if (artifact === undefined || state.drafts === undefined) return undefined;
+        const stateValue = state.drafts.status(artifact.id).state;
+        if (stateValue !== 'reviewed' && stateValue !== 'approved') return undefined;
+        const review = state.drafts.snapshot().reviews.filter((entry) => entry.artifactId === artifact.id && entry.artifactDigest === artifact.digest && entry.verdict === 'pass').at(-1);
+        if (review?.schemaValid !== true || review.dimensions === undefined || review.attemptId === undefined) return undefined;
+        return {
+          verdict: 'pass',
+          kind: artifact.kind === 'spec' || artifact.kind === 'investigation' || artifact.kind === 'writing' ? 'document' : 'code',
+          dimensions: review.dimensions,
+          fresh: true,
+          reused: false,
+          attempt: { runId: run.id, attemptId: review.attemptId },
+          packageDigest: artifact.digest,
+          currentPackageDigest: artifact.digest,
+          digest: artifact.digest,
+          currentDigest: artifact.digest,
+          schemaValid: true,
+        };
+      };
+      const derivedReview: GateContext['review'] = evidence.review ?? reviewForDraft(stageDeliverable);
+      const specReview = evidence.specReview ?? reviewForDraft(state.drafts?.get(`${run.id}:spec`));
+      const planReview = evidence.planReview ?? reviewForDraft(state.drafts?.get(`${run.id}:plan`));
       const currentStage = state.playbook.stages.find((stage) => stage.id === run.cursor.stageId);
       const gate = evaluateTransitionGates({
         playbook: state.playbook,
         currentStageId: run.cursor.stageId,
         nextStageId: next.id,
-        context: { ...evidence, checks, ...(currentStage === undefined ? {} : { stage: { kind: currentStage.kind, ...('target' in currentStage && typeof currentStage.target === 'string' ? { target: currentStage.target } : {}) } }), ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), ...(deliverable === undefined || deliverableState === undefined ? {} : { deliverable: { digest: deliverable.digest, state: deliverableState } }), ...(derivedReview === undefined ? {} : { review: derivedReview }), run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
+        context: { ...evidence, checks, tasks: run.tasks, ...(currentStage === undefined ? {} : { stage: { kind: currentStage.kind, ...('target' in currentStage && typeof currentStage.target === 'string' ? { target: currentStage.target } : {}) } }), ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), ...(deliverable === undefined || deliverableState === undefined ? {} : { deliverable: { digest: deliverable.digest, state: deliverableState } }), ...(derivedReview === undefined ? {} : { review: derivedReview }), ...(specReview === undefined ? {} : { specReview }), ...(planReview === undefined ? {} : { planReview }), run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
       });
       state.gateResults.save({ runRevision: run.revision, results: gate.results });
       if (!gate.ok) {
@@ -1585,7 +1599,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
         bindCheckManifest(runDir, readCheckManifestDigest(deps.agentDir));
         for (const definition of definitions) {
           const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });
-          if (!checkPassed(evidence, definition.expectedExitCodes)) {
+          if (!greenPassed(evidence, definition)) {
             blockHandoff(`CHECK_FAILED:${definition.id}`);
             return;
           }
@@ -1618,7 +1632,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
           if (passing) continue;
           try {
             const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });
-            if (!checkPassed(evidence, definition.expectedExitCodes)) {
+            if (!greenPassed(evidence, definition)) {
               blockHandoff(`CHECK_FAILED:${definition.id}`);
               return;
             }
