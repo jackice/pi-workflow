@@ -428,7 +428,7 @@ test('[H4-02] host gates complex drafts behind independent review before approva
       proposedRisk: 'complex',
       review: {
         async review({ digest, reviewer }) {
-          return { reviewer: `${reviewer}:host`, verdict: 'pass' as const, digest, model: 'fake', dimensions: { spec: 'pass' as const, quality: 'pass' as const }, attemptId: 'fake-attempt' };
+          return { reviewer: `${reviewer}:host`, verdict: 'pass' as const, digest, model: 'fake', dimensions: { spec: 'pass' as const, quality: 'pass' as const }, attemptId: 'fake-attempt', fresh: true, reused: false, schemaValid: true };
         },
       },
       entry: () => ({
@@ -518,6 +518,9 @@ test('[H7-06] G4 rejects blocked drafts and uses artifact review kind', async ()
               model: 'fake',
               dimensions: entry.dimensions,
               attemptId: `attempt-${call}`,
+              fresh: true,
+              reused: false,
+              schemaValid: true,
             };
           },
         },
@@ -757,7 +760,7 @@ test('[H7-06] writing complex Annotate approval records draft kind', async () =>
       annotate: true,
       review: {
         async review({ digest, reviewer }) {
-          return { reviewer: `${reviewer}:host`, verdict: 'pass' as const, digest, model: 'fake', dimensions: { spec: 'pass' as const, quality: 'pass' as const }, attemptId: 'a' };
+          return { reviewer: `${reviewer}:host`, verdict: 'pass' as const, digest, model: 'fake', dimensions: { spec: 'pass' as const, quality: 'pass' as const }, attemptId: 'a', fresh: true, reused: false, schemaValid: true };
         },
       },
       entry: () => ({

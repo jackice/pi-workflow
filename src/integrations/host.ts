@@ -1074,7 +1074,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         if (!result.reviewer.startsWith(`${role}:`)) return text('REVIEW_ROLE_MISMATCH', null, true);
         if (result.verdict !== 'pass' && result.verdict !== 'fail' && result.verdict !== 'blocked') return text('review verdict must be pass, fail, or blocked', null, true);
         try {
-          const reviewed = state.drafts.review({ artifactId: artifact.id, artifactDigest: artifact.digest, reviewer: result.reviewer, verdict: result.verdict === 'pass' ? 'pass' : 'fail', dimensions: result.dimensions, attemptId: result.attemptId, schemaValid: true });
+          if (result.fresh !== true || result.reused === true || result.schemaValid !== true || typeof result.attemptId !== 'string' || result.attemptId.length === 0) {
+            return text(`REVIEW_NOT_ELIGIBLE:${result.reused === true ? 'REUSED' : result.fresh !== true ? 'NOT_FRESH' : result.schemaValid !== true ? 'SCHEMA_INVALID' : 'ATTEMPT_MISSING'}`, null, true);
+          }
+          const reviewed = state.drafts.review({ artifactId: artifact.id, artifactDigest: artifact.digest, reviewer: result.reviewer, verdict: result.verdict === 'pass' ? 'pass' : 'fail', dimensions: result.dimensions, attemptId: result.attemptId, schemaValid: result.schemaValid, fresh: result.fresh === true, reused: false });
           persistDrafts();
           return text(JSON.stringify({ status: reviewed.status.state, reasons: reviewed.status.reasons, artifactId: artifact.id, reviewer: result.reviewer, verdict: result.verdict, summary: result.summary, model: result.model, dimensions: result.dimensions, attemptId: result.attemptId, targetDigest: artifact.digest }, null, 2), reviewed.status, reviewed.status.state === 'blocked');
         } catch (error) {
@@ -1561,7 +1564,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
         const stateValue = state.drafts.status(artifact.id).state;
         if (stateValue !== 'reviewed' && stateValue !== 'approved') return undefined;
         const review = state.drafts.snapshot().reviews.filter((entry) => entry.artifactId === artifact.id && entry.artifactDigest === artifact.digest && entry.verdict === 'pass').at(-1);
-        if (review?.schemaValid !== true || review.dimensions === undefined || review.attemptId === undefined) return undefined;
+        if (review?.schemaValid !== true || review.fresh !== true || review.reused !== false || review.dimensions === undefined || review.attemptId === undefined) return undefined;
         return {
           verdict: 'pass',
           kind: artifact.kind === 'spec' || artifact.kind === 'investigation' || artifact.kind === 'writing' ? 'document' : 'code',

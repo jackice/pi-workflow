@@ -80,7 +80,7 @@ function makeHost(input: { root: string; agentDir: string; defaultPlaybookId: st
         const dimensions = kind === 'spec' || kind === 'investigation' || kind === 'writing'
           ? { spec: 'pass' as const, quality: 'not_applicable' as const }
           : { spec: 'pass' as const, quality: 'pass' as const };
-        return { reviewer: `${reviewer}:host-${reviewCount}`, verdict: 'pass' as const, digest, model: 'fake', dimensions, attemptId: `attempt-${reviewCount}` };
+        return { reviewer: `${reviewer}:host-${reviewCount}`, verdict: 'pass' as const, digest, model: 'fake', dimensions, attemptId: `attempt-${reviewCount}`, fresh: true, reused: false, schemaValid: true };
       },
     },
     gate: {
@@ -237,6 +237,16 @@ test('[Convergence] Complex coding requires G1/G2, two serial tasks, final revie
     assert.equal(pendingManifest.run?.cursor.stageId, 'implement');
     assert.equal(env.notes.includes('CHECK_MANIFEST_APPROVAL_REQUIRED'), true);
     await runCommand(env, 'approve');
+    const tamperedTasks = [{ ...tasks[0], ownedPaths: ['other.js'] }, tasks[1]];
+    await runTool(env, 'tamper-tasks', { action: 'submit_tasks', tasks: tamperedTasks });
+    await runTool(env, 'impl-adv-tamper', { action: 'advance' });
+    await settle(env);
+    assert.equal((await statusOf(env)).run?.cursor.stageId, 'implement');
+    assert.equal(env.notes.filter((note) => note === 'CHECK_MANIFEST_APPROVAL_REQUIRED').length >= 2, true, JSON.stringify(env.notes));
+    const runDirBefore = path.join(agentDir, 'workflows', 'v2', 'runs');
+    const firstRunId = readdirSync(runDirBefore)[0] as string;
+    assert.equal(existsSync(path.join(runDirBefore, firstRunId, 'check-evidence')), false);
+    await runTool(env, 'restore-tasks', { action: 'submit_tasks', tasks });
     await runTool(env, 'impl-adv1', { action: 'advance' });
     await settle(env);
     assert.equal((await statusOf(env)).run?.cursor.stageId, 'verify', JSON.stringify({ notes: env.notes }));

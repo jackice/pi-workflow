@@ -23,6 +23,8 @@ export interface DraftReview {
   readonly dimensions?: { readonly spec: string; readonly quality: string };
   readonly attemptId?: string;
   readonly schemaValid?: boolean;
+  readonly fresh?: boolean;
+  readonly reused?: boolean;
 }
 
 export interface DraftApproval {
