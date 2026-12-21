@@ -159,6 +159,29 @@ test('[Convergence] Simple coding uses reducer stage, real managed checks, fresh
     assert.match(changedManifest.run?.blockReason ?? '', /CHECK_MANIFEST_CHANGED/u);
     writeFileSync(checksFile, originalChecks);
     await runCommand(env, 'resume');
+    const checkDir = path.join(runDir, 'check-evidence');
+    let integrationFile = '';
+    let originalIntegration = '';
+    for (const name of readdirSync(checkDir)) {
+      if (!name.endsWith('.json') || name.startsWith('pending-')) continue;
+      const file = path.join(checkDir, name);
+      const parsed = JSON.parse(readFileSync(file, 'utf8')) as { definition?: { phase?: string }; accessBinding?: { releaseConfirmed?: boolean } };
+      if (parsed.definition?.phase === 'integration') {
+        integrationFile = file;
+        originalIntegration = readFileSync(file, 'utf8');
+        parsed.accessBinding = { ...(parsed.accessBinding ?? {}), releaseConfirmed: false };
+        writeFileSync(file, JSON.stringify(parsed));
+        break;
+      }
+    }
+    assert.notEqual(integrationFile, '');
+    await runTool(env, 'neg-release', { action: 'advance' });
+    await settle(env);
+    const unconfirmed = await statusOf(env);
+    assert.equal(unconfirmed.run?.status, 'blocked', JSON.stringify(unconfirmed));
+    assert.match(unconfirmed.run?.blockReason ?? '', /INTEGRATION_NOT_PASSED/u);
+    writeFileSync(integrationFile, originalIntegration);
+    await runCommand(env, 'resume');
     await runTool(env, 'adv2', { action: 'advance' });
     await settle(env);
     const done = await statusOf(env);
@@ -226,6 +249,33 @@ test('[Convergence] Complex coding requires G1/G2, two serial tasks, final revie
     assert.equal(existsSync(path.join(runDir, runId, 'final-review.json')), true);
     assert.equal(existsSync(path.join(runDir, runId, 'regression.json')), true);
     assert.equal(existsSync(path.join(runDir, runId, 'snapshot.json')), true);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(agentDir, { recursive: true, force: true });
+  }
+});
+
+test('[Convergence] Complex transition out of spec-approval blocks without G1 approval', async () => {
+  const { root, agentDir } = repoFixture();
+  try {
+    const env = makeHost({ root, agentDir, defaultPlaybookId: 'feature-complex' });
+    await env.handlers.get('session_start')?.({}, env.ctx as never);
+    await runCommand(env, 'start implement feature');
+    await runTool(env, 'scope', { action: 'submit_scope', content: 'scope: solve add and multiply' });
+    await runCommand(env, 'approve');
+    await runTool(env, 'a0', { action: 'advance' });
+    await settle(env);
+    await runTool(env, 'spec', { action: 'submit_artifact', kind: 'spec', content: '# Spec\nAdd and multiply.\n' });
+    await runTool(env, 'spec-p', { action: 'review', reviewer: 'primary' });
+    await runTool(env, 'spec-i', { action: 'review', reviewer: 'independent' });
+    for (const id of ['a1', 'a2', 'a3']) { await runTool(env, id, { action: 'advance' }); await settle(env); }
+    const blocked = await statusOf(env);
+    assert.equal(blocked.run?.status, 'blocked', JSON.stringify(blocked));
+    assert.match(blocked.run?.blockReason ?? '', /G1:blocked:SPEC_APPROVAL_MISSING/u);
+    const runsRoot = path.join(agentDir, 'workflows', 'v2', 'runs');
+    const runDir = path.join(runsRoot, readdirSync(runsRoot)[0] as string);
+    assert.equal(existsSync(path.join(runDir, 'check-evidence')), false, 'no managed writer/check may run before G1');
+    assert.equal(existsSync(path.join(runDir, 'delivery-receipt.json')), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
     rmSync(agentDir, { recursive: true, force: true });

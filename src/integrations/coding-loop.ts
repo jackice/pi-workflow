@@ -200,7 +200,7 @@ function buildSnapshot(input: { root: string; baseOid: string; baseline: ReturnT
   const changedPaths = [...new Set([...input.baseline.changedPaths, ...current.changedPaths, ...committed])].sort();
   let diff = '';
   try { diff = execFileSync('git', ['-C', input.root, 'diff', '--binary', `${input.baseOid}..HEAD`, '--'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); } catch { diff = ''; }
-  const snapshot = { version: 1, schema: 'workflow-snapshot@1', root: input.root, baseOid: input.baseOid, headOid: (() => { try { return execFileSync('git', ['-C', input.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { return input.baseOid; } })(), statusZ: current.statusZ, changedPaths, diffDigest: sha(diff) };
+  const snapshot = { version: 1, schema: 'workflow-snapshot@1', root: input.root, baseOid: input.baseOid, headOid: (() => { try { return execFileSync('git', ['-C', input.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { return input.baseOid; } })(), statusZ: current.statusZ, workspaceDigest: current.digest, changedPaths, diffDigest: sha(diff) };
   const digest = sha(canonicalJson(snapshot));
   const file = path.join(input.runDir, 'snapshot.json');
   writeJson(file, { ...snapshot, ref: file, digest });

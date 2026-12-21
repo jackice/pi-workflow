@@ -1608,7 +1608,10 @@ Managed workflow activated. Available workflows: ${catalog}`,
       const viewed = await deps.runtime.inspectWorkspace({ ref: workspace.ref });
       const leftover = leftoverClaimReason(viewed.claims);
       if (leftover !== undefined) { blockHandoff(leftover); return; }
-      const snapshot = JSON.parse(readFileSync(path.join(runDir, 'snapshot.json'), 'utf8')) as { ref?: unknown; digest?: unknown; baseOid?: unknown; headOid?: unknown; changedPaths?: unknown };
+      const snapshot = JSON.parse(readFileSync(path.join(runDir, 'snapshot.json'), 'utf8')) as { ref?: unknown; digest?: unknown; baseOid?: unknown; headOid?: unknown; changedPaths?: unknown; workspaceDigest?: unknown };
+      let currentWorkspaceDigest: string;
+      try { currentWorkspaceDigest = captureGitBaseline(workspace.root).digest; } catch { currentWorkspaceDigest = ''; }
+      if (snapshot.workspaceDigest !== currentWorkspaceDigest) { blockHandoff('SNAPSHOT_DRIFT: workspace changed after verification snapshot'); return; }
       const finalReview = JSON.parse(readFileSync(path.join(runDir, 'final-review.json'), 'utf8')) as { packageDigest?: unknown };
       const checks = readGateChecks(runDir);
       const snapshotDigest = String(snapshot.digest ?? '');
