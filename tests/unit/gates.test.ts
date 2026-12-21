@@ -157,6 +157,15 @@ test('[H2-04] task evidence validates every Task and rejects tampering or missin
   assert.equal(missingRed.reasons.includes('TASK_RED_MISSING:t2'), true);
 });
 
+test('[H7-07] coding G5 requires every integration check evidence', () => {
+  const delivered = context({ run: run({ tasks: [task()] }), integration: green, integrations: [green, { ...green, id: 'g2', accessBinding: { ...accessBinding, releaseConfirmed: false } }], finalReview: review() });
+  const oneBad = evaluateGate('G5', delivered);
+  assert.equal(oneBad.status, 'blocked');
+  assert.equal(oneBad.reasons.includes('INTEGRATION_NOT_PASSED'), true);
+  const allGood = context({ run: run({ tasks: [task()] }), integration: green, integrations: [green, { ...green, id: 'g2' }], finalReview: review() });
+  assert.equal(evaluateGate('G5', allGood).status, 'pass');
+});
+
 test('[H2-04] G5 requires done tasks, integration, final review, final snapshot and no pending work', () => {
   const delivered = context({ run: run({ tasks: [task()] }), integration: green, finalReview: review() });
   assert.equal(evaluateGate('G5', delivered).status, 'pass');

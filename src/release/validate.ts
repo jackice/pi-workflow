@@ -57,7 +57,7 @@ export function loadReleaseManifest(file: string): ReleaseManifest {
 
 function validateEnvironmentIdentity(manifest: ReleaseManifest, docsRoot: string, phase: ReleasePhase): string[] {
   const environment = manifest.environment as unknown as {
-    workflowHead?: unknown; subagentsHead?: unknown;
+    workflowHead?: unknown; subagentsHead?: unknown; candidateResultPath?: unknown;
     bundles?: { workflow?: unknown; subagents?: unknown; gate?: unknown; todo?: unknown };
     candidate?: Record<string, { gitHead?: unknown; sha256?: unknown } | undefined>;
   };
@@ -68,14 +68,20 @@ function validateEnvironmentIdentity(manifest: ReleaseManifest, docsRoot: string
   for (const key of ['workflow', 'subagents', 'gate'] as const) {
     if (typeof environment.bundles?.[key] !== 'string' || !/^[0-9a-f]{64}$/u.test(environment.bundles[key])) reasons.push(`ENVIRONMENT_${key.toUpperCase()}_BUNDLE_INVALID`);
   }
-  const candidateFile = path.join(docsRoot, '2026-12-11-h7/candidate/result.json');
-  if (!existsSync(candidateFile)) return [...reasons, 'CANDIDATE_RESULT_MISSING'];
-  const candidate = JSON.parse(readFileSync(candidateFile, 'utf8')) as { packages?: Record<string, { gitHead?: unknown; sha256?: unknown } | undefined> };
+  const candidateResultPath = typeof environment.candidateResultPath === 'string' ? environment.candidateResultPath : undefined;
+  const candidate = (() => {
+    if (candidateResultPath === undefined) return { packages: environment.candidate };
+    if (candidateResultPath.includes('..') || path.isAbsolute(candidateResultPath)) return undefined;
+    const file = path.join(docsRoot, candidateResultPath);
+    if (!existsSync(file)) return undefined;
+    try { return JSON.parse(readFileSync(file, 'utf8')) as { packages?: Record<string, { gitHead?: unknown; sha256?: unknown } | undefined> }; } catch { return undefined; }
+  })();
+  if (candidate === undefined) reasons.push('CANDIDATE_RESULT_MISSING');
   for (const name of ['workflow', 'subagents', 'gate', 'todo'] as const) {
     const declared = environment.candidate?.[name];
     if (typeof declared?.sha256 !== 'string' || !/^[0-9a-f]{64}$/u.test(declared.sha256)) reasons.push(`ENVIRONMENT_CANDIDATE_${name.toUpperCase()}_INVALID`);
-    else if (candidate.packages?.[name]?.sha256 !== declared.sha256) reasons.push(`CANDIDATE_${name.toUpperCase()}_TARBALL_MISMATCH`);
-    if (typeof declared?.gitHead === 'string' && candidate.packages?.[name]?.gitHead !== declared.gitHead) reasons.push(`CANDIDATE_${name.toUpperCase()}_HEAD_MISMATCH`);
+    else if (candidate?.packages?.[name]?.sha256 !== declared.sha256) reasons.push(`CANDIDATE_${name.toUpperCase()}_TARBALL_MISMATCH`);
+    if (typeof declared?.gitHead === 'string' && candidate?.packages?.[name]?.gitHead !== declared.gitHead) reasons.push(`CANDIDATE_${name.toUpperCase()}_HEAD_MISMATCH`);
   }
   if (environment.candidate?.workflow?.gitHead !== environment.workflowHead) reasons.push('ENVIRONMENT_GIT_HEAD_MISMATCH');
   if (environment.candidate?.subagents?.gitHead !== environment.subagentsHead) reasons.push('ENVIRONMENT_SUBAGENTS_HEAD_MISMATCH');
@@ -263,6 +269,7 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
                 if (typeof sourceRecord.binding?.candidateHead === 'string' && typeof sourceRecord.candidateHead === 'string' && sourceRecord.binding.candidateHead !== sourceRecord.candidateHead) blockers.push(`${item.id}:SOURCE_EVIDENCE_CANDIDATE_CONFLICT:${source.path}`);
                 const sourceHead = typeof sourceRecord.binding?.candidateHead === 'string' ? sourceRecord.binding.candidateHead : typeof sourceRecord.candidateHead === 'string' ? sourceRecord.candidateHead : undefined;
                 const sourceEnv = input.manifest.environment as { workflowHead?: unknown; bundles?: { workflow?: unknown; subagents?: unknown; gate?: unknown }; candidate?: { workflow?: { sha256?: unknown } } };
+                if (sourceHead === undefined) blockers.push(`${item.id}:SOURCE_EVIDENCE_CANDIDATE_MISSING:${source.path}`);
                 if (sourceHead !== undefined && typeof sourceEnv.workflowHead === 'string' && sourceHead !== sourceEnv.workflowHead) blockers.push(`${item.id}:SOURCE_EVIDENCE_CANDIDATE_MISMATCH:${source.path}`);
                 if (sourceHead !== undefined) {
                   const workflowBundle = typeof sourceRecord.binding?.workflowBundleSha256 === 'string' ? sourceRecord.binding.workflowBundleSha256 : typeof sourceRecord.builds?.workflowBundleSha256 === 'string' ? sourceRecord.builds.workflowBundleSha256 : undefined;

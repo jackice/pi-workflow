@@ -136,7 +136,7 @@ async function executeHostCheck(input: {
       const dir = path.join(input.runDir, 'check-evidence');
       mkdirSync(dir, { recursive: true });
       atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify({ ...evidence, definition: input.definition, accessBinding: { leaseRef: binding.leaseId, claimRef: binding.claimRef, ownerRef: input.ownerRef, releaseConfirmed: binding.releaseConfirmed, ...(binding.pendingId === undefined ? {} : { pendingId: binding.pendingId }), ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }), ...(binding.cleanupUnconfirmed === true ? { cleanupUnconfirmed: true } : {}) }, ...(input.deliverableDigest === undefined ? {} : { deliverableDigest: input.deliverableDigest }) }, null, 2)}\n`);
-      if (binding.pendingId !== undefined) rmSync(path.join(dir, `pending-${binding.pendingId}.json`), { force: true });
+      if (binding.pendingId !== undefined && binding.releaseConfirmed && binding.cleanupUnconfirmed !== true) rmSync(path.join(dir, `pending-${binding.pendingId}.json`), { force: true });
     },
   });
 }
@@ -174,15 +174,17 @@ function writePendingRecord(dir: string, ownerRef: string, pending: { pendingId:
 function finalizePendingRecord(dir: string, pendingId: string, cleanupConfirmed: boolean, releaseConfirmed: boolean): void {
   const pendingFile = path.join(dir, `pending-${pendingId}.json`);
   if (!existsSync(pendingFile)) return;
-  let hasEvidence = false;
-  for (const name of readdirSync(dir)) {
-    if (name.startsWith('pending-') || !name.endsWith('.json')) continue;
-    try {
-      const raw = JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as { accessBinding?: { pendingId?: unknown } };
-      if (raw.accessBinding?.pendingId === pendingId) { hasEvidence = true; break; }
-    } catch { /* 忽略损坏的旧证据文件 */ }
+  if (cleanupConfirmed && releaseConfirmed) {
+    let hasEvidence = false;
+    for (const name of readdirSync(dir)) {
+      if (name.startsWith('pending-') || !name.endsWith('.json')) continue;
+      try {
+        const raw = JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as { accessBinding?: { pendingId?: unknown } };
+        if (raw.accessBinding?.pendingId === pendingId) { hasEvidence = true; break; }
+      } catch { /* 忽略损坏的旧证据文件 */ }
+    }
+    if (hasEvidence) { rmSync(pendingFile, { force: true }); return; }
   }
-  if (hasEvidence || (cleanupConfirmed && releaseConfirmed)) { rmSync(pendingFile, { force: true }); return; }
   let raw: Record<string, unknown>;
   try { raw = JSON.parse(readFileSync(pendingFile, 'utf8')) as Record<string, unknown>; } catch { return; }
   raw.cleanup = cleanupConfirmed ? 'confirmed' : 'unknown';
@@ -196,8 +198,9 @@ function pendingReconcileFiles(runDir: string | undefined): string[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((name) => name.endsWith('.json')).filter((name) => {
     try {
-      const raw = JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as { accessBinding?: { releaseConfirmed?: unknown; reconciled?: unknown } };
-      return raw.accessBinding?.releaseConfirmed === false && raw.accessBinding?.reconciled !== true;
+      const raw = JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as { id?: unknown; checkId?: unknown; accessBinding?: { releaseConfirmed?: unknown; reconciled?: unknown } };
+      if (raw.accessBinding === undefined) return raw.checkId !== undefined || raw.id !== undefined;
+      return raw.accessBinding.releaseConfirmed === false && raw.accessBinding.reconciled !== true;
     } catch { return false; }
   });
 }
@@ -216,14 +219,15 @@ function readEntryEvidence(runDir: string): EntryEvidenceFile {
   try { return JSON.parse(readFileSync(file, 'utf8')) as EntryEvidenceFile; } catch { return {}; }
 }
 
-function entryEvidenceForPlaybook(runDir: string, playbook: PlaybookDefinition): Partial<Pick<PlaybookEntryInput, 'bug' | 'refactor' | 'performance'>> {
+function entryEvidenceForPlaybook(runDir: string, playbook: PlaybookDefinition, approvedRecords: readonly ApprovalRecord[]): Partial<Pick<PlaybookEntryInput, 'bug' | 'refactor' | 'performance'>> {
   const stored = readEntryEvidence(runDir);
+  const approved = (kind: ApprovalKind, digest: string): boolean => approvedRecords.some((record) => record.kind === kind && record.status === 'approved' && record.targetDigest === digest);
   if (playbook.id.startsWith('bug-fix')) {
-    if (stored.reproduction !== undefined) return { bug: { reproduced: true, reproductionDigest: stored.reproduction.digest } };
-    if (stored.alternative !== undefined) return { bug: { reproduced: false, approvedAlternativeDigest: stored.alternative.digest } };
+    if (stored.reproduction !== undefined && approved('reproduction', stored.reproduction.digest)) return { bug: { reproduced: true, reproductionDigest: stored.reproduction.digest } };
+    if (stored.alternative !== undefined && approved('alternative-check', stored.alternative.digest)) return { bug: { reproduced: false, approvedAlternativeDigest: stored.alternative.digest } };
   }
-  if (playbook.id.startsWith('refactoring') && stored.equivalence !== undefined) return { refactor: { equivalenceDigest: stored.equivalence.digest } };
-  if (playbook.id.startsWith('performance') && stored.performance !== undefined) {
+  if (playbook.id.startsWith('refactoring') && stored.equivalence !== undefined && approved('equivalence', stored.equivalence.digest)) return { refactor: { equivalenceDigest: stored.equivalence.digest } };
+  if (playbook.id.startsWith('performance') && stored.performance !== undefined && approved('performance', stored.performance.digest)) {
     const value = stored.performance;
     return { performance: { metric: value.metric, baseline: value.baseline, target: value.target, direction: value.direction, ...(value.actual === undefined ? {} : { actual: value.actual }) } };
   }
@@ -1081,20 +1085,24 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         const content = typeof params.content === 'string' ? params.content : '';
         if (content.trim().length === 0 || Buffer.byteLength(content, 'utf8') > 256 * 1024) return text('entry evidence content must be 1..256KiB', null, true);
         const digest = createHash('sha256').update(content).digest('hex');
+        if (state.approvalStore === undefined) return text('approvals are unavailable', null, true);
         const runDir = state.controller?.runDir ?? deps.agentDir;
         const currentEvidence = readEntryEvidence(runDir);
+        let approvalKind: ApprovalKind = kind === 'reproduction' ? 'reproduction' : kind === 'alternative' ? 'alternative-check' : kind === 'equivalence' ? 'equivalence' : 'performance';
         if (kind === 'performance') {
           let parsed: Record<string, unknown>;
           try { parsed = JSON.parse(content) as Record<string, unknown>; } catch { return text('performance evidence must be JSON', null, true); }
-          if (typeof parsed.metric !== 'string' || typeof parsed.baseline !== 'number' || typeof parsed.target !== 'number' || (parsed.direction !== 'increase' && parsed.direction !== 'decrease') || (parsed.actual !== undefined && typeof parsed.actual !== 'number')) return text('performance evidence fields are invalid', null, true);
-          const next: EntryEvidenceFile = { ...currentEvidence, performance: { digest, metric: parsed.metric, baseline: parsed.baseline, target: parsed.target, direction: parsed.direction, ...(parsed.actual === undefined ? {} : { actual: parsed.actual }) } };
+          if (typeof parsed.metric !== 'string' || typeof parsed.baseline !== 'number' || typeof parsed.target !== 'number' || typeof parsed.actual !== 'number' || (parsed.direction !== 'increase' && parsed.direction !== 'decrease')) return text('performance evidence fields are invalid (actual required)', null, true);
+          const next: EntryEvidenceFile = { ...currentEvidence, performance: { digest, metric: parsed.metric, baseline: parsed.baseline, target: parsed.target, actual: parsed.actual, direction: parsed.direction } };
           atomicWriteFile(path.join(runDir, 'entry-evidence.json'), `${JSON.stringify(next, null, 2)}\n`);
         } else {
           const key = kind === 'reproduction' ? 'reproduction' : kind === 'alternative' ? 'alternative' : 'equivalence';
           const next: EntryEvidenceFile = { ...currentEvidence, [key]: { digest, content } };
           atomicWriteFile(path.join(runDir, 'entry-evidence.json'), `${JSON.stringify(next, null, 2)}\n`);
         }
-        return text(JSON.stringify({ status: 'entry_evidence_recorded', kind, digest }, null, 2), { kind, digest });
+        atomicWriteFile(path.join(runDir, 'artifacts', `entry-${kind}-${digest}.txt`), content);
+        const record = state.approvalStore.request({ kind: approvalKind, runId: run.id, sessionId: state.sessionId ?? 'unknown-session', generation: state.generation, revision: run.revision, targetDigest: digest, content, dependencyDigests: {} });
+        return text(JSON.stringify({ status: 'approval_pending', kind, approvalKind, digest, requestId: record.requestId, targetDigest: digest }, null, 2), record);
       }
       if (action === 'advance' || action === 'verify' || action === 'request_review') {
         const stageId = run.cursor.stageId;
@@ -1403,6 +1411,13 @@ Available workflows: ${catalog}`,
       const preauthorized = deps.autoInline?.enabled === true && (autoInlineRoots.length === 0 || autoInlineRoots.some((root) => cwdReal === real(root) || cwdReal.startsWith(`${real(root)}${path.sep}`)));
       state.scopeRequired = !preauthorized;
       state.scopeAuthorized = preauthorized;
+      if (preauthorized) {
+        try {
+          const scopeFile = path.join(deps.agentDir, 'workflows', 'v2', 'runs', created.id, 'scope-baseline.json');
+          const baseline = JSON.parse(readFileSync(scopeFile, 'utf8')) as { digest?: unknown };
+          if (typeof baseline.digest === 'string') state.scopeDigest = baseline.digest;
+        } catch { /* scope digest remains unset and entry validation fails closed */ }
+      }
       if (deps.autoBugFix !== undefined && created.playbookId.startsWith('bug-fix')) {
         const executed = await deps.autoBugFix(ctx, created);
         const evaluated = executed.gateContext === undefined ? undefined : evaluateGates(executed.gateContext);
@@ -1528,13 +1543,13 @@ Managed workflow activated. Available workflows: ${catalog}`,
       }
       payload.input.workspaceRef = { ...state.runtime.workspace.ref };
     }
-    if (payload.toolName === 'task' && readOnlyTask) return undefined;
+    if (payload.toolName === 'task' && readOnlyTask && deps.enforceProductionGates === true && run.mode === 'coding' && run.status === 'running') return undefined;
     if (state.sddActive === true && payload.toolName === 'task') return undefined;
     if (state.fanout !== undefined && payload.toolName === 'task') {
       const tasks = (payload.input as { tasks?: Array<{ agent?: string }> } | undefined)?.tasks;
       if (Array.isArray(tasks) && tasks.length > 0 && tasks.every((entry) => typeof entry.agent === 'string' && readOnlyTaskAgent(deps.agentDir, ctx?.cwd, entry.agent))) return undefined;
     }
-    const guarded = run.mode === 'plan' || run.mode === 'writing' || run.status === 'waiting_approval' || run.status === 'ready' || (deps.enforceProductionGates === true && run.mode === 'coding' && run.status === 'running');
+    const guarded = run.mode === 'plan' || run.mode === 'writing' || run.status === 'waiting_approval' || run.status === 'ready' || (deps.enforceProductionGates === true && run.mode === 'coding');
     if (!guarded || payload.toolName === WORKFLOW_TOOL) return undefined;
     if (READ_ONLY_TOOLS.includes(payload.toolName)) return undefined;
     return block(`workflow ${run.mode} phase only allows read-only tools; ${payload.toolName} is blocked`);
@@ -1631,7 +1646,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
         ...(shortPlanDigest === undefined ? {} : { shortPlanDigest }),
         ...(specRecord === undefined ? {} : { specApprovalDigest: specRecord.targetDigest }),
         ...(planApproval === undefined ? {} : { planApprovalDigest: planApproval.targetDigest }),
-        ...entryEvidenceForPlaybook(runDir, state.playbook),
+        ...entryEvidenceForPlaybook(runDir, state.playbook, approvedRecords),
       });
       if (!validation.ok) { blockHandoff(`PLAYBOOK_ENTRY_BLOCKED:${validation.reasons.join(',')}`); return; }
       state.sddActive = true;
@@ -1747,7 +1762,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
         playbook: state.playbook,
         currentStageId: run.cursor.stageId,
         nextStageId: next.id,
-        context: { ...evidence, checks, tasks: run.tasks, declaredChecks, ...(checkManifestDigest === undefined ? {} : { checkManifestDigest }), ...(currentStage === undefined ? {} : { stage: { kind: currentStage.kind, ...('target' in currentStage && typeof currentStage.target === 'string' ? { target: currentStage.target } : {}) } }), ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), ...(deliverable === undefined || deliverableState === undefined ? {} : { deliverable: { digest: deliverable.digest, state: deliverableState } }), ...(derivedReview === undefined ? {} : { review: derivedReview }), ...(specReview === undefined ? {} : { specReview }), ...(planReview === undefined ? {} : { planReview }), run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
+        context: { ...evidence, checks, tasks: run.tasks, declaredChecks, ...(production && run.mode === 'coding' ? { taskEvidenceRequired: true } : {}), ...(checkManifestDigest === undefined ? {} : { checkManifestDigest }), ...(currentStage === undefined ? {} : { stage: { kind: currentStage.kind, ...('target' in currentStage && typeof currentStage.target === 'string' ? { target: currentStage.target } : {}) } }), ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), ...(deliverable === undefined || deliverableState === undefined ? {} : { deliverable: { digest: deliverable.digest, state: deliverableState } }), ...(derivedReview === undefined ? {} : { review: derivedReview }), ...(specReview === undefined ? {} : { specReview }), ...(planReview === undefined ? {} : { planReview }), run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
       });
       state.gateResults.save({ runRevision: run.revision, results: gate.results });
       if (!gate.ok) {
@@ -1778,7 +1793,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
       const allIntegrations = persisted.checks.filter((check) => check.phase === 'integration');
       const integrations = [...new Map(allIntegrations.map((check) => [check.checkId, check])).values()];
       const integration = allIntegrations.at(-1);
-      const gates = evaluateGates({ ...persisted, run, tasks: run.tasks, ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), approvals: [...(persisted.approvals ?? []), ...state.approvals] } as GateContext);
+      const gates = evaluateGates({ ...persisted, run, tasks: run.tasks, taskEvidenceRequired: true, ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), approvals: [...(persisted.approvals ?? []), ...state.approvals] } as GateContext);
       if (gates.G3.status !== 'pass' || gates.G4.status !== 'pass' || gates.G5.status !== 'pass') {
         blockHandoff(`CODING_COMPLETE_GATES:${gates.G3.gate}:${gates.G3.status}:${gates.G3.reasons.join(',')};${gates.G4.gate}:${gates.G4.status}:${gates.G4.reasons.join(',')};${gates.G5.gate}:${gates.G5.status}:${gates.G5.reasons.join(',')}`);
         return;

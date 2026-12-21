@@ -287,7 +287,7 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
     async finalizePending(pending: { pendingId: string; checkId: string; cleanupConfirmed: boolean; releaseConfirmed: boolean }) { finalizePending(checkDir, pending.pendingId, pending.cleanupConfirmed, pending.releaseConfirmed); },
     async persist(evidence: unknown, binding: ManagedCheckBinding) {
       const record = evidence as { id: string; checkId: string; cleanup?: unknown };
-      if (integrationChecks.some((check) => check.id === record.checkId)) integrationEvidenceIds.push(String(record.id));
+      if (integrationChecks.some((check) => check.id === record.checkId) && !integrationEvidenceIds.includes(String(record.id))) integrationEvidenceIds.push(String(record.id));
       writeCheckEvidence(checkDir, evidence as Record<string, unknown>, binding, input.ownerRef, undefined);
     },
   };

@@ -1568,6 +1568,143 @@ test('[H7-07] production writing complex completes with scope, draft review, che
   }
 });
 
+test('[H7-07] pending approval in flight blocks writes and task dispatch', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-approval-flight-'));
+  try {
+    const { api, handlers, commands, tools } = fakePi();
+    createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry(builtinPlaybooks()),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+      enforceProductionGates: true,
+    });
+    const { ctx } = context('session-approval-flight');
+    (ctx as { ui: { confirm?: () => Promise<boolean> } }).ui.confirm = async () => true;
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement feature', ctx);
+    await tools.get('workflow')?.execute('af-scope', { action: 'submit_scope', content: 'scope: feature' }, undefined, undefined, ctx);
+    for (const toolName of ['write', 'edit', 'bash', 'task', 'mcp_write']) {
+      const blocked = handlers.get('tool_call')?.({ toolName, input: { tasks: [{ agent: 'worker' }] } }, ctx) as { block?: boolean; reason?: string } | undefined;
+      assert.equal(blocked?.block, true, `${toolName} must stay blocked while approval is pending`);
+      assert.match(blocked?.reason ?? '', /SCOPE_AUTHORIZATION_REQUIRED/u);
+    }
+    assert.equal(handlers.get('tool_call')?.({ toolName: 'read', input: {} }, ctx), undefined);
+    await commands.get('workflow')?.('approve', ctx);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H7-07] old controller token cannot release a reopened controller', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-old-token-'));
+  try {
+    const firstPi = fakePi();
+    const make = (pi: ReturnType<typeof fakePi>) => {
+      const host = createWorkflowHost(pi.api as never, {
+        agentDir: dir,
+        playbooks: new PlaybookRegistry(builtinPlaybooks()),
+        defaultPlaybookId: 'feature-standard',
+        planPlaybookId: 'plan-command',
+      });
+      return { host, ...pi };
+    };
+    const first = make(firstPi);
+    const { ctx } = context('session-old-token');
+    await first.handlers.get('session_start')?.({}, ctx);
+    await first.commands.get('workflow')?.('start implement feature', ctx);
+    const oldToken = first.host.state.controller?.token as string;
+    first.host.state.controller?.lock.release(oldToken);
+    const second = make(fakePi());
+    await second.handlers.get('session_start')?.({}, ctx);
+    assert.notEqual(second.host.state.controller?.token, oldToken);
+    assert.equal(second.host.state.controller?.lock.release(oldToken), false);
+    assert.equal(second.host.state.controller?.lock.release(second.host.state.controller.token), true);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H7-07] entry evidence requires explicit approval before it can satisfy entry', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-entry-approval-'));
+  try {
+    const { api, handlers, commands, tools } = fakePi();
+    const playbooks = new PlaybookRegistry(builtinPlaybooks());
+    createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks,
+      defaultPlaybookId: 'bug-fix-standard',
+      planPlaybookId: 'plan-command',
+      enforceProductionGates: true,
+    });
+    const { ctx } = context('session-entry');
+    (ctx as { ui: { confirm?: () => Promise<boolean> } }).ui.confirm = async () => true;
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start fix bug', ctx);
+    const submitted = (await tools.get('workflow')?.execute('entry-1', { action: 'submit_entry_evidence', kind: 'reproduction', content: 'failing test reproduction' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+    const pending = JSON.parse(submitted.content[0]?.text as string) as { status: string; approvalKind: string; targetDigest: string };
+    assert.equal(pending.status, 'approval_pending');
+    assert.equal(pending.approvalKind, 'reproduction');
+    await commands.get('workflow')?.('approve', ctx);
+    const runDir = path.join(dir, 'workflows', 'v2', 'runs', runDirs(dir)[0] as string);
+    const approvals = readdirSync(path.join(runDir, 'approvals')).map((name) => JSON.parse(readFileSync(path.join(runDir, 'approvals', name), 'utf8')) as { kind?: string; targetDigest?: string; status?: string });
+    assert.equal(approvals.some((entry) => entry.kind === 'reproduction' && entry.targetDigest === pending.targetDigest && entry.status === 'approved'), true);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H7-07] product check cleanup unknown retains pending evidence and blocks writes', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-cleanup-unknown-'));
+  try {
+    const { api, handlers, commands, tools } = fakePi();
+    mkdirSync(path.join(dir, 'workflows'), { recursive: true });
+    const leaky = "const { spawn } = require('node:child_process'); spawn(process.execPath, ['-e', 'setTimeout(() => {}, 600)'], { stdio: 'ignore' }); process.exit(0);";
+    writeFileSync(path.join(dir, 'workflows', 'checks.json'), JSON.stringify({
+      'leaky-check': { id: 'leaky-check', argv: [process.execPath, '-e', leaky], cwd: '.', timeoutMs: 5000, expectedExitCodes: [0], purpose: 'smoke', phase: 'integration', dispatchInputs: [] },
+    }));
+    const playbooks = new PlaybookRegistry(builtinPlaybooks());
+    const registry = new WorkflowRegistryV2({ playbooks, managed: [{ version: 1, kind: 'managed', id: 'writing', name: 'Writing', playbook: builtinPlaybook('writing', 'simple') }] });
+    createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks,
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+      registry,
+      enforceProductionGates: true,
+      gate: {
+        async hello() { return { version: 1 as const, generation: 1, methods: ['hello', 'query', 'tryAcquire', 'release', 'recoverRelease'] }; },
+        async query() { return { busy: false, executions: [], leases: [] }; },
+        async tryAcquire(input) { return { granted: true as const, leaseId: 'l1', token: 't1', record: { leaseId: 'l1', ownerRef: input.ownerRef, requestId: input.requestId, generation: 1, state: 'released' as const } }; },
+        async release() { return false; },
+        async recoverRelease(input) { return { leaseId: input.leaseId, ownerRef: 'session-cleanup', requestId: input.requestId, generation: 1, state: 'released' as const }; },
+      },
+    });
+    const workDir = path.join(dir, 'work');
+    mkdirSync(workDir, { recursive: true });
+    const ctx = Object.assign({}, context('session-cleanup').ctx as object, { cwd: workDir }) as never;
+    (ctx as { ui: { confirm?: () => Promise<boolean> } }).ui.confirm = async () => true;
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('use writing', ctx);
+    await commands.get('workflow')?.('start write note', ctx);
+    await tools.get('workflow')?.execute('c-scope', { action: 'submit_scope', content: 'scope: note' }, undefined, undefined, ctx);
+    await commands.get('workflow')?.('approve', ctx);
+    let failed: unknown;
+    try { await tools.get('workflow')?.execute('c-run', { action: 'run_check', checkId: 'leaky-check' }, undefined, undefined, ctx); } catch (error) { failed = error; }
+    assert.notEqual(failed, undefined);
+    const runDir = path.join(dir, 'workflows', 'v2', 'runs', runDirs(dir)[0] as string);
+    const checkDir = path.join(runDir, 'check-evidence');
+    const files = readdirSync(checkDir);
+    assert.equal(files.some((name) => name.startsWith('pending-')), true);
+    const blocked = handlers.get('tool_call')?.({ toolName: 'edit', input: {} }, ctx) as { block?: boolean; reason?: string } | undefined;
+    assert.equal(blocked?.block, true);
+    assert.match(blocked?.reason ?? '', /RECONCILE_REQUIRED/u);
+    await new Promise((resolve) => setTimeout(resolve, 800));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('[H7-07] coding write barrier blocks unknown tools and read-only agent overrides', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'host-tool-barrier-'));
   try {

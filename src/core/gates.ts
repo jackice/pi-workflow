@@ -51,6 +51,7 @@ export interface GateContext {
     readonly redEvidenceId?: string | undefined;
     readonly greenEvidenceId?: string | undefined;
   } | undefined;
+  readonly taskEvidenceRequired?: boolean | undefined;
   readonly taskEvidence?: Readonly<Record<string, {
     readonly redEvidenceIds: readonly string[];
     readonly greenEvidenceIds: readonly string[];
@@ -156,6 +157,7 @@ function taskEvidenceReasons(context: GateContext): string[] | undefined {
 }
 
 function regressionReasons(context: GateContext): string[] {
+  if (context.taskEvidenceRequired === true && context.taskEvidence === undefined) return ['TASK_EVIDENCE_MISSING'];
   const taskReasons = taskEvidenceReasons(context);
   if (taskReasons !== undefined) return taskReasons;
   const redGreen = context.checks.some((check) => check.phase === 'red');
@@ -270,7 +272,8 @@ export function evaluateGate(gate: GateId, context: GateContext): GateResult {
       const reasons: string[] = [];
       if (tasks.length === 0) reasons.push('TASKS_MISSING');
       if (tasks.some((task) => task.status !== 'done')) reasons.push('TASKS_NOT_DONE');
-      if (!checkPassed(context.integration)) reasons.push('INTEGRATION_NOT_PASSED');
+      const integrations = context.integrations ?? (context.integration === undefined ? [] : [context.integration]);
+      if (integrations.length === 0 || integrations.some((check) => !checkPassed(check))) reasons.push('INTEGRATION_NOT_PASSED');
       const reviewReasons = reviewValid(context.review, 'code');
       reasons.push(...reviewReasons);
       if (context.run.risk === 'complex') {

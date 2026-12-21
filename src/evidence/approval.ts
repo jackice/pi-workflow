@@ -4,7 +4,7 @@ import path from 'node:path';
 import { atomicWriteFile, ensurePrivateDir } from '../storage/atomic.ts';
 import { writeOnceFile } from '../storage/atomic.ts';
 
-export type ApprovalKind = 'scope' | 'spec' | 'plan' | 'check-manifest' | 'outline' | 'draft' | 'alternative-check';
+export type ApprovalKind = 'scope' | 'spec' | 'plan' | 'check-manifest' | 'outline' | 'draft' | 'alternative-check' | 'reproduction' | 'equivalence' | 'performance';
 export type ApprovalDecision = 'approved' | 'rejected' | 'expired' | 'closed';
 export type ApprovalSource = 'native-confirm' | 'annotate';
 

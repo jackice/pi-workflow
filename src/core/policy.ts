@@ -76,7 +76,9 @@ export function validatePlaybookEntry(input: PlaybookEntryInput): PlaybookEntryR
     const performance = input.performance;
     if (performance === undefined || performance.metric.length === 0 || !Number.isFinite(performance.baseline) || !Number.isFinite(performance.target)) {
       reasons.push('PERFORMANCE_TARGET_MISSING');
-    } else if (performance.actual !== undefined) {
+    } else if (performance.actual === undefined || !Number.isFinite(performance.actual)) {
+      reasons.push('PERFORMANCE_ACTUAL_MISSING');
+    } else {
       const met = performance.direction === 'increase' ? performance.actual >= performance.target : performance.actual <= performance.target;
       if (!met) reasons.push('PERFORMANCE_TARGET_NOT_MET');
     }
