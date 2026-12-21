@@ -1528,6 +1528,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
       }
       payload.input.workspaceRef = { ...state.runtime.workspace.ref };
     }
+    if (payload.toolName === 'task' && readOnlyTask) return undefined;
     if (state.sddActive === true && payload.toolName === 'task') return undefined;
     if (state.fanout !== undefined && payload.toolName === 'task') {
       const tasks = (payload.input as { tasks?: Array<{ agent?: string }> } | undefined)?.tasks;
