@@ -27,7 +27,7 @@ export async function register(runtime, manifest) {
     if (/independent fresh reviewer|Review package digest/iu.test(prompt)) return fauxAssistantMessage(passReview);
     if (/Implement task task-b \(red/iu.test(prompt)) {
       return fauxAssistantMessage([
-        fauxToolCall('write', { path: 'multiply.test.mjs', content: `import assert from 'node:assert/strict';\nimport * as calc from './calc.js';\ntry { assert.equal(calc.add(2, 3), 5, 'PREDECESSOR_ADD_NOT_RESTORED'); assert.equal(typeof calc.multiply, 'function', 'MULTIPLY_MISSING'); assert.equal(calc.multiply(3, 4), 12); assert.equal(calc.multiply(2, 5), 10); console.log('multiply pass'); } catch (error) { console.error(String(error.message)); process.exitCode = 1; }\n` }),
+        fauxToolCall('write', { path: 'multiply.test.mjs', content: `import assert from 'node:assert/strict';\nimport { mkdirSync, writeFileSync } from 'node:fs';\nimport * as calc from './calc.js';\nmkdirSync('.test-output', { recursive: true });\nconst report = { tests: [] };\ntry { assert.equal(calc.add(2, 3), 5, 'PREDECESSOR_ADD_NOT_RESTORED'); assert.equal(typeof calc.multiply, 'function', 'MULTIPLY_MISSING'); assert.equal(calc.multiply(3, 4), 12); assert.equal(calc.multiply(2, 5), 10); report.tests.push({ name: 'multiply-positive', status: 'passed' }); console.log('multiply pass'); } catch (error) { report.tests.push({ name: 'multiply-positive', status: 'failed', message: String(error.message) }); console.error(String(error.message)); process.exitCode = 1; }\nwriteFileSync('.test-output/multiply.json', JSON.stringify(report));\n` }),
         fauxToolCall('write', { path: 'all-tests.mjs', content: 'await import("./test.mjs");\nawait import("./multiply.test.mjs");\n' }),
       ], { stopReason: 'toolUse' });
     }

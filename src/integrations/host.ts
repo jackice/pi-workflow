@@ -1353,6 +1353,9 @@ Managed workflow activated. Available workflows: ${catalog}`,
     if (run.mode === 'coding' && NATIVE_WRITE_TOOLS.includes(payload.toolName)) {
       return block('CODING_NATIVE_WRITE_BLOCKED: coding writes must go through managed Task/SDD');
     }
+    if (deps.enforceProductionGates === true && run.mode === 'coding' && payload.toolName === 'task' && state.sddActive !== true) {
+      return block('CODING_TASK_REQUIRES_STAGE_LOOP: coding Task must run inside managed task-loop');
+    }
     if (run.mode === 'coding' && payload.toolName === 'task' && state.sddActive !== true) {
       if (state.runtime?.workspace === undefined) return block('RUNTIME_WORKSPACE_REQUIRED: managed workspace runtime is not attached');
       if (run.status !== 'running') return block(`TASK_REQUIRES_RUNNING: coding Task is only allowed while run is running (${run.status})`);
@@ -1429,13 +1432,33 @@ Managed workflow activated. Available workflows: ${catalog}`,
       } catch (error) { blockHandoff(error instanceof Error ? error.message : 'CHECK_MANIFEST_CHANGED'); return; }
       if (run.tasks.length === 0) { blockHandoff('TASKS_MISSING'); return; }
       const activeRun = run;
+      const records = state.approvalStore?.list(activeRun.id) ?? [];
+      const approvedRecords = records.filter((record) => record.status === 'approved');
+      const planDraft = state.drafts?.list().find((artifact) => artifact.id.startsWith(`${activeRun.id}:`) && artifact.kind === 'plan');
+      const specDraft = state.drafts?.list().find((artifact) => artifact.id.startsWith(`${activeRun.id}:`) && artifact.kind === 'spec');
+      let shortPlanDigest: string | undefined;
+      if (activeRun.risk !== 'simple') {
+        if (planDraft === undefined) { blockHandoff('PLAN_REQUIRED'); return; }
+        const approvedPlan = approvedRecords.find((record) => record.kind === 'plan' && record.targetDigest === planDraft.digest);
+        if (approvedPlan === undefined) {
+          const pendingPlan = records.find((record) => record.kind === 'plan' && record.targetDigest === planDraft.digest && record.status === 'pending');
+          if (pendingPlan === undefined && state.approvalStore !== undefined) {
+            state.approvalStore.request({ kind: 'plan', runId: activeRun.id, sessionId: state.sessionId ?? 'unknown-session', generation: state.generation, revision: activeRun.revision, targetDigest: planDraft.digest, content: planDraft.content, dependencyDigests: {} });
+          }
+          abandonHandoff();
+          ctx.ui?.notify?.('PLAN_APPROVAL_REQUIRED', 'info');
+          return;
+        }
+        shortPlanDigest = approvedPlan.targetDigest;
+      }
       if (activeRun.risk === 'complex') {
-        const approved = state.approvalStore?.list(activeRun.id).filter((record) => record.status === 'approved') ?? [];
         const checksDigest = readCheckManifestDigest(deps.agentDir);
-        if (!approved.some((record) => record.kind === 'check-manifest' && record.targetDigest === checksDigest)) {
-          const pending = state.approvalStore?.listPending(activeRun.id).find((record) => record.kind === 'check-manifest' && record.targetDigest === checksDigest);
+        const tasksDigest = createHash('sha256').update(JSON.stringify(activeRun.tasks.map((task) => ({ id: task.id, checkIds: task.checkIds, ownedPaths: task.ownedPaths, dependencies: task.dependencies, acceptance: task.acceptance })))).digest('hex');
+        const manifestDigest = createHash('sha256').update(JSON.stringify({ checksDigest, tasksDigest })).digest('hex');
+        if (!approvedRecords.some((record) => record.kind === 'check-manifest' && record.targetDigest === manifestDigest)) {
+          const pending = records.find((record) => record.kind === 'check-manifest' && record.targetDigest === manifestDigest && record.status === 'pending');
           if (pending === undefined && state.approvalStore !== undefined) {
-            state.approvalStore.request({ kind: 'check-manifest', runId: activeRun.id, sessionId: state.sessionId ?? 'unknown-session', generation: state.generation, revision: activeRun.revision, targetDigest: checksDigest, content: JSON.stringify({ checksDigest, tasksDigest: createHash('sha256').update(JSON.stringify(activeRun.tasks.map((task) => ({ id: task.id, checkIds: task.checkIds, ownedPaths: task.ownedPaths, dependencies: task.dependencies })))).digest('hex') }), dependencyDigests: {} });
+            state.approvalStore.request({ kind: 'check-manifest', runId: activeRun.id, sessionId: state.sessionId ?? 'unknown-session', generation: state.generation, revision: activeRun.revision, targetDigest: manifestDigest, content: JSON.stringify({ checksDigest, tasksDigest }), dependencyDigests: {} });
           }
           abandonHandoff();
           ctx.ui?.notify?.('CHECK_MANIFEST_APPROVAL_REQUIRED', 'info');
@@ -1445,21 +1468,17 @@ Managed workflow activated. Available workflows: ${catalog}`,
       const productionEvidence = createProductionEvidence(deps.agentDir)(ctx, activeRun);
       const g0 = evaluateGate('G0', { ...productionEvidence, run: activeRun } as GateContext);
       if (g0.status !== 'pass') { blockHandoff(`G0:${g0.status}:${g0.reasons.join(',')}`); return; }
-      if (state.playbook.id.startsWith('feature')) {
-        const scopeRecord = state.approvalStore?.list(activeRun.id).filter((record) => record.kind === 'scope' && record.status === 'approved').at(-1);
-        const planDraft = state.drafts?.list().find((artifact) => artifact.id.startsWith(`${activeRun.id}:`) && artifact.kind === 'plan');
-        const specDraft = state.drafts?.list().find((artifact) => artifact.id.startsWith(`${activeRun.id}:`) && artifact.kind === 'spec');
-        const scopeDigest = scopeRecord?.targetDigest ?? state.scopeDigest;
-        const validation = validatePlaybookEntry({
-          playbook: state.playbook,
-          goalDigest: createHash('sha256').update(activeRun.goal).digest('hex'),
-          ...(typeof scopeDigest === 'string' ? { scopeDigest } : {}),
-          ...(planDraft === undefined ? {} : { shortPlanDigest: planDraft.digest }),
-          ...(specDraft === undefined ? {} : { specApprovalDigest: specDraft.digest }),
-          ...(planDraft === undefined ? {} : { planApprovalDigest: planDraft.digest }),
-        });
-        if (!validation.ok) { blockHandoff(`PLAYBOOK_ENTRY_BLOCKED:${validation.reasons.join(',')}`); return; }
-      }
+      const scopeRecord = approvedRecords.filter((record) => record.kind === 'scope').at(-1);
+      const scopeDigest = scopeRecord?.targetDigest ?? state.scopeDigest;
+      const validation = validatePlaybookEntry({
+        playbook: state.playbook,
+        goalDigest: createHash('sha256').update(activeRun.goal).digest('hex'),
+        ...(typeof scopeDigest === 'string' ? { scopeDigest } : {}),
+        ...(shortPlanDigest === undefined ? {} : { shortPlanDigest }),
+        ...(specDraft === undefined ? {} : { specApprovalDigest: specDraft.digest }),
+        ...(planDraft === undefined ? {} : { planApprovalDigest: planDraft.digest }),
+      });
+      if (!validation.ok) { blockHandoff(`PLAYBOOK_ENTRY_BLOCKED:${validation.reasons.join(',')}`); return; }
       state.sddActive = true;
       let loop;
       try {

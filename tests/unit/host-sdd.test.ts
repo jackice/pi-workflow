@@ -28,8 +28,9 @@ test('[H2-05] packed Host SDD requires approvals and executes with nested tasks'
   const root = mkdtempSync(path.join(tmpdir(), 'sdd-host-root-'));
   const agentDir = mkdtempSync(path.join(tmpdir(), 'sdd-host-agent-'));
   try {
+    writeFileSync(path.join(root, '.gitignore'), '.test-output/\n');
     writeFileSync(path.join(root, 'calc.js'), 'export const add = (a, b) => a - b;\n');
-    writeFileSync(path.join(root, 'test.mjs'), "import assert from 'node:assert/strict';\nimport { add } from './calc.js';\nassert.equal(add(2, 3), 5);\n");
+    writeFileSync(path.join(root, 'test.mjs'), "import assert from 'node:assert/strict';\nimport { mkdirSync, writeFileSync } from 'node:fs';\nimport { add } from './calc.js';\nmkdirSync('.test-output', { recursive: true });\nconst report = { tests: [] };\ntry { assert.equal(add(2, 3), 5); report.tests.push({ name: 'add-positive', status: 'passed' }); console.log('pass'); } catch (error) { report.tests.push({ name: 'add-positive', status: 'failed', message: String(error.message) }); console.error(String(error.message)); process.exitCode = 1; }\nwriteFileSync('.test-output/add.json', JSON.stringify(report));\n");
     execFileSync('git', ['-C', root, 'init', '-q']);
     execFileSync('git', ['-C', root, 'add', '.']);
     execFileSync('git', ['-C', root, '-c', 'user.email=t@example.com', '-c', 'user.name=T', 'commit', '-qm', 'base']);
@@ -37,7 +38,7 @@ test('[H2-05] packed Host SDD requires approvals and executes with nested tasks'
     const config = {
       root,
       tasks: [{ id: 'task-a', title: 'fix add', briefRef: 'brief', briefDigest: 'b'.repeat(64), acceptance: ['test.mjs passes'], dependencies: [], ownedPaths: ['calc.js'], checkIds: ['unit'], status: 'pending', round: 1, evidenceIds: [] }],
-      checks: { unit: { id: 'unit', argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 20000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js'], regression: { id: 'add', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] } } },
+      checks: { unit: { id: 'unit', argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 20000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js'], report: { format: 'json', path: '.test-output/add.json', expectedCase: 'add-positive' }, regression: { id: 'add', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] } } },
       specContent: '# spec\n',
       planContent: '# plan\n',
       spec: { ref: 'spec', digest: createHash('sha256').update('# spec\n').digest('hex') },
@@ -73,6 +74,7 @@ test('[H2-05] packed Host SDD requires approvals and executes with nested tasks'
     await tools.get('workflow')!.execute('scope', { action: 'submit_scope', content: 'scope: fix add' }, undefined, undefined, ctx as never);
     await commands.get('workflow')?.('approve', ctx as never);
     await tools.get('workflow')!.execute('plan', { action: 'submit_artifact', kind: 'plan', content: '# short plan\n' }, undefined, undefined, ctx as never);
+    await commands.get('workflow')?.('approve', ctx as never);
     await tools.get('workflow')!.execute('tasks', { action: 'submit_tasks', tasks: config.tasks }, undefined, undefined, ctx as never);
     await tools.get('workflow')!.execute('adv', { action: 'advance' }, undefined, undefined, ctx as never);
     await handlers.get('agent_settled')?.({}, ctx as never);

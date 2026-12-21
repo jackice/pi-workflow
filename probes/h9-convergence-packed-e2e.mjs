@@ -20,20 +20,21 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 
 const checksAdd = {
-  add: { id: 'add', argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 60000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js'], regression: { id: 'add', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] } },
+  add: { id: 'add', argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 60000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js'], report: { format: 'json', path: '.test-output/add.json', expectedCase: 'add-positive' }, regression: { id: 'add', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] } },
   integration: { id: 'integration', argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 60000, expectedExitCodes: [0], purpose: 'local-test', phase: 'integration', dispatchInputs: ['test.mjs'] },
 };
 const checksComplex = {
   add: checksAdd.add,
-  multiply: { id: 'multiply', argv: ['node', 'multiply.test.mjs'], cwd: '.', timeoutMs: 60000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js', 'multiply.test.mjs'], regression: { id: 'multiply', expectedFailure: 'MULTIPLY_MISSING', testInputs: ['multiply.test.mjs'] } },
+  multiply: { id: 'multiply', argv: ['node', 'multiply.test.mjs'], cwd: '.', timeoutMs: 60000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js', 'multiply.test.mjs'], report: { format: 'json', path: '.test-output/multiply.json', expectedCase: 'multiply-positive' }, regression: { id: 'multiply', expectedFailure: 'MULTIPLY_MISSING', testInputs: ['multiply.test.mjs'] } },
   integration: { id: 'integration', argv: ['node', 'all-tests.mjs'], cwd: '.', timeoutMs: 60000, expectedExitCodes: [0], purpose: 'local-test', phase: 'integration', dispatchInputs: ['test.mjs', 'multiply.test.mjs'] },
 };
 
 function makeRepo(name) {
   const dir = mkdtempSync(path.join(tmpdir(), `h9-conv-${name}-`));
   writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}\n');
+  writeFileSync(path.join(dir, '.gitignore'), '.test-output/\n');
   writeFileSync(path.join(dir, 'calc.js'), 'export const add = (a, b) => a - b;\n');
-  writeFileSync(path.join(dir, 'test.mjs'), "import assert from 'node:assert/strict';\nimport { add } from './calc.js';\ntry { assert.equal(add(2, 3), 5); console.log(JSON.stringify({ case: 'add-positive', status: 'pass' })); } catch (error) { console.error(JSON.stringify({ case: 'add-positive', status: 'fail', message: String(error.message) })); process.exitCode = 1; }\n");
+  writeFileSync(path.join(dir, 'test.mjs'), "import assert from 'node:assert/strict';\nimport { mkdirSync, writeFileSync } from 'node:fs';\nimport { add } from './calc.js';\nmkdirSync('.test-output', { recursive: true });\nconst report = { tests: [] };\ntry { assert.equal(add(2, 3), 5); report.tests.push({ name: 'add-positive', status: 'passed' }); console.log(JSON.stringify({ case: 'add-positive', status: 'pass' })); } catch (error) { report.tests.push({ name: 'add-positive', status: 'failed', message: String(error.message) }); console.error(JSON.stringify({ case: 'add-positive', status: 'fail', message: String(error.message) })); process.exitCode = 1; }\nwriteFileSync('.test-output/add.json', JSON.stringify(report));\n");
   execFileSync('git', ['-C', dir, 'init', '-q']);
   execFileSync('git', ['-C', dir, 'add', '.']);
   execFileSync('git', ['-C', dir, '-c', 'user.email=h9@example.com', '-c', 'user.name=H9', 'commit', '-qm', 'base']);
@@ -240,6 +241,7 @@ async function runScenario(name, kind) {
       await action(rpc, { action: 'advance' });
       await waitForState(agentDir, 'implement', (state) => state.cursor.stageId === 'implement');
       await action(rpc, { action: 'submit_artifact', kind: 'plan', content: '# Short Plan\nFix add.\n' });
+      await approve(rpc);
       await action(rpc, { action: 'submit_tasks', tasks: [{ id: 'task-a', title: 'fix add', briefRef: 'brief-a', briefDigest: 'a'.repeat(64), acceptance: ['test.mjs passes'], dependencies: [], ownedPaths: ['calc.js'], checkIds: ['add'] }] });
       await action(rpc, { action: 'advance' });
       await waitForState(agentDir, 'verify', (state) => state.cursor.stageId === 'verify', 240000);

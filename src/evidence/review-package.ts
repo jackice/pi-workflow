@@ -80,8 +80,10 @@ function git(root: string, args: readonly string[]): Buffer {
 }
 
 function statusPaths(root: string, baseOid: string): string[] {
-  const changed = git(root, ['diff', '--name-only', '-z', baseOid, '--']).toString('utf8').split('\0').filter(Boolean);
-  const untracked = git(root, ['ls-files', '-z', '--others', '--exclude-standard']).toString('utf8').split('\0').filter(Boolean);
+  const ignored = ['.test-output'];
+  const keep = (file: string): boolean => !ignored.some((dir) => file === dir || file.startsWith(`${dir}/`));
+  const changed = git(root, ['diff', '--name-only', '-z', baseOid, '--']).toString('utf8').split('\0').filter(Boolean).filter(keep);
+  const untracked = git(root, ['ls-files', '-z', '--others', '--exclude-standard']).toString('utf8').split('\0').filter(Boolean).filter(keep);
   return [...new Set([...changed, ...untracked])].sort();
 }
 

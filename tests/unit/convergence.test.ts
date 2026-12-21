@@ -29,15 +29,16 @@ function fakePi() {
 function repoFixture() {
   const root = mkdtempSync(path.join(tmpdir(), 'convergence-repo-'));
   writeFileSync(path.join(root, 'package.json'), '{"type":"module"}\n');
+  writeFileSync(path.join(root, '.gitignore'), '.test-output/\n');
   writeFileSync(path.join(root, 'calc.js'), 'export const add = (a, b) => a - b;\n');
-  writeFileSync(path.join(root, 'test.mjs'), "import assert from 'node:assert/strict';\nimport { add } from './calc.js';\ntry { assert.equal(add(2, 3), 5); console.log(JSON.stringify({ case: 'add-positive', status: 'pass' })); } catch (error) { console.error(JSON.stringify({ case: 'add-positive', status: 'fail', message: String(error.message) })); process.exitCode = 1; }\n");
+  writeFileSync(path.join(root, 'test.mjs'), "import assert from 'node:assert/strict';\nimport { mkdirSync, writeFileSync } from 'node:fs';\nimport { add } from './calc.js';\nmkdirSync('.test-output', { recursive: true });\nconst report = { tests: [] };\ntry { assert.equal(add(2, 3), 5); report.tests.push({ name: 'add-positive', status: 'passed' }); console.log(JSON.stringify({ case: 'add-positive', status: 'pass' })); } catch (error) { report.tests.push({ name: 'add-positive', status: 'failed', message: String(error.message) }); console.error(JSON.stringify({ case: 'add-positive', status: 'fail', message: String(error.message) })); process.exitCode = 1; }\nwriteFileSync('.test-output/add.json', JSON.stringify(report));\n");
   execFileSync('git', ['init', '-q'], { cwd: root });
   execFileSync('git', ['add', '.'], { cwd: root });
   execFileSync('git', ['-c', 'user.email=test@example.test', '-c', 'user.name=test', 'commit', '-qm', 'base'], { cwd: root });
   const agentDir = mkdtempSync(path.join(tmpdir(), 'convergence-agent-'));
   mkdirSync(path.join(agentDir, 'workflows'), { recursive: true });
-  const addCheck = { id: 'add', argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 60000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js'], regression: { id: 'add', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] } };
-  const multiplyCheck = { id: 'multiply', argv: ['node', 'multiply.test.mjs'], cwd: '.', timeoutMs: 60000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js', 'multiply.test.mjs'], regression: { id: 'multiply', expectedFailure: 'MULTIPLY_MISSING', testInputs: ['multiply.test.mjs'] } };
+  const addCheck = { id: 'add', argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 60000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js'], report: { format: 'json', path: '.test-output/add.json', expectedCase: 'add-positive' }, regression: { id: 'add', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] } };
+  const multiplyCheck = { id: 'multiply', argv: ['node', 'multiply.test.mjs'], cwd: '.', timeoutMs: 60000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js', 'multiply.test.mjs'], report: { format: 'json', path: '.test-output/multiply.json', expectedCase: 'multiply-positive' }, regression: { id: 'multiply', expectedFailure: 'MULTIPLY_MISSING', testInputs: ['multiply.test.mjs'] } };
   const integration = { id: 'integration', argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 60000, expectedExitCodes: [0], purpose: 'local-test', phase: 'integration', dispatchInputs: ['test.mjs'] };
   writeFileSync(path.join(agentDir, 'workflows', 'checks.json'), JSON.stringify({ add: addCheck, multiply: multiplyCheck, integration }, null, 2));
   return { root, agentDir };
@@ -56,7 +57,7 @@ function makeHost(input: { root: string; agentDir: string; defaultPlaybookId: st
       const name = args.tasks[0]!.name;
       if (name === 'implement-task-a-green-1') writeFileSync(path.join(input.root, 'calc.js'), 'export const add = (a, b) => a + b;\n');
       if (name === 'implement-task-b-red-1') {
-        writeFileSync(path.join(input.root, 'multiply.test.mjs'), "import assert from 'node:assert/strict';\nimport * as calc from './calc.js';\ntry { assert.equal(calc.add(2, 3), 5, 'PREDECESSOR_ADD_NOT_RESTORED'); assert.equal(typeof calc.multiply, 'function', 'MULTIPLY_MISSING'); assert.equal(calc.multiply(3, 4), 12); console.log('multiply pass'); } catch (error) { console.error(String(error.message)); process.exitCode = 1; }\n");
+        writeFileSync(path.join(input.root, 'multiply.test.mjs'), "import assert from 'node:assert/strict';\nimport { mkdirSync, writeFileSync } from 'node:fs';\nimport * as calc from './calc.js';\nmkdirSync('.test-output', { recursive: true });\nconst report = { tests: [] };\ntry { assert.equal(calc.add(2, 3), 5, 'PREDECESSOR_ADD_NOT_RESTORED'); assert.equal(typeof calc.multiply, 'function', 'MULTIPLY_MISSING'); assert.equal(calc.multiply(3, 4), 12); report.tests.push({ name: 'multiply-positive', status: 'passed' }); console.log('multiply pass'); } catch (error) { report.tests.push({ name: 'multiply-positive', status: 'failed', message: String(error.message) }); console.error(String(error.message)); process.exitCode = 1; }\nwriteFileSync('.test-output/multiply.json', JSON.stringify(report));\n");
         writeFileSync(path.join(input.root, 'all-tests.mjs'), 'await import("./test.mjs");\nawait import("./multiply.test.mjs");\n');
       }
       if (name === 'implement-task-b-green-1') writeFileSync(path.join(input.root, 'calc.js'), 'export const add = (a, b) => a + b;\nexport const multiply = (a, b) => a * b;\n');

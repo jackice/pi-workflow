@@ -242,6 +242,12 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
   const integrationCheck = integrationChecks[0];
   if (integrationCheck === undefined) return { status: 'blocked', reasons: ['INTEGRATION_CHECK_MISSING'], completed: [], tasks: run.tasks, evidenceIds: [] };
   const allowedPaths = input.allowedPaths ?? [...new Set(run.tasks.flatMap((task) => task.ownedPaths))];
+  for (const task of run.tasks) {
+    const check = taskChecks.get(task.id);
+    if (check === undefined || check.phase !== 'red-green' || check.report === undefined) {
+      return { status: 'blocked', reasons: [`CHECK_REPORT_REQUIRED:${task.id}`], completed: [], tasks: run.tasks, evidenceIds: [] };
+    }
+  }
   if (allowedPaths.length === 0) return { status: 'blocked', reasons: ['TASK_SCOPE_EMPTY'], completed: [], tasks: run.tasks, evidenceIds: [] };
   const evidenceRoot = path.join(runDir, 'review-packages');
   mkdirSync(evidenceRoot, { recursive: true, mode: 0o700 });
