@@ -14,7 +14,7 @@
 | C-08 | P1 | Runtime openOwner/openWorkspace 先于 durable start/intent（先外部 effect 后持久） | C05；§11.11；A03/A06–A09/A16 | 先写 durable intent/run，再 effect；失败查询/对账 | resolved（待独立复核） |
 | C-09 | P1 | Complex G2 仅检查 tasks/checks 数量，未绑定批准 Plan/Review/Manifest；替换批准后 manifest 可绕过 | §11.11 负测；HC04/A22 | G2 校验 tasks/checks/manifest 摘要与批准 digest 一致；替换必须阻断 | resolved（待独立复核） |
 | C-10 | P1 | `releaseConfirmed` 缺失/对账语义、pending 镜像、旧证据可被复用 | §9.2/§12.8；HC04/A23 | 缺失 fail closed；对账后只能新执行重新验收；无未对账污染 | resolved（待独立复核） |
-| C-11 | P1 | Validator 对 direct evidence `workflowLoaded:false`、非对象 sourcePositive、旧分母绑定过松 | §12.5/§12.8；A32/V24 | 严格 schema/候选绑定；拒绝 false；分母逐项绑定 | open |
+| C-11 | P1 | Validator 对 direct evidence `workflowLoaded:false`、非对象 sourcePositive、旧分母绑定过松 | §12.5/§12.8；A32/V24 | 严格 schema/候选绑定；拒绝 false；分母逐项绑定 | resolved（待独立复核） |
 | C-12 | P1 | 探针直接 import 仓库 src / 依赖工作树；证据污染与模型波动导致反复全量重跑 | §12.8；V24 | packed 探针只加载冻结 tarball，独立 agentDir/项目；来源/hash 记录 | resolved（待独立复核） |
 | C-13 | P1 | 真实模型 Feature/Bug/Complex 夹具仍跑 standard；Complex 仅验证入口未跑完整两 Task | §11.11 步骤4；A22/A24/V24 | 收敛 Exit 用 faux+真实本地工具跑完整 Simple/Standard 与 Complex 两 Task；冻结候选后再真实模型 | resolved（待独立复核） |
 | C-14 | P1 | HC01/04/07 缺待审批 in-flight、cleanup unknown、丢结束事件、未登记外部写者、旧 token 场景 | HC01/HC04/HC07 | 从同一产品入口补负测并绑定证据 | resolved（待独立复核） |
