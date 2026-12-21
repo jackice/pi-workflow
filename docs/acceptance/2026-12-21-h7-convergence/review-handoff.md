@@ -29,7 +29,7 @@
   - 新增 `coding-loop.ts`：串行任务实现（Red→Green 受管检查+回归绑定+fresh reviewer+integration+final review）、Gate lease→workspace claim→spawn、真实 snapshot/report 持久化、外部漂移校验；不直接判定最终 completed。
   - 新增 `production-evidence.ts`：从 run 目录真实持久文件读取 scope/plan/checks/regression/review/snapshot/report/handoff/approvals。
   - reducer 新增 `BEGIN_FINALIZE` 与 `FINALIZE_COMPLETE`：G5 后进入 `finalizing`，取得真实 retain/owner close receipt 后才 `completed`。
-  - G0 不再要求 Simple 短计划（仅 Standard/Complex）；`review-port.ts` attemptId 改为内容派生摘要而非随机 UUID。
+  - G0 不再要求 Simple 短计划（仅 Standard/Complex）；生产不再注入本地自报 `review-port`，Review 必须消费 Task exact attemptRunId。
   - 单测新增 Simple/Standard 与 Complex 两 Task 全流程，以及旧 review 漂移、check manifest 替换、未确认 release、缺 G1 审批等负测。
 - 没改什么/刻意边界：
   - 未恢复真实模型 H7-02/H7-03 全量重跑。

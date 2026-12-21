@@ -205,6 +205,34 @@ test('[Convergence] Simple coding uses reducer stage, real managed checks, fresh
   }
 });
 
+test('[Convergence] corrupt finalize receipt cancels without success', async () => {
+  const { root, agentDir } = repoFixture();
+  try {
+    const env = makeHost({ root, agentDir, defaultPlaybookId: 'feature-simple' });
+    await env.handlers.get('session_start')?.({}, env.ctx as never);
+    await runCommand(env, 'start implement feature');
+    await runTool(env, 'scope', { action: 'submit_scope', content: 'scope: solve add' });
+    await runCommand(env, 'approve');
+    const task = { id: 'task-a', title: 'fix add', briefRef: 'brief-a', briefDigest: 'a'.repeat(64), acceptance: ['test.mjs passes'], dependencies: [], ownedPaths: ['calc.js'], checkIds: ['add'] };
+    await runTool(env, 'tasks', { action: 'submit_tasks', tasks: [task] });
+    await runTool(env, 'adv0', { action: 'advance' });
+    await settle(env);
+    await runTool(env, 'adv', { action: 'advance' });
+    await settle(env);
+    const runsRoot = path.join(agentDir, 'workflows', 'v2', 'runs');
+    const runDir = path.join(runsRoot, readdirSync(runsRoot)[0] as string);
+    writeFileSync(path.join(runDir, 'delivery-receipt.json'), '{bad');
+    await runTool(env, 'adv2', { action: 'advance' });
+    await settle(env);
+    const done = await statusOf(env);
+    assert.equal(done.run?.status, 'cancelled', JSON.stringify(done));
+    assert.equal(readFileSync(path.join(runDir, 'delivery-receipt.json'), 'utf8'), '{bad');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(agentDir, { recursive: true, force: true });
+  }
+});
+
 test('[Convergence] Complex coding requires G1/G2, two serial tasks, final review, G5 and retain/close', async () => {
   const { root, agentDir } = repoFixture();
   try {
