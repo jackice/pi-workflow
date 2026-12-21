@@ -22,6 +22,7 @@ export interface DraftReview {
   readonly verdict: 'pass' | 'fail';
   readonly dimensions?: { readonly spec: string; readonly quality: string };
   readonly attemptId?: string;
+  readonly attemptRunId?: string;
   readonly schemaValid?: boolean;
   readonly fresh?: boolean;
   readonly reused?: boolean;

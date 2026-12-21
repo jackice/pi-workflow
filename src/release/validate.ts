@@ -147,7 +147,7 @@ function sourceDomainPositive(record: Record<string, unknown>): boolean {
 }
 
 function sourcePositive(body: unknown, requirePositive = false): boolean {
-  if (body === null || typeof body !== 'object' || Array.isArray(body)) return true;
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) return false;
   const record = body as Record<string, unknown>;
   if (sourceFailure(record)) return false;
   if (requirePositive) {

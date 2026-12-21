@@ -139,6 +139,20 @@ test('[H7-07] aggregate review evidence cannot satisfy H7-03', () => {
   } finally { env.cleanup(); }
 });
 
+test('[H7-07] non-object nested source evidence is rejected', () => {
+  const env = setup();
+  try {
+    writeFileSync(path.join(env.docs, 'null-source.json'), 'null\n');
+    const sourceSha = createHash('sha256').update(readFileSync(path.join(env.docs, 'null-source.json'))).digest('hex');
+    const wrapper = { binding: { candidateHead: 'a'.repeat(40), workflowTarballSha256: '1'.repeat(64), workflowBundleSha256: '2'.repeat(64), subagentsBundleSha256: '3'.repeat(64), gateSha256: '4'.repeat(64) }, allPassed: true, sourceEvidence: [{ path: 'null-source.json', sha256: sourceSha }] };
+    writeFileSync(path.join(env.docs, 'a02.json'), `${JSON.stringify(wrapper)}\n`);
+    const sha = createHash('sha256').update(readFileSync(path.join(env.docs, 'a02.json'))).digest('hex');
+    const manifest: ReleaseManifest = { ...env.manifest, items: [{ id: 'A02', phase: 'candidate', requiredAt: 'H7-03', status: 'PASS', evidence: [{ path: 'a02.json', sha256: sha }] }] };
+    const result = validateRelease({ manifest, docsRoot: env.docs, phase: 'candidate' });
+    assert.ok(result.blockers.includes('A02:SOURCE_EVIDENCE_FAILED:null-source.json'));
+  } finally { env.cleanup(); }
+});
+
 test('[H7-07] denominator source evidence failure is rejected', () => {
   const env = setup();
   try {

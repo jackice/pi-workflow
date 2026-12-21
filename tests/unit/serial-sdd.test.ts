@@ -145,6 +145,38 @@ test('[H7-05] serial SDD forwards pending persistence and finalization to manage
   }
 });
 
+test('[H3-03] multiple checkIds and integration checks are all executed and bound', async () => {
+  const dir = repo();
+  try {
+    const persisted: string[] = [];
+    const p = ports({
+      async implement({ phase }) {
+        if (phase === 'green') writeFileSync(path.join(dir, 'calc.js'), readFileSync(path.join(dir, 'calc.fixed.js')));
+        return { cleanup: 'confirmed' as const };
+      },
+    });
+    p.base.integrationChecks = [check('integration-a'), check('integration-b')];
+    p.base.managedCheck = {
+      ...p.base.managedCheck!,
+      persist: async (evidence) => { persisted.push(evidence.checkId); },
+    };
+    const result = await runSerialSdd({
+      root: dir,
+      tasks: [{ task: task('t1'), redCheck: check('r1'), greenCheck: check('g1'), redChecks: [check('r1'), check('r2')], greenChecks: [check('g1'), check('g2')] }],
+      allowedPaths: ['calc.js', 'calc.fixed.js'],
+      ports: p.base,
+    });
+    assert.equal(result.status, 'completed', result.reasons.join(','));
+    assert.equal(result.evidence.t1?.reds?.length, 2);
+    assert.equal(result.evidence.t1?.greens?.length, 2);
+    assert.equal(result.evidence.t1?.bindings?.length, 2);
+    assert.ok(persisted.includes('integration-a'));
+    assert.ok(persisted.includes('integration-b'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('[H3-03] dependency violations and red non-assertions block the run', async () => {
   const dir = repo();
   try {

@@ -14,8 +14,9 @@ const task = (status: EngineeringTask['status'] = 'done'): EngineeringTask => ({
   id: 't1', title: 'task', briefRef: 'b', briefDigest: 'a'.repeat(64), acceptance: ['ok'], dependencies: [], ownedPaths: ['a.ts'], checkIds: ['unit'], status, round: 1, evidenceIds: [],
 });
 
-const green = { id: 'g', checkId: 'unit', phase: 'green' as const, exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed' as const };
-const red = { id: 'r', checkId: 'unit', phase: 'red' as const, exitCode: 1, signal: null, timedOut: false, cleanup: 'confirmed' as const, assertionFailure: true };
+const accessBinding = { leaseRef: 'l', claimRef: 'c', ownerRef: 'o', releaseConfirmed: true };
+const green = { id: 'g', checkId: 'unit', phase: 'green' as const, exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed' as const, accessBinding };
+const red = { id: 'r', checkId: 'unit', phase: 'red' as const, exitCode: 1, signal: null, timedOut: false, cleanup: 'confirmed' as const, assertionFailure: true, accessBinding };
 const binding = { verification: { valid: true, reasons: [] as string[] }, binding: { logicalDigest: 'l', executionDigest: 'e' }, redEvidenceId: 'r', greenEvidenceId: 'g' };
 const review = (overrides: Record<string, unknown> = {}) => ({ verdict: 'pass' as const, dimensions: { spec: 'pass' as const, quality: 'pass' as const }, fresh: true, reused: false, attempt: { runId: 'rv', attemptId: 'ra' }, packageDigest: 'p', currentPackageDigest: 'p', schemaValid: true, ...overrides });
 
@@ -77,6 +78,11 @@ test('[H2-04] G1/G2 apply to Complex only and require review plus approval', () 
 });
 
 test('[H2-04] G3 requires real Red/Green, valid binding, cleanup, snapshot and handoff', () => {
+  assert.equal(evaluateGate('G3', context({ checks: [red, { ...green, accessBinding: undefined }] })).status, 'fail');
+  const olderFailed = { ...green, id: 'g-old', exitCode: 1, endedAt: 1 };
+  const newerPassed = { ...green, id: 'g-new', endedAt: 2 };
+  assert.equal(evaluateGate('G3', context({ checks: [{ ...red, endedAt: 0 }, olderFailed, newerPassed], regression: { ...binding, greenEvidenceId: 'g-new' } })).status, 'pass');
+  assert.equal(evaluateGate('G3', context({ checks: [red, newerPassed], regression: { ...binding, greenEvidenceId: 'g-old' } })).reasons.includes('GREEN_EVIDENCE_MISMATCH'), true);
   assert.equal(evaluateGate('G3', context()).status, 'pass');
   assert.equal(evaluateGate('G3', context({ regression: { ...binding, verification: { valid: false, reasons: ['TEST_INPUT_DRIFT'] } } })).status, 'fail');
   assert.equal(evaluateGate('G3', context({ checks: [green] })).reasons.includes('RED_MISSING'), true);
@@ -132,6 +138,23 @@ test('[H7-06] G4/G5 require explicit draft approval for complex writing', () => 
   assert.equal(evaluateGate('G5', approved).status, 'pass');
   const multipleApprovals = context({ run: writing, stage: { kind: 'approval', target: 'draft' }, approvals: [{ kind: 'draft', targetDigest: 'old' }, { kind: 'draft', targetDigest: 'p' }] });
   assert.equal(evaluateGate('G4', multipleApprovals).status, 'pass');
+});
+
+test('[H2-04] task evidence validates every Task and rejects tampering or missing binding', () => {
+  const tasks = [task(), { ...task(), id: 't2', checkIds: ['unit'] }];
+  const firstEntry = { redEvidenceIds: ['r'], greenEvidenceIds: ['g'], verification: { valid: true, reasons: [] }, bindings: [{ logicalDigest: 'l', executionDigest: 'e' }] };
+  const secondEntry = { redEvidenceIds: ['r2'], greenEvidenceIds: ['g2'], verification: { valid: true, reasons: [] }, bindings: [{ logicalDigest: 'l2', executionDigest: 'e2' }] };
+  const checks = [red, green, { ...red, id: 'r2' }, { ...green, id: 'g2' }];
+  const base = context({ run: run({ tasks }), tasks, checks, regression: undefined, taskEvidence: { t1: firstEntry, t2: secondEntry } });
+  assert.equal(evaluateGate('G3', base).status, 'pass');
+  const missingTask = evaluateGate('G3', context({ ...base, taskEvidence: { t1: firstEntry } }));
+  assert.equal(missingTask.reasons.includes('TASK_EVIDENCE_MISSING:t2'), true);
+  const unconfirmed = evaluateGate('G3', context({ ...base, checks: [red, green, { ...red, id: 'r2' }, { ...green, id: 'g2', accessBinding: { ...accessBinding, releaseConfirmed: false } }] }));
+  assert.equal(unconfirmed.reasons.includes('TASK_GREEN_RELEASE_UNCONFIRMED:t2'), true);
+  const invalidBinding = evaluateGate('G3', context({ ...base, taskEvidence: { t1: firstEntry, t2: { ...secondEntry, verification: { valid: false, reasons: ['TEST_INPUT_DRIFT'] } } } }));
+  assert.equal(invalidBinding.reasons.includes('TASK_REGRESSION_INVALID:t2'), true);
+  const missingRed = evaluateGate('G3', context({ ...base, checks: [red, green, { ...green, id: 'g2' }] }));
+  assert.equal(missingRed.reasons.includes('TASK_RED_MISSING:t2'), true);
 });
 
 test('[H2-04] G5 requires done tasks, integration, final review, final snapshot and no pending work', () => {

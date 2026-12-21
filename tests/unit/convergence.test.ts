@@ -80,7 +80,7 @@ function makeHost(input: { root: string; agentDir: string; defaultPlaybookId: st
         const dimensions = kind === 'spec' || kind === 'investigation' || kind === 'writing'
           ? { spec: 'pass' as const, quality: 'not_applicable' as const }
           : { spec: 'pass' as const, quality: 'pass' as const };
-        return { reviewer: `${reviewer}:host-${reviewCount}`, verdict: 'pass' as const, digest, model: 'fake', dimensions, attemptId: `attempt-${reviewCount}`, fresh: true, reused: false, schemaValid: true };
+        return { reviewer: `${reviewer}:host-${reviewCount}`, verdict: 'pass' as const, digest, model: 'fake', dimensions, attemptId: `attempt-${reviewCount}`, attemptRunId: `run-${reviewCount}`, fresh: true, reused: false, schemaValid: true };
       },
     },
     gate: {
@@ -182,6 +182,14 @@ test('[Convergence] Simple coding uses reducer stage, real managed checks, fresh
     assert.equal(unconfirmed.run?.status, 'blocked', JSON.stringify(unconfirmed));
     assert.match(unconfirmed.run?.blockReason ?? '', /INTEGRATION_NOT_PASSED/u);
     writeFileSync(integrationFile, originalIntegration);
+    await runCommand(env, 'resume');
+    writeFileSync(path.join(root, 'external-writer.txt'), 'external\n');
+    await runTool(env, 'neg-drift', { action: 'advance' });
+    await settle(env);
+    const drift = await statusOf(env);
+    assert.equal(drift.run?.status, 'blocked', JSON.stringify(drift));
+    assert.match(drift.run?.blockReason ?? '', /SNAPSHOT_DRIFT/u);
+    rmSync(path.join(root, 'external-writer.txt'), { force: true });
     await runCommand(env, 'resume');
     await runTool(env, 'adv2', { action: 'advance' });
     await settle(env);

@@ -17,6 +17,7 @@ type PersistedCheck = {
   readonly cleanup: 'confirmed' | 'unknown';
   readonly stderr?: string;
   readonly report?: CheckReportSummary;
+  readonly endedAt?: number;
   readonly definition?: CheckDefinition;
   readonly accessBinding?: GateCheckEvidence['accessBinding'];
   readonly deliverableDigest?: string;
@@ -57,6 +58,7 @@ export function readPersistedChecks(runDir: string): GateCheckEvidence[] {
     ...(raw.deliverableDigest === undefined ? {} : { deliverableDigest: raw.deliverableDigest }),
     ...(raw.report === undefined ? {} : { report: raw.report }),
     ...(raw.definition === undefined ? {} : { definition: raw.definition }),
+    ...(typeof raw.endedAt === 'number' ? { endedAt: raw.endedAt } : {}),
     exitCode: raw.exitCode,
     signal: raw.signal,
     timedOut: raw.timedOut,
@@ -68,9 +70,11 @@ export function pendingEvidenceFiles(runDir: string): string[] {
   const dir = path.join(runDir, 'check-evidence');
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((name) => name.endsWith('.json')).filter((name) => {
-    const raw = readJson<{ pending?: unknown; accessBinding?: { releaseConfirmed?: unknown; reconciled?: unknown } }>(path.join(dir, name));
+    const raw = readJson<{ id?: unknown; checkId?: unknown; pending?: unknown; accessBinding?: { releaseConfirmed?: unknown; reconciled?: unknown } }>(path.join(dir, name));
     if (raw === undefined) return false;
-    return raw.pending === true || (raw.accessBinding?.releaseConfirmed === false && raw.accessBinding?.reconciled !== true);
+    if (raw.pending === true) return true;
+    if (raw.accessBinding === undefined) return raw.checkId !== undefined || raw.id !== undefined;
+    return raw.accessBinding.releaseConfirmed === false && raw.accessBinding.reconciled !== true;
   });
 }
 
@@ -101,6 +105,7 @@ export function createProductionEvidence(agentDir: string): (ctx: { cwd: string 
     const scope = scopeOf(ctx, runDir);
     const planDigest = readPlanDigest(runDir);
     const regression = readJson<GateContext['regression']>(path.join(runDir, 'regression.json'));
+    const taskEvidence = readJson<{ tasks?: GateContext['taskEvidence'] }>(path.join(runDir, 'task-evidence.json'))?.tasks;
     const review = readJson<GateContext['review']>(path.join(runDir, 'final-review.json'));
     const snapshot = readJson<{ ref?: unknown; digest?: unknown }>(path.join(runDir, 'snapshot.json'));
     const reportManifest = readJson<{ snapshot?: { ref?: unknown; digest?: unknown }; snapshotRef?: unknown; snapshotDigest?: unknown }>(path.join(runDir, 'report.json'));
@@ -121,6 +126,7 @@ export function createProductionEvidence(agentDir: string): (ctx: { cwd: string 
       ...(planDigest === undefined ? {} : { plan: { standardPlanDigest: planDigest } }),
       checks,
       ...(regression === undefined ? {} : { regression }),
+      ...(taskEvidence === undefined ? {} : { taskEvidence }),
       ...(review === undefined ? {} : { review, finalReview: review }),
       ...(snapshot?.ref !== undefined && snapshot?.digest !== undefined ? { snapshot: { ref: String(snapshot.ref), digest: String(snapshot.digest) } } : {}),
       ...(report === undefined ? {} : { report }),

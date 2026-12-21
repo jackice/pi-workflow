@@ -56,8 +56,13 @@ export function validatePlaybookEntry(input: PlaybookEntryInput): PlaybookEntryR
   const reasons: string[] = [];
   const { playbook } = input;
   if (playbook.mode !== 'plan' && (input.goalDigest === undefined || input.goalDigest.length === 0)) reasons.push('GOAL_MISSING');
-  if (playbook.mode === 'coding' && (input.scopeDigest === undefined || input.scopeDigest.length === 0)) reasons.push('SCOPE_MISSING');
-  if ((playbook.risk === 'standard' || playbook.risk === 'complex') && (input.shortPlanDigest === undefined || input.shortPlanDigest.length === 0)) reasons.push('SHORT_PLAN_MISSING');
+  if ((playbook.mode === 'coding' || playbook.mode === 'writing') && (input.scopeDigest === undefined || input.scopeDigest.length === 0)) reasons.push('SCOPE_MISSING');
+  if (playbook.mode === 'coding' && (playbook.risk === 'standard' || playbook.risk === 'complex') && (input.shortPlanDigest === undefined || input.shortPlanDigest.length === 0)) reasons.push('SHORT_PLAN_MISSING');
+  if (playbook.mode === 'coding' && playbook.risk === 'complex') {
+    if (input.specApprovalDigest === undefined || input.specApprovalDigest.length === 0) reasons.push('SPEC_APPROVAL_MISSING');
+    if (input.planApprovalDigest === undefined || input.planApprovalDigest.length === 0) reasons.push('PLAN_APPROVAL_MISSING');
+  }
+  if (playbook.mode === 'writing' && playbook.risk === 'complex' && (input.specApprovalDigest === undefined || input.specApprovalDigest.length === 0)) reasons.push('DRAFT_APPROVAL_MISSING');
   if (playbook.id.startsWith('bug-fix') && input.bug !== undefined) {
     if (!input.bug.reproduced && input.bug.approvedAlternativeDigest === undefined) reasons.push('BUG_REPRODUCTION_MISSING');
     if (input.bug.reproduced && (input.bug.reproductionDigest === undefined || input.bug.reproductionDigest.length === 0)) reasons.push('BUG_REPRODUCTION_EVIDENCE_MISSING');

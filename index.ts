@@ -12,7 +12,6 @@ import { FEATURE_STANDARD, PLAN_COMMAND, builtinPlaybooks } from './src/playbook
 import { createProductionEvidence } from './src/integrations/production-evidence.ts';
 import { createPackedPlanPorts } from './src/integrations/packed-plan.ts';
 import { createSubagentsRuntimePorts } from './src/integrations/runtime-ports.ts';
-import { createLocalReviewPort } from './src/execution/review-port.ts';
 import { createGateClient } from './src/integrations/gate.ts';
 
 export default function piWorkflowExtension(pi: ExtensionAPI): void {
@@ -70,15 +69,5 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
     repair: { maxRounds: 3 },
     ...(plan === undefined ? {} : { plan }),
     runtime: createSubagentsRuntimePorts(pi as never),
-    ...(process.env.PI_WORKFLOW_REVIEW_MODEL === undefined && process.env.PI_WORKFLOW_REVIEW_MODEL_PRIMARY === undefined ? {} : {
-      review: createLocalReviewPort({
-        agentDir,
-        model: process.env.PI_WORKFLOW_REVIEW_MODEL,
-        models: {
-          ...(process.env.PI_WORKFLOW_REVIEW_MODEL_PRIMARY === undefined ? {} : { primary: process.env.PI_WORKFLOW_REVIEW_MODEL_PRIMARY }),
-          ...(process.env.PI_WORKFLOW_REVIEW_MODEL_INDEPENDENT === undefined ? {} : { independent: process.env.PI_WORKFLOW_REVIEW_MODEL_INDEPENDENT }),
-        },
-      }),
-    }),
   });
 }

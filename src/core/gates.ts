@@ -11,6 +11,7 @@ export interface GateCheckEvidence {
   readonly phase: 'red' | 'green' | 'integration';
   readonly expectedExitCodes?: readonly number[] | undefined;
   readonly accessBinding?: { readonly leaseRef: string; readonly claimRef: string; readonly ownerRef: string; readonly releaseConfirmed: boolean } | undefined;
+  readonly endedAt?: number | undefined;
   readonly deliverableDigest?: string | undefined;
   readonly exitCode: number | null;
   readonly signal: string | null;
@@ -50,6 +51,12 @@ export interface GateContext {
     readonly redEvidenceId?: string | undefined;
     readonly greenEvidenceId?: string | undefined;
   } | undefined;
+  readonly taskEvidence?: Readonly<Record<string, {
+    readonly redEvidenceIds: readonly string[];
+    readonly greenEvidenceIds: readonly string[];
+    readonly verification: { readonly valid: boolean; readonly reasons: readonly string[] };
+    readonly bindings: readonly { readonly logicalDigest: string; readonly executionDigest: string }[];
+  }>> | undefined;
   readonly review?: GateReviewEvidence | undefined;
   readonly snapshot?: { readonly ref: string; readonly digest: string } | undefined;
   readonly report?: { readonly snapshotRef: string; readonly snapshotDigest: string } | undefined;
@@ -80,7 +87,7 @@ const blocked = (gate: GateId, ...reasons: string[]): GateResult => ({ gate, sta
 const failed = (gate: GateId, ...reasons: string[]): GateResult => ({ gate, status: 'fail', reasons });
 
 function releaseConfirmed(evidence: GateCheckEvidence | undefined): boolean {
-  return evidence?.accessBinding === undefined || evidence.accessBinding.releaseConfirmed === true;
+  return evidence?.accessBinding !== undefined && evidence.accessBinding.releaseConfirmed === true;
 }
 
 function checkPassed(evidence: GateCheckEvidence | undefined): boolean {
@@ -111,14 +118,53 @@ function approvalDigest(approvals: readonly GateApproval[] | undefined, kind: Ga
   return approvals?.find((approval) => approval.kind === kind)?.targetDigest;
 }
 
+function latestCheck(checks: readonly GateCheckEvidence[], phase: GateCheckEvidence['phase']): GateCheckEvidence | undefined {
+  const matched = checks.filter((check) => check.phase === phase);
+  return matched.reduce<GateCheckEvidence | undefined>((best, current) => best === undefined || (current.endedAt ?? 0) >= (best.endedAt ?? 0) ? current : best, undefined);
+}
+
+function taskEvidenceReasons(context: GateContext): string[] | undefined {
+  const taskEvidence = context.taskEvidence;
+  if (taskEvidence === undefined) return undefined;
+  const tasks = context.tasks ?? context.run.tasks;
+  const reasons: string[] = [];
+  if (tasks.length === 0) return ['TASKS_MISSING'];
+  for (const task of tasks) {
+    const entry = taskEvidence[task.id];
+    if (entry === undefined) { reasons.push(`TASK_EVIDENCE_MISSING:${task.id}`); continue; }
+    if (!entry.verification.valid) reasons.push(`TASK_REGRESSION_INVALID:${task.id}`, ...entry.verification.reasons);
+    if (entry.redEvidenceIds.length === 0) reasons.push(`TASK_RED_MISSING:${task.id}`);
+    if (entry.greenEvidenceIds.length === 0) reasons.push(`TASK_GREEN_MISSING:${task.id}`);
+    if (entry.bindings.length !== entry.redEvidenceIds.length || entry.bindings.length !== entry.greenEvidenceIds.length) reasons.push(`TASK_BINDING_COUNT_MISMATCH:${task.id}`);
+    if (entry.bindings.some((binding) => binding.logicalDigest.length === 0 || binding.executionDigest.length === 0)) reasons.push(`TASK_BINDING_MISSING:${task.id}`);
+    for (const id of entry.redEvidenceIds) {
+      const red = context.checks.find((check) => check.id === id && check.phase === 'red');
+      if (red === undefined) { reasons.push(`TASK_RED_MISSING:${task.id}`); continue; }
+      if (red.exitCode === 0) reasons.push(`TASK_RED_EXIT_ZERO:${task.id}`);
+      if (red.assertionFailure !== true) reasons.push(`TASK_RED_NOT_ASSERTION:${task.id}`);
+      if (red.cleanup !== 'confirmed') reasons.push(`TASK_RED_CLEANUP_UNKNOWN:${task.id}`);
+      if (!releaseConfirmed(red)) reasons.push(`TASK_RED_RELEASE_UNCONFIRMED:${task.id}`);
+    }
+    for (const id of entry.greenEvidenceIds) {
+      const green = context.checks.find((check) => check.id === id && check.phase === 'green');
+      if (green === undefined) { reasons.push(`TASK_GREEN_MISSING:${task.id}`); continue; }
+      if (!releaseConfirmed(green)) reasons.push(`TASK_GREEN_RELEASE_UNCONFIRMED:${task.id}`);
+      if (!checkPassed(green)) reasons.push(`TASK_GREEN_NOT_PASSED:${task.id}`);
+    }
+  }
+  return [...new Set(reasons)];
+}
+
 function regressionReasons(context: GateContext): string[] {
+  const taskReasons = taskEvidenceReasons(context);
+  if (taskReasons !== undefined) return taskReasons;
   const redGreen = context.checks.some((check) => check.phase === 'red');
   if (!redGreen) {
     return context.checks.some((check) => check.phase === 'green') ? ['RED_MISSING'] : [];
   }
   const reasons: string[] = [];
-  const red = context.checks.find((check) => check.phase === 'red');
-  const green = context.checks.find((check) => check.phase === 'green');
+  const red = latestCheck(context.checks, 'red');
+  const green = latestCheck(context.checks, 'green');
   if (red === undefined) reasons.push('RED_MISSING');
   else {
     if (red.exitCode === 0) reasons.push('RED_EXIT_ZERO');
@@ -135,6 +181,7 @@ function regressionReasons(context: GateContext): string[] {
   else {
     if (!context.regression.verification.valid) reasons.push('REGRESSION_BINDING_INVALID', ...context.regression.verification.reasons);
     if (context.regression.redEvidenceId !== undefined && context.regression.redEvidenceId !== red?.id) reasons.push('RED_EVIDENCE_MISMATCH');
+    if (context.regression.greenEvidenceId !== undefined && context.regression.greenEvidenceId !== green?.id) reasons.push('GREEN_EVIDENCE_MISMATCH');
   }
   return reasons;
 }

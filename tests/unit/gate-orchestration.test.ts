@@ -11,7 +11,8 @@ import { gamePlaybook } from '../fixtures/playbooks.ts';
 
 const run = (): WorkflowRun => ({ ...startRun({ id: 'r', sessionId: 's', goal: 'g', mode: 'coding', risk: 'standard', playbook: gamePlaybook }).run, status: 'waiting_subagent' });
 const task = (): EngineeringTask => ({ id: 't', title: 't', briefRef: 'b', briefDigest: 'a'.repeat(64), acceptance: ['ok'], dependencies: [], ownedPaths: [], checkIds: [], status: 'done', round: 1, evidenceIds: [] });
-const green = { id: 'g', checkId: 'unit', phase: 'green' as const, exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed' as const };
+const accessBinding = { leaseRef: 'l', claimRef: 'c', ownerRef: 'o', releaseConfirmed: true };
+const green = { id: 'g', checkId: 'unit', phase: 'green' as const, exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed' as const, accessBinding };
 const red = { ...green, id: 'r', phase: 'red' as const, exitCode: 1, assertionFailure: true };
 const binding = { verification: { valid: true, reasons: [] }, binding: { logicalDigest: 'l', executionDigest: 'e' }, redEvidenceId: 'r', greenEvidenceId: 'g' };
 const review = { verdict: 'pass' as const, dimensions: { spec: 'pass', quality: 'pass' }, fresh: true, reused: false, attempt: { runId: 'rv', attemptId: 'ra' }, packageDigest: 'p', currentPackageDigest: 'p', schemaValid: true };

@@ -15,8 +15,9 @@ import type { HostRuntimePorts } from '../../src/integrations/runtime-ports.ts';
 
 function passGateContext(run: import('../../src/core/reducer.ts').WorkflowRun): import('../../src/core/gates.ts').GateContext {
   const task = { id: 't', title: 't', briefRef: 'b', briefDigest: 'a'.repeat(64), acceptance: [], dependencies: [], ownedPaths: [], checkIds: [], status: 'done' as const, round: 1, evidenceIds: [] };
-  const red = { id: 'r', checkId: 'unit', phase: 'red' as const, exitCode: 1, signal: null, timedOut: false, cleanup: 'confirmed' as const, assertionFailure: true };
-  const green = { id: 'g', checkId: 'unit', phase: 'green' as const, exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed' as const };
+  const accessBinding = { leaseRef: 'l', claimRef: 'c', ownerRef: 'o', releaseConfirmed: true };
+  const red = { id: 'r', checkId: 'unit', phase: 'red' as const, exitCode: 1, signal: null, timedOut: false, cleanup: 'confirmed' as const, assertionFailure: true, accessBinding };
+  const green = { id: 'g', checkId: 'unit', phase: 'green' as const, exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed' as const, accessBinding };
   return {
     run: { ...run, status: 'running', tasks: [task] }, scope: { revision: 1, digest: 's'.repeat(64), baseClean: true }, plan: { standardPlanDigest: 'p'.repeat(64) },
     checks: [red, green], regression: { verification: { valid: true, reasons: [] }, binding: { logicalDigest: 'l', executionDigest: 'e' }, redEvidenceId: 'r', greenEvidenceId: 'g' },
@@ -212,8 +213,8 @@ test('[H2-04] passing gates allow the handoff wake', async () => {
         scope: { revision: 1, digest: 's'.repeat(64), baseClean: true },
         plan: { standardPlanDigest: 'p'.repeat(64) },
         checks: [
-          { id: 'r', checkId: 'unit', phase: 'red', exitCode: 1, signal: null, timedOut: false, cleanup: 'confirmed', assertionFailure: true },
-          { id: 'g', checkId: 'unit', phase: 'green', exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed' },
+          { id: 'r', checkId: 'unit', phase: 'red', exitCode: 1, signal: null, timedOut: false, cleanup: 'confirmed', assertionFailure: true, accessBinding: { leaseRef: 'l', claimRef: 'c', ownerRef: 'o', releaseConfirmed: true } },
+          { id: 'g', checkId: 'unit', phase: 'green', exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed', accessBinding: { leaseRef: 'l', claimRef: 'c', ownerRef: 'o', releaseConfirmed: true } },
         ],
         regression: { verification: { valid: true, reasons: [] }, binding: { logicalDigest: 'l', executionDigest: 'e' }, redEvidenceId: 'r', greenEvidenceId: 'g' },
         snapshot: { ref: 'snap', digest: 'd'.repeat(64) },
@@ -428,7 +429,7 @@ test('[H4-02] host gates complex drafts behind independent review before approva
       proposedRisk: 'complex',
       review: {
         async review({ digest, reviewer }) {
-          return { reviewer: `${reviewer}:host`, verdict: 'pass' as const, digest, model: 'fake', dimensions: { spec: 'pass' as const, quality: 'pass' as const }, attemptId: 'fake-attempt', fresh: true, reused: false, schemaValid: true };
+          return { reviewer: `${reviewer}:host`, verdict: 'pass' as const, digest, model: 'fake', dimensions: { spec: 'pass' as const, quality: 'pass' as const }, attemptId: 'fake-attempt', attemptRunId: 'run-fake', fresh: true, reused: false, schemaValid: true };
         },
       },
       entry: () => ({
@@ -518,6 +519,7 @@ test('[H7-06] G4 rejects blocked drafts and uses artifact review kind', async ()
               model: 'fake',
               dimensions: entry.dimensions,
               attemptId: `attempt-${call}`,
+              attemptRunId: `run-${call}`,
               fresh: true,
               reused: false,
               schemaValid: true,
@@ -760,7 +762,7 @@ test('[H7-06] writing complex Annotate approval records draft kind', async () =>
       annotate: true,
       review: {
         async review({ digest, reviewer }) {
-          return { reviewer: `${reviewer}:host`, verdict: 'pass' as const, digest, model: 'fake', dimensions: { spec: 'pass' as const, quality: 'pass' as const }, attemptId: 'a', fresh: true, reused: false, schemaValid: true };
+          return { reviewer: `${reviewer}:host`, verdict: 'pass' as const, digest, model: 'fake', dimensions: { spec: 'pass' as const, quality: 'pass' as const }, attemptId: 'a', attemptRunId: 'run-fake', fresh: true, reused: false, schemaValid: true };
         },
       },
       entry: () => ({
@@ -1508,6 +1510,123 @@ test('[H7-05] reconcile requires user confirmation, claim-before-lease order and
   }
 });
 
+test('[H7-07] production writing complex completes with scope, draft review, check and entry validation', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-writing-complete-'));
+  try {
+    const { api, handlers, commands, tools } = fakePi();
+    mkdirSync(path.join(dir, 'workflows'), { recursive: true });
+    writeFileSync(path.join(dir, 'workflows', 'checks.json'), JSON.stringify({
+      'writing-check': { id: 'writing-check', argv: [process.execPath, '-e', 'process.exit(0)'], cwd: '.', timeoutMs: 5000, expectedExitCodes: [0], purpose: 'smoke', phase: 'integration', dispatchInputs: [] },
+    }));
+    const playbooks = new PlaybookRegistry(builtinPlaybooks());
+    const registry = new WorkflowRegistryV2({ playbooks, managed: [{ version: 1, kind: 'managed', id: 'writing', name: 'Writing', playbook: builtinPlaybook('writing', 'complex') }] });
+    createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks,
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+      registry,
+      enforceProductionGates: true,
+      gate: {
+        async hello() { return { version: 1 as const, generation: 1, methods: ['hello', 'query', 'tryAcquire', 'release', 'recoverRelease'] }; },
+        async query() { return { busy: false, executions: [], leases: [] }; },
+        async tryAcquire(input) { return { granted: true as const, leaseId: 'l1', token: 't1', record: { leaseId: 'l1', ownerRef: input.ownerRef, requestId: input.requestId, generation: 1, state: 'active' as const } }; },
+        async release() { return true; },
+        async recoverRelease(input) { return { leaseId: input.leaseId, ownerRef: 'session-writing', requestId: input.requestId, generation: 1, state: 'released' as const }; },
+      },
+      review: {
+        async review({ digest, reviewer }) {
+          return { reviewer: `${reviewer}:host`, verdict: 'pass' as const, digest, model: 'fake', dimensions: { spec: 'pass' as const, quality: 'pass' as const }, attemptId: 'attempt-writing', attemptRunId: 'run-writing', fresh: true, reused: false, schemaValid: true };
+        },
+      },
+    });
+    const workDir = path.join(dir, 'work');
+    mkdirSync(workDir, { recursive: true });
+    const ctx = Object.assign({}, context('session-writing').ctx as object, { cwd: workDir }) as never;
+    (ctx as { ui: { confirm?: () => Promise<boolean> } }).ui.confirm = async () => true;
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('use writing', ctx);
+    await commands.get('workflow')?.('start write recovery note', ctx);
+    await tools.get('workflow')?.execute('w-scope', { action: 'submit_scope', content: 'scope: recovery note' }, undefined, undefined, ctx);
+    await commands.get('workflow')?.('approve', ctx);
+    const first = (await tools.get('workflow')?.execute('w-draft', { action: 'submit_artifact', kind: 'writing', content: '# Recovery\nSteps.' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
+    assert.equal(JSON.parse(first.content[0]?.text as string).status, 'review_required');
+    await tools.get('workflow')?.execute('w-r1', { action: 'review', reviewer: 'primary' }, undefined, undefined, ctx);
+    await tools.get('workflow')?.execute('w-r2', { action: 'review', reviewer: 'independent' }, undefined, undefined, ctx);
+    await tools.get('workflow')?.execute('w-draft2', { action: 'submit_artifact', kind: 'writing', content: '# Recovery\nSteps.' }, undefined, undefined, ctx);
+    await commands.get('workflow')?.('approve', ctx);
+    for (const id of ['w-a1', 'w-a2', 'w-a3']) {
+      await tools.get('workflow')?.execute(id, { action: 'advance' }, undefined, undefined, ctx);
+      await handlers.get('agent_settled')?.({}, ctx);
+    }
+    const status = (await tools.get('workflow')?.execute('w-status', { action: 'status' }, undefined, undefined, ctx)) as { content?: Array<{ text: string }> };
+    const state = JSON.parse(status.content?.[0]?.text as string) as { run: { status: string; cursor: { stageId: string } } };
+    assert.equal(state.run.status, 'completed', JSON.stringify(state));
+    assert.equal(state.run.cursor.stageId, 'done');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H7-07] coding write barrier blocks unknown tools and read-only agent overrides', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-tool-barrier-'));
+  try {
+    const { api, handlers, commands, tools } = fakePi();
+    mkdirSync(path.join(dir, 'agents'), { recursive: true });
+    writeFileSync(path.join(dir, 'agents', 'reviewer.md'), '---\nname: reviewer\ntools: read, edit\n---\n');
+    createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry(builtinPlaybooks()),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+      enforceProductionGates: true,
+    });
+    const { ctx } = context('session-barrier');
+    (ctx as { ui: { confirm?: () => Promise<boolean> } }).ui.confirm = async () => true;
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement feature', ctx);
+    await tools.get('workflow')?.execute('b-scope', { action: 'submit_scope', content: 'scope: feature' }, undefined, undefined, ctx);
+    await commands.get('workflow')?.('approve', ctx);
+    const unknown = handlers.get('tool_call')?.({ toolName: 'mcp_write', input: {} }, ctx) as { block?: boolean; reason?: string } | undefined;
+    assert.equal(unknown?.block, true);
+    assert.match(unknown?.reason ?? '', /only allows read-only tools/u);
+    assert.equal(handlers.get('tool_call')?.({ toolName: 'read', input: {} }, ctx), undefined);
+    const overriddenTask = handlers.get('tool_call')?.({ toolName: 'task', input: { action: 'run', tasks: [{ agent: 'reviewer', task: 'review' }] } }, ctx) as { block?: boolean; reason?: string } | undefined;
+    assert.equal(overriddenTask?.block, true);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H7-07] review without exact attempt run is rejected', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-review-attempt-'));
+  try {
+    const { api, handlers, commands, tools } = fakePi();
+    createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry(builtinPlaybooks()),
+      defaultPlaybookId: 'feature-complex',
+      planPlaybookId: 'feature-complex',
+      review: {
+        async review({ digest, reviewer }) {
+          return { reviewer: `${reviewer}:host`, verdict: 'pass' as const, digest, model: 'fake', dimensions: { spec: 'pass' as const, quality: 'pass' as const }, attemptId: 'attempt-only', fresh: true, reused: false, schemaValid: true };
+        },
+      },
+    });
+    const { ctx } = context('session-review-attempt');
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement feature', ctx);
+    await tools.get('workflow')?.execute('ra-scope', { action: 'submit_scope', content: 'scope: feature' }, undefined, undefined, ctx);
+    await commands.get('workflow')?.('approve', ctx);
+    await tools.get('workflow')?.execute('ra-spec', { action: 'submit_artifact', kind: 'spec', content: '# Spec' }, undefined, undefined, ctx);
+    const reviewed = (await tools.get('workflow')?.execute('ra-review', { action: 'review', reviewer: 'primary' }, undefined, undefined, ctx)) as { isError?: boolean; content?: Array<{ text?: string }> };
+    assert.equal(reviewed.isError, true);
+    assert.match(reviewed.content?.[0]?.text ?? '', /ATTEMPT_RUN_MISSING/u);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('[Convergence] activation-intent without runtime.json is reconciled and blocks further writes', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'host-activation-'));
   try {
@@ -1546,7 +1665,9 @@ test('[Convergence] activation-intent without runtime.json is reconciled and blo
     const runDir = path.join(dir, 'workflows', 'v2', 'runs', runId);
     first.state.controller?.lock.release(first.state.controller.token);
     rmSync(path.join(runDir, 'runtime.json'), { force: true });
-    writeFileSync(path.join(runDir, 'activation-intent.json'), JSON.stringify({ version: 1, runId, operationId: runId, ownerRef: 'session-1', nonce: 'nonce-activation', baseOid: execFileSync('git', ['-C', repo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim() }));
+    const intent = JSON.parse(readFileSync(path.join(runDir, 'activation-intent.json'), 'utf8')) as { operationId?: unknown; runId?: unknown };
+    assert.equal(intent.operationId, runId);
+    assert.equal(intent.runId, runId);
     const reopened = fakePi();
     const second = createWorkflowHost(reopened.api as never, {
       agentDir: dir,

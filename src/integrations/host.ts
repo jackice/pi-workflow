@@ -39,9 +39,29 @@ import { captureGitBaseline } from '../evidence/scope.ts';
 import { runCodingTaskLoop } from './coding-loop.ts';
 import { createProductionEvidence } from './production-evidence.ts';
 
-const READ_ONLY_TOOLS: readonly string[] = ['read', 'grep', 'find', 'ls'];
+const READ_ONLY_TOOLS: readonly string[] = ['read', 'grep', 'find', 'glob', 'ls', 'web_search'];
 const NATIVE_WRITE_TOOLS: readonly string[] = ['write', 'edit', 'bash'];
 const READ_ONLY_TASK_AGENTS: readonly string[] = ['oracle', 'reviewer', 'evidence-auditor'];
+const READ_ONLY_TASK_TOOLS: readonly string[] = ['read', 'grep', 'find', 'ls'];
+
+/** 读取实际 Agent 定义（若存在），只接受仅声明只读工具的角色；内置角色无覆盖文件时保持只读。 */
+function readOnlyTaskAgent(agentDir: string, cwd: string | undefined, agent: string): boolean {
+  if (!READ_ONLY_TASK_AGENTS.includes(agent)) return false;
+  const candidates = [path.join(agentDir, 'agents', `${agent}.md`), ...(cwd === undefined ? [] : [path.join(cwd, '.pi', 'agents', `${agent}.md`)])];
+  for (const file of candidates) {
+    if (!existsSync(file)) continue;
+    try {
+      const content = readFileSync(file, 'utf8');
+      const match = /^---\s*[\s\S]*?^tools:\s*([^\n]+)/mu.exec(content);
+      if (match === null) return false;
+      const tools = match[1]!.split(',').map((entry) => entry.trim()).filter((entry) => entry.length > 0);
+      if (tools.length === 0 || !tools.every((tool) => READ_ONLY_TASK_TOOLS.includes(tool))) return false;
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
 
 function readCheckDefinitions(agentDir: string): Readonly<Record<string, CheckDefinition>> {
   const file = path.join(agentDir, 'workflows', 'checks.json');
@@ -140,6 +160,7 @@ function readGateChecks(runDir: string): GateCheckEvidence[] {
     ...(raw.deliverableDigest === undefined ? {} : { deliverableDigest: raw.deliverableDigest }),
     ...(raw.report === undefined ? {} : { report: raw.report }),
     ...(raw.definition === undefined ? {} : { definition: raw.definition }),
+    ...(typeof raw.endedAt === 'number' ? { endedAt: raw.endedAt } : {}),
     exitCode: raw.exitCode,
     signal: raw.signal,
     timedOut: raw.timedOut,
@@ -181,6 +202,33 @@ function pendingReconcileFiles(runDir: string | undefined): string[] {
   });
 }
 const WORKFLOW_TOOL = 'workflow';
+
+interface EntryEvidenceFile {
+  readonly reproduction?: { readonly digest: string; readonly content: string };
+  readonly alternative?: { readonly digest: string; readonly content: string };
+  readonly equivalence?: { readonly digest: string; readonly content: string };
+  readonly performance?: { readonly digest: string; readonly metric: string; readonly baseline: number; readonly target: number; readonly actual?: number; readonly direction: 'increase' | 'decrease' };
+}
+
+function readEntryEvidence(runDir: string): EntryEvidenceFile {
+  const file = path.join(runDir, 'entry-evidence.json');
+  if (!existsSync(file)) return {};
+  try { return JSON.parse(readFileSync(file, 'utf8')) as EntryEvidenceFile; } catch { return {}; }
+}
+
+function entryEvidenceForPlaybook(runDir: string, playbook: PlaybookDefinition): Partial<Pick<PlaybookEntryInput, 'bug' | 'refactor' | 'performance'>> {
+  const stored = readEntryEvidence(runDir);
+  if (playbook.id.startsWith('bug-fix')) {
+    if (stored.reproduction !== undefined) return { bug: { reproduced: true, reproductionDigest: stored.reproduction.digest } };
+    if (stored.alternative !== undefined) return { bug: { reproduced: false, approvedAlternativeDigest: stored.alternative.digest } };
+  }
+  if (playbook.id.startsWith('refactoring') && stored.equivalence !== undefined) return { refactor: { equivalenceDigest: stored.equivalence.digest } };
+  if (playbook.id.startsWith('performance') && stored.performance !== undefined) {
+    const value = stored.performance;
+    return { performance: { metric: value.metric, baseline: value.baseline, target: value.target, direction: value.direction, ...(value.actual === undefined ? {} : { actual: value.actual }) } };
+  }
+  return {};
+}
 
 export interface HostContext {
   cwd: string;
@@ -455,7 +503,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       state.approvals = state.approvalStore.list(run.id).filter((record) => record.status === 'approved').map((record) => ({ kind: record.kind as GateApproval['kind'], targetDigest: record.targetDigest }));
       const scopeApproval = state.approvalStore.list(run.id).find((record) => record.kind === 'scope' && record.status === 'approved');
       state.scopeAuthorized = scopeApproval !== undefined;
-      state.scopeRequired = run.mode === 'coding';
+      state.scopeRequired = run.mode === 'coding' || run.mode === 'writing';
       state.scopeDigest = scopeApproval?.targetDigest;
       const planFile = path.join(runDir, 'plan-result.json');
       if (existsSync(planFile)) {
@@ -637,7 +685,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       atomicWriteFile(path.join(runDir, 'scope-baseline.json'), `${JSON.stringify({ version: 1, digest: baseline?.digest ?? createHash('sha256').update(`non-git:${path.resolve(ctx.cwd)}`).digest('hex'), baseClean: baseline === undefined ? false : baseline.statusZ.length === 0, revision: 1, ...(baseOid === undefined ? {} : { baseOid }), cwd: ctx.cwd }, null, 2)}\n`);
     } catch { /* baseline is re-read fail-closed by gates */ }
     if (deps.runtime !== undefined && mode === 'coding') {
-      atomicWriteFile(path.join(runDir, 'activation-intent.json'), `${JSON.stringify({ version: 1, runId, ownerRef, nonce: runtimeNonce, baseOid }, null, 2)}\n`);
+      atomicWriteFile(path.join(runDir, 'activation-intent.json'), `${JSON.stringify({ version: 1, runId, operationId: runId, ownerRef, nonce: runtimeNonce, baseOid }, null, 2)}\n`);
       try {
         runtimeOwner = await deps.runtime.openOwner({ ownerRef, operationId: runId, nonce: runtimeNonce });
         try { runtimeWorkspace = await deps.runtime.openWorkspace({ ownerRef, operationId: runId, baseOid: baseOid as string }); }
@@ -663,7 +711,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     state.approvals = [];
     pi.events?.emit('jackice:workflow:activated:v1', { runId: started.run.id, workflowId: playbook.id, mode });
     state.scopeAuthorized = false;
-    state.scopeRequired = mode === 'coding';
+    state.scopeRequired = mode === 'coding' || mode === 'writing';
     state.scopeDigest = undefined;
     state.consumedHandoff = undefined;
     render(ctx);
@@ -1027,6 +1075,27 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });
         return text(JSON.stringify({ status: greenPassed(evidence, definition) ? 'passed' : 'failed', checkId, evidenceId: evidence.id, exitCode: evidence.exitCode, cleanup: evidence.cleanup }, null, 2), evidence);
       }
+      if (action === 'submit_entry_evidence') {
+        const kind = typeof params.kind === 'string' ? params.kind : '';
+        if (!['reproduction', 'alternative', 'equivalence', 'performance'].includes(kind)) return text(`unsupported entry evidence kind: ${kind}`, null, true);
+        const content = typeof params.content === 'string' ? params.content : '';
+        if (content.trim().length === 0 || Buffer.byteLength(content, 'utf8') > 256 * 1024) return text('entry evidence content must be 1..256KiB', null, true);
+        const digest = createHash('sha256').update(content).digest('hex');
+        const runDir = state.controller?.runDir ?? deps.agentDir;
+        const currentEvidence = readEntryEvidence(runDir);
+        if (kind === 'performance') {
+          let parsed: Record<string, unknown>;
+          try { parsed = JSON.parse(content) as Record<string, unknown>; } catch { return text('performance evidence must be JSON', null, true); }
+          if (typeof parsed.metric !== 'string' || typeof parsed.baseline !== 'number' || typeof parsed.target !== 'number' || (parsed.direction !== 'increase' && parsed.direction !== 'decrease') || (parsed.actual !== undefined && typeof parsed.actual !== 'number')) return text('performance evidence fields are invalid', null, true);
+          const next: EntryEvidenceFile = { ...currentEvidence, performance: { digest, metric: parsed.metric, baseline: parsed.baseline, target: parsed.target, direction: parsed.direction, ...(parsed.actual === undefined ? {} : { actual: parsed.actual }) } };
+          atomicWriteFile(path.join(runDir, 'entry-evidence.json'), `${JSON.stringify(next, null, 2)}\n`);
+        } else {
+          const key = kind === 'reproduction' ? 'reproduction' : kind === 'alternative' ? 'alternative' : 'equivalence';
+          const next: EntryEvidenceFile = { ...currentEvidence, [key]: { digest, content } };
+          atomicWriteFile(path.join(runDir, 'entry-evidence.json'), `${JSON.stringify(next, null, 2)}\n`);
+        }
+        return text(JSON.stringify({ status: 'entry_evidence_recorded', kind, digest }, null, 2), { kind, digest });
+      }
       if (action === 'advance' || action === 'verify' || action === 'request_review') {
         const stageId = run.cursor.stageId;
         const step = typeof params.step === 'string' ? params.step : action;
@@ -1136,6 +1205,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
               model: 'task-reviewer',
               dimensions: parsed.dimensions,
               attemptId: outcome.ref.attemptId,
+              attemptRunId: outcome.ref.runId,
               ...(parsed.summary === undefined ? {} : { summary: parsed.summary }),
               fresh: true,
               reused: false,
@@ -1153,10 +1223,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         if (!result.reviewer.startsWith(`${role}:`)) return text('REVIEW_ROLE_MISMATCH', null, true);
         if (result.verdict !== 'pass' && result.verdict !== 'fail' && result.verdict !== 'blocked') return text('review verdict must be pass, fail, or blocked', null, true);
         try {
-          if (result.fresh !== true || result.reused === true || result.schemaValid !== true || typeof result.attemptId !== 'string' || result.attemptId.length === 0) {
-            return text(`REVIEW_NOT_ELIGIBLE:${result.reused === true ? 'REUSED' : result.fresh !== true ? 'NOT_FRESH' : result.schemaValid !== true ? 'SCHEMA_INVALID' : 'ATTEMPT_MISSING'}`, null, true);
+          if (result.fresh !== true || result.reused === true || result.schemaValid !== true || typeof result.attemptId !== 'string' || result.attemptId.length === 0 || typeof result.attemptRunId !== 'string' || result.attemptRunId.length === 0) {
+            return text(`REVIEW_NOT_ELIGIBLE:${result.reused === true ? 'REUSED' : result.fresh !== true ? 'NOT_FRESH' : result.schemaValid !== true ? 'SCHEMA_INVALID' : typeof result.attemptId !== 'string' || result.attemptId.length === 0 ? 'ATTEMPT_MISSING' : 'ATTEMPT_RUN_MISSING'}`, null, true);
           }
-          const reviewed = state.drafts.review({ artifactId: artifact.id, artifactDigest: artifact.digest, reviewer: result.reviewer, verdict: result.verdict === 'pass' ? 'pass' : 'fail', dimensions: result.dimensions, attemptId: result.attemptId, schemaValid: result.schemaValid, fresh: result.fresh === true, reused: false });
+          const reviewed = state.drafts.review({ artifactId: artifact.id, artifactDigest: artifact.digest, reviewer: result.reviewer, verdict: result.verdict === 'pass' ? 'pass' : 'fail', dimensions: result.dimensions, attemptId: result.attemptId, attemptRunId: result.attemptRunId, schemaValid: result.schemaValid, fresh: result.fresh === true, reused: false });
           persistDrafts();
           return text(JSON.stringify({ status: reviewed.status.state, reasons: reviewed.status.reasons, artifactId: artifact.id, reviewer: result.reviewer, verdict: result.verdict, summary: result.summary, model: result.model, dimensions: result.dimensions, attemptId: result.attemptId, targetDigest: artifact.digest }, null, 2), reviewed.status, reviewed.status.state === 'blocked');
         } catch (error) {
@@ -1411,7 +1481,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
     return undefined;
   });
 
-  pi.on('tool_call', (event, _ctx) => {
+  pi.on('tool_call', (event, ctx) => {
     const payload = event as { toolName?: string; input?: Record<string, unknown> } | null;
     if (payload?.toolName === undefined) return undefined;
     const block = (reason: string) => { if (process.env.PI_WORKFLOW_DEBUG === '1') console.error(`[workflow-block] ${payload.toolName} ${reason}`); return { block: true, reason }; };
@@ -1429,14 +1499,14 @@ Managed workflow activated. Available workflows: ${catalog}`,
     if ((pendingReconcileFiles(state.controller?.runDir).length > 0 || state.reconcileRequired === true) && payload.toolName !== WORKFLOW_TOOL && !READ_ONLY_TOOLS.includes(payload.toolName)) {
       return block('RECONCILE_REQUIRED: retained check lease/claim must be reconciled before further actions');
     }
-    if (state.scopeRequired === true && run.mode === 'coding' && state.scopeAuthorized !== true && payload.toolName !== WORKFLOW_TOOL && !READ_ONLY_TOOLS.includes(payload.toolName)) {
+    if (state.scopeRequired === true && (run.mode === 'coding' || run.mode === 'writing') && state.scopeAuthorized !== true && payload.toolName !== WORKFLOW_TOOL && !READ_ONLY_TOOLS.includes(payload.toolName)) {
       return block('SCOPE_AUTHORIZATION_REQUIRED: submit and approve scope before writing');
     }
     if (run.mode === 'coding' && NATIVE_WRITE_TOOLS.includes(payload.toolName)) {
       return block('CODING_NATIVE_WRITE_BLOCKED: coding writes must go through managed Task/SDD');
     }
     const taskAgents = (payload.input as { tasks?: Array<{ agent?: unknown }> } | undefined)?.tasks;
-    const readOnlyTask = Array.isArray(taskAgents) && taskAgents.length > 0 && taskAgents.every((entry) => typeof entry?.agent === 'string' && READ_ONLY_TASK_AGENTS.includes(entry.agent));
+    const readOnlyTask = Array.isArray(taskAgents) && taskAgents.length > 0 && taskAgents.every((entry) => typeof entry?.agent === 'string' && readOnlyTaskAgent(deps.agentDir, ctx?.cwd, entry.agent));
     if (deps.enforceProductionGates === true && run.mode === 'coding' && payload.toolName === 'task' && state.sddActive !== true && !readOnlyTask) {
       return block('CODING_TASK_REQUIRES_STAGE_LOOP: coding Task must run inside managed task-loop');
     }
@@ -1461,10 +1531,9 @@ Managed workflow activated. Available workflows: ${catalog}`,
     if (state.sddActive === true && payload.toolName === 'task') return undefined;
     if (state.fanout !== undefined && payload.toolName === 'task') {
       const tasks = (payload.input as { tasks?: Array<{ agent?: string }> } | undefined)?.tasks;
-      const readOnlyAgents = ['oracle', 'reviewer', 'evidence-auditor'];
-      if (Array.isArray(tasks) && tasks.length > 0 && tasks.every((entry) => typeof entry.agent === 'string' && readOnlyAgents.includes(entry.agent))) return undefined;
+      if (Array.isArray(tasks) && tasks.length > 0 && tasks.every((entry) => typeof entry.agent === 'string' && readOnlyTaskAgent(deps.agentDir, ctx?.cwd, entry.agent))) return undefined;
     }
-    const guarded = run.mode === 'plan' || run.mode === 'writing' || run.status === 'waiting_approval' || run.status === 'ready';
+    const guarded = run.mode === 'plan' || run.mode === 'writing' || run.status === 'waiting_approval' || run.status === 'ready' || (deps.enforceProductionGates === true && run.mode === 'coding' && run.status === 'running');
     if (!guarded || payload.toolName === WORKFLOW_TOOL) return undefined;
     if (READ_ONLY_TOOLS.includes(payload.toolName)) return undefined;
     return block(`workflow ${run.mode} phase only allows read-only tools; ${payload.toolName} is blocked`);
@@ -1499,7 +1568,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
     const next = state.playbook.stages[Math.min(index + 1, state.playbook.stages.length - 1)] ?? state.playbook.stages[0];
     if (next === undefined) return;
     const production = deps.enforceProductionGates === true;
-    if (production && run.mode === 'coding' && state.scopeRequired === true && state.scopeAuthorized !== true) {
+    if (production && (run.mode === 'coding' || run.mode === 'writing') && state.scopeRequired === true && state.scopeAuthorized !== true) {
       blockHandoff('SCOPE_AUTHORIZATION_REQUIRED');
       return;
     }
@@ -1552,13 +1621,16 @@ Managed workflow activated. Available workflows: ${catalog}`,
       if (g0.status !== 'pass') { blockHandoff(`G0:${g0.status}:${g0.reasons.join(',')}`); return; }
       const scopeRecord = approvedRecords.filter((record) => record.kind === 'scope').at(-1);
       const scopeDigest = scopeRecord?.targetDigest ?? state.scopeDigest;
+      const specRecord = approvedRecords.filter((record) => record.kind === 'spec').at(-1);
+      const planApproval = approvedRecords.filter((record) => record.kind === 'plan').at(-1);
       const validation = validatePlaybookEntry({
         playbook: state.playbook,
         goalDigest: createHash('sha256').update(activeRun.goal).digest('hex'),
         ...(typeof scopeDigest === 'string' ? { scopeDigest } : {}),
         ...(shortPlanDigest === undefined ? {} : { shortPlanDigest }),
-        ...(specDraft === undefined ? {} : { specApprovalDigest: specDraft.digest }),
-        ...(planDraft === undefined ? {} : { planApprovalDigest: planDraft.digest }),
+        ...(specRecord === undefined ? {} : { specApprovalDigest: specRecord.targetDigest }),
+        ...(planApproval === undefined ? {} : { planApprovalDigest: planApproval.targetDigest }),
+        ...entryEvidenceForPlaybook(runDir, state.playbook),
       });
       if (!validation.ok) { blockHandoff(`PLAYBOOK_ENTRY_BLOCKED:${validation.reasons.join(',')}`); return; }
       state.sddActive = true;
@@ -1643,19 +1715,19 @@ Managed workflow activated. Available workflows: ${catalog}`,
         const stateValue = state.drafts.status(artifact.id).state;
         if (stateValue !== 'reviewed' && stateValue !== 'approved') return undefined;
         const review = state.drafts.snapshot().reviews.filter((entry) => entry.artifactId === artifact.id && entry.artifactDigest === artifact.digest && entry.verdict === 'pass').at(-1);
-        if (review?.schemaValid !== true || review.fresh !== true || review.reused !== false || review.dimensions === undefined || review.attemptId === undefined) return undefined;
+        if (review?.schemaValid !== true || review.fresh !== true || review.reused !== false || review.dimensions === undefined || review.attemptId === undefined || review.attemptRunId === undefined || review.attemptRunId.length === 0) return undefined;
         return {
           verdict: 'pass',
           kind: artifact.kind === 'spec' || artifact.kind === 'investigation' || artifact.kind === 'writing' ? 'document' : 'code',
           dimensions: review.dimensions,
-          fresh: true,
+          fresh: review.fresh === true,
           reused: false,
-          attempt: { runId: run.id, attemptId: review.attemptId },
+          attempt: { runId: review.attemptRunId, attemptId: review.attemptId },
           packageDigest: artifact.digest,
           currentPackageDigest: artifact.digest,
           digest: artifact.digest,
           currentDigest: artifact.digest,
-          schemaValid: true,
+          schemaValid: review.schemaValid === true,
         };
       };
       const derivedReview: GateContext['review'] = evidence.review ?? reviewForDraft(stageDeliverable);
@@ -1761,6 +1833,19 @@ Managed workflow activated. Available workflows: ${catalog}`,
         ctx.ui?.notify?.(`workflow finalize failed: ${error instanceof Error ? error.message : String(error)}`, 'error');
         return;
       }
+    }
+    if (production && run.mode === 'writing' && (next.kind === 'verify' || next.kind === 'complete')) {
+      const runDir = state.controller?.runDir ?? deps.agentDir;
+      const approvedRecords = state.approvalStore?.list(run.id).filter((record) => record.status === 'approved') ?? [];
+      const scopeRecord = approvedRecords.filter((record) => record.kind === 'scope').at(-1);
+      const draftRecord = approvedRecords.filter((record) => record.kind === 'draft').at(-1);
+      const validation = validatePlaybookEntry({
+        playbook: state.playbook,
+        goalDigest: createHash('sha256').update(run.goal).digest('hex'),
+        ...(scopeRecord === undefined ? {} : { scopeDigest: scopeRecord.targetDigest }),
+        ...(draftRecord === undefined ? {} : { specApprovalDigest: draftRecord.targetDigest }),
+      });
+      if (!validation.ok) { blockHandoff(`PLAYBOOK_ENTRY_BLOCKED:${validation.reasons.join(',')}`); return; }
     }
     if (next.kind === 'verify' && next.scope === 'integration' && run.mode !== 'coding') {
       try {

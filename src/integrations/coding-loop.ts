@@ -229,22 +229,24 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
   const baseOid = execFileSync('git', ['-C', workspace.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   const baseline = captureGitBaseline(workspace.root);
   if (run.tasks.length === 0) return { status: 'blocked', reasons: ['TASKS_MISSING'], completed: [], tasks: run.tasks, evidenceIds: [] };
-  const taskChecks = new Map<string, CheckDefinition>();
+  const taskChecks = new Map<string, CheckDefinition[]>();
   for (const task of run.tasks) {
     if (task.checkIds.length === 0) return { status: 'blocked', reasons: [`CHECK_MISSING:${task.id}`], completed: [], tasks: run.tasks, evidenceIds: [] };
+    const definitions: CheckDefinition[] = [];
     for (const checkId of task.checkIds) {
       const check = checks[checkId];
       if (check === undefined) return { status: 'blocked', reasons: [`CHECK_NOT_FROZEN:${task.id}:${checkId}`], completed: [], tasks: run.tasks, evidenceIds: [] };
-      taskChecks.set(task.id, check);
+      definitions.push(check);
     }
+    taskChecks.set(task.id, definitions);
   }
   const integrationChecks = Object.values(checks).filter((check) => check.phase === 'integration');
   const integrationCheck = integrationChecks[0];
   if (integrationCheck === undefined) return { status: 'blocked', reasons: ['INTEGRATION_CHECK_MISSING'], completed: [], tasks: run.tasks, evidenceIds: [] };
   const allowedPaths = input.allowedPaths ?? [...new Set(run.tasks.flatMap((task) => task.ownedPaths))];
   for (const task of run.tasks) {
-    const check = taskChecks.get(task.id);
-    if (check === undefined || check.phase !== 'red-green' || check.report === undefined) {
+    const definitions = taskChecks.get(task.id) ?? [];
+    if (definitions.length === 0 || definitions.some((check) => check.phase !== 'red-green' || check.report === undefined)) {
       return { status: 'blocked', reasons: [`CHECK_REPORT_REQUIRED:${task.id}`], completed: [], tasks: run.tasks, evidenceIds: [] };
     }
   }
@@ -259,7 +261,7 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
   let finalPackageDigest = '';
   const checkSummaries: ReviewCheckSummary[] = [];
   const packageBodies = new Map<string, string>();
-  let integrationEvidenceId = '';
+  const integrationEvidenceIds: string[] = [];
 
   const managedCheck = {
     lease: {
@@ -285,7 +287,7 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
     async finalizePending(pending: { pendingId: string; checkId: string; cleanupConfirmed: boolean; releaseConfirmed: boolean }) { finalizePending(checkDir, pending.pendingId, pending.cleanupConfirmed, pending.releaseConfirmed); },
     async persist(evidence: unknown, binding: ManagedCheckBinding) {
       const record = evidence as { id: string; checkId: string; cleanup?: unknown };
-      if (record.checkId === integrationCheck.id) integrationEvidenceId = String(record.id);
+      if (integrationChecks.some((check) => check.id === record.checkId)) integrationEvidenceIds.push(String(record.id));
       writeCheckEvidence(checkDir, evidence as Record<string, unknown>, binding, input.ownerRef, undefined);
     },
   };
@@ -318,6 +320,7 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
       }),
     }),
     integrationCheck,
+    integrationChecks,
     managedCheck,
     async finalReview({ packages }) {
       const built = await buildReviewPackage({ root: workspace.root, evidenceRoot, runId: run.id, taskId: 'final', round: 1, baseOid, briefRef: 'final', briefDigest: 'f'.repeat(64), acceptance: run.tasks.flatMap((task) => task.acceptance), checks: checkSummaries, scopePaths: allowedPaths });
@@ -330,16 +333,43 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
   };
 
   const taskInputs = run.tasks.map((task) => {
-    const check = taskChecks.get(task.id) as CheckDefinition;
-    return { task, redCheck: { ...check, phase: 'red-green' as const, redExpectedExitCodes: check.redExpectedExitCodes ?? [1] }, greenCheck: { ...check, phase: 'green' as const, expectedExitCodes: [0] } };
+    const definitions = taskChecks.get(task.id) as CheckDefinition[];
+    const redChecks = definitions.map((check) => ({ ...check, phase: 'red-green' as const, redExpectedExitCodes: check.redExpectedExitCodes ?? [1] }));
+    const greenChecks = definitions.map((check) => ({ ...check, phase: 'green' as const, expectedExitCodes: [0] }));
+    return { task, redCheck: redChecks[0]!, greenCheck: greenChecks[0]!, redChecks, greenChecks };
   });
   const result = await runSerialSdd({ root: workspace.root, tasks: taskInputs, allowedPaths, ports });
   const finalReview = writeFinalReview(runDir, finalReviewOutcome, finalPackageDigest);
   const taskRecords = readChecks(runDir);
+  const taskEvidence: Record<string, { redEvidenceIds: string[]; greenEvidenceIds: string[]; verification: { valid: boolean; reasons: string[] }; bindings: Array<{ logicalDigest: string; executionDigest: string }> }> = {};
+  for (const task of run.tasks) {
+    const entry = result.evidence[task.id];
+    if (entry === undefined) continue;
+    const definitions = taskChecks.get(task.id) as CheckDefinition[];
+    const reds = entry.reds ?? [entry.red];
+    const greens = entry.greens ?? [entry.green];
+    const bindings = entry.bindings ?? (entry.binding === undefined ? [] : [entry.binding]);
+    const reasons: string[] = [];
+    if (bindings.length !== greens.length) reasons.push('BINDING_COUNT_MISMATCH');
+    for (let index = 0; index < bindings.length; index += 1) {
+      const greenCheck = definitions[Math.min(index, definitions.length - 1)]!;
+      const verified = verifyRegressionBinding({ binding: bindings[index]!, root: workspace.root, check: { ...greenCheck, phase: 'green' as const, expectedExitCodes: [0] }, executable: greenCheck.argv[0] ?? 'unknown', envDigest: 'sdd-managed' });
+      if (!verified.valid) reasons.push(...verified.reasons);
+    }
+    taskEvidence[task.id] = {
+      redEvidenceIds: reds.map((value) => value.id),
+      greenEvidenceIds: greens.map((value) => value.id),
+      verification: { valid: reasons.length === 0 && result.status === 'completed' && bindings.length > 0, reasons: [...new Set(reasons)] },
+      bindings: bindings.map((binding) => ({ logicalDigest: binding.logicalRegressionDigest, executionDigest: binding.executionIdentityDigest })),
+    };
+  }
+  writeJson(path.join(runDir, 'task-evidence.json'), { version: 1, runId: run.id, tasks: taskEvidence });
   const first = result.evidence[run.tasks[0]?.id ?? ''];
   const regression: CodingLoopResult['regression'] = first?.binding === undefined ? undefined : (() => {
-    const binding = first.binding as RegressionBinding;
-    const verified = verifyRegressionBinding({ binding, root: workspace.root, check: taskChecks.get(run.tasks[0]!.id)!, executable: taskChecks.get(run.tasks[0]!.id)!.argv[0] ?? 'unknown', envDigest: 'sdd-managed' });
+    const binding = first.binding;
+    const firstTaskId = run.tasks[0]!.id;
+    const firstGreen = (taskChecks.get(firstTaskId) as CheckDefinition[])[0]!;
+    const verified = verifyRegressionBinding({ binding, root: workspace.root, check: { ...firstGreen, phase: 'green' as const, expectedExitCodes: [0] }, executable: firstGreen.argv[0] ?? 'unknown', envDigest: 'sdd-managed' });
     const redEvidence = taskRecords.find((entry) => entry.id === first.red.id);
     const greenEvidence = taskRecords.find((entry) => entry.id === first.green.id);
     return {
@@ -353,9 +383,12 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
   const completedTasks = run.tasks.map((task) => result.completed.includes(task.id) ? { ...task, status: 'done' as const } : task);
   const evidenceIds = result.completed.flatMap((id) => {
     const entry = result.evidence[id];
-    return entry === undefined ? [] : [entry.red.id, entry.green.id, entry.package.digest];
+    if (entry === undefined) return [];
+    const reds = entry.reds ?? [entry.red];
+    const greens = entry.greens ?? [entry.green];
+    return [...reds.map((value) => value.id), ...greens.map((value) => value.id), entry.package.digest];
   });
-  if (integrationEvidenceId.length > 0) evidenceIds.push(integrationEvidenceId);
+  if (integrationEvidenceIds.length > 0) evidenceIds.push(...integrationEvidenceIds);
   if (result.status === 'completed' && finalPackageDigest.length > 0) evidenceIds.push(finalPackageDigest);
   if (result.status !== 'completed') {
     return { status: result.status, reasons: result.reasons, completed: result.completed, tasks: completedTasks, evidenceIds, ...(regression === undefined ? {} : { regression }), review: finalReview };
