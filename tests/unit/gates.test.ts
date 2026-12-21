@@ -54,7 +54,9 @@ test('[H2-04] G1/G2 apply to Complex only and require review plus approval', () 
     approvals: [
       { kind: 'spec', targetDigest: 'x'.repeat(64) },
       { kind: 'plan', targetDigest: 'y'.repeat(64) },
+      { kind: 'check-manifest', targetDigest: 'm'.repeat(64) },
     ],
+    checkManifestDigest: 'm'.repeat(64),
     specReview: { verdict: 'pass', dimensions: { spec: 'pass', quality: 'not_applicable' }, fresh: true, reused: false, attempt: { runId: 'rs', attemptId: 'ras' }, packageDigest: 'x'.repeat(64), currentPackageDigest: 'x'.repeat(64), schemaValid: true, digest: 'x'.repeat(64), currentDigest: 'x'.repeat(64) },
     planReview: { verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, fresh: true, reused: false, attempt: { runId: 'rp', attemptId: 'rap' }, packageDigest: 'y'.repeat(64), currentPackageDigest: 'y'.repeat(64), schemaValid: true, digest: 'y'.repeat(64), currentDigest: 'y'.repeat(64) },
     tasks: [task('pending')],

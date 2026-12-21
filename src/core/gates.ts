@@ -65,6 +65,7 @@ export interface GateContext {
   readonly pendingHandoffs?: number | undefined;
   readonly unknownExecutions?: number | undefined;
   readonly declaredChecks?: number | undefined;
+  readonly checkManifestDigest?: string | undefined;
 }
 
 export interface GateResult {
@@ -170,6 +171,9 @@ export function evaluateGate(gate: GateId, context: GateContext): GateResult {
       if ((context.tasks ?? []).length === 0) reasons.push('TASKS_MISSING');
       if (context.checks.length === 0 && (context.declaredChecks ?? 0) === 0) reasons.push('CHECKS_MISSING');
       if (context.scope === undefined) reasons.push('SCOPE_MISSING');
+      const manifestApproval = approvalDigest(context.approvals, 'check-manifest');
+      if (manifestApproval === undefined) reasons.push('CHECK_MANIFEST_APPROVAL_MISSING');
+      else if (context.checkManifestDigest === undefined || manifestApproval !== context.checkManifestDigest) reasons.push('CHECK_MANIFEST_DIGEST_MISMATCH');
       return reasons.length === 0 ? pass('G2') : failed('G2', ...reasons);
     }
     case 'G3': {

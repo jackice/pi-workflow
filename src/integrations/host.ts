@@ -57,6 +57,13 @@ function readCheckDefinitions(agentDir: string): Readonly<Record<string, CheckDe
   return result;
 }
 
+function codingManifestDigest(agentDir: string, tasks: readonly EngineeringTask[]): { checksDigest: string; tasksDigest: string; manifestDigest: string } {
+  const checksDigest = readCheckManifestDigest(agentDir);
+  const tasksDigest = createHash('sha256').update(JSON.stringify(tasks.map((task) => ({ id: task.id, checkIds: task.checkIds, ownedPaths: task.ownedPaths, dependencies: task.dependencies, acceptance: task.acceptance })))).digest('hex');
+  const manifestDigest = createHash('sha256').update(JSON.stringify({ checksDigest, tasksDigest })).digest('hex');
+  return { checksDigest, tasksDigest, manifestDigest };
+}
+
 function readCheckManifestDigest(agentDir: string): string {
   const file = path.join(agentDir, 'workflows', 'checks.json');
   if (!existsSync(file)) return 'absent';
@@ -958,7 +965,17 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
             || !Array.isArray(entry.checkIds) || !entry.checkIds.every((value) => typeof value === 'string')) return text('invalid task fields', null, true);
           tasks.push({ id: entry.id, title: entry.title, briefRef: entry.briefRef, briefDigest: entry.briefDigest, acceptance: entry.acceptance as string[], dependencies: entry.dependencies as string[], ownedPaths: entry.ownedPaths as string[], checkIds: entry.checkIds as string[], status: 'pending', round: 1, evidenceIds: [] });
         }
-        try { apply({ type: 'SET_TASKS', tasks }, ctx); } catch (error) { return text(error instanceof Error ? error.message : String(error), null, true); }
+        let updated;
+        try { updated = apply({ type: 'SET_TASKS', tasks }, ctx); } catch (error) { return text(error instanceof Error ? error.message : String(error), null, true); }
+        if (run.risk === 'complex' && state.approvalStore !== undefined && state.controller !== undefined) {
+          const { checksDigest, tasksDigest, manifestDigest } = codingManifestDigest(deps.agentDir, tasks);
+          const records = state.approvalStore.list(run.id);
+          const approved = records.some((record) => record.kind === 'check-manifest' && record.targetDigest === manifestDigest && record.status === 'approved');
+          const pending = records.some((record) => record.kind === 'check-manifest' && record.targetDigest === manifestDigest && record.status === 'pending');
+          if (!approved && !pending) {
+            state.approvalStore.request({ kind: 'check-manifest', runId: run.id, sessionId: state.sessionId ?? 'unknown-session', generation: state.generation, revision: updated.revision, targetDigest: manifestDigest, content: JSON.stringify({ checksDigest, tasksDigest }), dependencyDigests: {} });
+          }
+        }
         return text(JSON.stringify({ status: 'tasks_recorded', count: tasks.length, taskIds: tasks.map((task) => task.id) }, null, 2), tasks);
       }
       if (action === 'submit_scope') {
@@ -1491,9 +1508,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
         shortPlanDigest = approvedPlan.targetDigest;
       }
       if (activeRun.risk === 'complex') {
-        const checksDigest = readCheckManifestDigest(deps.agentDir);
-        const tasksDigest = createHash('sha256').update(JSON.stringify(activeRun.tasks.map((task) => ({ id: task.id, checkIds: task.checkIds, ownedPaths: task.ownedPaths, dependencies: task.dependencies, acceptance: task.acceptance })))).digest('hex');
-        const manifestDigest = createHash('sha256').update(JSON.stringify({ checksDigest, tasksDigest })).digest('hex');
+        const { checksDigest, tasksDigest, manifestDigest } = codingManifestDigest(deps.agentDir, activeRun.tasks);
         if (!approvedRecords.some((record) => record.kind === 'check-manifest' && record.targetDigest === manifestDigest)) {
           const pending = records.find((record) => record.kind === 'check-manifest' && record.targetDigest === manifestDigest && record.status === 'pending');
           if (pending === undefined && state.approvalStore !== undefined) {
@@ -1623,11 +1638,15 @@ Managed workflow activated. Available workflows: ${catalog}`,
       let declaredChecks = 0;
       try { declaredChecks = Object.keys(readCheckDefinitions(deps.agentDir)).length; } catch { declaredChecks = 0; }
       const currentStage = state.playbook.stages.find((stage) => stage.id === run.cursor.stageId);
+      let checkManifestDigest: string | undefined;
+      if (production && run.mode === 'coding' && run.risk === 'complex') {
+        try { checkManifestDigest = codingManifestDigest(deps.agentDir, run.tasks).manifestDigest; } catch { checkManifestDigest = undefined; }
+      }
       const gate = evaluateTransitionGates({
         playbook: state.playbook,
         currentStageId: run.cursor.stageId,
         nextStageId: next.id,
-        context: { ...evidence, checks, tasks: run.tasks, declaredChecks, ...(currentStage === undefined ? {} : { stage: { kind: currentStage.kind, ...('target' in currentStage && typeof currentStage.target === 'string' ? { target: currentStage.target } : {}) } }), ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), ...(deliverable === undefined || deliverableState === undefined ? {} : { deliverable: { digest: deliverable.digest, state: deliverableState } }), ...(derivedReview === undefined ? {} : { review: derivedReview }), ...(specReview === undefined ? {} : { specReview }), ...(planReview === undefined ? {} : { planReview }), run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
+        context: { ...evidence, checks, tasks: run.tasks, declaredChecks, ...(checkManifestDigest === undefined ? {} : { checkManifestDigest }), ...(currentStage === undefined ? {} : { stage: { kind: currentStage.kind, ...('target' in currentStage && typeof currentStage.target === 'string' ? { target: currentStage.target } : {}) } }), ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), ...(deliverable === undefined || deliverableState === undefined ? {} : { deliverable: { digest: deliverable.digest, state: deliverableState } }), ...(derivedReview === undefined ? {} : { review: derivedReview }), ...(specReview === undefined ? {} : { specReview }), ...(planReview === undefined ? {} : { planReview }), run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
       });
       state.gateResults.save({ runRevision: run.revision, results: gate.results });
       if (!gate.ok) {

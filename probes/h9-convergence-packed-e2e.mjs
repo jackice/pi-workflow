@@ -217,16 +217,12 @@ async function runScenario(name, kind) {
         { id: 'task-a', title: 'fix add', briefRef: 'brief-a', briefDigest: 'a'.repeat(64), acceptance: ['test.mjs passes'], dependencies: [], ownedPaths: ['calc.js'], checkIds: ['add'] },
         { id: 'task-b', title: 'add multiply', briefRef: 'brief-b', briefDigest: 'b'.repeat(64), acceptance: ['multiply.test.mjs passes'], dependencies: ['task-a'], ownedPaths: ['calc.js', 'multiply.test.mjs', 'all-tests.mjs'], checkIds: ['multiply'] },
       ] });
+      await approve(rpc);
       for (const [label, stage] of [['plan-review', 'plan-review'], ['plan-approval', 'plan-approval'], ['implement', 'implement']]) {
         await action(rpc, { action: 'advance' });
         await waitForState(agentDir, label, (state) => state.cursor.stageId === stage);
       }
       trace('plan-approval');
-      await action(rpc, { action: 'advance' });
-      await sleep(600);
-      const pendingManifest = runOf(agentDir)?.state;
-      if (pendingManifest?.cursor?.stageId !== 'implement') throw new Error(`CHECK_MANIFEST_STAGE:${JSON.stringify(pendingManifest?.cursor)}`);
-      await approve(rpc);
       await action(rpc, { action: 'advance' });
       await waitForState(agentDir, 'implement-done', (state) => state.cursor.stageId === 'verify', 240000);
       await action(rpc, { action: 'advance' });
