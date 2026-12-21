@@ -1,0 +1,468 @@
+{
+  "version": 1,
+  "schema": "h7-hc-host@1",
+  "generatedAt": "2026-12-21T10:04:04.752Z",
+  "binding": {
+    "candidateHead": "675a641165de57a173a3c4e7a5371dc7ca2435b1",
+    "workflowTarballSha256": "acddcfa6288461b2578eabfbf0889449eda387881b98b589b08d6b6dfc96d89c",
+    "workflowBundleSha256": "848d3623e1960c521dcc6107ce297cfe2b2b37063176a9f6eaae49f4de70bf10",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
+  "artifacts": [
+    {
+      "path": "host-probe.log",
+      "sha256": "23842a29d0ed622d26278fccb52e276461d308d81d8ac48b14020a72756c2ef5"
+    },
+    {
+      "path": "scenarios/auto-continue-after-settled/events.jsonl",
+      "sha256": "8ac86ed96037b12ff2ed78ff9a0b093dc9d1f3d8ba56c8587cb28a037bdcf041"
+    },
+    {
+      "path": "scenarios/auto-continue-after-settled/result.json",
+      "sha256": "8721432d5eebc9f3309da861cbb5d7cad8d4c9ef0589f82de3e0caad587c5ebb"
+    },
+    {
+      "path": "scenarios/auto-continue-after-settled/stdout.txt",
+      "sha256": "683f42794cbb2546558b8dd4da758d9fd2e88be1b9c89cf7661075cd153cd3e0"
+    },
+    {
+      "path": "scenarios/command-waitforidle/events.jsonl",
+      "sha256": "8a21aea8b7393ee2cdda985bda32ee7517dbcea14205b78b2cd96234f52c7f1f"
+    },
+    {
+      "path": "scenarios/command-waitforidle/result.json",
+      "sha256": "6b2d6e918bccc44d5779730157aed26d1dc26020343b52104b669c3c6c8946c1"
+    },
+    {
+      "path": "scenarios/command-waitforidle/stdout.txt",
+      "sha256": "2c6869ce07ea0118ae3660959dcc512923a7b5e5bbcc29e32e8ffbb88ef82c25"
+    },
+    {
+      "path": "scenarios/extension-reload/events.jsonl",
+      "sha256": "b5889baf9ad8892d8aba01887a1692deb2e3df94df10dc2b442367ce294e4ca2"
+    },
+    {
+      "path": "scenarios/extension-reload/result.json",
+      "sha256": "dc43c30b78c9596dce9c583b13e143515dfdfe345c9d027c874d351d890cdd2f"
+    },
+    {
+      "path": "scenarios/extension-reload/stdout.txt",
+      "sha256": "7073c0954451b57538a782ca026f9fe892152ac41774000b37454873d8f6226a"
+    },
+    {
+      "path": "scenarios/guard-block-edit-write-bash/events.jsonl",
+      "sha256": "5354de054433cee1efd7895ed234a74e17aab9ef0f52a69b03c8947a686ecc57"
+    },
+    {
+      "path": "scenarios/guard-block-edit-write-bash/result.json",
+      "sha256": "48c54308b03d809e951abfabc2ebbe8e28521d8fa26783d863963cc7ef8fba94"
+    },
+    {
+      "path": "scenarios/guard-block-edit-write-bash/stdout.txt",
+      "sha256": "a794a198d656187d889860fa81d3ef67f3008a8ee5b17cac335b2dbe5447c828"
+    },
+    {
+      "path": "scenarios/hc07-active.log",
+      "sha256": "985e9bbd25fe2bf7fbf99bd0b91305f313ceec477e339f335a0e6c4e843be2a1"
+    },
+    {
+      "path": "scenarios/input-block/events.jsonl",
+      "sha256": "9c0dba28bc138df631a13b36f7b11a3bdedee28a002eeeee65c3820eda3a5962"
+    },
+    {
+      "path": "scenarios/input-block/result.json",
+      "sha256": "578f58498b1fbcaa860ab49f416497e49127c43a2c37f8573787c9c0cafd69c7"
+    },
+    {
+      "path": "scenarios/input-block/stdout.txt",
+      "sha256": "5bc4f164e7a052f7fd92fd87007cf81ffd8b3ec0f1539cf9ac0c7793dceaee80"
+    },
+    {
+      "path": "scenarios/no-turn-after-settled/events.jsonl",
+      "sha256": "7c10c5f40422f5d21b68e48928ac19a24401486622cd55e44190ef301c31f5de"
+    },
+    {
+      "path": "scenarios/no-turn-after-settled/result.json",
+      "sha256": "360727cf89d6622463355fc197e4620d4fea6b5cdfb5664eecb757ba5da6025f"
+    },
+    {
+      "path": "scenarios/no-turn-after-settled/stdout.txt",
+      "sha256": "5bc4f164e7a052f7fd92fd87007cf81ffd8b3ec0f1539cf9ac0c7793dceaee80"
+    },
+    {
+      "path": "scenarios/parallel-siblings/events.jsonl",
+      "sha256": "eb743a790c874248a970a877b6634721b391cc795a121a300d102c8a61f14e41"
+    },
+    {
+      "path": "scenarios/parallel-siblings/result.json",
+      "sha256": "18432588042f48efa2d96a413f53deb4d5145a64000cc85edb5de4c6a98ccee2"
+    },
+    {
+      "path": "scenarios/parallel-siblings/stdout.txt",
+      "sha256": "d439f4e978f85129448b83eedaa299dfbfca28f44c2d2eb305f0f65d65a52a98"
+    },
+    {
+      "path": "scenarios/plan-command-zero-main-turn/events.jsonl",
+      "sha256": "89cf025cc2650ea1e67cd278a999a0ae8108f356fdddcca60f35d9db127232e8"
+    },
+    {
+      "path": "scenarios/plan-command-zero-main-turn/result.json",
+      "sha256": "3ea4c5f98f530336ae30cb1c2e2e94752c2f0640823d4202c74df6743f1caad0"
+    },
+    {
+      "path": "scenarios/plan-command-zero-main-turn/stdout.txt",
+      "sha256": "9a49c1a7ecf8c24f4c4645471cc41de32766437f57f6948495f89a79aec984d4"
+    },
+    {
+      "path": "scenarios/session-clone/events.jsonl",
+      "sha256": "24770bf3c9f31b887d541f3ed9a56166ddc16d6c0c80b7b7d55e7fa39553c5c4"
+    },
+    {
+      "path": "scenarios/session-clone/result.json",
+      "sha256": "945e8901ae4debe86d7a6cd6d970c211773260e9470a79370dde89c1d5943d33"
+    },
+    {
+      "path": "scenarios/session-clone/stdout.txt",
+      "sha256": "e0189be19356a232190e16cee655e71ee9c7be2045080bcf078c82c772e201eb"
+    },
+    {
+      "path": "scenarios/session-new/events.jsonl",
+      "sha256": "ebb530e3d69b7206742282b06e8d12ae10f839441a474710306cdb0151c06d8f"
+    },
+    {
+      "path": "scenarios/session-new/result.json",
+      "sha256": "fe56a6ce6544b1cda22c5f96ae0f800afc9ed3def1c324efead0923fa98bb94f"
+    },
+    {
+      "path": "scenarios/session-new/stdout.txt",
+      "sha256": "90e4ad436d659af775a85cfbddbca6eb215ca514e58d97379f07c1fe3879f512"
+    },
+    {
+      "path": "scenarios/settle-continue-invalid/events.jsonl",
+      "sha256": "4b30d402b86227a5528c1b6e3020c51feb2a47c4e4a4a3a326493bdf8bcc2135"
+    },
+    {
+      "path": "scenarios/settle-continue-invalid/result.json",
+      "sha256": "6575658bf95a5e482143eae889fdc10b97bb2dd6b99c4e532fb9ba117a605956"
+    },
+    {
+      "path": "scenarios/settle-continue-invalid/stdout.txt",
+      "sha256": "af9e334fc815d3e595c30c50e1f699089415e83ca2701e611c4e7b0a9c1c3bc8"
+    },
+    {
+      "path": "scenarios/settle-continue/events.jsonl",
+      "sha256": "eba35e71b3135e6c6bd0c2ed8a11856a054577460b47022c68c68b9d467d72ba"
+    },
+    {
+      "path": "scenarios/settle-continue/result.json",
+      "sha256": "af4fad581bd5a79fcf258829553251396335ebea74e6cea937b98cd974a75b96"
+    },
+    {
+      "path": "scenarios/settle-continue/stdout.txt",
+      "sha256": "683f42794cbb2546558b8dd4da758d9fd2e88be1b9c89cf7661075cd153cd3e0"
+    },
+    {
+      "path": "scenarios/summary.json",
+      "sha256": "53bc5ed3b7134afd39f79b6f6e3fb78149f2e5c1bf3f2806183e4c8c6ea4b72b"
+    },
+    {
+      "path": "scenarios/tool-bash-gate-allow/events.jsonl",
+      "sha256": "3eedb6270b131aa9f45bfaf28e9c31f2ebe4eaf55c56020125a353f161d3f73d"
+    },
+    {
+      "path": "scenarios/tool-bash-gate-allow/result.json",
+      "sha256": "2b8f63bc824b4e176ed1d33b80868b3acaa1235e3e58cf6ce63745adf8a69bce"
+    },
+    {
+      "path": "scenarios/tool-bash-gate-allow/stdout.txt",
+      "sha256": "f6296a9acc21994dfcd1033c0f1e4d338a5fb78bc375607d673ae0aa84dd64ed"
+    },
+    {
+      "path": "scenarios/tool-bash-gate-deny/events.jsonl",
+      "sha256": "2d448ba494e58f610251b9b5b477b388b5fea6142c9296d3c18e93e450774d77"
+    },
+    {
+      "path": "scenarios/tool-bash-gate-deny/result.json",
+      "sha256": "ec75a9c694d2ae6ef86f446e4205994932d4ec10cdbbe72c37862a6209643dcf"
+    },
+    {
+      "path": "scenarios/tool-bash-gate-deny/stdout.txt",
+      "sha256": "56263e665eeee6a60c557866bcd20cb9300749fe0a0de9434bda17794b7b2962"
+    },
+    {
+      "path": "scenarios/user-bash-fallthrough/events.jsonl",
+      "sha256": "712d064e68f42c1138092b53a529b9d603a383cb53635eedd5f399934dc4a3d6"
+    },
+    {
+      "path": "scenarios/user-bash-fallthrough/result.json",
+      "sha256": "5eac110d54528bd7151f9fdb3074d46079e7f02df41a3629bf094e4f8f421e15"
+    },
+    {
+      "path": "scenarios/user-bash-fallthrough/stdout.txt",
+      "sha256": "fe85e8de6c321f87832b341f80b95d1062eed999c643d31a0f0b6f864263aef3"
+    },
+    {
+      "path": "scenarios/user-bash-operations-intercept/events.jsonl",
+      "sha256": "a6513972ba9c58e6f61c7eea1f0e0cbca3976a522fbc2576a1667943237ced84"
+    },
+    {
+      "path": "scenarios/user-bash-operations-intercept/result.json",
+      "sha256": "e0fff68bdf2c5e06c919429255b3e960dea5d42474608c88b14fd9831b596bd3"
+    },
+    {
+      "path": "scenarios/user-bash-operations-intercept/stdout.txt",
+      "sha256": "e964f8160d3d1cc48b49b4c625276da594cadc0c6ec42589de6d22494c8b6b1a"
+    }
+  ],
+  "scenarios": {
+    "guard-block-edit-write-bash": {
+      "ok": true
+    },
+    "parallel-siblings": {
+      "ok": true
+    },
+    "user-bash-fallthrough": {
+      "ok": true
+    },
+    "user-bash-operations-intercept": {
+      "ok": true
+    },
+    "tool-bash-gate-allow": {
+      "ok": true
+    },
+    "tool-bash-gate-deny": {
+      "ok": true
+    },
+    "plan-command-zero-main-turn": {
+      "ok": true
+    },
+    "auto-continue-after-settled": {
+      "ok": true
+    },
+    "no-turn-after-settled": {
+      "ok": true
+    },
+    "settle-continue": {
+      "ok": true
+    },
+    "settle-continue-invalid": {
+      "ok": true
+    },
+    "input-block": {
+      "ok": true
+    },
+    "command-waitforidle": {
+      "ok": true
+    },
+    "session-clone": {
+      "ok": true
+    },
+    "session-new": {
+      "ok": true
+    },
+    "extension-reload": {
+      "ok": true
+    }
+  },
+  "sessions": {
+    "orderA": {
+      "state": {
+        "model": {
+          "id": "faux-1",
+          "name": "Faux 1",
+          "reasoning": false,
+          "contextWindow": 128000,
+          "maxTokens": 8192,
+          "api": "faux",
+          "provider": "faux-h0",
+          "baseUrl": "http://127.0.0.1:1"
+        },
+        "thinkingLevel": "off",
+        "isStreaming": false,
+        "isCompacting": false,
+        "steeringMode": "one-at-a-time",
+        "followUpMode": "one-at-a-time",
+        "sessionId": "01a2980e-c09c-7376-baaa-71844de335af",
+        "autoCompactionEnabled": true,
+        "messageCount": 0,
+        "pendingMessageCount": 0
+      },
+      "commandSuccess": true,
+      "activeTools": [
+        "read",
+        "bash",
+        "edit",
+        "write",
+        "h0_probe_tool",
+        "h0_slow_tool",
+        "h0_fast_tool",
+        "workflow",
+        "task"
+      ],
+      "stderr": "fatal: not a git repository (or any of the parent directories): .git\n"
+    },
+    "orderB": {
+      "state": {
+        "model": {
+          "id": "faux-1",
+          "name": "Faux 1",
+          "reasoning": false,
+          "contextWindow": 128000,
+          "maxTokens": 8192,
+          "api": "faux",
+          "provider": "faux-h0",
+          "baseUrl": "http://127.0.0.1:1"
+        },
+        "thinkingLevel": "off",
+        "isStreaming": false,
+        "isCompacting": false,
+        "steeringMode": "one-at-a-time",
+        "followUpMode": "one-at-a-time",
+        "sessionId": "01a2980e-c3e5-76de-97d8-d9e9be9ab47c",
+        "autoCompactionEnabled": true,
+        "messageCount": 0,
+        "pendingMessageCount": 0
+      },
+      "commandSuccess": true,
+      "activeTools": [
+        "read",
+        "bash",
+        "edit",
+        "write",
+        "h0_probe_tool",
+        "h0_slow_tool",
+        "h0_fast_tool",
+        "workflow",
+        "task"
+      ],
+      "stderr": "fatal: not a git repository (or any of the parent directories): .git\n"
+    },
+    "orderC": {
+      "state": {
+        "model": {
+          "id": "faux-1",
+          "name": "Faux 1",
+          "reasoning": false,
+          "contextWindow": 128000,
+          "maxTokens": 8192,
+          "api": "faux",
+          "provider": "faux-h0",
+          "baseUrl": "http://127.0.0.1:1"
+        },
+        "thinkingLevel": "off",
+        "isStreaming": false,
+        "isCompacting": false,
+        "steeringMode": "one-at-a-time",
+        "followUpMode": "one-at-a-time",
+        "sessionId": "01a2980e-c729-7616-98ad-4a5ec5bb9984",
+        "autoCompactionEnabled": true,
+        "messageCount": 0,
+        "pendingMessageCount": 0
+      },
+      "commandSuccess": true,
+      "activeTools": [
+        "read",
+        "bash",
+        "edit",
+        "write",
+        "h0_probe_tool",
+        "h0_slow_tool",
+        "h0_fast_tool",
+        "hashline",
+        "session_todo",
+        "workflow",
+        "task"
+      ],
+      "stderr": "fatal: not a git repository (or any of the parent directories): .git\n"
+    },
+    "hc02A": {
+      "state": {
+        "model": {
+          "id": "faux-1",
+          "name": "Faux 1",
+          "reasoning": false,
+          "contextWindow": 128000,
+          "maxTokens": 8192,
+          "api": "faux",
+          "provider": "faux-h0",
+          "baseUrl": "http://127.0.0.1:1"
+        },
+        "thinkingLevel": "off",
+        "isStreaming": false,
+        "isCompacting": false,
+        "steeringMode": "one-at-a-time",
+        "followUpMode": "one-at-a-time",
+        "sessionId": "01a2980e-ca8a-7037-96a1-c7a4c19e99b6",
+        "autoCompactionEnabled": true,
+        "messageCount": 0,
+        "pendingMessageCount": 0
+      },
+      "commandSuccess": true
+    },
+    "hc02B": {
+      "state": {
+        "model": {
+          "id": "faux-1",
+          "name": "Faux 1",
+          "reasoning": false,
+          "contextWindow": 128000,
+          "maxTokens": 8192,
+          "api": "faux",
+          "provider": "faux-h0",
+          "baseUrl": "http://127.0.0.1:1"
+        },
+        "thinkingLevel": "off",
+        "isStreaming": false,
+        "isCompacting": false,
+        "steeringMode": "one-at-a-time",
+        "followUpMode": "one-at-a-time",
+        "sessionId": "01a2980e-cde2-728f-982d-48f75b8db5f4",
+        "autoCompactionEnabled": true,
+        "messageCount": 0,
+        "pendingMessageCount": 0
+      },
+      "commandSuccess": true
+    },
+    "hc07Active": {
+      "runCount": 1,
+      "runtimeBefore": true,
+      "runtimeFileAfter": true,
+      "runtimeMeta": {
+        "version": 1,
+        "ownerRef": "hc07-active",
+        "operationId": "8b017b6e-c8f8-4742-bdc8-b6562e00c23c",
+        "nonce": "33160d77-0efa-4be2-b945-d4a57e26001b",
+        "workspaceRef": {
+          "workspaceId": "85433831-7c11-52cb-af25-8b970ed471df",
+          "generation": 1
+        },
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-hc-host-vpLKko/agent-active/subagents/runtime-v2/worktrees/85433831-7c11-52cb-af25-8b970ed471df"
+      },
+      "extensionLoads": 2,
+      "sessionStarts": 2,
+      "reloadShutdown": true,
+      "runtimeRestored": true,
+      "statusBody": {
+        "runId": "8b017b6e-c8f8-4742-bdc8-b6562e00c23c",
+        "runtime": {
+          "workspaceId": "85433831-7c11-52cb-af25-8b970ed471df",
+          "generation": 1
+        }
+      },
+      "stderr": "Warning: No project session found with id 'hc07-active'; creating a new session with that id.\nPreparing worktree (detached HEAD d091ce9)\n[workflow-restore-meta] {\"meta\":{\"version\":1,\"ownerRef\":\"hc07-active\",\"operationId\":\"8b017b6e-c8f8-4742-bdc8-b6562e00c23c\",\"nonce\":\"33160d77-0efa-4be2-b945-d4a57e26001b\",\"workspaceRef\":{\"workspaceId\":\"85433831-7c11-52cb-af25-8b970ed471df\",\"generation\":1},\"root\":\"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-hc-host-vpLKko/agent-active/subagents/runtime-v2/worktrees/85433831-7c11-52cb-af25-8b970ed471df\"},\"runId\":\"8b017b6e-c8f8-4742-bdc8-b6562e00c23c\",\"sessionId\":\"hc07-active\"}\n[workflow-restore-workspace] {\"viewed\":{\"state\":\"ready\",\"root\":\"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-hc-host-vpLKko/agent-active/subagents/runtime-v2/worktrees/85433831-7c11-52cb-af25-8b970ed471df\",\"claims\":[]},\"metaRoot\":\"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-hc-host-vpLKko/agent-active/subagents/runtime-v2/worktrees/85433831-7c11-52cb-af25-8b970ed471df\"}\n"
+    }
+  },
+  "checks": {
+    "scenarios": true,
+    "hc01Guard": true,
+    "hc04Settle": true,
+    "hc07Sessions": true,
+    "hc07ActiveReload": true,
+    "hc02IndependentSessions": true,
+    "hc02CommandsLoaded": true,
+    "hc08LoadOrder": true
+  },
+  "allPassed": true
+}

@@ -2,10 +2,11 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { candidateBinding } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const todoRepo = '/Users/jackice/dev/src/github.com/jackice/pi-session-todo';
 const subagentsRepo = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
-const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h5/projection');
+const evidence = path.resolve(process.env.H5_PROJECTION_EVIDENCE ?? path.join(repo, 'docs/acceptance/2026-12-11-h5/projection'));
 const work = `/tmp/h5-projection-${process.pid}-${Date.now()}`;
 const pi = '/Users/jackice/.bun/bin/pi';
 const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
@@ -45,9 +46,9 @@ try {
     terminalFalse: projection?.terminal === false,
     noExtensionErrors: !/"type":"extension_error"/.test(out),
   };
-  summary = { generatedAt: new Date().toISOString(), packages: { workflow: wf.sha256, subagents: subagents.sha256, sessionTodo: todo.sha256 }, checks, allPassed: Object.values(checks).every(Boolean) };
+  summary = { generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { workflowLoaded: true }), packages: { workflow: wf.sha256, subagents: subagents.sha256, sessionTodo: todo.sha256 }, checks, allPassed: Object.values(checks).every(Boolean) };
 } catch (error) {
-  summary = { generatedAt: new Date().toISOString(), packages: { workflow: wf.sha256, subagents: subagents.sha256, sessionTodo: todo.sha256 }, checks: { error: false }, error: String(error), allPassed: false };
+  summary = { generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { workflowLoaded: true }), packages: { workflow: wf.sha256, subagents: subagents.sha256, sessionTodo: todo.sha256 }, checks: { error: false }, error: String(error), allPassed: false };
 } finally {
   writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
   child.stdin.end(); await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2000); child.on('close', () => { clearTimeout(timer); resolve(); }); });

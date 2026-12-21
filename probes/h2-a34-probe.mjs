@@ -3,6 +3,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { candidateBinding } from './h7-candidate-binding.mjs';
 const workflowRepo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const subagentsRepo = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
 const gateRepo = '/Users/jackice/dev/src/github.com/jackice/pi-approval-gate';
@@ -82,7 +83,7 @@ try {
     noClassifierPrompt: payload.every((entry) => chat.includes(entry.prompt) || entry.prompt === 'fix the broken parser'),
     docInjectionPreserved: chatPayloads.every((entry) => String(entry.systemPrompt ?? '').includes('DOC_INJECTION_FIXTURE')),
   };
-  result = { generatedAt: new Date().toISOString(), packages: { workflow: workflow.sha256, subagents: subagents.sha256, gate: gate.sha256 }, checks, counts: { payloads: payload.length, chatPayloads: chatPayloads.length, runsBeforeStage: beforeStage, runsAfterStage: afterStage }, allPassed: Object.values(checks).every(Boolean), evidence: { log, payload: payloadLog, reload: reloadLog, stdout: path.join(evidenceRoot, 'stdout.txt') } };
+  result = { generatedAt: new Date().toISOString(), binding: candidateBinding(workflowRepo, { workflowLoaded: true }), packages: { workflow: workflow.sha256, subagents: subagents.sha256, gate: gate.sha256 }, checks, counts: { payloads: payload.length, chatPayloads: chatPayloads.length, runsBeforeStage: beforeStage, runsAfterStage: afterStage }, allPassed: Object.values(checks).every(Boolean), evidence: { log, payload: payloadLog, reload: reloadLog, stdout: path.join(evidenceRoot, 'stdout.txt') } };
   writeFileSync(path.join(evidenceRoot, 'stdout.txt'), `${stdout}\n---STDERR---\n${stderr}`);
   writeFileSync(path.join(evidenceRoot, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
   console.log(JSON.stringify({ checks, counts: result.counts, allPassed: result.allPassed }, null, 2));

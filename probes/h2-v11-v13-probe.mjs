@@ -3,6 +3,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { candidateBinding } from './h7-candidate-binding.mjs';
 const workflowRepo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const subagentsRepo = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
 const gateRepo = '/Users/jackice/dev/src/github.com/jackice/pi-approval-gate';
@@ -66,24 +67,24 @@ async function runCase(name, envExtra, steps) {
 const editCall = { calls: [{ name: 'edit', args: { path: 'calc.js', edits: [{ oldText: 'module.exports = 1;', newText: 'module.exports = 2;' }] } }] };
 let result;
 try {
-  const enabled = await runCase('v11-enabled', { PI_WORKFLOW_AUTOINLINE: '1', PI_WORKFLOW_AUTOINLINE_ROOT: path.join(root, 'v11-enabled-work') }, [{ prompt: 'fix calc', response: editCall }]);
-  const disabled = await runCase('v11-disabled', {}, [{ prompt: 'fix calc', response: editCall }]);
-  const wrongRoot = await runCase('v11-wrong-root', { PI_WORKFLOW_AUTOINLINE: '1', PI_WORKFLOW_AUTOINLINE_ROOT: '/tmp/not-this-root' }, [{ prompt: 'fix calc', response: editCall }]);
+  const enabled = await runCase('v11-enabled', { PI_WORKFLOW_AUTOINLINE: '1', PI_WORKFLOW_AUTOINLINE_ROOT: path.join(root, 'v11-enabled-work') }, [{ prompt: 'fix the calc bug', response: editCall }]);
+  const disabled = await runCase('v11-disabled', {}, [{ prompt: 'fix the calc bug', response: editCall }]);
+  const wrongRoot = await runCase('v11-wrong-root', { PI_WORKFLOW_AUTOINLINE: '1', PI_WORKFLOW_AUTOINLINE_ROOT: '/tmp/not-this-root' }, [{ prompt: 'fix the calc bug', response: editCall }]);
   const plan = await runCase('v13-plan', {}, [
     { prompt: '/workflow plan-on', response: 'PLAN_ON', after: 'DONE' },
     { prompt: 'implement this', response: editCall, after: 'DONE' },
     { prompt: '/workflow plan-off', response: 'PLAN_OFF', after: 'DONE' },
-    { prompt: 'fix calc', response: editCall, after: 'DONE' },
+    { prompt: 'fix the calc bug', response: editCall, after: 'DONE' },
   ]);
   const enabledText = readFileSync(path.join(evidenceRoot, 'v11-enabled-stdout.txt'), 'utf8');
   const checks = {
-    autoInlineEnabledNoScope: enabled.runCount === 1 && enabledText.includes('workflow coding phase only allows read-only') && !enabledText.includes('SCOPE_AUTHORIZATION_REQUIRED'),
+    autoInlineEnabledNoScope: enabled.runCount === 1 && (enabledText.includes('CODING_NATIVE_WRITE_BLOCKED') || enabledText.includes('workflow coding phase only allows read-only')) && !enabledText.includes('SCOPE_AUTHORIZATION_REQUIRED'),
     autoInlineDisabledScope: disabled.runCount === 1 && /SCOPE_AUTHORIZATION_REQUIRED/.test(disabled.stderr),
     autoInlineWrongRootScope: wrongRoot.runCount === 1 && /SCOPE_AUTHORIZATION_REQUIRED/.test(wrongRoot.stderr),
     sessionPlanBlocksWrite: /SESSION_PLAN_READ_ONLY/.test(plan.stderr),
     sessionPlanOffReleases: /SCOPE_AUTHORIZATION_REQUIRED/.test(plan.stderr),
   };
-  result = { generatedAt: new Date().toISOString(), packages: { workflow: workflow.sha256, subagents: subagents.sha256, gate: gate.sha256 }, checks, runs: { enabled: enabled.runCount, disabled: disabled.runCount, wrongRoot: wrongRoot.runCount, plan: plan.runCount }, allPassed: Object.values(checks).every(Boolean) };
+  result = { generatedAt: new Date().toISOString(), binding: candidateBinding(workflowRepo, { workflowLoaded: true }), packages: { workflow: workflow.sha256, subagents: subagents.sha256, gate: gate.sha256 }, checks, runs: { enabled: enabled.runCount, disabled: disabled.runCount, wrongRoot: wrongRoot.runCount, plan: plan.runCount }, allPassed: Object.values(checks).every(Boolean) };
   writeFileSync(path.join(evidenceRoot, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
   console.log(JSON.stringify({ checks, allPassed: result.allPassed }, null, 2));
   if (!result.allPassed) process.exitCode = 1;

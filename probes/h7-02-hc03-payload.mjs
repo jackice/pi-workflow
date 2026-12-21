@@ -6,7 +6,7 @@ import { candidateBinding } from './h7-candidate-binding.mjs';
 
 const repo = process.cwd();
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME ?? '', '.pi', 'agent');
-const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02/hc03-payload');
+const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-21-h7-02'), 'hc03-payload');
 mkdirSync(evidence, { recursive: true });
 const model = process.argv[2] ?? 'openai-codex/gpt-6-luna';
 const root = `/tmp/h7-hc03-${process.pid}-${Date.now()}`;

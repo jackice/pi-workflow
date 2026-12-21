@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "schema": "h7-hc02-controls@1",
+  "generatedAt": "2026-12-21T10:01:11.885Z",
+  "binding": {
+    "candidateHead": "675a641165de57a173a3c4e7a5371dc7ca2435b1",
+    "workflowTarballSha256": "acddcfa6288461b2578eabfbf0889449eda387881b98b589b08d6b6dfc96d89c",
+    "workflowBundleSha256": "848d3623e1960c521dcc6107ce297cfe2b2b37063176a9f6eaae49f4de70bf10",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
+  "checks": {
+    "cancelDelivered": true,
+    "cancelReplaySame": true,
+    "cancelTerminal": true,
+    "inspectExact": true,
+    "steerDelivered": true,
+    "steerReplaySame": true,
+    "backgroundCancelled": true,
+    "cleanupConfirmed": true,
+    "resumeNewAttempt": true,
+    "historicalInspect": true,
+    "newInspect": true,
+    "reuseCreated": true,
+    "followUpCreated": true,
+    "spawnLostAckReplay": true,
+    "staleEpochRejected": true,
+    "ownerTokenRequired": true,
+    "reattachAttachedRejected": true,
+    "cleanupD": true,
+    "ownerClosed": true
+  },
+  "artifacts": [
+    {
+      "path": "events.jsonl",
+      "sha256": "480edeafb21522650e6fa2608e3759be30a79cf1fe2a46856b1469a6bf901623"
+    },
+    {
+      "path": "stdout.txt",
+      "sha256": "22ba4b95164705d82e1f8f85c723a394e23f5a11fe0a4dffab4deec25f1f7374"
+    }
+  ],
+  "allPassed": true,
+  "error": null
+}

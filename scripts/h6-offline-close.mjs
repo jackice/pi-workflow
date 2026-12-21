@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { candidateBinding } from '../probes/h7-candidate-binding.mjs';
 import { WorkflowStore } from '../src/storage/store.ts';
 import { OwnerStore } from '../../pi-subagents/src/storage/owner-store.ts';
 import { ManagedWorkspaces } from '../../pi-subagents/src/worktree/managed.ts';
@@ -9,7 +10,7 @@ const apply = process.argv.includes('--apply');
 const agentDir = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
 const stamp = new Date().toISOString().replace(/[:.]/gu, '-');
 const backupDir = path.join(agentDir, 'backups', `h6-offline-${stamp}`);
-const evidenceFile = path.resolve('docs/acceptance/2026-12-11-h6/offline-close.json');
+const evidenceFile = path.resolve(process.env.H6_CLOSE_OUT ?? 'docs/acceptance/2026-12-11-h6/offline-close.json');
 const read = (file) => { try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return undefined; } };
 const runsRoot = path.join(agentDir, 'workflows/v2/runs');
 const runtimeV2 = path.join(agentDir, 'subagents/runtime-v2');
@@ -25,7 +26,7 @@ const activeRuns = runs.filter((run) => ['ready', 'running', 'waiting_approval',
 const activeOwners = owners.filter((owner) => owner.state !== 'closed');
 const activeWorkspaces = workspaces.filter((ws) => ws.state !== 'closed');
 
-const receipt = { generatedAt: new Date().toISOString(), apply, agentDir, backupDir, activeRuns, activeOwners, activeWorkspaces, cancelled: [], closedOwners: [], closedWorkspaces: [], errors: [] };
+const receipt = { generatedAt: new Date().toISOString(), binding: candidateBinding(process.cwd(), { workflowLoaded: true }), apply, agentDir, backupDir, activeRuns, activeOwners, activeWorkspaces, cancelled: [], closedOwners: [], closedWorkspaces: [], errors: [] };
 if (apply) {
   mkdirSync(backupDir, { recursive: true });
   if (existsSync(runsRoot)) cpSync(runsRoot, path.join(backupDir, 'runs'), { recursive: true });

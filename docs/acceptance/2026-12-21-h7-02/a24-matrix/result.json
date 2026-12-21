@@ -1,0 +1,392 @@
+{
+  "version": 1,
+  "schema": "h7-a24-matrix@1",
+  "generatedAt": "2026-12-21T10:07:44.977Z",
+  "binding": {
+    "candidateHead": "675a641165de57a173a3c4e7a5371dc7ca2435b1",
+    "workflowTarballSha256": "acddcfa6288461b2578eabfbf0889449eda387881b98b589b08d6b6dfc96d89c",
+    "workflowBundleSha256": "848d3623e1960c521dcc6107ce297cfe2b2b37063176a9f6eaae49f4de70bf10",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+  },
+  "catalog": [
+    {
+      "id": "chat",
+      "kind": "direct",
+      "variants": [],
+      "evidenceKinds": []
+    },
+    {
+      "id": "investigation",
+      "kind": "managed",
+      "variants": [
+        "complex",
+        "simple",
+        "standard"
+      ],
+      "evidenceKinds": [
+        "approval",
+        "check",
+        "review",
+        "scope"
+      ]
+    },
+    {
+      "id": "feature",
+      "kind": "managed",
+      "variants": [
+        "complex",
+        "simple",
+        "standard"
+      ],
+      "evidenceKinds": [
+        "approval",
+        "check",
+        "review",
+        "scope"
+      ]
+    },
+    {
+      "id": "bug-fix",
+      "kind": "managed",
+      "variants": [
+        "complex",
+        "simple",
+        "standard"
+      ],
+      "evidenceKinds": [
+        "approval",
+        "check",
+        "check",
+        "review",
+        "scope"
+      ]
+    },
+    {
+      "id": "refactoring",
+      "kind": "managed",
+      "variants": [
+        "complex",
+        "simple",
+        "standard"
+      ],
+      "evidenceKinds": [
+        "approval",
+        "check",
+        "equivalence",
+        "review",
+        "scope"
+      ]
+    },
+    {
+      "id": "performance",
+      "kind": "managed",
+      "variants": [
+        "complex",
+        "simple",
+        "standard"
+      ],
+      "evidenceKinds": [
+        "approval",
+        "check",
+        "performance",
+        "review",
+        "scope"
+      ]
+    },
+    {
+      "id": "review",
+      "kind": "managed",
+      "variants": [
+        "complex",
+        "simple",
+        "standard"
+      ],
+      "evidenceKinds": [
+        "approval",
+        "check",
+        "review",
+        "scope"
+      ]
+    },
+    {
+      "id": "writing",
+      "kind": "managed",
+      "variants": [
+        "complex",
+        "simple",
+        "standard"
+      ],
+      "evidenceKinds": [
+        "approval",
+        "check",
+        "review",
+        "scope"
+      ]
+    }
+  ],
+  "managedSelections": [
+    {
+      "workflowId": "investigation",
+      "risk": "simple",
+      "kind": "managed",
+      "playbookId": "investigation-simple"
+    },
+    {
+      "workflowId": "investigation",
+      "risk": "standard",
+      "kind": "managed",
+      "playbookId": "investigation-standard"
+    },
+    {
+      "workflowId": "investigation",
+      "risk": "complex",
+      "kind": "managed",
+      "playbookId": "investigation-complex"
+    },
+    {
+      "workflowId": "feature",
+      "risk": "simple",
+      "kind": "managed",
+      "playbookId": "feature-simple"
+    },
+    {
+      "workflowId": "feature",
+      "risk": "standard",
+      "kind": "managed",
+      "playbookId": "feature-standard"
+    },
+    {
+      "workflowId": "feature",
+      "risk": "complex",
+      "kind": "managed",
+      "playbookId": "feature-complex"
+    },
+    {
+      "workflowId": "bug-fix",
+      "risk": "simple",
+      "kind": "managed",
+      "playbookId": "bug-fix-simple"
+    },
+    {
+      "workflowId": "bug-fix",
+      "risk": "standard",
+      "kind": "managed",
+      "playbookId": "bug-fix-standard"
+    },
+    {
+      "workflowId": "bug-fix",
+      "risk": "complex",
+      "kind": "managed",
+      "playbookId": "bug-fix-complex"
+    },
+    {
+      "workflowId": "refactoring",
+      "risk": "simple",
+      "kind": "managed",
+      "playbookId": "refactoring-simple"
+    },
+    {
+      "workflowId": "refactoring",
+      "risk": "standard",
+      "kind": "managed",
+      "playbookId": "refactoring-standard"
+    },
+    {
+      "workflowId": "refactoring",
+      "risk": "complex",
+      "kind": "managed",
+      "playbookId": "refactoring-complex"
+    },
+    {
+      "workflowId": "performance",
+      "risk": "simple",
+      "kind": "managed",
+      "playbookId": "performance-simple"
+    },
+    {
+      "workflowId": "performance",
+      "risk": "standard",
+      "kind": "managed",
+      "playbookId": "performance-standard"
+    },
+    {
+      "workflowId": "performance",
+      "risk": "complex",
+      "kind": "managed",
+      "playbookId": "performance-complex"
+    },
+    {
+      "workflowId": "review",
+      "risk": "simple",
+      "kind": "managed",
+      "playbookId": "review-simple"
+    },
+    {
+      "workflowId": "review",
+      "risk": "standard",
+      "kind": "managed",
+      "playbookId": "review-standard"
+    },
+    {
+      "workflowId": "review",
+      "risk": "complex",
+      "kind": "managed",
+      "playbookId": "review-complex"
+    },
+    {
+      "workflowId": "writing",
+      "risk": "simple",
+      "kind": "managed",
+      "playbookId": "writing-simple"
+    },
+    {
+      "workflowId": "writing",
+      "risk": "standard",
+      "kind": "managed",
+      "playbookId": "writing-standard"
+    },
+    {
+      "workflowId": "writing",
+      "risk": "complex",
+      "kind": "managed",
+      "playbookId": "writing-complex"
+    }
+  ],
+  "directSelections": [
+    {
+      "workflowId": "chat",
+      "kind": "direct",
+      "id": "chat"
+    },
+    {
+      "workflowId": "translate",
+      "kind": "direct",
+      "id": "translate"
+    }
+  ],
+  "autoRouting": [
+    {
+      "goal": "refactor the parser module",
+      "expected": "refactoring",
+      "actual": "refactoring",
+      "pass": true
+    },
+    {
+      "goal": "optimize performance and benchmark latency",
+      "expected": "performance",
+      "actual": "performance",
+      "pass": true
+    },
+    {
+      "goal": "review this changeset",
+      "expected": "review",
+      "actual": "review",
+      "pass": true
+    },
+    {
+      "goal": "translate this to French",
+      "expected": "translate",
+      "actual": "translate",
+      "pass": true
+    },
+    {
+      "goal": "hello there",
+      "expected": "chat",
+      "actual": "chat",
+      "pass": true
+    },
+    {
+      "goal": "please explain this error without changing code",
+      "expected": "chat",
+      "actual": "chat",
+      "pass": true
+    },
+    {
+      "goal": "修复 parser 崩溃",
+      "expected": "bug-fix",
+      "actual": "bug-fix",
+      "pass": true
+    },
+    {
+      "goal": "write a README for the parser",
+      "expected": "writing",
+      "actual": "writing",
+      "pass": true
+    },
+    {
+      "goal": "investigate the parser failure",
+      "expected": "investigation",
+      "actual": "investigation",
+      "pass": true
+    },
+    {
+      "goal": "add support for a new parser feature",
+      "expected": "feature",
+      "actual": "feature",
+      "pass": true
+    }
+  ],
+  "routingResults": [
+    {
+      "name": "openai-codex-gpt-6-luna.json",
+      "passed": 64,
+      "total": 64,
+      "failed": 0,
+      "candidateHead": "675a641165de57a173a3c4e7a5371dc7ca2435b1"
+    },
+    {
+      "name": "openai-codex-gpt-6-1-sol.json",
+      "passed": 64,
+      "total": 64,
+      "failed": 0,
+      "candidateHead": "675a641165de57a173a3c4e7a5371dc7ca2435b1"
+    }
+  ],
+  "fauxFixtures": {
+    "refactoring": {
+      "pass": "completed",
+      "passReasons": [],
+      "fail": "failed",
+      "failReasons": [
+        "GREEN_NOT_PASSED"
+      ]
+    },
+    "performance": {
+      "pass": "completed",
+      "passReasons": [],
+      "fail": "failed",
+      "failReasons": [
+        "GREEN_NOT_PASSED"
+      ]
+    },
+    "review": {
+      "pass": "pass",
+      "invalidRejected": true
+    }
+  },
+  "testFiles": [
+    "tests/unit/workflow-catalog-v2.test.ts",
+    "tests/unit/registry-v2.test.ts",
+    "tests/unit/playbooks.test.ts",
+    "tests/unit/policy.test.ts",
+    "tests/unit/host.test.ts"
+  ],
+  "artifacts": [
+    {
+      "path": "tests.log",
+      "sha256": "fd48fa1f2d9474d7538c80259e6a72a09f035477fe4cf4c9d3bbce70e05f4569"
+    }
+  ],
+  "checks": {
+    "eightWorkflows": true,
+    "allManagedVariants": true,
+    "managedSelectionsValid": true,
+    "directSelectionsValid": true,
+    "autoRoutingValid": true,
+    "routingModelsValid": true,
+    "testsPassed": true,
+    "fauxFixtures": true
+  },
+  "allPassed": true
+}

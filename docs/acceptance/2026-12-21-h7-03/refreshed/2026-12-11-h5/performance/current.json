@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "schema": "h5-performance@1",
+  "generatedAt": 1797846964296,
+  "environment": {
+    "node": "v25.9.0",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "metrics": [
+    {
+      "name": "journalAppend1000Ms",
+      "value": 3720.393166,
+      "budget": 10000,
+      "pass": true,
+      "unit": "ms"
+    },
+    {
+      "name": "journalReplay1000Ms",
+      "value": 2.7810840000001917,
+      "budget": 250,
+      "pass": true,
+      "unit": "ms"
+    },
+    {
+      "name": "replayRecords",
+      "value": 1000,
+      "budget": 1000,
+      "pass": true,
+      "unit": "count"
+    },
+    {
+      "name": "durableTransitionP95Ms",
+      "value": 3.9128340000002026,
+      "budget": 50,
+      "pass": true,
+      "unit": "ms"
+    },
+    {
+      "name": "workflowStartLoadMs",
+      "value": 12.87179100000003,
+      "budget": 500,
+      "pass": true,
+      "unit": "ms"
+    },
+    {
+      "name": "reduce100TasksMs",
+      "value": 0.3444169999997939,
+      "budget": 10,
+      "pass": true,
+      "unit": "ms"
+    },
+    {
+      "name": "projection1000Ms",
+      "value": 1.5525840000000244,
+      "budget": 200,
+      "pass": true,
+      "unit": "ms"
+    },
+    {
+      "name": "cycles100Ms",
+      "value": 0.025499999999738066,
+      "budget": 1000,
+      "pass": true,
+      "unit": "ms"
+    },
+    {
+      "name": "contextSummary1000Ms",
+      "value": 0.032335000000002764,
+      "budget": 200,
+      "pass": true,
+      "unit": "ms"
+    },
+    {
+      "name": "contextBytes",
+      "value": 473,
+      "budget": 8192,
+      "pass": true,
+      "unit": "bytes"
+    },
+    {
+      "name": "extraHandles",
+      "value": 0,
+      "budget": 0,
+      "pass": true,
+      "unit": "count"
+    },
+    {
+      "name": "rssDeltaBytes",
+      "value": 8814592,
+      "pass": true,
+      "unit": "bytes"
+    }
+  ],
+  "pass": true,
+  "binding": {
+    "candidateHead": "675a641165de57a173a3c4e7a5371dc7ca2435b1",
+    "workflowTarballSha256": "acddcfa6288461b2578eabfbf0889449eda387881b98b589b08d6b6dfc96d89c",
+    "workflowBundleSha256": "848d3623e1960c521dcc6107ce297cfe2b2b37063176a9f6eaae49f4de70bf10",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
+  "comparison": {
+    "ok": true,
+    "regressions": []
+  }
+}

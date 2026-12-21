@@ -3,6 +3,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { candidateBinding } from './h7-candidate-binding.mjs';
 const workflowRepo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const subagentsRepo = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
 const gateRepo = '/Users/jackice/dev/src/github.com/jackice/pi-approval-gate';
@@ -66,7 +67,7 @@ try {
     boundedOverhead: overhead.every((value) => value > 0 && value < 1200),
     chatInjected: workflow.entries.every((entry) => String(entry.systemPrompt ?? '').includes('Workflow selection: chat')),
   };
-  result = { generatedAt: new Date().toISOString(), packages: { workflow: workflow.sha256 }, checks, overhead: { min: Math.min(...overhead), max: Math.max(...overhead), average: Math.round(overhead.reduce((sum, value) => sum + value, 0) / overhead.length) }, allPassed: Object.values(checks).every(Boolean) };
+  result = { generatedAt: new Date().toISOString(), binding: candidateBinding(workflowRepo, { workflowLoaded: true }), packages: { workflow: workflow.sha256 }, checks, overhead: { min: Math.min(...overhead), max: Math.max(...overhead), average: Math.round(overhead.reduce((sum, value) => sum + value, 0) / overhead.length) }, allPassed: Object.values(checks).every(Boolean) };
   writeFileSync(path.join(evidenceRoot, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
   console.log(JSON.stringify({ checks, overhead: result.overhead, allPassed: result.allPassed }, null, 2));
   if (!result.allPassed) process.exitCode = 1;

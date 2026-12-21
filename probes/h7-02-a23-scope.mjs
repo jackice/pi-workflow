@@ -4,9 +4,9 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const repo = process.cwd();
-const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02/a23-scope');
+const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-21-h7-02'), 'a23-scope');
 mkdirSync(evidence, { recursive: true });
-const candidate = JSON.parse(readFileSync(path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/result.json'), 'utf8'));
+const candidate = JSON.parse(readFileSync(process.env.H7_CANDIDATE_RESULT ?? path.join(repo, 'docs/acceptance/2026-12-21-h7-convergence/candidate/result.json'), 'utf8'));
 const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 const binding = {
   candidateHead: candidate.packages.workflow.gitHead,

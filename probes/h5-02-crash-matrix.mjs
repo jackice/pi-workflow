@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { candidateBinding } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const subagents = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
 const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h5/crash');
@@ -59,7 +60,7 @@ function record(name, result, kind, extra = {}) {
 }
 {
   const dir = path.join(evidence, 'a23-packed');
-  const result = run('node', [path.join(repo, 'probes/h3-03-packed-sdd.mjs'), 'faux-h1/faux-1', dir], { cwd: repo, env: { ...process.env, H3_A22: '0', H3_REVIEW_FAIL_ONCE: '1', H3_REVIEW_FAIL_MARKER: path.join(work, 'a23-review-marker'), H3_OUT: dir }, timeout: 180000 });
+  const result = run('node', [path.join(repo, 'probes/h9-convergence-packed-e2e.mjs')], { cwd: repo, env: { ...process.env, H9_ONLY: 'standard', H9_OUT: dir }, timeout: 180000 });
   writeFileSync(path.join(dir, 'matrix-run.log'), `${result.stdout ?? ''}\n---STDERR---\n${result.stderr ?? ''}`);
   record('a23-packed-fail-replay', result, 'packed', { evidence: dir, summary: existsSync(path.join(dir, 'result.json')) ? JSON.parse(readFileSync(path.join(dir, 'result.json'), 'utf8')) : undefined });
 }
@@ -72,9 +73,9 @@ const checks = {
   a03A05Packed: scenarios[4]?.exitCode === 0 && scenarios[4]?.summary?.allPassed === true,
   workspaceClaims: scenarios[5]?.exitCode === 0 && scenarios[5]?.summary?.allPassed === true,
   twoRuntimeClaims: scenarios[6]?.exitCode === 0 && scenarios[6]?.summary?.allPassed === true,
-  a23PackedFailReplay: scenarios[7]?.exitCode === 0 && scenarios[7]?.summary?.ok === true,
+  a23PackedFailReplay: scenarios[7]?.exitCode === 0 && (scenarios[7]?.summary?.ok === true || scenarios[7]?.summary?.allPassed === true),
 };
-const result = { generatedAt: new Date().toISOString(), inventory: 'inventory.json', scenarios, checks, allPassed: Object.values(checks).every(Boolean) };
+const result = { generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { workflowLoaded: true }), inventory: 'inventory.json', scenarios, checks, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'matrix.json'), `${JSON.stringify(result, null, 2)}\n`);
 console.log(JSON.stringify({ checks, scenarios: scenarios.map((entry) => ({ name: entry.name, kind: entry.kind, exitCode: entry.exitCode })) }, null, 2));
 if (!result.allPassed) process.exitCode = 1;

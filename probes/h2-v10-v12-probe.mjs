@@ -3,6 +3,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { candidateBinding } from './h7-candidate-binding.mjs';
 const workflowRepo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const subagentsRepo = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
 const gateRepo = '/Users/jackice/dev/src/github.com/jackice/pi-approval-gate';
@@ -107,7 +108,7 @@ try {
   const cancelled = firstIds[0] === undefined ? undefined : stateOf(firstIds[0]);
   const statusMessages = stdout.split('\n').filter(Boolean).map((line) => { try { return JSON.parse(line); } catch { return undefined; } }).filter((entry) => entry?.method === 'notify').map((entry) => entry.message).filter((text) => typeof text === 'string' && text.includes('"run"'));
   const lastStatus = statusMessages.at(-1);
-  await rpc({ type: 'prompt', message: 'fix calc again' });
+  await rpc({ type: 'prompt', message: 'fix the calc bug' });
   await sleep(3500);
   const finalIds = runIds();
   const checks = {
@@ -117,7 +118,7 @@ try {
     cancelApplied: cancelled?.status === 'cancelled' || stdout.includes('cancelled @'),
     newGoalCreatedNewRun: finalIds.length === 2 && finalIds.some((id) => id !== firstIds[0]),
   };
-  result = { generatedAt: new Date().toISOString(), packages: { workflow: workflow.sha256, subagents: subagents.sha256, gate: gate.sha256 }, checks, allPassed: Object.values(checks).every(Boolean), runIds: { firstIds, afterOrdinaryIds, finalIds }, evidence: { log, stdout: path.join(evidenceRoot, 'stdout.txt') } };
+  result = { generatedAt: new Date().toISOString(), binding: candidateBinding(workflowRepo, { workflowLoaded: true }), packages: { workflow: workflow.sha256, subagents: subagents.sha256, gate: gate.sha256 }, checks, allPassed: Object.values(checks).every(Boolean), runIds: { firstIds, afterOrdinaryIds, finalIds }, evidence: { log, stdout: path.join(evidenceRoot, 'stdout.txt') } };
   writeFileSync(path.join(evidenceRoot, 'stdout.txt'), `${stdout}\n---STDERR---\n${stderr}`);
   writeFileSync(path.join(evidenceRoot, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
   console.log(JSON.stringify({ checks, allPassed: result.allPassed }, null, 2));

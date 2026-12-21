@@ -3,6 +3,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { candidateBinding } from './h7-candidate-binding.mjs';
 const workflowRepo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const subagentsRepo = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
 const gateRepo = '/Users/jackice/dev/src/github.com/jackice/pi-approval-gate';
@@ -72,7 +73,7 @@ try {
   const all = existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : [];
   const managed = all.filter((entry) => entry.event === 'tool_execution_end');
   const checks = { bashBlocked: bashEnd?.isError === true, markerAbsent: !existsSync(path.join(work, 'reverse-marker')), workflowSelectSucceeded: events.some((entry) => entry.event === 'tool_execution_end' && entry.toolName === 'workflow' && entry.isError === false), managedTaskBlocked: managed.some((entry) => entry.toolName === 'task' && entry.isError === true), managedBashBlocked: managed.filter((entry) => entry.toolName === 'bash' && entry.isError === true).length >= 2, managedEditBlocked: managed.some((entry) => entry.toolName === 'edit' && entry.isError === true), managedMarkerAbsent: !existsSync(path.join(work, 'managed-marker')) };
-  result = { generatedAt: new Date().toISOString(), packages: { workflow: workflow.sha256, subagents: subagents.sha256, gate: gate.sha256 }, checks, allPassed: Object.values(checks).every(Boolean), evidence: { log, stdout: path.join(evidenceRoot, 'stdout.txt') } };
+  result = { generatedAt: new Date().toISOString(), binding: candidateBinding(workflowRepo, { workflowLoaded: true }), packages: { workflow: workflow.sha256, subagents: subagents.sha256, gate: gate.sha256 }, checks, allPassed: Object.values(checks).every(Boolean), evidence: { log, stdout: path.join(evidenceRoot, 'stdout.txt') } };
   writeFileSync(path.join(evidenceRoot, 'stdout.txt'), `${stdout}\n---STDERR---\n${stderr}`);
   writeFileSync(path.join(evidenceRoot, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
   console.log(JSON.stringify({ checks, allPassed: result.allPassed }, null, 2));

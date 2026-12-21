@@ -5,7 +5,8 @@ import path from 'node:path';
 const sha = (file) => existsSync(file) ? createHash('sha256').update(readFileSync(file)).digest('hex') : undefined;
 
 export function candidateBinding(repo, options = {}) {
-  const candidatePath = process.env.H7_CANDIDATE_RESULT ?? path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/result.json');
+  const convergenceCandidate = path.join(repo, 'docs/acceptance/2026-12-21-h7-convergence/candidate/result.json');
+  const candidatePath = process.env.H7_CANDIDATE_RESULT ?? (existsSync(convergenceCandidate) ? convergenceCandidate : path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/result.json'));
   const candidate = JSON.parse(readFileSync(candidatePath, 'utf8'));
   const workflow = candidate.packages.workflow;
   return {

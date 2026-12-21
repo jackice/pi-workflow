@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from 'node:fs';
+import { candidateBinding } from '../probes/h7-candidate-binding.mjs';
 import { compareBenchmarks, runBenchmark } from '../src/performance/benchmark.ts';
 
 const args = process.argv.slice(2);
@@ -16,7 +17,7 @@ if (baselinePath !== undefined) {
   const baseline = JSON.parse(readFileSync(baselinePath, 'utf8'));
   comparison = compareBenchmarks(result, baseline);
 }
-const report = { ...result, ...(comparison === undefined ? {} : { comparison }) };
+const report = { ...result, binding: candidateBinding(process.cwd(), { workflowLoaded: true }), ...(comparison === undefined ? {} : { comparison }) };
 if (out !== undefined) writeFileSync(out, `${JSON.stringify(report, null, 2)}\n`);
 console.log(JSON.stringify(report, null, 2));
 process.exit(result.pass && (comparison?.ok ?? true) ? 0 : 1);

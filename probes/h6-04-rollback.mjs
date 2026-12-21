@@ -2,9 +2,10 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { candidateBinding } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
-const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h6/h6-04');
+const evidence = path.resolve(process.env.H6_ROLLBACK_EVIDENCE ?? path.join(repo, 'docs/acceptance/2026-12-11-h6/h6-04'));
 const work = `/tmp/h6-04-${process.pid}-${Date.now()}`;
 const run = (cmd, args, cwdOrOptions = {}) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...(typeof cwdOrOptions === 'string' ? { cwd: cwdOrOptions } : cwdOrOptions) });
 const sha = (value) => createHash('sha256').update(value).digest('hex');
@@ -87,7 +88,7 @@ const checks = {
   newTreePreserved: newTreeHashBefore === newTreeHashAfter,
   settingsRestored: hashFile(path.join(agentDir, 'settings.json')) === sha(productionSettings),
 };
-const result = { generatedAt: new Date().toISOString(), production, candidate: Object.fromEntries(Object.entries(candidate).map(([name, value]) => [name, { version: value.version, sha256: value.sha256, tarball: path.basename(value.tarball) }])), candidateInspect, oldInspect, checks, allPassed: Object.values(checks).every(Boolean) };
+const result = { generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { workflowLoaded: true }), production, candidate: Object.fromEntries(Object.entries(candidate).map(([name, value]) => [name, { version: value.version, sha256: value.sha256, tarball: path.basename(value.tarball) }])), candidateInspect, oldInspect, checks, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
 console.log(JSON.stringify(result, null, 2));
 rmSync(work, { recursive: true, force: true });

@@ -5,10 +5,11 @@ import path from 'node:path';
 import { candidateBinding } from './h7-candidate-binding.mjs';
 
 const repo = process.cwd();
-const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02/hc05-check-runner');
+const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-21-h7-02'), 'hc05-check-runner');
 mkdirSync(evidence, { recursive: true });
-const candidate = JSON.parse(readFileSync(path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/result.json'), 'utf8'));
-const tarball = path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/packages', candidate.packages.workflow.tarball);
+const candidatePath = process.env.H7_CANDIDATE_RESULT ?? path.join(repo, 'docs/acceptance/2026-12-21-h7-convergence/candidate/result.json');
+const candidate = JSON.parse(readFileSync(candidatePath, 'utf8'));
+const tarball = path.join(path.dirname(candidatePath), 'packages', candidate.packages.workflow.tarball);
 if (!existsSync(tarball)) throw new Error(`CANDIDATE_TARBALL_MISSING:${tarball}`);
 const root = mkdtempSync(path.join(tmpdir(), 'h7-hc05-'));
 try {
@@ -96,14 +97,15 @@ try {
     const redFixture = mkdtempSync(path.join(tmpdir(), 'h7-hc05-red-'));
     try {
       const { execFileSync: git } = await import('node:child_process');
+      writeFileSync(path.join(redFixture, '.gitignore'), '.test-output/\n');
       writeFileSync(path.join(redFixture, 'calc.js'), 'export const add = (a, b) => a - b;\n');
-      writeFileSync(path.join(redFixture, 'test.mjs'), "import assert from 'node:assert/strict';\nimport { add } from './calc.js';\nassert.equal(add(2, 3), 5);\n");
+      writeFileSync(path.join(redFixture, 'test.mjs'), "import assert from 'node:assert/strict';\nimport { mkdirSync, writeFileSync } from 'node:fs';\nimport { add } from './calc.js';\nmkdirSync('.test-output', { recursive: true });\ntry { assert.equal(add(2, 3), 5); writeFileSync('.test-output/red.xml', '<testsuite><testcase classname=\"calc\" name=\"add\"></testcase></testsuite>'); } catch (error) { writeFileSync('.test-output/red.xml', '<testsuite><testcase classname=\"calc\" name=\"add\"><failure message=\"Expected values to be strictly equal\">' + String(error.message).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</failure></testcase></testsuite>'); process.exit(1); }\n");
       git('git', ['init', '-q', '-b', 'main'], { cwd: redFixture });
       git('git', ['config', 'user.email', 'h7@example.test'], { cwd: redFixture });
       git('git', ['config', 'user.name', 'h7'], { cwd: redFixture });
       git('git', ['add', '-A'], { cwd: redFixture });
       git('git', ['commit', '-qm', 'base'], { cwd: redFixture });
-      const assertionCheck = { id: 'assertion-red', argv: [process.execPath, 'test.mjs'], cwd: '.', timeoutMs: 20000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js'], regression: { id: 'add-positive', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] } };
+      const assertionCheck = { id: 'assertion-red', argv: [process.execPath, 'test.mjs'], cwd: '.', timeoutMs: 20000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js'], report: { format: 'junit', path: '.test-output/red.xml', expectedCase: 'calc.add' }, regression: { id: 'add-positive', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] } };
       const genuine = await runInlineCoding({ root: redFixture, check: assertionCheck, expectedCase: 'add-positive', allowedPaths: ['calc.js'], executable: process.execPath, envDigest: 'h7-hc05', applyFix: () => { writeFileSync(path.join(redFixture, 'calc.js'), 'export const add = (a, b) => a + b;\n'); } });
       const compileCheck = { ...assertionCheck, id: 'compile-red', argv: [process.execPath, '-e', 'throw new Error("compile")'], regression: { id: 'compile-case', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] } };
       const compileRed = await runInlineCoding({ root: redFixture, check: compileCheck, expectedCase: 'compile-case', allowedPaths: ['calc.js'], executable: process.execPath, envDigest: 'h7-hc05', applyFix: () => {} });

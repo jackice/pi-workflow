@@ -5,6 +5,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSyn
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { candidateBinding } from './h7-candidate-binding.mjs';
 
 const repo = process.cwd();
 const outDir = path.resolve(process.env.H9_OUT ?? path.join(repo, 'docs/acceptance/2026-12-21-h7-convergence/packed-e2e'));
@@ -307,6 +308,7 @@ const report = {
   version: 1,
   schema: 'h9-convergence-packed-e2e@1',
   generatedAt: new Date().toISOString(),
+  binding: candidateBinding(repo, { workflowLoaded: true }),
   sourceCommit,
   sourceDirty: sourceDirty.length > 0,
   bundles: {

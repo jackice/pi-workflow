@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-21T09:55:39.691Z",
+  "package": {
+    "tarball": "jackice-pi-subagents-0.3.15.tgz",
+    "sha256": "e579fef2931b266e18ea33e68136bb8ee4b3893886b40c0d1e8f7afe43ada27c",
+    "gitHead": "0e26e9c2230ffffd7504f5791fd94cb3df3b94a6"
+  },
+  "checks": {
+    "separateProcesses": true,
+    "readReadAcrossRuntimes": true,
+    "writeBlockedByPeerRead": true,
+    "writeAfterPeerRelease": true,
+    "heldClaimReleased": true
+  },
+  "ready": {
+    "read": true,
+    "writeWhileRead": true,
+    "writeWhilePeerRead": true
+  },
+  "peer": {
+    "read": true,
+    "writeWhileRead": true,
+    "writeWhilePeerRead": true,
+    "writeAfterPeerRelease": true
+  },
+  "allPassed": true
+}

@@ -1,7 +1,8 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { candidateBinding } from './h7-candidate-binding.mjs';
 const agentDir = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
-const out = path.resolve('docs/acceptance/2026-12-11-h6/preflight.json');
+const out = path.resolve(process.env.H6_PREFLIGHT_OUT ?? 'docs/acceptance/2026-12-11-h6/preflight.json');
 const read = (file) => { try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return undefined; } };
 const settings = read(path.join(agentDir, 'settings.json')) ?? {};
 const packages = [];
@@ -27,6 +28,7 @@ const activeOwners = owners.filter((owner) => owner.state !== 'closed');
 const activeWorkspaces = workspaces.filter((ws) => ws.state !== 'closed');
 const result = {
   generatedAt: new Date().toISOString(),
+  binding: candidateBinding(process.cwd(), { workflowLoaded: true }),
   agentDir,
   packages,
   workflows: { total: runs.length, active: activeRuns, all: runs },

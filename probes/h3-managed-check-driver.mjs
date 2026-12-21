@@ -49,7 +49,7 @@ export default function h3ManagedCheck(pi) {
         try {
           await runManagedCheck({
             definition, root: workspace.root,
-            lease: { async acquire() { const grant = await gate.tryAcquire({ ownerRef, requestId: `check-${scenario}` }); if (!grant.granted) throw new Error(`GATE_${grant.reason}`); return { leaseId: grant.leaseId, token: grant.token }; }, async release(input) { await gate.release(input); } },
+            lease: { async acquire() { const grant = await gate.tryAcquire({ ownerRef, requestId: `check-${scenario}` }); if (!grant.granted) throw new Error(`GATE_${grant.reason}`); return { leaseId: grant.leaseId, token: grant.token }; }, async release(input) { return await gate.release(input); } },
             claim: { async acquire() { return await runtime.acquireWorkspaceClaim({ ownerRef, operationId: `h3-claim-${scenario}`, ref: workspace.ref, access: 'write' }); }, async release(input) { await runtime.releaseWorkspaceClaim({ operationId: `h3-claim-release-${scenario}`, ref: workspace.ref, claimToken: input.token }); } },
             spawn: async () => { spawned = true; throw new Error('SHOULD_NOT_SPAWN'); },
           });
@@ -58,7 +58,7 @@ export default function h3ManagedCheck(pi) {
       } else {
         await runManagedCheck({
           definition, root: workspace.root,
-          lease: { async acquire() { const grant = await gate.tryAcquire({ ownerRef, requestId: `check-${scenario}` }); if (!grant.granted) throw new Error(`GATE_${grant.reason}`); return { leaseId: grant.leaseId, token: grant.token }; }, async release(input) { await gate.release(input); } },
+          lease: { async acquire() { const grant = await gate.tryAcquire({ ownerRef, requestId: `check-${scenario}` }); if (!grant.granted) throw new Error(`GATE_${grant.reason}`); return { leaseId: grant.leaseId, token: grant.token }; }, async release(input) { return await gate.release(input); } },
           claim: { async acquire() { return await runtime.acquireWorkspaceClaim({ ownerRef, operationId: `h3-claim-${scenario}`, ref: workspace.ref, access: 'write' }); }, async release(input) { await runtime.releaseWorkspaceClaim({ operationId: `h3-claim-release-${scenario}`, ref: workspace.ref, claimToken: input.token }); } },
           spawn: async () => { spawned = true; const { runCheck } = await import(pathToFileURL(`${root}/src/evidence/check-runner.ts`).href); return runCheck({ definition, root: workspace.root }); },
         });

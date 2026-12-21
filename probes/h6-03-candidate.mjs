@@ -21,7 +21,7 @@ function pack(name, dir, build = false) {
   return { packageDir, tarball, sha256: sha(readFileSync(tarball)), gitHead: run('git', ['rev-parse', 'HEAD'], dir).trim(), version: JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')).version };
 }
 rmSync(evidence, { recursive: true, force: true }); rmSync(work, { recursive: true, force: true }); mkdirSync(evidence, { recursive: true }); mkdirSync(work, { recursive: true });
-const candidateRoot = path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate');
+const candidateRoot = process.env.H6_CANDIDATE_ROOT ? path.resolve(process.env.H6_CANDIDATE_ROOT) : path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate');
 const candidate = process.env.H6_USE_CANDIDATE === '1' ? JSON.parse(readFileSync(path.join(candidateRoot, 'result.json'), 'utf8')) : undefined;
 const packageDirs = { workflow: repo, subagents, gate, todo };
 const packages = candidate === undefined

@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "schema": "h7-hc05@1",
+  "generatedAt": "2026-12-21T10:08:39.485Z",
+  "binding": {
+    "candidateHead": "675a641165de57a173a3c4e7a5371dc7ca2435b1",
+    "workflowTarballSha256": "acddcfa6288461b2578eabfbf0889449eda387881b98b589b08d6b6dfc96d89c",
+    "workflowBundleSha256": "848d3623e1960c521dcc6107ce297cfe2b2b37063176a9f6eaae49f4de70bf10",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
+  "languages": {
+    "node": {
+      "redExit": 1,
+      "greenPassed": true,
+      "cleanup": true
+    },
+    "python": {
+      "redExit": 1,
+      "greenPassed": true,
+      "cleanup": true
+    },
+    "rust": {
+      "redExit": 101,
+      "greenPassed": true,
+      "cleanup": true
+    },
+    "java": {
+      "compileExit": 0,
+      "redExit": 1,
+      "greenPassed": true,
+      "cleanup": true
+    },
+    "go": {
+      "redExit": 1,
+      "greenPassed": true,
+      "cleanup": true
+    },
+    "cwd": {
+      "exit": 0,
+      "cwd": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-hc05-edge-4m0es7/sub",
+      "cleanup": "confirmed"
+    },
+    "signal": {
+      "signal": "SIGKILL",
+      "cleanup": "confirmed"
+    },
+    "compileError": {
+      "exit": 1,
+      "cleanup": "confirmed"
+    },
+    "redContract": {
+      "genuine": "completed",
+      "genuineReasons": [],
+      "compile": "failed",
+      "compileReasons": [
+        "RED_ASSERTION_NOT_OBSERVED"
+      ],
+      "skip": "failed",
+      "skipReasons": [
+        "RED_ASSERTION_NOT_OBSERVED"
+      ],
+      "cleanup": true
+    },
+    "reportContract": {
+      "pass": "completed",
+      "passReasons": [],
+      "stale": "failed",
+      "staleReasons": [
+        "RED_ASSERTION_NOT_OBSERVED"
+      ],
+      "cleanup": true
+    },
+    "skip": {
+      "exit": 0,
+      "cleanup": "confirmed"
+    },
+    "timeout": {
+      "timedOut": true,
+      "cleanup": "confirmed"
+    }
+  },
+  "checks": {
+    "node": true,
+    "python": true,
+    "rust": true,
+    "java": true,
+    "go": true,
+    "cwd": true,
+    "signal": true,
+    "compileError": true,
+    "redContract": true,
+    "reportContract": true,
+    "skip": true,
+    "timeout": true,
+    "cleanup": true
+  },
+  "allPassed": true
+}
