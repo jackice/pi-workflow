@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "schema": "h9-candidate-freeze@1",
+  "generatedAt": "2026-12-21T06:34:21.266Z",
+  "sourceCommit": "e3bc25fa24247fe1782aa5350942f5eada36b645",
+  "sourceDirty": false,
+  "packages": {
+    "workflow": {
+      "packageName": "@jackice/pi-workflow",
+      "version": "0.2.0",
+      "gitHead": "e3bc25fa24247fe1782aa5350942f5eada36b645",
+      "sha256": "ae2abff10c81598156fdd791c0e720a15617e282ac0ec3735741da66189b49e8",
+      "tarball": "jackice-pi-workflow-0.2.0.tgz",
+      "workingTreeDirty": false,
+      "files": {
+        "bundle/index.js": "cb35d340f7a320ed8854438cca06b6de196c076176882f22230ab91941ca1d54",
+        "package.json": "df6a222a858dfe7b4bb406d159ecca41edb714748aabb8fbc8abbf9db0fad3f9"
+      }
+    },
+    "subagents": {
+      "packageName": "@jackice/pi-subagents",
+      "version": "0.3.15",
+      "gitHead": "0e26e9c2230ffffd7504f5791fd94cb3df3b94a6",
+      "sha256": "e579fef2931b266e18ea33e68136bb8ee4b3893886b40c0d1e8f7afe43ada27c",
+      "tarball": "jackice-pi-subagents-0.3.15.tgz",
+      "workingTreeDirty": false,
+      "files": {
+        "bundle/index.js": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+        "bundle/protocol-v2.js": "308eb9830a4f1cb2c173f4edcb8f7f9c606b28859aba3314e8f17f1640cd746c",
+        "package.json": "289759c8ae1fa55d73dcd0f9e40ba0614c15d9667b0226f9f44713f14295d786"
+      }
+    },
+    "gate": {
+      "packageName": "@jackice/pi-approval-gate",
+      "version": "0.2.3",
+      "gitHead": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
+      "sha256": "a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d",
+      "tarball": "jackice-pi-approval-gate-0.2.3.tgz",
+      "workingTreeDirty": true,
+      "files": {
+        "index.ts": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+        "src/execution-activity.ts": "92eb780529a0061c00f9c828a41243b16355a5937bd9b4f59d353d93eafd9a78",
+        "package.json": "11f148e128c95d52469ae4a93855a2ded5b89a7a419d9a5b938cf4a935b53daf"
+      }
+    },
+    "todo": {
+      "packageName": "@jackice/pi-session-todo",
+      "version": "0.1.4",
+      "gitHead": "232f5f600a6dd20c2e1db0de64221ef03a4d4c30",
+      "sha256": "82b59e0e4005d4f4119328185f9d57b35d065cf052f912c0896d8ccf7685401d",
+      "tarball": "jackice-pi-session-todo-0.1.4.tgz",
+      "workingTreeDirty": true,
+      "files": {
+        "index.ts": "227b1cb85c14159018e037da876bd285b8e6aea60211ad1fb2ad221d4a18b832",
+        "package.json": "46eace67f0f1fe75cb587fe550df8cfb55a53733c9663a02763ef0ad81b0fe7a"
+      }
+    }
+  },
+  "load": {
+    "entries": [
+      "extract-workflow/package/bundle/index.js",
+      "extract-subagents/package/bundle/index.js",
+      "extract-gate/package/index.ts",
+      "extract-todo/package/index.ts"
+    ],
+    "toolNames": [
+      "bash",
+      "session_todo",
+      "task",
+      "workflow"
+    ],
+    "commands": [
+      "session-todo",
+      "subagents",
+      "workflow"
+    ],
+    "taskProperties": [
+      "action",
+      "agent",
+      "attemptId",
+      "delegationId",
+      "goal",
+      "message",
+      "mode",
+      "runId",
+      "task",
+      "tasks",
+      "workspaceRef"
+    ],
+    "errors": [],
+    "warnings": [],
+    "checks": {
+      "noLoadErrors": true,
+      "noLoadWarnings": true,
+      "workflowTool": true,
+      "workflowCommand": true,
+      "subagentsCommand": true,
+      "sessionTodoTool": true,
+      "noLegacyTaskFields": true,
+      "isolatedAgentDir": true
+    }
+  },
+  "fixtures": {
+    "probes/h9-convergence-packed-e2e.mjs": "8ed502abcad0f96e7255e567fa120173c9bb4fd08344d23ecb5a57edabdb8221",
+    "probes/h9-convergence-child-provider.mjs": "cb40ed75ed4881a70ac44fc89d7b0f9949bf8eb7c11ffb5dba5c47e8cc668fdd",
+    "probes/h9-convergence-parent-probe.mjs": "3461870fb57d79b9f83fd0fd84f715882e38eb74826131105c9a59ae194fa28c",
+    "probes/h7-02-routing-fixtures.json": "2de4e9f0eba3d203233f25a1be51e17ae2907585e79fed7db14afc8f2c811578",
+    "docs/acceptance/2026-12-11-h7/expected-evidence.json": "d9a8d0401a0da843437cfaa7b06d40674ed8a2a7d1f6ba3000acd26fd6fd64db"
+  },
+  "environment": {
+    "node": "v25.9.0",
+    "bun": "1.3.14",
+    "npm": "11.15.0",
+    "pi": "1.9.1",
+    "piCodingAgent": "1.9.1",
+    "piAi": "1.9.1",
+    "git": "git version 2.55.0"
+  },
+  "allPassed": true
+}
