@@ -1505,6 +1505,13 @@ test('[H7-05] reconcile requires user confirmation, claim-before-lease order and
     assert.deepEqual(recovered, ['lease:l1:req-1']);
     assert.equal(existsSync(pendingConfirmed), false);
     assert.equal(existsSync(pendingUnknown), true);
+    const unboundFile = path.join(checkDir, 'ev-unbound.json');
+    writeFileSync(unboundFile, JSON.stringify({ id: 'ev-unbound', checkId: 'unbound', cleanup: 'confirmed' }));
+    const notes: string[] = [];
+    const noteCtx = Object.assign({}, ctx as object, { ui: { notify(message: string) { notes.push(message); }, setStatus() {}, confirm: async () => true } }) as never;
+    await commands.get('workflow')?.('reconcile', noteCtx);
+    assert.equal(existsSync(unboundFile), true);
+    assert.ok(notes.some((note) => note.includes('RECONCILE_BINDING_MISSING') && note.includes('reconcile_incomplete')));
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

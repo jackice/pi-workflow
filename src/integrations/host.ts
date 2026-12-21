@@ -565,11 +565,12 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       const file = path.join(dir, name);
       let raw: Record<string, unknown>;
       try { raw = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>; } catch { continue; }
-      const binding = raw.accessBinding as { leaseRef?: unknown; claimRef?: unknown; ownerRef?: unknown; requestId?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown }; releaseConfirmed?: unknown; cleanupUnconfirmed?: unknown; pendingId?: unknown; reconciled?: unknown } | undefined;
-      if (binding === undefined || binding.releaseConfirmed !== false || binding.reconciled === true) continue;
       if (checkId !== undefined && raw.checkId !== checkId) continue;
       const evidenceId = String(raw.id ?? name);
       const recordCheckId = String(raw.checkId ?? '');
+      const binding = raw.accessBinding as { leaseRef?: unknown; claimRef?: unknown; ownerRef?: unknown; requestId?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown }; releaseConfirmed?: unknown; cleanupUnconfirmed?: unknown; pendingId?: unknown; reconciled?: unknown } | undefined;
+      if (binding === undefined) { failed.push({ evidenceId, checkId: recordCheckId, reason: 'RECONCILE_BINDING_MISSING' }); continue; }
+      if (binding.releaseConfirmed !== false || binding.reconciled === true) continue;
       if (raw.cleanup !== 'confirmed' || binding.cleanupUnconfirmed === true) {
         failed.push({ evidenceId, checkId: recordCheckId, reason: 'CLEANUP_UNPROVEN_OFFLINE_REPAIR_REQUIRED' });
         continue;
@@ -586,11 +587,12 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       if (!existsSync(file)) continue;
       let raw: Record<string, unknown>;
       try { raw = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>; } catch { continue; }
-      const binding = raw.accessBinding as { leaseRef?: unknown; claimRef?: unknown; ownerRef?: unknown; requestId?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown }; releaseConfirmed?: unknown; pendingId?: unknown; reconciled?: unknown } | undefined;
-      if (binding === undefined || binding.releaseConfirmed !== false || binding.reconciled === true) continue;
       if (checkId !== undefined && raw.checkId !== checkId) continue;
       const evidenceId = String(raw.id ?? name);
       const recordCheckId = String(raw.checkId ?? '');
+      const binding = raw.accessBinding as { leaseRef?: unknown; claimRef?: unknown; ownerRef?: unknown; requestId?: unknown; workspaceRef?: { workspaceId?: unknown; generation?: unknown }; releaseConfirmed?: unknown; pendingId?: unknown; reconciled?: unknown } | undefined;
+      if (binding === undefined) { failed.push({ evidenceId, checkId: recordCheckId, reason: 'RECONCILE_BINDING_MISSING' }); continue; }
+      if (binding.releaseConfirmed !== false || binding.reconciled === true) continue;
       if (raw.cleanup !== 'confirmed') {
         failed.push({ evidenceId, checkId: recordCheckId, reason: 'CLEANUP_UNPROVEN_OFFLINE_REPAIR_REQUIRED' });
         continue;
@@ -819,8 +821,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           const confirmed = await ctx.ui.confirm('Reconcile retained check protection', `Confirm cleanup is proven for ${pending.length} retained check record(s) before releasing lease/claim.`);
           if (confirmed !== true) { ctx.ui?.notify?.('reconcile cancelled', 'info'); return; }
           const result = await reconcileRetainedChecks(runDir, checkId);
-          state.reconcileRequired = pendingReconcileFiles(runDir).length > 0;
-          ctx.ui?.notify?.(JSON.stringify({ status: result.failed.length === 0 ? 'reconciled' : 'reconcile_incomplete', recovered: result.recovered, failed: result.failed }, null, 2), result.failed.length === 0 ? 'info' : 'error');
+          const remaining = pendingReconcileFiles(runDir).length;
+          state.reconcileRequired = remaining > 0;
+          const complete = result.failed.length === 0 && remaining === 0;
+          ctx.ui?.notify?.(JSON.stringify({ status: complete ? 'reconciled' : 'reconcile_incomplete', remaining, recovered: result.recovered, failed: result.failed }, null, 2), complete ? 'info' : 'error');
           return;
         }
         if (command === 'todo-status') {
