@@ -8,9 +8,31 @@ import { createHash } from 'node:crypto';
 
 const repo = process.cwd();
 const outDir = path.resolve(process.env.H9_OUT ?? path.join(repo, 'docs/acceptance/2026-12-21-h7-convergence/packed-e2e'));
-const workflowBundle = process.env.H9_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js');
-const subagentsBundle = process.env.H9_SUBAGENTS_BUNDLE ?? path.resolve(repo, '../pi-subagents/bundle/index.js');
-const gateBundle = process.env.H9_GATE_BUNDLE ?? path.resolve(repo, '../pi-approval-gate/index.ts');
+const workflowRepo = path.resolve(repo);
+const subagentsRepo = path.resolve(repo, '../pi-subagents');
+const gateRepo = path.resolve(repo, '../pi-approval-gate');
+const packRoot = mkdtempSync(path.join(tmpdir(), 'h9-packages-'));
+const packPackage = (name, dir) => {
+  const output = execFileSync('npm', ['pack', '--pack-destination', packRoot, '--silent'], { cwd: dir, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const tarball = output.trim().split('\n').at(-1);
+  if (tarball === undefined || !tarball.endsWith('.tgz')) throw new Error(`PACK_FAILED:${name}:${output}`);
+  const target = path.join(packRoot, `${name}-extract`);
+  mkdirSync(target, { recursive: true });
+  execFileSync('tar', ['-xzf', path.join(packRoot, tarball), '-C', target]);
+  const packageDir = path.join(target, 'package');
+  return { name, tarball: path.join(packRoot, tarball), tarballSha256: sha256(readFileSync(path.join(packRoot, tarball))), packageDir };
+};
+const packedWorkflow = packPackage('workflow', workflowRepo);
+const packedSubagents = packPackage('subagents', subagentsRepo);
+const packedGate = packPackage('gate', gateRepo);
+const workflowBundle = path.join(packedWorkflow.packageDir, 'bundle/index.js');
+const subagentsBundle = path.join(packedSubagents.packageDir, 'bundle/index.js');
+const gateBundle = path.join(packedGate.packageDir, 'index.ts');
+for (const [dir, source] of [[packedWorkflow.packageDir, path.join(workflowRepo, 'node_modules')], [packedSubagents.packageDir, path.join(subagentsRepo, 'node_modules')], [packedGate.packageDir, path.join(gateRepo, 'node_modules')]]) {
+  if (existsSync(source) && !existsSync(path.join(dir, 'node_modules'))) {
+    try { execFileSync('ln', ['-s', source, path.join(dir, 'node_modules')]); } catch { /* optional */ }
+  }
+}
 const piBin = process.env.H9_PI_BIN ?? '/Users/jackice/.bun/bin/pi';
 const piAi = process.env.H1_PI_AI ?? '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js';
 const parentProbe = path.join(repo, 'probes/h9-convergence-parent-probe.mjs');
@@ -282,13 +304,14 @@ const report = {
   sourceCommit,
   sourceDirty: sourceDirty.length > 0,
   bundles: {
-    workflow: { path: workflowBundle, sha256: sha256(readFileSync(workflowBundle)) },
-    subagents: { path: subagentsBundle, sha256: sha256(readFileSync(subagentsBundle)) },
-    gate: { path: gateBundle, sha256: sha256(readFileSync(gateBundle)) },
+    workflow: { tarball: path.basename(packedWorkflow.tarball), tarballSha256: packedWorkflow.tarballSha256, path: workflowBundle, sha256: sha256(readFileSync(workflowBundle)) },
+    subagents: { tarball: path.basename(packedSubagents.tarball), tarballSha256: packedSubagents.tarballSha256, path: subagentsBundle, sha256: sha256(readFileSync(subagentsBundle)) },
+    gate: { tarball: path.basename(packedGate.tarball), tarballSha256: packedGate.tarballSha256, path: gateBundle, sha256: sha256(readFileSync(gateBundle)) },
   },
   results,
   allPassed: results.every((entry) => entry.passed === true),
 };
-writeFileSync(path.join(outDir, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
+ writeFileSync(path.join(outDir, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
+rmSync(packRoot, { recursive: true, force: true });
 console.log(JSON.stringify({ allPassed: report.allPassed, results: results.map((entry) => ({ name: entry.name, passed: entry.passed, status: entry.status, reasons: entry.reasons, reviewCalls: entry.reviewCalls, childReviewPrompts: entry.childReviewPrompts })) }, null, 2));
 if (!report.allPassed) process.exitCode = 1;
