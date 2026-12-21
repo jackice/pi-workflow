@@ -39,7 +39,7 @@ const parentProbe = path.join(repo, 'probes/h9-convergence-parent-probe.mjs');
 const childProvider = path.join(repo, 'probes/h9-convergence-child-provider.mjs');
 mkdirSync(outDir, { recursive: true });
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const sha256 = (value) => createHash('sha256').update(value).digest('hex');
+function sha256(value) { return createHash('sha256').update(value).digest('hex'); }
 
 const checksAdd = {
   add: { id: 'add', argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 60000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js'], report: { format: 'json', path: '.test-output/add.json', expectedCase: 'add-positive' }, regression: { id: 'add', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] } },
