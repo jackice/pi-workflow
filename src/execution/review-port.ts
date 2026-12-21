@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -24,6 +24,9 @@ export interface ReviewResult {
   readonly dimensions: { readonly spec: Dimension; readonly quality: Dimension };
   readonly attemptId: string;
   readonly summary?: string;
+  readonly fresh?: boolean;
+  readonly reused?: boolean;
+  readonly schemaValid?: boolean;
 }
 
 export interface ReviewPort {
@@ -95,8 +98,8 @@ export function createLocalReviewPort(options: {
         const reviewKind = input.kind === 'writing' || input.kind === 'investigation' || input.kind === 'spec' ? 'document' : 'code';
         const parsed = parseReviewOutput(output, reviewKind);
         if (parsed === undefined) throw new Error('REVIEW_OUTPUT_INVALID');
-        const attemptId = randomUUID();
-        return { reviewer: `${input.reviewer}:${attemptId}`, verdict: parsed.verdict, digest: input.digest, model, dimensions: parsed.dimensions, attemptId, summary: parsed.summary };
+        const attemptId = createHash('sha256').update(`${input.runId}:${input.artifactId}:${input.digest}:${model}:${output}`).digest('hex').slice(0, 32);
+        return { reviewer: `${input.reviewer}:${attemptId}`, verdict: parsed.verdict, digest: input.digest, model, dimensions: parsed.dimensions, attemptId, summary: parsed.summary, fresh: true, reused: false, schemaValid: true };
       } finally {
         rmSync(root, { recursive: true, force: true });
       }

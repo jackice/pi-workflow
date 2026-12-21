@@ -1,0 +1,233 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { createWorkflowHost } from '../../src/integrations/host.ts';
+import { builtinPlaybooks } from '../../src/playbooks/builtin.ts';
+import { PlaybookRegistry } from '../../src/playbooks/schema.ts';
+
+function fakePi() {
+  const handlers = new Map<string, (event: unknown, ctx: never) => unknown>();
+  const commands = new Map<string, (args: string, ctx: never) => unknown>();
+  const tools = new Map<string, { execute: (id: string, params: Record<string, unknown>, signal: unknown, update: unknown, ctx: never) => Promise<unknown> }>();
+  const eventListeners = new Map<string, Set<(event: unknown) => unknown>>();
+  const api = {
+    on(event: string, handler: (event: unknown, ctx: never) => unknown) { handlers.set(event, handler); },
+    registerCommand(name: string, options: { handler: (args: string, ctx: never) => unknown }) { commands.set(name, options.handler); },
+    registerTool(tool: { name: string; execute: (...args: never[]) => Promise<unknown> }) { tools.set(tool.name, tool as never); },
+    sendMessage() {},
+    events: {
+      on(name: string, handler: (event: unknown) => unknown) { if (!eventListeners.has(name)) eventListeners.set(name, new Set()); eventListeners.get(name)!.add(handler); return () => eventListeners.get(name)!.delete(handler); },
+      emit(name: string, data: unknown) { for (const handler of eventListeners.get(name) ?? []) handler(data); },
+    },
+  };
+  return { api, handlers, commands, tools };
+}
+
+function repoFixture() {
+  const root = mkdtempSync(path.join(tmpdir(), 'convergence-repo-'));
+  writeFileSync(path.join(root, 'package.json'), '{"type":"module"}\n');
+  writeFileSync(path.join(root, 'calc.js'), 'export const add = (a, b) => a - b;\n');
+  writeFileSync(path.join(root, 'test.mjs'), "import assert from 'node:assert/strict';\nimport { add } from './calc.js';\ntry { assert.equal(add(2, 3), 5); console.log(JSON.stringify({ case: 'add-positive', status: 'pass' })); } catch (error) { console.error(JSON.stringify({ case: 'add-positive', status: 'fail', message: String(error.message) })); process.exitCode = 1; }\n");
+  execFileSync('git', ['init', '-q'], { cwd: root });
+  execFileSync('git', ['add', '.'], { cwd: root });
+  execFileSync('git', ['-c', 'user.email=test@example.test', '-c', 'user.name=test', 'commit', '-qm', 'base'], { cwd: root });
+  const agentDir = mkdtempSync(path.join(tmpdir(), 'convergence-agent-'));
+  mkdirSync(path.join(agentDir, 'workflows'), { recursive: true });
+  const addCheck = { id: 'add', argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 60000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js'], regression: { id: 'add', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] } };
+  const multiplyCheck = { id: 'multiply', argv: ['node', 'multiply.test.mjs'], cwd: '.', timeoutMs: 60000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js', 'multiply.test.mjs'], regression: { id: 'multiply', expectedFailure: 'MULTIPLY_MISSING', testInputs: ['multiply.test.mjs'] } };
+  const integration = { id: 'integration', argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 60000, expectedExitCodes: [0], purpose: 'local-test', phase: 'integration', dispatchInputs: ['test.mjs'] };
+  writeFileSync(path.join(agentDir, 'workflows', 'checks.json'), JSON.stringify({ add: addCheck, multiply: multiplyCheck, integration }, null, 2));
+  return { root, agentDir };
+}
+
+function makeHost(input: { root: string; agentDir: string; defaultPlaybookId: string; extraReview?: boolean }) {
+  const { api, handlers, commands, tools } = fakePi();
+  const notes: string[] = [];
+  let reviewCount = 0;
+  const ctx = {
+    cwd: input.root,
+    hasUI: true,
+    sessionManager: { getSessionId: () => 'session-convergence' },
+    ui: { notify(message: string) { notes.push(message); }, async confirm() { return true; }, setStatus() {} },
+    async executeTool(_name: string, args: { tasks: Array<{ name: string }> }) {
+      const name = args.tasks[0]!.name;
+      if (name === 'implement-task-a-green-1') writeFileSync(path.join(input.root, 'calc.js'), 'export const add = (a, b) => a + b;\n');
+      if (name === 'implement-task-b-red-1') {
+        writeFileSync(path.join(input.root, 'multiply.test.mjs'), "import assert from 'node:assert/strict';\nimport * as calc from './calc.js';\ntry { assert.equal(calc.add(2, 3), 5, 'PREDECESSOR_ADD_NOT_RESTORED'); assert.equal(typeof calc.multiply, 'function', 'MULTIPLY_MISSING'); assert.equal(calc.multiply(3, 4), 12); console.log('multiply pass'); } catch (error) { console.error(String(error.message)); process.exitCode = 1; }\n");
+        writeFileSync(path.join(input.root, 'all-tests.mjs'), 'await import("./test.mjs");\nawait import("./multiply.test.mjs");\n');
+      }
+      if (name === 'implement-task-b-green-1') writeFileSync(path.join(input.root, 'calc.js'), 'export const add = (a, b) => a + b;\nexport const multiply = (a, b) => a * b;\n');
+      if (name.startsWith('review')) {
+        return { isError: false, result: { details: { items: [{ ref: { runId: `run-${name}`, attemptId: `attempt-${name}` }, outcome: { result: { cleanup: 'confirmed', state: 'succeeded', output: JSON.stringify({ version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [] }) } } }] }, content: [{ type: 'text', text: 'pass' }] } };
+      }
+      return { isError: false, result: { details: { items: [{ ref: { runId: `run-${name}`, attemptId: `attempt-${name}` }, outcome: { result: { cleanup: 'confirmed', state: 'succeeded', output: 'DONE' } } }] }, content: [{ type: 'text', text: 'DONE' }] } };
+    },
+  };
+  createWorkflowHost(api as never, {
+    agentDir: input.agentDir,
+    playbooks: new PlaybookRegistry(builtinPlaybooks()),
+    defaultPlaybookId: input.defaultPlaybookId,
+    planPlaybookId: 'investigation-standard',
+    enforceProductionGates: true,
+    annotate: false,
+    review: {
+      async review({ reviewer, digest, kind }) {
+        reviewCount += 1;
+        const dimensions = kind === 'spec' || kind === 'investigation' || kind === 'writing'
+          ? { spec: 'pass' as const, quality: 'not_applicable' as const }
+          : { spec: 'pass' as const, quality: 'pass' as const };
+        return { reviewer: `${reviewer}:host-${reviewCount}`, verdict: 'pass' as const, digest, model: 'fake', dimensions, attemptId: `attempt-${reviewCount}` };
+      },
+    },
+    gate: {
+      async query() { return { busy: false, executions: [], leases: [] }; },
+      async tryAcquire() { return { granted: true, leaseId: 'lease-conv', token: 'lease-token', record: { leaseId: 'lease-conv', ownerRef: 'session-convergence', requestId: 'req', generation: 1, state: 'active' } }; },
+      async release() { return true; },
+    } as never,
+    runtime: {
+      async openOwner() { return { token: 'owner-token', generation: 1 }; },
+      async closeOwner() {},
+      async openWorkspace() { return { ref: { workspaceId: 'ws-conv', generation: 1 }, root: input.root }; },
+      async inspectWorkspace() { return { state: 'ready', claims: [] }; },
+      async acquireWorkspaceClaim() { return { claimRef: 'claim-conv', token: 'claim-token' }; },
+      async releaseWorkspaceClaim() {},
+      async recoverWorkspaceClaim() {},
+      async closeWorkspace() {},
+    },
+  });
+  return { handlers, commands, tools, ctx, notes };
+}
+
+const textOf = (value: unknown) => (value as { content?: Array<{ text?: string }>; isError?: boolean; details?: unknown });
+const runTool = async (env: ReturnType<typeof makeHost>, id: string, params: Record<string, unknown>) => {
+  const result = await env.tools.get('workflow')!.execute(id, params, undefined, undefined, env.ctx as never) as { content?: Array<{ text?: string }>; isError?: boolean; details?: unknown };
+  return result;
+};
+const runCommand = async (env: ReturnType<typeof makeHost>, args: string) => { await env.commands.get('workflow')!(args, env.ctx as never); };
+const settle = async (env: ReturnType<typeof makeHost>) => { await env.handlers.get('agent_settled')?.({}, env.ctx as never); };
+const statusOf = async (env: ReturnType<typeof makeHost>) => {
+  const result = await runTool(env, 'status', { action: 'status' });
+  const body = JSON.parse(result.content?.[0]?.text ?? '{}') as { run?: { status: string; cursor: { stageId: string }; blockReason?: string; tasks?: Array<{ status: string }> }; reconcileRequired?: boolean };
+  return body;
+};
+
+test('[Convergence] Simple coding uses reducer stage, real managed checks, fresh review, G5 and finalize', async () => {
+  const { root, agentDir } = repoFixture();
+  try {
+    const env = makeHost({ root, agentDir, defaultPlaybookId: 'feature-simple' });
+    await env.handlers.get('session_start')?.({}, env.ctx as never);
+    await runCommand(env, 'start implement feature');
+    await runTool(env, 'scope', { action: 'submit_scope', content: 'scope: solve add' });
+    await runCommand(env, 'approve');
+    const task = { id: 'task-a', title: 'fix add', briefRef: 'brief-a', briefDigest: 'a'.repeat(64), acceptance: ['test.mjs passes'], dependencies: [], ownedPaths: ['calc.js'], checkIds: ['add'] };
+    const submitted = await runTool(env, 'tasks', { action: 'submit_tasks', tasks: [task] });
+    assert.equal(submitted.isError, false);
+    await runTool(env, 'adv0', { action: 'advance' });
+    await settle(env);
+    assert.equal((await statusOf(env)).run?.cursor.stageId, 'implement');
+    await runTool(env, 'adv', { action: 'advance' });
+    await settle(env);
+    const afterLoop = await statusOf(env);
+    assert.equal(afterLoop.run?.blockReason, undefined, JSON.stringify(afterLoop));
+    assert.equal(afterLoop.run?.cursor.stageId, 'verify', JSON.stringify({ afterLoop, notes: env.notes }));
+    const runsRoot = path.join(agentDir, 'workflows', 'v2', 'runs');
+    const runId = readdirSync(runsRoot)[0] as string;
+    const runDir = path.join(runsRoot, runId);
+    const reviewFile = path.join(runDir, 'final-review.json');
+    const originalReview = readFileSync(reviewFile, 'utf8');
+    const tamperedReview = JSON.parse(originalReview) as Record<string, unknown>;
+    tamperedReview.currentPackageDigest = '0'.repeat(64);
+    writeFileSync(reviewFile, JSON.stringify(tamperedReview));
+    await runTool(env, 'neg-review', { action: 'advance' });
+    await settle(env);
+    const oldReview = await statusOf(env);
+    assert.equal(oldReview.run?.status, 'blocked', JSON.stringify(oldReview));
+    assert.match(oldReview.run?.blockReason ?? '', /REVIEW_PACKAGE_DRIFT/u);
+    assert.equal(existsSync(path.join(runDir, 'delivery-receipt.json')), false);
+    writeFileSync(reviewFile, originalReview);
+    await runCommand(env, 'resume');
+    const checksFile = path.join(agentDir, 'workflows', 'checks.json');
+    const originalChecks = readFileSync(checksFile, 'utf8');
+    writeFileSync(checksFile, `${originalChecks}\n`);
+    await runTool(env, 'neg-manifest', { action: 'advance' });
+    await settle(env);
+    const changedManifest = await statusOf(env);
+    assert.equal(changedManifest.run?.status, 'blocked', JSON.stringify(changedManifest));
+    assert.match(changedManifest.run?.blockReason ?? '', /CHECK_MANIFEST_CHANGED/u);
+    writeFileSync(checksFile, originalChecks);
+    await runCommand(env, 'resume');
+    await runTool(env, 'adv2', { action: 'advance' });
+    await settle(env);
+    const done = await statusOf(env);
+    assert.equal(done.run?.status, 'completed', JSON.stringify({ done, notes: env.notes }));
+    assert.equal(done.run?.tasks?.every((entry) => entry.status === 'done'), true);
+    assert.equal(existsSync(path.join(runDir, 'delivery-receipt.json')), true);
+    assert.equal(existsSync(path.join(runDir, 'final-review.json')), true);
+    assert.equal(existsSync(path.join(runDir, 'regression.json')), true);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(agentDir, { recursive: true, force: true });
+  }
+});
+
+test('[Convergence] Complex coding requires G1/G2, two serial tasks, final review, G5 and retain/close', async () => {
+  const { root, agentDir } = repoFixture();
+  try {
+    const env = makeHost({ root, agentDir, defaultPlaybookId: 'feature-complex' });
+    await env.handlers.get('session_start')?.({}, env.ctx as never);
+    await runCommand(env, 'start implement feature');
+    await runTool(env, 'scope', { action: 'submit_scope', content: 'scope: solve add and multiply' });
+    await runCommand(env, 'approve');
+    await runTool(env, 'adv0', { action: 'advance' });
+    await settle(env);
+    assert.equal((await statusOf(env)).run?.cursor.stageId, 'spec');
+    const spec = await runTool(env, 'spec', { action: 'submit_artifact', kind: 'spec', content: '# Spec\nAdd and multiply.\n' });
+    assert.equal(JSON.parse(spec.content?.[0]?.text ?? '{}').status, 'review_required');
+    await runTool(env, 'spec-p', { action: 'review', reviewer: 'primary' });
+    await runTool(env, 'spec-i', { action: 'review', reviewer: 'independent' });
+    const specApproval = await runTool(env, 'spec-a', { action: 'submit_artifact', kind: 'spec', content: '# Spec\nAdd and multiply.\n' });
+    assert.equal(JSON.parse(specApproval.content?.[0]?.text ?? '{}').status, 'approval_pending');
+    await runCommand(env, 'approve');
+    for (const id of ['adv1', 'adv2', 'adv3']) { await runTool(env, id, { action: 'advance' }); await settle(env); }
+    assert.equal((await statusOf(env)).run?.cursor.stageId, 'plan');
+    const plan = await runTool(env, 'plan', { action: 'submit_artifact', kind: 'plan', content: '# Plan\n1. add\n2. multiply\n' });
+    assert.equal(JSON.parse(plan.content?.[0]?.text ?? '{}').status, 'review_required');
+    await runTool(env, 'plan-p', { action: 'review', reviewer: 'primary' });
+    await runTool(env, 'plan-i', { action: 'review', reviewer: 'independent' });
+    const planApproval = await runTool(env, 'plan-a', { action: 'submit_artifact', kind: 'plan', content: '# Plan\n1. add\n2. multiply\n' });
+    assert.equal(JSON.parse(planApproval.content?.[0]?.text ?? '{}').status, 'approval_pending');
+    await runCommand(env, 'approve');
+    const tasks = [
+      { id: 'task-a', title: 'fix add', briefRef: 'brief-a', briefDigest: 'a'.repeat(64), acceptance: ['test.mjs passes'], dependencies: [], ownedPaths: ['calc.js'], checkIds: ['add'] },
+      { id: 'task-b', title: 'add multiply', briefRef: 'brief-b', briefDigest: 'b'.repeat(64), acceptance: ['multiply.test.mjs passes'], dependencies: ['task-a'], ownedPaths: ['calc.js', 'multiply.test.mjs', 'all-tests.mjs'], checkIds: ['multiply'] },
+    ];
+    await runTool(env, 'tasks', { action: 'submit_tasks', tasks });
+    for (const id of ['p-adv1', 'p-adv2', 'p-adv3']) { await runTool(env, id, { action: 'advance' }); await settle(env); }
+    assert.equal((await statusOf(env)).run?.cursor.stageId, 'implement');
+    await runTool(env, 'impl-adv0', { action: 'advance' });
+    await settle(env);
+    const pendingManifest = await statusOf(env);
+    assert.equal(pendingManifest.run?.cursor.stageId, 'implement');
+    assert.equal(env.notes.includes('CHECK_MANIFEST_APPROVAL_REQUIRED'), true);
+    await runCommand(env, 'approve');
+    await runTool(env, 'impl-adv1', { action: 'advance' });
+    await settle(env);
+    assert.equal((await statusOf(env)).run?.cursor.stageId, 'verify', JSON.stringify({ notes: env.notes }));
+    for (const id of ['v-adv1', 'v-adv2']) { await runTool(env, id, { action: 'advance' }); await settle(env); }
+    const done = await statusOf(env);
+    assert.equal(done.run?.status, 'completed', JSON.stringify({ done, notes: env.notes }));
+    assert.equal(done.run?.tasks?.every((entry) => entry.status === 'done'), true);
+    const runDir = path.join(agentDir, 'workflows', 'v2', 'runs');
+    const runId = execFileSync('ls', [runDir], { encoding: 'utf8' }).trim();
+    assert.equal(existsSync(path.join(runDir, runId, 'delivery-receipt.json')), true);
+    assert.equal(existsSync(path.join(runDir, runId, 'final-review.json')), true);
+    assert.equal(existsSync(path.join(runDir, runId, 'regression.json')), true);
+    assert.equal(existsSync(path.join(runDir, runId, 'snapshot.json')), true);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(agentDir, { recursive: true, force: true });
+  }
+});

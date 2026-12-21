@@ -66,6 +66,8 @@ export interface WorkflowRun {
   budget: { admitted: number; reserved: number };
   pendingHandoff?: { requestId: string; stageId: string; step: string; originRevision: number };
   blockReason?: string;
+  pendingCompletion?: { readonly evidenceIds: readonly string[]; readonly completionProof: CompletionProof };
+  finalizeReceiptDigest?: string;
 }
 
 export interface CompletionProof {
@@ -87,7 +89,9 @@ export type WorkflowEvent =
   | { type: 'ABANDON_HANDOFF'; requestId: string; expectedRevision?: number }
   | { type: 'BLOCK'; reason: string; expectedRevision?: number }
   | { type: 'SET_TASKS'; tasks: readonly EngineeringTask[]; expectedRevision?: number }
-  | { type: 'COMPLETE'; evidenceIds: readonly string[]; completionProof: CompletionProof; expectedRevision?: number };
+  | { type: 'COMPLETE'; evidenceIds: readonly string[]; completionProof: CompletionProof; expectedRevision?: number }
+  | { type: 'BEGIN_FINALIZE'; evidenceIds: readonly string[]; completionProof: CompletionProof; expectedRevision?: number }
+  | { type: 'FINALIZE_COMPLETE'; receiptDigest: string; expectedRevision?: number };
 
 export interface Effect {
   readonly kind: 'delegate';
@@ -294,6 +298,27 @@ export function reduce(run: WorkflowRun, event: WorkflowEvent): { run: WorkflowR
       const ids = new Set(event.tasks.map((task) => task.id));
       if (ids.size !== event.tasks.length) throw new InvalidTransitionError('INVALID_TRANSITION', 'task ids must be unique');
       return { run: { ...nextRevision(run), tasks: [...event.tasks] }, effects: [] };
+    }
+    case 'BEGIN_FINALIZE': {
+      if (event.evidenceIds.length === 0) throw new InvalidTransitionError('INVALID_TRANSITION', 'finalization requires evidence');
+      if (run.mode === 'coding') {
+        if (event.completionProof.gates.G3 !== 'pass' || event.completionProof.gates.G4 !== 'pass' || event.completionProof.gates.G5 !== 'pass') throw new InvalidTransitionError('INVALID_TRANSITION', 'finalization requires passing G3/G4/G5');
+        if (event.completionProof.tasks.length === 0 || event.completionProof.tasks.some((task) => task.status !== 'done')) throw new InvalidTransitionError('INVALID_TRANSITION', 'finalization requires all proof tasks done');
+      } else if (event.completionProof.gates.G5 !== 'pass') {
+        throw new InvalidTransitionError('INVALID_TRANSITION', 'finalization requires passing G5');
+      }
+      if (!/^[0-9a-f]{64}$/u.test(event.completionProof.packageDigest)) throw new InvalidTransitionError('INVALID_TRANSITION', 'finalization requires package digest');
+      transition(run, 'finalizing');
+      const updated: WorkflowRun = { ...nextRevision(run), status: 'finalizing', pendingCompletion: { evidenceIds: [...new Set(event.evidenceIds)], completionProof: event.completionProof } };
+      return { run: updated, effects: [] };
+    }
+    case 'FINALIZE_COMPLETE': {
+      if (run.status !== 'finalizing' || run.pendingCompletion === undefined) throw new InvalidTransitionError('INVALID_TRANSITION', 'finalization receipt requires finalizing state');
+      if (!/^[0-9a-f]{64}$/u.test(event.receiptDigest)) throw new InvalidTransitionError('INVALID_TRANSITION', 'finalization requires receipt digest');
+      const proof = run.pendingCompletion;
+      transition(run, 'completed');
+      const { pendingCompletion: _pending, ...rest } = run;
+      return { run: { ...nextRevision(rest), status: 'completed', evidenceIds: [...new Set([...run.evidenceIds, ...proof.evidenceIds])], tasks: [...proof.completionProof.tasks], finalizeReceiptDigest: event.receiptDigest }, effects: [] };
     }
     case 'COMPLETE': {
       if (event.evidenceIds.length === 0) throw new InvalidTransitionError('INVALID_TRANSITION', 'completion requires evidence');

@@ -143,7 +143,7 @@ export function evaluateGate(gate: GateId, context: GateContext): GateResult {
     case 'G0': {
       if (context.scope === undefined) return blocked('G0', 'SCOPE_MISSING');
       if (context.run.mode === 'coding' && !context.scope.baseClean) return failed('G0', 'BASE_NOT_CLEAN');
-      if (context.run.risk !== 'complex' && (context.plan?.standardPlanDigest === undefined || context.plan.standardPlanDigest.length === 0)) {
+      if (context.run.risk !== 'simple' && (context.plan?.standardPlanDigest === undefined || context.plan.standardPlanDigest.length === 0)) {
         return failed('G0', 'PLAN_MISSING');
       }
       if (context.run.goal.trim().length === 0) return failed('G0', 'GOAL_MISSING');

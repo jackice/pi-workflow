@@ -52,12 +52,15 @@ test('[H2-05] packed Host SDD requires approvals and executes with nested tasks'
     config.scope.digest = '0'.repeat(64);
     writeFileSync(configFile, JSON.stringify(config));
 
+    mkdirSync(path.join(agentDir, 'workflows'), { recursive: true });
+    writeFileSync(path.join(agentDir, 'workflows', 'checks.json'), JSON.stringify({ ...config.checks, integration: config.integrationCheck }));
     const { api, handlers, commands, tools } = fakePi();
-    createWorkflowHost(api as never, { agentDir, playbooks: new PlaybookRegistry(builtinPlaybooks()), defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command', annotate: 'auto', gate: { async query() { return { busy: false }; }, async tryAcquire() { return { granted: true, leaseId: 'lease-h7', token: 'lease-token' }; }, async release() { return true; } } as never, runtime: { async openOwner() { return { token: 'owner-token', generation: 1 }; }, async closeOwner() {}, async openWorkspace() { return { ref: { workspaceId: 'ws-h7', generation: 1 }, root }; }, async inspectWorkspace() { return { state: 'ready', claims: [] }; }, async acquireWorkspaceClaim() { return { claimRef: 'claim-h7', token: 'claim-token' }; }, async releaseWorkspaceClaim() {}, async recoverWorkspaceClaim() {}, async closeWorkspace() {} } });
+    createWorkflowHost(api as never, { agentDir, playbooks: new PlaybookRegistry(builtinPlaybooks()), defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command', annotate: 'auto', enforceProductionGates: true, gate: { async query() { return { busy: false }; }, async tryAcquire() { return { granted: true, leaseId: 'lease-h7', token: 'lease-token' }; }, async release() { return true; } } as never, runtime: { async openOwner() { return { token: 'owner-token', generation: 1 }; }, async closeOwner() {}, async openWorkspace() { return { ref: { workspaceId: 'ws-h7', generation: 1 }, root }; }, async inspectWorkspace() { return { state: 'ready', claims: [] }; }, async acquireWorkspaceClaim() { return { claimRef: 'claim-h7', token: 'claim-token' }; }, async releaseWorkspaceClaim() {}, async recoverWorkspaceClaim() {}, async closeWorkspace() {} } });
     const ctx = {
       cwd: root, hasUI: true, sessionManager: { getSessionId: () => 'session-sdd' }, ui: { notify() {}, async confirm() { return true; } },
       async executeTool(_name: string, args: { tasks: Array<{ name: string }> }) {
         const name = args.tasks[0]!.name;
+        if (name === 'implement-task-a-red-1') writeFileSync(path.join(root, 'calc.js'), 'export const add = (a, b) => a - b;\n');
         if (name === 'implement-task-a-green-1') writeFileSync(path.join(root, 'calc.js'), 'export const add = (a, b) => a + b;\n');
         if (name.startsWith('review') || name === 'review-task-a-1' || name.startsWith('final')) {
           return { isError: false, result: { details: { items: [{ ref: { runId: `run-${name}`, attemptId: `attempt-${name}` }, outcome: { result: { cleanup: 'confirmed', state: 'succeeded', output: JSON.stringify({ version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [] }) } } }] }, content: [{ type: 'text', text: 'pass' }] } };
@@ -67,11 +70,18 @@ test('[H2-05] packed Host SDD requires approvals and executes with nested tasks'
     };
     await handlers.get('session_start')?.({}, ctx as never);
     await commands.get('workflow')?.('start fix add', ctx as never);
-    const prepared = await tools.get('workflow')!.execute('prepare', { action: 'sdd_prepare', path: configFile }, undefined, undefined, ctx as never) as { details: { pending: Array<{ requestId: string }> } };
-    assert.equal(prepared.details.pending.length, 4);
-    for (let index = 0; index < 4; index += 1) await commands.get('workflow')?.('approve', ctx as never);
-    const result = await tools.get('workflow')!.execute('run', { action: 'sdd_run', path: configFile }, undefined, undefined, ctx as never) as { isError?: boolean; details?: { status?: string; reasons?: string[] } };
-    assert.equal(result.details?.status, 'completed', JSON.stringify(result.details?.reasons));
+    await tools.get('workflow')!.execute('scope', { action: 'submit_scope', content: 'scope: fix add' }, undefined, undefined, ctx as never);
+    await commands.get('workflow')?.('approve', ctx as never);
+    await tools.get('workflow')!.execute('plan', { action: 'submit_artifact', kind: 'plan', content: '# short plan\n' }, undefined, undefined, ctx as never);
+    await tools.get('workflow')!.execute('tasks', { action: 'submit_tasks', tasks: config.tasks }, undefined, undefined, ctx as never);
+    await tools.get('workflow')!.execute('adv', { action: 'advance' }, undefined, undefined, ctx as never);
+    await handlers.get('agent_settled')?.({}, ctx as never);
+    await tools.get('workflow')!.execute('adv2', { action: 'advance' }, undefined, undefined, ctx as never);
+    await handlers.get('agent_settled')?.({}, ctx as never);
+    await tools.get('workflow')!.execute('adv3', { action: 'advance' }, undefined, undefined, ctx as never);
+    await handlers.get('agent_settled')?.({}, ctx as never);
+    const status = await tools.get('workflow')!.execute('st', { action: 'status' }, undefined, undefined, ctx as never) as { details?: { status?: string; blockReason?: string } };
+    assert.equal(status.details?.status, 'completed', JSON.stringify({ status: status.details, config: configFile }));
   } finally {
     rmSync(root, { recursive: true, force: true });
     rmSync(agentDir, { recursive: true, force: true });

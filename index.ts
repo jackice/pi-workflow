@@ -9,9 +9,7 @@ import { WorkflowRegistryV2 } from './src/registry/v2.ts';
 import { registryManagedDefaults } from './src/playbooks/defaults-v2.ts';
 import { loadWorkflowDirectories } from './src/playbooks/loader.ts';
 import { FEATURE_STANDARD, PLAN_COMMAND, builtinPlaybooks } from './src/playbooks/builtin.ts';
-import { captureGitBaseline } from './src/evidence/scope.ts';
-import { createHash } from 'node:crypto';
-import type { GateContext } from './src/core/gates.ts';
+import { createProductionEvidence } from './src/integrations/production-evidence.ts';
 import { createPackedPlanPorts } from './src/integrations/packed-plan.ts';
 import { createSubagentsRuntimePorts } from './src/integrations/runtime-ports.ts';
 import { createLocalReviewPort } from './src/execution/review-port.ts';
@@ -35,25 +33,7 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
     }
   };
   applyDirects(loadedOverrides);
-  const evidence = (ctx: { cwd: string }): Omit<GateContext, 'run'> => {
-    let digest: string;
-    let baseClean: boolean;
-    try {
-      const baseline = captureGitBaseline(ctx.cwd);
-      digest = baseline.digest;
-      baseClean = baseline.statusZ.length === 0;
-    } catch {
-      let root = ctx.cwd;
-      try { root = realpathSync(ctx.cwd); } catch { /* use resolved path */ }
-      digest = createHash('sha256').update(`non-git:${path.resolve(root)}`).digest('hex');
-      baseClean = false;
-    }
-    return {
-      scope: { revision: 1, digest, baseClean },
-      checks: [],
-      handoff: { permitted: false, reasons: ['HANDOFF_PORT_UNAVAILABLE'] },
-    };
-  };
+  const evidence = createProductionEvidence(agentDir);
   pi.on('session_start', (_event, ctx) => {
     if (typeof (ctx as { isProjectTrusted?: unknown }).isProjectTrusted !== 'function' || !(ctx as { isProjectTrusted(): boolean }).isProjectTrusted()) return undefined;
     let projectRoots: string[] = [];
@@ -86,9 +66,7 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
     ...(process.env.PI_WORKFLOW_AUTOINLINE === '1' ? { autoInline: { enabled: true, roots: [process.env.PI_WORKFLOW_AUTOINLINE_ROOT ?? process.cwd()] } } : {}),
     annotate: process.env.PI_WORKFLOW_ANNOTATE === 'off' ? false : 'auto',
     evidence,
-    entry: (_ctx, input) => input.risk === 'complex'
-      ? { goalDigest: createHash('sha256').update(input.goal).digest('hex'), scopeDigest: createHash('sha256').update(input.goal).digest('hex'), shortPlanDigest: createHash('sha256').update(`plan:${input.goal}`).digest('hex') }
-      : undefined,
+    enforceProductionGates: true,
     repair: { maxRounds: 3 },
     ...(plan === undefined ? {} : { plan }),
     runtime: createSubagentsRuntimePorts(pi as never),

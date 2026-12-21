@@ -1,0 +1,364 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import path from 'node:path';
+import type { EngineeringTask, WorkflowRun } from '../core/reducer.ts';
+import type { CheckDefinition } from '../evidence/check.ts';
+import { captureGitBaseline, committedChangedPaths } from '../evidence/scope.ts';
+import { buildReviewPackage, verifyReviewPackage, type ReviewCheckSummary } from '../evidence/review-package.ts';
+import { reviewSchemaDigest } from '../evidence/review-schema.ts';
+import { verifyRegressionBinding, type RegressionBinding } from '../evidence/regression.ts';
+import { runFreshReviewer, type ReviewDelegationResult } from '../execution/fresh-reviewer.ts';
+import { runManagedCheck, type ManagedCheckBinding } from '../execution/managed-check.ts';
+import { createRedRebuildPort } from '../execution/red-rebuild.ts';
+import { runSerialSdd, type SerialSddPorts, type SddReviewOutcome } from '../execution/serial-sdd.ts';
+import type { GateClient } from './gate.ts';
+import type { HostRuntimePorts, HostRuntimeWorkspace } from './runtime-ports.ts';
+import { atomicWriteFile } from '../storage/atomic.ts';
+import { canonicalJson } from '../core/digest.ts';
+
+export interface CodingTaskOutcome {
+  readonly isError: boolean;
+  readonly text: string;
+  readonly ref?: { readonly runId: string; readonly attemptId: string };
+  readonly cleanup: 'confirmed' | 'unknown';
+}
+
+export interface CodingLoopInput {
+  readonly run: WorkflowRun;
+  readonly runDir: string;
+  readonly agentDir: string;
+  readonly workspace: HostRuntimeWorkspace;
+  readonly runtime: RuntimePorts;
+  readonly gate: GateClient;
+  readonly checks: Readonly<Record<string, CheckDefinition>>;
+  readonly ownerRef: string;
+  readonly executeTask: (agent: string, task: string, name: string) => Promise<CodingTaskOutcome>;
+  readonly implementer?: string;
+  readonly reviewer?: string;
+  readonly allowedPaths?: readonly string[];
+}
+
+export type RuntimePorts = Pick<HostRuntimePorts, 'acquireWorkspaceClaim' | 'releaseWorkspaceClaim' | 'inspectWorkspace'>;
+
+export interface CodingLoopResult {
+  readonly status: 'completed' | 'blocked' | 'failed';
+  readonly reasons: readonly string[];
+  readonly completed: readonly string[];
+  readonly tasks: readonly EngineeringTask[];
+  readonly evidenceIds: readonly string[];
+  readonly snapshot?: { readonly ref: string; readonly digest: string };
+  readonly report?: { readonly snapshotRef: string; readonly snapshotDigest: string };
+  readonly handoff?: { readonly permitted: boolean; readonly reasons: readonly string[] };
+  readonly regression?: { readonly verification: { readonly valid: boolean; readonly reasons: readonly string[] }; readonly binding: { readonly logicalDigest: string; readonly executionDigest: string }; readonly redEvidenceId?: string; readonly greenEvidenceId?: string };
+  readonly review?: { readonly verdict: 'pass' | 'fail' | 'blocked'; readonly dimensions: { readonly spec: string; readonly quality: string }; readonly fresh: boolean; readonly reused: boolean; readonly attempt: { readonly runId: string; readonly attemptId: string }; readonly packageDigest: string; readonly currentPackageDigest: string; readonly schemaValid: boolean; readonly cleanup: 'confirmed' | 'unknown' } | undefined;
+}
+
+function sha(value: string | Buffer): string {
+  return createHash('sha256').update(value).digest('hex');
+}
+
+function readPackageBody(dir: string): string {
+  const manifestFile = path.join(dir, 'manifest.json');
+  if (!existsSync(manifestFile)) return '';
+  const manifest = JSON.parse(readFileSync(manifestFile, 'utf8')) as { files?: Array<{ path?: string }> };
+  const manifestText = readFileSync(manifestFile, 'utf8');
+  const files = (manifest.files ?? []).map((entry) => {
+    const relative = entry.path ?? '';
+    const file = path.join(dir, 'files', relative);
+    return existsSync(file) ? `--- ${relative} ---\n${readFileSync(file, 'utf8')}` : `--- ${relative} ---\n[missing]`;
+  }).join('\n');
+  return `${manifestText}\n${files}`;
+}
+
+function reviewPrompt(kind: 'code' | 'document', task: EngineeringTask | undefined, packageDigest: string, body: string): string {
+  const acceptance = task?.acceptance?.join('; ') ?? 'cumulative changeset';
+  const dimensions = kind === 'code' ? '"spec":"pass|fail","quality":"pass|fail"' : '"spec":"pass|fail","quality":"pass|fail|not_applicable"';
+  return [
+    `You are an independent fresh reviewer for a ${kind} change.`,
+    `Task: ${task?.id ?? 'final'}`,
+    `Review package digest: ${packageDigest}.`,
+    `Acceptance: ${acceptance}`,
+    `Immutable package content (authoritative):\n${body}`,
+    'Inspect the current workspace files and tests if needed. Do not modify files or run mutating commands.',
+    `Return ONLY JSON: {"version":1,"verdict":"pass|fail|blocked","dimensions":{${dimensions}},"summary":"...","findings":[{"severity":"critical|high|medium|low","message":"..."}]}.`,
+    'Code review requires exactly spec and quality dimensions. Do not add any other dimension keys.',
+  ].join('\n');
+}
+
+async function freshReview(input: {
+  executeTask: CodingLoopInput['executeTask'];
+  reviewer: string;
+  task: EngineeringTask | undefined;
+  packageRef: string;
+  packageDigest: string;
+  packageBody: string;
+  kind: 'code' | 'document';
+  name: string;
+}): Promise<SddReviewOutcome> {
+  const schemaDigest = reviewSchemaDigest();
+  const delegation = {
+    async delegate(): Promise<ReviewDelegationResult> {
+      const outcome = await input.executeTask(input.reviewer, reviewPrompt(input.kind, input.task, input.packageDigest, input.packageBody), input.name);
+      if (outcome.ref === undefined) {
+        return { status: 'failed', fresh: false, reused: false, cleanup: outcome.cleanup, attempt: { runId: '', attemptId: '' } };
+      }
+      if (outcome.isError) return { status: 'failed', fresh: true, reused: false, cleanup: outcome.cleanup, attempt: outcome.ref };
+      let structured: unknown;
+      try {
+        const start = outcome.text.indexOf('{');
+        const end = outcome.text.lastIndexOf('}');
+        if (start < 0 || end <= start) throw new Error('REVIEW_JSON_MISSING');
+        structured = JSON.parse(outcome.text.slice(start, end + 1));
+      } catch {
+        return { status: 'failed', fresh: true, reused: false, cleanup: outcome.cleanup, attempt: outcome.ref, schemaDigest };
+      }
+      return { status: 'succeeded', fresh: true, reused: false, cleanup: outcome.cleanup, attempt: outcome.ref, schemaDigest, structured };
+    },
+  };
+  const result = await runFreshReviewer({
+    packageRef: input.packageRef,
+    packageDigest: input.packageDigest,
+    kind: input.kind,
+    delegation,
+    verifyPackage: async (packageRef, packageDigest) => verifyReviewPackage(packageRef, packageDigest),
+  });
+  if (result.status !== 'accepted' || result.report === undefined || result.attempt === undefined) {
+    return {
+      fresh: result.fresh === true,
+      reused: result.reused === true,
+      cleanup: result.cleanup ?? 'unknown',
+      verdict: 'fail',
+      schemaValid: false,
+      attempt: result.attempt ?? { runId: '', attemptId: '' },
+      reasons: result.reasons,
+    };
+  }
+  const report = result.report;
+  return {
+    fresh: true,
+    reused: false,
+    cleanup: result.cleanup ?? 'confirmed',
+    verdict: report.verdict === 'pass' ? 'pass' : 'fail',
+    schemaValid: true,
+    attempt: result.attempt,
+  };
+}
+
+function readChecks(runDir: string): Array<Record<string, unknown>> {
+  const dir = path.join(runDir, 'check-evidence');
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((name) => name.endsWith('.json') && !name.startsWith('pending-')).map((name) => {
+    try { return JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as Record<string, unknown>; } catch { return undefined; }
+  }).filter((entry): entry is Record<string, unknown> => entry !== undefined);
+}
+
+function writeCheckEvidence(dir: string, evidence: Record<string, unknown>, binding: ManagedCheckBinding, ownerRef: string, deliverableDigest?: string): void {
+  mkdirSync(dir, { recursive: true });
+  atomicWriteFile(path.join(dir, `${String(evidence.id)}.json`), `${JSON.stringify({ ...evidence, ...(binding.definition === undefined ? {} : { definition: binding.definition }), accessBinding: { leaseRef: binding.leaseId, claimRef: binding.claimRef, ownerRef, releaseConfirmed: binding.releaseConfirmed, ...(binding.pendingId === undefined ? {} : { pendingId: binding.pendingId }), ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }), ...(binding.cleanupUnconfirmed === true ? { cleanupUnconfirmed: true } : {}), ...(binding.definition === undefined ? {} : { definition: binding.definition }) }, ...(deliverableDigest === undefined ? {} : { deliverableDigest }) }, null, 2)}\n`);
+  if (binding.pendingId !== undefined) {
+    const pending = path.join(dir, `pending-${binding.pendingId}.json`);
+    if (binding.releaseConfirmed && binding.cleanupUnconfirmed !== true) {
+      if (existsSync(pending)) rmSync(pending, { force: true });
+    } else if (existsSync(pending)) {
+      atomicWriteFile(pending, `${JSON.stringify({ id: binding.pendingId, cleanup: evidence.cleanup === 'confirmed' ? 'confirmed' : 'unknown', accessBinding: { leaseRef: binding.leaseId, claimRef: binding.claimRef, ownerRef, releaseConfirmed: binding.releaseConfirmed, pendingId: binding.pendingId, ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }) } }, null, 2)}\n`);
+    }
+  }
+}
+
+function writePending(dir: string, ownerRef: string, pending: { pendingId: string; checkId: string }, binding: ManagedCheckBinding): void {
+  mkdirSync(dir, { recursive: true });
+  atomicWriteFile(path.join(dir, `pending-${pending.pendingId}.json`), `${JSON.stringify({ id: pending.pendingId, checkId: pending.checkId, pending: true, accessBinding: { leaseRef: binding.leaseId, claimRef: binding.claimRef, ownerRef, releaseConfirmed: false, pendingId: pending.pendingId, ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }) } }, null, 2)}\n`);
+}
+
+function finalizePending(dir: string, pendingId: string, cleanupConfirmed: boolean, releaseConfirmed: boolean): void {
+  const pendingFile = path.join(dir, `pending-${pendingId}.json`);
+  if (!existsSync(pendingFile)) return;
+  let raw: Record<string, unknown>;
+  try { raw = JSON.parse(readFileSync(pendingFile, 'utf8')) as Record<string, unknown>; } catch { return; }
+  raw.cleanup = cleanupConfirmed ? 'confirmed' : 'unknown';
+  const binding = (raw.accessBinding ?? {}) as Record<string, unknown>;
+  raw.accessBinding = { ...binding, releaseConfirmed: cleanupConfirmed && releaseConfirmed, ...(cleanupConfirmed ? {} : { cleanupUnconfirmed: true }) };
+  if (cleanupConfirmed && releaseConfirmed) {
+    const hasEvidence = readdirSync(dir).some((name) => {
+      if (name.startsWith('pending-') || !name.endsWith('.json')) return false;
+      try { return (JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as { accessBinding?: { pendingId?: unknown } }).accessBinding?.pendingId === pendingId; } catch { return false; }
+    });
+    if (hasEvidence) { rmSync(pendingFile, { force: true }); return; }
+  }
+  atomicWriteFile(pendingFile, `${JSON.stringify(raw, null, 2)}\n`);
+}
+
+function writeJson(file: string, value: unknown): void {
+  mkdirSync(path.dirname(file), { recursive: true });
+  atomicWriteFile(file, `${JSON.stringify(value, null, 2)}\n`);
+}
+
+function buildSnapshot(input: { root: string; baseOid: string; baseline: ReturnType<typeof captureGitBaseline>; runDir: string }): { ref: string; digest: string; changedPaths: readonly string[] } {
+  const current = captureGitBaseline(input.root);
+  const committed = committedChangedPaths(input.root, input.baseOid);
+  const changedPaths = [...new Set([...input.baseline.changedPaths, ...current.changedPaths, ...committed])].sort();
+  let diff = '';
+  try { diff = execFileSync('git', ['-C', input.root, 'diff', '--binary', `${input.baseOid}..HEAD`, '--'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); } catch { diff = ''; }
+  const snapshot = { version: 1, schema: 'workflow-snapshot@1', root: input.root, baseOid: input.baseOid, headOid: (() => { try { return execFileSync('git', ['-C', input.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { return input.baseOid; } })(), statusZ: current.statusZ, changedPaths, diffDigest: sha(diff) };
+  const digest = sha(canonicalJson(snapshot));
+  const file = path.join(input.runDir, 'snapshot.json');
+  writeJson(file, { ...snapshot, ref: file, digest });
+  return { ref: file, digest, changedPaths };
+}
+
+function writeFinalReview(runDir: string, outcome: SddReviewOutcome, packageDigest: string): CodingLoopResult['review'] {
+  const review = {
+    verdict: outcome.verdict === 'pass' ? 'pass' as const : outcome.verdict === 'fail' ? 'fail' as const : 'fail' as const,
+    dimensions: { spec: outcome.schemaValid && outcome.verdict === 'pass' ? 'pass' : 'fail', quality: outcome.schemaValid && outcome.verdict === 'pass' ? 'pass' : 'fail' },
+    fresh: outcome.fresh,
+    reused: outcome.reused,
+    attempt: outcome.attempt,
+    packageDigest,
+    currentPackageDigest: packageDigest,
+    schemaValid: outcome.schemaValid,
+    cleanup: outcome.cleanup,
+  };
+  writeJson(path.join(runDir, 'final-review.json'), review);
+  return review;
+}
+
+/** 生产 coding task-loop：真实 managed checks + 回归绑定 + fresh reviewer；只由 host 阶段控制器调用。 */
+export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingLoopResult> {
+  const { run, runDir, workspace, runtime, gate, checks } = input;
+  const baseOid = execFileSync('git', ['-C', workspace.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  const baseline = captureGitBaseline(workspace.root);
+  if (run.tasks.length === 0) return { status: 'blocked', reasons: ['TASKS_MISSING'], completed: [], tasks: run.tasks, evidenceIds: [] };
+  const taskChecks = new Map<string, CheckDefinition>();
+  for (const task of run.tasks) {
+    if (task.checkIds.length === 0) return { status: 'blocked', reasons: [`CHECK_MISSING:${task.id}`], completed: [], tasks: run.tasks, evidenceIds: [] };
+    for (const checkId of task.checkIds) {
+      const check = checks[checkId];
+      if (check === undefined) return { status: 'blocked', reasons: [`CHECK_NOT_FROZEN:${task.id}:${checkId}`], completed: [], tasks: run.tasks, evidenceIds: [] };
+      taskChecks.set(task.id, check);
+    }
+  }
+  const integrationChecks = Object.values(checks).filter((check) => check.phase === 'integration');
+  const integrationCheck = integrationChecks[0];
+  if (integrationCheck === undefined) return { status: 'blocked', reasons: ['INTEGRATION_CHECK_MISSING'], completed: [], tasks: run.tasks, evidenceIds: [] };
+  const allowedPaths = input.allowedPaths ?? [...new Set(run.tasks.flatMap((task) => task.ownedPaths))];
+  if (allowedPaths.length === 0) return { status: 'blocked', reasons: ['TASK_SCOPE_EMPTY'], completed: [], tasks: run.tasks, evidenceIds: [] };
+  const evidenceRoot = path.join(runDir, 'review-packages');
+  mkdirSync(evidenceRoot, { recursive: true, mode: 0o700 });
+  const checkDir = path.join(runDir, 'check-evidence');
+  const reviewer = input.reviewer ?? 'reviewer';
+  const implementer = input.implementer ?? 'implementer';
+  const reviewSeq = { value: 0 };
+  let finalReviewOutcome: SddReviewOutcome = { fresh: false, reused: false, cleanup: 'unknown', verdict: 'fail', schemaValid: false, attempt: { runId: '', attemptId: '' } };
+  let finalPackageDigest = '';
+  const checkSummaries: ReviewCheckSummary[] = [];
+  const packageBodies = new Map<string, string>();
+  let integrationEvidenceId = '';
+
+  const managedCheck = {
+    lease: {
+      async acquire() {
+        const requestId = randomUUID();
+        const grant = await gate.tryAcquire({ ownerRef: input.ownerRef, requestId });
+        if (!grant.granted) throw new Error(`GATE_LEASE_${grant.reason.toUpperCase()}`);
+        return { leaseId: grant.leaseId, token: grant.token, requestId };
+      },
+      async release(release: { leaseId: string; token: string }) {
+        return await gate.release(release);
+      },
+    },
+    claim: {
+      async acquire() {
+        return { ...(await runtime.acquireWorkspaceClaim({ ownerRef: input.ownerRef, operationId: `coding-check-${randomUUID()}`, ref: workspace.ref, access: 'write' })), workspaceRef: workspace.ref };
+      },
+      async release(release: { claimRef: string; token: string }) {
+        await runtime.releaseWorkspaceClaim({ operationId: `coding-check-release-${randomUUID()}`, ref: workspace.ref, claimToken: release.token });
+      },
+    },
+    async persistPending(pending: { pendingId: string; checkId: string }, binding: ManagedCheckBinding) { writePending(checkDir, input.ownerRef, pending, binding); },
+    async finalizePending(pending: { pendingId: string; checkId: string; cleanupConfirmed: boolean; releaseConfirmed: boolean }) { finalizePending(checkDir, pending.pendingId, pending.cleanupConfirmed, pending.releaseConfirmed); },
+    async persist(evidence: unknown, binding: ManagedCheckBinding) {
+      const record = evidence as { id: string; checkId: string; cleanup?: unknown };
+      if (record.checkId === integrationCheck.id) integrationEvidenceId = String(record.id);
+      writeCheckEvidence(checkDir, evidence as Record<string, unknown>, binding, input.ownerRef, undefined);
+    },
+  };
+
+  const ports: SerialSddPorts = {
+    async implement({ task, phase, round }) {
+      const outcome = await input.executeTask(implementer, `Implement task ${task.id} (${phase}, round ${round}). Objective: ${run.goal}. Acceptance: ${task.acceptance.join('; ')}. Owned paths: ${task.ownedPaths.join(', ')}. Do not touch files outside owned paths.`, `implement-${task.id}-${phase}-${round}`);
+      return { cleanup: outcome.isError ? 'unknown' : outcome.cleanup, ...(outcome.ref === undefined ? {} : { evidenceRef: `${outcome.ref.runId}/${outcome.ref.attemptId}` }) };
+    },
+    async packageFor({ task, round, checks: checkList }) {
+      const built = await buildReviewPackage({ root: workspace.root, evidenceRoot, runId: run.id, taskId: task.id, round, baseOid, briefRef: task.briefRef, briefDigest: task.briefDigest, acceptance: task.acceptance, checks: checkList ?? [], scopePaths: allowedPaths });
+      const body = readPackageBody(built.dir);
+      packageBodies.set(built.digest, body);
+      for (const summary of checkList ?? []) if (!checkSummaries.some((entry) => entry.id === summary.id)) checkSummaries.push(summary);
+      return { ref: built.ref, digest: built.digest };
+    },
+    async review({ task, package: pkg, round }) {
+      reviewSeq.value += 1;
+      return await freshReview({ executeTask: input.executeTask, reviewer, task, packageRef: pkg.ref, packageDigest: pkg.digest, packageBody: packageBodies.get(pkg.digest) ?? '', kind: 'code', name: `review-${task.id}-${reviewSeq.value}` });
+    },
+    rebuildSuccessorRed: createRedRebuildPort({
+      agentDir: input.agentDir,
+      checkRunner: (definition, root) => runManagedCheck({
+        definition, root,
+        lease: managedCheck.lease,
+        claim: managedCheck.claim,
+        persist: managedCheck.persist,
+        persistPending: managedCheck.persistPending,
+        finalizePending: managedCheck.finalizePending,
+      }),
+    }),
+    integrationCheck,
+    managedCheck,
+    async finalReview({ packages }) {
+      const built = await buildReviewPackage({ root: workspace.root, evidenceRoot, runId: run.id, taskId: 'final', round: 1, baseOid, briefRef: 'final', briefDigest: 'f'.repeat(64), acceptance: run.tasks.flatMap((task) => task.acceptance), checks: checkSummaries, scopePaths: allowedPaths });
+      finalPackageDigest = built.digest;
+      const body = readPackageBody(built.dir);
+      const outcome = await freshReview({ executeTask: input.executeTask, reviewer, task: undefined, packageRef: built.ref, packageDigest: built.digest, packageBody: body, kind: 'code', name: `review-final-${run.id}` });
+      finalReviewOutcome = outcome;
+      return outcome;
+    },
+  };
+
+  const taskInputs = run.tasks.map((task) => {
+    const check = taskChecks.get(task.id) as CheckDefinition;
+    return { task, redCheck: { ...check, phase: 'red-green' as const, redExpectedExitCodes: check.redExpectedExitCodes ?? [1] }, greenCheck: { ...check, phase: 'green' as const, expectedExitCodes: [0] } };
+  });
+  const result = await runSerialSdd({ root: workspace.root, tasks: taskInputs, allowedPaths, ports });
+  const finalReview = writeFinalReview(runDir, finalReviewOutcome, finalPackageDigest);
+  const taskRecords = readChecks(runDir);
+  const first = result.evidence[run.tasks[0]?.id ?? ''];
+  const regression: CodingLoopResult['regression'] = first?.binding === undefined ? undefined : (() => {
+    const binding = first.binding as RegressionBinding;
+    const verified = verifyRegressionBinding({ binding, root: workspace.root, check: taskChecks.get(run.tasks[0]!.id)!, executable: taskChecks.get(run.tasks[0]!.id)!.argv[0] ?? 'unknown', envDigest: 'sdd-managed' });
+    const redEvidence = taskRecords.find((entry) => entry.id === first.red.id);
+    const greenEvidence = taskRecords.find((entry) => entry.id === first.green.id);
+    return {
+      verification: { valid: verified.valid && result.status === 'completed', reasons: verified.reasons },
+      binding: { logicalDigest: binding.logicalRegressionDigest, executionDigest: binding.executionIdentityDigest },
+      ...(redEvidence === undefined ? {} : { redEvidenceId: String(redEvidence.id) }),
+      ...(greenEvidence === undefined ? {} : { greenEvidenceId: String(greenEvidence.id) }),
+    };
+  })();
+  if (regression !== undefined) writeJson(path.join(runDir, 'regression.json'), regression);
+  const completedTasks = run.tasks.map((task) => result.completed.includes(task.id) ? { ...task, status: 'done' as const } : task);
+  const evidenceIds = result.completed.flatMap((id) => {
+    const entry = result.evidence[id];
+    return entry === undefined ? [] : [entry.red.id, entry.green.id, entry.package.digest];
+  });
+  if (integrationEvidenceId.length > 0) evidenceIds.push(integrationEvidenceId);
+  if (result.status === 'completed' && finalPackageDigest.length > 0) evidenceIds.push(finalPackageDigest);
+  if (result.status !== 'completed') {
+    return { status: result.status, reasons: result.reasons, completed: result.completed, tasks: completedTasks, evidenceIds, ...(regression === undefined ? {} : { regression }), review: finalReview };
+  }
+  const snapshot = buildSnapshot({ root: workspace.root, baseOid, baseline, runDir });
+  const report = { snapshotRef: snapshot.ref, snapshotDigest: snapshot.digest };
+  const pendingDir = checkDir;
+  const pending = existsSync(pendingDir) ? readdirSync(pendingDir).filter((name) => name.startsWith('pending-') && name.endsWith('.json')) : [];
+  const handoff = { permitted: pending.length === 0, reasons: pending.length === 0 ? [] : ['PENDING_CHECK_RECONCILE'] };
+  writeJson(path.join(runDir, 'report.json'), { version: 1, runId: run.id, snapshot, changedPaths: snapshot.changedPaths, evidenceIds, regression, review: finalReview, completedAt: Date.now() });
+  return { status: 'completed', reasons: [], completed: result.completed, tasks: completedTasks, evidenceIds, snapshot: { ref: snapshot.ref, digest: snapshot.digest }, report, handoff, ...(regression === undefined ? {} : { regression }), review: finalReview };
+}
