@@ -9,7 +9,7 @@ const model = process.argv[2] ?? 'openai-codex/gpt-6-luna';
 const fixtures = JSON.parse(readFileSync(path.join(repo, 'probes/h7-02-routing-fixtures.json'), 'utf8'));
 const only = process.env.H7_FIXTURE;
 const selectedFixtures = only === undefined ? fixtures : fixtures.filter((fixture) => fixture.id === only);
-const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02/routing');
+const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02'), 'routing');
 mkdirSync(evidence, { recursive: true });
 const workflows = process.env.H7_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js');
 const subagents = process.env.H7_SUBAGENTS_BUNDLE ?? path.join(repo, '../pi-subagents/bundle/index.js');

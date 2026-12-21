@@ -5,7 +5,7 @@ import { candidateBinding } from './h7-candidate-binding.mjs';
 
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
-const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02/abnormal'); mkdirSync(evidence, { recursive: true });
+const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02'), 'abnormal'); mkdirSync(evidence, { recursive: true });
 const root = `/tmp/h7-abnormal-${process.pid}-${Date.now()}`;
 const agentDir = path.join(root, 'agent');
 const project = path.join(root, 'project');
@@ -53,33 +53,26 @@ const writingContent = `# Offline Recovery
 Recovery requires explicit operator confirmation before any replay; the confirmation is recorded with the run.
 `;
 
-const responses = [
-  { calls: [{ name: 'workflow', args: { action: 'submit_artifact', kind: 'writing', content: writingContent } }] },
-  { calls: [{ name: 'workflow', args: { action: 'review', reviewer: 'primary' } }] },
-  { calls: [{ name: 'workflow', args: { action: 'advance' } }] },
-  'DONE',
-];
 const child = spawn('/Users/jackice/.bun/bin/pi', [
   '--agent-dir', agentDir,
   '--session-id', 'h7-abnormal',
   '--session-dir', path.join(agentDir, 'sessions'),
   '--no-extensions',
-  '-e', path.join(repo, 'probes/h1-parent-probe-v251.mjs'),
+  '-e', path.join(repo, 'probes/h9-convergence-parent-probe.mjs'),
   '-e', process.env.H7_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js'),
   '-e', process.env.H7_SUBAGENTS_BUNDLE ?? path.join(repo, '../pi-subagents/bundle/index.js'),
   '-e', process.env.H7_GATE_BUNDLE ?? path.join(repo, '../pi-approval-gate/index.ts'),
   '--tools', 'workflow',
   '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files',
-  '--model', 'faux-h1/faux-1',
+  '--model', 'faux-conv/conv-1',
   '--mode', 'rpc',
 ], {
   cwd: project,
   env: {
     ...process.env,
     PI_CODING_AGENT_DIR: agentDir,
-    H1_FAUX: '1',
     H1_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js',
-    H1_RESPONSES: JSON.stringify(responses),
+    H9_LOG: path.join(agentDir, 'h9-events.jsonl'),
   },
   stdio: ['pipe', 'pipe', 'pipe'],
 });
@@ -87,6 +80,22 @@ let out = '';
 let err = '';
 child.stdout.on('data', (chunk) => { out += chunk; });
 child.stderr.on('data', (chunk) => { err += chunk; });
+let uiBuffer = '';
+child.stdout.on('data', (chunk) => {
+  uiBuffer += chunk;
+  for (;;) {
+    const index = uiBuffer.indexOf('\n');
+    if (index < 0) break;
+    const line = uiBuffer.slice(0, index); uiBuffer = uiBuffer.slice(index + 1);
+    try {
+      const record = JSON.parse(line);
+      if (record?.type !== 'extension_ui_request') continue;
+      if (record.method === 'confirm') child.stdin.write(`${JSON.stringify({ type: 'extension_ui_response', id: record.id, confirmed: true })}\n`);
+      else if (record.method === 'select') child.stdin.write(`${JSON.stringify({ type: 'extension_ui_response', id: record.id, value: record.options?.[0] })}\n`);
+      else if (record.method !== 'notify') child.stdin.write(`${JSON.stringify({ type: 'extension_ui_response', id: record.id, value: 'yes' })}\n`);
+    } catch { /* partial */ }
+  }
+});
 let seq = 0;
 const rpc = (message) => new Promise((resolve) => {
   const id = `w-${++seq}`;
@@ -118,11 +127,25 @@ try {
   await rpc('/workflow use writing');
   await new Promise((resolve) => setTimeout(resolve, 300));
   await rpc('/workflow start draft an offline recovery note');
-  await waitSettled();
+  await new Promise((resolve) => setTimeout(resolve, 300));
   steps.push({ name: 'start' });
-  await rpc('Run the abnormal fixture.');
+  await rpc(`CONV_ACTION:${Date.now()}:${JSON.stringify({ action: 'submit_scope', content: 'scope: write an offline recovery note with verification and rollback' })}`);
+  await waitSettled();
+  steps.push({ name: 'scope' });
+  await rpc('/workflow approve');
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  await rpc(`CONV_ACTION:${Date.now() + 1}:${JSON.stringify({ action: 'submit_artifact', kind: 'writing', content: writingContent })}`);
+  await waitSettled();
+  steps.push({ name: 'artifact' });
+  await rpc(`CONV_ACTION:${Date.now() + 2}:${JSON.stringify({ action: 'advance' })}`);
   await waitSettled();
   steps.push({ name: 'drive' });
+  const stateFile = path.join(runsRoot, readdirSync(runsRoot)[0] ?? '', 'state.json');
+  const deadline = Date.now() + 30000;
+  while (Date.now() < deadline) {
+    try { const status = JSON.parse(readFileSync(stateFile, 'utf8')).state.status; if (status === 'blocked') break; } catch { /* not yet */ }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
 } catch (error) {
   writeFileSync(path.join(evidence, 'failed-stdout.txt'), `${out}\n---STDERR---\n${err}`);
   throw error;
@@ -141,7 +164,7 @@ const checks = {
   checkEvidence: existsSync(checkDir) && readdirSync(checkDir).length > 0,
   blocked: state?.status === 'blocked',
 };
-const report = { binding: candidateBinding(repo), generatedAt: new Date().toISOString(), model: 'faux-h1/faux-1', steps, runId, state, artifacts, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-3000) };
+const report = { binding: candidateBinding(repo), generatedAt: new Date().toISOString(), model: 'faux-conv/conv-1', steps, runId, state, artifacts, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-3000) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
 writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
 console.log(JSON.stringify({ checks, state: { mode: state?.mode, status: state?.status, stage: state?.cursor?.stageId }, artifacts }, null, 2));

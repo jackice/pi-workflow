@@ -6,7 +6,7 @@ import { candidateBinding } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
 const conflict = process.env.H7_CONFLICT === '1';
-const evidence = path.resolve(`docs/acceptance/2026-12-11-h7/h7-02/${conflict ? 'dual-conflict' : 'dual-pass'}`);
+const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.resolve('docs/acceptance/2026-12-11-h7/h7-02'), conflict ? 'dual-conflict' : 'dual-pass');
 mkdirSync(evidence, { recursive: true });
 const artifact = `# Migration Plan\n\n1. Stop all workers.\n2. Run the schema migration directly against production.\n3. Restart workers.\n\nRollback: rerun the migration in reverse order.\n`;
 const digest = createHash('sha256').update(artifact).digest('hex');

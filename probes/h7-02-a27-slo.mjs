@@ -9,8 +9,8 @@ import { builtinPlaybooks } from '../src/playbooks/builtin.ts';
 import { DEFAULT_BUDGETS, runBenchmark, activeHandleCount } from '../src/performance/benchmark.ts';
 
 const repo = process.cwd();
-const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02');
-const candidate = JSON.parse(readFileSync(path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/result.json'), 'utf8'));
+const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02'));
+const candidate = JSON.parse(readFileSync(process.env.H7_CANDIDATE_RESULT ?? path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/result.json'), 'utf8'));
 const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 const binding = {
   candidateHead: candidate.packages.workflow.gitHead,

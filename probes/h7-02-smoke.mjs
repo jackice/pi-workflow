@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
-const models = ['openai-codex/gpt-6-luna', 'openai-codex/gpt-6.1-sol'];
-const evidence = path.resolve('docs/acceptance/2026-12-11-h7/h7-02');
+const models = (process.env.H7_SMOKE_MODELS ?? 'openai-codex/gpt-6-luna,openai-codex/gpt-6.1-sol,zkdn-ds-proxy/deepseek-v4.1-flash').split(',').map((value) => value.trim()).filter(Boolean);
+const evidence = path.resolve(process.env.H7_EVIDENCE_ROOT ?? 'docs/acceptance/2026-12-11-h7/h7-02');
 mkdirSync(evidence, { recursive: true });
 const results = [];
 for (const model of models) {

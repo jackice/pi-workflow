@@ -1209,6 +1209,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
               `You are an independent fresh reviewer for a ${artifact.kind} artifact.`,
               `Artifact digest: ${artifact.digest}.`,
               'Return ONLY JSON with exactly: {"version":1,"verdict":"pass|fail|blocked","dimensions":{"spec":"pass|fail","quality":"pass|fail|not_applicable"},"summary":"...","findings":[{"severity":"critical|high|medium|low","message":"..."}]}.',
+              ...(artifact.kind === 'spec' || artifact.kind === 'plan' ? ['For spec or plan artifacts, evaluate the artifact itself for completeness, clarity, testability, and consistency with the repository baseline; unfinished implementation is expected and must not be treated as a review failure.'] : []),
               'Do not edit files. Do not run mutating commands.',
               '',
               artifact.content,

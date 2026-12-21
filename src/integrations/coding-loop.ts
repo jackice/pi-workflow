@@ -54,6 +54,31 @@ export interface CodingLoopResult {
   readonly review?: { readonly verdict: 'pass' | 'fail' | 'blocked'; readonly dimensions: { readonly spec: string; readonly quality: string }; readonly fresh: boolean; readonly reused: boolean; readonly attempt: { readonly runId: string; readonly attemptId: string }; readonly packageDigest: string; readonly currentPackageDigest: string; readonly schemaValid: boolean; readonly cleanup: 'confirmed' | 'unknown' } | undefined;
 }
 
+export function codingImplementPrompt(input: {
+  readonly task: EngineeringTask;
+  readonly phase: 'red' | 'green';
+  readonly round: number;
+  readonly goal: string;
+  readonly checks: readonly CheckDefinition[];
+}): string {
+  const checkHints = input.checks.map((check) => {
+    const exitCodes = input.phase === 'red' ? (check.redExpectedExitCodes ?? [1]) : check.expectedExitCodes;
+    const report = check.report === undefined ? '' : `, report ${check.report.path} expectedCase ${check.report.expectedCase}`;
+    const regression = check.regression === undefined ? '' : `, test inputs ${check.regression.testInputs.join(', ')}`;
+    return `Check ${check.id}: ${check.argv.join(' ')}, expected exit ${exitCodes.join('/')}${report}${regression}`;
+  }).join('; ');
+  const phaseInstruction = input.phase === 'red'
+    ? 'Red phase only: establish or confirm the failing regression test; do NOT implement the production fix and do NOT modify production source files. If the required test already exists and fails against the current code, make no file changes.'
+    : 'Green phase: implement only the production change needed to satisfy the task and checks. Do not weaken test inputs.';
+  return [
+    `Implement task ${input.task.id} (${input.phase}, round ${input.round}). ${phaseInstruction}`,
+    `Objective: ${input.goal}.`,
+    `Acceptance: ${input.task.acceptance.join('; ')}.`,
+    checkHints,
+    `Owned paths: ${input.task.ownedPaths.join(', ')}. Do not touch files outside owned paths.`,
+  ].join(' ');
+}
+
 function sha(value: string | Buffer): string {
   return createHash('sha256').update(value).digest('hex');
 }
@@ -294,7 +319,7 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
 
   const ports: SerialSddPorts = {
     async implement({ task, phase, round }) {
-      const outcome = await input.executeTask(implementer, `Implement task ${task.id} (${phase}, round ${round}). Objective: ${run.goal}. Acceptance: ${task.acceptance.join('; ')}. Owned paths: ${task.ownedPaths.join(', ')}. Do not touch files outside owned paths.`, `implement-${task.id}-${phase}-${round}`);
+      const outcome = await input.executeTask(implementer, codingImplementPrompt({ task, phase, round, goal: run.goal, checks: taskChecks.get(task.id) ?? [] }), `implement-${task.id}-${phase}-${round}`);
       return { cleanup: outcome.isError ? 'unknown' : outcome.cleanup, ...(outcome.ref === undefined ? {} : { evidenceRef: `${outcome.ref.runId}/${outcome.ref.attemptId}` }) };
     },
     async packageFor({ task, round, checks: checkList }) {

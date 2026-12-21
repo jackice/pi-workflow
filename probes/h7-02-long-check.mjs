@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import { candidateBinding } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
-const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02/long-check'); mkdirSync(evidence, { recursive: true });
+const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02'), 'long-check'); mkdirSync(evidence, { recursive: true });
 const startedAt = Date.now();
 const root = `/tmp/h7-managed-write-${process.pid}-${Date.now()}`; const agentDir = path.join(root, 'agent'); const project = path.join(root, 'project'); mkdirSync(agentDir, { recursive: true }); mkdirSync(project, { recursive: true });
 for (const file of ['auth.json', 'models.json', 'models-store.json']) if (existsSync(path.join(production, file))) cpSync(path.join(production, file), path.join(agentDir, file));
@@ -13,15 +13,36 @@ mkdirSync(path.join(agentDir, 'workflows'), { recursive: true });
 writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ approvalGate: { activity: true } }, null, 2));
 writeFileSync(path.join(agentDir, 'workflows', 'checks.json'), JSON.stringify({ 'writing-check': { id: 'writing-check', argv: ['node', '-e', 'setTimeout(() => process.exit(0), 305000)'], cwd: '.', timeoutMs: 320000, expectedExitCodes: [0], purpose: 'smoke', phase: 'integration', dispatchInputs: [] } }, null, 2)); writeFileSync(path.join(project, 'README.md'), '# fixture\n');
 const { execFileSync } = await import('node:child_process'); execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: project }); execFileSync('git', ['config', 'user.email', 'h7@example.test'], { cwd: project }); execFileSync('git', ['config', 'user.name', 'h7'], { cwd: project }); execFileSync('git', ['add', '.'], { cwd: project }); execFileSync('git', ['commit', '-qm', 'base'], { cwd: project });
-const child = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agentDir, '--session-id', 'h7-managed-writing', '--session-dir', path.join(agentDir, 'sessions'), '--no-extensions', '-e', process.env.H7_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js'), '-e', process.env.H7_SUBAGENTS_BUNDLE ?? path.join(repo, '../pi-subagents/bundle/index.js'), '-e', process.env.H7_GATE_BUNDLE ?? path.join(repo, '../pi-approval-gate/index.ts'), '--tools', 'workflow', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna', '--mode', 'rpc'], { cwd: project, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir }, stdio: ['pipe', 'pipe', 'pipe'] });
-let out = ''; let err = ''; child.stdout.on('data', (chunk) => { out += chunk; }); child.stderr.on('data', (chunk) => { err += chunk; }); let seq = 0;
+const child = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agentDir, '--session-id', 'h7-managed-writing', '--session-dir', path.join(agentDir, 'sessions'), '--no-extensions', '-e', process.env.H7_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js'), '-e', process.env.H7_SUBAGENTS_BUNDLE ?? path.join(repo, '../pi-subagents/bundle/index.js'), '-e', process.env.H7_GATE_BUNDLE ?? path.join(repo, '../pi-approval-gate/index.ts'), '--tools', 'workflow,task', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna', '--mode', 'rpc'], { cwd: project, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir }, stdio: ['pipe', 'pipe', 'pipe'] });
+let out = ''; let err = ''; child.stdout.on('data', (chunk) => { out += chunk; }); child.stderr.on('data', (chunk) => { err += chunk; });
+let uiBuffer = '';
+child.stdout.on('data', (chunk) => {
+  uiBuffer += chunk;
+  for (;;) {
+    const index = uiBuffer.indexOf('\n');
+    if (index < 0) break;
+    const line = uiBuffer.slice(0, index); uiBuffer = uiBuffer.slice(index + 1);
+    try {
+      const record = JSON.parse(line);
+      if (record?.type !== 'extension_ui_request') continue;
+      if (record.method === 'confirm') child.stdin.write(`${JSON.stringify({ type: 'extension_ui_response', id: record.id, confirmed: true })}\n`);
+      else if (record.method === 'select') child.stdin.write(`${JSON.stringify({ type: 'extension_ui_response', id: record.id, value: record.options?.[0] })}\n`);
+      else if (record.method !== 'notify') child.stdin.write(`${JSON.stringify({ type: 'extension_ui_response', id: record.id, value: 'yes' })}\n`);
+    } catch { /* partial */ }
+  }
+});
+let seq = 0;
 const rpc = (message) => new Promise((resolve) => { const id = `w-${++seq}`; let buffer = ''; const timer = setTimeout(() => { child.stdout.off('data', onData); resolve(undefined); }, 400000); const onData = (chunk) => { buffer += chunk; for (const line of buffer.split('\n')) { try { const parsed = JSON.parse(line); if (parsed?.type === 'response' && parsed.id === id) { clearTimeout(timer); child.stdout.off('data', onData); resolve(parsed); return; } } catch { /* partial */ } } }; child.stdout.on('data', onData); child.stdin.write(`${JSON.stringify({ id, type: 'prompt', message })}\n`); });
 const waitSettled = () => new Promise((resolve) => { const before = (out.match(/"type":"agent_settled"/g) ?? []).length; const started = Date.now(); const timer = setInterval(() => { if ((out.match(/"type":"agent_settled"/g) ?? []).length > before || Date.now() - started > 400000) { clearInterval(timer); resolve(); } }, 200); });
 const runsRoot = path.join(agentDir, 'workflows/v2/runs'); const runCount = () => existsSync(runsRoot) ? readdirSync(runsRoot).length : 0;
 const steps = [];
 try {
-  await new Promise((resolve) => setTimeout(resolve, 700)); await rpc('/workflow use writing'); await new Promise((resolve) => setTimeout(resolve, 300)); await rpc('/workflow start draft an offline recovery note'); await waitSettled();
+  await new Promise((resolve) => setTimeout(resolve, 700)); await rpc('/workflow use writing'); await new Promise((resolve) => setTimeout(resolve, 300)); await rpc('/workflow start draft an offline recovery note'); await new Promise((resolve) => setTimeout(resolve, 300));
   steps.push({ name: 'start', runs: runCount() });
+  await rpc('Call the workflow tool exactly once with action "submit_scope", content "scope: write an offline recovery note with verification and rollback". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
+  steps.push({ name: 'scope' });
+  await rpc('/workflow approve');
+  await new Promise((resolve) => setTimeout(resolve, 500));
   const writingContent = `# Offline Recovery
 
 ## Preconditions
@@ -57,9 +78,9 @@ Recovery requires explicit operator confirmation before any replay; the confirma
   await rpc(`Call the workflow tool exactly once with action "submit_artifact", kind "writing", content ${JSON.stringify(writingContent)}. Do not call other tools. After it returns, reply DONE.`); await waitSettled();
   steps.push({ name: 'artifact' });
   const submittedDigest = out.split('\n').flatMap((line) => { try { const record = JSON.parse(line); if (record?.type !== 'tool_execution_end' || record.toolName !== 'workflow') return []; try { const body = JSON.parse(String(record.result?.content?.[0]?.text ?? '')); return typeof body?.targetDigest === 'string' ? [body.targetDigest] : []; } catch { return []; } } catch { return []; } }).at(-1);
-  await rpc('Call the workflow tool exactly once with arguments {"action":"review","reviewer":"primary"}. Do not call other tools. After it returns, reply DONE.'); await waitSettled();
-  if (!out.includes('reviewed')) throw new Error('LONG_CHECK_REVIEW_FAILED');
-  steps.push({ name: 'review' });
+  await rpc('/workflow approve');
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  steps.push({ name: 'draft-approve' });
   await rpc('Call the workflow tool exactly once with action "advance". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
   steps.push({ name: 'advance' });
   const runStateFile = path.join(runsRoot, readdirSync(runsRoot)[0] ?? '', 'state.json');

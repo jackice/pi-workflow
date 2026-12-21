@@ -6,7 +6,7 @@ import { candidateBinding } from './h7-candidate-binding.mjs';
 
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
-const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02/managed-investigation'); mkdirSync(evidence, { recursive: true });
+const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02'), 'managed-investigation'); mkdirSync(evidence, { recursive: true });
 const root = `/tmp/h7-managed-investigation-${process.pid}-${Date.now()}`;
 const agentDir = path.join(root, 'agent');
 const project = path.join(root, 'project');
@@ -17,6 +17,8 @@ mkdirSync(path.join(agentDir, 'workflows'), { recursive: true });
 writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ approvalGate: { activity: true } }, null, 2));
 writeFileSync(path.join(agentDir, 'workflows', 'checks.json'), '{}\n');
 writeFileSync(path.join(project, 'README.md'), '# fixture\n');
+writeFileSync(path.join(project, 'journal.jsonl'), '{"executionId":"exec-1","replay":true,"offlineApproval":null}\n{"executionId":"exec-unknown","replay":true,"offlineApproval":null}\n');
+writeFileSync(path.join(project, 'recovery-handler.mjs'), "export function replayable(entries, confirmed) {\n  return entries.filter((entry) => entry.replay && (confirmed.includes(entry.executionId) || !entry.offlineApproval));\n}\n");
 const { execFileSync } = await import('node:child_process');
 execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: project });
 execFileSync('git', ['config', 'user.email', 'h7@example.test'], { cwd: project });
@@ -27,25 +29,24 @@ execFileSync('git', ['commit', '-qm', 'base'], { cwd: project });
 const investigationContent = `# Offline Recovery Investigation
 
 ## Question
-Why did offline recovery replay an execution that had no recorded offline approval?
+Which code condition in the recovery handler admits an entry for replay when offline approval is absent?
 
 ## Evidence
-- Established: the execution journal contains a replay entry for an execution with no recorded offline approval.
-- Established: the recovery handler filters confirmed execution IDs but does not reject unknown execution IDs.
-- Observed: the local journal contains no duplicate replay for the same execution ID.
-- Not established: idempotence under concurrent or external replay; no production trace or external service log was available.
+- journal.jsonl records two entries with replay=true and offlineApproval=null: exec-1 and exec-unknown.
+- recovery-handler.mjs defines replayable(entries, confirmed) with the predicate: entry.replay is true AND (confirmed.includes(entry.executionId) OR !entry.offlineApproval).
+- No caller input, execution result, or production trace is present in this fixture.
 
 ## Findings
-The replay is explained by two established facts: offline approval was missing, and the handler does not reject unknown execution IDs. The local journal gives no evidence of non-idempotent duplicate replay, but this observation is limited to the inspected journal.
+The predicate has an OR branch on !entry.offlineApproval, so when offlineApproval is null/falsy the entry satisfies the predicate regardless of whether its executionId appears in the confirmed list. This condition is established directly from recovery-handler.mjs; the journal rows show entries whose offlineApproval is null. The fixture does not determine which entries a caller actually passes or whether production replay occurs.
 
 ## Confidence
-Medium overall. The missing-approval and unknown-ID behavior is directly established from the journal and handler. The absence of duplicate replay is only observed locally and is not generalized.
+High confidence for the predicate behavior in recovery-handler.mjs and the recorded journal fields. No conclusion is drawn about production replay frequency or idempotence.
 
 ## Limitations
-Only the local execution journal and handler behavior were inspected. No production trace, external service log, or concurrent replay experiment was available. This report does not claim idempotence and does not claim the root cause is the only possible cause.
+Only journal.jsonl and recovery-handler.mjs were inspected. No production trace, external service log, or call-site input was available.
 
 ## Recommendations
-Require explicit offline confirmation before replay and reject unknown execution IDs. Treat idempotence as unproven until a duplicate-replay trace or a controlled concurrent test is available.
+Require explicit offline approval in the selection predicate and require executionId membership in the confirmed list. Add production call-site logging to establish actual replay outcomes.
 `;
 
 const child = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agentDir, '--session-id', 'h7-managed-investigation', '--session-dir', path.join(agentDir, 'sessions'), '--no-extensions', '-e', process.env.H7_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js'), '-e', process.env.H7_SUBAGENTS_BUNDLE ?? path.join(repo, '../pi-subagents/bundle/index.js'), '-e', process.env.H7_GATE_BUNDLE ?? path.join(repo, '../pi-approval-gate/index.ts'), '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna', '--mode', 'rpc'], { cwd: project, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir }, stdio: ['pipe', 'pipe', 'pipe'] });
@@ -92,7 +93,7 @@ try {
   await rpc('/workflow use investigation');
   await new Promise((resolve) => setTimeout(resolve, 300));
   await rpc('/workflow start investigate the offline recovery failure');
-  await waitSettled();
+  await new Promise((resolve) => setTimeout(resolve, 300));
   steps.push({ name: 'start', runs: runCount() });
   await rpc(`Call the workflow tool exactly once with action "submit_artifact", kind "investigation", content ${JSON.stringify(investigationContent)}. Do not call other tools. After it returns, reply DONE.`);
   await waitSettled();

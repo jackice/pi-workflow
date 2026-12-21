@@ -7,9 +7,16 @@ import { builtinPlaybooks } from '../src/playbooks/builtin.ts';
 import { candidateBinding } from './h7-candidate-binding.mjs';
 
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
-const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02/host-conflict');
+const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02'), 'host-conflict');
 mkdirSync(evidence, { recursive: true });
 const dir = mkdtempSync(path.join(tmpdir(), 'h7-host-conflict-'));
+writeFileSync(path.join(dir, 'README.md'), '# fixture\n');
+const { execFileSync } = await import('node:child_process');
+execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: dir });
+execFileSync('git', ['config', 'user.email', 'h7@example.test'], { cwd: dir });
+execFileSync('git', ['config', 'user.name', 'h7'], { cwd: dir });
+execFileSync('git', ['add', '.'], { cwd: dir });
+execFileSync('git', ['commit', '-qm', 'base'], { cwd: dir });
 const handlers = new Map();
 const commands = new Map();
 const tools = new Map();
@@ -46,6 +53,10 @@ createWorkflowHost(api, {
         model: 'fixture-review',
         dimensions: { spec: 'pass', quality: verdict === 'pass' ? 'pass' : 'fail' },
         attemptId: `attempt-${call}`,
+        attemptRunId: `run-${call}`,
+        fresh: true,
+        reused: false,
+        schemaValid: true,
       };
     },
   },
