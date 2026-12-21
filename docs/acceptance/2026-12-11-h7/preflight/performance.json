@@ -1,7 +1,7 @@
 {
   "version": 1,
   "schema": "h5-performance@1",
-  "generatedAt": 1797769820320,
+  "generatedAt": 1797845248053,
   "environment": {
     "node": "v25.9.0",
     "platform": "darwin",
@@ -10,14 +10,14 @@
   "metrics": [
     {
       "name": "journalAppend1000Ms",
-      "value": 3458.1783330000003,
+      "value": 3778.207875,
       "budget": 10000,
       "pass": true,
       "unit": "ms"
     },
     {
       "name": "journalReplay1000Ms",
-      "value": 10.726333999999952,
+      "value": 10.923416999999972,
       "budget": 250,
       "pass": true,
       "unit": "ms"
@@ -31,42 +31,42 @@
     },
     {
       "name": "durableTransitionP95Ms",
-      "value": 4.127292000000125,
+      "value": 7.0952079999997295,
       "budget": 50,
       "pass": true,
       "unit": "ms"
     },
     {
       "name": "workflowStartLoadMs",
-      "value": 10.69162499999993,
+      "value": 13.269458000000213,
       "budget": 500,
       "pass": true,
       "unit": "ms"
     },
     {
       "name": "reduce100TasksMs",
-      "value": 0.22258300000021336,
+      "value": 0.923917000000074,
       "budget": 10,
       "pass": true,
       "unit": "ms"
     },
     {
       "name": "projection1000Ms",
-      "value": 0.9566670000003796,
+      "value": 3.729667000000063,
       "budget": 200,
       "pass": true,
       "unit": "ms"
     },
     {
       "name": "cycles100Ms",
-      "value": 0.016832999999678577,
+      "value": 0.062374999999974534,
       "budget": 1000,
       "pass": true,
       "unit": "ms"
     },
     {
       "name": "contextSummary1000Ms",
-      "value": 0.02241416000000754,
+      "value": 0.09604833999999755,
       "budget": 200,
       "pass": true,
       "unit": "ms"
@@ -87,16 +87,16 @@
     },
     {
       "name": "rssDeltaBytes",
-      "value": 6832128,
+      "value": 6668288,
       "pass": true,
       "unit": "bytes"
     }
   ],
   "pass": true,
   "binding": {
-    "candidateHead": "8596471dd610e6e85864e84852cbdcfd9ed8b11a",
-    "workflowTarballSha256": "d611d7393f31b4cd15725d9dc8163a85fea498d3f87c49c0c92aa46db5632449",
-    "workflowBundleSha256": "1241d59e61179d37cfceefa4e3b579b04d572e51da6d0b326e8d0f2cb9f30ee1",
+    "candidateHead": "675a641165de57a173a3c4e7a5371dc7ca2435b1",
+    "workflowTarballSha256": "acddcfa6288461b2578eabfbf0889449eda387881b98b589b08d6b6dfc96d89c",
+    "workflowBundleSha256": "848d3623e1960c521dcc6107ce297cfe2b2b37063176a9f6eaae49f4de70bf10",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   }

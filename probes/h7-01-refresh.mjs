@@ -7,7 +7,11 @@ const repo = process.cwd();
 const out = path.join(repo, 'docs/acceptance/2026-12-11-h7/preflight');
 const docsRoot = path.join(repo, 'docs/acceptance');
 const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
-const candidate = JSON.parse(readFileSync(path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/result.json'), 'utf8'));
+const candidatePath = process.env.H7_CANDIDATE_RESULT
+  ?? (existsSync(path.join(repo, 'docs/acceptance/2026-12-21-h7-convergence/candidate/result.json'))
+    ? path.join(repo, 'docs/acceptance/2026-12-21-h7-convergence/candidate/result.json')
+    : path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/result.json'));
+const candidate = JSON.parse(readFileSync(candidatePath, 'utf8'));
 const binding = {
   candidateHead: candidate.packages.workflow.gitHead,
   workflowTarballSha256: candidate.packages.workflow.sha256,
