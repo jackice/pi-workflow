@@ -1,20 +1,26 @@
 {
   "version": 1,
   "schema": "h9-convergence-packed-e2e@1",
-  "generatedAt": "2026-12-21T03:24:38.457Z",
-  "sourceCommit": "32d5374593a39032105df967b73369e9b7388e18",
+  "generatedAt": "2026-12-21T03:28:22.871Z",
+  "sourceCommit": "c757ffa765081f9b99bb7803a92d799e39cad39e",
   "sourceDirty": false,
   "bundles": {
     "workflow": {
-      "path": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/bundle/index.js",
+      "tarball": "jackice-pi-workflow-0.2.0.tgz",
+      "tarballSha256": "f15703bfaaf099ad7f98ea4730a9bc7b4a9645b84e1ace1c4bfa264389b44364",
+      "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-packages-dOqh1C/workflow-extract/package/bundle/index.js",
       "sha256": "f76c3accde846d246968e835b8f9bd0d9702b42148075f33403fc32cd1d809df"
     },
     "subagents": {
-      "path": "/Users/jackice/dev/src/github.com/jackice/pi-subagents/bundle/index.js",
+      "tarball": "jackice-pi-subagents-0.3.15.tgz",
+      "tarballSha256": "e579fef2931b266e18ea33e68136bb8ee4b3893886b40c0d1e8f7afe43ada27c",
+      "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-packages-dOqh1C/subagents-extract/package/bundle/index.js",
       "sha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75"
     },
     "gate": {
-      "path": "/Users/jackice/dev/src/github.com/jackice/pi-approval-gate/index.ts",
+      "tarball": "jackice-pi-approval-gate-0.2.3.tgz",
+      "tarballSha256": "a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d",
+      "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-packages-dOqh1C/gate-extract/package/index.ts",
       "sha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
     }
   },
@@ -35,7 +41,7 @@
           "status": "ready"
         }
       ],
-      "runId": "9d86b14b-8cb4-4353-9f79-60c040c93d1b",
+      "runId": "341bfdb0-abfc-4abd-a217-da5563f98181",
       "playbookId": "feature-standard",
       "risk": "standard",
       "files": {
@@ -48,7 +54,7 @@
       "reviewCalls": 0,
       "childReviewPrompts": 2,
       "passed": true,
-      "artifactDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-agent-standard-2ETZkQ"
+      "artifactDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-agent-standard-Fgk0zt"
     },
     {
       "name": "complex",
@@ -75,7 +81,7 @@
           "status": "running"
         }
       ],
-      "runId": "797ea042-97c1-4bcc-b2b6-c70148136c4e",
+      "runId": "488a8b4b-d500-4fa4-b4db-c98b0e990f39",
       "playbookId": "feature-complex",
       "risk": "complex",
       "files": {
@@ -88,7 +94,7 @@
       "reviewCalls": 0,
       "childReviewPrompts": 7,
       "passed": true,
-      "artifactDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-agent-complex-SXJVu6"
+      "artifactDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-agent-complex-FxlXlK"
     }
   ],
   "allPassed": true
