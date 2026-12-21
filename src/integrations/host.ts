@@ -8,7 +8,7 @@ import { WorkflowStore } from '../storage/store.ts';
 import { ControllerLock } from '../storage/controller-lock.ts';
 import { execFileSync } from 'node:child_process';
 import type { HostRuntimeOwner, HostRuntimePorts, HostRuntimeWorkspace } from './runtime-ports.ts';
-import type { ReviewPort } from '../execution/review-port.ts';
+import { parseReviewOutput, type ReviewPort, type ReviewResult } from '../execution/review-port.ts';
 import type { PlanCoverageSpec } from '../plan/coverage.ts';
 import { runCommandPlan, type CommandPlanResult, type PlanDelegationPort, type PlanLeasePort } from '../plan/runner.ts';
 import { evaluateGate, evaluateGates, type GateCheckEvidence, type GateContext } from '../core/gates.ts';
@@ -41,6 +41,7 @@ import { createProductionEvidence } from './production-evidence.ts';
 
 const READ_ONLY_TOOLS: readonly string[] = ['read', 'grep', 'find', 'ls'];
 const NATIVE_WRITE_TOOLS: readonly string[] = ['write', 'edit', 'bash'];
+const READ_ONLY_TASK_AGENTS: readonly string[] = ['oracle', 'reviewer', 'evidence-auditor'];
 
 function readCheckDefinitions(agentDir: string): Readonly<Record<string, CheckDefinition>> {
   const file = path.join(agentDir, 'workflows', 'checks.json');
@@ -1049,7 +1050,6 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         return text(JSON.stringify({ status: 'approval_pending', requestId: record.requestId, artifactId, kind, targetDigest: digest, displayedDigest: record.displayedDigest }, null, 2), record);
       }
       if (action === 'review') {
-        if (deps.review === undefined) return text('REVIEW_PORT_UNAVAILABLE: host review port is not configured', null, true);
         if (state.drafts === undefined) return text('drafts are unavailable', null, true);
         const role = params.reviewer;
         if (role !== 'primary' && role !== 'independent') return text('reviewer must be primary or independent', null, true);
@@ -1064,9 +1064,43 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         if (role === 'primary' && existingRoles.includes('primary')) return text('PRIMARY_REVIEW_DUPLICATE', null, true);
         if (role === 'independent' && !existingRoles.includes('primary')) return text('PRIMARY_REVIEW_REQUIRED', null, true);
         if (role === 'independent' && existingRoles.includes('independent')) return text('INDEPENDENT_REVIEW_DUPLICATE', null, true);
-        let result;
+        const reviewKind = artifact.kind === 'spec' || artifact.kind === 'writing' || artifact.kind === 'investigation' ? 'document' as const : 'code' as const;
+        const reviewCtx: HostContext | undefined = ctx.executeTool !== undefined ? ctx : (state.executeTool === undefined ? undefined : { ...ctx, executeTool: state.executeTool });
+        let result: ReviewResult;
         try {
-          result = await deps.review.review({ runId: run.id, artifactId: artifact.id, digest: artifact.digest, content: artifact.content, kind: artifact.kind, reviewer: role });
+          if (reviewCtx !== undefined) {
+            const prompt = [
+              `You are an independent fresh reviewer for a ${artifact.kind} artifact.`,
+              `Artifact digest: ${artifact.digest}.`,
+              'Return ONLY JSON with exactly: {"version":1,"verdict":"pass|fail|blocked","dimensions":{"spec":"pass|fail","quality":"pass|fail|not_applicable"},"summary":"...","findings":[{"severity":"critical|high|medium|low","message":"..."}]}.',
+              'Do not edit files. Do not run mutating commands.',
+              '',
+              artifact.content,
+            ].join('\n');
+            const reviewName = `review-${role}-${createHash('sha256').update(`${run.id}:${artifact.id}:${artifact.digest}`).digest('hex').slice(0, 16)}`;
+            const outcome = await executeHostTask(reviewCtx, 'reviewer', prompt, reviewName);
+            if (outcome.ref === undefined) return text('REVIEW_ATTEMPT_MISSING', null, true);
+            if (outcome.isError) return text('REVIEW_EXECUTION_FAILED', null, true);
+            if (outcome.cleanup !== 'confirmed') return text('REVIEW_CLEANUP_UNKNOWN', null, true);
+            const parsed = parseReviewOutput(outcome.text, reviewKind);
+            if (parsed === undefined) return text('REVIEW_OUTPUT_INVALID', null, true);
+            result = {
+              reviewer: `${role}:${outcome.ref.runId}/${outcome.ref.attemptId}`,
+              verdict: parsed.verdict,
+              digest: artifact.digest,
+              model: 'task-reviewer',
+              dimensions: parsed.dimensions,
+              attemptId: outcome.ref.attemptId,
+              ...(parsed.summary === undefined ? {} : { summary: parsed.summary }),
+              fresh: true,
+              reused: false,
+              schemaValid: true,
+            };
+          } else if (deps.review !== undefined) {
+            result = await deps.review.review({ runId: run.id, artifactId: artifact.id, digest: artifact.digest, content: artifact.content, kind: artifact.kind, reviewer: role });
+          } else {
+            return text('REVIEW_PORT_UNAVAILABLE: host review port is not configured', null, true);
+          }
         } catch (error) {
           return text(error instanceof Error ? error.message : String(error), null, true);
         }
@@ -1356,10 +1390,12 @@ Managed workflow activated. Available workflows: ${catalog}`,
     if (run.mode === 'coding' && NATIVE_WRITE_TOOLS.includes(payload.toolName)) {
       return block('CODING_NATIVE_WRITE_BLOCKED: coding writes must go through managed Task/SDD');
     }
-    if (deps.enforceProductionGates === true && run.mode === 'coding' && payload.toolName === 'task' && state.sddActive !== true) {
+    const taskAgents = (payload.input as { tasks?: Array<{ agent?: unknown }> } | undefined)?.tasks;
+    const readOnlyTask = Array.isArray(taskAgents) && taskAgents.length > 0 && taskAgents.every((entry) => typeof entry?.agent === 'string' && READ_ONLY_TASK_AGENTS.includes(entry.agent));
+    if (deps.enforceProductionGates === true && run.mode === 'coding' && payload.toolName === 'task' && state.sddActive !== true && !readOnlyTask) {
       return block('CODING_TASK_REQUIRES_STAGE_LOOP: coding Task must run inside managed task-loop');
     }
-    if (run.mode === 'coding' && payload.toolName === 'task' && state.sddActive !== true) {
+    if (run.mode === 'coding' && payload.toolName === 'task' && state.sddActive !== true && !(deps.enforceProductionGates === true && readOnlyTask)) {
       if (state.runtime?.workspace === undefined) return block('RUNTIME_WORKSPACE_REQUIRED: managed workspace runtime is not attached');
       if (run.status !== 'running') return block(`TASK_REQUIRES_RUNNING: coding Task is only allowed while run is running (${run.status})`);
       if (run.risk === 'complex') {
