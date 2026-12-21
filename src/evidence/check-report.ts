@@ -206,8 +206,6 @@ export interface CheckEvidenceView {
   readonly report?: CheckReportSummary | undefined;
 }
 
-const BUILD_OR_ENV_ERROR = /(?:SyntaxError|ReferenceError|Cannot find module|ERR_MODULE_NOT_FOUND|error TS\d+|error\[E\d+\]|Compilation failed|Build failed|FAILED:|fatal error:|panic:)/u;
-
 function matchingCases(summary: CheckReportSummary, expectedCase: string | undefined): readonly CheckReportCase[] {
   if (expectedCase === undefined || expectedCase.length === 0) return summary.cases;
   return summary.cases.filter((entry) => entry.name === expectedCase);
@@ -217,24 +215,19 @@ function reportHealthy(summary: CheckReportSummary): boolean {
   return summary.stale !== true && summary.parseError === undefined && summary.cases.length > 0;
 }
 
-/** Red：真实进程结束 + 已批准退出码 + 可验证报告中的唯一断言失败；无报告时退化为严格 stderr 断言并排除构建/环境错误。 */
+/** Red：真实进程结束 + 已批准退出码 + 可验证报告中的唯一断言失败；未声明报告契约时不可证明，返回 false。 */
 export function redAssertionObserved(evidence: CheckEvidenceView, check: CheckDefinition): boolean {
   if (evidence.cleanup !== 'confirmed' || evidence.timedOut || evidence.signal !== null || evidence.exitCode === null) return false;
   if (!(check.redExpectedExitCodes ?? []).includes(evidence.exitCode)) return false;
   const expectedFailure = check.regression?.expectedFailure ?? '';
   if (expectedFailure.length === 0) return false;
-  if (check.report !== undefined) {
-    const summary = evidence.report;
-    if (summary === undefined || !reportHealthy(summary)) return false;
-    if (summary.cases.some((entry) => entry.status === 'error' || entry.status === 'skipped' || entry.status === 'xfail')) return false;
-    const matched = matchingCases(summary, check.report.expectedCase);
-    if (check.report.expectedCase !== undefined && matched.length !== 1) return false;
-    if (matched.length !== 1 || matched[0]!.status !== 'failed') return false;
-    return (matched[0]!.message ?? '').includes(expectedFailure);
-  }
-  if (!evidence.stderr.includes(expectedFailure)) return false;
-  if (BUILD_OR_ENV_ERROR.test(evidence.stderr)) return false;
-  return true;
+  const summary = evidence.report;
+  if (summary === undefined || !reportHealthy(summary)) return false;
+  if (summary.cases.some((entry) => entry.status === 'error' || entry.status === 'skipped' || entry.status === 'xfail')) return false;
+  const matched = matchingCases(summary, check.report?.expectedCase);
+  if (check.report?.expectedCase !== undefined && matched.length !== 1) return false;
+  if (matched.length !== 1 || matched[0]!.status !== 'failed') return false;
+  return (matched[0]!.message ?? '').includes(expectedFailure);
 }
 
 /** Green：进程退出码通过；若声明报告契约，要求报告新鲜、匹配用例实际通过且无失败/错误/xfail。 */

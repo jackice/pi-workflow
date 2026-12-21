@@ -70,12 +70,12 @@ process.exit(1);
   }
 });
 
-test('[H7-05] legacy Red fallback rejects build/environment errors and green report requires matching pass', () => {
+test('[H7-05] Red without report contract rejects stderr fallback and green report requires matching pass', () => {
   const check = baseCheck({});
   const legacyBuild: CheckEvidenceView = { cleanup: 'confirmed', timedOut: false, signal: null, exitCode: 1, stderr: 'SyntaxError: EXPECTED_FAILURE' };
   assert.equal(redAssertionObserved(legacyBuild, check), false);
   const legacyAssertion: CheckEvidenceView = { cleanup: 'confirmed', timedOut: false, signal: null, exitCode: 1, stderr: 'AssertionError: EXPECTED_FAILURE' };
-  assert.equal(redAssertionObserved(legacyAssertion, check), true);
+  assert.equal(redAssertionObserved(legacyAssertion, check), false);
   const greenCheck: CheckDefinition = { id: 'unit', argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 20000, expectedExitCodes: [0], purpose: 'local-test', phase: 'green', dispatchInputs: [], report: { format: 'json', path: 'report.json', expectedCase: 'case' } };
   const green: CheckEvidenceView = {
     cleanup: 'confirmed', timedOut: false, signal: null, exitCode: 0, stderr: '',

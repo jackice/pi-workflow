@@ -27,6 +27,7 @@ const task = (id: string, dependencies: string[] = []): EngineeringTask => ({
 const check = (id: string): CheckDefinition => ({
   id, argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 20000, expectedExitCodes: [0], redExpectedExitCodes: [1],
   purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js'],
+  report: { format: 'json', path: '.test-output/add.json', expectedCase: 'add-positive' },
   regression: { id: 'add-positive', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] },
 });
 const pass = (): SddReviewOutcome => ({ fresh: true, reused: false, cleanup: 'confirmed', verdict: 'pass', schemaValid: true, attempt: { runId: 'r', attemptId: 'a' } });
@@ -187,7 +188,7 @@ test('[H3-04] dependent task rebuilds Red from predecessor artifacts and frozen 
         rebuilt += 1;
         captured = { baseOid: request.baseOid, production: request.productionFiles.map((file) => file.path), tests: request.testFiles.map((file) => file.path) };
         assert.match(request.productionFiles.find((file) => file.path === 'calc.js')?.content ?? '', /a \+ b/);
-        return { exitCode: 1, cleanup: 'confirmed' as const, currentTreeUnchanged: true, stderr: 'Expected values to be strictly equal: regression' };
+        return { exitCode: 1, cleanup: 'confirmed' as const, currentTreeUnchanged: true, stderr: 'Expected values to be strictly equal: regression', evidence: { id: 'rebuilt', checkId: request.check.id, argv: request.check.argv, cwd: request.repoRoot, startedAt: 1, endedAt: 2, exitCode: 1, signal: null, timedOut: false, cleanup: 'confirmed' as const, stdout: '', stderr: '', stdoutHash: 'a'.repeat(64), stderrHash: 'b'.repeat(64), report: { format: 'json' as const, path: '.test-output/add.json', digest: 'c'.repeat(64), stale: false, cases: [{ name: 'add-positive', status: 'failed' as const, message: 'Expected values to be strictly equal: regression' }] } } };
       },
     });
     const result = await runSerialSdd({
@@ -215,7 +216,7 @@ test('[H6-03] rebuilt successor Red with wrong failure reason is rejected', asyn
   try {
     const p = ports({
       async implement({ phase }) { if (phase === 'green') writeFileSync(path.join(dir, 'calc.js'), readFileSync(path.join(dir, 'calc.fixed.js'))); return { cleanup: 'confirmed' as const }; },
-      async rebuildSuccessorRed() { return { exitCode: 1, cleanup: 'confirmed' as const, currentTreeUnchanged: true, stderr: 'unrelated compile error' }; },
+      async rebuildSuccessorRed() { return { exitCode: 1, cleanup: 'confirmed' as const, currentTreeUnchanged: true, stderr: 'unrelated compile error', evidence: { id: 'rebuilt', checkId: 'r2', argv: ['node', 'test.mjs'], cwd: dir, startedAt: 1, endedAt: 2, exitCode: 1, signal: null, timedOut: false, cleanup: 'confirmed' as const, stdout: '', stderr: '', stdoutHash: 'a'.repeat(64), stderrHash: 'b'.repeat(64), report: { format: 'json' as const, path: '.test-output/add.json', digest: 'c'.repeat(64), stale: false, cases: [{ name: 'add-positive', status: 'failed' as const, message: 'unrelated compile error' }] } } }; },
     });
     const result = await runSerialSdd({
       root: dir,

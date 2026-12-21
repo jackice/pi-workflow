@@ -12,7 +12,7 @@ import type { SerialSddPorts, SddReviewOutcome } from '../../src/execution/seria
 const fixtures = path.resolve('tests/fixtures/checks');
 const digest = (letter: string) => letter.repeat(64);
 const task = (id: string): EngineeringTask => ({ id, title: id, briefRef: `${id}.md`, briefDigest: 'b'.repeat(64), acceptance: ['passes'], dependencies: [], ownedPaths: ['calc.js'], checkIds: ['unit'], status: 'pending', round: 1, evidenceIds: [] });
-const check: CheckDefinition = { id: 'unit', argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 20000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js'], regression: { id: 'add', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] } };
+const check: CheckDefinition = { id: 'unit', argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 20000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js'], report: { format: 'json', path: '.test-output/add.json', expectedCase: 'add-positive' }, regression: { id: 'add', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] } };
 const checks = { unit: check };
 const pass = (): SddReviewOutcome => ({ fresh: true, reused: false, cleanup: 'confirmed', verdict: 'pass', schemaValid: true, attempt: { runId: 'r', attemptId: 'a' } });
 

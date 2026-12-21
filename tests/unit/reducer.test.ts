@@ -61,6 +61,7 @@ test('[H2-01] binding a receipt moves reservation to admitted exactly once', () 
   const settled = reduce(bound.run, { type: 'SETTLE', operationId: 'op-1' });
   assert.equal(settled.run.status, 'running');
   assert.equal(settled.run.intents[0]?.disposition, 'settled');
+  assert.throws(() => reduce(bound.run, { type: 'BIND_RECEIPT', operationId: 'missing', requestDigest: 'c'.repeat(64), members: [] }), /no intent for missing/u);
 });
 
 test('[H2-01] pause, resume, cancel and terminal immutability follow the matrix', () => {

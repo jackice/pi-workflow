@@ -64,6 +64,16 @@ test('[H2-04] G1/G2 apply to Complex only and require review plus approval', () 
   });
   assert.equal(evaluateGate('G1', ready).status, 'pass');
   assert.equal(evaluateGate('G2', ready).status, 'pass');
+  const withoutManifest = context({ ...ready, approvals: (ready.approvals ?? []).filter((approval) => approval.kind !== 'check-manifest') });
+  const manifestMissing = evaluateGate('G2', withoutManifest);
+  assert.equal(manifestMissing.status, 'fail');
+  assert.equal(manifestMissing.reasons.includes('CHECK_MANIFEST_APPROVAL_MISSING'), true);
+  const wrongManifest = context({ ...ready, checkManifestDigest: 'n'.repeat(64) });
+  assert.equal(evaluateGate('G2', wrongManifest).reasons.includes('CHECK_MANIFEST_DIGEST_MISMATCH'), true);
+  const noTasks = evaluateGate('G2', context({ ...ready, tasks: [] }));
+  assert.equal(noTasks.reasons.includes('TASKS_MISSING'), true);
+  const noChecks = evaluateGate('G2', context({ ...ready, checks: [] }));
+  assert.equal(noChecks.reasons.includes('CHECKS_MISSING'), true);
 });
 
 test('[H2-04] G3 requires real Red/Green, valid binding, cleanup, snapshot and handoff', () => {
@@ -83,6 +93,11 @@ test('[H2-04] G4 rejects stale, reused, wrong-schema or contradictory reviews', 
   assert.equal(evaluateGate('G4', context({ review: review({ dimensions: { spec: 'pass', quality: 'not_applicable' } }) })).status, 'fail');
   assert.equal(evaluateGate('G4', context({ review: review({ currentPackageDigest: 'other' }) })).status, 'fail');
   assert.equal(evaluateGate('G4', context({ review: review({ verdict: 'fail' }) })).status, 'fail');
+  const missingAttempt = review({});
+  (missingAttempt as { attempt?: unknown }).attempt = undefined;
+  const attemptResult = evaluateGate('G4', context({ review: missingAttempt }));
+  assert.equal(attemptResult.status, 'fail');
+  assert.equal(attemptResult.reasons.includes('REVIEW_ATTEMPT_MISSING'), true);
 });
 
 test('[H7-06] G4 uses review kind instead of run mode', () => {

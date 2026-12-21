@@ -11,6 +11,7 @@ const fixtures = path.resolve('tests/fixtures/checks');
 const check: CheckDefinition = {
   id: 'unit', argv: ['node', 'test.mjs'], cwd: '.', timeoutMs: 20000, expectedExitCodes: [0], redExpectedExitCodes: [1],
   purpose: 'local-test', phase: 'red-green', dispatchInputs: ['calc.js'],
+  report: { format: 'json', path: '.test-output/add.json', expectedCase: 'add-positive' },
   regression: { id: 'add', expectedFailure: 'Expected values to be strictly equal', testInputs: ['test.mjs'] },
 };
 
