@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "schema": "h9-convergence-packed-e2e@1",
+  "generatedAt": "2026-12-21T02:18:11.780Z",
+  "sourceCommit": "e7eb0f47edc710fc5a064d579e64de87fbacbdb7",
+  "sourceDirty": false,
+  "bundles": {
+    "workflow": {
+      "path": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/bundle/index.js",
+      "sha256": "b2a8cdc3ef96cab78ab175bd9191a69290b833430c885db3dbf346dd3b011b59"
+    },
+    "subagents": {
+      "path": "/Users/jackice/dev/src/github.com/jackice/pi-subagents/bundle/index.js",
+      "sha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75"
+    },
+    "gate": {
+      "path": "/Users/jackice/dev/src/github.com/jackice/pi-approval-gate/index.ts",
+      "sha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+    }
+  },
+  "results": [
+    {
+      "name": "standard",
+      "kind": "standard",
+      "status": "completed",
+      "reasons": [],
+      "actions": [
+        {
+          "label": "scope",
+          "run": {
+            "stageId": "discover",
+            "step": "enter",
+            "round": 0
+          },
+          "status": "ready"
+        }
+      ],
+      "runId": "1fe287f1-7ec1-42d5-a375-f0e6f77a05a8",
+      "playbookId": "feature-standard",
+      "risk": "standard",
+      "files": {
+        "delivery-receipt.json": true,
+        "final-review.json": true,
+        "regression.json": true,
+        "snapshot.json": true,
+        "report.json": true
+      },
+      "reviewCalls": 0,
+      "childReviewPrompts": 2,
+      "passed": true,
+      "artifactDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-agent-standard-EbioeD"
+    },
+    {
+      "name": "complex",
+      "kind": "complex",
+      "status": "completed",
+      "reasons": [],
+      "actions": [
+        {
+          "label": "scope",
+          "run": {
+            "stageId": "discover",
+            "step": "enter",
+            "round": 0
+          },
+          "status": "ready"
+        },
+        {
+          "label": "plan-approval",
+          "run": {
+            "stageId": "implement",
+            "step": "enter",
+            "round": 0
+          },
+          "status": "running"
+        }
+      ],
+      "runId": "f51ad5b0-5ea0-431d-aed3-dbe64211ca35",
+      "playbookId": "feature-complex",
+      "risk": "complex",
+      "files": {
+        "delivery-receipt.json": true,
+        "final-review.json": true,
+        "regression.json": true,
+        "snapshot.json": true,
+        "report.json": true
+      },
+      "reviewCalls": 4,
+      "childReviewPrompts": 3,
+      "passed": true,
+      "artifactDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-agent-complex-vh6YPq"
+    }
+  ],
+  "allPassed": true
+}
