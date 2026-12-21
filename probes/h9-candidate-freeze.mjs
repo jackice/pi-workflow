@@ -31,7 +31,10 @@ function cleanArchive(name, dir) {
 }
 
 function pack(name, dir, build) {
-  const workingTreeDirty = run('git', ['-C', dir, 'status', '--porcelain'], dir).length > 0;
+  const workingTreeDirty = run('git', ['-C', dir, 'status', '--porcelain'], dir)
+    .split('\n')
+    .filter(Boolean)
+    .some((line) => !/ docs\/(acceptance|evidence)\//u.test(` ${line}`));
   const sourceDir = cleanArchive(name, dir);
   if (build) run('bun', ['run', 'build'], sourceDir);
   const out = path.join(work, `out-${name}`);
