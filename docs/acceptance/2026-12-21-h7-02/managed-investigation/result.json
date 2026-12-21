@@ -1,0 +1,86 @@
+{
+  "binding": {
+    "candidateHead": "675a641165de57a173a3c4e7a5371dc7ca2435b1",
+    "workflowTarballSha256": "acddcfa6288461b2578eabfbf0889449eda387881b98b589b08d6b6dfc96d89c",
+    "workflowBundleSha256": "848d3623e1960c521dcc6107ce297cfe2b2b37063176a9f6eaae49f4de70bf10",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
+  "generatedAt": "2026-12-21T08:51:02.346Z",
+  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+  "steps": [
+    {
+      "name": "start",
+      "runs": 1
+    },
+    {
+      "name": "artifact"
+    },
+    {
+      "name": "review"
+    },
+    {
+      "name": "advance-1"
+    },
+    {
+      "name": "synthesize-artifact"
+    },
+    {
+      "name": "synthesize-review"
+    },
+    {
+      "name": "advance-2"
+    },
+    {
+      "name": "advance-3"
+    },
+    {
+      "name": "advance-4"
+    }
+  ],
+  "runId": "b7145dda-a8ec-4baf-87e0-3e1d71c037ff",
+  "state": {
+    "version": 1,
+    "id": "b7145dda-a8ec-4baf-87e0-3e1d71c037ff",
+    "sessionId": "h7-managed-investigation",
+    "revision": 6,
+    "status": "completed",
+    "mode": "plan",
+    "risk": "standard",
+    "playbookId": "investigation-standard",
+    "playbookDigest": "7714cf02699df5e0388056a01f44744a4bc0024b9cfbb0eb5f4d340aeb116f53",
+    "goal": "investigate the offline recovery failure",
+    "cursor": {
+      "stageId": "done",
+      "step": "enter",
+      "round": 0
+    },
+    "tasks": [],
+    "approvals": [],
+    "evidenceIds": [
+      "266500299e70f0126840ddd4566522cb7982fcb2a53cf7f54ccc3b41816f69e6"
+    ],
+    "intents": [],
+    "receipts": [],
+    "maxAgentAttempts": 64,
+    "budget": {
+      "admitted": 0,
+      "reserved": 0
+    }
+  },
+  "artifacts": [
+    "1-266500299e70f0126840ddd4566522cb7982fcb2a53cf7f54ccc3b41816f69e6.md",
+    "1-fe5554ea652cf370f49eee81174cbfd3310527b0fde8c0cd3b5149991e6e1b85.md",
+    "2-266500299e70f0126840ddd4566522cb7982fcb2a53cf7f54ccc3b41816f69e6.md"
+  ],
+  "checks": {
+    "runCreated": true,
+    "investigationMode": true,
+    "completed": true,
+    "synthesizeArtifact": true,
+    "synthesizeReviewed": true
+  },
+  "allPassed": true,
+  "stderr": "Warning: No project session found with id 'h7-managed-investigation'; creating a new session with that id.\n[workflow-block] bash workflow plan phase only allows read-only tools; bash is blocked\n"
+}

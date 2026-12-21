@@ -1,19 +1,19 @@
 {
   "version": 1,
   "schema": "h9-candidate-freeze@1",
-  "generatedAt": "2026-12-21T06:34:21.266Z",
-  "sourceCommit": "e3bc25fa24247fe1782aa5350942f5eada36b645",
+  "generatedAt": "2026-12-21T08:40:08.591Z",
+  "sourceCommit": "675a641165de57a173a3c4e7a5371dc7ca2435b1",
   "sourceDirty": false,
   "packages": {
     "workflow": {
       "packageName": "@jackice/pi-workflow",
       "version": "0.2.0",
-      "gitHead": "e3bc25fa24247fe1782aa5350942f5eada36b645",
-      "sha256": "ae2abff10c81598156fdd791c0e720a15617e282ac0ec3735741da66189b49e8",
+      "gitHead": "675a641165de57a173a3c4e7a5371dc7ca2435b1",
+      "sha256": "acddcfa6288461b2578eabfbf0889449eda387881b98b589b08d6b6dfc96d89c",
       "tarball": "jackice-pi-workflow-0.2.0.tgz",
       "workingTreeDirty": false,
       "files": {
-        "bundle/index.js": "cb35d340f7a320ed8854438cca06b6de196c076176882f22230ab91941ca1d54",
+        "bundle/index.js": "848d3623e1960c521dcc6107ce297cfe2b2b37063176a9f6eaae49f4de70bf10",
         "package.json": "df6a222a858dfe7b4bb406d159ecca41edb714748aabb8fbc8abbf9db0fad3f9"
       }
     },
@@ -36,7 +36,7 @@
       "gitHead": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
       "sha256": "a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d",
       "tarball": "jackice-pi-approval-gate-0.2.3.tgz",
-      "workingTreeDirty": true,
+      "workingTreeDirty": false,
       "files": {
         "index.ts": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "src/execution-activity.ts": "92eb780529a0061c00f9c828a41243b16355a5937bd9b4f59d353d93eafd9a78",
@@ -49,7 +49,7 @@
       "gitHead": "232f5f600a6dd20c2e1db0de64221ef03a4d4c30",
       "sha256": "82b59e0e4005d4f4119328185f9d57b35d065cf052f912c0896d8ccf7685401d",
       "tarball": "jackice-pi-session-todo-0.1.4.tgz",
-      "workingTreeDirty": true,
+      "workingTreeDirty": false,
       "files": {
         "index.ts": "227b1cb85c14159018e037da876bd285b8e6aea60211ad1fb2ad221d4a18b832",
         "package.json": "46eace67f0f1fe75cb587fe550df8cfb55a53733c9663a02763ef0ad81b0fe7a"
@@ -105,6 +105,20 @@
     "probes/h9-convergence-child-provider.mjs": "cb40ed75ed4881a70ac44fc89d7b0f9949bf8eb7c11ffb5dba5c47e8cc668fdd",
     "probes/h9-convergence-parent-probe.mjs": "3461870fb57d79b9f83fd0fd84f715882e38eb74826131105c9a59ae194fa28c",
     "probes/h7-02-routing-fixtures.json": "2de4e9f0eba3d203233f25a1be51e17ae2907585e79fed7db14afc8f2c811578",
+    "probes/h7-02-production-real.mjs": "2ab4b4891af402ea4518ba403cccff07447ba891e57135850cede556419d1226",
+    "probes/h7-02-routing-run.mjs": "36dd9ab4930dbdf4bdc44f480566e9c87c361e34422b4df335eb4a1eb047450e",
+    "probes/h7-02-smoke.mjs": "d40402859e402982e76199cfd1c8191036bd9364030c553db4260379f063dff6",
+    "probes/h7-02-chat-plan.mjs": "7bc1a2e56aec73f29c1350ea56780a8f328eaf3c981380e622b45afac90487cf",
+    "probes/h7-02-dual-pass.mjs": "3794daa5c24aa7bcf7ae869bae9c6bf5bcd1eff67dd8d4c5e183dd4f4c5ca075",
+    "probes/h7-02-managed-writing.mjs": "0ff4ffb939c79ec9b96278d84dd0b02c44b1396e25d6f072d365f2338e77603f",
+    "probes/h7-02-managed-investigation.mjs": "33ee562294e93a2d2808d4721122eec1259604c5c9acfbee6666b952e0fae64e",
+    "probes/h7-02-abnormal.mjs": "746fd341d0d86b6548b1472d8d1a627ba686866273d9bc806b1fd4700208993a",
+    "probes/h7-02-host-dual-pass.mjs": "044c0afbe762a5f716d0bbfecc7de14007b9fee96c44912b94d7d76da2605660",
+    "probes/h7-02-host-conflict.mjs": "7e3ee56f0a175ab6ab7e561350c208eff3830fef3482ffed0aeff2923614fd1a",
+    "probes/h7-02-long-check.mjs": "76a6554009075d8be7003ce9f849ce65dd2c68d9b5f0dfee632900629bcd9148",
+    "probes/h7-02-a27-slo.mjs": "1db519b2fafc1ce66bd9c6d7f18c5e66f33c4c12be01209620f91474d7f1dbf0",
+    "probes/h7-02-a27-runtime.mjs": "f733ecd30a56b2d6a0a3b96e4be1962beeb53cb529aa294cfb950c939a6e8893",
+    "probes/h7-candidate-binding.mjs": "b102bc3e52e4a2c6fe21b3ee260d41ca7429d35a215495851e20391d1a954542",
     "docs/acceptance/2026-12-11-h7/expected-evidence.json": "d9a8d0401a0da843437cfaa7b06d40674ed8a2a7d1f6ba3000acd26fd6fd64db"
   },
   "environment": {

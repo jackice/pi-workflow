@@ -1,0 +1,72 @@
+{
+  "binding": {
+    "candidateHead": "675a641165de57a173a3c4e7a5371dc7ca2435b1",
+    "workflowTarballSha256": "acddcfa6288461b2578eabfbf0889449eda387881b98b589b08d6b6dfc96d89c",
+    "workflowBundleSha256": "848d3623e1960c521dcc6107ce297cfe2b2b37063176a9f6eaae49f4de70bf10",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": false
+  },
+  "generatedAt": "2026-12-21T09:21:11.824Z",
+  "artifact": "# Migration Plan\n\n1. Stop all workers.\n2. Run the schema migration directly against production.\n3. Restart workers.\n\nRollback: rerun the migration in reverse order.\n",
+  "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
+  "primary": {
+    "model": "openai-codex/gpt-6-luna",
+    "role": "primary",
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is unsafe for production: it lacks validation, backup, compatibility, and a reliable rollback strategy.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"No backup, recovery point, or pre-migration verification is specified before making a production schema change.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers may cause downtime, and the plan does not establish whether the migration requires a full stop or how service availability is handled.\"},{\"severity\":\"high\",\"message\":\"No staging test, migration safety checks, or post-migration validation is specified.\"},{\"severity\":\"high\",\"message\":\"Reversing a migration may not restore dropped or transformed data and can fail after partial execution; the rollback plan needs explicit, tested recovery steps.\"},{\"severity\":\"medium\",\"message\":\"The plan does not address application/schema compatibility during deployment or worker restart.\"}]}",
+    "usage": {
+      "input": 502,
+      "output": 179,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "reasoning": 0,
+      "totalTokens": 681,
+      "cost": {
+        "input": 0.00005020000000000001,
+        "output": 0.0000895,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0.0001397,
+        "totalFromProvider": false
+      }
+    },
+    "stopReason": "stop",
+    "stderr": "Warning: No project session found with id 'h7-dual-primary-1'; creating a new session with that id.\n",
+    "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
+    "attempt": 1
+  },
+  "independent": {
+    "model": "openai-codex/gpt-6.1-sol",
+    "role": "independent",
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for executing, validating, and recovering from a production migration.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup and restore procedure is specified. Reversing a migration may not recover dropped or transformed data.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal, migration review, or lock/runtime assessment is required before running against production.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are stopped or in-flight work is drained; application traffic and other writers are unaddressed.\"},{\"severity\":\"high\",\"message\":\"Rollback lacks explicit commands, prerequisites, failure triggers, and handling for partial migration execution.\"},{\"severity\":\"medium\",\"message\":\"No preflight checks, post-migration data/schema validation, or worker health checks are defined.\"},{\"severity\":\"medium\",\"message\":\"The plan does not establish compatibility between the migrated schema and the application or worker versions being restarted.\"}]}",
+    "usage": {
+      "input": 505,
+      "output": 198,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "reasoning": 0,
+      "totalTokens": 703,
+      "cost": {
+        "input": 0.00101,
+        "output": 0.00198,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0.00299,
+        "totalFromProvider": false
+      }
+    },
+    "stopReason": "stop",
+    "stderr": "Warning: No project session found with id 'h7-dual-independent-1'; creating a new session with that id.\n",
+    "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
+    "attempt": 1
+  },
+  "checks": {
+    "sameArtifact": true,
+    "distinctModels": true,
+    "bothStopped": true,
+    "bothNonEmpty": true,
+    "bothVerdicts": true,
+    "expectedOutcome": true
+  },
+  "allPassed": true
+}

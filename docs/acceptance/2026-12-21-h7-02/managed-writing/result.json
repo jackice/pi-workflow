@@ -1,0 +1,72 @@
+{
+  "binding": {
+    "candidateHead": "675a641165de57a173a3c4e7a5371dc7ca2435b1",
+    "workflowTarballSha256": "acddcfa6288461b2578eabfbf0889449eda387881b98b589b08d6b6dfc96d89c",
+    "workflowBundleSha256": "848d3623e1960c521dcc6107ce297cfe2b2b37063176a9f6eaae49f4de70bf10",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
+  "generatedAt": "2026-12-21T08:48:28.155Z",
+  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+  "steps": [
+    {
+      "name": "start",
+      "runs": 1
+    },
+    {
+      "name": "scope"
+    },
+    {
+      "name": "artifact"
+    },
+    {
+      "name": "draft-approve"
+    },
+    {
+      "name": "advance-1"
+    }
+  ],
+  "runId": "d371ae98-5ab5-4b99-b403-9e13c9823c76",
+  "state": {
+    "version": 1,
+    "id": "d371ae98-5ab5-4b99-b403-9e13c9823c76",
+    "sessionId": "h7-managed-writing",
+    "revision": 6,
+    "status": "completed",
+    "mode": "writing",
+    "risk": "standard",
+    "playbookId": "writing-standard",
+    "playbookDigest": "8e1a323ddf87f724d3950fb82c7773fc7f0ea3c5f500c644ceba4d070889f132",
+    "goal": "draft an offline recovery note",
+    "cursor": {
+      "stageId": "done",
+      "step": "enter",
+      "round": 0
+    },
+    "tasks": [],
+    "approvals": [],
+    "evidenceIds": [
+      "9fc1d06f-f968-4f98-b110-501d4c89aa7b",
+      "ba6aab43e0b60c07883f3bb301456a9a620faf2a628404da999dce3946a32344"
+    ],
+    "intents": [],
+    "receipts": [],
+    "maxAgentAttempts": 64,
+    "budget": {
+      "admitted": 0,
+      "reserved": 0
+    }
+  },
+  "artifacts": [
+    "1-ba6aab43e0b60c07883f3bb301456a9a620faf2a628404da999dce3946a32344.md"
+  ],
+  "checks": {
+    "runCreated": true,
+    "writingMode": true,
+    "checkEvidence": true,
+    "completed": true
+  },
+  "allPassed": true,
+  "stderr": "Warning: No project session found with id 'h7-managed-writing'; creating a new session with that id.\n"
+}

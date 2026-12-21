@@ -1,0 +1,518 @@
+{
+  "version": 1,
+  "schema": "h7-a27-slo@1",
+  "generatedAt": "2026-12-21T09:07:39.480Z",
+  "binding": {
+    "candidateHead": "675a641165de57a173a3c4e7a5371dc7ca2435b1",
+    "workflowTarballSha256": "acddcfa6288461b2578eabfbf0889449eda387881b98b589b08d6b6dfc96d89c",
+    "workflowBundleSha256": "848d3623e1960c521dcc6107ce297cfe2b2b37063176a9f6eaae49f4de70bf10",
+    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+  },
+  "environment": {
+    "node": "v25.9.0",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "budgets": {
+    "journalAppend1000Ms": 10000,
+    "journalReplay1000Ms": 250,
+    "durableTransitionP95Ms": 50,
+    "workflowStartLoadMs": 500,
+    "reduce100TasksMs": 10,
+    "projection1000Ms": 200,
+    "cycles100Ms": 1000,
+    "longTaskOvershootMs": 1000,
+    "contextSummary1000Ms": 200,
+    "contextSummaryMaxBytes": 8192,
+    "extraHandles": 0
+  },
+  "pairs": [
+    {
+      "index": 0,
+      "aMs": 0.3558750000000046,
+      "bMs": 0.4720000000000013,
+      "deltaMs": 0.1161249999999967
+    },
+    {
+      "index": 1,
+      "aMs": 0.004874999999998408,
+      "bMs": 0.0934999999999988,
+      "deltaMs": 0.0886250000000004
+    },
+    {
+      "index": 2,
+      "aMs": 0.00866600000000517,
+      "bMs": 0.08270799999999667,
+      "deltaMs": 0.0740419999999915
+    },
+    {
+      "index": 3,
+      "aMs": 0.0038330000000001974,
+      "bMs": 0.06649999999999778,
+      "deltaMs": 0.06266699999999759
+    },
+    {
+      "index": 4,
+      "aMs": 0.006666000000002725,
+      "bMs": 0.06720800000000082,
+      "deltaMs": 0.0605419999999981
+    },
+    {
+      "index": 5,
+      "aMs": 0.0021659999999954493,
+      "bMs": 0.06954199999999844,
+      "deltaMs": 0.06737600000000299
+    },
+    {
+      "index": 6,
+      "aMs": 0.0015409999999960178,
+      "bMs": 0.05662499999999682,
+      "deltaMs": 0.0550840000000008
+    },
+    {
+      "index": 7,
+      "aMs": 0.001708000000000709,
+      "bMs": 0.07824999999999704,
+      "deltaMs": 0.07654199999999634
+    },
+    {
+      "index": 8,
+      "aMs": 0.0018749999999982947,
+      "bMs": 0.05195799999999906,
+      "deltaMs": 0.050083000000000766
+    },
+    {
+      "index": 9,
+      "aMs": 0.0025830000000013342,
+      "bMs": 0.04083299999999923,
+      "deltaMs": 0.0382499999999979
+    },
+    {
+      "index": 10,
+      "aMs": 0.001333000000002471,
+      "bMs": 0.03900000000000148,
+      "deltaMs": 0.03766699999999901
+    },
+    {
+      "index": 11,
+      "aMs": 0.0012919999999994047,
+      "bMs": 0.036333000000006166,
+      "deltaMs": 0.03504100000000676
+    },
+    {
+      "index": 12,
+      "aMs": 0.0011249999999947136,
+      "bMs": 0.04408300000000054,
+      "deltaMs": 0.042958000000005825
+    },
+    {
+      "index": 13,
+      "aMs": 0.0011669999999952552,
+      "bMs": 0.036625000000000796,
+      "deltaMs": 0.03545800000000554
+    },
+    {
+      "index": 14,
+      "aMs": 0.0011249999999947136,
+      "bMs": 0.03783299999999912,
+      "deltaMs": 0.036708000000004404
+    },
+    {
+      "index": 15,
+      "aMs": 0.0016669999999976426,
+      "bMs": 0.20887500000000614,
+      "deltaMs": 0.2072080000000085
+    },
+    {
+      "index": 16,
+      "aMs": 0.0011249999999947136,
+      "bMs": 0.03458299999999781,
+      "deltaMs": 0.033458000000003096
+    },
+    {
+      "index": 17,
+      "aMs": 0.0011670000000023606,
+      "bMs": 0.03245799999999832,
+      "deltaMs": 0.03129099999999596
+    },
+    {
+      "index": 18,
+      "aMs": 0.001125000000001819,
+      "bMs": 0.043292000000000996,
+      "deltaMs": 0.04216699999999918
+    },
+    {
+      "index": 19,
+      "aMs": 0.0011660000000048854,
+      "bMs": 0.032541999999999405,
+      "deltaMs": 0.03137599999999452
+    }
+  ],
+  "coldStart": {
+    "samples": [
+      0.1161249999999967,
+      0.0886250000000004,
+      0.0740419999999915,
+      0.06266699999999759,
+      0.0605419999999981,
+      0.06737600000000299,
+      0.0550840000000008,
+      0.07654199999999634,
+      0.050083000000000766,
+      0.0382499999999979,
+      0.03766699999999901,
+      0.03504100000000676,
+      0.042958000000005825,
+      0.03545800000000554,
+      0.036708000000004404,
+      0.2072080000000085,
+      0.033458000000003096,
+      0.03129099999999596,
+      0.04216699999999918,
+      0.03137599999999452
+    ],
+    "p50": 0.042958000000005825,
+    "p95": 0.1161249999999967,
+    "max": 0.2072080000000085
+  },
+  "sampleCount": 5,
+  "metrics": {
+    "journalAppend1000Ms": {
+      "samples": [
+        3744.916042,
+        3631.0482079999997,
+        3870.579750000001,
+        3632.2031659999993,
+        3547.4424579999995
+      ],
+      "p50": 3632.2031659999993,
+      "p95": 3870.579750000001,
+      "max": 3870.579750000001,
+      "budget": 10000,
+      "pass": true
+    },
+    "journalReplay1000Ms": {
+      "samples": [
+        2.4966670000003433,
+        10.658457999999882,
+        8.325457999999344,
+        8.944750000000568,
+        5.025041000000783
+      ],
+      "p50": 8.325457999999344,
+      "p95": 10.658457999999882,
+      "max": 10.658457999999882,
+      "budget": 250,
+      "pass": true
+    },
+    "replayRecords": {
+      "samples": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "p50": 1000,
+      "p95": 1000,
+      "max": 1000,
+      "budget": 1000,
+      "pass": true
+    },
+    "durableTransitionP95Ms": {
+      "samples": [
+        5.860167000000274,
+        4.296041999999943,
+        7.062708999999813,
+        5.082916999999725,
+        4.130625000001601
+      ],
+      "p50": 5.082916999999725,
+      "p95": 7.062708999999813,
+      "max": 7.062708999999813,
+      "budget": 50,
+      "pass": true
+    },
+    "workflowStartLoadMs": {
+      "samples": [
+        9.892541000000165,
+        13.081583000000137,
+        13.256790999999794,
+        14.253750000001673,
+        12.389790999997786
+      ],
+      "p50": 13.081583000000137,
+      "p95": 14.253750000001673,
+      "max": 14.253750000001673,
+      "budget": 500,
+      "pass": true
+    },
+    "reduce100TasksMs": {
+      "samples": [
+        0.2580830000001697,
+        0.0782919999992373,
+        0.10754199999973935,
+        0.05875000000014552,
+        0.05570900000020629
+      ],
+      "p50": 0.0782919999992373,
+      "p95": 0.2580830000001697,
+      "max": 0.2580830000001697,
+      "budget": 10,
+      "pass": true
+    },
+    "projection1000Ms": {
+      "samples": [
+        1.1390419999997903,
+        3.0700409999999465,
+        2.382584000000861,
+        3.243624999999156,
+        1.7616670000024897
+      ],
+      "p50": 2.382584000000861,
+      "p95": 3.243624999999156,
+      "max": 3.243624999999156,
+      "budget": 200,
+      "pass": true
+    },
+    "cycles100Ms": {
+      "samples": [
+        0.018291999999746622,
+        0.06254100000023755,
+        0.07512499999938882,
+        0.04904200000055425,
+        0.0488340000010794
+      ],
+      "p50": 0.04904200000055425,
+      "p95": 0.07512499999938882,
+      "max": 0.07512499999938882,
+      "budget": 1000,
+      "pass": true
+    },
+    "contextSummary1000Ms": {
+      "samples": [
+        0.024130840000007082,
+        0.06858417999999801,
+        0.06479749999998603,
+        0.06148833999999624,
+        0.060661679999975605
+      ],
+      "p50": 0.06148833999999624,
+      "p95": 0.06858417999999801,
+      "max": 0.06858417999999801,
+      "budget": 200,
+      "pass": true
+    },
+    "contextBytes": {
+      "samples": [
+        473,
+        473,
+        473,
+        473,
+        473
+      ],
+      "p50": 473,
+      "p95": 473,
+      "max": 473,
+      "budget": 8192,
+      "pass": true
+    },
+    "extraHandles": {
+      "samples": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "p50": 0,
+      "p95": 0,
+      "max": 0,
+      "budget": 0,
+      "pass": true
+    },
+    "rssDeltaBytes": {
+      "samples": [
+        5783552,
+        5963776,
+        688128,
+        851968,
+        655360
+      ],
+      "p50": 851968,
+      "p95": 5963776,
+      "max": 5963776,
+      "pass": true
+    }
+  },
+  "idle": {
+    "durationMs": 60000.462958000004,
+    "modelRequests": 0,
+    "workers": 0,
+    "pollingCycles": 0,
+    "extraHandles": 0,
+    "rssDeltaBytes": -819200
+  },
+  "defaultChatTokens": {
+    "tokenizer": "fixed-4-char-estimate",
+    "payloadPath": "docs/acceptance/2026-12-21-h7-02/chat-plan/payload.jsonl",
+    "sampleCount": 5,
+    "maxSystemPromptTokens": 538,
+    "maxWorkflowSectionTokens": 54,
+    "maxTotalTokens": 548,
+    "targetExtraTokens": 300,
+    "samples": [
+      {
+        "prompt": "hello, explain idempotency",
+        "systemPromptBytes": 2036,
+        "systemPromptTokensEstimate": 509,
+        "workflowSection": "Available workflows: bug-fix (managed), chat (direct), feature (managed), investigation (managed), performance (managed), refactoring (managed), review (managed), translate (direct); 1 more; query workflow catalog",
+        "workflowSectionBytes": 213,
+        "workflowSectionTokensEstimate": 54,
+        "totalTokensEstimate": 516
+      },
+      {
+        "prompt": "translate this paragraph into Chinese",
+        "systemPromptBytes": 2150,
+        "systemPromptTokensEstimate": 538,
+        "workflowSection": "Available workflows: bug-fix (managed), chat (direct), feature (managed), investigation (managed), performance (managed), refactoring (managed), review (managed), translate (direct); 1 more; query workflow catalog",
+        "workflowSectionBytes": 213,
+        "workflowSectionTokensEstimate": 54,
+        "totalTokensEstimate": 548
+      },
+      {
+        "prompt": "translate this note",
+        "systemPromptBytes": 2148,
+        "systemPromptTokensEstimate": 537,
+        "workflowSection": "Available workflows: bug-fix (managed), chat (direct), feature (managed), investigation (managed), performance (managed), refactoring (managed), review (managed), translate (direct); 1 more; query workflow catalog",
+        "workflowSectionBytes": 213,
+        "workflowSectionTokensEstimate": 54,
+        "totalTokensEstimate": 542
+      },
+      {
+        "prompt": "analyze idempotency without editing",
+        "systemPromptBytes": 1872,
+        "systemPromptTokensEstimate": 468,
+        "workflowSection": "",
+        "workflowSectionBytes": 0,
+        "workflowSectionTokensEstimate": 0,
+        "totalTokensEstimate": 477
+      },
+      {
+        "prompt": "hello again",
+        "systemPromptBytes": 2036,
+        "systemPromptTokensEstimate": 509,
+        "workflowSection": "Available workflows: bug-fix (managed), chat (direct), feature (managed), investigation (managed), performance (managed), refactoring (managed), review (managed), translate (direct); 1 more; query workflow catalog",
+        "workflowSectionBytes": 213,
+        "workflowSectionTokensEstimate": 54,
+        "totalTokensEstimate": 512
+      }
+    ]
+  },
+  "runtimeBaseline": {
+    "baseline": {
+      "name": "H0 @jackice/pi-subagents 0.2.2",
+      "commit": "0612282a7f5bca919af2f96ac4ba226ef1490f87",
+      "path": "/Users/jackice/dev/src/github.com/jackice/.h7-runtime-baseline-022",
+      "readyMedianMs": 411.30954100000235,
+      "readyP95Ms": 458.59562500000015,
+      "rss": {
+        "samples": [
+          190857216,
+          190889984,
+          195395584,
+          201326592,
+          194985984,
+          195018752,
+          198000640,
+          202031104,
+          202047488,
+          202047488
+        ],
+        "p50": 195395584,
+        "p95": 202047488,
+        "max": 202047488
+      },
+      "leasesAfter5s": 0,
+      "handles": [
+        "PipeWrap",
+        "PipeWrap",
+        "PipeWrap"
+      ],
+      "process": {
+        "realSec": 68.72,
+        "userSec": 41.76,
+        "sysSec": 10.42,
+        "maxRssBytes": 202997760
+      }
+    },
+    "current": {
+      "name": "candidate @jackice/pi-subagents",
+      "commit": "0e26e9c2230ffffd7504f5791fd94cb3df3b94a6",
+      "path": "/Users/jackice/dev/src/github.com/jackice/pi-subagents",
+      "readyMedianMs": 435.5449159999989,
+      "readyP95Ms": 462.41920799999934,
+      "rss": {
+        "samples": [
+          188448768,
+          188678144,
+          195297280,
+          199098368,
+          192610304,
+          194527232,
+          202326016,
+          202342400,
+          202358784,
+          202375168
+        ],
+        "p50": 195297280,
+        "p95": 202375168,
+        "max": 202375168
+      },
+      "leasesAfter5s": 0,
+      "handles": [
+        "PipeWrap",
+        "PipeWrap",
+        "PipeWrap"
+      ],
+      "process": {
+        "realSec": 73.33,
+        "userSec": 42.35,
+        "sysSec": 10.72,
+        "maxRssBytes": 206716928
+      }
+    },
+    "comparison": {
+      "p95Regression": 0.00833759153284375,
+      "medianRegression": 0.058922472211740955,
+      "rssMaxRegression": 0.001621796951021732,
+      "rssP50Regression": -0.0005031024652020795
+    },
+    "checks": {
+      "baselineRuns": true,
+      "currentRuns": true,
+      "leasesReleased": true,
+      "p95Within10Pct": true,
+      "medianWithin10Pct": true,
+      "rssMaxWithin10Pct": true,
+      "rssP50Within10Pct": true
+    }
+  },
+  "checks": {
+    "pairsComplete": true,
+    "coldStartP95Within50ms": true,
+    "allCoreMetricsPass": true,
+    "idleZeroModelRequests": true,
+    "idleZeroWorkers": true,
+    "idleZeroPolling": true,
+    "idleExtraHandlesZero": true,
+    "idleRssWithin10MiB": true,
+    "chatPayloadSamplesPresent": true,
+    "defaultChatExtraTokensWithin300": true,
+    "runtimeBaselinePresent": true,
+    "runtimeTaskP95Within10Pct": true,
+    "runtimeRssWithin10Pct": true
+  },
+  "allPassed": true
+}

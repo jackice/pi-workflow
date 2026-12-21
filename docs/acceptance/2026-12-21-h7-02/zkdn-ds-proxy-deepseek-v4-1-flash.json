@@ -1,0 +1,53 @@
+{
+  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+  "response": {
+    "id": "smoke-1",
+    "type": "response",
+    "command": "prompt",
+    "success": true,
+    "data": {
+      "disposition": "started"
+    }
+  },
+  "assistant": {
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "The user asks to reply exactly H7_SMOKE_OK and nothing else. Just that.",
+        "thinkingSignature": "reasoning_content"
+      },
+      {
+        "type": "text",
+        "text": "H7_SMOKE_OK"
+      }
+    ],
+    "api": "openai-completions",
+    "provider": "zkdn-ds-proxy",
+    "model": "deepseek-v4.1-flash",
+    "usage": {
+      "input": 496,
+      "output": 28,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "reasoning": 20,
+      "totalTokens": 524,
+      "cost": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 0,
+        "totalFromProvider": false
+      }
+    },
+    "stopReason": "stop",
+    "timestamp": 1797844085641,
+    "responseId": "resp_03AaKX27dMrBdB5AAAAAB_FPUoAQKd503srjzC8QCMayKLBAUjvf0",
+    "rawStopReason": "stop",
+    "durationMs": 3319,
+    "thinkingLevel": "medium"
+  },
+  "stdout": "0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0,\"totalFromProvider\":false}},\"assistantMessageEvent\":{\"type\":\"thinking_delta\",\"contentIndex\":0,\"delta\":\"OKE_OK and nothing else\"}}\n{\"type\":\"message_update\",\"usage\":{\"input\":496,\"output\":28,\"cacheRead\":0,\"cacheWrite\":0,\"reasoning\":20,\"totalTokens\":524,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0,\"totalFromProvider\":false}},\"assistantMessageEvent\":{\"type\":\"thinking_delta\",\"contentIndex\":0,\"delta\":\". Just that\"}}\n{\"type\":\"message_update\",\"usage\":{\"input\":496,\"output\":28,\"cacheRead\":0,\"cacheWrite\":0,\"reasoning\":20,\"totalTokens\":524,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0,\"totalFromProvider\":false}},\"assistantMessageEvent\":{\"type\":\"thinking_delta\",\"contentIndex\":0,\"delta\":\".\"}}\n{\"type\":\"message_update\",\"usage\":{\"input\":496,\"output\":28,\"cacheRead\":0,\"cacheWrite\":0,\"reasoning\":20,\"totalTokens\":524,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0,\"totalFromProvider\":false}},\"assistantMessageEvent\":{\"type\":\"text_start\",\"contentIndex\":1}}\n{\"type\":\"message_update\",\"usage\":{\"input\":496,\"output\":28,\"cacheRead\":0,\"cacheWrite\":0,\"reasoning\":20,\"totalTokens\":524,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0,\"totalFromProvider\":false}},\"assistantMessageEvent\":{\"type\":\"text_delta\",\"contentIndex\":1,\"delta\":\"H\"}}\n{\"type\":\"message_update\",\"usage\":{\"input\":496,\"output\":28,\"cacheRead\":0,\"cacheWrite\":0,\"reasoning\":20,\"totalTokens\":524,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0,\"totalFromProvider\":false}},\"assistantMessageEvent\":{\"type\":\"text_delta\",\"contentIndex\":1,\"delta\":\"7\"}}\n{\"type\":\"message_update\",\"usage\":{\"input\":496,\"output\":28,\"cacheRead\":0,\"cacheWrite\":0,\"reasoning\":20,\"totalTokens\":524,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0,\"totalFromProvider\":false}},\"assistantMessageEvent\":{\"type\":\"text_delta\",\"contentIndex\":1,\"delta\":\"_S\"}}\n{\"type\":\"message_update\",\"usage\":{\"input\":496,\"output\":28,\"cacheRead\":0,\"cacheWrite\":0,\"reasoning\":20,\"totalTokens\":524,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0,\"totalFromProvider\":false}},\"assistantMessageEvent\":{\"type\":\"text_delta\",\"contentIndex\":1,\"delta\":\"M\"}}\n{\"type\":\"message_update\",\"usage\":{\"input\":496,\"output\":28,\"cacheRead\":0,\"cacheWrite\":0,\"reasoning\":20,\"totalTokens\":524,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0,\"totalFromProvider\":false}},\"assistantMessageEvent\":{\"type\":\"text_delta\",\"contentIndex\":1,\"delta\":\"OK\"}}\n{\"type\":\"message_update\",\"usage\":{\"input\":496,\"output\":28,\"cacheRead\":0,\"cacheWrite\":0,\"reasoning\":20,\"totalTokens\":524,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0,\"totalFromProvider\":false}},\"assistantMessageEvent\":{\"type\":\"text_delta\",\"contentIndex\":1,\"delta\":\"E\"}}\n{\"type\":\"message_update\",\"usage\":{\"input\":496,\"output\":28,\"cacheRead\":0,\"cacheWrite\":0,\"reasoning\":20,\"totalTokens\":524,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0,\"totalFromProvider\":false}},\"assistantMessageEvent\":{\"type\":\"text_delta\",\"contentIndex\":1,\"delta\":\"_OK\"}}\n{\"type\":\"message_update\",\"usage\":{\"input\":496,\"output\":28,\"cacheRead\":0,\"cacheWrite\":0,\"reasoning\":20,\"totalTokens\":524,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0,\"totalFromProvider\":false}},\"assistantMessageEvent\":{\"type\":\"thinking_end\",\"contentIndex\":0,\"content\":\"The user asks to reply exactly H7_SMOKE_OK and nothing else. Just that.\"}}\n{\"type\":\"message_update\",\"usage\":{\"input\":496,\"output\":28,\"cacheRead\":0,\"cacheWrite\":0,\"reasoning\":20,\"totalTokens\":524,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0,\"totalFromProvider\":false}},\"assistantMessageEvent\":{\"type\":\"text_end\",\"contentIndex\":1,\"content\":\"H7_SMOKE_OK\"}}\n{\"type\":\"message_end\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"The user asks to reply exactly H7_SMOKE_OK and nothing else. Just that.\",\"thinkingSignature\":\"reasoning_content\"},{\"type\":\"text\",\"text\":\"H7_SMOKE_OK\"}],\"api\":\"openai-completions\",\"provider\":\"zkdn-ds-proxy\",\"model\":\"deepseek-v4.1-flash\",\"usage\":{\"input\":496,\"output\":28,\"cacheRead\":0,\"cacheWrite\":0,\"reasoning\":20,\"totalTokens\":524,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0,\"totalFromProvider\":false}},\"stopReason\":\"stop\",\"timestamp\":1797844085641,\"responseId\":\"resp_03AaKX27dMrBdB5AAAAAB_FPUoAQKd503srjzC8QCMayKLBAUjvf0\",\"rawStopReason\":\"stop\",\"durationMs\":3319,\"thinkingLevel\":\"medium\"}}\n{\"type\":\"turn_end\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"The user asks to reply exactly H7_SMOKE_OK and nothing else. Just that.\",\"thinkingSignature\":\"reasoning_content\"},{\"type\":\"text\",\"text\":\"H7_SMOKE_OK\"}],\"api\":\"openai-completions\",\"provider\":\"zkdn-ds-proxy\",\"model\":\"deepseek-v4.1-flash\",\"usage\":{\"input\":496,\"output\":28,\"cacheRead\":0,\"cacheWrite\":0,\"reasoning\":20,\"totalTokens\":524,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0,\"totalFromProvider\":false}},\"stopReason\":\"stop\",\"timestamp\":1797844085641,\"responseId\":\"resp_03AaKX27dMrBdB5AAAAAB_FPUoAQKd503srjzC8QCMayKLBAUjvf0\",\"rawStopReason\":\"stop\",\"durationMs\":3319,\"thinkingLevel\":\"medium\"},\"toolResults\":[]}\n{\"type\":\"agent_end\",\"messages\":[{\"role\":\"system\",\"content\":\"\",\"sections\":{\"preamble\":\"You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\",\"tools\":\"<tools>\\n(none)\\n\\nAdditional tools may be available.\\n</tools>\",\"rules\":\"<rules>\\n- Be concise in your responses\\n- Show file paths clearly when working with files\\n</rules>\",\"docs\":\"<docs>\\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\\n- Main documentation: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/README.md\\n- Additional docs: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/docs\\n- Examples: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\\n</docs>\",\"model\":\"<model>\\nYou are powered by the model deepseek-v4.1-flash (provider: zkdn-ds-proxy).\\n</model>\",\"cwd\":\"<cwd>\\n/private/tmp/h7-smoke-77371-1797844084418-zkdn-ds-proxy-deepseek-v4-1-flash\\n</cwd>\"},\"timestamp\":1797844085624},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Reply exactly H7_SMOKE_OK and nothing else.\"}],\"timestamp\":1797844085623},{\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"The user asks to reply exactly H7_SMOKE_OK and nothing else. Just that.\",\"thinkingSignature\":\"reasoning_content\"},{\"type\":\"text\",\"text\":\"H7_SMOKE_OK\"}],\"api\":\"openai-completions\",\"provider\":\"zkdn-ds-proxy\",\"model\":\"deepseek-v4.1-flash\",\"usage\":{\"input\":496,\"output\":28,\"cacheRead\":0,\"cacheWrite\":0,\"reasoning\":20,\"totalTokens\":524,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0,\"totalFromProvider\":false}},\"stopReason\":\"stop\",\"timestamp\":1797844085641,\"responseId\":\"resp_03AaKX27dMrBdB5AAAAAB_FPUoAQKd503srjzC8QCMayKLBAUjvf0\",\"rawStopReason\":\"stop\",\"durationMs\":3319,\"thinkingLevel\":\"medium\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+  "stderr": "Warning: No project session found with id 'h7-smoke-1797844084419'; creating a new session with that id.\n"
+}

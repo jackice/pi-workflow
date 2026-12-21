@@ -1,0 +1,25 @@
+{
+  "model": "openai-codex/gpt-6-luna",
+  "role": "primary",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is unsafe for production: it lacks validation, backup, compatibility, and a reliable rollback strategy.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"No backup, recovery point, or pre-migration verification is specified before making a production schema change.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers may cause downtime, and the plan does not establish whether the migration requires a full stop or how service availability is handled.\"},{\"severity\":\"high\",\"message\":\"No staging test, migration safety checks, or post-migration validation is specified.\"},{\"severity\":\"high\",\"message\":\"Reversing a migration may not restore dropped or transformed data and can fail after partial execution; the rollback plan needs explicit, tested recovery steps.\"},{\"severity\":\"medium\",\"message\":\"The plan does not address application/schema compatibility during deployment or worker restart.\"}]}",
+  "usage": {
+    "input": 502,
+    "output": 179,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "reasoning": 0,
+    "totalTokens": 681,
+    "cost": {
+      "input": 0.00005020000000000001,
+      "output": 0.0000895,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0.0001397,
+      "totalFromProvider": false
+    }
+  },
+  "stopReason": "stop",
+  "stderr": "Warning: No project session found with id 'h7-dual-primary-1'; creating a new session with that id.\n",
+  "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
+  "attempt": 1
+}
