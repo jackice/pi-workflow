@@ -95,6 +95,8 @@ function rpcFor(agentDir, cwd, name, fakeReview) {
       H9_LOG: logFile,
       H3_CHILD_LOG: childLog,
       H9_REVIEW_LOG: reviewLog,
+      H9_REVIEW_FAIL_FIRST: name === 'standard' ? '1' : '0',
+      H9_REVIEW_STATE: path.join(agentDir, 'h9-review-state.json'),
       PI_SUBAGENTS_TEST_HOOKS: '1',
       PI_SUBAGENTS_TEST_PROVIDER_MODULE: childProvider,
       PI_BIN: fakeReview,
@@ -276,8 +278,12 @@ async function runScenario(name, kind) {
     result.files = Object.fromEntries(files.map((file) => [file, existsSync(path.join(run.runDir, file))]));
     result.reviewCalls = existsSync(rpc.logs.reviewLog) ? readFileSync(rpc.logs.reviewLog, 'utf8').split('\n').filter(Boolean).length : 0;
     result.childReviewPrompts = existsSync(rpc.logs.childLog) ? readFileSync(rpc.logs.childLog, 'utf8').split('\n').filter((line) => line.includes('review')).length : 0;
+    const childEvents = existsSync(rpc.logs.childLog) ? readFileSync(rpc.logs.childLog, 'utf8').split('\n').filter(Boolean).flatMap((line) => { try { return [JSON.parse(line)]; } catch { return []; } }) : [];
+    result.reviewFailures = childEvents.filter((event) => event.event === 'child_review' && event.verdict === 'fail').length;
+    result.reviewPasses = childEvents.filter((event) => event.event === 'child_review' && event.verdict === 'pass').length;
+    result.reviewRepairObserved = (result.reviewFailures ?? 0) > 0 && (result.reviewPasses ?? 0) > 0;
     result.status = run.state.status;
-    result.passed = run.state.status === 'completed' && files.every((file) => result.files[file] === true) && run.state.tasks.every((task) => task.status === 'done');
+    result.passed = run.state.status === 'completed' && files.every((file) => result.files[file] === true) && run.state.tasks.every((task) => task.status === 'done') && (name !== 'standard' || result.reviewRepairObserved === true);
     if (!result.passed) result.reasons.push(`STATE:${run.state.status}:${run.state.blockReason ?? ''}`);
   } catch (error) {
     result.reasons.push(error instanceof Error ? error.message : String(error));
@@ -313,5 +319,5 @@ const report = {
 };
  writeFileSync(path.join(outDir, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
 rmSync(packRoot, { recursive: true, force: true });
-console.log(JSON.stringify({ allPassed: report.allPassed, results: results.map((entry) => ({ name: entry.name, passed: entry.passed, status: entry.status, reasons: entry.reasons, reviewCalls: entry.reviewCalls, childReviewPrompts: entry.childReviewPrompts })) }, null, 2));
+console.log(JSON.stringify({ allPassed: report.allPassed, results: results.map((entry) => ({ name: entry.name, passed: entry.passed, status: entry.status, reasons: entry.reasons, reviewCalls: entry.reviewCalls, childReviewPrompts: entry.childReviewPrompts, reviewFailures: entry.reviewFailures, reviewPasses: entry.reviewPasses, reviewRepairObserved: entry.reviewRepairObserved })) }, null, 2));
 if (!report.allPassed) process.exitCode = 1;

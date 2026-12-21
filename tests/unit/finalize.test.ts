@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -22,6 +22,21 @@ test('[H3-04] finalize retains workspace, closes owner and replays without dupli
     assert.deepEqual(second.report, first.report);
     assert.equal(retained, 1);
     assert.equal(owners, 1);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('[H7-07] forged or stale finalize receipt is rejected without side effects', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'finalize-forged-'));
+  try {
+    const forged = { version: 1, report: { version: 1, schema: 'delivery-report@1', digest: '0'.repeat(64), runId: 'run-1', tasks: ['t1'], checksDigest: digest('c'), reviewDigest: digest('d'), snapshot: { ref: 'snap', digest: digest('e') }, changedPaths: ['calc.js'], retained: true }, retained: true, ownerClosed: true };
+    writeFileSync(path.join(dir, 'delivery-receipt.json'), `${JSON.stringify(forged)}\n`);
+    let retained = 0; let owners = 0;
+    await assert.rejects(finalizeManaged({ runDir: dir, report: report(), ports: { async retainWorkspace() { retained += 1; return { state: 'closed' as const }; }, async closeOwner() { owners += 1; } } }), /FINALIZE_RECEIPT_MISMATCH/u);
+    assert.equal(retained, 0);
+    assert.equal(owners, 0);
+    assert.equal(readFileSync(path.join(dir, 'delivery-receipt.json'), 'utf8'), `${JSON.stringify(forged)}\n`);
+    writeFileSync(path.join(dir, 'delivery-receipt.json'), '{bad');
+    await assert.rejects(finalizeManaged({ runDir: dir, report: report(), ports: { async retainWorkspace() { return { state: 'closed' as const }; }, async closeOwner() {} } }), /FINALIZE_RECEIPT_INVALID/u);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

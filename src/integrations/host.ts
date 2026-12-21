@@ -343,6 +343,7 @@ function text(value: string, details: unknown = null, isError = false) {
 
 export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
   const state: WorkflowHostState = { generation: 0, approvals: [] };
+  let hostTaskDepth = 0;
   const draftsFile = (runDir: string): string => path.join(runDir, 'drafts.json');
   const persistDrafts = (): void => {
     const runDir = state.controller?.runDir;
@@ -604,6 +605,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
 
   const executeHostTask = async (ctx: HostContext, agent: string, task: string, name: string): Promise<HostTaskOutcome> => {
     if (ctx.executeTool === undefined) throw new Error('NESTED_TASK_UNAVAILABLE');
+    hostTaskDepth += 1;
+    try {
     const run = async () => ctx.executeTool!('task', {
       action: 'run', goal: task.slice(0, 1024), mode: 'foreground', tasks: [{ agent, task, name }],
       ...(state.runtime?.workspace === undefined ? {} : { workspaceRef: { ...state.runtime.workspace.ref } }),
@@ -625,6 +628,9 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       ...(typeof reference?.runId === 'string' && typeof reference?.attemptId === 'string' ? { ref: { runId: reference.runId, attemptId: reference.attemptId } } : {}),
       cleanup: first?.outcome?.result?.cleanup === 'confirmed' ? 'confirmed' : 'unknown',
     };
+    } finally {
+      hostTaskDepth -= 1;
+    }
   };
   const create = async (input: { goal: string; plan: boolean; playbookId?: string; modeOverride?: 'coding' | 'writing' | 'plan'; riskOverride?: Risk }, ctx: HostContext): Promise<WorkflowRun> => {
     const basePlaybookId = input.plan ? deps.planPlaybookId : (input.playbookId ?? deps.defaultPlaybookId);
@@ -1520,12 +1526,11 @@ Managed workflow activated. Available workflows: ${catalog}`,
     if (run.mode === 'coding' && NATIVE_WRITE_TOOLS.includes(payload.toolName)) {
       return block('CODING_NATIVE_WRITE_BLOCKED: coding writes must go through managed Task/SDD');
     }
-    const taskAgents = (payload.input as { tasks?: Array<{ agent?: unknown }> } | undefined)?.tasks;
-    const readOnlyTask = Array.isArray(taskAgents) && taskAgents.length > 0 && taskAgents.every((entry) => typeof entry?.agent === 'string' && readOnlyTaskAgent(deps.agentDir, ctx?.cwd, entry.agent));
-    if (deps.enforceProductionGates === true && run.mode === 'coding' && payload.toolName === 'task' && state.sddActive !== true && !readOnlyTask) {
+    const internalTask = state.sddActive === true || hostTaskDepth > 0;
+    if (deps.enforceProductionGates === true && run.mode === 'coding' && payload.toolName === 'task' && !internalTask) {
       return block('CODING_TASK_REQUIRES_STAGE_LOOP: coding Task must run inside managed task-loop');
     }
-    if (run.mode === 'coding' && payload.toolName === 'task' && state.sddActive !== true && !(deps.enforceProductionGates === true && readOnlyTask)) {
+    if (run.mode === 'coding' && payload.toolName === 'task' && state.sddActive !== true && hostTaskDepth === 0) {
       if (state.runtime?.workspace === undefined) return block('RUNTIME_WORKSPACE_REQUIRED: managed workspace runtime is not attached');
       if (run.status !== 'running') return block(`TASK_REQUIRES_RUNNING: coding Task is only allowed while run is running (${run.status})`);
       if (run.risk === 'complex') {
@@ -1543,8 +1548,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
       }
       payload.input.workspaceRef = { ...state.runtime.workspace.ref };
     }
-    if (payload.toolName === 'task' && readOnlyTask && deps.enforceProductionGates === true && run.mode === 'coding' && run.status === 'running') return undefined;
-    if (state.sddActive === true && payload.toolName === 'task') return undefined;
+    if (payload.toolName === 'task' && internalTask) return undefined;
     if (state.fanout !== undefined && payload.toolName === 'task') {
       const tasks = (payload.input as { tasks?: Array<{ agent?: string }> } | undefined)?.tasks;
       if (Array.isArray(tasks) && tasks.length > 0 && tasks.every((entry) => typeof entry.agent === 'string' && readOnlyTaskAgent(deps.agentDir, ctx?.cwd, entry.agent))) return undefined;

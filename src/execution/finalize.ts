@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { finalizeDelivery, type DeliveryInput, type DeliveryReport } from './delivery.ts';
+import { buildDeliveryReport, finalizeDelivery, type DeliveryInput, type DeliveryReport } from './delivery.ts';
+import { canonicalJson } from '../core/digest.ts';
 
 export interface FinalizeManagedPorts {
   retainWorkspace(input: { workspaceId: string; generation: number }): Promise<{ state: 'closed' | 'unknown' }>;
@@ -23,8 +24,18 @@ export async function finalizeManaged(input: {
   const file = path.join(input.runDir, 'delivery-receipt.json');
   const { atomicWriteFile } = await import('../storage/atomic.ts');
   const write = (receipt: FinalizeReceipt) => atomicWriteFile(file, `${JSON.stringify(receipt, null, 2)}\n`);
+  const expectedReport = buildDeliveryReport(input.report);
   if (existsSync(file)) {
-    const receipt = JSON.parse(readFileSync(file, 'utf8')) as FinalizeReceipt;
+    let receipt: FinalizeReceipt;
+    try {
+      receipt = JSON.parse(readFileSync(file, 'utf8')) as FinalizeReceipt;
+    } catch {
+      throw new Error('FINALIZE_RECEIPT_INVALID');
+    }
+    if (receipt?.version !== 1 || typeof receipt.retained !== 'boolean' || typeof receipt.ownerClosed !== 'boolean' || receipt.report === null || typeof receipt.report !== 'object'
+      || canonicalJson(receipt.report) !== canonicalJson(expectedReport)) {
+      throw new Error('FINALIZE_RECEIPT_MISMATCH');
+    }
     if (receipt.retained && !receipt.ownerClosed) {
       await input.ports.closeOwner();
       const closed = { ...receipt, ownerClosed: true };

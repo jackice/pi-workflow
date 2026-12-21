@@ -221,12 +221,13 @@ test('[Convergence] corrupt finalize receipt cancels without success', async () 
     await settle(env);
     const runsRoot = path.join(agentDir, 'workflows', 'v2', 'runs');
     const runDir = path.join(runsRoot, readdirSync(runsRoot)[0] as string);
-    writeFileSync(path.join(runDir, 'delivery-receipt.json'), '{bad');
+    const forged = { version: 1, report: { version: 1, schema: 'delivery-report@1', digest: '0'.repeat(64), runId: 'forged', tasks: ['t1'], checksDigest: 'a'.repeat(64), reviewDigest: 'b'.repeat(64), snapshot: { ref: 'old', digest: 'c'.repeat(64) }, changedPaths: [], retained: true }, retained: true, ownerClosed: true };
+    writeFileSync(path.join(runDir, 'delivery-receipt.json'), `${JSON.stringify(forged)}\n`);
     await runTool(env, 'adv2', { action: 'advance' });
     await settle(env);
     const done = await statusOf(env);
     assert.equal(done.run?.status, 'cancelled', JSON.stringify(done));
-    assert.equal(readFileSync(path.join(runDir, 'delivery-receipt.json'), 'utf8'), '{bad');
+    assert.equal(readFileSync(path.join(runDir, 'delivery-receipt.json'), 'utf8'), `${JSON.stringify(forged)}\n`);
   } finally {
     rmSync(root, { recursive: true, force: true });
     rmSync(agentDir, { recursive: true, force: true });
