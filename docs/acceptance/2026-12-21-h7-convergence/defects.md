@@ -21,3 +21,8 @@
 | C-15 | P1 | Writing 完整路径/非 Git evidence 与回归测试依赖真实端口；写入前 scope/plan 规则待统一 | §9.2/§5；H2/H5 | 写路径统一 Gate；非 Git 只读/文本路径不伪造 Git | resolved（待独立复核） |
 | C-16 | P2 | `sdd-host` 持久化证据缺 definition 导致 gatePhase 误判、`assertionFailure` 丢失 | §9.2；H3 | 证据统一含 definition/report/regression 字段 | open |
 | C-17 | P2 | HC09 仅测 Pi 1.9.1；HC02 旧 attemptId 拒绝缺失；dual-pass 等证据仍 workflowLoaded:false；A23 负向场景不足 | HC02/HC09/A23/A32 | 按固定清单补负测或经批准 deferred | open |
+
+## 范围边界与外部证据绑定
+
+- C-04：本轮关闭条件为 entry 使用真实 scope/短计划/Spec/Plan 审批摘要、所有必填入口校验、复杂变体支持；`reproduction`/`alternative`/`equivalence`/`performance` entry evidence 通过 ApprovalStore 审批与内容摘要绑定，performance 强制 actual 与 target 校验。§9.2.2 的真实 `EquivalenceBinding`/`BenchmarkBinding` 与行为基线/基准采样由 H4-01/A24/H7-02 承接，不在本轮收敛 Exit 范围。
+- C-14 外部 Gate 证据：`pi-approval-gate` commit `bb4af819f42e4bc11cdc6d7687595b90a377e900`（`@jackice/pi-approval-gate@0.2.3`）运行 `npm test`，10 test files / 140 tests / 140 passed / 0 failed；覆盖 HC01 双 bash 入口 lease busy、approval-in-flight cross reload、pending/running/unknown cleanup busy、reload lease 与 corrupt state。绑定文件见 `docs/acceptance/2026-12-21-h7-convergence/gate-activity-evidence.json`（含 index.ts、execution-activity.ts、两份测试与 test output 的 SHA-256）。

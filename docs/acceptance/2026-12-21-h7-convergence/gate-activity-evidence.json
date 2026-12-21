@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "schema": "gate-activity-external-evidence@1",
+  "repository": "git@github.com:jackice/pi-approval-gate.git",
+  "commit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
+  "package": "@jackice/pi-approval-gate@0.2.3",
+  "command": "npm test",
+  "result": {
+    "testFiles": 10,
+    "tests": 140,
+    "passed": 140,
+    "failed": 0
+  },
+  "covers": [
+    "HC01/extension-activity: blocks both bash entries while quiescence lease active",
+    "HC01/extension-activity: approval-in-flight user_bash busy across reload",
+    "HC01/execution-activity: pending/running busy and unknown cleanup busy",
+    "HC01/execution-activity: reload active lease persistence and exact token release",
+    "HC01/execution-activity: corrupt state fail-closed"
+  ],
+  "files": {
+    "index.ts": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "src/execution-activity.ts": "92eb780529a0061c00f9c828a41243b16355a5937bd9b4f59d353d93eafd9a78",
+    "tests/execution-activity.test.ts": "3bdd063a0012418321c0a5addb2b8ab4691649bb16a4be00aedad67c037ce2a1",
+    "tests/extension-activity.test.ts": "b49127a69e2ff19d45f7daa9bfd8616d6ed05d5972412f40f32fa0076d787a4d",
+    "gate-activity-test-output.txt": "d6ac11d81ca4971fd3f8d635fb592f72de4600c82809f8a4460f7196cc449787"
+  }
+}
