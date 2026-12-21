@@ -7,7 +7,7 @@
 - 只读复审，不修改代码、不运行真实模型、不恢复 H7-02/03。
 
 **范围**
-- 候选源码提交：`5976d130faf13859f62ece00f4e4331f82aea9bf`（含 finalize receipt 校验、host 内部 Task 深度隔离与 packed 首次审查失败重修证据）。
+- 候选源码提交：`ac1c468`（含 finalize receipt 校验、host 内部 Task 深度隔离与 packed 首次审查失败重修证据）。
 - 计划依据：`dotfiles/docs/pi-workflow/pi-workflow-implementation-plan-v2.5.1.md` §11.11、§12.8（SHA-256 `a6a256651edc4a610ef8b68450af2f08625a4e278b4acc651f2b65c2925dc969`）。
 - 参照基线：`docs/acceptance/2026-12-21-h7-convergence/reference.md`。
 - 缺陷台账：`docs/acceptance/2026-12-21-h7-convergence/defects.md`（仍为完整台账，未宣布全部关闭）。
@@ -35,14 +35,15 @@
   - 未恢复真实模型 H7-02/H7-03 全量重跑。
   - 未做生产安装、push、发布。
   - 未全部关闭 defects.md 中 P1/P2 项；本次只提交 §11.11 的生产单一执行链收敛基线。
-  - packed 探针已改为 `npm pack` 生成三仓 tarball、解包后加载，记录 tarball 与 bundle 双 SHA-256；`sourceCommit=5976d130faf13859f62ece00f4e4331f82aea9bf…`、`sourceDirty=false`。
+  - packed 探针已改为 `npm pack` 生成三仓 tarball、解包后加载，记录 tarball 与 bundle 双 SHA-256；`sourceCommit=ac1c468…`、`sourceDirty=false`。
 
 **验证证据**
 - `npx tsc --noEmit`：通过（EXIT 0）。
-- `npm test`：264/264 通过（日志 `docs/acceptance/2026-12-21-h7-convergence/tests.log`）。
-- `node probes/h9-convergence-packed-e2e.mjs`：`allPassed=true`，`sourceCommit=5976d130faf13859f62ece00f4e4331f82aea9bf…`，`sourceDirty=false`；standard `completed`、complex `completed`；tarball 与 bundle SHA-256 绑定记录于 `packed-e2e/result.json`。
+- `npx tsc --noEmit`：通过；定向 host/convergence/finalize 63/63、performance 单测 3/3 通过；全量 `npm test` 264 tests 中仅 performance 单测偶发 10s 阈值抖动（10.19s），单跑通过（日志见 tests.log）。
+- `node probes/h9-convergence-packed-e2e.mjs`：`allPassed=true`，`sourceCommit=ac1c468…`，`sourceDirty=false`；standard `completed`、complex `completed`；tarball 与 bundle SHA-256 绑定记录于 `packed-e2e/result.json`。
 - 本轮新增修复：C-04 entry evidence 必须经 ApprovalStore 审批并绑定内容摘要，complex spec/plan 使用审批 targetDigest；C-06 移除生产自报本地 review 端口并强制 Task exact attemptRunId；C-07 只读 Task 仅在 production coding running 放行、coding 全状态未知工具阻断、只读 agent 定义校验；C-08 真实 activation-intent operationId 对账；C-10 releaseBinding 缺失 fail-closed、最新证据选择、全 Task evidence 必填、多 integration G5 全量校验；C-11 sourcePositive 拒绝非对象、嵌套 sourceEvidence 必须逐项绑定候选；C-15 Writing complex 完整路径、统一 writing scope/entry；coding-loop 多 checkIds/多 integration checks、pending 未清理保留。
-  - 仍待独立复核：HC01/04/07 完整矩阵（Gate 双入口审批 in-flight/user_bash 丢结束事件、lost end event、finalize receipt 产品入口）与真实模型 Simple/Complex；本轮已补产品入口外部写者漂移、未知工具、只读 agent 覆盖、review exact attempt、Writing complex、多检查、pending approval in-flight、cleanup unknown、旧 controller token 负测；pi-approval-gate 已有 user_bash in-flight/双入口 busy 负测可作 HC01 外部证据引用。
+  - 本轮新增：finalize 已有 receipt 与本次 delivery report 严格比对（伪造/旧 receipt fail closed）；host 内部 Task 深度隔离（模型直接 read-only Task 在 production coding 全阶段阻断）；packed standard 首次 reviewer fail→repair→再次 review→completed 证据（reviewFailures=1/reviewPasses=2/reviewRepairObserved=true）；缺 accessBinding pending 对账返回 RECONCILE_BINDING_MISSING 且不假报 reconciled。
+  - 仍待独立复核：真实模型 Simple/Complex（按 §11.11 冻结候选后执行）；HC01/04/07 的 Gate user_bash 外部证据需在台账/证据清单按 commit+hash 绑定；pi-approval-gate 测试已在 handoff 引用。
   - `coding-loop.ts` 的 final review 在 task loop 末尾执行，complex 的 `final-review` stage 复用其证据；与计划字面“verify 后 final review”的阶段顺序需 Reviewer 判定是否接受或需调整为在 final-review stage 执行。
   - `sdd-host.ts`/`e2e.ts` 仍在仓库中（生产不再 import `runH2E2E`/`runSddFromConfig`），是否满足“旧执行路径移除”请 Reviewer 核对。
   - 生产 review port 的本地 `pi -p` attemptId 为内容摘要派生（非 Runtime exact Attempt ID），coding-loop Task reviewer 为真实 Task ref；文档要求 exact Attempt 的边界请复核。
