@@ -421,6 +421,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       state.approvals = state.approvalStore.list(run.id).filter((record) => record.status === 'approved').map((record) => ({ kind: record.kind as GateApproval['kind'], targetDigest: record.targetDigest }));
       const scopeApproval = state.approvalStore.list(run.id).find((record) => record.kind === 'scope' && record.status === 'approved');
       state.scopeAuthorized = scopeApproval !== undefined;
+      state.scopeRequired = run.mode === 'coding';
       state.scopeDigest = scopeApproval?.targetDigest;
       const planFile = path.join(runDir, 'plan-result.json');
       if (existsSync(planFile)) {
@@ -660,7 +661,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     state.approvals = [];
     pi.events?.emit('jackice:workflow:activated:v1', { runId: started.run.id, workflowId: playbook.id, mode });
     state.scopeAuthorized = false;
-    state.scopeRequired = false;
+    state.scopeRequired = mode === 'coding';
     state.scopeDigest = undefined;
     state.consumedHandoff = undefined;
     render(ctx);
@@ -1467,6 +1468,12 @@ Managed workflow activated. Available workflows: ${catalog}`,
     if (run.mode === 'coding' && payload.toolName === 'task' && state.sddActive !== true) {
       if (state.runtime?.workspace === undefined) return block('RUNTIME_WORKSPACE_REQUIRED: managed workspace runtime is not attached');
       if (run.status !== 'running') return block(`TASK_REQUIRES_RUNNING: coding Task is only allowed while run is running (${run.status})`);
+      if (run.risk === 'complex') {
+        const stages = state.playbook?.stages ?? [];
+        const currentIndex = stages.findIndex((stage) => stage.id === run.cursor.stageId);
+        const implementIndex = stages.findIndex((stage) => stage.kind === 'task-loop');
+        if (implementIndex === -1 || currentIndex < implementIndex) return block('TASK_REQUIRES_PLAN_APPROVAL: complex coding Task allowed only after spec/plan approval');
+      }
     }
     if (payload.toolName === 'task' && run.status === 'running' && state.runtime?.workspace !== undefined && payload.input !== undefined) {
       if (payload.input.deliveryId !== undefined) return block('LEGACY_SDD_DISABLED: use workspaceRef Task dispatch');

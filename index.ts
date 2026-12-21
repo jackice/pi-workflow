@@ -36,9 +36,20 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
   };
   applyDirects(loadedOverrides);
   const evidence = (ctx: { cwd: string }): Omit<GateContext, 'run'> => {
-    const baseline = captureGitBaseline(ctx.cwd);
+    let digest: string;
+    let baseClean: boolean;
+    try {
+      const baseline = captureGitBaseline(ctx.cwd);
+      digest = baseline.digest;
+      baseClean = baseline.statusZ.length === 0;
+    } catch {
+      let root = ctx.cwd;
+      try { root = realpathSync(ctx.cwd); } catch { /* use resolved path */ }
+      digest = createHash('sha256').update(`non-git:${path.resolve(root)}`).digest('hex');
+      baseClean = false;
+    }
     return {
-      scope: { revision: 1, digest: baseline.digest, baseClean: baseline.statusZ.length === 0 },
+      scope: { revision: 1, digest, baseClean },
       checks: [],
       handoff: { permitted: false, reasons: ['HANDOFF_PORT_UNAVAILABLE'] },
     };

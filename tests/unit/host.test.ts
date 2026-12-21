@@ -841,8 +841,11 @@ test('[H6-03] host opens owner/workspace before start and closes them on off', a
       },
     });
     const ctx = Object.assign({}, context().ctx as object, { cwd: root }) as never;
+    (ctx as { ui: { confirm?: () => Promise<boolean> } }).ui.confirm = async () => true;
     await handlers.get('session_start')?.({}, ctx);
     await commands.get('workflow')?.('start implement', ctx);
+    await tools.get('workflow')?.execute('scope-1', { action: 'submit_scope', content: 'scope: .' }, undefined, undefined, ctx);
+    await commands.get('workflow')?.('approve', ctx);
     assert.equal(calls.some((call) => call.startsWith('owner:')), true);
     assert.equal(calls.some((call) => call.startsWith('workspace:')), true);
     const status = (await tools.get('workflow')?.execute('s-1', { action: 'status' }, undefined, undefined, ctx)) as { content?: Array<{ text: string }> };
@@ -1025,6 +1028,49 @@ test('[H2-06] scope approval is separate from phase writes and survives reopen',
     assert.equal((reopened.state as { scopeAuthorized?: boolean }).scopeAuthorized, true);
   } finally {
     await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[H2-06] explicit start requires scope approval and reload restores the requirement', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'host-start-scope-'));
+  try {
+    execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: root });
+    execFileSync('git', ['config', 'user.email', 'h@example.com'], { cwd: root });
+    execFileSync('git', ['config', 'user.name', 'H'], { cwd: root });
+    writeFileSync(path.join(root, 'a.txt'), 'base');
+    execFileSync('git', ['add', '-A'], { cwd: root });
+    execFileSync('git', ['commit', '-qm', 'base'], { cwd: root });
+    const runtime: HostRuntimePorts = {
+      async openOwner() { return { token: 'owner-token', generation: 1 }; },
+      async closeOwner() {},
+      async openWorkspace() { return { ref: { workspaceId: 'ws-1', generation: 1 }, root: path.join(root, 'ws') }; },
+      async inspectWorkspace() { return { state: 'ready', root: path.join(root, 'ws'), claims: [] }; },
+      async acquireWorkspaceClaim() { return { claimRef: 'claim-1', token: 'claim-token' }; },
+      async releaseWorkspaceClaim() {},
+      async recoverWorkspaceClaim() {},
+      async closeWorkspace() {},
+    };
+    const make = () => {
+      const fake = fakePi();
+      const host = createWorkflowHost(fake.api as never, { agentDir: path.join(root, 'agent'), playbooks: new PlaybookRegistry(builtinPlaybooks()), defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command', runtime });
+      return { host, ...fake };
+    };
+    const ctx = Object.assign({}, context().ctx as object, { cwd: root }) as never;
+    const first = make();
+    await first.handlers.get('session_start')?.({}, ctx);
+    await first.commands.get('workflow')?.('start implement', ctx);
+    const blocked = first.handlers.get('tool_call')?.({ toolName: 'edit', input: { path: 'a.txt' } }, ctx) as { reason?: string } | undefined;
+    assert.match(blocked?.reason ?? '', /SCOPE_AUTHORIZATION_REQUIRED/);
+    first.host.state.controller?.lock.release(first.host.state.controller.token);
+    const reopened = make();
+    await reopened.handlers.get('session_start')?.({}, ctx);
+    await reopened.host.state.runtimeAttach;
+    assert.equal(reopened.host.state.scopeRequired, true);
+    const blockedTask = reopened.handlers.get('tool_call')?.({ toolName: 'task', input: { action: 'run', goal: 'g', mode: 'foreground', tasks: [{ agent: 'worker', task: 't' }] } }, ctx) as { reason?: string } | undefined;
+    assert.match(blockedTask?.reason ?? '', /SCOPE_AUTHORIZATION_REQUIRED/);
+    reopened.host.state.controller?.lock.release(reopened.host.state.controller.token);
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });
 
@@ -1490,9 +1536,12 @@ test('[H7-05] reload restores runtime binding and fails closed when workspace is
       return { host, handlers, commands, tools };
     };
     const ctx = Object.assign({}, context().ctx as object, { cwd: root }) as never;
+    (ctx as { ui: { confirm?: () => Promise<boolean> } }).ui.confirm = async () => true;
     const first = make(runtime('ready'));
     await first.handlers.get('session_start')?.({}, ctx);
     await first.commands.get('workflow')?.('start implement the feature', ctx);
+    await first.tools.get('workflow')?.execute('scope-1', { action: 'submit_scope', content: 'scope: .' }, undefined, undefined, ctx);
+    await first.commands.get('workflow')?.('approve', ctx);
     await first.tools.get('workflow')?.execute('a-1', { action: 'advance' }, undefined, undefined, ctx);
     await first.handlers.get('agent_settled')?.({}, ctx);
     const runId = runDirs(path.join(root, 'agent'))[0] as string;
