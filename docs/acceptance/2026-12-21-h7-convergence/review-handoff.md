@@ -7,7 +7,7 @@
 - 只读复审，不修改代码、不运行真实模型、不恢复 H7-02/03。
 
 **范围**
-- 候选源码提交：`be7a714af31ab147128e39258fe0ec868f0af2ab`（证据提交 `9a4778c`）。
+- 候选源码提交：`852dbb292ceddf126b63e4f8a4915f15f2ee7db9`（证据提交 `432df14`）。
 - 计划依据：`dotfiles/docs/pi-workflow/pi-workflow-implementation-plan-v2.5.1.md` §11.11、§12.8（SHA-256 `a6a256651edc4a610ef8b68450af2f08625a4e278b4acc651f2b65c2925dc969`）。
 - 参照基线：`docs/acceptance/2026-12-21-h7-convergence/reference.md`。
 - 缺陷台账：`docs/acceptance/2026-12-21-h7-convergence/defects.md`（仍为完整台账，未宣布全部关闭）。
@@ -35,15 +35,14 @@
   - 未恢复真实模型 H7-02/H7-03 全量重跑。
   - 未做生产安装、push、发布。
   - 未全部关闭 defects.md 中 P1/P2 项；本次只提交 §11.11 的生产单一执行链收敛基线。
-  - 探针加载的是当前仓库 `bundle/index.js`（`be7a714` 重建）与相邻仓库 bundle/source extension，不是已发布 tarball；`sourceCommit`/`sourceDirty` 记录在 result.json。正式 §12.8 冻结仍需打包 tarball 复验。
+  - packed 探针已改为 `npm pack` 生成三仓 tarball、解包后加载，记录 tarball 与 bundle 双 SHA-256；`sourceCommit=852dbb2…`、`sourceDirty=false`。
 
 **验证证据**
 - `npx tsc --noEmit`：通过（EXIT 0）。
-- `npm test`：249/249 通过（日志 `docs/acceptance/2026-12-21-h7-convergence/tests.log`）。
-- `node probes/h9-convergence-packed-e2e.mjs`：`allPassed=true`，`sourceCommit=be7a714…`，`sourceDirty=false`；standard `completed`、complex `completed`；workflow bundle SHA-256 `a50427cf…c5a8e`；证据 `docs/acceptance/2026-12-21-h7-convergence/packed-e2e/result.json`。
+- `npm test`：250/250 通过（日志 `docs/acceptance/2026-12-21-h7-convergence/tests.log`）。
+- `node probes/h9-convergence-packed-e2e.mjs`：`allPassed=true`，`sourceCommit=852dbb2…`，`sourceDirty=false`；standard `completed`、complex `completed`；tarball 与 bundle SHA-256 绑定记录于 `packed-e2e/result.json`。
 - 已知风险/未证明：
-  - packed 探针非 tarball 安装，且 workflow/subagents/gate 加载路径分别来自仓库 bundle/source；正式退出前需按 §12.8 用冻结 tarball 重跑。
-  - 负测仅覆盖评审篡改/漂移、manifest 变更、release 未确认、G1 缺失；HC01/04/07 等完整负测矩阵、duplicate receipt、外部漂移全场景、真实模型 Simple/Complex 仍未闭环。
+  - 负测已补 G2 清单审批/digest 缺失、review attempt 缺失、Red 无报告拒绝、重复/未知 receipt、G1 缺失、review 漂移、manifest 变更、release 未确认、activation-intent 崩溃对账；HC01/04/07 完整矩阵与真实模型 Simple/Complex 仍未在本收敛轮闭环。
   - `coding-loop.ts` 的 final review 在 task loop 末尾执行，complex 的 `final-review` stage 复用其证据；与计划字面“verify 后 final review”的阶段顺序需 Reviewer 判定是否接受或需调整为在 final-review stage 执行。
   - `sdd-host.ts`/`e2e.ts` 仍在仓库中（生产不再 import `runH2E2E`/`runSddFromConfig`），是否满足“旧执行路径移除”请 Reviewer 核对。
   - 生产 review port 的本地 `pi -p` attemptId 为内容摘要派生（非 Runtime exact Attempt ID），coding-loop Task reviewer 为真实 Task ref；文档要求 exact Attempt 的边界请复核。
