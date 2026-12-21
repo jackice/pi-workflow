@@ -1575,6 +1575,38 @@ test('[H7-07] production writing complex completes with scope, draft review, che
   }
 });
 
+test('[H7-07] internal reviewer task rejects writable reviewer agent definition', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-reviewer-writable-'));
+  try {
+    const { api, handlers, commands, tools } = fakePi();
+    mkdirSync(path.join(dir, 'agents'), { recursive: true });
+    writeFileSync(path.join(dir, 'agents', 'reviewer.md'), '---\nname: reviewer\ntools: read, edit\n---\n');
+    createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry(builtinPlaybooks()),
+      defaultPlaybookId: 'feature-complex',
+      planPlaybookId: 'plan-command',
+    });
+    let taskCalls = 0;
+    const base = context('session-reviewer-writable');
+    const ctx = Object.assign({}, base.ctx as object, {
+      executeTool: async () => { taskCalls += 1; return { isError: false, result: { details: { items: [{ ref: { runId: 'r', attemptId: 'a' }, outcome: { result: { output: JSON.stringify({ version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [] }), cleanup: 'confirmed' } } }] }, content: [] } }; },
+    }) as never;
+    (ctx as { ui: { confirm?: () => Promise<boolean> } }).ui.confirm = async () => true;
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement feature', ctx);
+    await tools.get('workflow')?.execute('rw-scope', { action: 'submit_scope', content: 'scope: feature' }, undefined, undefined, ctx);
+    await commands.get('workflow')?.('approve', ctx);
+    await tools.get('workflow')?.execute('rw-spec', { action: 'submit_artifact', kind: 'spec', content: '# Spec' }, undefined, undefined, ctx);
+    const reviewed = (await tools.get('workflow')?.execute('rw-review', { action: 'review', reviewer: 'primary' }, undefined, undefined, ctx)) as { isError?: boolean; content?: Array<{ text?: string }> };
+    assert.equal(reviewed.isError, true);
+    assert.match(reviewed.content?.[0]?.text ?? '', /READ_ONLY_ROLE_CONFIG_INVALID:reviewer/u);
+    assert.equal(taskCalls, 0);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('[H7-07] pending approval in flight blocks writes and task dispatch', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'host-approval-flight-'));
   try {

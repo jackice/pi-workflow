@@ -607,6 +607,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
 
   const executeHostTask = async (ctx: HostContext, agent: string, task: string, name: string): Promise<HostTaskOutcome> => {
     if (ctx.executeTool === undefined) throw new Error('NESTED_TASK_UNAVAILABLE');
+    if (READ_ONLY_TASK_AGENTS.includes(agent)) {
+      const roots = [ctx.cwd, ...(state.runtime?.workspace?.root === undefined ? [] : [state.runtime.workspace.root])];
+      if (!roots.every((root) => readOnlyTaskAgent(deps.agentDir, root, agent))) throw new Error(`READ_ONLY_ROLE_CONFIG_INVALID:${agent}`);
+    }
     hostTaskDepth += 1;
     try {
     const run = async () => ctx.executeTool!('task', {
