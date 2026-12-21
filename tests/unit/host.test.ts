@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { writeFileSync } from 'node:fs';
@@ -1505,6 +1505,75 @@ test('[H7-05] reconcile requires user confirmation, claim-before-lease order and
     assert.equal(existsSync(pendingUnknown), true);
   } finally {
     await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[Convergence] activation-intent without runtime.json is reconciled and blocks further writes', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'host-activation-'));
+  try {
+    const dir = path.join(root, 'agent');
+    const repo = path.join(root, 'repo');
+    mkdirSync(repo, { recursive: true });
+    writeFileSync(path.join(repo, 'file.txt'), 'base\n');
+    execFileSync('git', ['-C', repo, 'init', '-q']);
+    execFileSync('git', ['-C', repo, 'add', '.']);
+    execFileSync('git', ['-C', repo, '-c', 'user.email=t@example.com', '-c', 'user.name=T', 'commit', '-qm', 'base']);
+    const { api, handlers, commands } = fakePi();
+    const calls: string[] = [];
+    let open = 0;
+    const first = createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+      enforceProductionGates: true,
+      runtime: {
+        async openOwner(input) { calls.push(`openOwner:${input.operationId}`); return { token: 'owner-token', generation: 1 }; },
+        async closeOwner() { calls.push('closeOwner'); },
+        async openWorkspace() { open += 1; if (open === 1) return { ref: { workspaceId: 'ws-a', generation: 1 }, root: repo }; throw new Error('CRASHED_BEFORE_RUNTIME_JSON'); },
+        async inspectWorkspace() { return { state: 'ready', claims: [] }; },
+        async acquireWorkspaceClaim() { return { claimRef: 'claim-a', token: 'claim-token' }; },
+        async releaseWorkspaceClaim() {},
+        async recoverWorkspaceClaim() {},
+        async closeWorkspace() { calls.push('closeWorkspace'); },
+      },
+    });
+    const ctx = Object.assign({}, context().ctx as object, { cwd: repo }) as never;
+    (ctx as { ui: { confirm?: () => Promise<boolean> } }).ui.confirm = async () => true;
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement', ctx);
+    const runId = runDirs(dir)[0] as string;
+    const runDir = path.join(dir, 'workflows', 'v2', 'runs', runId);
+    first.state.controller?.lock.release(first.state.controller.token);
+    rmSync(path.join(runDir, 'runtime.json'), { force: true });
+    writeFileSync(path.join(runDir, 'activation-intent.json'), JSON.stringify({ version: 1, runId, operationId: runId, ownerRef: 'session-1', nonce: 'nonce-activation', baseOid: execFileSync('git', ['-C', repo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim() }));
+    const reopened = fakePi();
+    const second = createWorkflowHost(reopened.api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+      enforceProductionGates: true,
+      runtime: {
+        async openOwner(input) { calls.push(`reopenOwner:${input.operationId}`); return { token: 'owner2', generation: 1 }; },
+        async closeOwner() { calls.push('recloseOwner'); },
+        async openWorkspace() { return { ref: { workspaceId: 'ws-a', generation: 1 }, root: repo }; },
+        async inspectWorkspace() { return { state: 'ready', claims: [] }; },
+        async acquireWorkspaceClaim() { return { claimRef: 'claim-a', token: 'claim-token' }; },
+        async releaseWorkspaceClaim() {},
+        async recoverWorkspaceClaim() {},
+        async closeWorkspace() { calls.push('recloseWorkspace'); },
+      },
+    });
+    await reopened.handlers.get('session_start')?.({}, ctx);
+    await second.state.runtimeAttach;
+    assert.equal(existsSync(path.join(runDir, 'activation-reconciled.json')), true, JSON.stringify({ calls, runId, store: second.state.store !== undefined, runtimeRestoreRequired: second.state.runtimeRestoreRequired, reconcileRequired: second.state.reconcileRequired, intent: existsSync(path.join(runDir, 'activation-intent.json')), runtime: existsSync(path.join(runDir, 'runtime.json')), mode: second.state.playbook?.mode }));
+    assert.equal(calls.includes('recloseWorkspace'), true);
+    assert.equal(calls.includes('recloseOwner'), true);
+    const blocked = reopened.handlers.get('tool_call')?.({ toolName: 'write' }, ctx) as { block?: boolean; reason?: string } | undefined;
+    assert.equal(blocked?.block, true);
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });
 

@@ -360,7 +360,27 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
 
   const attachRuntime = async (runDir: string, run: WorkflowRun, ctx: HostContext, store: WorkflowStore): Promise<void> => {
     const runtimeFile = path.join(runDir, 'runtime.json');
+    const intentFile = path.join(runDir, 'activation-intent.json');
     if (deps.runtime === undefined || !existsSync(runtimeFile)) {
+      if (deps.runtime !== undefined && run.mode === 'coding' && existsSync(intentFile)) {
+        try {
+          const intent = JSON.parse(readFileSync(intentFile, 'utf8')) as { ownerRef?: unknown; operationId?: unknown; nonce?: unknown; baseOid?: unknown; runId?: unknown };
+          if (intent.ownerRef === run.sessionId && intent.operationId === run.id && intent.runId === run.id && typeof intent.nonce === 'string' && typeof intent.baseOid === 'string') {
+            let opened: HostRuntimeOwner | undefined;
+            try { opened = await withReadyRetry(() => deps.runtime!.openOwner({ ownerRef: intent.ownerRef as string, operationId: intent.operationId as string, nonce: intent.nonce as string })); } catch { /* owner may not exist */ }
+            let workspace: HostRuntimeWorkspace | undefined;
+            try {
+              const reopened = await withReadyRetry(() => deps.runtime!.openWorkspace({ ownerRef: intent.ownerRef as string, operationId: intent.operationId as string, baseOid: intent.baseOid as string }));
+              workspace = reopened;
+              try { await deps.runtime!.closeWorkspace({ operationId: `${run.id}-activation-reconcile`, ref: reopened.ref }); } catch { /* retain on failure */ }
+            } catch { /* workspace may not exist or cannot be proven */ }
+            if (opened !== undefined) { try { await deps.runtime!.closeOwner({ ownerRef: intent.ownerRef as string, token: opened.token }); } catch { /* retain */ } }
+            atomicWriteFile(path.join(runDir, 'activation-reconciled.json'), `${JSON.stringify({ version: 1, runId: run.id, operationId: run.id, ownerClosed: opened !== undefined, workspaceFound: workspace !== undefined, reconciledAt: Date.now() }, null, 2)}\n`);
+            state.reconcileRequired = true;
+            state.runtimeRestoreRequired = true;
+          }
+        } catch { state.reconcileRequired = true; state.runtimeRestoreRequired = true; }
+      }
       state.runtimeRestoreRequired = run.mode === 'coding' && state.runtime?.workspace === undefined;
       return;
     }
@@ -728,7 +748,15 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
             if (checkId === undefined) return true;
             try { return (JSON.parse(readFileSync(path.join(runDir, 'check-evidence', name), 'utf8')) as { checkId?: unknown }).checkId === checkId; } catch { return false; }
           });
-          if (pending.length === 0) { ctx.ui?.notify?.('no retained check protection to reconcile', 'info'); return; }
+          if (pending.length === 0) {
+            if (state.reconcileRequired === true) {
+              state.reconcileRequired = false;
+              state.runtimeRestoreRequired = run.mode === 'coding';
+              ctx.ui?.notify?.('activation intent reconciled; runtime workspace still unavailable until new activation', 'info');
+              return;
+            }
+            ctx.ui?.notify?.('no retained check protection to reconcile', 'info'); return;
+          }
           if (ctx.hasUI !== true || ctx.ui?.confirm === undefined) throw new Error('RECONCILE_UI_REQUIRED: interactive confirmation required');
           const confirmed = await ctx.ui.confirm('Reconcile retained check protection', `Confirm cleanup is proven for ${pending.length} retained check record(s) before releasing lease/claim.`);
           if (confirmed !== true) { ctx.ui?.notify?.('reconcile cancelled', 'info'); return; }
@@ -1398,7 +1426,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
     }
     const run = current();
     if (run === undefined) return undefined;
-    if (pendingReconcileFiles(state.controller?.runDir).length > 0 && payload.toolName !== WORKFLOW_TOOL && !READ_ONLY_TOOLS.includes(payload.toolName)) {
+    if ((pendingReconcileFiles(state.controller?.runDir).length > 0 || state.reconcileRequired === true) && payload.toolName !== WORKFLOW_TOOL && !READ_ONLY_TOOLS.includes(payload.toolName)) {
       return block('RECONCILE_REQUIRED: retained check lease/claim must be reconciled before further actions');
     }
     if (state.scopeRequired === true && run.mode === 'coding' && state.scopeAuthorized !== true && payload.toolName !== WORKFLOW_TOOL && !READ_ONLY_TOOLS.includes(payload.toolName)) {
