@@ -37,6 +37,7 @@ export interface CodingLoopInput {
   readonly implementer?: string;
   readonly reviewer?: string;
   readonly allowedPaths?: readonly string[];
+  readonly isActive?: () => boolean;
 }
 
 export type RuntimePorts = Pick<HostRuntimePorts, 'acquireWorkspaceClaim' | 'releaseWorkspaceClaim' | 'inspectWorkspace'> & Partial<Pick<HostRuntimePorts, 'openWorkspace' | 'closeWorkspace'>>;
@@ -317,6 +318,9 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
   const implementationAttempts = new Set<string>();
   const seenReviewAttempts = new Set<string>();
   const checkSummaries: ReviewCheckSummary[] = [];
+  const ensureActive = (): void => {
+    if (input.isActive !== undefined && !input.isActive()) throw Object.assign(new Error('TASK_LOOP_PAUSED'), { code: 'TASK_LOOP_PAUSED' });
+  };
   const packageBodies = new Map<string, string>();
   const integrationEvidenceIds: string[] = [];
 
@@ -344,13 +348,14 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
   };
   const managedCheck = {
     lease: {
-      async acquire() { return await acquireLease(); },
+      async acquire() { ensureActive(); return await acquireLease(); },
       async release(release: { leaseId: string; token: string }) {
         return await gate.release(release);
       },
     },
     claim: {
       async acquire(request?: { operationId?: string }) {
+        ensureActive();
         return { ...(await runtime.acquireWorkspaceClaim({ ownerRef: input.ownerRef, operationId: request?.operationId ?? `coding-check-${randomUUID()}`, ref: workspace.ref, access: 'write' })), workspaceRef: workspace.ref };
       },
       async release(release: { claimRef: string; token: string; operationId?: string }) {
@@ -368,11 +373,13 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
 
   const ports: SerialSddPorts = {
     async implement({ task, phase, round }) {
+      ensureActive();
       const outcome = await withLease(() => input.executeTask(implementer, codingImplementPrompt({ task, phase, round, goal: run.goal, checks: taskChecks.get(task.id) ?? [] }), `implement-${task.id}-${phase}-${round}`));
       if (outcome.ref !== undefined) implementationAttempts.add(`${outcome.ref.runId}/${outcome.ref.attemptId}`);
       return { cleanup: outcome.isError || (outcome.state !== undefined && outcome.state !== 'succeeded') ? 'unknown' : outcome.cleanup, ...(outcome.ref === undefined ? {} : { evidenceRef: `${outcome.ref.runId}/${outcome.ref.attemptId}` }) };
     },
     async packageFor({ task, round, checks: checkList }) {
+      ensureActive();
       const built = await withReadClaim(() => buildReviewPackage({ root: workspace.root, evidenceRoot, runId: run.id, taskId: task.id, round, baseOid, briefRef: task.briefRef, briefDigest: task.briefDigest, acceptance: task.acceptance, checks: checkList ?? [], scopePaths: allowedPaths }));
       const body = readPackageBody(built.dir);
       packageBodies.set(built.digest, body);
@@ -380,10 +387,12 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
       return { ref: built.ref, digest: built.digest };
     },
     async review({ task, package: pkg, round }) {
+      ensureActive();
       reviewSeq.value += 1;
       return await withLease(() => withReadClaim(() => freshReview({ executeTask: input.executeTask, reviewer, task, packageRef: pkg.ref, packageDigest: pkg.digest, packageBody: packageBodies.get(pkg.digest) ?? '', kind: 'code', name: `review-${task.id}-${reviewSeq.value}`, implementationAttempts, seenReviewAttempts })));
     },
     rebuildSuccessorRed: async (request) => {
+      ensureActive();
       if (runtime.openWorkspace === undefined || runtime.closeWorkspace === undefined) {
         return { exitCode: null, cleanup: 'unknown', currentTreeUnchanged: false, stderr: 'RED_WORKSPACE_PORT_REQUIRED' };
       }
@@ -440,6 +449,7 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
     integrationChecks,
     managedCheck: { ...managedCheck, ownerRef: input.ownerRef },
     async finalReview({ packages }) {
+      ensureActive();
       return await withLease(() => withReadClaim(async () => {
         const workspaceBefore = captureGitBaseline(workspace.root).digest;
         const built = await buildReviewPackage({ root: workspace.root, evidenceRoot, runId: run.id, taskId: 'final', round: 1, baseOid, briefRef: 'final', briefDigest: 'f'.repeat(64), acceptance: run.tasks.flatMap((task) => task.acceptance), checks: checkSummaries, scopePaths: allowedPaths });

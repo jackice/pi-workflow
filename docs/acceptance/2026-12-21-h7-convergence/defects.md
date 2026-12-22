@@ -83,5 +83,6 @@
 - R-IMPL-02（部分）：host 收尾同时核对 task-evidence 的 `bindings` 摘要与 `bindingDetails` 一致性、checkId 属于 task.checkIds，并重执行 `verifyRegressionBinding`。
 - R-IMPL-03（部分）：final review package manifest 校验 runId/baseOid/headOid、files 与 snapshot.changedPaths、statusDigest 与最终 snapshot 一致；仍待 Gate 侧复核确认。
 - R-IMPL-04（部分）：host CheckAccessBinding 持久化补 checkExecutionId/operationIds/authorizationRef/executionIdentityDigest/controllerGeneration；serial-sdd 传递 ownerRef 等字段；Gate 严格字段校验与旧 binding 负测仍未补齐。
+- R-SEC-02（补充）：coding-loop 每个 implement/package/review/finalReview/受管检查获取保护前复核 `isActive`，pause 后不再发起后续 effect。
 
 复验：`node --test --test-concurrency=1 tests/unit/*.test.ts tests/contracts/*.test.ts` 268/268 PASS；`tsc --noEmit` EXIT 0。

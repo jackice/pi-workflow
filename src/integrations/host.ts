@@ -1914,10 +1914,14 @@ Managed workflow activated. Available workflows: ${catalog}`,
       state.sddActive = true;
       let loop;
       try {
-        loop = await runCodingTaskLoop({ run: activeRun, runDir, agentDir: deps.agentDir, workspace, runtime: deps.runtime, gate: deps.gate, checks, allowedPaths: state.scopeAllowedPaths, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', executeTask: (agent, task, name) => executeHostTask(nestedCtx, agent, task, name) });
+        loop = await runCodingTaskLoop({ run: activeRun, runDir, agentDir: deps.agentDir, workspace, runtime: deps.runtime, gate: deps.gate, checks, allowedPaths: state.scopeAllowedPaths, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', executeTask: (agent, task, name) => executeHostTask(nestedCtx, agent, task, name), isActive: () => current()?.status === 'running' });
       } catch (error) {
         state.sddActive = false;
         rmSync(intentFile, { force: true });
+        if ((error as { code?: unknown } | null)?.code === 'TASK_LOOP_PAUSED') {
+          ctx.ui?.notify?.('TASK_LOOP_PAUSED', 'info');
+          return;
+        }
         if ((error as { code?: unknown } | null)?.code === 'GATE_LEASE_BUSY' || String(error).includes('GATE_LEASE_BUSY')) {
           ctx.ui?.notify?.('GATE_BUSY_HANDOFF_PENDING: gate is busy; retry after activity settles', 'info');
           return;
