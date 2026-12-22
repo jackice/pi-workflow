@@ -85,5 +85,6 @@
 - R-IMPL-04（部分）：host CheckAccessBinding 持久化补 checkExecutionId/operationIds/authorizationRef/executionIdentityDigest/controllerGeneration；serial-sdd 传递 ownerRef 等字段；host 完成路径强制校验所有检查的 accessBinding 完整字段；Gate 通用层严格字段校验与旧 binding 负测仍未补齐。
 - R-SEC-02（补充）：coding-loop 每个 implement/package/review/finalReview/受管检查获取保护前复核 `isActive`，pause 后不再发起后续 effect。
 - R-SEC-03（部分）：host finalize 要求每个检查 accessBinding 具备 leaseRef/ownerRef/releaseConfirmed/checkExecutionId/operationIds 及 mode/claim 约束；Gate 通用校验补齐仍待完成。
+- R-SEC-06（部分）：生产入口不再从环境变量读取 autoInline，改为严格解析 `<agentDir>/workflows/settings.json` 的 enabled/roots 并 canonicalize 根；仍待收窄 managed SDD 的 `**` 预授权与每次写入 policy/reload 复验。
 
 复验：`node --test --test-concurrency=1 tests/unit/*.test.ts tests/contracts/*.test.ts` 268/268 PASS；`tsc --noEmit` EXIT 0。

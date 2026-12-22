@@ -51,6 +51,21 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
     return undefined;
   });
 
+  const autoInline = (() => {
+    try {
+      const settings = JSON.parse(readFileSync(path.join(agentDir, 'workflows', 'settings.json'), 'utf8')) as { autoInline?: unknown };
+      const value = settings.autoInline;
+      if (value === null || typeof value !== 'object' || Array.isArray(value)) return undefined;
+      const record = value as { enabled?: unknown; roots?: unknown };
+      if (Object.keys(record).some((key) => key !== 'enabled' && key !== 'roots')) return undefined;
+      if (record.enabled !== true || !Array.isArray(record.roots) || record.roots.some((root) => typeof root !== 'string')) return undefined;
+      const roots = record.roots.map((root) => { try { return realpathSync(root as string); } catch { return undefined; } });
+      if (roots.length === 0 || roots.some((root) => root === undefined)) return undefined;
+      return { enabled: true, roots: roots as string[] };
+    } catch {
+      return undefined;
+    }
+  })();
   const plan = createPackedPlanPorts(pi as never, { specPath: process.env.PI_WORKFLOW_PLAN_SPEC });
   createWorkflowHost(pi as never, {
     agentDir,
@@ -62,7 +77,7 @@ export default function piWorkflowExtension(pi: ExtensionAPI): void {
     registry,
     definitionSources,
     autoActivate: true,
-    ...(process.env.PI_WORKFLOW_AUTOINLINE === '1' ? { autoInline: { enabled: true, roots: [process.env.PI_WORKFLOW_AUTOINLINE_ROOT ?? process.cwd()] } } : {}),
+    ...(autoInline === undefined ? {} : { autoInline }),
     annotate: process.env.PI_WORKFLOW_ANNOTATE === 'off' ? false : 'auto',
     evidence,
     enforceProductionGates: true,
