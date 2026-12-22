@@ -114,6 +114,9 @@ function releaseConfirmed(evidence: GateCheckEvidence | undefined, context?: Gat
   if (typeof binding.requestId !== 'string' || binding.requestId.length === 0) return false;
   if (typeof binding.ownerRef !== 'string' || binding.ownerRef.length === 0) return false;
   if (typeof binding.checkExecutionId !== 'string' || binding.checkExecutionId.length === 0) return false;
+  if (typeof binding.authorizationRef !== 'string' || binding.authorizationRef.length === 0) return false;
+  if (typeof binding.executionIdentityDigest !== 'string' || binding.executionIdentityDigest.length === 0) return false;
+  if (!Number.isInteger(binding.controllerGeneration)) return false;
   const operations = binding.operationIds;
   if (operations === undefined || operations.acquire.length === 0 || operations.spawn.length === 0 || operations.release.length === 0) return false;
   if (binding.mode === 'inline-collaboration') {

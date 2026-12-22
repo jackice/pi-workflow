@@ -134,6 +134,8 @@ async function executeHostCheck(input: {
   ownerRef: string;
   claim?: ManagedCheckClaimPort;
   deliverableDigest?: string;
+  authorizationRef?: string;
+  controllerGeneration?: number;
 }): Promise<CheckRunEvidence> {
   const gate = input.gate;
   if (gate === undefined) throw new Error('CHECK_GATE_LEASE_UNAVAILABLE');
@@ -146,11 +148,16 @@ async function executeHostCheck(input: {
     },
     async release(value: { leaseId: string; token: string }) { return await gate.release(value); },
   };
+  const executionIdentityDigest = createHash('sha256').update(JSON.stringify({ kind: 'host-check', ownerRef: input.ownerRef, root: input.root, checkId: input.definition.id, controllerGeneration: input.controllerGeneration ?? null })).digest('hex');
   return await runManagedCheck({
     definition: input.definition,
     root: input.root,
     lease,
     ...(input.claim === undefined ? {} : { claim: input.claim }),
+    ownerRef: input.ownerRef,
+    executionIdentityDigest,
+    ...(input.authorizationRef === undefined ? {} : { authorizationRef: input.authorizationRef }),
+    ...(input.controllerGeneration === undefined ? {} : { controllerGeneration: input.controllerGeneration }),
     spawn: ({ definition, root }) => runCheck({ definition, root }),
     persistPending: async (pending, binding) => {
       writePendingRecord(path.join(input.runDir, 'check-evidence'), input.ownerRef, pending, binding);
@@ -1333,7 +1340,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         const runDir = state.controller?.runDir ?? deps.agentDir;
         if (pendingReconcileFiles(runDir).length > 0 || state.reconcileRequired === true) return text('RECONCILE_REQUIRED: retained check protection must be reconciled before new checks', null, true);
         try { bindCheckManifest(runDir, readCheckManifestDigest(deps.agentDir)); } catch (error) { return text(error instanceof Error ? error.message : String(error), null, true); }
-        const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });
+        const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(state.scopeDigest === undefined ? {} : { authorizationRef: state.scopeDigest }), controllerGeneration: state.generation, ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });
         return text(JSON.stringify({ status: greenPassed(evidence, definition) ? 'passed' : 'failed', checkId, evidenceId: evidence.id, exitCode: evidence.exitCode, cleanup: evidence.cleanup }, null, 2), evidence);
       }
       if (action === 'submit_entry_evidence') {
@@ -1966,7 +1973,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
       state.sddActive = true;
       let loop;
       try {
-        loop = await runCodingTaskLoop({ run: activeRun, runDir, agentDir: deps.agentDir, workspace, runtime: deps.runtime, gate: deps.gate, checks, allowedPaths: state.scopeAllowedPaths, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', executeTask: (agent, task, name) => executeHostTask(nestedCtx, agent, task, name), isActive: () => current()?.status === 'running' });
+        loop = await runCodingTaskLoop({ run: activeRun, runDir, agentDir: deps.agentDir, workspace, runtime: deps.runtime, gate: deps.gate, checks, allowedPaths: state.scopeAllowedPaths, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(state.scopeDigest === undefined ? {} : { authorizationRef: state.scopeDigest }), controllerGeneration: state.generation, executeTask: (agent, task, name) => executeHostTask(nestedCtx, agent, task, name), isActive: () => current()?.status === 'running' });
       } catch (error) {
         state.sddActive = false;
         rmSync(intentFile, { force: true });
@@ -2009,7 +2016,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
           const passing = latestCheck !== undefined && greenPassed({ cleanup: latestCheck.cleanup, timedOut: latestCheck.timedOut, signal: latestCheck.signal, exitCode: latestCheck.exitCode, stderr: '', report: latestCheck.report }, definition) && latestCheck.accessBinding?.releaseConfirmed === true && latestCheck.deliverableDigest === deliverableDigestFor(run.id);
           if (passing) continue;
           try {
-            const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });
+            const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(state.scopeDigest === undefined ? {} : { authorizationRef: state.scopeDigest }), controllerGeneration: state.generation, ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });
             if (!greenPassed(evidence, definition)) { blockHandoff(`CHECK_FAILED:${definition.id}`); return; }
           } catch {
             blockHandoff('CHECK_EXECUTION_UNKNOWN');
@@ -2273,7 +2280,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
         const runDir = state.controller?.runDir ?? deps.agentDir;
         bindCheckManifest(runDir, readCheckManifestDigest(deps.agentDir));
         for (const definition of definitions) {
-          const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });
+          const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(state.scopeDigest === undefined ? {} : { authorizationRef: state.scopeDigest }), controllerGeneration: state.generation, ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });
           if (!greenPassed(evidence, definition)) {
             blockHandoff(`CHECK_FAILED:${definition.id}`);
             return;
@@ -2306,7 +2313,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
           const passing = candidate !== undefined && greenPassed({ cleanup: candidate.cleanup, timedOut: candidate.timedOut, signal: candidate.signal, exitCode: candidate.exitCode, stderr: '', report: candidate.report }, definition) && candidate.accessBinding?.releaseConfirmed === true && candidate.deliverableDigest === deliverableDigestFor(run.id);
           if (passing) continue;
           try {
-            const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });
+            const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(state.scopeDigest === undefined ? {} : { authorizationRef: state.scopeDigest }), controllerGeneration: state.generation, ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });
             if (!greenPassed(evidence, definition)) {
               blockHandoff(`CHECK_FAILED:${definition.id}`);
               return;

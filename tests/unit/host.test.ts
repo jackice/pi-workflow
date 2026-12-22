@@ -15,7 +15,7 @@ import type { HostRuntimePorts } from '../../src/integrations/runtime-ports.ts';
 
 function passGateContext(run: import('../../src/core/reducer.ts').WorkflowRun): import('../../src/core/gates.ts').GateContext {
   const task = { id: 't', title: 't', briefRef: 'b', briefDigest: 'a'.repeat(64), acceptance: [], dependencies: [], ownedPaths: [], checkIds: [], status: 'done' as const, round: 1, evidenceIds: [] };
-  const accessBinding = { leaseRef: 'l', requestId: 'req', claimRef: 'c', mode: 'managed' as const, ownerRef: 'o', checkExecutionId: 'ce', operationIds: { acquire: 'a', spawn: 's', release: 'r' }, workspaceRef: { workspaceId: 'ws', generation: 1 }, releaseConfirmed: true };
+  const accessBinding = { leaseRef: 'l', requestId: 'req', claimRef: 'c', mode: 'managed' as const, ownerRef: 'o', checkExecutionId: 'ce', operationIds: { acquire: 'a', spawn: 's', release: 'r' }, authorizationRef: 'auth', executionIdentityDigest: 'exec', controllerGeneration: 1, workspaceRef: { workspaceId: 'ws', generation: 1 }, releaseConfirmed: true };
   const red = { id: 'r', checkId: 'unit', phase: 'red' as const, exitCode: 1, signal: null, timedOut: false, cleanup: 'confirmed' as const, assertionFailure: true, accessBinding };
   const green = { id: 'g', checkId: 'unit', phase: 'green' as const, exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed' as const, accessBinding };
   return {
@@ -203,7 +203,7 @@ test('[H2-04] gates block handoff consumption and persist results', async () => 
 test('[H2-04] passing gates allow the handoff wake', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'host-gates-ok-'));
   try {
-    const accessBinding = { leaseRef: 'l', requestId: 'req', claimRef: 'c', mode: 'managed' as const, ownerRef: 'o', checkExecutionId: 'ce', operationIds: { acquire: 'a', spawn: 's', release: 'r' }, workspaceRef: { workspaceId: 'ws', generation: 1 }, releaseConfirmed: true };
+    const accessBinding = { leaseRef: 'l', requestId: 'req', claimRef: 'c', mode: 'managed' as const, ownerRef: 'o', checkExecutionId: 'ce', operationIds: { acquire: 'a', spawn: 's', release: 'r' }, authorizationRef: 'auth', executionIdentityDigest: 'exec', controllerGeneration: 1, workspaceRef: { workspaceId: 'ws', generation: 1 }, releaseConfirmed: true };
     const { api, handlers, commands, tools, sent, events } = fakePi();
     createWorkflowHost(api as never, {
       agentDir: dir,

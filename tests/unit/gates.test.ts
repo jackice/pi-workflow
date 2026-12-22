@@ -14,7 +14,7 @@ const task = (status: EngineeringTask['status'] = 'done'): EngineeringTask => ({
   id: 't1', title: 'task', briefRef: 'b', briefDigest: 'a'.repeat(64), acceptance: ['ok'], dependencies: [], ownedPaths: ['a.ts'], checkIds: ['unit'], status, round: 1, evidenceIds: [],
 });
 
-const accessBinding = { leaseRef: 'l', requestId: 'req', claimRef: 'c', mode: 'managed' as const, ownerRef: 'o', checkExecutionId: 'ce', operationIds: { acquire: 'a', spawn: 's', release: 'r' }, workspaceRef: { workspaceId: 'ws', generation: 1 }, releaseConfirmed: true };
+const accessBinding = { leaseRef: 'l', requestId: 'req', claimRef: 'c', mode: 'managed' as const, ownerRef: 'o', checkExecutionId: 'ce', operationIds: { acquire: 'a', spawn: 's', release: 'r' }, authorizationRef: 'auth', executionIdentityDigest: 'exec', controllerGeneration: 1, workspaceRef: { workspaceId: 'ws', generation: 1 }, releaseConfirmed: true };
 const green = { id: 'g', checkId: 'unit', phase: 'green' as const, exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed' as const, accessBinding };
 const red = { id: 'r', checkId: 'unit', phase: 'red' as const, exitCode: 1, signal: null, timedOut: false, cleanup: 'confirmed' as const, assertionFailure: true, accessBinding };
 const binding = { verification: { valid: true, reasons: [] as string[] }, binding: { logicalDigest: 'l', executionDigest: 'e' }, redEvidenceId: 'r', greenEvidenceId: 'g' };
@@ -92,6 +92,9 @@ test('[H2-04] G3 requires real Red/Green, valid binding, cleanup, snapshot and h
     omit(accessBinding, 'requestId'),
     omit(accessBinding, 'leaseRef'),
     omit(accessBinding, 'ownerRef'),
+    omit(accessBinding, 'authorizationRef'),
+    omit(accessBinding, 'executionIdentityDigest'),
+    omit(accessBinding, 'controllerGeneration'),
     omit(accessBinding, 'checkExecutionId'),
     omit(accessBinding, 'operationIds'),
     omit(accessBinding, 'mode'),

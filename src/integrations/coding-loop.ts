@@ -37,6 +37,8 @@ export interface CodingLoopInput {
   readonly implementer?: string;
   readonly reviewer?: string;
   readonly allowedPaths?: readonly string[];
+  readonly authorizationRef?: string;
+  readonly controllerGeneration?: number;
   readonly isActive?: () => boolean;
 }
 
@@ -346,6 +348,11 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
     const claim = await runtime.acquireWorkspaceClaim({ ownerRef: input.ownerRef, operationId, ref: workspace.ref, access: 'read' });
     try { return await operation(); } finally { await runtime.releaseWorkspaceClaim({ operationId, ref: workspace.ref, claimToken: claim.token }); }
   };
+  const checkAuthorizationFields = {
+    ...(input.authorizationRef === undefined ? {} : { authorizationRef: input.authorizationRef }),
+    ...(input.controllerGeneration === undefined ? {} : { controllerGeneration: input.controllerGeneration }),
+  };
+  const checkExecutionIdentityDigest = createHash('sha256').update(JSON.stringify({ kind: 'coding-check', runId: input.run.id, ownerRef: input.ownerRef, root: input.workspace.root, workspaceRef: input.workspace.ref })).digest('hex');
   const managedCheck = {
     lease: {
       async acquire() { ensureActive(); return await acquireLease(); },
@@ -364,6 +371,8 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
     },
     async persistPending(pending: { pendingId: string; checkId: string }, binding: ManagedCheckBinding) { writePending(checkDir, input.ownerRef, pending, binding); },
     async finalizePending(pending: { pendingId: string; checkId: string; cleanupConfirmed: boolean; releaseConfirmed: boolean }) { finalizePending(checkDir, pending.pendingId, pending.cleanupConfirmed, pending.releaseConfirmed); },
+    ...checkAuthorizationFields,
+    executionIdentityDigest: checkExecutionIdentityDigest,
     async persist(evidence: unknown, binding: ManagedCheckBinding) {
       const record = evidence as { id: string; checkId: string; cleanup?: unknown };
       if (integrationChecks.some((check) => check.id === record.checkId) && !integrationEvidenceIds.includes(String(record.id))) integrationEvidenceIds.push(String(record.id));
@@ -426,7 +435,7 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
         };
         evidence = await runManagedCheck({
           definition: request.check, root: temp.root, lease: managedCheck.lease, claim: tempClaim,
-          persist: managedCheck.persist, persistPending: managedCheck.persistPending, finalizePending: managedCheck.finalizePending, ownerRef: input.ownerRef,
+          persist: managedCheck.persist, persistPending: managedCheck.persistPending, finalizePending: managedCheck.finalizePending, ownerRef: input.ownerRef, ...checkAuthorizationFields, executionIdentityDigest: checkExecutionIdentityDigest,
         });
         const mainAfter = captureGitBaseline(workspace.root).digest;
         currentTreeUnchanged = mainBefore === mainAfter;

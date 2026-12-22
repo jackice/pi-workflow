@@ -85,7 +85,7 @@
 - R-IMPL-04（部分）：host CheckAccessBinding 持久化补 checkExecutionId/operationIds/authorizationRef/executionIdentityDigest/controllerGeneration；serial-sdd 传递 ownerRef 等字段；host 完成路径强制校验所有检查的 accessBinding 完整字段；Gate 通用层严格字段校验与旧 binding 负测仍未补齐。
 - R-SEC-02（补充）：coding-loop 每个 implement/package/review/finalReview/受管检查获取保护前复核 `isActive`，pause 后不再发起后续 effect。
 - R-SEC-07（部分）：restore 检测 `task-loop-intent.json` 即置 reconcileRequired；settled 路径不再 abandon pendingHandoff，改为 BLOCK 保留请求；`/workflow reconcile` 校验 run/request 绑定、pending check、Gate query 与 workspace claims 后清除 intent 并保留 resume 路径。
-- R-SEC-03：Gate `releaseConfirmed` 强制校验 leaseRef/requestId/ownerRef/checkExecutionId/operationIds/mode 及 managed claim/workspaceRef 约束，拒绝缺失/旧/伪造绑定；新增 9 项篡改负测；host finalize 同步校验完整字段。
+- R-SEC-03：Gate `releaseConfirmed` 强制校验 leaseRef/requestId/ownerRef/checkExecutionId/operationIds/authorizationRef/executionIdentityDigest/controllerGeneration/mode 及 managed claim/workspaceRef 约束，拒绝缺失/旧/伪造绑定；新增 12 项篡改负测；host finalize 同步校验完整字段。
 - R-SEC-06：生产入口严格从 `<agentDir>/workflows/settings.json` 读取 autoInline；移除 before_agent_start `["**"]` 预授权，改为仅在低风险 Bug Fix 协作 Inline、canonical root 受信、模型提交非通配相对路径 scope 时由程序自动批准并记录 `auto-inline` 来源；未提交结构化 scope 仍要求批准；新增自动批准/错误 root/无配置负测。
 
 复验：`node --test --test-concurrency=1 tests/unit/*.test.ts tests/contracts/*.test.ts` 268/268 PASS；`tsc --noEmit` EXIT 0。
