@@ -277,12 +277,14 @@ export function reduce(run: WorkflowRun, event: WorkflowEvent): { run: WorkflowR
       if (run.pendingHandoff?.requestId !== event.requestId) {
         throw new InvalidTransitionError('UNKNOWN_OPERATION', `no pending handoff ${event.requestId}`);
       }
-      const preserve = run.status === 'paused' || run.status === 'blocked' || run.status === 'reconcile_required' || run.status === 'interrupted';
-      if (!preserve && run.status !== 'running' && run.status !== 'waiting_subagent' && run.status !== 'ready') transition(run, 'running');
+      if (['paused', 'blocked', 'reconcile_required', 'interrupted', 'finalizing'].includes(run.status)) {
+        throw new InvalidTransitionError('INVALID_TRANSITION', `handoff cannot be consumed in ${run.status}; resume or reconcile first`);
+      }
+      if (run.status !== 'running' && run.status !== 'waiting_subagent' && run.status !== 'ready') transition(run, 'running');
       const updated = nextRevision(run);
       const { pendingHandoff: _pending, ...rest } = updated;
       return {
-        run: { ...rest, status: preserve ? run.status : 'running', cursor: { ...updated.cursor, stageId: event.stageId, step: event.step } },
+        run: { ...rest, status: 'running', cursor: { ...updated.cursor, stageId: event.stageId, step: event.step } },
         effects: [],
       };
     }
@@ -326,6 +328,9 @@ export function reduce(run: WorkflowRun, event: WorkflowEvent): { run: WorkflowR
     }
     case 'COMPLETE': {
       if (event.evidenceIds.length === 0) throw new InvalidTransitionError('INVALID_TRANSITION', 'completion requires evidence');
+      if (['paused', 'blocked', 'reconcile_required', 'interrupted', 'finalizing'].includes(run.status)) {
+        throw new InvalidTransitionError('INVALID_TRANSITION', `cannot complete from ${run.status}; resume or recover first`);
+      }
       if (run.mode === 'coding') {
         if (event.completionProof.gates.G3 !== 'pass' || event.completionProof.gates.G4 !== 'pass' || event.completionProof.gates.G5 !== 'pass') throw new InvalidTransitionError('INVALID_TRANSITION', 'completion requires passing G3/G4/G5');
         if (event.completionProof.tasks.length === 0 || event.completionProof.tasks.some((task) => task.status !== 'done')) throw new InvalidTransitionError('INVALID_TRANSITION', 'completion requires all proof tasks done');

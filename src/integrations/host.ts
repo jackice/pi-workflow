@@ -589,8 +589,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
                   return { state: 'closed' as const };
                 },
                 async closeOwner() {
-                  const closed = await deps.runtime?.closeOwner({ ownerRef: state.runtime?.ownerRef ?? run.sessionId, token: state.runtime?.owner.token ?? '' });
-                  if (closed?.state !== 'closed') throw new Error('OWNER_CLOSE_UNCONFIRMED');
+                  const ownerRef = state.runtime?.ownerRef ?? run.sessionId;
+                  const generation = state.runtime?.owner.generation;
+                  const closed = await deps.runtime?.closeOwner({ ownerRef, token: state.runtime?.owner.token ?? '' });
+                  if (closed?.state !== 'closed' || closed.ownerRef !== ownerRef || closed.generation !== generation) throw new Error('OWNER_CLOSE_UNCONFIRMED');
                   return { state: 'closed' as const };
                 },
               },
@@ -714,11 +716,16 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     });
     let outcome = await run();
     for (let attempt = 1; attempt <= 3; attempt += 1) {
-      if (!JSON.stringify(outcome).includes('Concurrency limit exceeded')) break;
+      const reported = outcome as unknown as { isError?: unknown; error?: unknown; result?: { content?: Array<{ text?: unknown }> } };
+      const errorTexts = [
+        ...(typeof reported.error === 'string' ? [reported.error] : []),
+        ...(Array.isArray(reported.result?.content) ? reported.result.content.flatMap((part) => typeof part?.text === 'string' ? [part.text] : []) : []),
+      ];
+      if (reported.isError !== true || !errorTexts.some((entry) => entry.includes('Concurrency limit exceeded'))) break;
       await new Promise((resolve) => setTimeout(resolve, 1500 * attempt));
       outcome = await run();
     }
-    const details = outcome.result?.details as { items?: readonly { ref?: { runId?: string; attemptId?: string }; outcome?: { result?: { output?: unknown; state?: unknown; cleanup?: unknown } } }[] } | undefined;
+    const details = outcome.result?.details as { items?: readonly { ref?: { runId?: string; attemptId?: string }; reusedFrom?: unknown; reuseKey?: unknown; outcome?: { result?: { output?: unknown; state?: unknown; cleanup?: unknown; reusedFrom?: unknown; reuseKey?: unknown } } }[] } | undefined;
     const first = details?.items?.[0];
     const reference = first?.ref;
     const agentOutput = first?.outcome?.result?.output;
@@ -726,12 +733,17 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     if (typeof reference?.runId === 'string' && typeof reference?.attemptId === 'string') {
       apply({ type: 'BIND_RECEIPT', operationId, requestDigest: createHash('sha256').update(JSON.stringify({ agent, task, name })).digest('hex'), members: [{ index: 0, runId: reference.runId, attemptId: reference.attemptId }] }, ctx);
     }
+    const firstResult = first?.outcome?.result;
+    const reusedFrom = firstResult?.reusedFrom ?? first?.reusedFrom;
+    const reuseKey = firstResult?.reuseKey ?? first?.reuseKey;
     return {
       isError: outcome.isError,
       text: textContent,
       ...(typeof reference?.runId === 'string' && typeof reference?.attemptId === 'string' ? { ref: { runId: reference.runId, attemptId: reference.attemptId } } : {}),
-      ...(typeof first?.outcome?.result?.state === 'string' ? { state: first.outcome.result.state } : {}),
-      cleanup: first?.outcome?.result?.cleanup === 'confirmed' ? 'confirmed' : 'unknown',
+      ...(typeof firstResult?.state === 'string' ? { state: firstResult.state } : {}),
+      ...(reusedFrom === undefined ? {} : { reusedFrom }),
+      ...(reuseKey === undefined ? {} : { reuseKey }),
+      cleanup: firstResult?.cleanup === 'confirmed' ? 'confirmed' : 'unknown',
     };
     } finally {
       try { apply({ type: 'SETTLE', operationId }, ctx); } catch { /* 已绑定或失败后保持可对账 */ }
@@ -1200,6 +1212,9 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       }
       if (action === 'submit_scope') {
         if (state.approvalStore === undefined) return text('approvals are unavailable', null, true);
+        if (state.scopeAuthorized === true || state.approvalStore.list(run.id).some((record) => record.kind === 'scope' && record.status === 'approved')) {
+          return text('SCOPE_ALREADY_AUTHORIZED: scope changes require a new revision and approval', null, true);
+        }
         const rawContent = typeof params.content === 'string' && params.content.trim().length > 0 ? params.content : JSON.stringify({ goal: run.goal, cwd: ctx.cwd, playbookId: run.playbookId });
         if (Buffer.byteLength(rawContent, 'utf8') > 256 * 1024) return text('scope exceeds 256KiB', null, true);
         let rawPaths: unknown = Array.isArray(params.paths) ? params.paths : undefined;
@@ -1372,6 +1387,11 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
             const reviewName = `review-${role}-${createHash('sha256').update(`${run.id}:${artifact.id}:${artifact.digest}`).digest('hex').slice(0, 16)}`;
             const outcome = await executeHostTask(reviewCtx, 'reviewer', prompt, reviewName);
             if (outcome.ref === undefined) return text('REVIEW_ATTEMPT_MISSING', null, true);
+            if (outcome.state !== 'succeeded') return text(`REVIEW_NOT_ELIGIBLE:${outcome.state === undefined ? 'STATE_MISSING' : outcome.state}`, null, true);
+            if (outcome.reusedFrom !== undefined || outcome.reuseKey !== undefined) return text('REVIEW_NOT_ELIGIBLE:REUSED', null, true);
+            const refKey = `${outcome.ref.runId}/${outcome.ref.attemptId}`;
+            const seenRefs = state.drafts.snapshot().reviews.flatMap((entry) => typeof entry.attemptRunId === 'string' && typeof entry.attemptId === 'string' ? [`${entry.attemptRunId}/${entry.attemptId}`] : []);
+            if (seenRefs.includes(refKey)) return text('REVIEW_NOT_ELIGIBLE:REUSED_ATTEMPT', null, true);
             if (outcome.isError) return text('REVIEW_EXECUTION_FAILED', null, true);
             if (outcome.cleanup !== 'confirmed') return text('REVIEW_CLEANUP_UNKNOWN', null, true);
             const parsed = parseReviewOutput(outcome.text, reviewKind);
@@ -1741,10 +1761,6 @@ Managed workflow activated. Available workflows: ${catalog}`,
       payload.input.workspaceRef = { ...state.runtime.workspace.ref };
     }
     if (payload.toolName === 'task' && internalTask) return undefined;
-    if (state.fanout !== undefined && payload.toolName === 'task') {
-      const tasks = (payload.input as { tasks?: Array<{ agent?: string }> } | undefined)?.tasks;
-      if (Array.isArray(tasks) && tasks.length > 0 && tasks.every((entry) => typeof entry.agent === 'string' && readOnlyTaskAgent(deps.agentDir, ctx?.cwd, entry.agent))) return undefined;
-    }
     const guarded = run.mode === 'plan' || run.mode === 'writing' || run.status === 'waiting_approval' || run.status === 'ready' || (deps.enforceProductionGates === true && run.mode === 'coding');
     if (!guarded || payload.toolName === WORKFLOW_TOOL) return undefined;
     if (READ_ONLY_TOOLS.includes(payload.toolName)) return undefined;
@@ -1764,6 +1780,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
     if (state.store === undefined || state.playbook === undefined) return;
     let run = current();
     if (run === undefined) return;
+    if (['paused', 'blocked', 'reconcile_required', 'interrupted', 'finalizing'].includes(run.status)) return;
     const handoff = run.pendingHandoff;
     if (handoff === undefined || state.consumedHandoff === handoff.requestId) return;
     const abandonHandoff = (): void => {
@@ -2086,8 +2103,10 @@ Managed workflow activated. Available workflows: ${catalog}`,
               return { state: 'closed' as const };
             },
             async closeOwner() {
-              const closed = await deps.runtime?.closeOwner({ ownerRef: state.runtime?.ownerRef ?? 'unknown-session', token: state.runtime?.owner.token ?? '' });
-              if (closed?.state !== 'closed') throw new Error('OWNER_CLOSE_UNCONFIRMED');
+              const ownerRef = state.runtime?.ownerRef ?? 'unknown-session';
+              const generation = state.runtime?.owner.generation;
+              const closed = await deps.runtime?.closeOwner({ ownerRef, token: state.runtime?.owner.token ?? '' });
+              if (closed?.state !== 'closed' || closed.ownerRef !== ownerRef || closed.generation !== generation) throw new Error('OWNER_CLOSE_UNCONFIRMED');
               return { state: 'closed' as const };
             },
           },

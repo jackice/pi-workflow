@@ -35,6 +35,8 @@ export interface HostTaskOutcome {
   readonly text: string;
   readonly ref?: { readonly runId: string; readonly attemptId: string };
   readonly state?: string;
+  readonly reusedFrom?: unknown;
+  readonly reuseKey?: unknown;
   readonly cleanup: 'confirmed' | 'unknown';
 }
 

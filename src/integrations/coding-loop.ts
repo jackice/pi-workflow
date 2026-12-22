@@ -426,7 +426,7 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
         cleanup = 'unknown';
         return { exitCode: null, cleanup, currentTreeUnchanged: false, stderr: error instanceof Error ? error.message : String(error) };
       } finally {
-        if (temp !== undefined && runtime.closeWorkspace !== undefined) {
+        if (temp !== undefined && runtime.closeWorkspace !== undefined && cleanup === 'confirmed') {
           try {
             const closed = await runtime.closeWorkspace({ operationId: `red-close-${randomUUID()}`, ref: temp.ref });
             if (closed.state !== 'closed' || closed.workspaceId !== temp.ref.workspaceId || closed.generation !== temp.ref.generation) cleanup = 'unknown';

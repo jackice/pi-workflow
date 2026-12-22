@@ -1022,6 +1022,10 @@ test('[H2-06] scope approval is separate from phase writes and survives reopen',
     await fake.tools.get('workflow')?.execute('advance-1', { action: 'advance' }, undefined, undefined, ctx);
     const allowed = fake.handlers.get('tool_call')?.({ toolName: 'edit', input: { path: 'calc.js' } }, ctx) as { reason?: string } | undefined;
     assert.doesNotMatch(allowed?.reason ?? '', /SCOPE_AUTHORIZATION_REQUIRED/);
+    const reapplied = await fake.tools.get('workflow')?.execute('scope-2', { action: 'submit_scope', content: 'scope: **', paths: ['**'] }, undefined, undefined, ctx) as { isError?: boolean; content?: Array<{ text?: string }> };
+    assert.equal(reapplied.isError, true);
+    assert.match(reapplied.content?.[0]?.text ?? '', /SCOPE_ALREADY_AUTHORIZED/u);
+    assert.deepEqual((host.state as unknown as { scopeAllowedPaths?: readonly string[] }).scopeAllowedPaths, ['calc.js']);
     await fake.handlers.get('session_shutdown')?.({}, ctx);
 
     const reopenedFake = fakePi();
@@ -1351,6 +1355,9 @@ test('[H4-02] fan-out dispatch uses real read-only Task delegation', async () =>
     await commands.get('workflow')?.('plan investigate', ctx);
     const source = 'a'.repeat(64);
     await tools.get('workflow')?.execute('d-1', { action: 'fanout_start', data: { budget: 10, members: [{ id: 'm1', question: 'q1', sourceDigest: source, required: true }, { id: 'm2', question: 'q2', sourceDigest: source, required: true }] } }, undefined, undefined, ctx);
+    const directTask = handlers.get('tool_call')?.({ toolName: 'task', input: { action: 'run', tasks: [{ agent: 'oracle', task: 'q1' }] } }, ctx) as { block?: boolean; reason?: string } | undefined;
+    assert.equal(directTask?.block, true);
+    assert.match(directTask?.reason ?? '', /phase only allows read-only tools/u);
     const dispatched = await tools.get('workflow')?.execute('d-2', { action: 'fanout_dispatch', data: { agent: 'oracle' } }, undefined, undefined, ctx) as { content: Array<{ text: string }>; isError?: boolean };
     assert.equal(dispatched.isError, false);
     assert.equal(JSON.parse(dispatched.content[0]?.text as string).status, 'dispatched');
@@ -1934,5 +1941,54 @@ test('[H7-05] reload restores runtime binding and fails closed when workspace is
     assert.equal(runId.length > 0, true);
   } finally {
     await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('[R-IMPL-01] host review rejects reused and duplicate-attempt staging results', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-review-fresh-'));
+  try {
+    const { api, handlers, commands, tools } = fakePi();
+    createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry(builtinPlaybooks()),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'investigation-standard',
+      autoPlaybook: true,
+      proposedRisk: 'complex',
+      entry: () => ({
+        goalDigest: 'g'.repeat(64), scopeDigest: 's'.repeat(64), shortPlanDigest: 'p'.repeat(64),
+        specApprovalDigest: 'a'.repeat(64), planApprovalDigest: 'b'.repeat(64),
+      }),
+    });
+    const { ctx } = context('session-review-fresh');
+    let state = 'reused';
+    let ref = { runId: 'r1', attemptId: 'a1' };
+    (ctx as unknown as { executeTool?: unknown }).executeTool = async () => ({
+      isError: false,
+      result: {
+        details: {
+          items: [{
+            ref,
+            outcome: { result: { output: JSON.stringify({ version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [] }), state, cleanup: 'confirmed' } },
+          }],
+        },
+        content: [],
+      },
+    });
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement', ctx);
+    await tools.get('workflow')?.execute('rf-spec', { action: 'submit_artifact', kind: 'spec', content: '# Spec' }, undefined, undefined, ctx);
+    const reused = await tools.get('workflow')?.execute('rf-review-1', { action: 'review', reviewer: 'primary' }, undefined, undefined, ctx) as { isError?: boolean; content?: Array<{ text?: string }> };
+    assert.equal(reused.isError, true);
+    assert.match(reused.content?.[0]?.text ?? '', /REVIEW_NOT_ELIGIBLE:reused/u);
+    state = 'succeeded';
+    ref = { runId: 'r2', attemptId: 'a2' };
+    const primary = await tools.get('workflow')?.execute('rf-review-2', { action: 'review', reviewer: 'primary' }, undefined, undefined, ctx) as { isError?: boolean; content?: Array<{ text?: string }> };
+    assert.equal(primary.isError, false);
+    const duplicate = await tools.get('workflow')?.execute('rf-review-3', { action: 'review', reviewer: 'independent' }, undefined, undefined, ctx) as { isError?: boolean; content?: Array<{ text?: string }> };
+    assert.equal(duplicate.isError, true);
+    assert.match(duplicate.content?.[0]?.text ?? '', /REVIEW_NOT_ELIGIBLE:REUSED_ATTEMPT/u);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
   }
 });

@@ -63,3 +63,17 @@
 - P2：R-SEC-08/09/11/12；R-IMPL-09；R-SPEC-08/12；R-EV-05/07/08/09/10。
 - 历史 675a641 复审记录已恢复其原始 `candidateHead` 并标注历史；旧 `2026-12-11-h5/crash` 证据已恢复为 64d757f 历史版本，新候选运行保留在 `2026-12-21-h7-03/refreshed/`。
 - 待办：修复上述 P0/P1（涉及产品源码、探针冻结与候选重新冻结），再执行四路独立复审与最终预检/H7-02 复验。
+
+## 2026-12-22 第三轮修复（代码层，待重冻结与独立复核）
+
+当前工作已超出 64d757f 冻结源码，候选需重新构建/冻结后重跑受影响证据；以下修复不等同于独立关闭。
+
+- R-SEC-01（P0）：`submit_scope` 在 scope 已批准后拒绝再次提交（`SCOPE_ALREADY_AUTHORIZED`），避免覆盖 `allowedPaths`/`scopeAuthorized`；新增负测。
+- R-IMPL-01（P0）：Host staging review 路径要求 `outcome.state === 'succeeded'`，拒绝 `reusedFrom`/`reuseKey` 与已出现过的 Attempt；新增复用与重复 Attempt 负测。
+- R-SEC-02（部分）：reducer 拒绝 paused/blocked/reconcile/interrupted/finalizing 的 `CONSUME_HANDOFF`/`COMPLETE`；host `agent_settled` 入口对非活动状态早退；新增 paused 负测。task-loop 中途 pause 尚未覆盖。
+- R-IMPL-05：后继 Red 重建仅在 `cleanup === 'confirmed'` 时关闭临时 workspace；未知 cleanup/保留保护不再强制关闭。
+- R-IMPL-08：移除 fanout 激活后对模型直接 `task` 的放行旁路；新增 fanout 激活后直接 Task 阻断负测。
+- R-IMPL-09：`executeHostTask` 并发限流重试只看结构化 `isError` 错误文本，不再扫描模型输出正文。
+- R-SEC-12：finalize/恢复路径校验 owner close 回执的 `state`/`ownerRef`/`generation` 与当前 runtime owner 一致。
+
+复验：`node --test tests/unit/host.test.ts tests/unit/reducer.test.ts` 68/68 PASS；`tsc --noEmit` EXIT 0。

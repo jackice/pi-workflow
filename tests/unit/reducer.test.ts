@@ -120,6 +120,14 @@ test('[H6-03] SETTLE preserves paused state and paused runs reject handoff until
   assert.equal(consumed.cursor.step, 'queued');
 });
 
+test('[R-SEC-02] paused run cannot consume handoff or complete', () => {
+  const { run } = start();
+  const handoff = reduce(run, { type: 'REQUEST_HANDOFF', requestId: 'h1', stageId: 'discover', step: 'enter' }).run;
+  const paused = reduce(handoff, { type: 'PAUSE' }).run;
+  assert.throws(() => reduce(paused, { type: 'CONSUME_HANDOFF', requestId: 'h1', stageId: 'discover', step: 'enter' }), (error: unknown) => error instanceof InvalidTransitionError && error.code === 'INVALID_TRANSITION');
+  assert.throws(() => reduce(paused, { type: 'COMPLETE', evidenceIds: ['proof'], completionProof: { gates: { G3: 'pass', G4: 'pass', G5: 'pass' }, packageDigest: 'a'.repeat(64), tasks: [] } }), (error: unknown) => error instanceof InvalidTransitionError && error.code === 'INVALID_TRANSITION');
+});
+
 test('[H2-06] COMPLETE advances a non-terminal run to completed', () => {
   const { run } = start();
   const completed = reduce(run, { type: 'COMPLETE', evidenceIds: ['proof'], completionProof: { gates: { G3: 'pass', G4: 'pass', G5: 'pass' }, packageDigest: 'a'.repeat(64), tasks: [{ id: 't', title: 't', briefRef: 'b', briefDigest: 'a'.repeat(64), acceptance: [], dependencies: [], ownedPaths: [], checkIds: [], status: 'done', round: 1, evidenceIds: [] }] } }).run;
