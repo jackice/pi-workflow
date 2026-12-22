@@ -605,7 +605,13 @@ test('[H4-03] host routes approval through Annotate v2 events and persists the d
     const { ctx } = context('session-main');
     await handlers.get('session_start')?.({}, ctx);
     await commands.get('workflow')?.('start implement', ctx);
-    (host.state as { approvals: Array<{ kind: string; targetDigest: string }> }).approvals.push({ kind: 'spec', targetDigest: 'a'.repeat(64) });
+    const store = (host.state as unknown as { approvalStore?: { request(input: Record<string, unknown>): { requestId: string; generation: number; revision: number; targetDigest: string; displayedDigest: string }; decide(input: Record<string, unknown>): unknown } }).approvalStore;
+    const stateRun = (host.state as unknown as { store?: { load(): { id: string; revision: number } } }).store?.load();
+    assert.notEqual(store, undefined);
+    assert.notEqual(stateRun, undefined);
+    const specRequest = store!.request({ kind: 'spec', runId: stateRun!.id, sessionId: 'session-main', generation: 1, revision: stateRun!.revision, targetDigest: 'a'.repeat(64), content: 'SPEC', dependencyDigests: {} });
+    store!.decide({ requestId: specRequest.requestId, decision: 'approved', expected: { generation: specRequest.generation, revision: specRequest.revision, targetDigest: specRequest.targetDigest, displayedDigest: specRequest.displayedDigest }, source: 'annotate' });
+    (host.state as unknown as { approvals: Array<{ kind: string; targetDigest: string }> }).approvals.push({ kind: 'spec', targetDigest: 'a'.repeat(64) });
     const submitted = (await tools.get('workflow')?.execute('a-1', {
       action: 'submit_artifact', kind: 'plan', content: 'FULL PLAN BODY',
       data: { dependencyDigests: { spec: 'a'.repeat(64) }, path: '/tmp/PLAN.md' },
