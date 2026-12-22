@@ -2,22 +2,20 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { candidateBinding } from './h7-candidate-binding.mjs';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
+const candidateBundles = resolveCandidateBundles(repo);
 const subagents = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
 const evidence = path.resolve(process.env.H4_FANOUT_EVIDENCE ?? path.join(repo, 'docs/acceptance/2026-12-11-h4/fanout-dispatch'));
 const work = `/tmp/h4-fanout-${process.pid}-${Date.now()}`;
 const pi = '/Users/jackice/.bun/bin/pi';
 const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 const sha = (v) => createHash('sha256').update(v).digest('hex');
-function pack(name, dir, build = false) {
-  const out = path.join(work, name); mkdirSync(out, { recursive: true });
-  if (build) run('bun', ['run', 'build'], dir);
-  const line = run('npm', ['pack', '--pack-destination', out], dir).trim().split('\n').pop();
-  const tarball = path.join(out, line); const extract = path.join(work, `${name}-extract`); mkdirSync(extract, { recursive: true });
-  run('tar', ['-xzf', tarball, '-C', extract], out);
-  const packageDir = path.join(extract, 'package'); symlinkSync(path.join(dir, 'node_modules'), path.join(packageDir, 'node_modules'), 'dir');
-  return { packageDir, sha256: sha(readFileSync(tarball)) };
+const candidateKeyByPackName = { workflow: 'workflow', subagents: 'subagents', gate: 'gate', 'session-todo': 'todo', todo: 'todo' };
+function pack(name, _dir, _build = false) {
+  const meta = candidateBundles.packages[candidateKeyByPackName[name]];
+  if (meta === undefined) throw new Error(`CANDIDATE_PACKAGE_MISSING:${name}`);
+  return { packageDir: meta.packageDir, sha256: meta.tarballSha };
 }
 rmSync(evidence, { recursive: true, force: true }); rmSync(work, { recursive: true, force: true }); mkdirSync(evidence, { recursive: true }); mkdirSync(work, { recursive: true });
 const wf = pack('workflow', repo, true); const sa = pack('subagents', subagents, true);
@@ -39,7 +37,7 @@ const parsed = (() => { try { return JSON.parse(text); } catch { return undefine
 const runs = path.join(agentDir, 'workflows', 'v2', 'runs');
 const reportFound = existsSync(runs) && readdirSync(runs).some((id) => existsSync(path.join(runs, id, 'fanout-report.json')));
 const checks = { findings: Array.isArray(parsed?.findings) && parsed.findings.length === 2, findingsText: Array.isArray(parsed?.findings) && parsed.findings.every((finding) => typeof finding?.text === 'string' && finding.text.includes('H4_FANOUT_MEMBER')), evidenceFile: typeof parsed?.evidenceFile === 'string' && parsed.evidenceFile.length > 0, reportPersisted: reportFound };
-const summary = { generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { workflowLoaded: true }), packages: { workflow: wf.sha256, subagents: sa.sha256 }, checks, allPassed: Object.values(checks).every(Boolean) };
+const summary = { generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { loaded: candidateBundles.loaded }), packages: { workflow: wf.sha256, subagents: sa.sha256 }, checks, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(summary, null, 2)}\n`);
 console.log(JSON.stringify(summary, null, 2));
 rmSync(work, { recursive: true, force: true });

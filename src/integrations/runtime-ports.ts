@@ -13,6 +13,9 @@ export interface HostRuntimeWorkspace {
 export interface HostRuntimeWorkspaceClaim {
   readonly claimRef: string;
   readonly token: string;
+  readonly receiptRef?: string;
+  readonly receiptDigest?: string;
+  readonly canonicalRoot?: string;
 }
 
 export interface HostRuntimeCloseReceipt {
@@ -28,7 +31,7 @@ export interface HostRuntimePorts {
   releaseOwner?(input: { ownerRef: string; token: string }): Promise<{ state: 'released' | 'unknown' }>;
   openWorkspace(input: { ownerRef: string; operationId: string; baseOid: string }): Promise<HostRuntimeWorkspace>;
   inspectWorkspace(input: { ref: HostRuntimeWorkspace['ref'] }): Promise<{ state: string; root?: string; claims: readonly { claimRef: string; access: string; state: string }[] }>;
-  acquireWorkspaceClaim(input: { ownerRef: string; operationId: string; ref: HostRuntimeWorkspace['ref']; access: 'read' | 'write' }): Promise<HostRuntimeWorkspaceClaim>;
+  acquireWorkspaceClaim(input: { ownerRef: string; operationId: string; ref: HostRuntimeWorkspace['ref']; access: 'read' | 'write'; subjectRef?: string }): Promise<HostRuntimeWorkspaceClaim>;
   releaseWorkspaceClaim(input: { operationId: string; ref: HostRuntimeWorkspace['ref']; claimToken: string }): Promise<void>;
   recoverWorkspaceClaim(input: { operationId: string; ref: HostRuntimeWorkspace['ref']; claimRef: string; cleanupConfirmed: boolean }): Promise<void>;
   closeWorkspace(input: { operationId: string; ref: HostRuntimeWorkspace['ref'] }): Promise<HostRuntimeCloseReceipt>;
@@ -110,9 +113,9 @@ export function createSubagentsRuntimePorts(pi: EventsApi, options: { timeoutMs?
     },
     async acquireWorkspaceClaim(input) {
       await ensureEpoch();
-      const result = await request('workspace.claim', { operationId: input.operationId, workspaceId: input.ref.workspaceId, generation: input.ref.generation, access: input.access }) as { claim?: { claimRef?: string }; token?: string };
+      const result = await request('workspace.claim', { operationId: input.operationId, workspaceId: input.ref.workspaceId, generation: input.ref.generation, access: input.access, ...(input.subjectRef === undefined ? {} : { subjectRef: input.subjectRef }) }) as { claim?: { claimRef?: string }; token?: string; receipt?: { ref?: string; digest?: string; canonicalRoot?: string } };
       if (typeof result.token !== 'string' || typeof result.claim?.claimRef !== 'string') throw new Error('WORKSPACE_CLAIM_INVALID');
-      return { claimRef: result.claim.claimRef, token: result.token };
+      return { claimRef: result.claim.claimRef, token: result.token, ...(typeof result.receipt?.ref === 'string' ? { receiptRef: result.receipt.ref } : {}), ...(typeof result.receipt?.digest === 'string' ? { receiptDigest: result.receipt.digest } : {}), ...(typeof result.receipt?.canonicalRoot === 'string' ? { canonicalRoot: result.receipt.canonicalRoot } : {}) };
     },
     async releaseWorkspaceClaim(input) {
       await ensureEpoch();

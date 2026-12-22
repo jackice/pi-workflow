@@ -3,8 +3,9 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { candidateBinding } from './h7-candidate-binding.mjs';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 const workflowRepo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
+const candidateBundles = resolveCandidateBundles(workflowRepo);
 const subagentsRepo = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
 const gateRepo = '/Users/jackice/dev/src/github.com/jackice/pi-approval-gate';
 const evidenceRoot = process.env.H2_V11_V13_EVIDENCE ?? path.join(workflowRepo, 'docs/acceptance/2026-12-10-h2/v11-v13');
@@ -13,14 +14,11 @@ const pi = '/Users/jackice/.bun/bin/pi';
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 const sha = (value) => createHash('sha256').update(value).digest('hex');
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-function pack(name, repo, build = false) {
-  const dir = path.join(root, name); mkdirSync(dir, { recursive: true });
-  if (build) run('bun', ['run', 'build'], repo);
-  const line = run('npm', ['pack', '--pack-destination', dir], repo).trim().split('\n').pop();
-  const tarball = path.join(dir, line); const extract = path.join(root, `${name}-extract`); mkdirSync(extract, { recursive: true });
-  run('tar', ['-xzf', tarball, '-C', extract], dir);
-  const packageDir = path.join(extract, 'package'); symlinkSync(path.join(repo, 'node_modules'), path.join(packageDir, 'node_modules'), 'dir');
-  return { packageDir, sha256: sha(readFileSync(tarball)) };
+const candidateKeyByPackName = { workflow: 'workflow', subagents: 'subagents', gate: 'gate', 'session-todo': 'todo', todo: 'todo' };
+function pack(name, _dir, _build = false) {
+  const meta = candidateBundles.packages[candidateKeyByPackName[name]];
+  if (meta === undefined) throw new Error(`CANDIDATE_PACKAGE_MISSING:${name}`);
+  return { packageDir: meta.packageDir, sha256: meta.tarballSha };
 }
 rmSync(evidenceRoot, { recursive: true, force: true }); rmSync(root, { recursive: true, force: true });
 mkdirSync(evidenceRoot, { recursive: true }); mkdirSync(root, { recursive: true });
@@ -84,7 +82,7 @@ try {
     sessionPlanBlocksWrite: /SESSION_PLAN_READ_ONLY/.test(plan.stderr),
     sessionPlanOffReleases: /SCOPE_AUTHORIZATION_REQUIRED/.test(plan.stderr),
   };
-  result = { generatedAt: new Date().toISOString(), binding: candidateBinding(workflowRepo, { workflowLoaded: true }), packages: { workflow: workflow.sha256, subagents: subagents.sha256, gate: gate.sha256 }, checks, runs: { enabled: enabled.runCount, disabled: disabled.runCount, wrongRoot: wrongRoot.runCount, plan: plan.runCount }, allPassed: Object.values(checks).every(Boolean) };
+  result = { generatedAt: new Date().toISOString(), binding: candidateBinding(workflowRepo, { loaded: candidateBundles.loaded }), packages: { workflow: workflow.sha256, subagents: subagents.sha256, gate: gate.sha256 }, checks, runs: { enabled: enabled.runCount, disabled: disabled.runCount, wrongRoot: wrongRoot.runCount, plan: plan.runCount }, allPassed: Object.values(checks).every(Boolean) };
   writeFileSync(path.join(evidenceRoot, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
   console.log(JSON.stringify({ checks, allPassed: result.allPassed }, null, 2));
   if (!result.allPassed) process.exitCode = 1;

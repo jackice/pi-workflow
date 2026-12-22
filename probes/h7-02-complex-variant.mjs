@@ -128,7 +128,7 @@ try {
     version: 1,
     schema: 'h7-complex-variant@1',
     generatedAt: new Date().toISOString(),
-    binding: candidateBinding(repo, { workflowLoaded: true }),
+    binding: candidateBinding(repo, { loaded: { workflow: { path: workflowBundle, sha256: sha256File(workflowBundle) }, subagents: { path: subagentsBundle, sha256: sha256File(subagentsBundle) }, gate: { path: gateEntry, sha256: sha256File(gateEntry) } } }),
     runId,
     playbookId: state?.playbookId,
     risk: state?.risk,

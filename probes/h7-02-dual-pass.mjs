@@ -54,7 +54,7 @@ const expectedOutcome = conflict
 const checks = { sameArtifact: primary.artifactDigest === independent.artifactDigest, distinctModels: primary.model !== independent.model, bothStopped: primary.stopReason === 'stop' && independent.stopReason === 'stop',
   bothNonEmpty: primary.text.trim().length > 0 && independent.text.trim().length > 0, bothVerdicts: /"verdict"\s*:/u.test(primary.text) && /"verdict"\s*:/u.test(independent.text),
   expectedOutcome, ...(conflict ? { conflictObserved: primaryVerdict === 'pass' && independentVerdict === 'fail' } : {}) };
-const report = { binding: { ...candidateBinding(repo, { workflowLoaded: true }), loadedWorkflowBundle: workflowBundle, loadedWorkflowBundleSha256: workflowBundleSha256 }, generatedAt: new Date().toISOString(), artifact, artifactDigest: digest, primary, independent, checks, allPassed: Object.values(checks).every(Boolean) };
+const report = { binding: candidateBinding(repo, { loaded: { workflow: { path: workflowBundle, sha256: workflowBundleSha256 } } }), generatedAt: new Date().toISOString(), artifact, artifactDigest: digest, primary, independent, checks, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
 console.log(JSON.stringify({ checks, primary: primary.text.slice(0, 500), independent: independent.text.slice(0, 500) }, null, 2));
 if (!report.allPassed) process.exitCode = 1;

@@ -208,6 +208,11 @@ function writeCheckEvidence(dir: string, evidence: Record<string, unknown>, bind
     ...(binding.authorizationRef === undefined ? {} : { authorizationRef: binding.authorizationRef }),
     ...(binding.executionIdentityDigest === undefined ? {} : { executionIdentityDigest: binding.executionIdentityDigest }),
     ...(binding.controllerGeneration === undefined ? {} : { controllerGeneration: binding.controllerGeneration }),
+    ...(binding.claimReceiptRef === undefined ? {} : { claimReceiptRef: binding.claimReceiptRef }),
+    ...(binding.claimReceiptDigest === undefined ? {} : { claimReceiptDigest: binding.claimReceiptDigest }),
+    ...(binding.leaseGeneration === undefined ? {} : { leaseGeneration: binding.leaseGeneration }),
+    ...(binding.canonicalRoot === undefined ? {} : { canonicalRoot: binding.canonicalRoot }),
+    ...(binding.canonicalCwd === undefined ? {} : { canonicalCwd: binding.canonicalCwd }),
   };
   atomicWriteFile(path.join(dir, `${String(evidence.id)}.json`), `${JSON.stringify({ ...evidence, ...(binding.definition === undefined ? {} : { definition: binding.definition }), accessBinding, ...(deliverableDigest === undefined ? {} : { deliverableDigest }) })}\n`);
   if (binding.pendingId !== undefined) {
@@ -326,14 +331,14 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
   const packageBodies = new Map<string, string>();
   const integrationEvidenceIds: string[] = [];
 
-  const acquireLease = async (): Promise<{ leaseId: string; token: string; requestId: string }> => {
+  const acquireLease = async (): Promise<{ leaseId: string; token: string; requestId: string; generation?: number }> => {
     const requestId = randomUUID();
     const grant = await gate.tryAcquire({ ownerRef: input.ownerRef, requestId });
     if (!grant.granted) {
       const reason = 'reason' in grant && typeof grant.reason === 'string' ? grant.reason : 'DENIED';
       throw Object.assign(new Error(`GATE_LEASE_${reason.toUpperCase()}`), { code: 'GATE_LEASE_BUSY' });
     }
-    return { leaseId: grant.leaseId, token: grant.token, requestId };
+    return { leaseId: grant.leaseId, token: grant.token, requestId, ...(grant.record?.generation === undefined ? {} : { generation: grant.record.generation }) };
   };
   const releaseLease = async (lease: { leaseId: string; token: string }): Promise<void> => {
     const released = await gate.release(lease);
@@ -361,9 +366,10 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
       },
     },
     claim: {
-      async acquire(request?: { operationId?: string }) {
+      async acquire(request?: { operationId?: string; subjectRef?: string }) {
         ensureActive();
-        return { ...(await runtime.acquireWorkspaceClaim({ ownerRef: input.ownerRef, operationId: request?.operationId ?? `coding-check-${randomUUID()}`, ref: workspace.ref, access: 'write' })), workspaceRef: workspace.ref };
+        const claim = await runtime.acquireWorkspaceClaim({ ownerRef: input.ownerRef, operationId: request?.operationId ?? `coding-check-${randomUUID()}`, ref: workspace.ref, access: 'write', ...(request?.subjectRef === undefined ? {} : { subjectRef: request.subjectRef }) });
+        return { ...claim, workspaceRef: workspace.ref };
       },
       async release(release: { claimRef: string; token: string; operationId?: string }) {
         await runtime.releaseWorkspaceClaim({ operationId: release.operationId ?? `coding-check-release-${randomUUID()}`, ref: workspace.ref, claimToken: release.token });
@@ -426,8 +432,9 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
         }
         const tempRef = temp.ref;
         const tempClaim = {
-          async acquire(claimRequest?: { operationId?: string }) {
-            return { ...(await runtime.acquireWorkspaceClaim({ ownerRef: input.ownerRef, operationId: claimRequest?.operationId ?? `red-claim-${randomUUID()}`, ref: tempRef, access: 'write' as const })), workspaceRef: tempRef };
+          async acquire(claimRequest?: { operationId?: string; subjectRef?: string }) {
+            const claim = await runtime.acquireWorkspaceClaim({ ownerRef: input.ownerRef, operationId: claimRequest?.operationId ?? `red-claim-${randomUUID()}`, ref: tempRef, access: 'write' as const, ...(claimRequest?.subjectRef === undefined ? {} : { subjectRef: claimRequest.subjectRef }) });
+            return { ...claim, workspaceRef: tempRef };
           },
           async release(claimRelease: { claimRef: string; token: string; operationId?: string }) {
             await runtime.releaseWorkspaceClaim({ operationId: claimRelease.operationId ?? `red-release-${randomUUID()}`, ref: tempRef, claimToken: claimRelease.token });

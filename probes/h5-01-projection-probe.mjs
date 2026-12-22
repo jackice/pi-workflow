@@ -2,8 +2,9 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { candidateBinding } from './h7-candidate-binding.mjs';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
+const candidateBundles = resolveCandidateBundles(repo);
 const todoRepo = '/Users/jackice/dev/src/github.com/jackice/pi-session-todo';
 const subagentsRepo = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
 const evidence = path.resolve(process.env.H5_PROJECTION_EVIDENCE ?? path.join(repo, 'docs/acceptance/2026-12-11-h5/projection'));
@@ -11,14 +12,11 @@ const work = `/tmp/h5-projection-${process.pid}-${Date.now()}`;
 const pi = '/Users/jackice/.bun/bin/pi';
 const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 const sha = (value) => createHash('sha256').update(value).digest('hex');
-function pack(name, dir) {
-  const out = path.join(work, name); mkdirSync(out, { recursive: true });
-  const line = run('npm', ['pack', '--pack-destination', out], dir).trim().split('\n').pop();
-  const tarball = path.join(out, line); const extract = path.join(work, `${name}-extract`); mkdirSync(extract, { recursive: true });
-  run('tar', ['-xzf', tarball, '-C', extract], out);
-  const packageDir = path.join(extract, 'package');
-  if (existsSync(path.join(dir, 'node_modules'))) symlinkSync(path.join(dir, 'node_modules'), path.join(packageDir, 'node_modules'), 'dir');
-  return { packageDir, sha256: sha(readFileSync(tarball)) };
+const candidateKeyByPackName = { workflow: 'workflow', subagents: 'subagents', gate: 'gate', 'session-todo': 'todo', todo: 'todo' };
+function pack(name, _dir, _build = false) {
+  const meta = candidateBundles.packages[candidateKeyByPackName[name]];
+  if (meta === undefined) throw new Error(`CANDIDATE_PACKAGE_MISSING:${name}`);
+  return { packageDir: meta.packageDir, sha256: meta.tarballSha };
 }
 rmSync(evidence, { recursive: true, force: true }); rmSync(work, { recursive: true, force: true }); mkdirSync(evidence, { recursive: true }); mkdirSync(work, { recursive: true });
 const wf = pack('workflow', repo); const todo = pack('session-todo', todoRepo); const subagents = pack('subagents', subagentsRepo);
@@ -46,9 +44,9 @@ try {
     terminalFalse: projection?.terminal === false,
     noExtensionErrors: !/"type":"extension_error"/.test(out),
   };
-  summary = { generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { workflowLoaded: true }), packages: { workflow: wf.sha256, subagents: subagents.sha256, sessionTodo: todo.sha256 }, checks, allPassed: Object.values(checks).every(Boolean) };
+  summary = { generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { loaded: candidateBundles.loaded }), packages: { workflow: wf.sha256, subagents: subagents.sha256, sessionTodo: todo.sha256 }, checks, allPassed: Object.values(checks).every(Boolean) };
 } catch (error) {
-  summary = { generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { workflowLoaded: true }), packages: { workflow: wf.sha256, subagents: subagents.sha256, sessionTodo: todo.sha256 }, checks: { error: false }, error: String(error), allPassed: false };
+  summary = { generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { loaded: candidateBundles.loaded }), packages: { workflow: wf.sha256, subagents: subagents.sha256, sessionTodo: todo.sha256 }, checks: { error: false }, error: String(error), allPassed: false };
 } finally {
   writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
   child.stdin.end(); await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2000); child.on('close', () => { clearTimeout(timer); resolve(); }); });

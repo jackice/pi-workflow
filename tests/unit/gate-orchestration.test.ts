@@ -11,7 +11,7 @@ import { gamePlaybook } from '../fixtures/playbooks.ts';
 
 const run = (): WorkflowRun => ({ ...startRun({ id: 'r', sessionId: 's', goal: 'g', mode: 'coding', risk: 'standard', playbook: gamePlaybook }).run, status: 'waiting_subagent' });
 const task = (): EngineeringTask => ({ id: 't', title: 't', briefRef: 'b', briefDigest: 'a'.repeat(64), acceptance: ['ok'], dependencies: [], ownedPaths: [], checkIds: [], status: 'done', round: 1, evidenceIds: [] });
-const accessBinding = { leaseRef: 'l', requestId: 'req', claimRef: 'c', mode: 'managed' as const, ownerRef: 'o', checkExecutionId: 'ce', operationIds: { acquire: 'a', spawn: 's', release: 'r' }, authorizationRef: 'auth', executionIdentityDigest: 'exec', controllerGeneration: 1, workspaceRef: { workspaceId: 'ws', generation: 1 }, releaseConfirmed: true };
+const accessBinding = { leaseRef: 'l', requestId: 'req', claimRef: 'c', mode: 'managed' as const, ownerRef: 'o', checkExecutionId: 'ce', operationIds: { acquire: 'a', spawn: 's', release: 'r' }, authorizationRef: 'auth', executionIdentityDigest: 'exec', controllerGeneration: 1, leaseGeneration: 1, claimReceiptRef: 'claim-receipt:c', claimReceiptDigest: 'd', canonicalRoot: '/tmp/r', canonicalCwd: '/tmp/r', workspaceRef: { workspaceId: 'ws', generation: 1 }, releaseConfirmed: true };
 const green = { id: 'g', checkId: 'unit', phase: 'green' as const, exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed' as const, accessBinding };
 const red = { ...green, id: 'r', phase: 'red' as const, exitCode: 1, assertionFailure: true };
 const binding = { verification: { valid: true, reasons: [] }, binding: { logicalDigest: 'l', executionDigest: 'e' }, redEvidenceId: 'r', greenEvidenceId: 'g' };

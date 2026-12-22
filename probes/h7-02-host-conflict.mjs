@@ -1,12 +1,15 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { createWorkflowHost } from '../src/integrations/host.ts';
-import { PlaybookRegistry } from '../src/playbooks/schema.ts';
-import { builtinPlaybooks } from '../src/playbooks/builtin.ts';
-import { candidateBinding } from './h7-candidate-binding.mjs';
+import { fileURLToPath } from 'node:url';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 
-const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const candidateBundles = resolveCandidateBundles(repo);
+const { createWorkflowHost } = await import(path.join(candidateBundles.packages.workflow.packageDir, 'src/integrations/host.ts'));
+const { PlaybookRegistry } = await import(path.join(candidateBundles.packages.workflow.packageDir, 'src/playbooks/schema.ts'));
+const { builtinPlaybooks } = await import(path.join(candidateBundles.packages.workflow.packageDir, 'src/playbooks/builtin.ts'));
+
 const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02'), 'host-conflict');
 mkdirSync(evidence, { recursive: true });
 const dir = mkdtempSync(path.join(tmpdir(), 'h7-host-conflict-'));
@@ -77,7 +80,7 @@ const checks = {
   conflictBlocked: primaryBody.status === 'draft' && independentBody.status === 'blocked',
 };
 const state = { status: independentBody.status, stage: independentBody.status, blockReason: String(independentBody.reasons) };
-const report = { binding: candidateBinding(repo, { workflowLoaded: false }), generatedAt: new Date().toISOString(), mode: 'source-host', checks, state: { status: state.status, stage: state.cursor?.stageId, blockReason: state.blockReason }, allPassed: Object.values(checks).every(Boolean) };
+const report = { binding: candidateBinding(repo, { loaded: candidateBundles.loaded }), generatedAt: new Date().toISOString(), mode: 'source-host', checks, state: { status: state.status, stage: state.cursor?.stageId, blockReason: state.blockReason }, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
 rmSync(dir, { recursive: true, force: true });
 console.log(JSON.stringify(report, null, 2));

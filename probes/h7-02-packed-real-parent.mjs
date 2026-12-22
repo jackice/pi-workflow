@@ -5,20 +5,23 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, rea
 import { mkdtempSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { freezeConfigManifests, scopeDigestOf } from '../src/integrations/sdd-host.ts';
 import { createHash } from 'node:crypto';
-import { candidateBinding } from './h7-candidate-binding.mjs';
+import { fileURLToPath } from 'node:url';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 
+const repoRootProbe = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const candidateBundles = resolveCandidateBundles(repoRootProbe);
+const { freezeConfigManifests, scopeDigestOf } = await import(path.join(candidateBundles.packages.workflow.packageDir, 'src/integrations/sdd-host.ts'));
 const model = process.argv[2] ?? 'faux-h1/faux-1';
 const childModel = process.env.H7_CHILD_MODEL ?? 'openai-codex/gpt-6-luna';
 const outDir = path.resolve(process.env.H3_OUT ?? process.argv[3] ?? 'docs/acceptance/2026-12-10-h3/h3-03-packed-sdd');
 const productionAgent = process.env.PI_PRODUCTION_AGENT_DIR ?? '/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent';
-const workflowBundle = process.env.H7_WORKFLOW_BUNDLE ?? path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-workflow/bundle/index.js');
+const workflowBundle = process.env.H7_WORKFLOW_BUNDLE ?? candidateBundles.workflowBundle;
 const parentProbe = path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-workflow/probes/h1-parent-probe-v251.mjs');
 const childProvider = path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-workflow/probes/h3-03-child-provider.mjs');
 const gateDriver = path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-workflow/probes/h3-03-gate-driver.mjs');
-const gateBundle = process.env.H7_GATE_BUNDLE ?? process.env.H3_GATE_BUNDLE ?? path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-approval-gate/index.ts');
-const subagentsBundle = process.env.H7_SUBAGENTS_BUNDLE ?? process.env.PI_SUBAGENTS_BUNDLE ?? path.resolve('../pi-subagents/bundle/index.js');
+const gateBundle = process.env.H7_GATE_BUNDLE ?? process.env.H3_GATE_BUNDLE ?? candidateBundles.gateBundle;
+const subagentsBundle = process.env.H7_SUBAGENTS_BUNDLE ?? process.env.PI_SUBAGENTS_BUNDLE ?? candidateBundles.subagentsBundle;
 mkdirSync(outDir, { recursive: true });
 rmSync(path.join(outDir, 'sessions'), { recursive: true, force: true });
 
@@ -243,7 +246,7 @@ const results = [];
 const only = process.env.H7_ONLY ?? 'all';
 if (only !== 'complex') results.push(await runFixture(process.env.H7_FIXTURE_NAME ?? 'feature-simple', [taskA], { add: addCheck('add') }, ['calc.js'], featureIntegration));
 if (only !== 'simple') results.push(await runFixture('complex-two-task', [taskA, taskB], { add: addCheck('add'), multiply: multiplyCheck('multiply') }, ['calc.js', 'multiply.test.mjs', 'all-tests.mjs'], complexIntegration));
-const report = { version: 1, schema: 'h7-packed-sdd@1', model, results, ok: results.every((entry) => entry.status === 'completed' && (entry.name !== 'complex-two-task' || entry.a22GateBusyBlocked === true)), generatedAt: new Date().toISOString(), binding: candidateBinding('/Users/jackice/dev/src/github.com/jackice/pi-workflow'), builds: { workflowBundleSha256: createHash('sha256').update(readFileSync(workflowBundle)).digest('hex'), subagentsBundleSha256: createHash('sha256').update(readFileSync(subagentsBundle)).digest('hex'), gateBundleSha256: createHash('sha256').update(readFileSync(gateBundle)).digest('hex'), approvalGate: 'packed' }, candidateHead: candidateBinding('/Users/jackice/dev/src/github.com/jackice/pi-workflow').candidateHead, transcripts: Object.fromEntries(results.map((entry) => [entry.name, createHash('sha256').update(readFileSync(path.join(outDir, `${entry.name}.jsonl`))).digest('hex')])) };
+const report = { version: 1, schema: 'h7-packed-sdd@1', model, results, ok: results.every((entry) => entry.status === 'completed' && (entry.name !== 'complex-two-task' || entry.a22GateBusyBlocked === true)), generatedAt: new Date().toISOString(), binding: candidateBinding(repoRootProbe, { loaded: candidateBundles.loaded }), builds: { workflowBundleSha256: createHash('sha256').update(readFileSync(workflowBundle)).digest('hex'), subagentsBundleSha256: createHash('sha256').update(readFileSync(subagentsBundle)).digest('hex'), gateBundleSha256: createHash('sha256').update(readFileSync(gateBundle)).digest('hex'), approvalGate: 'packed' }, candidateHead: candidateBinding(repoRootProbe, { loaded: candidateBundles.loaded }).candidateHead, transcripts: Object.fromEntries(results.map((entry) => [entry.name, createHash('sha256').update(readFileSync(path.join(outDir, `${entry.name}.jsonl`))).digest('hex')])) };
 writeFileSync(path.join(outDir, 'result.json'), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify({ ok: report.ok, results: results.map((entry) => ({ name: entry.name, status: entry.status, reasons: entry.reasons, completed: entry.completed })) }, null, 2));
 process.exit(report.ok ? 0 : 1);

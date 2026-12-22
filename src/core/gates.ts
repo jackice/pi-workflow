@@ -24,6 +24,11 @@ export interface GateCheckEvidence {
     readonly authorizationRef?: string;
     readonly executionIdentityDigest?: string;
     readonly controllerGeneration?: number;
+    readonly claimReceiptRef?: string;
+    readonly claimReceiptDigest?: string;
+    readonly leaseGeneration?: number;
+    readonly canonicalRoot?: string;
+    readonly canonicalCwd?: string;
   } | undefined;
   readonly endedAt?: number | undefined;
   readonly deliverableDigest?: string | undefined;
@@ -117,13 +122,18 @@ function releaseConfirmed(evidence: GateCheckEvidence | undefined, context?: Gat
   if (typeof binding.authorizationRef !== 'string' || binding.authorizationRef.length === 0) return false;
   if (typeof binding.executionIdentityDigest !== 'string' || binding.executionIdentityDigest.length === 0) return false;
   if (!Number.isInteger(binding.controllerGeneration)) return false;
+  if (!Number.isInteger(binding.leaseGeneration)) return false;
+  if (typeof binding.canonicalRoot !== 'string' || binding.canonicalRoot.length === 0) return false;
+  if (typeof binding.canonicalCwd !== 'string' || binding.canonicalCwd.length === 0) return false;
   const operations = binding.operationIds;
   if (operations === undefined || operations.acquire.length === 0 || operations.spawn.length === 0 || operations.release.length === 0) return false;
   if (binding.mode === 'inline-collaboration') {
-    if (binding.claimRef !== undefined || binding.workspaceRef !== undefined) return false;
+    if (binding.claimRef !== undefined || binding.workspaceRef !== undefined || binding.claimReceiptRef !== undefined || binding.claimReceiptDigest !== undefined) return false;
   } else if (binding.mode === 'managed') {
     if (typeof binding.claimRef !== 'string' || binding.claimRef.length === 0) return false;
     if (binding.workspaceRef === undefined || binding.workspaceRef.workspaceId.length === 0 || !Number.isInteger(binding.workspaceRef.generation)) return false;
+    if (typeof binding.claimReceiptRef !== 'string' || binding.claimReceiptRef.length === 0) return false;
+    if (typeof binding.claimReceiptDigest !== 'string' || binding.claimReceiptDigest.length === 0) return false;
   } else {
     return false;
   }

@@ -5,18 +5,22 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, rea
 import { mkdtempSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { freezeConfigManifests, scopeDigestOf } from '../src/integrations/sdd-host.ts';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 
+const repoRootProbe = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const candidateBundles = resolveCandidateBundles(repoRootProbe);
+const { freezeConfigManifests, scopeDigestOf } = await import(path.join(candidateBundles.packages.workflow.packageDir, 'src/integrations/sdd-host.ts'));
 const model = process.argv[2] ?? 'openai-codex/gpt-6-luna';
 const outDir = path.resolve(process.env.H3_OUT ?? process.argv[3] ?? 'docs/acceptance/2026-12-10-h3/h3-03-packed-sdd');
 const productionAgent = process.env.PI_PRODUCTION_AGENT_DIR ?? '/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent';
-const workflowBundle = path.resolve(process.env.H7_WORKFLOW_BUNDLE ?? '/Users/jackice/dev/src/github.com/jackice/pi-workflow/bundle/index.js');
+const workflowBundle = process.env.H7_WORKFLOW_BUNDLE ?? candidateBundles.workflowBundle;
 const parentProbe = path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-workflow/probes/h1-parent-probe-v251.mjs');
 const childProvider = path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-workflow/probes/h3-03-child-provider.mjs');
 const gateDriver = path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-workflow/probes/h3-03-gate-driver.mjs');
-const gateBundle = process.env.H3_GATE_BUNDLE ?? path.resolve('/Users/jackice/dev/src/github.com/jackice/pi-approval-gate/index.ts');
-const subagentsBundle = path.resolve(process.env.H7_SUBAGENTS_BUNDLE ?? process.env.PI_SUBAGENTS_BUNDLE ?? '../pi-subagents/bundle/index.js');
+const gateBundle = process.env.H3_GATE_BUNDLE ?? candidateBundles.gateBundle;
+const subagentsBundle = path.resolve(process.env.H7_SUBAGENTS_BUNDLE ?? process.env.PI_SUBAGENTS_BUNDLE ?? candidateBundles.subagentsBundle);
 mkdirSync(outDir, { recursive: true });
 rmSync(path.join(outDir, 'sessions'), { recursive: true, force: true });
 
@@ -215,8 +219,8 @@ async function runFixture(name, tasks, checks, allowedPaths, integrationCheck) {
 const results = [];
 results.push(await runFixture('feature-simple', [taskA], { add: addCheck('add') }, ['calc.js'], featureIntegration));
 results.push(await runFixture('complex-two-task', [taskA, taskB], { add: addCheck('add'), multiply: multiplyCheck('multiply') }, ['calc.js', 'multiply.test.mjs', 'all-tests.mjs'], complexIntegration));
-const candidateResult = existsSync(path.resolve('docs/acceptance/2026-12-11-h7/candidate/result.json')) ? JSON.parse(readFileSync(path.resolve('docs/acceptance/2026-12-11-h7/candidate/result.json'), 'utf8')) : undefined;
-const report = { version: 1, schema: 'h7-packed-sdd@1', model, results, ok: results.every((entry) => entry.status === 'completed'), generatedAt: new Date().toISOString(), builds: { workflowBundleSha256: createHash('sha256').update(readFileSync(workflowBundle)).digest('hex'), workflowTarballSha256: candidateResult?.packages?.workflow?.sha256, subagentsBundleSha256: createHash('sha256').update(readFileSync(subagentsBundle)).digest('hex'), gateBundleSha256: createHash('sha256').update(readFileSync(gateBundle)).digest('hex'), approvalGate: 'packed' }, workflowTarballSha256: candidateResult?.packages?.workflow?.sha256, candidateHead: candidateResult?.packages?.workflow?.gitHead ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), transcripts: { 'feature-simple': createHash('sha256').update(readFileSync(path.join(outDir, 'feature-simple.jsonl'))).digest('hex'), 'complex-two-task': createHash('sha256').update(readFileSync(path.join(outDir, 'complex-two-task.jsonl'))).digest('hex') }, versions: { pi: execFileSync('pi', ['--version'], { encoding: 'utf8' }).trim(), node: process.version } };
+const candidateResult = candidateBundles.candidate;
+const report = { version: 1, schema: 'h7-packed-sdd@1', model, results, ok: results.every((entry) => entry.status === 'completed'), generatedAt: new Date().toISOString(), binding: candidateBinding(repoRootProbe, { loaded: candidateBundles.loaded }), builds: { workflowBundleSha256: createHash('sha256').update(readFileSync(workflowBundle)).digest('hex'), workflowTarballSha256: candidateResult?.packages?.workflow?.sha256, subagentsBundleSha256: createHash('sha256').update(readFileSync(subagentsBundle)).digest('hex'), gateBundleSha256: createHash('sha256').update(readFileSync(gateBundle)).digest('hex'), approvalGate: 'packed' }, workflowTarballSha256: candidateResult?.packages?.workflow?.sha256, candidateHead: candidateResult?.packages?.workflow?.gitHead ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), transcripts: { 'feature-simple': createHash('sha256').update(readFileSync(path.join(outDir, 'feature-simple.jsonl'))).digest('hex'), 'complex-two-task': createHash('sha256').update(readFileSync(path.join(outDir, 'complex-two-task.jsonl'))).digest('hex') }, versions: { pi: execFileSync('pi', ['--version'], { encoding: 'utf8' }).trim(), node: process.version } };
 writeFileSync(path.join(outDir, 'result.json'), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify({ ok: report.ok, results: results.map((entry) => ({ name: entry.name, status: entry.status, reasons: entry.reasons, completed: entry.completed })) }, null, 2));
 process.exit(report.ok ? 0 : 1);

@@ -92,3 +92,8 @@
 
 - R-IMPL-10（待重冻结）：恢复 `a27-slo.json` required surface；validator 改动需随新候选重新打包/重算并复跑。
 - R-IMPL-11（部分）：`candidateBinding` 仅在声明 workflowLoaded=true 且存在 loaded workflow 时记 true，否则默认 false；剩余工作树探针候选化仍待完成。
+- R-IMPL-04（补充）：补全 managed CheckAccessBinding 的 claimReceiptRef/Digest、leaseGeneration、canonicalRoot/Cwd；pi-subagents `workspace.claim` 返回不可变 receipt（含 digest），runtime-ports 解析并记录；reconcile 使用原 release operationId 调 recoverWorkspaceClaim；新增字段篡改负测与 operationId 断言。
+- R-IMPL-11（补充）：h3-03/h7-02-packed-*/host-conflict、H2/H4/H5 打包探针改为加载冻结候选 tarball 并记录 loaded binding；`candidateBinding` 不再接受无 loaded 的 workflowLoaded 自报；h7-02-a27-runtime 在候选 subagents gitHead worktree 运行。
+- R-SEC-07（补充）：新增 task-loop intent 崩溃恢复对账负测：gate busy/unknown execution/workspace leftover claim/inspect 失败均保留 intent，全部清洁后清除。
+
+复验：`node --test --test-concurrency=1 tests/unit/*.test.ts tests/contracts/*.test.ts` 269/269 PASS；`tsc --noEmit` EXIT 0；pi-subagents `tsc` 0，facade 19/19 PASS。

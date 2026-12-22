@@ -2,8 +2,9 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { candidateBinding } from './h7-candidate-binding.mjs';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
+const candidateBundles = resolveCandidateBundles(repo);
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
 const evidence = path.resolve(process.env.H6_ROLLBACK_EVIDENCE ?? path.join(repo, 'docs/acceptance/2026-12-11-h6/h6-04'));
 const work = `/tmp/h6-04-${process.pid}-${Date.now()}`;
@@ -44,16 +45,16 @@ mkdirSync(path.join(agentDir, 'worktrees/rollback-new'), { recursive: true });
 writeFileSync(path.join(agentDir, 'worktrees/rollback-new/keep.txt'), 'new tree preserved\n');
 const v2HashBefore = copiedRun === undefined ? undefined : hashFile(path.join(v2Dest, copiedRun, 'state.json'));
 const newTreeHashBefore = hashFile(path.join(agentDir, 'worktrees/rollback-new/keep.txt'));
-function pack(name, dir, build = true) {
-  const out = path.join(work, `pack-${name}`); mkdirSync(out, { recursive: true });
-  if (build) run('bun', ['run', 'build'], dir);
-  const line = run('npm', ['pack', '--pack-destination', out], dir).trim().split('\n').pop();
-  const extract = path.join(candidateRoot, name); mkdirSync(extract, { recursive: true });
-  run('tar', ['-xzf', path.join(out, line), '-C', extract], out);
-  const packageDir = path.join(extract, 'package');
+const candidateKeyByPackage = { '@jackice/pi-workflow': 'workflow', '@jackice/pi-subagents': 'subagents', '@jackice/pi-approval-gate': 'gate', '@jackice/pi-session-todo': 'todo' };
+const sourceNodeModulesByPackage = { '@jackice/pi-workflow': path.join(repo, 'node_modules'), '@jackice/pi-subagents': '/Users/jackice/dev/src/github.com/jackice/pi-subagents/node_modules', '@jackice/pi-approval-gate': '/Users/jackice/dev/src/github.com/jackice/pi-approval-gate/node_modules', '@jackice/pi-session-todo': '/Users/jackice/dev/src/github.com/jackice/pi-session-todo/node_modules' };
+function pack(name) {
+  const meta = candidateBundles.packages[candidateKeyByPackage[name]];
+  if (meta === undefined) throw new Error(`CANDIDATE_PACKAGE_MISSING:${name}`);
+  const packageDir = meta.packageDir;
   cpSync(packageDir, path.join(agentDir, 'npm/node_modules', name), { recursive: true, force: true });
-  if (existsSync(path.join(dir, 'node_modules'))) { try { symlinkSync(path.join(dir, 'node_modules'), path.join(agentDir, 'npm/node_modules', name, 'node_modules'), 'dir'); } catch {} }
-  return { tarball: path.join(out, line), sha256: sha(readFileSync(path.join(out, line))), packageDir, version: JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')).version };
+  const nodeModules = sourceNodeModulesByPackage[name];
+  if (existsSync(nodeModules)) { try { symlinkSync(nodeModules, path.join(agentDir, 'npm/node_modules', name, 'node_modules'), 'dir'); } catch {} }
+  return { tarball: meta.tarball, sha256: meta.tarballSha, packageDir, version: JSON.parse(readFileSync(path.join(packageDir, 'package.json'), 'utf8')).version };
 }
 writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ ...JSON.parse(productionSettings.toString('utf8')), candidateSettingsMarker: true }, null, 2));
 const candidate = {
@@ -88,7 +89,7 @@ const checks = {
   newTreePreserved: newTreeHashBefore === newTreeHashAfter,
   settingsRestored: hashFile(path.join(agentDir, 'settings.json')) === sha(productionSettings),
 };
-const result = { generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { workflowLoaded: true }), production, candidate: Object.fromEntries(Object.entries(candidate).map(([name, value]) => [name, { version: value.version, sha256: value.sha256, tarball: path.basename(value.tarball) }])), candidateInspect, oldInspect, checks, allPassed: Object.values(checks).every(Boolean) };
+const result = { generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { loaded: candidateBundles.loaded }), production, candidate: Object.fromEntries(Object.entries(candidate).map(([name, value]) => [name, { version: value.version, sha256: value.sha256, tarball: path.basename(value.tarball) }])), candidateInspect, oldInspect, checks, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
 console.log(JSON.stringify(result, null, 2));
 rmSync(work, { recursive: true, force: true });

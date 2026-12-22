@@ -15,7 +15,7 @@ import type { HostRuntimePorts } from '../../src/integrations/runtime-ports.ts';
 
 function passGateContext(run: import('../../src/core/reducer.ts').WorkflowRun): import('../../src/core/gates.ts').GateContext {
   const task = { id: 't', title: 't', briefRef: 'b', briefDigest: 'a'.repeat(64), acceptance: [], dependencies: [], ownedPaths: [], checkIds: [], status: 'done' as const, round: 1, evidenceIds: [] };
-  const accessBinding = { leaseRef: 'l', requestId: 'req', claimRef: 'c', mode: 'managed' as const, ownerRef: 'o', checkExecutionId: 'ce', operationIds: { acquire: 'a', spawn: 's', release: 'r' }, authorizationRef: 'auth', executionIdentityDigest: 'exec', controllerGeneration: 1, workspaceRef: { workspaceId: 'ws', generation: 1 }, releaseConfirmed: true };
+  const accessBinding = { leaseRef: 'l', requestId: 'req', claimRef: 'c', mode: 'managed' as const, ownerRef: 'o', checkExecutionId: 'ce', operationIds: { acquire: 'a', spawn: 's', release: 'r' }, authorizationRef: 'auth', executionIdentityDigest: 'exec', controllerGeneration: 1, leaseGeneration: 1, claimReceiptRef: 'claim-receipt:c', claimReceiptDigest: 'd', canonicalRoot: '/tmp/r', canonicalCwd: '/tmp/r', workspaceRef: { workspaceId: 'ws', generation: 1 }, releaseConfirmed: true };
   const red = { id: 'r', checkId: 'unit', phase: 'red' as const, exitCode: 1, signal: null, timedOut: false, cleanup: 'confirmed' as const, assertionFailure: true, accessBinding };
   const green = { id: 'g', checkId: 'unit', phase: 'green' as const, exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed' as const, accessBinding };
   return {
@@ -203,7 +203,7 @@ test('[H2-04] gates block handoff consumption and persist results', async () => 
 test('[H2-04] passing gates allow the handoff wake', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'host-gates-ok-'));
   try {
-    const accessBinding = { leaseRef: 'l', requestId: 'req', claimRef: 'c', mode: 'managed' as const, ownerRef: 'o', checkExecutionId: 'ce', operationIds: { acquire: 'a', spawn: 's', release: 'r' }, authorizationRef: 'auth', executionIdentityDigest: 'exec', controllerGeneration: 1, workspaceRef: { workspaceId: 'ws', generation: 1 }, releaseConfirmed: true };
+    const accessBinding = { leaseRef: 'l', requestId: 'req', claimRef: 'c', mode: 'managed' as const, ownerRef: 'o', checkExecutionId: 'ce', operationIds: { acquire: 'a', spawn: 's', release: 'r' }, authorizationRef: 'auth', executionIdentityDigest: 'exec', controllerGeneration: 1, leaseGeneration: 1, claimReceiptRef: 'claim-receipt:c', claimReceiptDigest: 'd', canonicalRoot: '/tmp/r', canonicalCwd: '/tmp/r', workspaceRef: { workspaceId: 'ws', generation: 1 }, releaseConfirmed: true };
     const { api, handlers, commands, tools, sent, events } = fakePi();
     createWorkflowHost(api as never, {
       agentDir: dir,
@@ -1467,7 +1467,7 @@ test('[H7-05] reconcile requires user confirmation, claim-before-lease order and
       async inspectWorkspace() { return { state: 'ready', claims: [] }; },
       async acquireWorkspaceClaim() { return { claimRef: 'claim-1', token: 'claim-token' }; },
       async releaseWorkspaceClaim() {},
-      async recoverWorkspaceClaim() { recovered.push('claim'); },
+      async recoverWorkspaceClaim(input) { recovered.push(`claim:${input.operationId}`); },
       async closeWorkspace() { return { state: 'closed' as const, workspaceId: 'ws-1', generation: 1 }; },
     };
     createWorkflowHost(api as never, {
@@ -1492,7 +1492,7 @@ test('[H7-05] reconcile requires user confirmation, claim-before-lease order and
     const checkDir = path.join(dir, 'workflows', 'v2', 'runs', runId, 'check-evidence');
     mkdirSync(checkDir, { recursive: true });
     const evidenceFile = path.join(checkDir, 'ev-1.json');
-    writeFileSync(evidenceFile, JSON.stringify({ id: 'ev-1', checkId: 'unit', cleanup: 'confirmed', accessBinding: { leaseRef: 'l1', claimRef: 'claim-1', ownerRef: 'session-1', requestId: 'req-1', workspaceRef: { workspaceId: 'ws-1', generation: 1 }, releaseConfirmed: false } }));
+    writeFileSync(evidenceFile, JSON.stringify({ id: 'ev-1', checkId: 'unit', cleanup: 'confirmed', accessBinding: { leaseRef: 'l1', claimRef: 'claim-1', ownerRef: 'session-1', requestId: 'req-1', workspaceRef: { workspaceId: 'ws-1', generation: 1 }, operationIds: { acquire: 'orig-acquire-op', spawn: 'orig-spawn-op', release: 'orig-release-op' }, releaseConfirmed: false } }));
     const blocked = handlers.get('tool_call')?.({ toolName: 'bash', input: {} }, ctx) as { block?: boolean; reason?: string };
     assert.equal(blocked.block, true);
     assert.match(String(blocked.reason), /RECONCILE_REQUIRED/u);
@@ -1502,7 +1502,7 @@ test('[H7-05] reconcile requires user confirmation, claim-before-lease order and
     assert.equal(JSON.parse(readFileSync(evidenceFile, 'utf8')).accessBinding.releaseConfirmed, false);
     const confirmedCtx = Object.assign({}, ctx as object, { ui: { notify() {}, setStatus() {}, confirm: async () => true } }) as never;
     await commands.get('workflow')?.('reconcile', confirmedCtx);
-    assert.deepEqual(recovered, ['claim', 'lease:l1:req-1']);
+    assert.deepEqual(recovered, ['claim:orig-release-op', 'lease:l1:req-1']);
     const reconciled = JSON.parse(readFileSync(evidenceFile, 'utf8')).accessBinding;
     assert.equal(reconciled.releaseConfirmed, false);
     assert.equal(reconciled.reconciled, true);
@@ -1534,6 +1534,91 @@ test('[H7-05] reconcile requires user confirmation, claim-before-lease order and
     await commands.get('workflow')?.('reconcile', noteCtx);
     assert.equal(existsSync(unboundFile), true);
     assert.ok(notes.some((note) => note.includes('RECONCILE_BINDING_MISSING') && note.includes('reconcile_incomplete')));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('[R-SEC-07] task-loop intent retains protection until reconcile proves gate and workspace clean', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'host-intent-reconcile-'));
+  try {
+    const { api, handlers, commands } = fakePi();
+    let gateState = { busy: true, executions: [] as Array<{ executionId: string; source: 'tool_bash' | 'user_bash'; sessionId: string; cwd: string; state: 'pending' | 'running' | 'finished' | 'unknown'; cleanup: 'pending' | 'confirmed' | 'unknown'; generation: number }>, leases: [] as Array<{ leaseId: string; ownerRef: string; requestId: string; generation: number; state: 'active' | 'released' }> };
+    let claims: Array<{ claimRef: string; access: string; state: string }> = [];
+    let inspectFails = false;
+    const gate = {
+      async hello() { return { version: 1, generation: 1, methods: ['hello', 'query', 'tryAcquire', 'release', 'recoverRelease'] }; },
+      async query() { return gateState; },
+      async tryAcquire(input: { ownerRef: string; requestId: string }) { return { granted: true as const, leaseId: 'l1', token: 't1', record: { leaseId: 'l1', ownerRef: input.ownerRef, requestId: input.requestId, generation: 1, state: 'active' as const } }; },
+      async release() { return true; },
+      async recoverRelease(input: { leaseId: string; requestId: string }) { return { leaseId: input.leaseId, ownerRef: 'session-loop', requestId: input.requestId, generation: 1, state: 'released' as const }; },
+    };
+    const runtime: HostRuntimePorts = {
+      async openOwner() { return { token: 'owner-token', generation: 1 }; },
+      async closeOwner() { return { state: 'closed' as const, ownerRef: 'session-loop', generation: 1 }; },
+      async openWorkspace() { return { ref: { workspaceId: 'ws-loop', generation: 1 }, root: path.join(dir, 'ws') }; },
+      async inspectWorkspace() { if (inspectFails) throw new Error('inspect unavailable'); return { state: 'ready', claims }; },
+      async acquireWorkspaceClaim() { return { claimRef: 'claim-loop', token: 'claim-token' }; },
+      async releaseWorkspaceClaim() {},
+      async recoverWorkspaceClaim() {},
+      async closeWorkspace() { return { state: 'closed' as const, workspaceId: 'ws-loop', generation: 1 }; },
+    };
+    createWorkflowHost(api as never, {
+      agentDir: dir,
+      playbooks: new PlaybookRegistry([gamePlaybook, planPlaybook]),
+      defaultPlaybookId: 'feature-standard',
+      planPlaybookId: 'plan-command',
+      gate,
+      runtime,
+    });
+    execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: dir });
+    execFileSync('git', ['config', 'user.email', 'h@example.com'], { cwd: dir });
+    execFileSync('git', ['config', 'user.name', 'H'], { cwd: dir });
+    writeFileSync(path.join(dir, 'a.txt'), 'base');
+    execFileSync('git', ['add', '-A'], { cwd: dir });
+    execFileSync('git', ['commit', '-qm', 'base'], { cwd: dir });
+    const { ctx: baseCtx, notes } = context('session-loop');
+    const ctx = Object.assign({}, baseCtx as object, { cwd: dir, ui: { notify(message: string) { notes.push(message); }, setStatus() {}, confirm: async () => true } }) as never;
+    await handlers.get('session_start')?.({}, ctx);
+    await commands.get('workflow')?.('start implement the feature', ctx);
+    const runDir = path.join(dir, 'workflows', 'v2', 'runs', runDirs(dir)[0] as string);
+    notes.length = 0;
+    await commands.get('workflow')?.('status-json', ctx);
+    const statusRun = (JSON.parse(notes[0] ?? '{}') as { run?: { id?: string; pendingHandoff?: { requestId?: string } } }).run;
+    assert.equal(typeof statusRun?.id, 'string');
+    const intentFile = path.join(runDir, 'task-loop-intent.json');
+    writeFileSync(intentFile, JSON.stringify({ runId: statusRun!.id, ...(statusRun?.pendingHandoff?.requestId === undefined ? {} : { requestId: statusRun.pendingHandoff.requestId }), startedAt: Date.now() }));
+    // gate busy：不得清除 intent
+    notes.length = 0;
+    await commands.get('workflow')?.('reconcile', ctx);
+    assert.equal(existsSync(intentFile), true);
+    assert.ok(notes.some((note) => note.includes('GATE_BUSY_OR_UNRECONCILED')));
+    // unknown execution：不得清除
+    gateState = { busy: false, executions: [{ executionId: 'e1', source: 'tool_bash', sessionId: 's', cwd: dir, state: 'unknown', cleanup: 'unknown', generation: 1 }], leases: [] };
+    notes.length = 0;
+    await commands.get('workflow')?.('reconcile', ctx);
+    assert.equal(existsSync(intentFile), true);
+    assert.ok(notes.some((note) => note.includes('GATE_BUSY_OR_UNRECONCILED')));
+    // gate clean 但 workspace 仍有 active claim
+    gateState = { busy: false, executions: [], leases: [] };
+    claims = [{ claimRef: 'leftover-claim', access: 'write', state: 'active' }];
+    notes.length = 0;
+    await commands.get('workflow')?.('reconcile', ctx);
+    assert.equal(existsSync(intentFile), true);
+    assert.ok(notes.some((note) => note.includes('WORKSPACE_CLAIM_LEFTOVER:leftover-claim')));
+    // workspace inspect 不可用
+    claims = [];
+    inspectFails = true;
+    notes.length = 0;
+    await commands.get('workflow')?.('reconcile', ctx);
+    assert.equal(existsSync(intentFile), true);
+    assert.ok(notes.some((note) => note.includes('WORKSPACE_INSPECT_UNAVAILABLE')));
+    // 全部干净后才清除
+    inspectFails = false;
+    notes.length = 0;
+    await commands.get('workflow')?.('reconcile', ctx);
+    assert.equal(existsSync(intentFile), false);
+    assert.ok(notes.some((note) => note.includes('"intentCleared": true') || note.includes('"intentCleared":true')));
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

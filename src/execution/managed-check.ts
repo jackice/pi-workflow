@@ -1,4 +1,5 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { realpathSync } from 'node:fs';
 import { runCheck, type CheckRunEvidence } from '../evidence/check-runner.ts';
 import type { CheckDefinition } from '../evidence/check.ts';
 
@@ -8,11 +9,11 @@ export interface ManagedCheckWorkspaceRef {
 }
 
 export interface ManagedCheckLeasePort {
-  acquire(): Promise<{ leaseId: string; token: string; requestId?: string }>;
+  acquire(): Promise<{ leaseId: string; token: string; requestId?: string; generation?: number }>;
   release(input: { leaseId: string; token: string }): Promise<unknown>;
 }
 export interface ManagedCheckClaimPort {
-  acquire(input?: { operationId?: string }): Promise<{ claimRef: string; token: string; workspaceRef?: ManagedCheckWorkspaceRef }>;
+  acquire(input?: { operationId?: string; subjectRef?: string }): Promise<{ claimRef: string; token: string; workspaceRef?: ManagedCheckWorkspaceRef; receiptRef?: string; receiptDigest?: string; canonicalRoot?: string }>;
   release(input: { claimRef: string; token: string; operationId?: string }): Promise<void>;
 }
 
@@ -32,6 +33,11 @@ export interface ManagedCheckBinding {
   readonly executionIdentityDigest?: string;
   readonly ownerRef?: string;
   readonly controllerGeneration?: number;
+  readonly claimReceiptRef?: string;
+  readonly claimReceiptDigest?: string;
+  readonly leaseGeneration?: number;
+  readonly canonicalRoot?: string;
+  readonly canonicalCwd?: string;
 }
 
 /** H3-01：先 Gate quiescence lease，再 workspace claim，最后 spawn；反序释放。cleanup 未证实时不释放保护并记录对账信息。 */
@@ -54,7 +60,8 @@ export async function runManagedCheck(input: {
   const lease = await input.lease.acquire();
   const checkExecutionId = input.checkExecutionId ?? randomUUID();
   const operationIds = input.operationIds ?? { acquire: randomUUID(), spawn: randomUUID(), release: randomUUID() };
-  let claim: { claimRef: string; token: string; workspaceRef?: ManagedCheckWorkspaceRef } | undefined;
+  let claim: { claimRef: string; token: string; workspaceRef?: ManagedCheckWorkspaceRef; receiptRef?: string; receiptDigest?: string; canonicalRoot?: string } | undefined;
+  let claimReceipt: { ref: string; digest: string } | undefined;
   let evidence: CheckRunEvidence | undefined;
   let failure: unknown;
   let claimReleased = input.claim === undefined;
@@ -66,6 +73,8 @@ export async function runManagedCheck(input: {
   let persistFailed = false;
   const pendingId = randomUUID();
   const mode = input.claim === undefined ? 'inline-collaboration' as const : 'managed' as const;
+  const canonicalRoot = (() => { try { return realpathSync(input.root); } catch { return input.root; } })();
+  const canonicalCwd = (() => { try { return realpathSync(input.root); } catch { return input.root; } })();
   const recovery = () => ({
     ...(lease.requestId === undefined ? {} : { requestId: lease.requestId }),
     ...(claim?.workspaceRef === undefined ? {} : { workspaceRef: claim.workspaceRef }),
@@ -83,11 +92,16 @@ export async function runManagedCheck(input: {
     ...(input.executionIdentityDigest === undefined ? {} : { executionIdentityDigest: input.executionIdentityDigest }),
     ...(input.ownerRef === undefined ? {} : { ownerRef: input.ownerRef }),
     ...(input.controllerGeneration === undefined ? {} : { controllerGeneration: input.controllerGeneration }),
+    ...(claimReceipt === undefined ? {} : { claimReceiptRef: claimReceipt.ref, claimReceiptDigest: claimReceipt.digest }),
+    ...(lease.generation === undefined ? {} : { leaseGeneration: lease.generation }),
+    canonicalRoot,
+    canonicalCwd,
     ...recovery(),
     ...(cleanupConfirmed ? {} : { cleanupUnconfirmed: true }),
   });
   try {
-    claim = input.claim === undefined ? undefined : await input.claim.acquire({ operationId: operationIds.acquire });
+    if (input.claim !== undefined) claim = await input.claim.acquire({ operationId: operationIds.acquire, subjectRef: checkExecutionId });
+    claimReceipt = claim === undefined ? undefined : { ref: claim.receiptRef ?? `claim-receipt:${claim.claimRef}`, digest: claim.receiptDigest ?? createHash('sha256').update(JSON.stringify({ version: 1, claimRef: claim.claimRef, workspaceRef: claim.workspaceRef ?? null, canonicalRoot, ownerRef: input.ownerRef ?? null, controllerGeneration: input.controllerGeneration ?? null, acquireOperationId: operationIds.acquire, subjectRef: checkExecutionId })).digest('hex') };
     if (input.persistPending !== undefined) {
       await input.persistPending({ pendingId, checkId: input.definition.id }, bindingBase(false));
       pendingWritten = true;
@@ -137,22 +151,7 @@ export async function runManagedCheck(input: {
     if (pendingWritten && input.finalizePending !== undefined) {
       const releaseConfirmed = claimReleased && leaseReleased;
       try {
-        await input.finalizePending({ pendingId, checkId: input.definition.id, cleanupConfirmed: cleanupKnown && !persistFailed, releaseConfirmed }, {
-          leaseId: lease.leaseId,
-          ...(claim?.claimRef === undefined ? {} : { claimRef: claim.claimRef }),
-          mode,
-          releaseConfirmed,
-          pendingId,
-          definition: input.definition,
-          checkExecutionId,
-          operationIds,
-          ...(input.authorizationRef === undefined ? {} : { authorizationRef: input.authorizationRef }),
-          ...(input.executionIdentityDigest === undefined ? {} : { executionIdentityDigest: input.executionIdentityDigest }),
-          ...(input.ownerRef === undefined ? {} : { ownerRef: input.ownerRef }),
-          ...(input.controllerGeneration === undefined ? {} : { controllerGeneration: input.controllerGeneration }),
-          ...recovery(),
-          ...(cleanupKnown && !persistFailed ? {} : { cleanupUnconfirmed: true }),
-        });
+        await input.finalizePending({ pendingId, checkId: input.definition.id, cleanupConfirmed: cleanupKnown && !persistFailed, releaseConfirmed }, bindingBase(releaseConfirmed));
       } catch (error) {
         if (failure === undefined) failure = error;
       }
