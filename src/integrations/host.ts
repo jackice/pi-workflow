@@ -189,7 +189,7 @@ function readGateChecks(runDir: string): GateCheckEvidence[] {
   const dir = path.join(runDir, 'check-evidence');
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((name) => name.endsWith('.json') && !name.startsWith('pending-')).map((name) => {
-    return JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as CheckRunEvidence & { readonly definition?: CheckDefinition; readonly accessBinding?: { readonly leaseRef: string; readonly claimRef?: string; readonly mode?: 'managed' | 'inline-collaboration'; readonly ownerRef: string; readonly releaseConfirmed: boolean; readonly requestId?: string; readonly workspaceRef?: { readonly workspaceId: string; readonly generation: number }; readonly cleanupUnconfirmed?: boolean }; readonly deliverableDigest?: string };
+    return JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as CheckRunEvidence & { readonly definition?: CheckDefinition; readonly accessBinding?: NonNullable<GateCheckEvidence['accessBinding']>; readonly deliverableDigest?: string };
   }).sort((left, right) => left.endedAt - right.endedAt).map((raw) => ({
     id: raw.id,
     checkId: raw.checkId,
@@ -207,6 +207,19 @@ function readGateChecks(runDir: string): GateCheckEvidence[] {
     cleanup: raw.cleanup,
   }));
 }
+function accessBindingComplete(binding: GateCheckEvidence['accessBinding']): boolean {
+  if (binding === undefined) return false;
+  if (binding.releaseConfirmed !== true || binding.cleanupUnconfirmed === true) return false;
+  if (typeof binding.leaseRef !== 'string' || binding.leaseRef.length === 0) return false;
+  if (typeof binding.ownerRef !== 'string' || binding.ownerRef.length === 0) return false;
+  if (typeof binding.checkExecutionId !== 'string' || binding.checkExecutionId.length === 0) return false;
+  const operations = binding.operationIds;
+  if (operations === undefined || typeof operations.acquire !== 'string' || operations.acquire.length === 0 || typeof operations.spawn !== 'string' || operations.spawn.length === 0 || typeof operations.release !== 'string' || operations.release.length === 0) return false;
+  if (binding.mode === 'managed') return typeof binding.claimRef === 'string' && binding.claimRef.length > 0;
+  if (binding.mode === 'inline-collaboration') return binding.claimRef === undefined && binding.workspaceRef === undefined;
+  return false;
+}
+
 function writePendingRecord(dir: string, ownerRef: string, pending: { pendingId: string; checkId: string }, binding: ManagedCheckBinding): void {
   mkdirSync(dir, { recursive: true });
   atomicWriteFile(path.join(dir, `pending-${pending.pendingId}.json`), `${JSON.stringify({ id: pending.pendingId, checkId: pending.checkId, pending: true, accessBinding: { leaseRef: binding.leaseId, ...(binding.claimRef === undefined ? {} : { claimRef: binding.claimRef }), mode: binding.mode ?? (binding.claimRef === undefined ? 'inline-collaboration' : 'managed'), ownerRef, releaseConfirmed: false, pendingId: pending.pendingId, ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }), ...(binding.checkExecutionId === undefined ? {} : { checkExecutionId: binding.checkExecutionId }), ...(binding.operationIds === undefined ? {} : { operationIds: binding.operationIds }), ...(binding.authorizationRef === undefined ? {} : { authorizationRef: binding.authorizationRef }), ...(binding.executionIdentityDigest === undefined ? {} : { executionIdentityDigest: binding.executionIdentityDigest }), ...(binding.controllerGeneration === undefined ? {} : { controllerGeneration: binding.controllerGeneration }) } }, null, 2)}\n`);
@@ -2067,6 +2080,8 @@ Managed workflow activated. Available workflows: ${catalog}`,
       if (workspace === undefined || deps.runtime === undefined) { blockHandoff('CODING_FINALIZE_PORTS_REQUIRED'); return; }
       try { bindCheckManifest(runDir, readCheckManifestDigest(deps.agentDir)); } catch (error) { blockHandoff(error instanceof Error ? error.message : 'CHECK_MANIFEST_CHANGED'); return; }
       const persisted = createProductionEvidence(deps.agentDir)(ctx, run);
+      const incompleteBinding = persisted.checks.filter((check) => !accessBindingComplete(check.accessBinding)).map((check) => check.id);
+      if (incompleteBinding.length > 0) { blockHandoff(`CHECK_ACCESS_BINDING_INCOMPLETE:${incompleteBinding.join(',')}`); return; }
       const taskEvidenceRaw = (() => {
         try { return JSON.parse(readFileSync(path.join(runDir, 'task-evidence.json'), 'utf8')) as { tasks?: Record<string, { bindings?: Array<{ logicalDigest?: unknown; executionDigest?: unknown }>; bindingDetails?: RegressionBinding[] }> }; } catch { return undefined; }
       })();
@@ -2278,6 +2293,8 @@ Managed workflow activated. Available workflows: ${catalog}`,
         return;
       }
       if (pendingReconcileFiles(runDir).length > 0 || state.reconcileRequired === true) { blockHandoff('RECONCILE_REQUIRED'); return; }
+      const incompleteBinding = checks.filter((check) => check.phase === 'integration' && !accessBindingComplete(check.accessBinding)).map((check) => check.id);
+      if (incompleteBinding.length > 0) { blockHandoff(`CHECK_ACCESS_BINDING_INCOMPLETE:${incompleteBinding.join(',')}`); return; }
       const packageDigest = createHash('sha256').update(JSON.stringify({ checks, deliverable: deliverable.digest })).digest('hex');
       apply({ type: 'COMPLETE', evidenceIds: [...checks.map((check) => check.id), deliverable.digest], completionProof: { gates: { G3: 'pass', G4: 'pass', G5: 'pass' }, packageDigest, tasks: run.tasks } }, ctx);
       pi.sendMessage({ customType: 'workflow-complete', content: `workflow completed at ${next.id}`, display: false }, { triggerTurn: true });
