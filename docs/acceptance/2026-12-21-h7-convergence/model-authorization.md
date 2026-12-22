@@ -1,4 +1,4 @@
-# H7-02 真实模型授权清单（候选 e3bc25f）
+# H7-02 真实模型授权清单（候选 64d757f）
 
 冻结候选：`docs/acceptance/2026-12-21-h7-convergence/candidate/result.json`
 - workflow tarball `jackice-pi-workflow-0.2.0.tgz`，SHA-256 `ae2abff10c81598156fdd791c0e720a15617e282ac0ec3735741da66189b49e8`，bundle `cb35d340…`

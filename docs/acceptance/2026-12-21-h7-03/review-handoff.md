@@ -15,15 +15,15 @@
 ## Review Handoff
 
 **目标**
-- 对冻结候选 `675a641165de57a173a3c4e7a5371dc7ca2435b1` 完成 H7-03 四路独立复审：确认生产单一执行链收敛与最终候选证据满足计划 v2.5.1 §11.11、§12.8、§9.2 与 M1/M2 要求；
+- 对冻结候选 `64d757fba408101fb391e7d41e79d92023d90e42` 完成 H7-03 四路独立复审：确认生产单一执行链收敛与最终候选证据满足计划 v2.5.1 §11.11、§12.8、§9.2 与 M1/M2 要求；
 - 确认 P0/P1 缺陷关闭证据成立，判断遗留 P2 是否影响必做契约或需修复/批准延期；
 - 产出可供 candidate validator 使用的四路原始审查记录与汇总（均需独立 READY 才允许签发候选通过）。
 
 **范围**
 - 候选源码与打包产物：
-  - workflow gitHead `675a641165de57a173a3c4e7a5371dc7ca2435b1`
-  - workflow tarball `docs/acceptance/2026-12-21-h7-convergence/candidate/packages/jackice-pi-workflow-0.2.0.tgz`（SHA-256 `acddcfa6288461b2578eabfbf0889449eda387881b98b589b08d6b6dfc96d89c`）
-  - workflow bundle `848d3623e1960c521dcc6107ce297cfe2b2b37063176a9f6eaae49f4de70bf10`
+  - workflow gitHead `64d757fba408101fb391e7d41e79d92023d90e42`
+  - workflow tarball `docs/acceptance/2026-12-21-h7-convergence/candidate/packages/jackice-pi-workflow-0.2.0.tgz`（SHA-256 `5262563674f9db1138310f1479e629881d6b6ca1406ca974871cc798f04d9209`）
+  - workflow bundle `f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e`
   - subagents `0.3.15` tarball `e579fef2931b266e18ea33e68136bb8ee4b3893886b40c0d1e8f7afe43ada27c`
   - gate `0.2.3` tarball `a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d`
   - session-todo `0.1.4` tarball `82b59e0e4005d4f4119328185f9d57b35d065cf052f912c0896d8ccf7685401d`
