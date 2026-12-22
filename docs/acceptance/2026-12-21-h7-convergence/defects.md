@@ -81,7 +81,7 @@
 - R-SEC-04（部分）：host staging review 在调用内部 reviewer Task 前获取 Gate lease、结束后释放，busy/release 未确认均阻断。
 - R-SEC-11：review package 校验补 diff.patch/checks.json/acceptance.md/filesDigest/statusDigest 与 manifest 绑定。
 - R-IMPL-02（部分）：host 收尾同时核对 task-evidence 的 `bindings` 摘要与 `bindingDetails` 一致性、checkId 属于 task.checkIds，并重执行 `verifyRegressionBinding`。
-- R-IMPL-03（部分）：final review package manifest 校验 runId/baseOid/headOid、files 与 snapshot.changedPaths、statusDigest 与最终 snapshot 一致；仍待 Gate 侧复核确认。
+- R-IMPL-03：新增同步 verifyReviewPackageSync；production evidence 在生成 Gate 输入时校验 final review package manifest/files/diff/checks 与最终 snapshot 的 runId/baseOid/headOid/files/statusDigest/workspaceDigest 绑定，失败将 review 标为 schemaInvalid/fail；host finalization 仍独立校验当前 workspace 漂移；补负测。
 - R-IMPL-04（部分）：host CheckAccessBinding 持久化补 checkExecutionId/operationIds/authorizationRef/executionIdentityDigest/controllerGeneration；serial-sdd 传递 ownerRef 等字段；host 完成路径强制校验所有检查的 accessBinding 完整字段；Gate 通用层严格字段校验与旧 binding 负测仍未补齐。
 - R-SEC-02（补充）：coding-loop 每个 implement/package/review/finalReview/受管检查获取保护前复核 `isActive`，pause 后不再发起后续 effect。
 - R-SEC-07（部分）：restore 检测 `task-loop-intent.json` 即置 reconcileRequired；settled 路径不再 abandon pendingHandoff，改为 BLOCK 保留请求；`/workflow reconcile` 校验 run/request 绑定、pending check、Gate query 与 workspace claims 后清除 intent 并保留 resume 路径。

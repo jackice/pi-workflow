@@ -9,6 +9,7 @@ import { captureGitBaseline } from '../evidence/scope.ts';
 import { ApprovalStore } from '../evidence/approval.ts';
 import { readCheckDefinitions } from '../evidence/check.ts';
 import { verifyRegressionBinding, type RegressionBinding } from '../evidence/regression.ts';
+import { verifyReviewPackageSync } from '../evidence/review-package.ts';
 
 type PersistedCheck = {
   readonly id: string;
@@ -147,8 +148,26 @@ export function createProductionEvidence(agentDir: string): (ctx: { cwd: string 
       }
       return result;
     })();
-    const review = readJson<GateContext['review']>(path.join(runDir, 'final-review.json'));
-    const snapshot = readJson<{ ref?: unknown; digest?: unknown }>(path.join(runDir, 'snapshot.json'));
+    const reviewRaw = readJson<GateContext['review'] & { packageRef?: unknown; workspaceDigest?: unknown }>(path.join(runDir, 'final-review.json'));
+    const snapshotRaw = readJson<{ ref?: unknown; digest?: unknown; baseOid?: unknown; headOid?: unknown; changedPaths?: unknown; workspaceDigest?: unknown }>(path.join(runDir, 'snapshot.json'));
+    const review = (() => {
+      if (reviewRaw === undefined) return undefined;
+      if (typeof reviewRaw.packageRef !== 'string' || typeof reviewRaw.packageDigest !== 'string' || typeof reviewRaw.workspaceDigest !== 'string') return { ...reviewRaw, schemaValid: false, verdict: 'fail' as const };
+      const packageCheck = verifyReviewPackageSync(reviewRaw.packageRef, reviewRaw.packageDigest);
+      if (!packageCheck.valid) return { ...reviewRaw, schemaValid: false, verdict: 'fail' as const };
+      let manifest: { runId?: unknown; baseOid?: unknown; headOid?: unknown; files?: Array<{ path?: unknown }>; snapshot?: { statusDigest?: unknown } };
+      try { manifest = JSON.parse(readFileSync(path.join(reviewRaw.packageRef, 'manifest.json'), 'utf8')) as typeof manifest; } catch { return { ...reviewRaw, schemaValid: false, verdict: 'fail' as const }; }
+      const snapshotPaths = Array.isArray(snapshotRaw?.changedPaths) ? snapshotRaw.changedPaths.map(String).sort() : [];
+      const manifestPaths = (manifest.files ?? []).map((file) => String(file.path)).sort();
+      if (manifest.runId !== run.id || manifest.baseOid !== snapshotRaw?.baseOid || manifest.headOid !== snapshotRaw?.headOid
+        || manifestPaths.join('\0') !== snapshotPaths.join('\0')
+        || manifest.snapshot?.statusDigest !== createHash('sha256').update(snapshotPaths.join('\0')).digest('hex')
+        || snapshotRaw?.workspaceDigest !== reviewRaw.workspaceDigest) {
+        return { ...reviewRaw, schemaValid: false, verdict: 'fail' as const };
+      }
+      return reviewRaw;
+    })();
+    const snapshot = snapshotRaw;
     const reportManifest = readJson<{ snapshot?: { ref?: unknown; digest?: unknown }; snapshotRef?: unknown; snapshotDigest?: unknown }>(path.join(runDir, 'report.json'));
     const report = reportManifest?.snapshotRef !== undefined && reportManifest?.snapshotDigest !== undefined
       ? { snapshotRef: String(reportManifest.snapshotRef), snapshotDigest: String(reportManifest.snapshotDigest) }

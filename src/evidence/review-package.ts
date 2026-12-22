@@ -151,7 +151,7 @@ export async function buildReviewPackage(input: ReviewPackageInput): Promise<Bui
   return { dir, ref: dir, digest, manifest };
 }
 
-export async function verifyReviewPackage(dir: string, expectedDigest: string): Promise<{ valid: boolean; reasons: readonly string[] }> {
+export function verifyReviewPackageSync(dir: string, expectedDigest: string): { valid: boolean; reasons: readonly string[] } {
   const reasons: string[] = [];
   let manifest: ReviewManifest & { manifestDigest?: string };
   try {
@@ -190,4 +190,8 @@ export async function verifyReviewPackage(dir: string, expectedDigest: string): 
     reasons.push('ACCEPTANCE_MISSING');
   }
   return { valid: reasons.length === 0, reasons };
+}
+
+export async function verifyReviewPackage(dir: string, expectedDigest: string): Promise<{ valid: boolean; reasons: readonly string[] }> {
+  return verifyReviewPackageSync(dir, expectedDigest);
 }
