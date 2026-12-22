@@ -176,13 +176,10 @@ test('[Convergence] Simple coding uses reducer stage, real managed checks, fresh
       }
     }
     assert.notEqual(integrationFile, '');
-    await runTool(env, 'neg-release', { action: 'advance' });
-    await settle(env);
-    const unconfirmed = await statusOf(env);
-    assert.equal(unconfirmed.run?.status, 'blocked', JSON.stringify(unconfirmed));
-    assert.match(unconfirmed.run?.blockReason ?? '', /INTEGRATION_NOT_PASSED/u);
+    const unconfirmed = await runTool(env, 'neg-release', { action: 'advance' }) as { isError?: boolean; content?: Array<{ text?: string }> };
+    assert.equal(unconfirmed.isError, true, JSON.stringify(unconfirmed));
+    assert.match(unconfirmed.content?.[0]?.text ?? '', /RECONCILE_REQUIRED/u);
     writeFileSync(integrationFile, originalIntegration);
-    await runCommand(env, 'resume');
     writeFileSync(path.join(root, 'external-writer.txt'), 'external\n');
     await runTool(env, 'neg-drift', { action: 'advance' });
     await settle(env);

@@ -165,6 +165,15 @@ export class ApprovalStore {
     return updated;
   }
 
+  invalidate(requestId: string): ApprovalRecord {
+    const record = this.get(requestId);
+    if (record === undefined) throw new ApprovalError('APPROVAL_NOT_FOUND', `approval not found: ${requestId}`);
+    if (record.status === 'expired') return record;
+    const updated: ApprovalRecord = { ...record, status: 'expired', decidedAt: Date.now() };
+    atomicWriteFile(this.path(requestId), `${JSON.stringify(updated, null, 2)}\n`);
+    return updated;
+  }
+
   expire(requestId: string): ApprovalRecord {
     return this.decide({
       requestId,

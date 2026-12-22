@@ -428,6 +428,14 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     publishProjection(ctx);
   };
   const current = (): WorkflowRun | undefined => state.store?.load();
+  const invalidateApprovalKind = (runId: string, kind: ApprovalKind): void => {
+    if (state.approvalStore === undefined) return;
+    for (const record of state.approvalStore.list(runId)) {
+      if (record.kind !== kind || (record.status !== 'approved' && record.status !== 'pending')) continue;
+      try { state.approvalStore.invalidate(record.requestId); } catch { /* 保留原记录供对账 */ }
+    }
+    state.approvals = state.approvals.filter((approval) => approval.kind !== kind);
+  };
   const deliverableDigestFor = (runId: string): string | undefined => state.drafts?.list().filter((artifact) => artifact.id.startsWith(`${runId}:`)).at(-1)?.digest;
   const apply = (event: WorkflowEvent, ctx?: HostContext): WorkflowRun => {
     if (state.store === undefined) throw new Error('no workflow run');
@@ -570,6 +578,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       }
       if (run.status === 'finalizing') {
         void (async () => {
+          let finalLease: { leaseId: string; token: string } | undefined;
           try {
             if (state.runtimeAttach !== undefined) await state.runtimeAttach;
             if (state.store !== store) return;
@@ -579,6 +588,11 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
             if (!existsSync(requestFile)) { state.reconcileRequired = true; return; }
             const request = JSON.parse(readFileSync(requestFile, 'utf8')) as { runId?: unknown; report?: unknown };
             if (request.runId !== run.id || request.report === null || typeof request.report !== 'object') { state.reconcileRequired = true; return; }
+            if (deps.gate !== undefined) {
+              const grant = await deps.gate.tryAcquire({ ownerRef: state.runtime?.ownerRef ?? run.sessionId, requestId: randomUUID() });
+              if (!grant.granted) throw new Error('GATE_LEASE_BUSY');
+              finalLease = { leaseId: grant.leaseId, token: grant.token };
+            }
             const receipt = await finalizeManaged({
               runDir,
               report: request.report as Parameters<typeof finalizeManaged>[0]['report'],
@@ -606,6 +620,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
             render(ctx);
           } catch {
             if (state.store === store) state.reconcileRequired = true;
+          } finally {
+            if (finalLease !== undefined && deps.gate !== undefined) {
+              try { await deps.gate.release(finalLease); } catch { if (state.store === store) state.reconcileRequired = true; }
+            }
           }
         })();
       }
@@ -1215,6 +1233,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         if (state.scopeAuthorized === true || state.approvalStore.list(run.id).some((record) => record.kind === 'scope' && record.status === 'approved')) {
           return text('SCOPE_ALREADY_AUTHORIZED: scope changes require a new revision and approval', null, true);
         }
+        invalidateApprovalKind(run.id, 'scope');
         const rawContent = typeof params.content === 'string' && params.content.trim().length > 0 ? params.content : JSON.stringify({ goal: run.goal, cwd: ctx.cwd, playbookId: run.playbookId });
         if (Buffer.byteLength(rawContent, 'utf8') > 256 * 1024) return text('scope exceeds 256KiB', null, true);
         let rawPaths: unknown = Array.isArray(params.paths) ? params.paths : undefined;
@@ -1258,6 +1277,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         const definition = readCheckDefinitions(deps.agentDir)[checkId];
         if (definition === undefined) return text(`unknown check: ${checkId}`, null, true);
         const runDir = state.controller?.runDir ?? deps.agentDir;
+        if (pendingReconcileFiles(runDir).length > 0 || state.reconcileRequired === true) return text('RECONCILE_REQUIRED: retained check protection must be reconciled before new checks', null, true);
         try { bindCheckManifest(runDir, readCheckManifestDigest(deps.agentDir)); } catch (error) { return text(error instanceof Error ? error.message : String(error), null, true); }
         const evidence = await executeHostCheck({ definition, root: ctx.cwd, runDir, gate: deps.plan?.gate ?? deps.gate, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', ...(deliverableDigestFor(run.id) === undefined ? {} : { deliverableDigest: deliverableDigestFor(run.id) as string }) });
         return text(JSON.stringify({ status: greenPassed(evidence, definition) ? 'passed' : 'failed', checkId, evidenceId: evidence.id, exitCode: evidence.exitCode, cleanup: evidence.cleanup }, null, 2), evidence);
@@ -1289,6 +1309,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       }
       if (action === 'advance' || action === 'verify' || action === 'request_review') {
         if (['paused', 'blocked', 'reconcile_required', 'interrupted', 'finalizing'].includes(run.status)) return text(`RUN_NOT_ACTIVE:${run.status}`, null, true);
+        if (pendingReconcileFiles(state.controller?.runDir).length > 0 || state.reconcileRequired === true) return text('RECONCILE_REQUIRED: retained check protection must be reconciled before advancing', null, true);
         const stageId = run.cursor.stageId;
         const step = typeof params.step === 'string' ? params.step : action;
         const updated = apply({ type: 'REQUEST_HANDOFF', requestId: toolCallId, stageId, step }, ctx);
@@ -1314,6 +1335,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         });
         const digest = submitted.artifact.digest;
         const runDir = state.controller?.runDir ?? deps.agentDir;
+        if (kind === 'spec' || kind === 'plan') invalidateApprovalKind(run.id, kind);
         atomicWriteFile(path.join(runDir, 'artifacts', `${submitted.artifact.revision}-${digest}.md`), content);
         if (kind === 'plan') atomicWriteFile(path.join(runDir, 'short-plan.json'), `${JSON.stringify({ digest, revision: submitted.artifact.revision, kind }, null, 2)}\n`);
         persistDrafts();
@@ -2209,6 +2231,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
         blockHandoff('DELIVERABLE_NOT_REVIEWED');
         return;
       }
+      if (pendingReconcileFiles(runDir).length > 0 || state.reconcileRequired === true) { blockHandoff('RECONCILE_REQUIRED'); return; }
       const packageDigest = createHash('sha256').update(JSON.stringify({ checks, deliverable: deliverable.digest })).digest('hex');
       apply({ type: 'COMPLETE', evidenceIds: [...checks.map((check) => check.id), deliverable.digest], completionProof: { gates: { G3: 'pass', G4: 'pass', G5: 'pass' }, packageDigest, tasks: run.tasks } }, ctx);
       pi.sendMessage({ customType: 'workflow-complete', content: `workflow completed at ${next.id}`, display: false }, { triggerTurn: true });

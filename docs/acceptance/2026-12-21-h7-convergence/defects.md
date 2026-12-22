@@ -75,5 +75,8 @@
 - R-IMPL-08：移除 fanout 激活后对模型直接 `task` 的放行旁路；新增 fanout 激活后直接 Task 阻断负测。
 - R-IMPL-09：`executeHostTask` 并发限流重试只看结构化 `isError` 错误文本，不再扫描模型输出正文。
 - R-SEC-12：finalize/恢复路径校验 owner close 回执的 `state`/`ownerRef`/`generation` 与当前 runtime owner 一致。
+- R-SEC-05（部分）：新增 `ApprovalStore.invalidate`，新 scope/spec/plan 提交时使旧批准/待决记录失效并同步清理 `state.approvals`；审批依赖改由有效最新记录满足。
+- R-IMPL-06：finalizing 崩溃恢复路径在 finalize 前获取并释放 Gate lease；Gate busy 时保持 reconcileRequired 且无关闭副作用。
+- R-IMPL-07（部分）：存在 pending 对账记录或 reconcileRequired 时拒绝 `run_check`、`advance`/`verify`/`request_review` 及 writing/plan 完成；拒绝前保持原 pending 保护。
 
 复验：`node --test tests/unit/host.test.ts tests/unit/reducer.test.ts` 68/68 PASS；`tsc --noEmit` EXIT 0。
