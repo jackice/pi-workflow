@@ -330,7 +330,7 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
   const h7_02 = included.find((item) => item.id === 'H7-02');
   if (h7_02?.status === 'PASS') {
     const paths = (h7_02.evidence ?? []).map((entry) => entry.path);
-    const requiredSurfaces = ['feature', 'bug', 'complex', 'chat-plan', 'managed-writing', 'managed-investigation', 'abnormal', 'dual-pass', 'dual-conflict', 'host-dual-pass', 'long-check', 'routing/openai-codex-gpt-6-luna.json', 'routing/openai-codex-gpt-6-1-sol.json'];
+    const requiredSurfaces = ['feature', 'bug', 'complex', 'chat-plan', 'managed-writing', 'managed-investigation', 'abnormal', 'dual-pass', 'dual-conflict', 'host-dual-pass', 'long-check', 'routing/openai-codex-gpt-6-luna.json', 'routing/openai-codex-gpt-6-1-sol.json', 'a27-slo.json'];
     for (const surface of requiredSurfaces) {
       if (!paths.some((entry) => entry.includes(surface))) blockers.push(`H7-02:SURFACE_MISSING:${surface}`);
     }

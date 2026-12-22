@@ -66,7 +66,7 @@ export function candidateBinding(repo, options = {}) {
     workflowBundleSha256: workflow.files?.['bundle/index.js'] ?? sha(process.env.H7_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js')),
     subagentsBundleSha256: subagents.files?.['bundle/index.js'] ?? sha(process.env.H7_SUBAGENTS_BUNDLE ?? path.join(repo, '../pi-subagents/bundle/index.js')),
     gateSha256: gate.files?.['index.ts'] ?? sha(process.env.H7_GATE_BUNDLE ?? path.join(repo, '../pi-approval-gate/index.ts')),
-    workflowLoaded: options.workflowLoaded !== false,
+    workflowLoaded: options.workflowLoaded === true && loaded?.workflow !== undefined,
     ...loadedFields,
   };
 }

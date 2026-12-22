@@ -89,3 +89,6 @@
 - R-SEC-06：生产入口严格从 `<agentDir>/workflows/settings.json` 读取 autoInline；移除 before_agent_start `["**"]` 预授权，改为仅在低风险 Bug Fix 协作 Inline、canonical root 受信、模型提交非通配相对路径 scope 时由程序自动批准并记录 `auto-inline` 来源；未提交结构化 scope 仍要求批准；新增自动批准/错误 root/无配置负测。
 
 复验：`node --test --test-concurrency=1 tests/unit/*.test.ts tests/contracts/*.test.ts` 268/268 PASS；`tsc --noEmit` EXIT 0。
+
+- R-IMPL-10（待重冻结）：恢复 `a27-slo.json` required surface；validator 改动需随新候选重新打包/重算并复跑。
+- R-IMPL-11（部分）：`candidateBinding` 仅在声明 workflowLoaded=true 且存在 loaded workflow 时记 true，否则默认 false；剩余工作树探针候选化仍待完成。
