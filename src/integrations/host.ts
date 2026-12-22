@@ -2038,10 +2038,9 @@ Managed workflow activated. Available workflows: ${catalog}`,
         if (failed !== undefined) { blockHandoff(`CHECK_FAILED:${failed.checkId}`); return; }
       }
     }
-    const baseEvidence = deps.evidence?.(ctx, run);
+    const baseEvidence = production ? undefined : deps.evidence?.(ctx, run);
     if ((baseEvidence !== undefined || production) && state.gateResults !== undefined) {
       const persisted = createProductionEvidence(deps.agentDir)(ctx, run, state.runtime?.workspace === undefined ? undefined : { root: canonicalRootPath(state.runtime.workspace.root) });
-      if (process.env.PI_WORKFLOW_DEBUG === '1') console.error('[workflow-gate-debug]', JSON.stringify({ runtimeRoot: state.runtime?.workspace?.root, canonical: state.runtime?.workspace?.root === undefined ? undefined : canonicalRootPath(state.runtime.workspace.root), taskEvidence: persisted.taskEvidence }));
       const evidence = baseEvidence === undefined ? persisted : {
         ...persisted,
         ...baseEvidence,
