@@ -266,6 +266,7 @@ try {
   if (run === undefined) throw new Error('RUN_NOT_FOUND');
   result.files = Object.fromEntries(['delivery-receipt.json', 'final-review.json', 'regression.json', 'snapshot.json', 'report.json', 'task-evidence.json'].map((file) => [file, existsSync(path.join(run.runDir, file))]));
   result.passed = run.state.status === 'completed' && Object.values(result.files).every(Boolean) && run.state.tasks.every((task) => task.status === 'done');
+  result.allPassed = result.passed;
   result.binding = candidateBinding(repo, { loaded: candidateBundles.loaded });
   result.generatedAt = new Date().toISOString();
   result.events = rpc.events.filter((event) => ['tool_execution_end', 'agent_settled', 'error'].includes(event.type)).slice(-80);
@@ -275,6 +276,7 @@ try {
   if (!result.passed) process.exitCode = 1;
 } catch (error) {
   result.reasons.push(error instanceof Error ? error.message : String(error));
+  result.allPassed = false;
   result.binding = candidateBinding(repo, { loaded: candidateBundles.loaded });
   result.generatedAt = new Date().toISOString();
   result.notes = rpc.notes.slice(-30);
