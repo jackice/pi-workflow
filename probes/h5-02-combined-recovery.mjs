@@ -1,25 +1,19 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const subagents = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
-const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h5/crash/combined');
+const evidence = path.resolve(process.env.H5_COMBINED_EVIDENCE ?? path.join(repo, 'docs/acceptance/2026-12-11-h5/crash/combined'));
 const work = `/tmp/h5-02-combined-${process.pid}-${Date.now()}`;
 const run = (cmd, args, cwdOrOptions = {}) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...(typeof cwdOrOptions === 'string' ? { cwd: cwdOrOptions } : cwdOrOptions) });
 const runAllow = (cmd, args, cwdOrOptions = {}) => { try { return { status: 0, stdout: run(cmd, args, cwdOrOptions), stderr: '' }; } catch (error) { return { status: error.status ?? 1, stdout: error.stdout ?? '', stderr: error.stderr ?? String(error) }; } };
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 rmSync(evidence, { recursive: true, force: true }); rmSync(work, { recursive: true, force: true }); mkdirSync(evidence, { recursive: true }); mkdirSync(work, { recursive: true });
-function pack(name, dir) {
-  const out = path.join(work, name); mkdirSync(out, { recursive: true });
-  const line = run('npm', ['pack', '--pack-destination', out], dir).trim().split('\n').pop();
-  const extract = path.join(work, `${name}-extract`); mkdirSync(extract, { recursive: true });
-  run('tar', ['-xzf', path.join(out, line), '-C', extract], out);
-  const packageDir = path.join(extract, 'package'); symlinkSync(path.join(dir, 'node_modules'), path.join(packageDir, 'node_modules'), 'dir');
-  return { packageDir, tarball: path.join(out, line) };
-}
-run('bun', ['run', 'build'], subagents);
-const sa = pack('subagents', subagents);
-const wf = pack('workflow', repo);
+const candidateBundles = resolveCandidateBundles(repo);
+const binding = candidateBinding(repo, { loaded: candidateBundles.loaded });
+const sa = { packageDir: candidateBundles.packages.subagents.packageDir, tarball: candidateBundles.packages.subagents.tarball };
+const wf = { packageDir: candidateBundles.packages.workflow.packageDir, tarball: candidateBundles.packages.workflow.tarball };
 const crashEvidence = path.join(evidence, 'h1');
 const crashWork = path.join(work, 'h1');
 run('node', [path.join(repo, 'probes/h1-crash-probe-v251.mjs')], { cwd: repo, env: { ...process.env, H1_CRASH_EVIDENCE: crashEvidence, H1_CRASH_WORK: crashWork, H1_CRASH_NO_RECOVER: '1' }, timeout: 120000 });
@@ -66,7 +60,7 @@ const checks = {
   repairDryRun: Array.isArray(plan.slots),
   repairApplied: slot === undefined ? false : (JSON.parse(repairApply).releasedSlots?.length ?? 0) > 0,
 };
-const result = { generatedAt: new Date().toISOString(), packages: { subagents: sa.tarball, workflow: wf.tarball }, runId, checks, allPassed: Object.values(checks).every(Boolean), repairPlan: plan, recoverDry: dryResult, recoverApply: applyResult, recoverSecond: second };
+const result = { generatedAt: new Date().toISOString(), binding, packages: { subagents: sa.tarball, workflow: wf.tarball }, runId, checks, allPassed: Object.values(checks).every(Boolean), repairPlan: plan, recoverDry: dryResult, recoverApply: applyResult, recoverSecond: second };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
 console.log(JSON.stringify({ checks, repairPlan: plan, recoverApply: applyResult, recoverSecond: second }, null, 2));
 rmSync(work, { recursive: true, force: true });

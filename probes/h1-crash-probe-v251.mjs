@@ -2,6 +2,7 @@
 import { spawn, execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 
 const workflow = process.env.H1_WORKFLOW ?? '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const subagents = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
@@ -115,7 +116,10 @@ async function main() {
   rmSync(workRoot, { recursive: true, force: true });
   mkdirSync(evidenceRoot, { recursive: true });
   mkdirSync(workRoot, { recursive: true });
-  const variant = prepareVariant();
+  const candidateBundles = resolveCandidateBundles(workflow);
+  const binding = candidateBinding(workflow, { loaded: candidateBundles.loaded });
+  const candidateHead = candidateBundles.candidate.packages.subagents.gitHead;
+  const variant = { ext: candidateBundles.subagentsBundle, tarball: candidateBundles.packages.subagents.tarball, binding };
   const agentDir = path.join(workRoot, 'agent');
   const sessionDir = path.join(workRoot, 'sessions');
   mkdirSync(agentDir, { recursive: true });
@@ -140,7 +144,7 @@ async function main() {
   if (process.env.H1_CRASH_NO_RECOVER === '1') {
     const state = { agentDir, sessionDir, ref };
     writeFileSync(path.join(evidenceRoot, 'crash-state.json'), `${JSON.stringify(state, null, 2)}\n`);
-    const result = { generatedAt: new Date().toISOString(), candidate: commit ?? 'working-tree', ref, noRecover: true, allPassed: true };
+    const result = { generatedAt: new Date().toISOString(), candidate: candidateHead, binding, ref, noRecover: true, allPassed: true };
     writeFileSync(path.join(evidenceRoot, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
     console.log(JSON.stringify(result, null, 2));
     return;
@@ -165,7 +169,8 @@ async function main() {
   const checks = recovered.hit.checks ?? {};
   const result = {
     generatedAt: new Date().toISOString(),
-    candidate: commit ?? 'working-tree',
+    candidate: candidateHead,
+    binding,
     ref,
     checks,
     allPassed: Object.values(checks).every(Boolean),

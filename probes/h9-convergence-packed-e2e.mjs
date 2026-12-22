@@ -5,27 +5,17 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSyn
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { candidateBinding } from './h7-candidate-binding.mjs';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 
 const repo = process.cwd();
 const outDir = path.resolve(process.env.H9_OUT ?? path.join(repo, 'docs/acceptance/2026-12-21-h7-convergence/packed-e2e'));
 const workflowRepo = path.resolve(repo);
 const subagentsRepo = path.resolve(repo, '../pi-subagents');
 const gateRepo = path.resolve(repo, '../pi-approval-gate');
-const packRoot = mkdtempSync(path.join(tmpdir(), 'h9-packages-'));
-const packPackage = (name, dir) => {
-  const output = execFileSync('npm', ['pack', '--pack-destination', packRoot, '--silent'], { cwd: dir, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  const tarball = output.trim().split('\n').at(-1);
-  if (tarball === undefined || !tarball.endsWith('.tgz')) throw new Error(`PACK_FAILED:${name}:${output}`);
-  const target = path.join(packRoot, `${name}-extract`);
-  mkdirSync(target, { recursive: true });
-  execFileSync('tar', ['-xzf', path.join(packRoot, tarball), '-C', target]);
-  const packageDir = path.join(target, 'package');
-  return { name, tarball: path.join(packRoot, tarball), tarballSha256: sha256(readFileSync(path.join(packRoot, tarball))), packageDir };
-};
-const packedWorkflow = packPackage('workflow', workflowRepo);
-const packedSubagents = packPackage('subagents', subagentsRepo);
-const packedGate = packPackage('gate', gateRepo);
+const candidateBundles = resolveCandidateBundles(repo);
+const packedWorkflow = { name: 'workflow', tarball: candidateBundles.packages.workflow.tarball, tarballSha256: candidateBundles.packages.workflow.tarballSha, packageDir: candidateBundles.packages.workflow.packageDir };
+const packedSubagents = { name: 'subagents', tarball: candidateBundles.packages.subagents.tarball, tarballSha256: candidateBundles.packages.subagents.tarballSha, packageDir: candidateBundles.packages.subagents.packageDir };
+const packedGate = { name: 'gate', tarball: candidateBundles.packages.gate.tarball, tarballSha256: candidateBundles.packages.gate.tarballSha, packageDir: candidateBundles.packages.gate.packageDir };
 const workflowBundle = path.join(packedWorkflow.packageDir, 'bundle/index.js');
 const subagentsBundle = path.join(packedSubagents.packageDir, 'bundle/index.js');
 const gateBundle = path.join(packedGate.packageDir, 'index.ts');
@@ -308,7 +298,7 @@ const report = {
   version: 1,
   schema: 'h9-convergence-packed-e2e@1',
   generatedAt: new Date().toISOString(),
-  binding: candidateBinding(repo, { workflowLoaded: true }),
+  binding: candidateBinding(repo, { loaded: candidateBundles.loaded }),
   sourceCommit,
   sourceDirty: sourceDirty.length > 0,
   bundles: {
@@ -320,6 +310,6 @@ const report = {
   allPassed: results.every((entry) => entry.passed === true),
 };
  writeFileSync(path.join(outDir, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
-rmSync(packRoot, { recursive: true, force: true });
+rmSync(candidateBundles.root, { recursive: true, force: true });
 console.log(JSON.stringify({ allPassed: report.allPassed, results: results.map((entry) => ({ name: entry.name, passed: entry.passed, status: entry.status, reasons: entry.reasons, reviewCalls: entry.reviewCalls, childReviewPrompts: entry.childReviewPrompts, reviewFailures: entry.reviewFailures, reviewPasses: entry.reviewPasses, reviewRepairObserved: entry.reviewRepairObserved })) }, null, 2));
 if (!report.allPassed) process.exitCode = 1;

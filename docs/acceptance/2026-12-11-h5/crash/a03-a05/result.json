@@ -1,12 +1,18 @@
 {
-  "generatedAt": "2026-12-22T04:34:51.464Z",
+  "generatedAt": "2026-12-22T07:07:31.785Z",
   "binding": {
     "candidateHead": "64d757fba408101fb391e7d41e79d92023d90e42",
     "workflowTarballSha256": "5262563674f9db1138310f1479e629881d6b6ca1406ca974871cc798f04d9209",
     "workflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
-    "workflowLoaded": true
+    "workflowLoaded": true,
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-FNClem/workflow/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e",
+    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-FNClem/subagents/package/bundle/index.js",
+    "loadedSubagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-FNClem/gate/package/index.ts",
+    "loadedGateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
   "package": {
     "tarball": "jackice-pi-subagents-0.3.15.tgz",
@@ -43,51 +49,51 @@
     {
       "version": 1,
       "ref": {
-        "runId": "12f5b9d2-4821-5d51-adca-0d36228e903a",
-        "attemptId": "b643585e-ef10-55d1-92d3-c423705daaf7"
+        "runId": "d7606f87-f1b6-51df-a1d4-b0a8384d4e33",
+        "attemptId": "92da6cff-68e6-5832-a02c-a117bb546502"
       },
-      "token": "9b432cf9-eacd-4cae-9689-7d0997420817",
+      "token": "66dd8e53-69f3-4bf4-b2d9-631a180570f1",
       "slot": 0,
       "state": "claimed",
-      "pid": 12196,
-      "start": "Tue Dec 22 12:34:51 2026",
-      "createdAt": 1797914090811,
-      "updatedAt": 1797914091355
+      "pid": 18666,
+      "start": "Tue Dec 22 15:07:31 2026",
+      "createdAt": 1797923251133,
+      "updatedAt": 1797923251678
     },
     {
       "version": 1,
       "ref": {
-        "runId": "59a9f28d-fad9-51c3-bd8c-e4138b2833ce",
-        "attemptId": "75421499-478b-5dbf-b262-da75e1e3c82f"
+        "runId": "27c3fafa-0420-5a94-9c51-ae6c9cf85d24",
+        "attemptId": "31bf851c-eb61-542a-b7f8-238a8a48cf0f"
       },
-      "token": "38d794aa-df7c-4a16-9f19-7bf71e1dbf4b",
+      "token": "54cfaaea-b22b-4d38-ab09-8fe7c02062bf",
       "slot": 1,
       "state": "claimed",
-      "pid": 12216,
-      "start": "Tue Dec 22 12:34:51 2026",
-      "createdAt": 1797914090895,
-      "updatedAt": 1797914091374
+      "pid": 18646,
+      "start": "Tue Dec 22 15:07:31 2026",
+      "createdAt": 1797923251218,
+      "updatedAt": 1797923251658
     }
   ],
   "runStates": [
     {
-      "runId": "12f5b9d2-4821-5d51-adca-0d36228e903a",
-      "attemptId": "b643585e-ef10-55d1-92d3-c423705daaf7",
+      "runId": "d7606f87-f1b6-51df-a1d4-b0a8384d4e33",
+      "attemptId": "92da6cff-68e6-5832-a02c-a117bb546502",
       "state": "running"
     },
     {
-      "runId": "59a9f28d-fad9-51c3-bd8c-e4138b2833ce",
-      "attemptId": "75421499-478b-5dbf-b262-da75e1e3c82f",
+      "runId": "27c3fafa-0420-5a94-9c51-ae6c9cf85d24",
+      "attemptId": "31bf851c-eb61-542a-b7f8-238a8a48cf0f",
       "state": "running"
     },
     {
-      "runId": "d7b3822e-d1e8-59b4-b0dd-fc138fd5e166",
-      "attemptId": "84fa77aa-0e73-5e82-8f58-de42f7b7e3f2",
+      "runId": "e883ec60-d8b9-5015-ab1a-d597ae30a348",
+      "attemptId": "05c1f07d-73f2-5316-a936-5c3c033e48a3",
       "state": "queued"
     },
     {
-      "runId": "846976f4-a359-53f1-b063-41bef2d9642c",
-      "attemptId": "4b9323e2-e828-53eb-8ba5-cec8a2bdb1f8",
+      "runId": "600ccc6d-ced9-5be2-9152-aa4040b19c75",
+      "attemptId": "1751e0f9-84a7-5896-b3cf-aa1e42d65ab5",
       "state": "queued"
     }
   ],

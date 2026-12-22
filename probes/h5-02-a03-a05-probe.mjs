@@ -2,7 +2,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { candidateBinding } from './h7-candidate-binding.mjs';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const subagents = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
 const evidence = path.resolve(process.env.H5_A03_A05_EVIDENCE ?? path.join(repo, 'docs/acceptance/2026-12-11-h5/crash/a03-a05'));
@@ -11,13 +11,11 @@ const pi = '/Users/jackice/.bun/bin/pi';
 const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 const sha = (value) => createHash('sha256').update(value).digest('hex');
 rmSync(evidence, { recursive: true, force: true }); rmSync(work, { recursive: true, force: true }); mkdirSync(evidence, { recursive: true }); mkdirSync(work, { recursive: true });
-run('bun', ['run', 'build'], subagents);
-const packOut = path.join(work, 'pack'); mkdirSync(packOut, { recursive: true });
-const nameLine = run('npm', ['pack', '--pack-destination', packOut], subagents).trim().split('\n').pop();
-const tarball = path.join(packOut, nameLine);
-const extract = path.join(work, 'extract'); mkdirSync(extract, { recursive: true });
-run('tar', ['-xzf', tarball, '-C', extract], packOut);
-const packageDir = path.join(extract, 'package'); symlinkSync(path.join(subagents, 'node_modules'), path.join(packageDir, 'node_modules'), 'dir');
+const candidateBundles = resolveCandidateBundles(repo);
+const binding = candidateBinding(repo, { loaded: candidateBundles.loaded });
+const nameLine = path.basename(candidateBundles.packages.subagents.tarball);
+const tarball = candidateBundles.packages.subagents.tarball;
+const packageDir = candidateBundles.packages.subagents.packageDir;
 const agentDir = path.join(work, 'agent'); const project = path.join(work, 'project'); mkdirSync(agentDir, { recursive: true }); mkdirSync(project, { recursive: true });
 writeFileSync(path.join(agentDir, 'settings.json'), '{}\n');
 const log = path.join(evidence, 'events.jsonl');
@@ -49,9 +47,9 @@ try {
     a05TwoClaimedSlots: slots.filter((slot) => slot.state === 'claimed').length === 2,
     a05TwoQueuedRuns: runStates.filter((run) => !slots.some((slot) => slot.ref?.runId === run.runId && slot.state === 'claimed')).length === 2,
   };
-  summary = { generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { workflowLoaded: true }), package: { tarball: nameLine, sha256: sha(readFileSync(tarball)), gitHead: run('git', ['rev-parse', 'HEAD'], subagents).trim() }, checks, details, slots, runStates, allPassed: Object.values(checks).every(Boolean) };
+  summary = { generatedAt: new Date().toISOString(), binding, package: { tarball: nameLine, sha256: sha(readFileSync(tarball)), gitHead: run('git', ['rev-parse', 'HEAD'], subagents).trim() }, checks, details, slots, runStates, allPassed: Object.values(checks).every(Boolean) };
 } catch (error) {
-  summary = { generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { workflowLoaded: true }), checks: { error: false }, error: String(error), allPassed: false };
+  summary = { generatedAt: new Date().toISOString(), binding, checks: { error: false }, error: String(error), allPassed: false };
 } finally {
   writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
   child.stdin.end(); await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2000); child.on('close', () => { clearTimeout(timer); resolve(); }); });

@@ -56,6 +56,26 @@ const common = [
   '2026-12-11-h6/h6-exit-summary.md',
 ];
 const sourceForRaw = (id) => {
+  if (id === 'A01') return [`${refreshed}/2026-12-10-h2/v10-v12/result.json`, `${refreshed}/2026-12-11-h5/crash/a03-a05/result.json`, `${refreshed}/2026-12-11-h4/fanout-dispatch/result.json`];
+  if (id === 'A02') return [`${refreshed}/2026-12-11-h5/crash/h1-parent-crash/result.json`, `${refreshed}/2026-12-11-h5/crash/combined/h1/result.json`, `${refreshed}/2026-12-10-h2/v11-v13/result.json`];
+  if (id === 'A03') return [`${refreshed}/2026-12-11-h5/crash/a03-a05/result.json`, `${refreshed}/2026-12-11-h5/crash/combined/result.json`, `${refreshed}/2026-12-11-h6/h6-02-packed.json`];
+  if (id === 'A04') return [`${refreshed}/2026-12-11-h5/crash/h1-parent-crash/result.json`, `${refreshed}/2026-12-11-h5/crash/a23-packed/result.json`, `${refreshed}/2026-12-10-h2/v12-reverse/result.json`];
+  if (id === 'A05') return [`${refreshed}/2026-12-11-h5/crash/a03-a05/result.json`, `${refreshed}/2026-12-11-h5/crash/two-runtime/result.json`];
+  if (id === 'A06') return [`${refreshed}/2026-12-11-h5/crash/workspace/result.json`, `${refreshed}/2026-12-10-h2/v10-v12/result.json`];
+  if (id === 'A07') return [`${refreshed}/2026-12-11-h5/crash/two-runtime/result.json`, `${refreshed}/2026-12-11-h5/crash/workspace/result.json`, `${refreshed}/2026-12-10-h2/v12-reverse/result.json`];
+  if (id === 'A08') return [`${refreshed}/2026-12-11-h5/crash/workspace/result.json`, `${refreshed}/2026-12-11-h5/crash/two-runtime/result.json`];
+  if (id === 'A09') return [`${refreshed}/2026-12-11-h5/crash/managed-check/result.json`, `${refreshed}/2026-12-11-h5/crash/combined/result.json`];
+  if (id === 'A10') return [`${h7Evidence}/managed-writing/result.json`, `${h7Evidence}/abnormal/result.json`, `${refreshed}/2026-12-10-h2/v10-v12/result.json`];
+  if (id === 'A11') return [`${h7Evidence}/hc-host/result.json`, `${h7Evidence}/hc-gate-negatives/result.json`, `${h7Evidence}/abnormal/result.json`];
+  if (id === 'A12') return [`${h7Evidence}/long-check/result.json`, `${h7Evidence}/hc-gate-negatives/result.json`, `${refreshed}/2026-12-10-h2/v11-v13/result.json`];
+  if (id === 'A13') return [`${h7Evidence}/hc05-check-runner/result.json`, `${refreshed}/2026-12-11-h5/crash/a03-a05/result.json`, `${refreshed}/2026-12-10-h2/v10-v12/result.json`];
+  if (id === 'A14') return [`${h7Evidence}/hc05-check-runner/result.json`, `${h7Evidence}/a24-matrix/result.json`];
+  if (id === 'A15') return [`${h7Evidence}/host-dual-pass/result.json`, `${h7Evidence}/dual-pass/result.json`, `${h7Evidence}/long-check/result.json`];
+  if (id === 'A16') return [`${refreshed}/2026-12-11-h5/crash/combined/result.json`, `${refreshed}/2026-12-11-h5/crash/managed-check/result.json`, `${refreshed}/2026-12-10-h2/v11-v13/result.json`];
+  if (id === 'A17') return [`${refreshed}/2026-12-11-h5/crash/combined/result.json`, `${refreshed}/2026-12-11-h5/crash/combined/h1/result.json`, `${refreshed}/2026-12-11-h6/h6-04/result.json`];
+  if (id === 'A18') return [`${h7Evidence}/a24-matrix/result.json`, `${refreshed}/2026-12-10-h2/v11-v13/result.json`];
+  if (id === 'A19') return [`${h7Evidence}/hc02-controls/result.json`, `${refreshed}/2026-12-10-h2/v12-reverse/result.json`, `${refreshed}/2026-12-10-h2/v20-ab/result.json`];
+  if (id === 'A20') return [`${h7Evidence}/chat-plan/result.json`, `${refreshed}/2026-12-10-h2/v11-v13/result.json`, `${refreshed}/2026-12-10-h2/v12-reverse/result.json`, `${h7Evidence}/managed-investigation/result.json`];
   if (id === 'A21') return [`${h7Evidence}/d2-feature/result.json`];
   if (id === 'A22') return [`${h7Evidence}/d2-complex/result.json`];
   if (id === 'A23') return [`${h7Evidence}/a23-pack/result.json`, `${h7Evidence}/d2-bug/result.json`];
@@ -84,6 +104,15 @@ const sourceForRaw = (id) => {
   if (id === 'HC10') return [`${h7Evidence}/d2-feature/result.json`, `${h7Evidence}/d2-bug/result.json`, `${h7Evidence}/managed-writing/result.json`];
   if (id.startsWith('UI')) return ['2026-12-11-h5/ui/matrix.md', `${refreshed}/2026-12-11-h5/ui/result.json`];
   if (/^V(?:0[1-9]|1[0-3])$/u.test(id)) return ['2026-12-10-h2/h2-06-exit.md', '2026-12-11-h5/h5-05.md', `${refreshed}/2026-12-10-h2/v10-v12/result.json`, `${refreshed}/2026-12-10-h2/v11-v13/result.json`, `${refreshed}/2026-12-10-h2/v12-reverse/result.json`, `${refreshed}/2026-12-10-h2/v20-ab/result.json`];
+  if (id === 'V14') return [`${refreshed}/2026-12-11-h4/fanout-dispatch/result.json`, `${h7Evidence}/a24-matrix/result.json`];
+  if (id === 'V15') return [`${h7Evidence}/a23-scope/result.json`, `${h7Evidence}/a24-matrix/result.json`, `${h7Evidence}/managed-writing/result.json`];
+  if (id === 'V16') return [`${h7Evidence}/hc02-controls/result.json`, `${refreshed}/2026-12-10-h2/v12-reverse/result.json`, `${h7Evidence}/hc-host/result.json`];
+  if (id === 'V17') return [`${h7Evidence}/host-dual-pass/result.json`, `${h7Evidence}/dual-pass/result.json`, `${h7Evidence}/dual-conflict/result.json`, `${h7Evidence}/long-check/result.json`];
+  if (id === 'V18') return [`${refreshed}/2026-12-10-h2/v11-v13/result.json`, `${refreshed}/2026-12-10-h2/a34/result.json`, `${h7Evidence}/hc-host/result.json`, `${h7Evidence}/hc02-controls/result.json`];
+  if (id === 'V19') return [`${h7Evidence}/a24-matrix/result.json`, `${h7Evidence}/d2-feature/result.json`, `${h7Evidence}/d2-bug/result.json`, `${h7Evidence}/d2-complex/result.json`, `${h7Evidence}/managed-writing/result.json`, `${h7Evidence}/managed-investigation/result.json`];
+  if (id === 'V20') return [`${refreshed}/2026-12-10-h2/v20-ab/result.json`, `${h7Evidence}/chat-plan/result.json`, `${h7Evidence}/a27-slo.json`, `${h7Evidence}/a27-pi-slo/result.json`, `${h7Evidence}/long-check/result.json`];
+  if (id === 'V21') return [`${refreshed}/2026-12-11-h5/ui/result.json`, `${refreshed}/2026-12-11-h5/projection/result.json`];
+  if (id === 'V22') return [`${refreshed}/2026-12-11-h5/performance/current.json`, `${refreshed}/2026-12-11-h5/performance/long-300.json`, `${h7Evidence}/long-check/result.json`, `${h7Evidence}/a27-slo.json`, `${h7Evidence}/a27-pi-slo/result.json`];
   if (/^V(?:1[4-9]|2[0-2])$/u.test(id)) return ['2026-12-10-h1-exit/h1-exit.md', '2026-12-10-h3/h3-exit-summary.md', '2026-12-11-h4/h4-exit-summary.md', '2026-12-11-h5/h5-05.md', `${refreshed}/2026-12-11-h5/performance/current.json`, `${refreshed}/2026-12-11-h5/performance/long-300.json`, '2026-12-11-h5/ui/gallery-ansi.txt'];
   if (id === 'V23') return [`${refreshed}/2026-12-11-h6/offline-close.json`, '2026-12-11-h6/h6-05.md'];
   return common;

@@ -2,28 +2,19 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { runBenchmark } from '../src/performance/benchmark.ts';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 const repo = process.cwd();
 const out = path.join(repo, 'docs/acceptance/2026-12-11-h7/preflight');
 const docsRoot = path.join(repo, 'docs/acceptance');
 const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
-const candidatePath = process.env.H7_CANDIDATE_RESULT
-  ?? (existsSync(path.join(repo, 'docs/acceptance/2026-12-21-h7-convergence/candidate/result.json'))
-    ? path.join(repo, 'docs/acceptance/2026-12-21-h7-convergence/candidate/result.json')
-    : path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/result.json'));
-const candidate = JSON.parse(readFileSync(candidatePath, 'utf8'));
-const binding = {
-  candidateHead: candidate.packages.workflow.gitHead,
-  workflowTarballSha256: candidate.packages.workflow.sha256,
-  workflowBundleSha256: sha256File(path.join(repo, 'bundle/index.js')),
-  subagentsBundleSha256: sha256File(path.join(repo, '../pi-subagents/bundle/index.js')),
-  gateSha256: sha256File(path.join(repo, '../pi-approval-gate/index.ts')),
-};
+const candidateBundles = resolveCandidateBundles(repo);
+const binding = candidateBinding(repo, { loaded: candidateBundles.loaded });
+const { runBenchmark } = await import(path.join(candidateBundles.packages.workflow.packageDir, 'src/performance/benchmark.ts'));
 const grep = (pattern, dirs) => {
   try { execFileSync('rg', ['-n', pattern, ...dirs], { cwd: repo, stdio: 'pipe' }); return true; } catch { return false; }
 };
-const workflowSrc = ['src', 'index.ts'];
-const subagentsSrc = ['../pi-subagents/src'];
+const workflowSrc = [path.join(candidateBundles.packages.workflow.packageDir, 'src'), path.join(candidateBundles.packages.workflow.packageDir, 'bundle/index.js')];
+const subagentsSrc = [path.join(candidateBundles.packages.subagents.packageDir, 'src'), path.join(candidateBundles.packages.subagents.packageDir, 'bundle/index.js')];
 const checks = {
   workflowNoPiTuiDependency: !grep('@earendil-works/pi-tui', workflowSrc),
   workflowNoSubagentsSrcImport: !grep('pi-subagents/src|pi-subagents/src', workflowSrc),
@@ -33,7 +24,7 @@ const checks = {
 };
 const architecture = {
   generatedAt: new Date().toISOString(),
-  candidateHead: candidate.packages.workflow.gitHead,
+  candidateHead: candidateBundles.candidate.packages.workflow.gitHead,
   binding,
   checks,
   allPassed: Object.values(checks).every(Boolean),

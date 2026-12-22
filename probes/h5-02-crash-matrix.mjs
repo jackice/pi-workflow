@@ -1,10 +1,10 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { candidateBinding } from './h7-candidate-binding.mjs';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const subagents = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
-const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h5/crash');
+const evidence = process.env.H5_CRASH_EVIDENCE ?? path.join(repo, 'docs/acceptance/2026-12-11-h5/crash');
 const work = `/tmp/h5-02-matrix-${process.pid}-${Date.now()}`;
 mkdirSync(evidence, { recursive: true }); mkdirSync(work, { recursive: true });
 const inventory = JSON.parse(readFileSync(path.join(evidence, 'inventory.json'), 'utf8'));
@@ -35,26 +35,26 @@ function record(name, result, kind, extra = {}) {
   record('subagents-receipt-claim-cancel-repair', result, 'source-tests', { evidence: log });
 }
 {
-  const result = run('node', [path.join(repo, 'probes/h5-02-combined-recovery.mjs')], { cwd: repo, timeout: 180000 });
+  const result = run('node', [path.join(repo, 'probes/h5-02-combined-recovery.mjs')], { cwd: repo, env: { ...process.env, H5_COMBINED_EVIDENCE: path.join(evidence, 'combined') }, timeout: 180000 });
   const combinedDir = path.join(evidence, 'combined');
   writeFileSync(path.join(combinedDir, 'matrix-run.log'), `${result.stdout ?? ''}\n---STDERR---\n${result.stderr ?? ''}`);
   record('combined-offline-recovery', result, 'packed', { evidence: combinedDir, summary: existsSync(path.join(combinedDir, 'result.json')) ? JSON.parse(readFileSync(path.join(combinedDir, 'result.json'), 'utf8')) : undefined });
 }
 {
   const dir = path.join(evidence, 'a03-a05');
-  const result = run('node', [path.join(repo, 'probes/h5-02-a03-a05-probe.mjs')], { cwd: repo, timeout: 120000 });
+  const result = run('node', [path.join(repo, 'probes/h5-02-a03-a05-probe.mjs')], { cwd: repo, env: { ...process.env, H5_A03_A05_EVIDENCE: path.join(evidence, 'a03-a05') }, timeout: 120000 });
   writeFileSync(path.join(dir, 'matrix-run.log'), `${result.stdout ?? ''}\n---STDERR---\n${result.stderr ?? ''}`);
   record('a03-a05-packed', result, 'packed', { evidence: dir, summary: existsSync(path.join(dir, 'result.json')) ? JSON.parse(readFileSync(path.join(dir, 'result.json'), 'utf8')) : undefined });
 }
 {
   const dir = path.join(evidence, 'workspace');
-  const result = run('node', [path.join(repo, 'probes/h5-02-workspace-probe.mjs')], { cwd: repo, timeout: 120000 });
+  const result = run('node', [path.join(repo, 'probes/h5-02-workspace-probe.mjs')], { cwd: repo, env: { ...process.env, H5_WORKSPACE_EVIDENCE: path.join(evidence, 'workspace') }, timeout: 120000 });
   writeFileSync(path.join(dir, 'matrix-run.log'), `${result.stdout ?? ''}\n---STDERR---\n${result.stderr ?? ''}`);
   record('workspace-claims-close', result, 'packed', { evidence: dir, summary: existsSync(path.join(dir, 'result.json')) ? JSON.parse(readFileSync(path.join(dir, 'result.json'), 'utf8')) : undefined });
 }
 {
   const dir = path.join(evidence, 'two-runtime');
-  const result = run('node', [path.join(repo, 'probes/h5-02-two-runtime-probe.mjs')], { cwd: repo, timeout: 120000 });
+  const result = run('node', [path.join(repo, 'probes/h5-02-two-runtime-probe.mjs')], { cwd: repo, env: { ...process.env, H5_TWO_RUNTIME_EVIDENCE: path.join(evidence, 'two-runtime') }, timeout: 120000 });
   writeFileSync(path.join(dir, 'matrix-run.log'), `${result.stdout ?? ''}\n---STDERR---\n${result.stderr ?? ''}`);
   record('two-runtime-claims', result, 'packed', { evidence: dir, summary: existsSync(path.join(dir, 'result.json')) ? JSON.parse(readFileSync(path.join(dir, 'result.json'), 'utf8')) : undefined });
 }
@@ -75,7 +75,8 @@ const checks = {
   twoRuntimeClaims: scenarios[6]?.exitCode === 0 && scenarios[6]?.summary?.allPassed === true,
   a23PackedFailReplay: scenarios[7]?.exitCode === 0 && (scenarios[7]?.summary?.ok === true || scenarios[7]?.summary?.allPassed === true),
 };
-const result = { generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { workflowLoaded: true }), inventory: 'inventory.json', scenarios, checks, allPassed: Object.values(checks).every(Boolean) };
+const candidateBundles = resolveCandidateBundles(repo);
+const result = { generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { loaded: candidateBundles.loaded }), inventory: 'inventory.json', scenarios, checks, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'matrix.json'), `${JSON.stringify(result, null, 2)}\n`);
 console.log(JSON.stringify({ checks, scenarios: scenarios.map((entry) => ({ name: entry.name, kind: entry.kind, exitCode: entry.exitCode })) }, null, 2));
 if (!result.allPassed) process.exitCode = 1;

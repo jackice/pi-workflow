@@ -2,6 +2,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const subagents = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
 const gate = '/Users/jackice/dev/src/github.com/jackice/pi-approval-gate';
@@ -20,7 +21,11 @@ function pack(name, dir, build = false) {
   return { packageDir, sha256: sha(readFileSync(tarball)) };
 }
 rmSync(evidence, { recursive: true, force: true }); rmSync(work, { recursive: true, force: true }); mkdirSync(evidence, { recursive: true }); mkdirSync(work, { recursive: true });
-const wf = pack('workflow', repo, true); const sa = pack('subagents', subagents, true); const gt = pack('gate', gate);
+const candidateBundles = resolveCandidateBundles(repo);
+const binding = candidateBinding(repo, { loaded: candidateBundles.loaded });
+const wf = { packageDir: candidateBundles.packages.workflow.packageDir, sha256: candidateBundles.packages.workflow.tarballSha };
+const sa = { packageDir: candidateBundles.packages.subagents.packageDir, sha256: candidateBundles.packages.subagents.tarballSha };
+const gt = { packageDir: candidateBundles.packages.gate.packageDir, sha256: candidateBundles.packages.gate.tarballSha };
 const agentDir = path.join(work, 'agent'); const project = path.join(work, 'project'); mkdirSync(agentDir, { recursive: true }); mkdirSync(project, { recursive: true });
 writeFileSync(path.join(project, 'a.txt'), 'a'); run('git', ['init', '-q', '-b', 'main'], project); run('git', ['config', 'user.email', 'h3@example.com'], project); run('git', ['config', 'user.name', 'H3'], project); run('git', ['add', '-A'], project); run('git', ['commit', '-qm', 'base'], project);
 writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ approvalGate: { activity: true, mode: 'yolo' } }, null, 2));
@@ -55,7 +60,7 @@ async function recovery() {
 }
 const positive = await scenario('positive'); const negative = await scenario('negative'); const recovered = await recovery();
 const checks = { positiveSpawned: positive?.scenario === 'positive' && positive.spawned === true, positiveLeaseReleased: positive?.gateBusy === false && positive.activeLeases === 0, positiveClaimReleased: positive?.activeClaims === 0, positiveMarker: positive?.marker === true, negativeBlocked: typeof negative?.blocked === 'string' && negative.blocked.length > 0, negativeNotSpawned: negative?.spawned === false, crashLeaseRecovered: recovered?.recovered?.recovered === true && recovered?.gateBusy === false, crashClaimRetainedUnknown: recovered?.activeClaims === 1 };
-const result = { generatedAt: new Date().toISOString(), packages: { workflow: wf.sha256, subagents: sa.sha256, gate: gt.sha256 }, checks, allPassed: Object.values(checks).every(Boolean), positive, negative, recovered };
+const result = { generatedAt: new Date().toISOString(), binding, packages: { workflow: wf.sha256, subagents: sa.sha256, gate: gt.sha256 }, checks, allPassed: Object.values(checks).every(Boolean), positive, negative, recovered };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
 console.log(JSON.stringify({ checks, positive, negative, allPassed: result.allPassed }, null, 2));
 rmSync(work, { recursive: true, force: true });
