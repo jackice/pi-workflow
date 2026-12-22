@@ -563,7 +563,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       state.runtime = undefined;
       state.runtimeRestoreRequired = run.mode === 'coding';
       state.runtimeAttach = attachRuntime(runDir, run, ctx, store);
-      state.reconcileRequired = pendingReconcileFiles(runDir).length > 0;
+      state.reconcileRequired = pendingReconcileFiles(runDir).length > 0 || existsSync(path.join(runDir, 'task-loop-intent.json'));
       state.gateResults = new GateResultsStore(runDir);
       state.repairFile = path.join(runDir, 'repair.json');
       state.repairLoop = deps.repair === undefined ? undefined : new RepairLoop({ ...(deps.repair.maxRounds === undefined ? {} : { maxRounds: deps.repair.maxRounds }) });
@@ -958,7 +958,9 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
             if (checkId === undefined) return true;
             try { return (JSON.parse(readFileSync(path.join(runDir, 'check-evidence', name), 'utf8')) as { checkId?: unknown }).checkId === checkId; } catch { return false; }
           });
-          if (pending.length === 0) {
+          const intentFile = path.join(runDir, 'task-loop-intent.json');
+          const hasIntent = existsSync(intentFile);
+          if (pending.length === 0 && !hasIntent) {
             if (state.reconcileRequired === true) {
               state.reconcileRequired = false;
               state.runtimeRestoreRequired = run.mode === 'coding';
@@ -968,13 +970,41 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
             ctx.ui?.notify?.('no retained check protection to reconcile', 'info'); return;
           }
           if (ctx.hasUI !== true || ctx.ui?.confirm === undefined) throw new Error('RECONCILE_UI_REQUIRED: interactive confirmation required');
-          const confirmed = await ctx.ui.confirm('Reconcile retained check protection', `Confirm cleanup is proven for ${pending.length} retained check record(s) before releasing lease/claim.`);
+          const confirmed = await ctx.ui.confirm('Reconcile retained check protection', `Confirm original Task/Check/claim/lease cleanup is proven for ${pending.length} retained check record(s)${hasIntent ? ' and the retained task-loop intent' : ''} before releasing or clearing protection.`);
           if (confirmed !== true) { ctx.ui?.notify?.('reconcile cancelled', 'info'); return; }
           const result = await reconcileRetainedChecks(runDir, checkId);
           const remaining = pendingReconcileFiles(runDir).length;
+          let intentCleared = false;
+          if (hasIntent) {
+            let intent: { runId?: unknown; requestId?: unknown };
+            try { intent = JSON.parse(readFileSync(intentFile, 'utf8')) as typeof intent; } catch { intent = {}; }
+            if (intent.runId !== run.id || (run.pendingHandoff !== undefined && intent.requestId !== run.pendingHandoff.requestId)) {
+              ctx.ui?.notify?.('intent binding mismatch; retained task-loop intent', 'error');
+              return;
+            }
+            if (remaining > 0) { ctx.ui?.notify?.('reconcile pending check protections before clearing task-loop intent', 'error'); return; }
+            if (deps.gate !== undefined) {
+              try {
+                const queried = await deps.gate.query();
+                if (queried.busy || queried.leases.some((lease) => lease.state === 'active') || queried.executions.some((execution) => execution.state !== 'finished' || execution.cleanup !== 'confirmed')) {
+                  ctx.ui?.notify?.('GATE_BUSY_OR_UNRECONCILED: retained lease/execution protection', 'error');
+                  return;
+                }
+              } catch { ctx.ui?.notify?.('GATE_QUERY_UNAVAILABLE', 'error'); return; }
+            }
+            if (state.runtime?.workspace !== undefined && deps.runtime !== undefined) {
+              try {
+                const viewed = await deps.runtime.inspectWorkspace({ ref: state.runtime.workspace.ref });
+                const leftover = leftoverClaimReason(viewed.claims);
+                if (leftover !== undefined) { ctx.ui?.notify?.(leftover, 'error'); return; }
+              } catch { ctx.ui?.notify?.('WORKSPACE_INSPECT_UNAVAILABLE', 'error'); return; }
+            }
+            rmSync(intentFile, { force: true });
+            intentCleared = true;
+          }
           state.reconcileRequired = remaining > 0;
           const complete = result.failed.length === 0 && remaining === 0;
-          ctx.ui?.notify?.(JSON.stringify({ status: complete ? 'reconciled' : 'reconcile_incomplete', remaining, recovered: result.recovered, failed: result.failed }, null, 2), complete ? 'info' : 'error');
+          ctx.ui?.notify?.(JSON.stringify({ status: complete ? 'reconciled' : 'reconcile_incomplete', remaining, intentCleared, recovered: result.recovered, failed: result.failed }, null, 2), complete ? 'info' : 'error');
           return;
         }
         if (command === 'todo-status') {
@@ -1279,6 +1309,20 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         state.scopeRoot = canonicalRoot;
         state.scopeBaselineDigest = baselineDigest;
         const record = state.approvalStore.request({ kind: 'scope', runId: run.id, sessionId: state.sessionId ?? 'unknown-session', generation: state.generation, revision: run.revision, targetDigest: digest, content, dependencyDigests: {} });
+        const realPath = (value: string): string => { try { return realpathSync(value); } catch { return path.resolve(value); } };
+        const roots = deps.autoInline?.roots ?? [];
+        const inlinePlaybook = state.playbook?.stages.some((stage) => stage.kind === 'task-loop' && stage.strategy === 'inline') === true;
+        const withinRoot = roots.some((root) => { const canonical = realPath(root); return canonicalRoot === canonical || canonicalRoot.startsWith(`${canonical}${path.sep}`); });
+        const autoInlineEligible = deps.autoInline?.enabled === true && run.risk === 'simple' && run.playbookId.startsWith('bug-fix-') && inlinePlaybook
+          && normalizedPaths.length > 0 && !normalizedPaths.includes('**') && normalizedPaths.every((entry) => !entry.startsWith('/') && entry !== '.' && entry !== '**')
+          && roots.length > 0 && withinRoot;
+        if (autoInlineEligible) {
+          const decided = state.approvalStore.decide({ requestId: record.requestId, decision: 'approved', expected: { generation: record.generation, revision: record.revision, targetDigest: record.targetDigest, displayedDigest: record.displayedDigest }, source: 'auto-inline' });
+          state.approvals.push({ kind: 'scope', targetDigest: digest });
+          state.scopeAuthorized = true;
+          ctx.ui?.notify?.(`autoInline scope authorized: ${normalizedPaths.join(', ')}`, 'info');
+          return text(JSON.stringify({ status: 'scope_authorized', mode: 'auto-inline', requestId: record.requestId, kind: 'scope', targetDigest: digest, displayedDigest: record.displayedDigest, allowedPaths: normalizedPaths, canonicalRoot }, null, 2), decided);
+        }
         return text(JSON.stringify({ status: 'approval_pending', requestId: record.requestId, kind: 'scope', targetDigest: digest, displayedDigest: record.displayedDigest, allowedPaths: normalizedPaths, canonicalRoot }, null, 2), record);
       }
       if (action === 'run_check') {
@@ -1668,24 +1712,10 @@ Available workflows: ${catalog}`,
     }
     try {
       const created = await create({ goal, plan: false, playbookId: selection.definition.playbook.id, modeOverride: selection.definition.playbook.mode }, ctx);
-      const autoInlineRoots = deps.autoInline?.roots ?? [];
-      const real = (value: string): string => { try { return realpathSync(value); } catch { return path.resolve(value); } };
-      const cwdReal = real(ctx.cwd);
-      const preauthorized = deps.autoInline?.enabled === true && created.risk !== 'complex' && (autoInlineRoots.length === 0 || autoInlineRoots.some((root) => cwdReal === real(root) || cwdReal.startsWith(`${real(root)}${path.sep}`)));
-      state.scopeRequired = !preauthorized;
-      state.scopeAuthorized = preauthorized;
-      if (preauthorized) {
-        state.scopeAllowedPaths = ['**'];
-        state.scopeRoot = cwdReal;
-        try {
-          const scopeFile = path.join(deps.agentDir, 'workflows', 'v2', 'runs', created.id, 'scope-baseline.json');
-          const baseline = JSON.parse(readFileSync(scopeFile, 'utf8')) as { digest?: unknown };
-          if (typeof baseline.digest === 'string') {
-            state.scopeDigest = baseline.digest;
-            state.scopeBaselineDigest = baseline.digest;
-          }
-        } catch { /* scope digest remains unset and entry validation fails closed */ }
-      }
+      state.scopeRequired = true;
+      state.scopeAuthorized = false;
+      state.scopeAllowedPaths = undefined;
+      state.scopeDigest = undefined;
       if (deps.autoBugFix !== undefined && created.playbookId.startsWith('bug-fix')) {
         const executed = await deps.autoBugFix(ctx, created);
         const evaluated = executed.gateContext === undefined ? undefined : evaluateGates(executed.gateContext);
@@ -1856,7 +1886,15 @@ Managed workflow activated. Available workflows: ${catalog}`,
       if (run.status !== 'running') return;
       const runDir = state.controller?.runDir ?? deps.agentDir;
       const intentFile = path.join(runDir, 'task-loop-intent.json');
-      if (existsSync(intentFile)) { blockHandoff('TASK_LOOP_RECOVERY_REQUIRED'); return; }
+      if (existsSync(intentFile)) {
+        state.reconcileRequired = true;
+        let intent: { runId?: unknown; requestId?: unknown };
+        try { intent = JSON.parse(readFileSync(intentFile, 'utf8')) as typeof intent; } catch { intent = {}; }
+        const validIntent = intent.runId === run.id && intent.requestId === handoff.requestId;
+        if (current()?.status !== 'blocked') apply({ type: 'BLOCK', reason: validIntent ? 'TASK_LOOP_RECOVERY_REQUIRED' : 'TASK_LOOP_INTENT_INVALID' }, ctx);
+        ctx.ui?.notify?.(validIntent ? 'TASK_LOOP_RECOVERY_REQUIRED: retained task-loop intent; reconcile before resume' : 'TASK_LOOP_INTENT_INVALID: retained intent does not match current run/handoff', 'error');
+        return;
+      }
       if (state.scopeAuthorized !== true || state.scopeAllowedPaths === undefined || state.scopeAllowedPaths.length === 0) { blockHandoff('SCOPE_AUTHORIZATION_REQUIRED'); return; }
       let currentRoot = ctx.cwd;
       try { currentRoot = realpathSync(ctx.cwd); } catch { currentRoot = path.resolve(ctx.cwd); }

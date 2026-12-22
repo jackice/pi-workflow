@@ -15,7 +15,7 @@ import type { HostRuntimePorts } from '../../src/integrations/runtime-ports.ts';
 
 function passGateContext(run: import('../../src/core/reducer.ts').WorkflowRun): import('../../src/core/gates.ts').GateContext {
   const task = { id: 't', title: 't', briefRef: 'b', briefDigest: 'a'.repeat(64), acceptance: [], dependencies: [], ownedPaths: [], checkIds: [], status: 'done' as const, round: 1, evidenceIds: [] };
-  const accessBinding = { leaseRef: 'l', claimRef: 'c', ownerRef: 'o', releaseConfirmed: true };
+  const accessBinding = { leaseRef: 'l', requestId: 'req', claimRef: 'c', mode: 'managed' as const, ownerRef: 'o', checkExecutionId: 'ce', operationIds: { acquire: 'a', spawn: 's', release: 'r' }, workspaceRef: { workspaceId: 'ws', generation: 1 }, releaseConfirmed: true };
   const red = { id: 'r', checkId: 'unit', phase: 'red' as const, exitCode: 1, signal: null, timedOut: false, cleanup: 'confirmed' as const, assertionFailure: true, accessBinding };
   const green = { id: 'g', checkId: 'unit', phase: 'green' as const, exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed' as const, accessBinding };
   return {
@@ -203,6 +203,7 @@ test('[H2-04] gates block handoff consumption and persist results', async () => 
 test('[H2-04] passing gates allow the handoff wake', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'host-gates-ok-'));
   try {
+    const accessBinding = { leaseRef: 'l', requestId: 'req', claimRef: 'c', mode: 'managed' as const, ownerRef: 'o', checkExecutionId: 'ce', operationIds: { acquire: 'a', spawn: 's', release: 'r' }, workspaceRef: { workspaceId: 'ws', generation: 1 }, releaseConfirmed: true };
     const { api, handlers, commands, tools, sent, events } = fakePi();
     createWorkflowHost(api as never, {
       agentDir: dir,
@@ -213,8 +214,8 @@ test('[H2-04] passing gates allow the handoff wake', async () => {
         scope: { revision: 1, digest: 's'.repeat(64), baseClean: true },
         plan: { standardPlanDigest: 'p'.repeat(64) },
         checks: [
-          { id: 'r', checkId: 'unit', phase: 'red', exitCode: 1, signal: null, timedOut: false, cleanup: 'confirmed', assertionFailure: true, accessBinding: { leaseRef: 'l', claimRef: 'c', ownerRef: 'o', releaseConfirmed: true } },
-          { id: 'g', checkId: 'unit', phase: 'green', exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed', accessBinding: { leaseRef: 'l', claimRef: 'c', ownerRef: 'o', releaseConfirmed: true } },
+          { id: 'r', checkId: 'unit', phase: 'red', exitCode: 1, signal: null, timedOut: false, cleanup: 'confirmed', assertionFailure: true, accessBinding },
+          { id: 'g', checkId: 'unit', phase: 'green', exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed', accessBinding },
         ],
         regression: { verification: { valid: true, reasons: [] }, binding: { logicalDigest: 'l', executionDigest: 'e' }, redEvidenceId: 'r', greenEvidenceId: 'g' },
         snapshot: { ref: 'snap', digest: 'd'.repeat(64) },
@@ -1145,14 +1146,22 @@ test('[H2-06] autoInline preauthorization is root-bound and can be disabled', as
     const enabled = create({ enabled: true, roots: ['/tmp/work'] });
     await enabled.fake.handlers.get('session_start')?.({}, ctx);
     await enabled.fake.handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix broken parser', systemPrompt: 'BASE' }, ctx);
+    assert.equal((enabled.host.state as { scopeAuthorized?: boolean }).scopeAuthorized, false);
+    const beforeScope = enabled.fake.handlers.get('tool_call')?.({ toolName: 'edit', input: { path: 'x' } }, ctx) as { reason?: string } | undefined;
+    assert.match(beforeScope?.reason ?? '', /SCOPE_AUTHORIZATION_REQUIRED/);
+    const scopeResult = await enabled.fake.tools.get('workflow')?.execute('scope-1', { action: 'submit_scope', paths: ['calc.js'] }, undefined, undefined, ctx) as { content?: Array<{ text?: string }> };
+    const scopeText = scopeResult?.content?.[0]?.text ?? '';
+    assert.match(scopeText, /scope_authorized/u);
+    assert.match(scopeText, /auto-inline/u);
     assert.equal((enabled.host.state as { scopeAuthorized?: boolean }).scopeAuthorized, true);
-    const enabledEdit = enabled.fake.handlers.get('tool_call')?.({ toolName: 'edit', input: { path: 'x' } }, ctx) as { reason?: string } | undefined;
-    assert.doesNotMatch(enabledEdit?.reason ?? '', /SCOPE_AUTHORIZATION_REQUIRED/);
+    assert.deepEqual((enabled.host.state as unknown as { scopeAllowedPaths?: readonly string[] }).scopeAllowedPaths, ['calc.js']);
 
     for (const autoInline of [undefined, { enabled: true, roots: ['/other/root'] }]) {
       const blocked = create(autoInline as never);
       await blocked.fake.handlers.get('session_start')?.({}, ctx);
       await blocked.fake.handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix broken parser', systemPrompt: 'BASE' }, ctx);
+      const pending = await blocked.fake.tools.get('workflow')?.execute('scope-2', { action: 'submit_scope', paths: ['calc.js'] }, undefined, undefined, ctx) as { content?: Array<{ text?: string }> };
+      assert.match(pending?.content?.[0]?.text ?? '', /approval_pending/u);
       assert.equal((blocked.host.state as { scopeAuthorized?: boolean }).scopeAuthorized, false);
       const edit = blocked.fake.handlers.get('tool_call')?.({ toolName: 'edit', input: { path: 'x' } }, ctx) as { reason?: string } | undefined;
       assert.match(edit?.reason ?? '', /SCOPE_AUTHORIZATION_REQUIRED/);

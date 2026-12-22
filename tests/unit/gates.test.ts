@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { evaluateGate, evaluateGates, type GateContext } from '../../src/core/gates.ts';
+import { evaluateGate, evaluateGates, type GateCheckEvidence, type GateContext } from '../../src/core/gates.ts';
 import { startRun, type EngineeringTask, type WorkflowRun } from '../../src/core/reducer.ts';
 import { gamePlaybook } from '../fixtures/playbooks.ts';
 
@@ -14,7 +14,7 @@ const task = (status: EngineeringTask['status'] = 'done'): EngineeringTask => ({
   id: 't1', title: 'task', briefRef: 'b', briefDigest: 'a'.repeat(64), acceptance: ['ok'], dependencies: [], ownedPaths: ['a.ts'], checkIds: ['unit'], status, round: 1, evidenceIds: [],
 });
 
-const accessBinding = { leaseRef: 'l', claimRef: 'c', ownerRef: 'o', releaseConfirmed: true };
+const accessBinding = { leaseRef: 'l', requestId: 'req', claimRef: 'c', mode: 'managed' as const, ownerRef: 'o', checkExecutionId: 'ce', operationIds: { acquire: 'a', spawn: 's', release: 'r' }, workspaceRef: { workspaceId: 'ws', generation: 1 }, releaseConfirmed: true };
 const green = { id: 'g', checkId: 'unit', phase: 'green' as const, exitCode: 0, signal: null, timedOut: false, cleanup: 'confirmed' as const, accessBinding };
 const red = { id: 'r', checkId: 'unit', phase: 'red' as const, exitCode: 1, signal: null, timedOut: false, cleanup: 'confirmed' as const, assertionFailure: true, accessBinding };
 const binding = { verification: { valid: true, reasons: [] as string[] }, binding: { logicalDigest: 'l', executionDigest: 'e' }, redEvidenceId: 'r', greenEvidenceId: 'g' };
@@ -87,6 +87,20 @@ test('[H2-04] G3 requires real Red/Green, valid binding, cleanup, snapshot and h
   assert.equal(evaluateGate('G3', context({ regression: { ...binding, verification: { valid: false, reasons: ['TEST_INPUT_DRIFT'] } } })).status, 'fail');
   assert.equal(evaluateGate('G3', context({ checks: [green] })).reasons.includes('RED_MISSING'), true);
   assert.equal(evaluateGate('G3', context({ checks: [{ ...green, cleanup: 'unknown' }] })).status, 'fail');
+  const omit = (record: Record<string, unknown>, ...keys: string[]): GateCheckEvidence['accessBinding'] => Object.fromEntries(Object.entries(record).filter(([key]) => !keys.includes(key))) as GateCheckEvidence['accessBinding'];
+  for (const tampered of [
+    omit(accessBinding, 'requestId'),
+    omit(accessBinding, 'leaseRef'),
+    omit(accessBinding, 'ownerRef'),
+    omit(accessBinding, 'checkExecutionId'),
+    omit(accessBinding, 'operationIds'),
+    omit(accessBinding, 'mode'),
+    omit(accessBinding, 'claimRef'),
+    omit(accessBinding, 'workspaceRef'),
+    { ...accessBinding, mode: 'inline-collaboration' as const },
+  ]) {
+    assert.equal(evaluateGate('G3', context({ checks: [red, { ...green, accessBinding: tampered }] })).status, 'fail', JSON.stringify(tampered));
+  }
   assert.equal(evaluateGate('G3', context({ snapshot: undefined })).status, 'blocked');
   assert.equal(evaluateGate('G3', context({ handoff: { permitted: false, reasons: ['LEASE_ACTIVE'] } })).status, 'blocked');
 });
@@ -124,7 +138,7 @@ test('[H7-06] G4/G5 require explicit draft approval for complex writing', () => 
   const reviewed = context({
     run: writing,
     deliverable: { digest: 'p', state: 'reviewed' },
-    integrations: [{ ...green, phase: 'integration', accessBinding: { leaseRef: 'l', claimRef: 'c', ownerRef: 'o', releaseConfirmed: true }, deliverableDigest: 'p' }],
+    integrations: [{ ...green, phase: 'integration', accessBinding, deliverableDigest: 'p' }],
     approvals: [{ kind: 'draft', targetDigest: 'p' }],
   });
   assert.equal(evaluateGate('G5', reviewed).status, 'blocked');
@@ -132,7 +146,7 @@ test('[H7-06] G4/G5 require explicit draft approval for complex writing', () => 
   const approved = context({
     run: writing,
     deliverable: { digest: 'p', state: 'approved' },
-    integrations: [{ ...green, phase: 'integration', accessBinding: { leaseRef: 'l', claimRef: 'c', ownerRef: 'o', releaseConfirmed: true }, deliverableDigest: 'p' }],
+    integrations: [{ ...green, phase: 'integration', accessBinding, deliverableDigest: 'p' }],
     approvals: [{ kind: 'draft', targetDigest: 'old' }, { kind: 'draft', targetDigest: 'p' }],
   });
   assert.equal(evaluateGate('G5', approved).status, 'pass');

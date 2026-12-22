@@ -110,10 +110,19 @@ function releaseConfirmed(evidence: GateCheckEvidence | undefined, context?: Gat
   const binding = evidence?.accessBinding;
   if (binding === undefined || binding.releaseConfirmed !== true || binding.cleanupUnconfirmed === true) return false;
   if (binding.claimRef === 'non-coding') return false;
+  if (typeof binding.leaseRef !== 'string' || binding.leaseRef.length === 0) return false;
+  if (typeof binding.requestId !== 'string' || binding.requestId.length === 0) return false;
+  if (typeof binding.ownerRef !== 'string' || binding.ownerRef.length === 0) return false;
+  if (typeof binding.checkExecutionId !== 'string' || binding.checkExecutionId.length === 0) return false;
+  const operations = binding.operationIds;
+  if (operations === undefined || operations.acquire.length === 0 || operations.spawn.length === 0 || operations.release.length === 0) return false;
   if (binding.mode === 'inline-collaboration') {
     if (binding.claimRef !== undefined || binding.workspaceRef !== undefined) return false;
-  } else {
+  } else if (binding.mode === 'managed') {
     if (typeof binding.claimRef !== 'string' || binding.claimRef.length === 0) return false;
+    if (binding.workspaceRef === undefined || binding.workspaceRef.workspaceId.length === 0 || !Number.isInteger(binding.workspaceRef.generation)) return false;
+  } else {
+    return false;
   }
   const expectation = context?.accessExpectation;
   if (expectation?.workspaceRef !== undefined) {
