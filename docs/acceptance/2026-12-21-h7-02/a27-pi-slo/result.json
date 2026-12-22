@@ -1,68 +1,74 @@
 {
   "version": 1,
   "schema": "h7-a27-pi-slo@1",
-  "generatedAt": "2026-12-22T04:20:02.309Z",
+  "generatedAt": "2026-12-22T06:33:30.187Z",
   "binding": {
     "candidateHead": "64d757fba408101fb391e7d41e79d92023d90e42",
     "workflowTarballSha256": "5262563674f9db1138310f1479e629881d6b6ca1406ca974871cc798f04d9209",
     "workflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
-    "workflowLoaded": true
+    "workflowLoaded": true,
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-tssKf9/workflow/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e",
+    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-tssKf9/subagents/package/bundle/index.js",
+    "loadedSubagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-tssKf9/gate/package/index.ts",
+    "loadedGateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
   "samples": {
     "cold": {
       "off": [
-        1112,
-        393,
-        391,
+        517,
         431,
-        400,
-        395,
-        400,
-        455,
-        429,
-        411,
-        394,
+        416,
+        416,
         409,
+        399,
+        426,
+        409,
+        411,
+        409,
+        417,
         419,
-        421,
-        450,
-        430,
-        420,
-        412,
-        424,
-        467
+        439,
+        397,
+        396,
+        419,
+        397,
+        398,
+        414,
+        402
       ],
       "on": [
-        415,
-        426,
-        394,
-        393,
+        403,
+        405,
+        434,
         411,
-        394,
-        388,
-        391,
+        405,
+        408,
+        408,
+        415,
+        433,
+        409,
+        425,
+        426,
+        408,
+        421,
         400,
-        400,
-        419,
-        401,
-        406,
-        493,
-        427,
-        446,
-        430,
-        387,
-        449,
-        393
+        399,
+        404,
+        405,
+        410,
+        403
       ]
     },
     "idle": {
       "off": {
         "mode": "off",
-        "rssStartKb": 247120,
-        "rssEndKb": 178816,
-        "rssDeltaKb": -68304,
+        "rssStartKb": 243984,
+        "rssEndKb": 177456,
+        "rssDeltaKb": -66528,
         "threadsStart": 13,
         "threadsEnd": 12,
         "childrenStart": 0,
@@ -74,8 +80,8 @@
       "on": {
         "mode": "on",
         "rssStartKb": 246720,
-        "rssEndKb": 179776,
-        "rssDeltaKb": -66944,
+        "rssEndKb": 180240,
+        "rssDeltaKb": -66480,
         "threadsStart": 13,
         "threadsEnd": 12,
         "childrenStart": 0,
@@ -89,20 +95,20 @@
   "metrics": {
     "coldStart": {
       "off": {
-        "p50": 419,
-        "p95": 467,
-        "max": 1112
+        "p50": 411,
+        "p95": 439,
+        "max": 517
       },
       "on": {
-        "p50": 401,
-        "p95": 449,
-        "max": 493
+        "p50": 408,
+        "p95": 433,
+        "max": 434
       },
-      "p95DeltaMs": -18
+      "p95DeltaMs": -6
     },
     "idle": {
-      "rssDeltaKb": 960,
-      "rssDeltaMiB": 0.9375,
+      "rssDeltaKb": 2784,
+      "rssDeltaMiB": 2.71875,
       "threadsDelta": 0,
       "providerCalls": {
         "off": 0,

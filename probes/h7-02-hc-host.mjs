@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
-import { candidateBinding } from './h7-candidate-binding.mjs';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 
 const repo = process.cwd();
 const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-21-h7-02'), 'hc-host');
@@ -31,6 +31,7 @@ const extractPackage = (name) => {
   }
   return packageDir;
 };
+const candidateBundles = resolveCandidateBundles(repo);
 const workflowDir = extractPackage('workflow');
 const subagentsDir = extractPackage('subagents');
 const gateDir = extractPackage('gate');
@@ -261,7 +262,7 @@ const report = {
   version: 1,
   schema: 'h7-hc-host@1',
   generatedAt: new Date().toISOString(),
-  binding: candidateBinding(repo),
+  binding: candidateBinding(repo, { loaded: candidateBundles.loaded }),
   artifacts,
   scenarios: scenarioResults,
   sessions: { orderA: { state: orderA.state, commandSuccess: orderA.commandSuccess, activeTools: orderA.activeTools, stderr: orderA.stderr }, orderB: { state: orderB.state, commandSuccess: orderB.commandSuccess, activeTools: orderB.activeTools, stderr: orderB.stderr }, orderC: { state: orderC.state, commandSuccess: orderC.commandSuccess, activeTools: orderC.activeTools, stderr: orderC.stderr }, hc02A: { state: hc02A.state, commandSuccess: hc02A.commandSuccess }, hc02B: { state: hc02B.state, commandSuccess: hc02B.commandSuccess }, hc07Active },

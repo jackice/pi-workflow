@@ -1,32 +1,32 @@
-{"ms":136,"event":"extension_load","pid":22308,"cwd":"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-22265-1797907673597/work"}
-{"ms":156,"event":"faux_registered","responses":2}
-{"ms":156,"event":"extension_ready"}
-{"ms":424,"event":"session_start","type":"session_start","reason":"startup","sessionId":"01a29ba5-f277-70f8-9d81-bd11ca93b583","activeTools":["read","bash","edit","write","h0_probe_tool","h0_slow_tool","h0_fast_tool","workflow","task"]}
-{"ms":425,"event":"input","text":"Run the command.","source":"interactive"}
-{"ms":426,"event":"before_agent_start","type":"before_agent_start"}
-{"ms":427,"event":"agent_start","type":"agent_start"}
-{"ms":427,"event":"turn_start","type":"turn_start","turnIndex":0}
-{"ms":428,"event":"message_start","type":"message_start","role":"system"}
-{"ms":428,"event":"message_end","type":"message_end","role":"system"}
-{"ms":428,"event":"message_start","type":"message_start","role":"user"}
-{"ms":428,"event":"message_end","type":"message_end","role":"user"}
-{"ms":429,"event":"provider_call","call":1,"pending":2}
-{"ms":430,"event":"message_start","type":"message_start","role":"assistant"}
-{"ms":430,"event":"message_end","type":"message_end","role":"assistant"}
-{"ms":430,"event":"tool_execution_start","type":"tool_execution_start","toolName":"bash","toolCallId":"tool:1797907673755:xrn20wfc45k","args":{"command":"echo H0_TOOL_BASH > /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-22265-1797907673597/work/tool-bash-marker"}}
-{"ms":431,"event":"tool_call","toolName":"bash","toolCallId":"tool:1797907673755:xrn20wfc45k","input":{"command":"echo H0_TOOL_BASH > /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-22265-1797907673597/work/tool-bash-marker"}}
-{"ms":436,"event":"tool_result","toolName":"bash","toolCallId":"tool:1797907673755:xrn20wfc45k","isError":false}
-{"ms":436,"event":"tool_execution_end","type":"tool_execution_end","toolName":"bash","toolCallId":"tool:1797907673755:xrn20wfc45k","isError":false,"resultText":"(no output)"}
-{"ms":436,"event":"message_start","type":"message_start","role":"toolResult"}
-{"ms":437,"event":"message_end","type":"message_end","role":"toolResult"}
-{"ms":437,"event":"turn_end","type":"turn_end","turnIndex":0,"outcome":"completed","role":"assistant","toolResults":1}
-{"ms":437,"event":"turn_start","type":"turn_start","turnIndex":1}
-{"ms":438,"event":"provider_call","call":2,"pending":1}
-{"ms":438,"event":"message_start","type":"message_start","role":"assistant"}
-{"ms":438,"event":"message_end","type":"message_end","role":"assistant"}
-{"ms":438,"event":"turn_end","type":"turn_end","turnIndex":1,"outcome":"completed","role":"assistant","toolResults":0}
-{"ms":438,"event":"agent_end","type":"agent_end"}
-{"ms":438,"event":"agent_before_settle","type":"agent_before_settle","outcome":"completed","continue":false,"entries":0}
-{"ms":438,"event":"agent_settled","type":"agent_settled","aborted":false}
-{"ms":439,"event":"provider_calls_total","providerCalls":2}
-{"ms":439,"event":"session_shutdown","type":"session_shutdown","reason":"quit"}
+{"ms":129,"event":"extension_load","pid":32722,"cwd":"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-32041-1797921049405/work"}
+{"ms":149,"event":"faux_registered","responses":2}
+{"ms":149,"event":"extension_ready"}
+{"ms":488,"event":"session_start","type":"session_start","reason":"startup","sessionId":"01a29c72-0baf-7483-89eb-62a71a125832","activeTools":["read","bash","edit","write","h0_probe_tool","h0_slow_tool","h0_fast_tool","workflow","task"]}
+{"ms":490,"event":"input","text":"Run the command.","source":"interactive"}
+{"ms":490,"event":"before_agent_start","type":"before_agent_start"}
+{"ms":492,"event":"agent_start","type":"agent_start"}
+{"ms":492,"event":"turn_start","type":"turn_start","turnIndex":0}
+{"ms":492,"event":"message_start","type":"message_start","role":"system"}
+{"ms":492,"event":"message_end","type":"message_end","role":"system"}
+{"ms":492,"event":"message_start","type":"message_start","role":"user"}
+{"ms":492,"event":"message_end","type":"message_end","role":"user"}
+{"ms":493,"event":"provider_call","call":1,"pending":2}
+{"ms":494,"event":"message_start","type":"message_start","role":"assistant"}
+{"ms":495,"event":"message_end","type":"message_end","role":"assistant"}
+{"ms":495,"event":"tool_execution_start","type":"tool_execution_start","toolName":"bash","toolCallId":"tool:1797921049555:d9eat3yuic","args":{"command":"echo H0_TOOL_BASH > /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-32041-1797921049405/work/tool-bash-marker"}}
+{"ms":495,"event":"tool_call","toolName":"bash","toolCallId":"tool:1797921049555:d9eat3yuic","input":{"command":"echo H0_TOOL_BASH > /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-32041-1797921049405/work/tool-bash-marker"}}
+{"ms":501,"event":"tool_result","toolName":"bash","toolCallId":"tool:1797921049555:d9eat3yuic","isError":false}
+{"ms":501,"event":"tool_execution_end","type":"tool_execution_end","toolName":"bash","toolCallId":"tool:1797921049555:d9eat3yuic","isError":false,"resultText":"(no output)"}
+{"ms":502,"event":"message_start","type":"message_start","role":"toolResult"}
+{"ms":502,"event":"message_end","type":"message_end","role":"toolResult"}
+{"ms":502,"event":"turn_end","type":"turn_end","turnIndex":0,"outcome":"completed","role":"assistant","toolResults":1}
+{"ms":502,"event":"turn_start","type":"turn_start","turnIndex":1}
+{"ms":503,"event":"provider_call","call":2,"pending":1}
+{"ms":503,"event":"message_start","type":"message_start","role":"assistant"}
+{"ms":503,"event":"message_end","type":"message_end","role":"assistant"}
+{"ms":503,"event":"turn_end","type":"turn_end","turnIndex":1,"outcome":"completed","role":"assistant","toolResults":0}
+{"ms":503,"event":"agent_end","type":"agent_end"}
+{"ms":504,"event":"agent_before_settle","type":"agent_before_settle","outcome":"completed","continue":false,"entries":0}
+{"ms":504,"event":"agent_settled","type":"agent_settled","aborted":false}
+{"ms":504,"event":"provider_calls_total","providerCalls":2}
+{"ms":504,"event":"session_shutdown","type":"session_shutdown","reason":"quit"}

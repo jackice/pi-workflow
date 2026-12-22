@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { candidateBinding } from './h7-candidate-binding.mjs';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 
 const repo = process.cwd();
 const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-21-h7-02'), 'a27-pi-slo');
@@ -191,7 +191,7 @@ const report = {
   version: 1,
   schema: 'h7-a27-pi-slo@1',
   generatedAt: new Date().toISOString(),
-  binding: candidateBinding(repo, { workflowLoaded: true }),
+  binding: candidateBinding(repo, { loaded: resolveCandidateBundles(repo).loaded }),
   samples: { cold, idle: { off: idleOff, on: idleOn } },
   metrics: {
     coldStart: { off: coldOff, on: coldOn, p95DeltaMs: coldP95Delta },
