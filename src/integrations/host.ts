@@ -89,6 +89,8 @@ function readOnlyTaskAgent(agentDir: string, cwd: string | undefined, agent: str
   return true;
 }
 
+function canonicalRootPath(value: string): string { try { return realpathSync(value); } catch { return value; } }
+
 function redWorkspaceRefs(runDir: string): Array<{ workspaceId: string; generation: number }> {
   try {
     const raw = JSON.parse(readFileSync(path.join(runDir, 'red-workspaces.json'), 'utf8')) as unknown;
@@ -1960,7 +1962,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
           return;
         }
       }
-      const productionEvidence = createProductionEvidence(deps.agentDir)(ctx, activeRun, state.runtime?.workspace === undefined ? undefined : { root: (() => { try { return realpathSync(state.runtime.workspace.root); } catch { return state.runtime.workspace.root; } })() });
+      const productionEvidence = createProductionEvidence(deps.agentDir)(ctx, activeRun, state.runtime?.workspace === undefined ? undefined : { root: canonicalRootPath(state.runtime.workspace.root) });
       const g0 = evaluateGate('G0', { ...productionEvidence, run: activeRun } as GateContext);
       if (g0.status !== 'pass') { blockHandoff(`G0:${g0.status}:${g0.reasons.join(',')}`); return; }
       const scopeRecord = approvedRecords.filter((record) => record.kind === 'scope').at(-1);
@@ -2038,7 +2040,8 @@ Managed workflow activated. Available workflows: ${catalog}`,
     }
     const baseEvidence = deps.evidence?.(ctx, run);
     if ((baseEvidence !== undefined || production) && state.gateResults !== undefined) {
-      const persisted = createProductionEvidence(deps.agentDir)(ctx, run, state.runtime?.workspace === undefined ? undefined : { root: (() => { try { return realpathSync(state.runtime.workspace.root); } catch { return state.runtime.workspace.root; } })() });
+      const persisted = createProductionEvidence(deps.agentDir)(ctx, run, state.runtime?.workspace === undefined ? undefined : { root: canonicalRootPath(state.runtime.workspace.root) });
+      if (process.env.PI_WORKFLOW_DEBUG === '1') console.error('[workflow-gate-debug]', JSON.stringify({ runtimeRoot: state.runtime?.workspace?.root, canonical: state.runtime?.workspace?.root === undefined ? undefined : canonicalRootPath(state.runtime.workspace.root), taskEvidence: persisted.taskEvidence }));
       const evidence = baseEvidence === undefined ? persisted : {
         ...persisted,
         ...baseEvidence,
@@ -2132,7 +2135,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
       const workspace = state.runtime?.workspace;
       if (workspace === undefined || deps.runtime === undefined) { blockHandoff('CODING_FINALIZE_PORTS_REQUIRED'); return; }
       try { bindCheckManifest(runDir, readCheckManifestDigest(deps.agentDir)); } catch (error) { blockHandoff(error instanceof Error ? error.message : 'CHECK_MANIFEST_CHANGED'); return; }
-      const persisted = createProductionEvidence(deps.agentDir)(ctx, run, { root: (() => { try { return realpathSync(workspace.root); } catch { return workspace.root; } })() });
+      const persisted = createProductionEvidence(deps.agentDir)(ctx, run, { root: canonicalRootPath(workspace.root) });
       const incompleteBinding = persisted.checks.filter((check) => !accessBindingComplete(check.accessBinding)).map((check) => check.id);
       if (incompleteBinding.length > 0) { blockHandoff(`CHECK_ACCESS_BINDING_INCOMPLETE:${incompleteBinding.join(',')}`); return; }
       const taskEvidenceRaw = (() => {
@@ -2154,7 +2157,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
           if (!task.checkIds.includes(binding.checkId)) { blockHandoff(`TASK_BINDING_CHECK_NOT_IN_TASK:${task.id}:${binding.checkId}`); return; }
           const greenDefinition = definitions[binding.checkId];
           if (greenDefinition === undefined) { blockHandoff(`TASK_BINDING_CHECK_MISSING:${task.id}:${binding.checkId}`); return; }
-          const verified = verifyRegressionBinding({ binding, root: (() => { try { return realpathSync(workspace.root); } catch { return workspace.root; } })(), check: { ...greenDefinition, phase: 'green', expectedExitCodes: [0] }, executable: greenDefinition.argv[0] ?? 'unknown', envDigest: 'sdd-managed' });
+          const verified = verifyRegressionBinding({ binding, root: canonicalRootPath(workspace.root), check: { ...greenDefinition, phase: 'green', expectedExitCodes: [0] }, executable: greenDefinition.argv[0] ?? 'unknown', envDigest: 'sdd-managed' });
           if (!verified.valid) { blockHandoff(`TASK_BINDING_INVALID:${task.id}:${verified.reasons.join(',')}`); return; }
         }
       }
