@@ -2,8 +2,9 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { candidateBinding } from './h7-candidate-binding.mjs';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
+const candidateBundles = resolveCandidateBundles(repo);
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
 const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02'), 'long-check'); mkdirSync(evidence, { recursive: true });
 const startedAt = Date.now();
@@ -13,7 +14,7 @@ mkdirSync(path.join(agentDir, 'workflows'), { recursive: true });
 writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ approvalGate: { activity: true } }, null, 2));
 writeFileSync(path.join(agentDir, 'workflows', 'checks.json'), JSON.stringify({ 'writing-check': { id: 'writing-check', argv: ['node', '-e', 'setTimeout(() => process.exit(0), 305000)'], cwd: '.', timeoutMs: 320000, expectedExitCodes: [0], purpose: 'smoke', phase: 'integration', dispatchInputs: [] } }, null, 2)); writeFileSync(path.join(project, 'README.md'), '# fixture\n');
 const { execFileSync } = await import('node:child_process'); execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: project }); execFileSync('git', ['config', 'user.email', 'h7@example.test'], { cwd: project }); execFileSync('git', ['config', 'user.name', 'h7'], { cwd: project }); execFileSync('git', ['add', '.'], { cwd: project }); execFileSync('git', ['commit', '-qm', 'base'], { cwd: project });
-const child = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agentDir, '--session-id', 'h7-managed-writing', '--session-dir', path.join(agentDir, 'sessions'), '--no-extensions', '-e', process.env.H7_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js'), '-e', process.env.H7_SUBAGENTS_BUNDLE ?? path.join(repo, '../pi-subagents/bundle/index.js'), '-e', process.env.H7_GATE_BUNDLE ?? path.join(repo, '../pi-approval-gate/index.ts'), '--tools', 'workflow,task', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna', '--mode', 'rpc'], { cwd: project, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir }, stdio: ['pipe', 'pipe', 'pipe'] });
+const child = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agentDir, '--session-id', 'h7-managed-writing', '--session-dir', path.join(agentDir, 'sessions'), '--no-extensions', '-e', process.env.H7_WORKFLOW_BUNDLE ?? candidateBundles.workflowBundle, '-e', process.env.H7_SUBAGENTS_BUNDLE ?? candidateBundles.subagentsBundle, '-e', process.env.H7_GATE_BUNDLE ?? candidateBundles.gateBundle, '--tools', 'workflow,task', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna', '--mode', 'rpc'], { cwd: project, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir }, stdio: ['pipe', 'pipe', 'pipe'] });
 let out = ''; let err = ''; child.stdout.on('data', (chunk) => { out += chunk; }); child.stderr.on('data', (chunk) => { err += chunk; });
 let uiBuffer = '';
 child.stdout.on('data', (chunk) => {
@@ -115,7 +116,7 @@ const wallMs = endedAt - startedAt;
 const slo = { minCheckMs: 300000, checkMs, checkPassed: checkMs >= 300000, wallMs, usageTotalTokens: usage.totalTokens, usageRecorded: usage.totalTokens > 0 };
 const checks = { runCreated: runId !== undefined, writingMode: state?.mode === 'writing', checkEvidence: checkRecords.length > 0, completed: state?.status === 'completed', checkDuration: slo.checkPassed, usageRecorded: slo.usageRecorded };
 const allPassed = Object.values(checks).every(Boolean);
-const binding = candidateBinding(repo);
+const binding = candidateBinding(repo, { loaded: candidateBundles.loaded });
 const report = { binding, generatedAt: new Date().toISOString(), model: process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna', steps, runId, state, artifacts, checks, timing: { startedAt, endedAt, wallMs, checkMs }, usage, slo, allPassed, stderr: err.slice(-3000) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
 writeFileSync(path.join(evidence, 'evidence.json'), `${JSON.stringify({ binding, generatedAt: report.generatedAt, timing: report.timing, usage, slo, checks, allPassed, ...(checkRecord === undefined ? {} : { checkRecord }) }, null, 2)}\n`);

@@ -3,8 +3,9 @@ import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { candidateBinding } from './h7-candidate-binding.mjs';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
+const candidateBundles = resolveCandidateBundles(repo);
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
 const parentProbe = path.join(repo, 'probes/h9-convergence-parent-probe.mjs');
 const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02'), 'host-dual-pass'); mkdirSync(evidence, { recursive: true });
@@ -34,7 +35,7 @@ const primaryModel = process.env.H7_PRIMARY_MODEL ?? 'openai-codex/gpt-6-luna';
 const independentModel = process.env.H7_INDEPENDENT_MODEL ?? 'openai-codex/gpt-6.1-sol';
 mkdirSync(path.join(agentDir, 'agents'), { recursive: true });
 writeFileSync(path.join(agentDir, 'agents', 'reviewer.md'), `---\nname: reviewer\ndescription: H7 host dual reviewer\ntools: read, grep, find, ls\nmodel: ${process.env.H7_HOST_REVIEW_MODEL ?? 'zkdn-ds-proxy/deepseek-v4.1-flash'}\n---\nReview only and return the requested JSON.\n`);
-const child = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agentDir, '--session-id', 'h7-host-dual', '--session-dir', path.join(agentDir, 'sessions'), '--no-extensions', '-e', parentProbe, '-e', process.env.H7_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js'), '-e', process.env.H7_SUBAGENTS_BUNDLE ?? path.join(repo, '../pi-subagents/bundle/index.js'), '-e', process.env.H7_GATE_BUNDLE ?? path.join(repo, '../pi-approval-gate/index.ts'), '--tools', 'workflow,task', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', 'faux-conv/conv-1', '--mode', 'rpc'], { cwd: project, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir, H1_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', H9_LOG: path.join(agentDir, 'h9-events.jsonl') }, stdio: ['pipe', 'pipe', 'pipe'] });
+const child = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agentDir, '--session-id', 'h7-host-dual', '--session-dir', path.join(agentDir, 'sessions'), '--no-extensions', '-e', parentProbe, '-e', process.env.H7_WORKFLOW_BUNDLE ?? candidateBundles.workflowBundle, '-e', process.env.H7_SUBAGENTS_BUNDLE ?? candidateBundles.subagentsBundle, '-e', process.env.H7_GATE_BUNDLE ?? candidateBundles.gateBundle, '--tools', 'workflow,task', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', 'faux-conv/conv-1', '--mode', 'rpc'], { cwd: project, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir, H1_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', H9_LOG: path.join(agentDir, 'h9-events.jsonl') }, stdio: ['pipe', 'pipe', 'pipe'] });
 let out = ''; let err = ''; child.stdout.on('data', (chunk) => { out += chunk; }); child.stderr.on('data', (chunk) => { err += chunk; });
 let uiBuffer = '';
 child.stdout.on('data', (chunk) => {
@@ -104,7 +105,7 @@ try {
     complexRisk: state.risk === 'complex',
     expectedOutcome: hostPrimary !== undefined && hostIndependent !== undefined && (hostPrimary.verdict !== 'pass' || hostIndependent.verdict !== 'pass') ? toolResults.some((text) => text.includes('DRAFT_REVIEW_FAILED')) : toolResults.some((text) => text.includes('"status": "reviewed"')),
   };
-  const report = { binding: candidateBinding(repo), generatedAt: new Date().toISOString(), model, runId, hostReviews, toolResults, state: { status: state.status, stage: state.cursor.stageId, mode: state.mode, risk: state.risk }, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-2000) };
+  const report = { binding: candidateBinding(repo, { loaded: candidateBundles.loaded }), generatedAt: new Date().toISOString(), model, runId, hostReviews, toolResults, state: { status: state.status, stage: state.cursor.stageId, mode: state.mode, risk: state.risk }, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-2000) };
   writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`); writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
   console.log(JSON.stringify({ checks, state: report.state, toolResults: toolResults.slice(-3) }, null, 2));
   if (!report.allPassed) process.exitCode = 1;

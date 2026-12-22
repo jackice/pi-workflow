@@ -11,9 +11,10 @@ const sha256File = (file) => createHash('sha256').update(readFileSync(file)).dig
 const binding = {
   candidateHead: candidate.packages.workflow.gitHead,
   workflowTarballSha256: candidate.packages.workflow.sha256,
-  workflowBundleSha256: sha256File(path.join(repo, 'bundle/index.js')),
-  subagentsBundleSha256: sha256File(path.join(repo, '../pi-subagents/bundle/index.js')),
-  gateSha256: sha256File(path.join(repo, '../pi-approval-gate/index.ts')),
+  workflowBundleSha256: candidate.packages.workflow.files['bundle/index.js'],
+  subagentsBundleSha256: candidate.packages.subagents.files['bundle/index.js'],
+  gateSha256: candidate.packages.gate.files['index.ts'],
+  workflowLoaded: true,
 };
 const files = ['tests/unit/serial-sdd.test.ts', 'tests/unit/fresh-reviewer.test.ts', 'tests/unit/inline-coding.test.ts'];
 const result = spawnSync(process.execPath, ['--test', '--test-reporter=spec', ...files], { cwd: repo, encoding: 'utf8', timeout: 180_000, maxBuffer: 16 * 1024 * 1024 });

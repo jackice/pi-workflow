@@ -1,9 +1,10 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { candidateBinding } from './h7-candidate-binding.mjs';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
+const candidateBundles = resolveCandidateBundles(repo);
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
 const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02'), 'abnormal'); mkdirSync(evidence, { recursive: true });
 const root = `/tmp/h7-abnormal-${process.pid}-${Date.now()}`;
@@ -59,9 +60,9 @@ const child = spawn('/Users/jackice/.bun/bin/pi', [
   '--session-dir', path.join(agentDir, 'sessions'),
   '--no-extensions',
   '-e', path.join(repo, 'probes/h9-convergence-parent-probe.mjs'),
-  '-e', process.env.H7_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js'),
-  '-e', process.env.H7_SUBAGENTS_BUNDLE ?? path.join(repo, '../pi-subagents/bundle/index.js'),
-  '-e', process.env.H7_GATE_BUNDLE ?? path.join(repo, '../pi-approval-gate/index.ts'),
+  '-e', process.env.H7_WORKFLOW_BUNDLE ?? candidateBundles.workflowBundle,
+  '-e', process.env.H7_SUBAGENTS_BUNDLE ?? candidateBundles.subagentsBundle,
+  '-e', process.env.H7_GATE_BUNDLE ?? candidateBundles.gateBundle,
   '--tools', 'workflow',
   '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files',
   '--model', 'faux-conv/conv-1',
@@ -164,7 +165,7 @@ const checks = {
   checkEvidence: existsSync(checkDir) && readdirSync(checkDir).length > 0,
   blocked: state?.status === 'blocked',
 };
-const report = { binding: candidateBinding(repo), generatedAt: new Date().toISOString(), model: 'faux-conv/conv-1', steps, runId, state, artifacts, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-3000) };
+const report = { binding: candidateBinding(repo, { loaded: candidateBundles.loaded }), generatedAt: new Date().toISOString(), model: 'faux-conv/conv-1', steps, runId, state, artifacts, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-3000) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
 writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
 console.log(JSON.stringify({ checks, state: { mode: state?.mode, status: state?.status, stage: state?.cursor?.stageId }, artifacts }, null, 2));

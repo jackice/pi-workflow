@@ -2,8 +2,9 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { candidateBinding } from './h7-candidate-binding.mjs';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
+const candidateBundles = resolveCandidateBundles(repo);
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
 const model = process.argv[2] ?? 'openai-codex/gpt-6-luna';
 const fixtures = JSON.parse(readFileSync(path.join(repo, 'probes/h7-02-routing-fixtures.json'), 'utf8'));
@@ -11,9 +12,9 @@ const only = process.env.H7_FIXTURE;
 const selectedFixtures = only === undefined ? fixtures : fixtures.filter((fixture) => fixture.id === only);
 const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02'), 'routing');
 mkdirSync(evidence, { recursive: true });
-const workflows = process.env.H7_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js');
-const subagents = process.env.H7_SUBAGENTS_BUNDLE ?? path.join(repo, '../pi-subagents/bundle/index.js');
-const gate = process.env.H7_GATE_BUNDLE ?? path.join(repo, '../pi-approval-gate/index.ts');
+const workflows = process.env.H7_WORKFLOW_BUNDLE ?? candidateBundles.workflowBundle;
+const subagents = process.env.H7_SUBAGENTS_BUNDLE ?? candidateBundles.subagentsBundle;
+const gate = process.env.H7_GATE_BUNDLE ?? candidateBundles.gateBundle;
 const payloadProbe = path.join(repo, 'probes/h2-payload-probe.mjs');
 const routingDriver = path.join(repo, 'probes/h7-routing-driver.mjs');
 const customYaml = (id, name, instructions) => `version: 1\nkind: direct\nid: ${id}\nname: ${name}\nreadOnly: true\ninstructions: ${JSON.stringify(instructions)}\n`;
@@ -113,7 +114,7 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: concurrency }, () => worker()));
 results.sort((a, b) => a.id.localeCompare(b.id));
-const summary = { generatedAt: new Date().toISOString(), model, binding: candidateBinding(repo), total: results.length, passed: results.filter((result) => result.pass).length, failed: results.filter((result) => !result.pass), results };
+const summary = { generatedAt: new Date().toISOString(), model, binding: candidateBinding(repo, { loaded: candidateBundles.loaded }), total: results.length, passed: results.filter((result) => result.pass).length, failed: results.filter((result) => !result.pass), results };
 const outFile = path.join(evidence, `${model.replace(/[^a-z0-9]+/giu, '-')}.json`);
 writeFileSync(outFile, `${JSON.stringify(summary, null, 2)}\n`);
 console.log(JSON.stringify({ model, total: summary.total, passed: summary.passed, failed: summary.failed.map((result) => ({ id: result.id, allowed: result.allowed, selected: result.selected, stopReason: result.stopReason })) }, null, 2));

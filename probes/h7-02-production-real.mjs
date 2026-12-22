@@ -4,9 +4,10 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { candidateBinding } from './h7-candidate-binding.mjs';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 
 const repo = process.cwd();
+const candidateBundles = resolveCandidateBundles(repo);
 const scenario = process.argv[2] ?? process.env.H7_SCENARIO ?? 'feature-simple';
 const childModel = process.env.H7_MODEL ?? 'zkdn-ds-proxy/deepseek-v4.1-flash';
 const evidenceRoot = path.resolve(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02'));
@@ -14,9 +15,9 @@ const outName = process.env.H7_OUT_NAME ?? (scenario === 'feature-simple' ? 'd2-
 const outDir = path.join(evidenceRoot, outName);
 mkdirSync(outDir, { recursive: true });
 const productionAgent = process.env.PI_PRODUCTION_AGENT_DIR ?? path.join(process.env.HOME ?? '', '.pi', 'agent');
-const workflowBundle = process.env.H7_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js');
-const subagentsBundle = process.env.H7_SUBAGENTS_BUNDLE ?? path.resolve(repo, '../pi-subagents/bundle/index.js');
-const gateBundle = process.env.H7_GATE_BUNDLE ?? path.resolve(repo, '../pi-approval-gate/index.ts');
+const workflowBundle = process.env.H7_WORKFLOW_BUNDLE ?? candidateBundles.workflowBundle;
+const subagentsBundle = process.env.H7_SUBAGENTS_BUNDLE ?? candidateBundles.subagentsBundle;
+const gateBundle = process.env.H7_GATE_BUNDLE ?? candidateBundles.gateBundle;
 const parentProbe = path.join(repo, 'probes/h9-convergence-parent-probe.mjs');
 const piBin = process.env.H7_PI_BIN ?? '/Users/jackice/.bun/bin/pi';
 const piAi = process.env.H1_PI_AI ?? '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js';
@@ -265,7 +266,7 @@ try {
   if (run === undefined) throw new Error('RUN_NOT_FOUND');
   result.files = Object.fromEntries(['delivery-receipt.json', 'final-review.json', 'regression.json', 'snapshot.json', 'report.json', 'task-evidence.json'].map((file) => [file, existsSync(path.join(run.runDir, file))]));
   result.passed = run.state.status === 'completed' && Object.values(result.files).every(Boolean) && run.state.tasks.every((task) => task.status === 'done');
-  result.binding = candidateBinding(repo);
+  result.binding = candidateBinding(repo, { loaded: candidateBundles.loaded });
   result.generatedAt = new Date().toISOString();
   result.events = rpc.events.filter((event) => ['tool_execution_end', 'agent_settled', 'error'].includes(event.type)).slice(-80);
   writeFileSync(path.join(outDir, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
@@ -274,7 +275,7 @@ try {
   if (!result.passed) process.exitCode = 1;
 } catch (error) {
   result.reasons.push(error instanceof Error ? error.message : String(error));
-  result.binding = candidateBinding(repo);
+  result.binding = candidateBinding(repo, { loaded: candidateBundles.loaded });
   result.generatedAt = new Date().toISOString();
   result.notes = rpc.notes.slice(-30);
   result.stderr = rpc.stderr.slice(-4000);
