@@ -2,7 +2,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { candidateBinding } from './h7-candidate-binding.mjs';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 
 const repo = process.cwd();
 const production = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME ?? '', '.pi', 'agent');
@@ -21,17 +21,18 @@ writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ compaction:
 writeFileSync(path.join(project, 'README.md'), '# fixture\n');
 const payloadLog = path.join(evidence, 'payload.jsonl');
 writeFileSync(payloadLog, '');
-const h2Payload = path.join(repo, 'probes/h2-payload-probe.mjs');
-const h2DocInject = path.join(repo, 'probes/h2-doc-inject.mjs');
-const child = spawn('/Users/jackice/.bun/bin/pi', [
+ const h2Payload = path.join(repo, 'probes/h2-payload-probe.mjs');
+ const h2DocInject = path.join(repo, 'probes/h2-doc-inject.mjs');
+ const candidateBundles = resolveCandidateBundles(repo);
+ const child = spawn('/Users/jackice/.bun/bin/pi', [
   '--agent-dir', agentDir,
   '--session-id', 'h7-hc03',
   '--session-dir', path.join(agentDir, 'sessions'),
   '--no-extensions',
   '--no-tools',
-  '-e', process.env.H7_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js'),
-  '-e', process.env.H7_SUBAGENTS_BUNDLE ?? path.join(repo, '../pi-subagents/bundle/index.js'),
-  '-e', process.env.H7_GATE_BUNDLE ?? path.join(repo, '../pi-approval-gate/index.ts'),
+  '-e', process.env.H7_WORKFLOW_BUNDLE ?? candidateBundles.workflowBundle,
+  '-e', process.env.H7_SUBAGENTS_BUNDLE ?? candidateBundles.subagentsBundle,
+  '-e', process.env.H7_GATE_BUNDLE ?? candidateBundles.gateBundle,
   '-e', h2DocInject,
   '-e', h2Payload,
   '--no-skills',
@@ -108,7 +109,7 @@ const report = {
   version: 1,
   schema: 'h7-hc03@1',
   generatedAt: new Date().toISOString(),
-  binding: candidateBinding(repo),
+  binding: candidateBinding(repo, { loaded: candidateBundles.loaded }),
   payloadLog: { path: 'payload.jsonl', sha256: createHash('sha256').update(readFileSync(payloadLog)).digest('hex') },
   model,
   rounds,

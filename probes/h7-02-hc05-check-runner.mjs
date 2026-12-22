@@ -1,5 +1,6 @@
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { candidateBinding } from './h7-candidate-binding.mjs';
@@ -17,6 +18,9 @@ try {
   mkdirSync(extract, { recursive: true });
   const { execFileSync } = await import('node:child_process');
   execFileSync('tar', ['-xzf', tarball, '-C', extract]);
+  const loaded = {
+    workflow: { path: path.join(extract, 'package/bundle/index.js'), sha256: createHash('sha256').update(readFileSync(path.join(extract, 'package/bundle/index.js'))).digest('hex') },
+  };
   const { runCheck, checkPassed } = await import(path.join(extract, 'package/src/evidence/check-runner.ts'));
   const { runInlineCoding } = await import(path.join(extract, 'package/src/execution/inline-coding.ts'));
   const fixtures = path.join(repo, 'tests/fixtures/checks');
@@ -155,7 +159,7 @@ try {
     rmSync(rust, { recursive: true, force: true });
     rmSync(java, { recursive: true, force: true });
   }
-  const report = { version: 1, schema: 'h7-hc05@1', generatedAt: new Date().toISOString(), binding: candidateBinding(repo), languages, checks, allPassed: Object.values(checks).every(Boolean) };
+  const report = { version: 1, schema: 'h7-hc05@1', generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { loaded }), languages, checks, allPassed: Object.values(checks).every(Boolean) };
   writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
   console.log(JSON.stringify({ checks, allPassed: report.allPassed }, null, 2));
   if (!report.allPassed) process.exitCode = 1;

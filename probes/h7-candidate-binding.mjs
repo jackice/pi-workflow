@@ -55,6 +55,11 @@ export function candidateBinding(repo, options = {}) {
   const subagents = candidate.packages.subagents;
   const gate = candidate.packages.gate;
   const loaded = options.loaded;
+  const loadedFields = loaded === undefined ? {} : {
+    ...(loaded.workflow === undefined ? {} : { loadedWorkflowBundle: loaded.workflow.path, loadedWorkflowBundleSha256: loaded.workflow.sha256 }),
+    ...(loaded.subagents === undefined ? {} : { loadedSubagentsBundle: loaded.subagents.path, loadedSubagentsBundleSha256: loaded.subagents.sha256 }),
+    ...(loaded.gate === undefined ? {} : { loadedGateBundle: loaded.gate.path, loadedGateBundleSha256: loaded.gate.sha256 }),
+  };
   return {
     candidateHead: workflow.gitHead,
     workflowTarballSha256: workflow.sha256,
@@ -62,6 +67,6 @@ export function candidateBinding(repo, options = {}) {
     subagentsBundleSha256: subagents.files?.['bundle/index.js'] ?? sha(process.env.H7_SUBAGENTS_BUNDLE ?? path.join(repo, '../pi-subagents/bundle/index.js')),
     gateSha256: gate.files?.['index.ts'] ?? sha(process.env.H7_GATE_BUNDLE ?? path.join(repo, '../pi-approval-gate/index.ts')),
     workflowLoaded: options.workflowLoaded !== false,
-    ...(loaded === undefined ? {} : { loadedWorkflowBundle: loaded.workflow.path, loadedWorkflowBundleSha256: loaded.workflow.sha256, loadedSubagentsBundle: loaded.subagents.path, loadedSubagentsBundleSha256: loaded.subagents.sha256, loadedGateBundle: loaded.gate.path, loadedGateBundleSha256: loaded.gate.sha256 }),
+    ...loadedFields,
   };
 }

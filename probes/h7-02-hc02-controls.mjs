@@ -33,12 +33,16 @@ const extractPackage = (name) => {
 const workflowDir = extractPackage('workflow');
 const subagentsDir = extractPackage('subagents');
 const workflowBundle = path.join(workflowDir, 'bundle/index.js');
-const subagentsBundle = path.join(subagentsDir, 'bundle/index.js');
-const parentProbe = path.join(repo, 'probes/h1-parent-probe-v251.mjs');
+ const subagentsBundle = path.join(subagentsDir, 'bundle/index.js');
+ const parentProbe = path.join(repo, 'probes/h1-parent-probe-v251.mjs');
 const childProvider = path.join(repo, 'probes/h1-child-provider-v251.mjs');
 const piAi = '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js';
 const piBin = '/Users/jackice/.bun/bin/pi';
 const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+const loaded = {
+  workflow: { path: workflowBundle, sha256: sha256File(workflowBundle) },
+  subagents: { path: subagentsBundle, sha256: sha256File(subagentsBundle) },
+};
 
 const agentDir = path.join(root, 'agent');
 const workDir = path.join(root, 'work');
@@ -99,7 +103,7 @@ const result = {
   version: 1,
   schema: 'h7-hc02-controls@1',
   generatedAt: new Date().toISOString(),
-  binding: candidateBinding(repo, { workflowLoaded: true }),
+  binding: candidateBinding(repo, { loaded }),
   checks,
   artifacts,
   allPassed: Object.values(checks).length > 0 && Object.values(checks).every(Boolean) && error === undefined,

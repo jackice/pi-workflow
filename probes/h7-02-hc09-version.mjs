@@ -32,11 +32,16 @@ const extractPackage = (name) => {
 };
 const workflowBundle = path.join(extractPackage('workflow'), 'bundle/index.js');
 const subagentsBundle = path.join(extractPackage('subagents'), 'bundle/index.js');
-const gateEntry = path.join(extractPackage('gate'), 'index.ts');
-const h0Probe = path.join(repo, 'probes/h0-host-probe.mjs');
+ const gateEntry = path.join(extractPackage('gate'), 'index.ts');
+ const h0Probe = path.join(repo, 'probes/h0-host-probe.mjs');
 const piBin = '/Users/jackice/.bun/bin/pi';
 const piAi = '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js';
 const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+const loaded = {
+  workflow: { path: workflowBundle, sha256: sha256File(workflowBundle) },
+  subagents: { path: subagentsBundle, sha256: sha256File(subagentsBundle) },
+  gate: { path: gateEntry, sha256: sha256File(gateEntry) },
+};
 
 const versionText = execFileSync(piBin, ['--version'], { encoding: 'utf8' }).trim();
 const versionMatch = versionText.match(/(\d+)\.(\d+)\.(\d+)/u);
@@ -101,7 +106,7 @@ const report = {
   version: 1,
   schema: 'h7-hc09-version@1',
   generatedAt: new Date().toISOString(),
-  binding: candidateBinding(repo, { workflowLoaded: true }),
+  binding: candidateBinding(repo, { loaded }),
   piVersion: versionText,
   activeTools,
   artifacts,

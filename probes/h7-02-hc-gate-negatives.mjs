@@ -36,11 +36,16 @@ const subagentsDir = extractPackage('subagents');
 const gateDir = extractPackage('gate');
 const workflowBundle = path.join(workflowDir, 'bundle/index.js');
 const subagentsBundle = path.join(subagentsDir, 'bundle/index.js');
-const gateEntry = path.join(gateDir, 'index.ts');
-const driver = path.join(repo, 'probes/h2-gate-lease-driver.mjs');
+ const gateEntry = path.join(gateDir, 'index.ts');
+ const driver = path.join(repo, 'probes/h2-gate-lease-driver.mjs');
 const pi = '/Users/jackice/.bun/bin/pi';
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+const loaded = {
+  workflow: { path: workflowBundle, sha256: sha256File(workflowBundle) },
+  subagents: { path: subagentsBundle, sha256: sha256File(subagentsBundle) },
+  gate: { path: gateEntry, sha256: sha256File(gateEntry) },
+};
 
 async function runScenario(scenario) {
   const dir = path.join(root, scenario);
@@ -202,7 +207,7 @@ try {
     version: 1,
     schema: 'h7-hc-gate-negatives@1',
     generatedAt: new Date().toISOString(),
-    binding: candidateBinding(repo, { workflowLoaded: true }),
+    binding: candidateBinding(repo, { loaded }),
     gate: { tarballSha256: candidate.packages.gate.sha256, gitHead: candidate.packages.gate.gitHead },
     scenarios: results,
     artifacts,
