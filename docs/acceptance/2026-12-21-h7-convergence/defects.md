@@ -53,3 +53,13 @@
 - R-SPEC-07：candidate fixtures/probes 哈希已更新，expected-evidence 哈希与候选记录一致，denominator 与 candidate validator 复验 110 PASS / 0 FAIL / 3 NOT_RUN（仅 H7-03/A32/V24 待独立复审）。
 - R-SPEC-08：H7-03 handoff/refresh/checklist 与 convergence reference/model-authorization/review-handoff 已统一到 64d757f 候选身份并如实标注 H1/H3 刷新范围。
 - R-SPEC-09：最终候选审查清单已记录风险领域、验收 ID、支持边界、缺陷台账、无批准延期项及补救补登记时间；已在清单后重新执行 H7-01 preflight/tests/tsc。
+
+## H7-03 最终候选 64d757f 四路独立复审（2026-12-22 第二轮）
+
+状态：NOT_READY。原始报告见 `docs/acceptance/2026-12-21-h7-03/review/*-final-3.md` 与 `review/summary-final-3.json`。
+
+- P0：R-SEC-01（scope 批准后 `submit_scope` 可覆写授权范围）、R-IMPL-01（Host 草稿/规格/计划 review 采信自报 fresh/reused，未校验状态与 Attempt 独立性）。
+- P1：R-SEC-02..07、R-SEC-10；R-IMPL-02..08、R-IMPL-10..11；R-SPEC-01..05、R-SPEC-10..11；R-EV-01..04、R-EV-06。
+- P2：R-SEC-08/09/11/12；R-IMPL-09；R-SPEC-08/12；R-EV-05/07/08/09/10。
+- 历史 675a641 复审记录已恢复其原始 `candidateHead` 并标注历史；旧 `2026-12-11-h5/crash` 证据已恢复为 64d757f 历史版本，新候选运行保留在 `2026-12-21-h7-03/refreshed/`。
+- 待办：修复上述 P0/P1（涉及产品源码、探针冻结与候选重新冻结），再执行四路独立复审与最终预检/H7-02 复验。
