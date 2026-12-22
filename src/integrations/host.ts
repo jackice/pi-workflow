@@ -175,7 +175,7 @@ async function executeHostCheck(input: {
     persist: async (evidence, binding) => {
       const dir = path.join(input.runDir, 'check-evidence');
       mkdirSync(dir, { recursive: true });
-      atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify({ ...evidence, definition: input.definition, accessBinding: { leaseRef: binding.leaseId, ...(binding.claimRef === undefined ? {} : { claimRef: binding.claimRef }), mode: binding.mode ?? (binding.claimRef === undefined ? 'inline-collaboration' : 'managed'), ownerRef: input.ownerRef, releaseConfirmed: binding.releaseConfirmed, ...(binding.pendingId === undefined ? {} : { pendingId: binding.pendingId }), ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }), ...(binding.cleanupUnconfirmed === true ? { cleanupUnconfirmed: true } : {}) }, ...(input.deliverableDigest === undefined ? {} : { deliverableDigest: input.deliverableDigest }) }, null, 2)}\n`);
+      atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify({ ...evidence, definition: input.definition, accessBinding: { leaseRef: binding.leaseId, ...(binding.claimRef === undefined ? {} : { claimRef: binding.claimRef }), mode: binding.mode ?? (binding.claimRef === undefined ? 'inline-collaboration' : 'managed'), ownerRef: input.ownerRef, releaseConfirmed: binding.releaseConfirmed, ...(binding.pendingId === undefined ? {} : { pendingId: binding.pendingId }), ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }), ...(binding.cleanupUnconfirmed === true ? { cleanupUnconfirmed: true } : {}), ...(binding.checkExecutionId === undefined ? {} : { checkExecutionId: binding.checkExecutionId }), ...(binding.operationIds === undefined ? {} : { operationIds: binding.operationIds }), ...(binding.authorizationRef === undefined ? {} : { authorizationRef: binding.authorizationRef }), ...(binding.executionIdentityDigest === undefined ? {} : { executionIdentityDigest: binding.executionIdentityDigest }), ...(binding.controllerGeneration === undefined ? {} : { controllerGeneration: binding.controllerGeneration }) }, ...(input.deliverableDigest === undefined ? {} : { deliverableDigest: input.deliverableDigest }) }, null, 2)}\n`);
       if (binding.pendingId !== undefined && binding.releaseConfirmed && binding.cleanupUnconfirmed !== true) rmSync(path.join(dir, `pending-${binding.pendingId}.json`), { force: true });
     },
   });
@@ -209,7 +209,7 @@ function readGateChecks(runDir: string): GateCheckEvidence[] {
 }
 function writePendingRecord(dir: string, ownerRef: string, pending: { pendingId: string; checkId: string }, binding: ManagedCheckBinding): void {
   mkdirSync(dir, { recursive: true });
-  atomicWriteFile(path.join(dir, `pending-${pending.pendingId}.json`), `${JSON.stringify({ id: pending.pendingId, checkId: pending.checkId, pending: true, accessBinding: { leaseRef: binding.leaseId, ...(binding.claimRef === undefined ? {} : { claimRef: binding.claimRef }), mode: binding.mode ?? (binding.claimRef === undefined ? 'inline-collaboration' : 'managed'), ownerRef, releaseConfirmed: false, pendingId: pending.pendingId, ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }) } }, null, 2)}\n`);
+  atomicWriteFile(path.join(dir, `pending-${pending.pendingId}.json`), `${JSON.stringify({ id: pending.pendingId, checkId: pending.checkId, pending: true, accessBinding: { leaseRef: binding.leaseId, ...(binding.claimRef === undefined ? {} : { claimRef: binding.claimRef }), mode: binding.mode ?? (binding.claimRef === undefined ? 'inline-collaboration' : 'managed'), ownerRef, releaseConfirmed: false, pendingId: pending.pendingId, ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }), ...(binding.checkExecutionId === undefined ? {} : { checkExecutionId: binding.checkExecutionId }), ...(binding.operationIds === undefined ? {} : { operationIds: binding.operationIds }), ...(binding.authorizationRef === undefined ? {} : { authorizationRef: binding.authorizationRef }), ...(binding.executionIdentityDigest === undefined ? {} : { executionIdentityDigest: binding.executionIdentityDigest }), ...(binding.controllerGeneration === undefined ? {} : { controllerGeneration: binding.controllerGeneration }) } }, null, 2)}\n`);
 }
 function finalizePendingRecord(dir: string, pendingId: string, cleanupConfirmed: boolean, releaseConfirmed: boolean): void {
   const pendingFile = path.join(dir, `pending-${pendingId}.json`);
@@ -1407,7 +1407,22 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
               artifact.content,
             ].join('\n');
             const reviewName = `review-${role}-${createHash('sha256').update(`${run.id}:${artifact.id}:${artifact.digest}`).digest('hex').slice(0, 16)}`;
-            const outcome = await executeHostTask(reviewCtx, 'reviewer', prompt, reviewName);
+            let reviewLease: { leaseId: string; token: string } | undefined;
+            let leaseReleaseConfirmed = true;
+            if (deps.gate !== undefined) {
+              const grant = await deps.gate.tryAcquire({ ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', requestId: randomUUID() });
+              if (!grant.granted) return text('REVIEW_NOT_ELIGIBLE:GATE_BUSY', null, true);
+              reviewLease = { leaseId: grant.leaseId, token: grant.token };
+            }
+            let outcome: Awaited<ReturnType<typeof executeHostTask>>;
+            try {
+              outcome = await executeHostTask(reviewCtx, 'reviewer', prompt, reviewName);
+            } finally {
+              if (reviewLease !== undefined && deps.gate !== undefined) {
+                try { await deps.gate.release(reviewLease); } catch { leaseReleaseConfirmed = false; }
+              }
+            }
+            if (!leaseReleaseConfirmed) return text('REVIEW_GATE_RELEASE_UNCONFIRMED', null, true);
             if (outcome.ref === undefined) return text('REVIEW_ATTEMPT_MISSING', null, true);
             if (outcome.state !== 'succeeded') return text(`REVIEW_NOT_ELIGIBLE:${outcome.state === undefined ? 'STATE_MISSING' : outcome.state}`, null, true);
             if (outcome.reusedFrom !== undefined || outcome.reuseKey !== undefined) return text('REVIEW_NOT_ELIGIBLE:REUSED', null, true);
@@ -2049,13 +2064,22 @@ Managed workflow activated. Available workflows: ${catalog}`,
       try { bindCheckManifest(runDir, readCheckManifestDigest(deps.agentDir)); } catch (error) { blockHandoff(error instanceof Error ? error.message : 'CHECK_MANIFEST_CHANGED'); return; }
       const persisted = createProductionEvidence(deps.agentDir)(ctx, run);
       const taskEvidenceRaw = (() => {
-        try { return JSON.parse(readFileSync(path.join(runDir, 'task-evidence.json'), 'utf8')) as { tasks?: Record<string, { bindingDetails?: RegressionBinding[] }> }; } catch { return undefined; }
+        try { return JSON.parse(readFileSync(path.join(runDir, 'task-evidence.json'), 'utf8')) as { tasks?: Record<string, { bindings?: Array<{ logicalDigest?: unknown; executionDigest?: unknown }>; bindingDetails?: RegressionBinding[] }> }; } catch { return undefined; }
       })();
       const definitions = readCheckDefinitions(deps.agentDir);
       for (const task of run.tasks) {
         const details = taskEvidenceRaw?.tasks?.[task.id]?.bindingDetails;
-        if (!Array.isArray(details) || details.length === 0) { blockHandoff(`TASK_BINDING_DETAILS_MISSING:${task.id}`); return; }
-        for (const binding of details) {
+        const summaries = taskEvidenceRaw?.tasks?.[task.id]?.bindings;
+        if (!Array.isArray(details) || details.length === 0 || !Array.isArray(summaries) || summaries.length !== details.length) {
+          blockHandoff(`TASK_BINDING_DETAILS_MISSING:${task.id}`);
+          return;
+        }
+        for (const [index, binding] of details.entries()) {
+          if (summaries[index]?.logicalDigest !== binding.logicalRegressionDigest || summaries[index]?.executionDigest !== binding.executionIdentityDigest) {
+            blockHandoff(`TASK_BINDING_SUMMARY_MISMATCH:${task.id}`);
+            return;
+          }
+          if (!task.checkIds.includes(binding.checkId)) { blockHandoff(`TASK_BINDING_CHECK_NOT_IN_TASK:${task.id}:${binding.checkId}`); return; }
           const greenDefinition = definitions[binding.checkId];
           if (greenDefinition === undefined) { blockHandoff(`TASK_BINDING_CHECK_MISSING:${task.id}:${binding.checkId}`); return; }
           const verified = verifyRegressionBinding({ binding, root: workspace.root, check: { ...greenDefinition, phase: 'green', expectedExitCodes: [0] }, executable: greenDefinition.argv[0] ?? 'unknown', envDigest: 'sdd-managed' });
@@ -2081,6 +2105,24 @@ Managed workflow activated. Available workflows: ${catalog}`,
       if (typeof finalReview.packageRef !== 'string' || typeof finalReview.packageDigest !== 'string' || typeof finalReview.workspaceDigest !== 'string') { blockHandoff('FINAL_REVIEW_BINDING_MISSING'); return; }
       const reviewPackageCheck = await verifyReviewPackage(finalReview.packageRef, finalReview.packageDigest);
       if (!reviewPackageCheck.valid) { blockHandoff(`FINAL_REVIEW_PACKAGE_INVALID:${reviewPackageCheck.reasons.join(',')}`); return; }
+      let packageManifest: { runId?: unknown; baseOid?: unknown; headOid?: unknown; files?: Array<{ path?: unknown }>; snapshot?: { statusDigest?: unknown } };
+      try {
+        packageManifest = JSON.parse(readFileSync(path.join(finalReview.packageRef, 'manifest.json'), 'utf8')) as typeof packageManifest;
+      } catch {
+        blockHandoff('FINAL_REVIEW_PACKAGE_UNREADABLE');
+        return;
+      }
+      const manifestPaths = (packageManifest.files ?? []).map((file) => String(file.path)).sort();
+      const snapshotPaths = Array.isArray(snapshot.changedPaths) ? snapshot.changedPaths.map(String).sort() : [];
+      if (packageManifest.runId !== run.id || packageManifest.baseOid !== snapshot.baseOid || packageManifest.headOid !== snapshot.headOid) {
+        blockHandoff('FINAL_REVIEW_PACKAGE_BINDING_MISMATCH');
+        return;
+      }
+      if (manifestPaths.join('\0') !== snapshotPaths.join('\0')) { blockHandoff('FINAL_REVIEW_PACKAGE_PATHS_MISMATCH'); return; }
+      if (packageManifest.snapshot?.statusDigest !== createHash('sha256').update(snapshotPaths.join('\0')).digest('hex')) {
+        blockHandoff('FINAL_REVIEW_PACKAGE_STATUS_MISMATCH');
+        return;
+      }
       if (finalReview.workspaceDigest !== snapshot.workspaceDigest) { blockHandoff('FINAL_REVIEW_WORKSPACE_DRIFT'); return; }
       const checks = readGateChecks(runDir);
       const snapshotDigest = String(snapshot.digest ?? '');

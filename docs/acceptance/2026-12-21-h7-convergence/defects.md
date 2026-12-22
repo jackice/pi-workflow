@@ -78,5 +78,10 @@
 - R-SEC-05（部分）：新增 `ApprovalStore.invalidate`，新 scope/spec/plan 提交时使旧批准/待决记录失效并同步清理 `state.approvals`；审批依赖改由有效最新记录满足。
 - R-IMPL-06：finalizing 崩溃恢复路径在 finalize 前获取并释放 Gate lease；Gate busy 时保持 reconcileRequired 且无关闭副作用。
 - R-IMPL-07（部分）：存在 pending 对账记录或 reconcileRequired 时拒绝 `run_check`、`advance`/`verify`/`request_review` 及 writing/plan 完成；拒绝前保持原 pending 保护。
+- R-SEC-04（部分）：host staging review 在调用内部 reviewer Task 前获取 Gate lease、结束后释放，busy/release 未确认均阻断。
+- R-SEC-11：review package 校验补 diff.patch/checks.json/acceptance.md/filesDigest/statusDigest 与 manifest 绑定。
+- R-IMPL-02（部分）：host 收尾同时核对 task-evidence 的 `bindings` 摘要与 `bindingDetails` 一致性、checkId 属于 task.checkIds，并重执行 `verifyRegressionBinding`。
+- R-IMPL-03（部分）：final review package manifest 校验 runId/baseOid/headOid、files 与 snapshot.changedPaths、statusDigest 与最终 snapshot 一致；仍待 Gate 侧复核确认。
+- R-IMPL-04（部分）：host CheckAccessBinding 持久化补 checkExecutionId/operationIds/authorizationRef/executionIdentityDigest/controllerGeneration；serial-sdd 传递 ownerRef 等字段；Gate 严格字段校验与旧 binding 负测仍未补齐。
 
-复验：`node --test tests/unit/host.test.ts tests/unit/reducer.test.ts` 68/68 PASS；`tsc --noEmit` EXIT 0。
+复验：`node --test --test-concurrency=1 tests/unit/*.test.ts tests/contracts/*.test.ts` 268/268 PASS；`tsc --noEmit` EXIT 0。

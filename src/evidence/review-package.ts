@@ -169,6 +169,25 @@ export async function verifyReviewPackage(dir: string, expectedDigest: string): 
       reasons.push(`FILE_MISSING:${file.path}`);
     }
   }
-  if (!existsSync(path.join(dir, 'diff.patch'))) reasons.push('DIFF_MISSING');
+  if (sha(canonicalJson(body.files)) !== body.snapshot.filesDigest) reasons.push('FILES_DIGEST_MISMATCH');
+  if (sha(body.files.map((file) => file.path).join('\0')) !== body.snapshot.statusDigest) reasons.push('STATUS_DIGEST_MISMATCH');
+  try {
+    const diff = readFileSync(path.join(dir, 'diff.patch'));
+    if (sha(diff) !== body.snapshot.diffSha256) reasons.push('DIFF_TAMPERED');
+  } catch {
+    reasons.push('DIFF_MISSING');
+  }
+  try {
+    const checks = JSON.parse(readFileSync(path.join(dir, 'checks.json'), 'utf8'));
+    if (canonicalJson(checks) !== canonicalJson(body.checks)) reasons.push('CHECKS_TAMPERED');
+  } catch {
+    reasons.push('CHECKS_MISSING');
+  }
+  try {
+    const acceptance = readFileSync(path.join(dir, 'acceptance.md'), 'utf8').split('\n').filter((line) => line.startsWith('- ')).map((line) => line.slice(2)).join('\n');
+    if (sha(acceptance) !== body.acceptanceHash) reasons.push('ACCEPTANCE_TAMPERED');
+  } catch {
+    reasons.push('ACCEPTANCE_MISSING');
+  }
   return { valid: reasons.length === 0, reasons };
 }

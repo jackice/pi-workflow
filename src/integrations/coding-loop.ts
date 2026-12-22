@@ -438,7 +438,7 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
     },
     integrationCheck,
     integrationChecks,
-    managedCheck,
+    managedCheck: { ...managedCheck, ownerRef: input.ownerRef },
     async finalReview({ packages }) {
       return await withLease(() => withReadClaim(async () => {
         const workspaceBefore = captureGitBaseline(workspace.root).digest;

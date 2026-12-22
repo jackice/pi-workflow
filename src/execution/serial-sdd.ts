@@ -58,6 +58,10 @@ export interface SerialSddPorts {
     persist?: (evidence: CheckRunEvidence, binding: ManagedCheckBinding) => Promise<void>;
     persistPending?: (pending: { pendingId: string; checkId: string }, binding: ManagedCheckBinding) => Promise<void>;
     finalizePending?: (pending: { pendingId: string; checkId: string; cleanupConfirmed: boolean; releaseConfirmed: boolean }, binding: ManagedCheckBinding) => Promise<void>;
+    ownerRef?: string;
+    authorizationRef?: string;
+    executionIdentityDigest?: string;
+    controllerGeneration?: number;
   };
 }
 
@@ -95,6 +99,10 @@ export async function runSerialSdd(input: {
     ...(input.ports.managedCheck!.persist === undefined ? {} : { persist: input.ports.managedCheck!.persist }),
     ...(input.ports.managedCheck!.persistPending === undefined ? {} : { persistPending: input.ports.managedCheck!.persistPending }),
     ...(input.ports.managedCheck!.finalizePending === undefined ? {} : { finalizePending: input.ports.managedCheck!.finalizePending }),
+    ...(input.ports.managedCheck!.ownerRef === undefined ? {} : { ownerRef: input.ports.managedCheck!.ownerRef }),
+    ...(input.ports.managedCheck!.authorizationRef === undefined ? {} : { authorizationRef: input.ports.managedCheck!.authorizationRef }),
+    ...(input.ports.managedCheck!.executionIdentityDigest === undefined ? {} : { executionIdentityDigest: input.ports.managedCheck!.executionIdentityDigest }),
+    ...(input.ports.managedCheck!.controllerGeneration === undefined ? {} : { controllerGeneration: input.ports.managedCheck!.controllerGeneration }),
   });
   const baseline = captureGitBaseline(input.root);
   const baseOid = execFileSync('git', ['-C', input.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
