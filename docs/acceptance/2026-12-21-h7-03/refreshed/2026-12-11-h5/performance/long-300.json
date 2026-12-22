@@ -1,7 +1,7 @@
 {
   "version": 1,
   "schema": "h5-performance@1",
-  "generatedAt": 1797847278348,
+  "generatedAt": 1797907185293,
   "environment": {
     "node": "v25.9.0",
     "platform": "darwin",
@@ -10,14 +10,14 @@
   "metrics": [
     {
       "name": "journalAppend1000Ms",
-      "value": 3685.6572920000003,
+      "value": 3701.090334,
       "budget": 10000,
       "pass": true,
       "unit": "ms"
     },
     {
       "name": "journalReplay1000Ms",
-      "value": 2.5814580000001115,
+      "value": 6.75979099999995,
       "budget": 250,
       "pass": true,
       "unit": "ms"
@@ -31,42 +31,42 @@
     },
     {
       "name": "durableTransitionP95Ms",
-      "value": 3.9659169999999904,
+      "value": 3.915707999999995,
       "budget": 50,
       "pass": true,
       "unit": "ms"
     },
     {
       "name": "workflowStartLoadMs",
-      "value": 11.896707999999762,
+      "value": 14.132082999999966,
       "budget": 500,
       "pass": true,
       "unit": "ms"
     },
     {
       "name": "reduce100TasksMs",
-      "value": 0.3144999999999527,
+      "value": 0.8737080000000788,
       "budget": 10,
       "pass": true,
       "unit": "ms"
     },
     {
       "name": "projection1000Ms",
-      "value": 1.335207999999966,
+      "value": 3.6919160000002194,
       "budget": 200,
       "pass": true,
       "unit": "ms"
     },
     {
       "name": "cycles100Ms",
-      "value": 0.022875000000112777,
+      "value": 0.05529100000012477,
       "budget": 1000,
       "pass": true,
       "unit": "ms"
     },
     {
       "name": "contextSummary1000Ms",
-      "value": 0.03122417999999925,
+      "value": 0.07515167999999903,
       "budget": 200,
       "pass": true,
       "unit": "ms"
@@ -80,13 +80,13 @@
     },
     {
       "name": "longTaskMs",
-      "value": 300000.298375,
+      "value": 300001.91270800005,
       "pass": true,
       "unit": "ms"
     },
     {
       "name": "longTaskOvershootMs",
-      "value": 0.2939170000026934,
+      "value": 1.8753330000326969,
       "budget": 1000,
       "pass": true,
       "unit": "ms"
@@ -100,16 +100,16 @@
     },
     {
       "name": "rssDeltaBytes",
-      "value": 9125888,
+      "value": 5570560,
       "pass": true,
       "unit": "bytes"
     }
   ],
   "pass": true,
   "binding": {
-    "candidateHead": "675a641165de57a173a3c4e7a5371dc7ca2435b1",
-    "workflowTarballSha256": "acddcfa6288461b2578eabfbf0889449eda387881b98b589b08d6b6dfc96d89c",
-    "workflowBundleSha256": "848d3623e1960c521dcc6107ce297cfe2b2b37063176a9f6eaae49f4de70bf10",
+    "candidateHead": "26cb2d80a19eae243ec02aa0d5f825eae3b3acc2",
+    "workflowTarballSha256": "448c8a3defe446105e0d7816cad99a6dd1c3f175946c195b6a425299ba9edf04",
+    "workflowBundleSha256": "f7b84284b444a1d17c59b4e77825c0709d5155bbf1320ad1e60011cabf6fe175",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true

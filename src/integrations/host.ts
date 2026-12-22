@@ -1520,7 +1520,11 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       if (reason !== 'reload' && currentRuntime.workspace !== undefined) {
         try { await runtime.closeWorkspace({ operationId: 'session-shutdown', ref: currentRuntime.workspace.ref }); } catch { /* best effort */ }
       }
-      try { await runtime.closeOwner({ ownerRef: currentRuntime.ownerRef, token: currentRuntime.owner.token }); } catch { /* best effort */ }
+      if (reason === 'reload' && runtime.releaseOwner !== undefined) {
+        try { await runtime.releaseOwner({ ownerRef: currentRuntime.ownerRef, token: currentRuntime.owner.token }); } catch { /* best effort */ }
+      } else {
+        try { await runtime.closeOwner({ ownerRef: currentRuntime.ownerRef, token: currentRuntime.owner.token }); } catch { /* best effort */ }
+      }
     }
   });
 

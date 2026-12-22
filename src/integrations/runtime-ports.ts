@@ -25,6 +25,7 @@ export interface HostRuntimeCloseReceipt {
 export interface HostRuntimePorts {
   openOwner(input: { ownerRef: string; operationId: string; nonce: string }): Promise<HostRuntimeOwner>;
   closeOwner(input: { ownerRef: string; token: string }): Promise<HostRuntimeCloseReceipt>;
+  releaseOwner?(input: { ownerRef: string; token: string }): Promise<{ state: 'released' | 'unknown' }>;
   openWorkspace(input: { ownerRef: string; operationId: string; baseOid: string }): Promise<HostRuntimeWorkspace>;
   inspectWorkspace(input: { ref: HostRuntimeWorkspace['ref'] }): Promise<{ state: string; root?: string; claims: readonly { claimRef: string; access: string; state: string }[] }>;
   acquireWorkspaceClaim(input: { ownerRef: string; operationId: string; ref: HostRuntimeWorkspace['ref']; access: 'read' | 'write' }): Promise<HostRuntimeWorkspaceClaim>;
@@ -81,6 +82,11 @@ export function createSubagentsRuntimePorts(pi: EventsApi, options: { timeoutMs?
         if (typeof acquired.token === 'string' && Number.isInteger(acquired.generation)) return { token: acquired.token, generation: acquired.generation as number };
       }
       throw new Error('OWNER_OPEN_INVALID');
+    },
+    async releaseOwner(input) {
+      await ensureEpoch();
+      const released = await request('owner.release', { token: input.token }) as { released?: unknown };
+      return released.released === true ? { state: 'released' } : { state: 'unknown' };
     },
     async closeOwner(input) {
       await ensureEpoch();
