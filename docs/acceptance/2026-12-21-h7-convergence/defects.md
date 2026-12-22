@@ -75,7 +75,7 @@
 - R-IMPL-08：移除 fanout 激活后对模型直接 `task` 的放行旁路；新增 fanout 激活后直接 Task 阻断负测。
 - R-IMPL-09：`executeHostTask` 并发限流重试只看结构化 `isError` 错误文本，不再扫描模型输出正文。
 - R-SEC-12：finalize/恢复路径校验 owner close 回执的 `state`/`ownerRef`/`generation` 与当前 runtime owner 一致。
-- R-SEC-05：新增 `ApprovalStore.invalidate`，新 scope/spec/plan 提交时使旧批准/待决记录失效并清理 `state.approvals`；`approve` 要求 record.revision===run.revision 且依赖取自当前 revision 最新批准；check-manifest 依赖按当前 revision 各 kind 最新批准确定性计算；submit_artifact 校验 dependencyDigests 与当前批准一致。
+- R-SEC-05：新增 `ApprovalStore.invalidate`，新 scope/spec/plan 提交时使旧批准/待决记录失效并清理 `state.approvals`；`approve` 要求 record.revision===run.revision 且依赖取自当前 revision 最新批准；check-manifest 依赖按当前 revision 各 kind 最新批准确定性计算；submit_artifact 校验 dependencyDigests 与当前批准一致；production evidence 只采纳当前 revision 批准。
 - R-IMPL-06：finalizing 崩溃恢复路径在 finalize 前获取并释放 Gate lease；Gate busy 时保持 reconcileRequired 且无关闭副作用。
 - R-IMPL-07（部分）：存在 pending 对账记录或 reconcileRequired 时拒绝 `run_check`、`advance`/`verify`/`request_review` 及 writing/plan 完成；拒绝前保持原 pending 保护。
 - R-SEC-04（部分）：host staging review 在调用内部 reviewer Task 前获取 Gate lease、结束后释放，busy/release 未确认均阻断。

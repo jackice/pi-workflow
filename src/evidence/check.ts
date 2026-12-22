@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 export type CheckPurpose = 'local-test' | 'build' | 'lint' | 'benchmark' | 'smoke';
 export type CheckPhase = 'red-green' | 'green' | 'integration';
 
@@ -37,6 +39,20 @@ function fail(message: string): never {
 
 function relativePath(value: string, what: string): void {
   if (typeof value !== 'string' || value.length === 0 || value.includes('\0') || value.includes('..') || value.startsWith('/')) fail(`${what} must be a relative path`);
+}
+
+export function readCheckDefinitions(agentDir: string): Readonly<Record<string, CheckDefinition>> {
+  const file = path.join(agentDir, 'workflows', 'checks.json');
+  if (!existsSync(file)) return {};
+  const raw = JSON.parse(readFileSync(file, 'utf8')) as unknown;
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('workflows/checks.json must be an object');
+  const result: Record<string, CheckDefinition> = {};
+  for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
+    const definition = validateCheckDefinition(value as CheckDefinition);
+    if (definition.id !== id) throw new Error(`check id mismatch: ${id}`);
+    result[id] = definition;
+  }
+  return result;
 }
 
 export function validateCheckDefinition(input: CheckDefinition): CheckDefinition {

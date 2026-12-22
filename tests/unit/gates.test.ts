@@ -169,6 +169,8 @@ test('[H2-04] task evidence validates every Task and rejects tampering or missin
   assert.equal(invalidBinding.reasons.includes('TASK_REGRESSION_INVALID:t2'), true);
   const missingRed = evaluateGate('G3', context({ ...base, checks: [red, green, { ...green, id: 'g2' }] }));
   assert.equal(missingRed.reasons.includes('TASK_RED_MISSING:t2'), true);
+  const borrowed = evaluateGate('G3', context({ ...base, checks: [red, { ...green, checkId: 'other' }, { ...red, id: 'r2' }, { ...green, id: 'g2' }] }));
+  assert.equal(borrowed.reasons.includes('TASK_GREEN_CHECK_NOT_IN_TASK:t1:other'), true);
 });
 
 test('[H7-07] coding G5 requires every integration check evidence', () => {

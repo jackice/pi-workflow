@@ -16,7 +16,7 @@ import { runCheck, type CheckRunEvidence } from '../evidence/check-runner.ts';
 import { greenPassed, redAssertionObserved } from '../evidence/check-report.ts';
 import { recoverManagedCheckLease, runManagedCheck, type ManagedCheckBinding, type ManagedCheckClaimPort } from '../execution/managed-check.ts';
 import { leftoverClaimReason } from '../execution/claim-guard.ts';
-import { validateCheckDefinition, type CheckDefinition } from '../evidence/check.ts';
+import { readCheckDefinitions, type CheckDefinition } from '../evidence/check.ts';
 import type { GateClient } from './gate.ts';
 import { evaluateTransitionGates } from '../execution/gate-orchestration.ts';
 import { finalizeManaged } from '../execution/finalize.ts';
@@ -95,20 +95,6 @@ function redWorkspaceRefs(runDir: string): Array<{ workspaceId: string; generati
     if (!Array.isArray(raw)) return [];
     return raw.filter((entry): entry is { workspaceId: string; generation: number } => entry !== null && typeof entry === 'object' && typeof (entry as { workspaceId?: unknown }).workspaceId === 'string' && Number.isInteger((entry as { generation?: unknown }).generation));
   } catch { return []; }
-}
-
-function readCheckDefinitions(agentDir: string): Readonly<Record<string, CheckDefinition>> {
-  const file = path.join(agentDir, 'workflows', 'checks.json');
-  if (!existsSync(file)) return {};
-  const raw = JSON.parse(readFileSync(file, 'utf8')) as unknown;
-  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('workflows/checks.json must be an object');
-  const result: Record<string, CheckDefinition> = {};
-  for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
-    const definition = validateCheckDefinition(value as CheckDefinition);
-    if (definition.id !== id) throw new Error(`check id mismatch: ${id}`);
-    result[id] = definition;
-  }
-  return result;
 }
 
 function codingManifestDigest(agentDir: string, tasks: readonly EngineeringTask[], dependencyDigests: Readonly<Record<string, string>> = {}): { content: string; manifestDigest: string; dependencyDigests: Readonly<Record<string, string>> } {
@@ -1959,7 +1945,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
           return;
         }
       }
-      const productionEvidence = createProductionEvidence(deps.agentDir)(ctx, activeRun);
+      const productionEvidence = createProductionEvidence(deps.agentDir)(ctx, activeRun, state.runtime?.workspace === undefined ? undefined : { root: state.runtime.workspace.root });
       const g0 = evaluateGate('G0', { ...productionEvidence, run: activeRun } as GateContext);
       if (g0.status !== 'pass') { blockHandoff(`G0:${g0.status}:${g0.reasons.join(',')}`); return; }
       const scopeRecord = approvedRecords.filter((record) => record.kind === 'scope').at(-1);
@@ -2037,7 +2023,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
     }
     const baseEvidence = deps.evidence?.(ctx, run);
     if ((baseEvidence !== undefined || production) && state.gateResults !== undefined) {
-      const persisted = createProductionEvidence(deps.agentDir)(ctx, run);
+      const persisted = createProductionEvidence(deps.agentDir)(ctx, run, state.runtime?.workspace === undefined ? undefined : { root: state.runtime.workspace.root });
       const evidence = baseEvidence === undefined ? persisted : {
         ...persisted,
         ...baseEvidence,
@@ -2131,7 +2117,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
       const workspace = state.runtime?.workspace;
       if (workspace === undefined || deps.runtime === undefined) { blockHandoff('CODING_FINALIZE_PORTS_REQUIRED'); return; }
       try { bindCheckManifest(runDir, readCheckManifestDigest(deps.agentDir)); } catch (error) { blockHandoff(error instanceof Error ? error.message : 'CHECK_MANIFEST_CHANGED'); return; }
-      const persisted = createProductionEvidence(deps.agentDir)(ctx, run);
+      const persisted = createProductionEvidence(deps.agentDir)(ctx, run, { root: workspace.root });
       const incompleteBinding = persisted.checks.filter((check) => !accessBindingComplete(check.accessBinding)).map((check) => check.id);
       if (incompleteBinding.length > 0) { blockHandoff(`CHECK_ACCESS_BINDING_INCOMPLETE:${incompleteBinding.join(',')}`); return; }
       const taskEvidenceRaw = (() => {

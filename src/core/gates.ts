@@ -184,6 +184,7 @@ function taskEvidenceReasons(context: GateContext): string[] | undefined {
     for (const id of entry.redEvidenceIds) {
       const red = context.checks.find((check) => check.id === id && check.phase === 'red');
       if (red === undefined) { reasons.push(`TASK_RED_MISSING:${task.id}`); continue; }
+      if (!task.checkIds.includes(red.checkId)) reasons.push(`TASK_RED_CHECK_NOT_IN_TASK:${task.id}:${red.checkId}`);
       if (red.exitCode === 0) reasons.push(`TASK_RED_EXIT_ZERO:${task.id}`);
       if (red.assertionFailure !== true) reasons.push(`TASK_RED_NOT_ASSERTION:${task.id}`);
       if (red.cleanup !== 'confirmed') reasons.push(`TASK_RED_CLEANUP_UNKNOWN:${task.id}`);
@@ -192,6 +193,7 @@ function taskEvidenceReasons(context: GateContext): string[] | undefined {
     for (const id of entry.greenEvidenceIds) {
       const green = context.checks.find((check) => check.id === id && check.phase === 'green');
       if (green === undefined) { reasons.push(`TASK_GREEN_MISSING:${task.id}`); continue; }
+      if (!task.checkIds.includes(green.checkId)) reasons.push(`TASK_GREEN_CHECK_NOT_IN_TASK:${task.id}:${green.checkId}`);
       if (!releaseConfirmed(green, context)) reasons.push(`TASK_GREEN_RELEASE_UNCONFIRMED:${task.id}`);
       if (!checkPassed(green, context)) reasons.push(`TASK_GREEN_NOT_PASSED:${task.id}`);
     }

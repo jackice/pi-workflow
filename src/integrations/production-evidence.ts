@@ -7,6 +7,8 @@ import type { CheckDefinition } from '../evidence/check.ts';
 import { redAssertionObserved, type CheckReportSummary } from '../evidence/check-report.ts';
 import { captureGitBaseline } from '../evidence/scope.ts';
 import { ApprovalStore } from '../evidence/approval.ts';
+import { readCheckDefinitions } from '../evidence/check.ts';
+import { verifyRegressionBinding, type RegressionBinding } from '../evidence/regression.ts';
 
 type PersistedCheck = {
   readonly id: string;
@@ -98,14 +100,53 @@ function scopeOf(_ctx: { cwd: string }, runDir: string): NonNullable<GateContext
 }
 
 /** 生产 evidence：全部从 run 目录的真实持久文件/审批回执读取，不合成占位 PASS。 */
-export function createProductionEvidence(agentDir: string): (ctx: { cwd: string }, run: WorkflowRun) => Omit<GateContext, 'run'> {
-  return (ctx, run) => {
+export function createProductionEvidence(agentDir: string): (ctx: { cwd: string }, run: WorkflowRun, options?: { root?: string }) => Omit<GateContext, 'run'> {
+  return (ctx, run, options) => {
     const runDir = path.join(agentDir, 'workflows', 'v2', 'runs', run.id);
     const checks = readPersistedChecks(runDir);
     const scope = scopeOf(ctx, runDir);
     const planDigest = readPlanDigest(runDir);
     const regression = readJson<GateContext['regression']>(path.join(runDir, 'regression.json'));
-    const taskEvidence = readJson<{ tasks?: GateContext['taskEvidence'] }>(path.join(runDir, 'task-evidence.json'))?.tasks;
+    const taskEvidenceRaw = readJson<{ tasks?: Record<string, { redEvidenceIds?: unknown; greenEvidenceIds?: unknown; bindings?: Array<{ logicalDigest?: unknown; executionDigest?: unknown }>; bindingDetails?: RegressionBinding[] }> }>(path.join(runDir, 'task-evidence.json'))?.tasks;
+    const taskEvidence = (() => {
+      if (taskEvidenceRaw === undefined) return undefined;
+      let definitions: Readonly<Record<string, CheckDefinition>> = {};
+      try { definitions = readCheckDefinitions(agentDir); } catch { definitions = {}; }
+      const root = options?.root ?? ctx.cwd;
+      const result: Record<string, NonNullable<GateContext['taskEvidence']>[string]> = {};
+      for (const task of run.tasks) {
+        const raw = taskEvidenceRaw[task.id];
+        if (raw === undefined) continue;
+        const redEvidenceIds = Array.isArray(raw.redEvidenceIds) ? raw.redEvidenceIds.filter((value): value is string => typeof value === 'string') : [];
+        const greenEvidenceIds = Array.isArray(raw.greenEvidenceIds) ? raw.greenEvidenceIds.filter((value): value is string => typeof value === 'string') : [];
+        const bindingsRaw = Array.isArray(raw.bindings) ? raw.bindings : [];
+        const details = Array.isArray(raw.bindingDetails) ? raw.bindingDetails : [];
+        const reasons: string[] = [];
+        if (details.length === 0 || details.length !== bindingsRaw.length) reasons.push('TASK_BINDING_DETAILS_MISSING');
+        if (details.length !== greenEvidenceIds.length) reasons.push('TASK_BINDING_COUNT_MISMATCH');
+        for (const [index, detail] of details.entries()) {
+          if (bindingsRaw[index]?.logicalDigest !== detail.logicalRegressionDigest || bindingsRaw[index]?.executionDigest !== detail.executionIdentityDigest) reasons.push('TASK_BINDING_SUMMARY_MISMATCH');
+          if (!task.checkIds.includes(detail.checkId)) reasons.push('TASK_BINDING_CHECK_NOT_IN_TASK');
+          const definition = definitions[detail.checkId];
+          if (definition === undefined) { reasons.push('TASK_BINDING_CHECK_MISSING'); continue; }
+          const verified = verifyRegressionBinding({ binding: detail, root, check: { ...definition, phase: 'green' as const, expectedExitCodes: [0] }, executable: definition.argv[0] ?? 'unknown', envDigest: 'sdd-managed' });
+          if (!verified.valid) reasons.push(...verified.reasons);
+        }
+        for (const id of redEvidenceIds) {
+          const red = checks.find((check) => check.id === id && check.phase === 'red');
+          if (red === undefined) reasons.push('TASK_RED_MISSING');
+          else if (!task.checkIds.includes(red.checkId)) reasons.push('TASK_RED_CHECK_NOT_IN_TASK');
+        }
+        for (const id of greenEvidenceIds) {
+          const green = checks.find((check) => check.id === id && check.phase === 'green');
+          if (green === undefined) reasons.push('TASK_GREEN_MISSING');
+          else if (!task.checkIds.includes(green.checkId)) reasons.push('TASK_GREEN_CHECK_NOT_IN_TASK');
+        }
+        const bindings = bindingsRaw.map((binding) => ({ logicalDigest: typeof binding.logicalDigest === 'string' ? binding.logicalDigest : '', executionDigest: typeof binding.executionDigest === 'string' ? binding.executionDigest : '' }));
+        result[task.id] = { redEvidenceIds, greenEvidenceIds, verification: { valid: reasons.length === 0, reasons: [...new Set(reasons)] }, bindings };
+      }
+      return result;
+    })();
     const review = readJson<GateContext['review']>(path.join(runDir, 'final-review.json'));
     const snapshot = readJson<{ ref?: unknown; digest?: unknown }>(path.join(runDir, 'snapshot.json'));
     const reportManifest = readJson<{ snapshot?: { ref?: unknown; digest?: unknown }; snapshotRef?: unknown; snapshotDigest?: unknown }>(path.join(runDir, 'report.json'));
@@ -117,7 +158,7 @@ export function createProductionEvidence(agentDir: string): (ctx: { cwd: string 
     const pending = pendingEvidenceFiles(runDir);
     const approvals = (() => {
       try {
-        return new ApprovalStore(runDir).list(run.id).filter((record) => record.status === 'approved').map((record) => ({ kind: record.kind as GateContext['approvals'] extends readonly (infer T)[] | undefined ? T extends { kind: infer K } ? K : never : never, targetDigest: record.targetDigest }));
+        return new ApprovalStore(runDir).list(run.id).filter((record) => record.status === 'approved' && record.revision === run.revision).map((record) => ({ kind: record.kind as GateContext['approvals'] extends readonly (infer T)[] | undefined ? T extends { kind: infer K } ? K : never : never, targetDigest: record.targetDigest }));
       } catch { return []; }
     })();
     const handoff = pending.length === 0 ? { permitted: true, reasons: [] } : { permitted: false, reasons: ['PENDING_CHECK_RECONCILE'] };
