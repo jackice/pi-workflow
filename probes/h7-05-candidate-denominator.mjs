@@ -13,6 +13,7 @@ const binding = {
   workflowBundleSha256: candidate.packages.workflow.files['bundle/index.js'],
   subagentsBundleSha256: candidate.packages.subagents.files['bundle/index.js'],
   gateSha256: candidate.packages.gate.files['index.ts'],
+  workflowLoaded: true,
 };
 const environment = {
   workflowHead: candidate.packages.workflow.gitHead,
@@ -43,6 +44,7 @@ const refs = (paths, required = false) => {
 
 const refreshed = '2026-12-21-h7-03/refreshed';
 const h7Evidence = '2026-12-21-h7-02';
+const h7ConflictExcluded = `${h7Evidence}/host-conflict/result.json`;
 const common = [
   '2026-12-11-h5/h5-02-mapping.md',
   `${refreshed}/2026-12-11-h5/crash/matrix.json`,
@@ -86,7 +88,7 @@ const sourceForRaw = (id) => {
   if (id === 'V23') return ['2026-12-11-h6/h6-05.md', `${refreshed}/2026-12-11-h6/h6-05-inspect.json`];
   return common;
 };
-const sourceFor = (id) => sourceForRaw(id).filter((relative) => relative.endsWith('.json'));
+const sourceFor = (id) => sourceForRaw(id).filter((relative) => relative.endsWith('.json') && relative !== h7ConflictExcluded);
 const feasibilityFor = (id) => {
   if (id === 'HC01') return ['2026-12-08-h0-v251/probes/guard-block-edit-write-bash/result.json', '2026-12-08-h0-v251/probes/parallel-siblings/result.json', '2026-12-08-h0-v251/probes/user-bash-fallthrough/result.json', '2026-12-08-h0-v251/probes/user-bash-lease-blocked/result.json', '2026-12-08-h0-v251/probes/tool-bash-gate-allow/result.json', '2026-12-08-h0-v251/probes/tool-bash-gate-deny/result.json', '2026-12-08-h0-v251/probes/tool-bash-lease-blocked/result.json', '2026-12-08-h0-v251/probes/user-bash-operations-intercept/result.json', '2026-12-08-h0-v251/probes/plan-command-zero-main-turn/result.json'];
   if (id === 'HC02') return ['2026-12-07-h0/probes/sdk-e2e/result.json', '2026-12-10-h1-exit/real/result.json', '2026-12-10-h1-exit/controls/result.json'];

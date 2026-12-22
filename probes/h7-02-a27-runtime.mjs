@@ -12,9 +12,10 @@ const sha256File = (file) => createHash('sha256').update(readFileSync(file)).dig
 const binding = {
   candidateHead: candidate.packages.workflow.gitHead,
   workflowTarballSha256: candidate.packages.workflow.sha256,
-  workflowBundleSha256: sha256File(path.join(repo, 'bundle/index.js')),
-  subagentsBundleSha256: sha256File(path.join(subagents, 'bundle/index.js')),
-  gateSha256: sha256File(path.resolve('../pi-approval-gate/index.ts')),
+  workflowBundleSha256: candidate.packages.workflow.files['bundle/index.js'],
+  subagentsBundleSha256: candidate.packages.subagents.files['bundle/index.js'],
+  gateSha256: candidate.packages.gate.files['index.ts'],
+  workflowLoaded: true,
 };
 const baselineCommit = '0612282';
 const baselineDir = path.join(repo, '..', '.h7-runtime-baseline-022');
