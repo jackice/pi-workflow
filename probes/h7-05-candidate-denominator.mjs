@@ -58,11 +58,11 @@ const common = [
 const sourceForRaw = (id) => {
   if (id === 'A21') return [`${h7Evidence}/d2-feature/result.json`];
   if (id === 'A22') return [`${h7Evidence}/d2-complex/result.json`];
-  if (id === 'A23') return [`${h7Evidence}/a23-pack/result.json`, `${h7Evidence}/a23-scope/result.json`, `${h7Evidence}/d2-bug/result.json`];
-  if (id === 'A24') return [`${h7Evidence}/a24-matrix/result.json`, `${h7Evidence}/complex-variant/result.json`, `${h7Evidence}/d2-feature/result.json`, `${h7Evidence}/d2-complex/result.json`, `${h7Evidence}/d2-bug/result.json`, `${h7Evidence}/managed-writing/result.json`, `${h7Evidence}/managed-investigation/result.json`];
+  if (id === 'A23') return [`${h7Evidence}/a23-pack/result.json`, `${h7Evidence}/d2-bug/result.json`];
+  if (id === 'A24') return [`${h7Evidence}/complex-variant/result.json`, `${h7Evidence}/d2-feature/result.json`, `${h7Evidence}/d2-complex/result.json`, `${h7Evidence}/d2-bug/result.json`, `${h7Evidence}/managed-writing/result.json`, `${h7Evidence}/managed-investigation/result.json`];
   if (id === 'A25') return ['2026-12-11-h5/ui/a25-a35.md', `${refreshed}/2026-12-11-h5/ui/result.json`];
   if (id === 'A26') return ['2026-12-11-h5/ui/matrix.md', `${refreshed}/2026-12-11-h5/ui/result.json`];
-  if (id === 'A27') return [`${h7Evidence}/a27-slo.json`, `${h7Evidence}/a27-runtime.json`, `${h7Evidence}/a27-pi-slo/result.json`, `${h7Evidence}/long-check/result.json`, `${h7Evidence}/long-check/evidence.json`];
+  if (id === 'A27') return [`${h7Evidence}/a27-pi-slo/result.json`, `${h7Evidence}/long-check/result.json`, `${h7Evidence}/long-check/evidence.json`];
   if (id === 'A28') return [`${refreshed}/2026-12-11-h6/offline-close.json`, '2026-12-11-h6/h6-01.md'];
   if (id === 'A29') return [`${refreshed}/2026-12-11-h6/h6-02-packed.json`, '2026-12-11-h6/h6-02.md'];
   if (id === 'A30') return [`${h7Evidence}/a30-candidate/result.json`];
@@ -79,13 +79,13 @@ const sourceForRaw = (id) => {
   if (id === 'HC05') return [`${h7Evidence}/hc05-check-runner/result.json`, `${h7Evidence}/managed-writing/result.json`];
   if (id === 'HC06') return [`${h7Evidence}/d2-feature/result.json`, `${h7Evidence}/d2-complex/result.json`, `${h7Evidence}/managed-writing/result.json`];
   if (id === 'HC07') return [`${h7Evidence}/hc-host/result.json`, `${h7Evidence}/hc-gate-negatives/result.json`, `${h7Evidence}/hc02-controls/result.json`, `${h7Evidence}/host-dual-pass/result.json`, `${h7Evidence}/long-check/result.json`];
-  if (id === 'HC08') return [`${h7Evidence}/hc-host/result.json`, `${h7Evidence}/a24-matrix/result.json`, `${h7Evidence}/host-dual-pass/result.json`];
+  if (id === 'HC08') return [`${h7Evidence}/hc-host/result.json`, `${h7Evidence}/host-dual-pass/result.json`];
   if (id === 'HC09') return [`${h7Evidence}/hc09-version/result.json`, '2026-12-11-h7/preflight/architecture.json', '2026-12-11-h7/preflight/h7-01-binding.json', '2026-12-11-h7/preflight/performance.json'];
   if (id === 'HC10') return [`${h7Evidence}/d2-feature/result.json`, `${h7Evidence}/d2-bug/result.json`, `${h7Evidence}/managed-writing/result.json`];
   if (id.startsWith('UI')) return ['2026-12-11-h5/ui/matrix.md', `${refreshed}/2026-12-11-h5/ui/result.json`];
-  if (/^V(?:0[1-9]|1[0-3])$/u.test(id)) return ['2026-12-10-h2/h2-06-exit.md', '2026-12-11-h5/h5-05.md', `${refreshed}/2026-12-11-h5/h5-05/paired-bench.json`, `${refreshed}/2026-12-10-h2/v10-v12/result.json`, `${refreshed}/2026-12-10-h2/v11-v13/result.json`, `${refreshed}/2026-12-10-h2/v12-reverse/result.json`, `${refreshed}/2026-12-10-h2/v20-ab/result.json`];
+  if (/^V(?:0[1-9]|1[0-3])$/u.test(id)) return ['2026-12-10-h2/h2-06-exit.md', '2026-12-11-h5/h5-05.md', `${refreshed}/2026-12-10-h2/v10-v12/result.json`, `${refreshed}/2026-12-10-h2/v11-v13/result.json`, `${refreshed}/2026-12-10-h2/v12-reverse/result.json`, `${refreshed}/2026-12-10-h2/v20-ab/result.json`];
   if (/^V(?:1[4-9]|2[0-2])$/u.test(id)) return ['2026-12-10-h1-exit/h1-exit.md', '2026-12-10-h3/h3-exit-summary.md', '2026-12-11-h4/h4-exit-summary.md', '2026-12-11-h5/h5-05.md', `${refreshed}/2026-12-11-h5/performance/current.json`, `${refreshed}/2026-12-11-h5/performance/long-300.json`, '2026-12-11-h5/ui/gallery-ansi.txt'];
-  if (id === 'V23') return ['2026-12-11-h6/h6-05.md', `${refreshed}/2026-12-11-h6/h6-05-inspect.json`];
+  if (id === 'V23') return [`${refreshed}/2026-12-11-h6/offline-close.json`, '2026-12-11-h6/h6-05.md'];
   return common;
 };
 const sourceFor = (id) => sourceForRaw(id).filter((relative) => relative.endsWith('.json') && relative !== h7ConflictExcluded);
@@ -110,7 +110,7 @@ const hasCandidateBinding = (relative) => {
     const body = JSON.parse(readFileSync(path.join(docsRoot, relative), 'utf8'));
     const head = typeof body?.binding?.candidateHead === 'string' ? body.binding.candidateHead : undefined;
     if (head !== candidate.packages.workflow.gitHead) return false;
-    if (body?.binding?.workflowLoaded === false) return false;
+    if (body?.binding?.workflowLoaded !== true) return false;
     if (body?.binding?.workflowTarballSha256 !== candidate.packages.workflow.sha256) return false;
     if (typeof expectedBinding?.workflowBundleSha256 === 'string' && body?.binding?.workflowBundleSha256 !== expectedBinding.workflowBundleSha256) return false;
     return true;

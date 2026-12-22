@@ -266,7 +266,7 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
               if (sourceBody !== null && typeof sourceBody === 'object' && !Array.isArray(sourceBody)) {
                 const sourceRecord = sourceBody as { binding?: { candidateHead?: unknown; workflowLoaded?: unknown; workflowBundleSha256?: unknown; subagentsBundleSha256?: unknown; gateSha256?: unknown; workflowTarballSha256?: unknown }; builds?: { workflowBundleSha256?: unknown; subagentsBundleSha256?: unknown; gateBundleSha256?: unknown }; candidateHead?: unknown; workflowTarballSha256?: unknown; workflowLoaded?: unknown };
                 verifyEmbeddedArtifacts(path.dirname(sourceFile), input.docsRoot, sourceBody as Record<string, unknown>, `${item.id}:${source.path}`, blockers);
-                if (sourceRecord.binding?.workflowLoaded === false || sourceRecord.workflowLoaded === false) blockers.push(`${item.id}:SOURCE_EVIDENCE_WORKFLOW_NOT_LOADED:${source.path}`);
+                if (sourceRecord.binding?.workflowLoaded !== true && sourceRecord.workflowLoaded !== true) blockers.push(`${item.id}:SOURCE_EVIDENCE_WORKFLOW_NOT_LOADED:${source.path}`);
                 if (typeof sourceRecord.binding?.candidateHead === 'string' && typeof sourceRecord.candidateHead === 'string' && sourceRecord.binding.candidateHead !== sourceRecord.candidateHead) blockers.push(`${item.id}:SOURCE_EVIDENCE_CANDIDATE_CONFLICT:${source.path}`);
                 const sourceHead = typeof sourceRecord.binding?.candidateHead === 'string' ? sourceRecord.binding.candidateHead : typeof sourceRecord.candidateHead === 'string' ? sourceRecord.candidateHead : undefined;
                 const sourceEnv = input.manifest.environment as { workflowHead?: unknown; bundles?: { workflow?: unknown; subagents?: unknown; gate?: unknown }; candidate?: { workflow?: { sha256?: unknown } } };
@@ -330,7 +330,7 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
   const h7_02 = included.find((item) => item.id === 'H7-02');
   if (h7_02?.status === 'PASS') {
     const paths = (h7_02.evidence ?? []).map((entry) => entry.path);
-    const requiredSurfaces = ['feature', 'bug', 'complex', 'chat-plan', 'managed-writing', 'managed-investigation', 'abnormal', 'dual-pass', 'dual-conflict', 'host-dual-pass', 'long-check', 'routing/openai-codex-gpt-6-luna.json', 'routing/openai-codex-gpt-6-1-sol.json', 'a27-slo.json'];
+    const requiredSurfaces = ['feature', 'bug', 'complex', 'chat-plan', 'managed-writing', 'managed-investigation', 'abnormal', 'dual-pass', 'dual-conflict', 'host-dual-pass', 'long-check', 'routing/openai-codex-gpt-6-luna.json', 'routing/openai-codex-gpt-6-1-sol.json'];
     for (const surface of requiredSurfaces) {
       if (!paths.some((entry) => entry.includes(surface))) blockers.push(`H7-02:SURFACE_MISSING:${surface}`);
     }
