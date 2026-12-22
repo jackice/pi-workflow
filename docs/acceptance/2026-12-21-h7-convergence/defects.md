@@ -97,3 +97,5 @@
 - R-SEC-07（补充）：新增 task-loop intent 崩溃恢复对账负测：gate busy/unknown execution/workspace leftover claim/inspect 失败均保留 intent，全部清洁后清除。
 
 复验：`node --test --test-concurrency=1 tests/unit/*.test.ts tests/contracts/*.test.ts` 269/269 PASS；`tsc --noEmit` EXIT 0；pi-subagents `tsc` 0，facade 19/19 PASS。
+
+- R-IMPL-11（补充）：candidateBinding 仅在 loaded workflow 存在时声明 workflowLoaded=true（显式 false 可覆盖）；H7-01 preflight 已用新候选重跑通过。
