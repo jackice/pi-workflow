@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import type { GateCheckEvidence, GateContext } from '../core/gates.ts';
@@ -113,7 +113,7 @@ export function createProductionEvidence(agentDir: string): (ctx: { cwd: string 
       if (taskEvidenceRaw === undefined) return undefined;
       let definitions: Readonly<Record<string, CheckDefinition>> = {};
       try { definitions = readCheckDefinitions(agentDir); } catch { definitions = {}; }
-      const root = options?.root ?? ctx.cwd;
+      const root = (() => { const value = options?.root ?? ctx.cwd; try { return realpathSync(value); } catch { return value; } })();
       const result: Record<string, NonNullable<GateContext['taskEvidence']>[string]> = {};
       for (const task of run.tasks) {
         const raw = taskEvidenceRaw[task.id];

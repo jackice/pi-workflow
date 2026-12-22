@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { EngineeringTask, WorkflowRun } from '../core/reducer.ts';
 import type { CheckDefinition } from '../evidence/check.ts';
@@ -286,7 +286,8 @@ function writeFinalReview(runDir: string, outcome: SddReviewOutcome, packageDige
 
 /** 生产 coding task-loop：真实 managed checks + 回归绑定 + fresh reviewer；只由 host 阶段控制器调用。 */
 export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingLoopResult> {
-  const { run, runDir, workspace, runtime, gate, checks } = input;
+  const { run, runDir, runtime, gate, checks } = input;
+  const workspace = { ...input.workspace, root: (() => { try { return realpathSync(input.workspace.root); } catch { return input.workspace.root; } })() };
   const baseOid = execFileSync('git', ['-C', workspace.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   const baseline = captureGitBaseline(workspace.root);
   if (run.tasks.length === 0) return { status: 'blocked', reasons: ['TASKS_MISSING'], completed: [], tasks: run.tasks, evidenceIds: [] };
