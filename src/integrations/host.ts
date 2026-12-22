@@ -1597,7 +1597,7 @@ Available workflows: ${catalog}`,
       const autoInlineRoots = deps.autoInline?.roots ?? [];
       const real = (value: string): string => { try { return realpathSync(value); } catch { return path.resolve(value); } };
       const cwdReal = real(ctx.cwd);
-      const preauthorized = deps.autoInline?.enabled === true && created.risk === 'simple' && (autoInlineRoots.length === 0 || autoInlineRoots.some((root) => cwdReal === real(root) || cwdReal.startsWith(`${real(root)}${path.sep}`)));
+      const preauthorized = deps.autoInline?.enabled === true && created.risk !== 'complex' && (autoInlineRoots.length === 0 || autoInlineRoots.some((root) => cwdReal === real(root) || cwdReal.startsWith(`${real(root)}${path.sep}`)));
       state.scopeRequired = !preauthorized;
       state.scopeAuthorized = preauthorized;
       if (preauthorized) {
