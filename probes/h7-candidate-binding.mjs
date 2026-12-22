@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -25,6 +25,9 @@ export function resolveCandidateBundles(repo) {
     mkdirSync(dest, { recursive: true });
     execFileSync('tar', ['-xzf', tarball, '-C', dest]);
     const packageDir = path.join(dest, 'package');
+    const sourceDir = name === 'workflow' ? repo : name === 'subagents' ? path.resolve(repo, '../pi-subagents') : name === 'gate' ? path.resolve(repo, '../pi-approval-gate') : path.resolve(repo, '../pi-session-todo');
+    const nodeModules = path.join(sourceDir, 'node_modules');
+    if (existsSync(nodeModules) && !existsSync(path.join(packageDir, 'node_modules'))) symlinkSync(nodeModules, path.join(packageDir, 'node_modules'), 'dir');
     const file = name === 'workflow' || name === 'subagents' ? 'bundle/index.js' : 'index.ts';
     const bundlePath = path.join(packageDir, file);
     const bundleSha = createHash('sha256').update(readFileSync(bundlePath)).digest('hex');
