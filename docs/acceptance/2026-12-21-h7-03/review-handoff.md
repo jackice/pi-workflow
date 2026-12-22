@@ -1,4 +1,16 @@
-# H7-03 独立复审交接包（候选 675a641）
+# H7-03 独立复审交接包（最终候选 64d757f）
+
+## 最终候选更新（2026-12-22）
+
+- workflow gitHead：`64d757fba408101fb391e7d41e79d92023d90e42`
+- workflow tarball：`docs/acceptance/2026-12-21-h7-convergence/candidate/packages/jackice-pi-workflow-0.2.0.tgz`（SHA-256 `5262563674f9db1138310f1479e629881d6b6ca1406ca974871cc798f04d9209`）
+- workflow bundle：`f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e`
+- subagents tarball：`e579fef2931b266e18ea33e68136bb8ee4b3893886b40c0d1e8f7afe43ada27c`
+- gate tarball：`a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d`
+- session-todo tarball：`82b59e0e4005d4f4119328185f9d57b35d065cf052f912c0896d8ccf7685401d`
+- 本轮修复：四路复审 P0/P1（scope/ownedPaths、paused/blocked 重入、Writing/Gate 绑定、fanout、fresh reviewer、final review、managed-check、finalize 回执/恢复、Red workspace、check-manifest、内部 Task 预算、Gate busy、accessBinding、reload owner 释放、autoInline 非 complex 风险）。
+- 证据：H7-02 全部真实模型/宿主/专项探针、H2/H4/H5/H6 刷新证据、H7-01 预检均已在最终候选上重跑并绑定；`candidate validator` 当前仅剩 `H7-03/A32/V24: NOT_RUN: independent_review_pending`。
+- 请四路独立 Reviewer 基于上述最终候选与证据重新审查并给出 `READY`/`NOT_READY`；不要修改仓库文件或运行付费模型。
 
 ## Review Handoff
 

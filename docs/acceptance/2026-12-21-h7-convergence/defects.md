@@ -34,3 +34,10 @@
 - P0：H7-03-AS-01 scope 未绑定实际可写范围/ownedPaths 可自扩；H7-03-AS-02 paused/blocked 可经 advance/sdd_run 重入 coding task-loop；H7-03-AS-03 Writing `run_check` scope 审批前副作用与伪造 non-coding claim；H7-03-IR-01 `fanout_dispatch` 生产执行旁路；H7-03-IR-02 fresh reviewer 采信自报同 Attempt；H7-03-IR-03 final review 未绑定当前工作区/最终 snapshot。
 - P1：H7-03-AS-04 reviewer/snapshot/finalize 未持 Gate lease 且 package/snapshot 未绑定；H7-03-AS-05 finalizing 崩溃无恢复、finalize 失败自动 CANCEL、retain/owner close 回执自报；H7-03-AS-06 Red rebuild 借主 workspace claim 并 force remove；H7-03-AS-07 CheckAccessBinding 缺 operationId 且 Gate 只查 releaseConfirmed 布尔；H7-03-AS-08 check-manifest 审批只展示摘要且无依赖失效；H7-03-AS-09 coding Task/Review 绕过 reducer intent/receipt/预算；H7-03-AS-10 Gate busy 未转 pending handoff、implementer 先于 lease 启动；H7-03-IR-04 managed-check persist/spawn 失败提前释放保护；H7-03-IR-05 finalize 回执自报；H7-03-IR-06 Regression/Task Evidence 自报且 Red 后冻结；H7-03-IR-07 Writing 伪造 non-coding claim；SPEC-01..SPEC-06 与 EV-H7-01..EV-H7-05 所列证据/验证器/探针冻结/授权问题。
 - P2：H7-03-AS-11、AS-12、IR-08、SPEC-07..SPEC-09、EV-H7-06..EV-H7-09；C-16/C-17 仍 open。
+
+## H7-03 最终候选 64d757f 规格复审（2026-12-22）
+
+状态：open（待修复并重新独立复审）。详见 `docs/acceptance/2026-12-21-h7-03/review/spec-final.md`。
+
+- P1：R-SPEC-01 C-16/C-17 仍 open 且无批准延期；R-SPEC-02 C-01..C-15/上轮 H7-03 发现缺少独立关闭记录；R-SPEC-03 H7-02 产品探针默认加载仓库 bundle 而非冻结 tarball；R-SPEC-04 专项/刷新探针直接 import 仓库 src 或工作树哈希，H5 crash 嵌套证据仍为 working-tree；R-SPEC-05 旧 H1–H6 刷新缺 H1/H3 且 A01–A20/V14–V22 映射弱；R-SPEC-06 H7-01 预检晚于 H7-02 且测试日志未在最终候选重跑。
+- P2：R-SPEC-07 候选 fixtures 中 expected-evidence 哈希过期；R-SPEC-08 handoff/reference/model-authorization/refresh 仍含旧候选；R-SPEC-09 最终候选审查清单/风险领域/验收映射未在 H7-01 前登记。
