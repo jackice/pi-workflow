@@ -35,7 +35,7 @@
   - 未恢复真实模型 H7-02/H7-03 全量重跑。
   - 未做生产安装、push、发布。
   - 未全部关闭 defects.md 中 P1/P2 项；本次只提交 §11.11 的生产单一执行链收敛基线。
-  - packed 探针已改为 `npm pack` 生成三仓 tarball、解包后加载，记录 tarball 与 bundle 双 SHA-256；`sourceCommit=64d757f…`、`sourceDirty=false`。
+  - packed 探针已改为从冻结候选 tarball 解包加载，记录 loaded bundle 路径与 SHA-256；`sourceCommit=64d757f…`、`sourceDirty=false`。
 
 **验证证据**
 - `npx tsc --noEmit`：通过（EXIT 0）。

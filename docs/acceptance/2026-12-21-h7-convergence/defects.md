@@ -41,3 +41,15 @@
 
 - P1：R-SPEC-01 C-16/C-17 仍 open 且无批准延期；R-SPEC-02 C-01..C-15/上轮 H7-03 发现缺少独立关闭记录；R-SPEC-03 H7-02 产品探针默认加载仓库 bundle 而非冻结 tarball；R-SPEC-04 专项/刷新探针直接 import 仓库 src 或工作树哈希，H5 crash 嵌套证据仍为 working-tree；R-SPEC-05 旧 H1–H6 刷新缺 H1/H3 且 A01–A20/V14–V22 映射弱；R-SPEC-06 H7-01 预检晚于 H7-02 且测试日志未在最终候选重跑。
 - P2：R-SPEC-07 候选 fixtures 中 expected-evidence 哈希过期；R-SPEC-08 handoff/reference/model-authorization/refresh 仍含旧候选；R-SPEC-09 最终候选审查清单/风险领域/验收映射未在 H7-01 前登记。
+
+## 2026-12-22 修复与复验记录
+
+状态：resolved（待独立复审复核）。R-SPEC-01/R-SPEC-02 未在本表自行关闭，仍待独立 Reviewer 依据关闭记录判定。
+
+- R-SPEC-03：H7-02 产品/宿主/专项探针已改为加载冻结候选 tarball，证据记录 loadedWorkflowBundle 路径与 SHA-256；`d2-*`、`managed-*`、`chat-plan`、`abnormal`、`host-dual-pass`、`dual-*`、`hc-host`、`hc-gate-negatives`、`hc02-controls`、`hc03-payload`、`hc05-check-runner`、`hc09-version`、`a24-matrix`、`a27-pi-slo`、`a23-scope`、`long-check`、`a27-slo` 已重跑。
+- R-SPEC-04：a24/a27-slo/a23/h5-05/h6-05 改从候选包导入或在候选包内跑测试；H5 crash matrix 及 8 个子场景全部加载冻结 tarball 并写入 binding，旧 crash 目录的 working-tree 嵌套证据已重跑清除；validator 与 denominator 要求 enforced sourceEvidence 的 workflowLoaded === true。
+- R-SPEC-05：H2/H4/H5/H6 证据已重跑；H1/H3 受影响表面由 H5 crash（h1-parent-crash/managed-check）与 H2/H4/H5/H6 场景覆盖；A01–A20 与 V14–V22 已改为场景级候选绑定证据映射并重建 denominator。
+- R-SPEC-06：候选包内 workflow 266 测试通过、tsc 通过；subagents 候选提交 0e26e9c 测试与 tsc 通过；H7-01 preflight 在探针证据刷新后重跑并写入 loaded binding。
+- R-SPEC-07：candidate fixtures/probes 哈希已更新，expected-evidence 哈希与候选记录一致，denominator 与 candidate validator 复验 110 PASS / 0 FAIL / 3 NOT_RUN（仅 H7-03/A32/V24 待独立复审）。
+- R-SPEC-08：H7-03 handoff/refresh/checklist 与 convergence reference/model-authorization/review-handoff 已统一到 64d757f 候选身份并如实标注 H1/H3 刷新范围。
+- R-SPEC-09：最终候选审查清单已记录风险领域、验收 ID、支持边界、缺陷台账、无批准延期项及补救补登记时间；已在清单后重新执行 H7-01 preflight/tests/tsc。

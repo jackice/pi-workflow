@@ -8,3 +8,4 @@
 - 支持边界：H7-04 production 保持 NOT_RUN；不修改生产安装/发布/推送。
 - 缺陷台账：`docs/acceptance/2026-12-21-h7-convergence/defects.md`（含 C-01..C-17、R-SPEC-01..09）。
 - 已批准延期项：无。
+- 登记时间：2026-12-22 13:21（本地）；该清单为首轮 H7-01 预检（04:43Z）之后的补救补登记，已在 2026-12-22T07:06Z 重新执行 H7-01 预检（tests/tsc/performance/architecture）并刷新 `preflight/h7-01-binding.json`，最终独立复审需基于重新预检后的证据。

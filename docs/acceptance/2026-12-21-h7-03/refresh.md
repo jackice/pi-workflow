@@ -14,7 +14,7 @@
 ## 处理原则
 
 - 旧候选证据原文件保留原路径、原 candidate 与 hash，不修改旧记录绑定字段伪造新运行。
-- 旧 H1–H6 证据在最终候选上实际重跑，写入 `docs/acceptance/2026-12-21-h7-03/refreshed/<原相对路径>`；每个重跑结果带 `binding`（candidateHead / tarball / workflow+subagents bundle / gate）。
+- 旧 H2/H4/H5/H6 证据在最终候选上实际重跑，写入 `docs/acceptance/2026-12-21-h7-03/refreshed/<原相对路径>`；H1/H3 受影响表面通过 H5 crash 场景（h1-parent-crash / managed-check）及 H2/H4/H5/H6 场景重跑覆盖，未单独重建旧 `2026-12-10-h1*`/`h3` 目录。每个重跑结果带 `binding`（candidateHead / tarball / workflow+subagents bundle / gate）。
 - 旧 H7-02 证据在最终候选上补齐到 `docs/acceptance/2026-12-21-h7-02/<surface>`；此前已在最终候选完成的真实模型证据保持不变。
 
 ## 刷新项

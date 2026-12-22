@@ -1,7 +1,7 @@
 # H7-02 真实模型授权清单（候选 64d757f）
 
 冻结候选：`docs/acceptance/2026-12-21-h7-convergence/candidate/result.json`
-- workflow tarball `jackice-pi-workflow-0.2.0.tgz`，SHA-256 `ae2abff10c81598156fdd791c0e720a15617e282ac0ec3735741da66189b49e8`，bundle `cb35d340…`
+- workflow tarball `jackice-pi-workflow-0.2.0.tgz`，SHA-256 `5262563674f9db1138310f1479e629881d6b6ca1406ca974871cc798f04d9209`，bundle `f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e`
 - subagents tarball `jackice-pi-subagents-0.3.15.tgz`，SHA-256 `e579fef2931b266e18ea33e68136bb8ee4b3893886b40c0d1e8f7afe43ada27c`，bundle `b634cafb…`
 - gate tarball `jackice-pi-approval-gate-0.2.3.tgz`，SHA-256 `a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d`
 - session-todo tarball `jackice-pi-session-todo-0.1.4.tgz`，SHA-256 `82b59e0e4005d4f4119328185f9d57b35d065cf052f912c0896d8ccf7685401d`

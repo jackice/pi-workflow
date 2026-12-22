@@ -45,10 +45,10 @@
 **实现摘要**
 - 本轮候选对应 §11.11 收敛交付：生产 `index.ts` 构造真实持久化 evidence；`sdd_run` 不再直接执行旧 SDD，仅提交 reducer task-loop handoff；coding 阶段由 reducer/Gate 驱动 `coding-loop.ts`，G5 后经 `finalizing` 取得真实 retain/owner close receipt 才 `completed`；C-01–C-15 的修复与证据见 `defects.md` 及对应测试/探针。
 - 本轮 H7-03 准备变更仅限证据与探针，不改产品源码、bundle、tarball：
-  - 最终候选上实际重跑旧 H1–H6 证据并写入 `2026-12-21-h7-03/refreshed/`；旧证据原文件与旧 candidate/hash 保持不动。
+  - 最终候选上实际重跑旧 H2/H4/H5/H6 证据并写入 `2026-12-21-h7-03/refreshed/`；H1/H3 受影响表面通过 H5 crash（h1-parent-crash/managed-check）与 H2/H4/H5/H6 场景覆盖，未单独重建旧 H1/H3 目录；旧证据原文件与旧 candidate/hash 保持不动。
   - 最终候选上补齐 `a23-pack`、`a23-scope`、`a24-matrix`、`a27-pi-slo`、`a30-candidate`、`complex-variant`、`hc-*` 到 `2026-12-21-h7-02/`。
   - 探针适配（详见 `refresh.md`）：旧探针写入 `binding`；V10/V11/V13 提示与当前确定性路由对齐；V11 接受当前 `CODING_NATIVE_WRITE_BLOCKED`；managed-check 探针返回 Gate release 确认；a24/hc05 Red 夹具补 JSON/JUnit 报告契约（C-05）；H5 crash A23 场景改用收敛 packed E2E。
-  - 重新生成 candidate denominator 与 `expected-evidence.json`，更新 H7-01 preflight 绑定到 `675a641`。
+  - 重新生成 candidate denominator 与 `expected-evidence.json`，更新 H7-01 preflight 绑定到 `64d757f`，并在探针/证据刷新后重跑 H7-01 preflight 与测试。
 - 有意不做：生产安装/发布/切换；不重跑未受影响的旧历史记录以保留原始 candidate/hash；H7-04 production 证据保持 NOT_RUN。
 
 **验证证据**
@@ -60,15 +60,15 @@
   - Result: EXIT 0。
 - Run: `node --test tests/unit/release-validate.test.ts`
   - Result: 12/12 PASS。
-- 已归档 H7-02 最终候选证据（全部 `binding.candidateHead=675a641…`）：
+- 已归档 H7-02 最终候选证据（全部 `binding.candidateHead=64d757f…`）：
   - Real model（deepseek/luna/sol 授权范围内）：`d2-feature`、`d2-bug`、`d2-complex`（均 completed）、`managed-writing`、`managed-investigation`、`chat-plan`、`long-check`（checkMs≈305s）、`hc03-payload`、`routing/*`（64/64 ×2）。
   - 专项/宿主：`abnormal`、`dual-pass`、`dual-conflict`、`host-dual-pass`、`host-conflict`、`hc-host`、`hc-gate-negatives`、`hc02-controls`、`hc05-check-runner`、`hc09-version`、`a24-matrix`、`a23-scope`、`a23-pack`（review fail→repair→fresh review 观察）、`a27-slo`、`a27-runtime`、`a27-pi-slo`、`a30-candidate`、`complex-variant`。
   - 刷新旧证据：H2 A34/V10–V13/V20、H4 fanout、H5 paired-bench/performance/projection/UI/crash 8 场景、H6 preflight/packed/rollback/inspect/offline-close 全部通过并带 `binding`；`offline-close` 在临时 agentDir（由 2026-12-11 旧备份构造 7 run/3 owner/3 workspace）运行 `--apply`，未触碰生产目录。
 - Remaining risks / 待 Reviewer 判定：
-  - 产品源码自候选 `675a641` 后未变，但本轮修改了探针与证据；请核对旧探针适配（V10/V11/V13 提示、V11 断言、h3-managed-check release 返回、a24/hc05 报告契约、H5 A23 场景）是否保持原验收意图、未弱化契约。
+  - 产品源码自候选 `64d757f` 后未变，但本轮修改了探针与证据；请核对旧探针适配（V10/V11/V13 提示、V11 断言、h3-managed-check release 返回、a24/hc05 报告契约、H5 A23 场景）是否保持原验收意图、未弱化契约。
   - `defects.md` 中 C-16/C-17 仍为 P2 `open`（C-16 sdd-host 旧持久化证据字段；C-17 HC09 仅 Pi 1.9.1、旧 attemptId/负测残余）；请判定是否影响必做契约、是否需在本轮修复或明确延期批准。
   - H7-02 真实模型证据为本机固定授权模型样本；`h7-02` 证据 manifest 已绑定最终候选，但模型调用为单次固定 fixture（按计划 §12.8 授权范围执行）。
-  - 旧 H1–H6 证据刷新是实际重跑而非只改绑定；原始历史证据未改写，若对刷新路径/命令有疑问请以 `refresh.md` 与刷新结果中的 `binding`/`generatedAt` 为核对依据。
+  - 旧 H2/H4/H5/H6 与 H1/H3 受影响场景刷新是实际重跑而非只改绑定；原始历史证据未改写，若对刷新路径/命令有疑问请以 `refresh.md` 与刷新结果中的 `generatedAt` 为核对依据。
 
 ## 四路独立 Reviewer 分工
 
