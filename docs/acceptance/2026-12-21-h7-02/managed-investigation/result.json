@@ -1,13 +1,13 @@
 {
   "binding": {
-    "candidateHead": "675a641165de57a173a3c4e7a5371dc7ca2435b1",
-    "workflowTarballSha256": "acddcfa6288461b2578eabfbf0889449eda387881b98b589b08d6b6dfc96d89c",
-    "workflowBundleSha256": "848d3623e1960c521dcc6107ce297cfe2b2b37063176a9f6eaae49f4de70bf10",
+    "candidateHead": "64d757fba408101fb391e7d41e79d92023d90e42",
+    "workflowTarballSha256": "5262563674f9db1138310f1479e629881d6b6ca1406ca974871cc798f04d9209",
+    "workflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "generatedAt": "2026-12-21T08:51:02.346Z",
+  "generatedAt": "2026-12-22T03:39:44.208Z",
   "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
   "steps": [
     {
@@ -39,12 +39,12 @@
       "name": "advance-4"
     }
   ],
-  "runId": "b7145dda-a8ec-4baf-87e0-3e1d71c037ff",
+  "runId": "dfe7b8ff-e81c-41fa-bd60-c7a93c9eeb00",
   "state": {
     "version": 1,
-    "id": "b7145dda-a8ec-4baf-87e0-3e1d71c037ff",
+    "id": "dfe7b8ff-e81c-41fa-bd60-c7a93c9eeb00",
     "sessionId": "h7-managed-investigation",
-    "revision": 6,
+    "revision": 12,
     "status": "completed",
     "mode": "plan",
     "risk": "standard",
@@ -59,20 +59,56 @@
     "tasks": [],
     "approvals": [],
     "evidenceIds": [
-      "266500299e70f0126840ddd4566522cb7982fcb2a53cf7f54ccc3b41816f69e6"
+      "c5a36fe0bbd83f2abc3f03bb63fac10c3c178e3486164faf74a2d2b93b2fb760"
     ],
-    "intents": [],
-    "receipts": [],
+    "intents": [
+      {
+        "operationId": "host-task-9f0ef6a3-9254-4c0e-9078-5a31b9b25f3c",
+        "kind": "delegate",
+        "requested": 1,
+        "members": 1,
+        "disposition": "settled"
+      },
+      {
+        "operationId": "host-task-8f492b89-2fb0-4af0-bf69-232744531a3f",
+        "kind": "delegate",
+        "requested": 1,
+        "members": 1,
+        "disposition": "settled"
+      }
+    ],
+    "receipts": [
+      {
+        "operationId": "host-task-9f0ef6a3-9254-4c0e-9078-5a31b9b25f3c",
+        "requestDigest": "41c9016356765934b06c7d100bd71462bff8d726eaa4e60d09e5b473bedf0519",
+        "members": [
+          {
+            "index": 0,
+            "runId": "db05aad0-e96d-5561-b5ef-a55b05502ae5",
+            "attemptId": "42d32385-9344-5c48-91fd-a8dcba717c00"
+          }
+        ]
+      },
+      {
+        "operationId": "host-task-8f492b89-2fb0-4af0-bf69-232744531a3f",
+        "requestDigest": "f042aeee76b55c182ea7594a56afe06e440ccbec1e8d7b3ca79da33efd1acb95",
+        "members": [
+          {
+            "index": 0,
+            "runId": "7ef9de73-e6df-53db-9b54-339ba289b885",
+            "attemptId": "59f40019-95da-51e5-8ee0-d05b5190334d"
+          }
+        ]
+      }
+    ],
     "maxAgentAttempts": 64,
     "budget": {
-      "admitted": 0,
+      "admitted": 2,
       "reserved": 0
     }
   },
   "artifacts": [
-    "1-266500299e70f0126840ddd4566522cb7982fcb2a53cf7f54ccc3b41816f69e6.md",
-    "1-fe5554ea652cf370f49eee81174cbfd3310527b0fde8c0cd3b5149991e6e1b85.md",
-    "2-266500299e70f0126840ddd4566522cb7982fcb2a53cf7f54ccc3b41816f69e6.md"
+    "1-c5a36fe0bbd83f2abc3f03bb63fac10c3c178e3486164faf74a2d2b93b2fb760.md"
   ],
   "checks": {
     "runCreated": true,
@@ -82,5 +118,5 @@
     "synthesizeReviewed": true
   },
   "allPassed": true,
-  "stderr": "Warning: No project session found with id 'h7-managed-investigation'; creating a new session with that id.\n[workflow-block] bash workflow plan phase only allows read-only tools; bash is blocked\n"
+  "stderr": "Warning: No project session found with id 'h7-managed-investigation'; creating a new session with that id.\n"
 }

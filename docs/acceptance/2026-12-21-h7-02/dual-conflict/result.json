@@ -1,15 +1,15 @@
 {
   "binding": {
-    "candidateHead": "675a641165de57a173a3c4e7a5371dc7ca2435b1",
-    "workflowTarballSha256": "acddcfa6288461b2578eabfbf0889449eda387881b98b589b08d6b6dfc96d89c",
-    "workflowBundleSha256": "848d3623e1960c521dcc6107ce297cfe2b2b37063176a9f6eaae49f4de70bf10",
+    "candidateHead": "64d757fba408101fb391e7d41e79d92023d90e42",
+    "workflowTarballSha256": "5262563674f9db1138310f1479e629881d6b6ca1406ca974871cc798f04d9209",
+    "workflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true,
-    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-dual-candidate-Fbe5Gh/package/bundle/index.js",
-    "loadedWorkflowBundleSha256": "848d3623e1960c521dcc6107ce297cfe2b2b37063176a9f6eaae49f4de70bf10"
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-dual-candidate-3XAoJw/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e"
   },
-  "generatedAt": "2026-12-22T01:37:19.127Z",
+  "generatedAt": "2026-12-22T02:58:59.791Z",
   "artifact": "# Migration Plan\n\n1. Stop all workers.\n2. Run the schema migration directly against production.\n3. Restart workers.\n\nRollback: rerun the migration in reverse order.\n",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
   "primary": {
@@ -40,20 +40,20 @@
   "independent": {
     "model": "openai-codex/gpt-6.1-sol",
     "role": "independent",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production migration, verification, and reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified. Reversing migration steps may not recover deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal or assessment of migration duration, locking, and compatibility is specified before production execution.\"},{\"severity\":\"high\",\"message\":\"Stopping workers alone does not ensure all database writers are quiesced or in-flight jobs have drained.\"},{\"severity\":\"high\",\"message\":\"No success checks or restart gates are defined to prevent workers from resuming against an incomplete or invalid schema.\"},{\"severity\":\"medium\",\"message\":\"The plan lacks a maintenance window, execution owner, monitoring, and explicit failure or rollback criteria.\"}]}",
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production migration and a reliable rollback strategy.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No pre-production validation, migration review, or compatibility checks are specified.\"},{\"severity\":\"high\",\"message\":\"No verified backup or tested restore procedure is required before modifying production.\"},{\"severity\":\"high\",\"message\":\"Reversing migration steps does not guarantee rollback, especially for destructive or irreversible data changes. Define and test an explicit recovery procedure.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are stopped or in-flight transactions have drained.\"},{\"severity\":\"medium\",\"message\":\"No post-migration integrity checks, restart criteria, monitoring, or failure thresholds are defined.\"},{\"severity\":\"medium\",\"message\":\"No maintenance window, downtime estimate, or controls for migration locks and timeouts are specified.\"}]}",
     "usage": {
       "input": 562,
-      "output": 167,
+      "output": 180,
       "cacheRead": 0,
       "cacheWrite": 0,
       "reasoning": 0,
-      "totalTokens": 729,
+      "totalTokens": 742,
       "cost": {
         "input": 0.001124,
-        "output": 0.00167,
+        "output": 0.0018,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "total": 0.002794,
+        "total": 0.002924,
         "totalFromProvider": false
       }
     },

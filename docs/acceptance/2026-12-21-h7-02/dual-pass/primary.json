@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is too risky to run against production: it lacks safeguards, validation, and a reliable rollback strategy.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"Running the migration directly against production without a tested backup or recovery plan risks irreversible data loss.\"},{\"severity\":\"high\",\"message\":\"Stopping workers without draining in-flight work or verifying they are stopped can cause failed or partially processed jobs.\"},{\"severity\":\"high\",\"message\":\"The plan omits preflight checks, staging validation, and post-migration verification.\"},{\"severity\":\"high\",\"message\":\"Reversing the migration may not restore dropped or transformed data; rollback needs to be explicitly designed and tested.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is too risky to run against production as written.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No backup or recovery procedure is specified before making production schema changes.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers may cause downtime, and the plan does not establish that the migration is tested or safe to run directly in production.\"},{\"severity\":\"high\",\"message\":\"Rerunning a migration in reverse is not a reliable rollback; schema changes may be irreversible or lose data.\"},{\"severity\":\"medium\",\"message\":\"No preflight checks, migration verification, or post-restart health checks are specified.\"}]}",
   "usage": {
-    "input": 558,
-    "output": 184,
+    "input": 559,
+    "output": 169,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 38,
-    "totalTokens": 742,
+    "reasoning": 32,
+    "totalTokens": 728,
     "cost": {
-      "input": 0.00005580000000000001,
-      "output": 0.000092,
+      "input": 0.000055900000000000004,
+      "output": 0.0000845,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.00014780000000000001,
+      "total": 0.0001404,
       "totalFromProvider": false
     }
   },

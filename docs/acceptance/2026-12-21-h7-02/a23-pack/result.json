@@ -1,34 +1,34 @@
 {
   "version": 1,
   "schema": "h9-convergence-packed-e2e@1",
-  "generatedAt": "2026-12-21T10:15:34.812Z",
+  "generatedAt": "2026-12-22T04:30:09.134Z",
   "binding": {
-    "candidateHead": "675a641165de57a173a3c4e7a5371dc7ca2435b1",
-    "workflowTarballSha256": "acddcfa6288461b2578eabfbf0889449eda387881b98b589b08d6b6dfc96d89c",
-    "workflowBundleSha256": "848d3623e1960c521dcc6107ce297cfe2b2b37063176a9f6eaae49f4de70bf10",
+    "candidateHead": "64d757fba408101fb391e7d41e79d92023d90e42",
+    "workflowTarballSha256": "5262563674f9db1138310f1479e629881d6b6ca1406ca974871cc798f04d9209",
+    "workflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true
   },
-  "sourceCommit": "3c5929aa0caa22ee58d9902183f57c6cc52b34ce",
+  "sourceCommit": "64d757fba408101fb391e7d41e79d92023d90e42",
   "sourceDirty": false,
   "bundles": {
     "workflow": {
       "tarball": "jackice-pi-workflow-0.2.0.tgz",
-      "tarballSha256": "acddcfa6288461b2578eabfbf0889449eda387881b98b589b08d6b6dfc96d89c",
-      "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-packages-VF24zF/workflow-extract/package/bundle/index.js",
-      "sha256": "848d3623e1960c521dcc6107ce297cfe2b2b37063176a9f6eaae49f4de70bf10"
+      "tarballSha256": "5262563674f9db1138310f1479e629881d6b6ca1406ca974871cc798f04d9209",
+      "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-packages-EOrreC/workflow-extract/package/bundle/index.js",
+      "sha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e"
     },
     "subagents": {
       "tarball": "jackice-pi-subagents-0.3.15.tgz",
       "tarballSha256": "e579fef2931b266e18ea33e68136bb8ee4b3893886b40c0d1e8f7afe43ada27c",
-      "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-packages-VF24zF/subagents-extract/package/bundle/index.js",
+      "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-packages-EOrreC/subagents-extract/package/bundle/index.js",
       "sha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75"
     },
     "gate": {
       "tarball": "jackice-pi-approval-gate-0.2.3.tgz",
       "tarballSha256": "a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d",
-      "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-packages-VF24zF/gate-extract/package/index.ts",
+      "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-packages-EOrreC/gate-extract/package/index.ts",
       "sha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
     }
   },
@@ -49,7 +49,7 @@
           "status": "ready"
         }
       ],
-      "runId": "caba54f1-5977-4b46-b678-3983dc45e658",
+      "runId": "d78b701c-99ed-4493-9699-fd5168586952",
       "playbookId": "feature-standard",
       "risk": "standard",
       "files": {
@@ -65,7 +65,7 @@
       "reviewPasses": 2,
       "reviewRepairObserved": true,
       "passed": true,
-      "artifactDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-agent-standard-eObttd"
+      "artifactDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-agent-standard-4Y4AmP"
     },
     {
       "name": "complex",
@@ -92,7 +92,7 @@
           "status": "running"
         }
       ],
-      "runId": "d0aac5d7-9b2c-4277-9157-9d19767d50ed",
+      "runId": "71461b5f-ba54-4c36-8d1c-b879a80bbd0b",
       "playbookId": "feature-complex",
       "risk": "complex",
       "files": {
@@ -108,7 +108,7 @@
       "reviewPasses": 7,
       "reviewRepairObserved": false,
       "passed": true,
-      "artifactDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-agent-complex-oyvigv"
+      "artifactDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-agent-complex-MsVaIh"
     }
   ],
   "allPassed": true

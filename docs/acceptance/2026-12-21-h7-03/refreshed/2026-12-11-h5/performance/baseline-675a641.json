@@ -1,7 +1,7 @@
 {
   "version": 1,
   "schema": "h5-performance@1",
-  "generatedAt": 1797906856630,
+  "generatedAt": 1797914109015,
   "environment": {
     "node": "v25.9.0",
     "platform": "darwin",
@@ -10,14 +10,14 @@
   "metrics": [
     {
       "name": "journalAppend1000Ms",
-      "value": 3519.783041,
+      "value": 3548.167792,
       "budget": 10000,
       "pass": true,
       "unit": "ms"
     },
     {
       "name": "journalReplay1000Ms",
-      "value": 10.52712500000007,
+      "value": 6.402042000000165,
       "budget": 250,
       "pass": true,
       "unit": "ms"
@@ -31,42 +31,42 @@
     },
     {
       "name": "durableTransitionP95Ms",
-      "value": 4.051582999999937,
+      "value": 4.315624999999727,
       "budget": 50,
       "pass": true,
       "unit": "ms"
     },
     {
       "name": "workflowStartLoadMs",
-      "value": 12.586708000000272,
+      "value": 12.611582999999882,
       "budget": 500,
       "pass": true,
       "unit": "ms"
     },
     {
       "name": "reduce100TasksMs",
-      "value": 0.8337080000001151,
+      "value": 0.4642499999999927,
       "budget": 10,
       "pass": true,
       "unit": "ms"
     },
     {
       "name": "projection1000Ms",
-      "value": 3.9557089999998425,
+      "value": 2.077458000000206,
       "budget": 200,
       "pass": true,
       "unit": "ms"
     },
     {
       "name": "cycles100Ms",
-      "value": 0.06279200000017227,
+      "value": 0.036750000000211,
       "budget": 1000,
       "pass": true,
       "unit": "ms"
     },
     {
       "name": "contextSummary1000Ms",
-      "value": 0.0898133400000006,
+      "value": 0.04726249999999709,
       "budget": 200,
       "pass": true,
       "unit": "ms"
@@ -87,7 +87,7 @@
     },
     {
       "name": "rssDeltaBytes",
-      "value": 8699904,
+      "value": 8601600,
       "pass": true,
       "unit": "bytes"
     }

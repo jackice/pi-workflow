@@ -1,32 +1,32 @@
-{"ms":112,"event":"extension_load","pid":21422,"cwd":"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-deny-21376-1797907595974/work"}
+{"ms":112,"event":"extension_load","pid":22316,"cwd":"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-deny-22265-1797907674046/work"}
 {"ms":131,"event":"faux_registered","responses":2}
 {"ms":131,"event":"extension_ready"}
-{"ms":401,"event":"session_start","type":"session_start","reason":"startup","sessionId":"01a29ba4-c327-71aa-a01f-9fc51921c053","activeTools":["read","bash","edit","write","h0_probe_tool","h0_slow_tool","h0_fast_tool","workflow","task"]}
-{"ms":402,"event":"input","text":"Run the dangerous command.","source":"interactive"}
-{"ms":402,"event":"before_agent_start","type":"before_agent_start"}
-{"ms":404,"event":"agent_start","type":"agent_start"}
-{"ms":404,"event":"turn_start","type":"turn_start","turnIndex":0}
-{"ms":404,"event":"message_start","type":"message_start","role":"system"}
-{"ms":404,"event":"message_end","type":"message_end","role":"system"}
-{"ms":404,"event":"message_start","type":"message_start","role":"user"}
-{"ms":404,"event":"message_end","type":"message_end","role":"user"}
-{"ms":405,"event":"provider_call","call":1,"pending":2}
-{"ms":406,"event":"message_start","type":"message_start","role":"assistant"}
-{"ms":406,"event":"message_end","type":"message_end","role":"assistant"}
-{"ms":406,"event":"tool_execution_start","type":"tool_execution_start","toolName":"bash","toolCallId":"tool:1797907596106:18yhqs2087p","args":{"command":"rm -rf /tmp/h0-should-not-exist; echo H0_DANGER > /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-deny-21376-1797907595974/work/danger-marker"}}
-{"ms":407,"event":"tool_call","toolName":"bash","toolCallId":"tool:1797907596106:18yhqs2087p","input":{"command":"rm -rf /tmp/h0-should-not-exist; echo H0_DANGER > /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-deny-21376-1797907595974/work/danger-marker"}}
-{"ms":407,"event":"tool_result","toolName":"bash","toolCallId":"tool:1797907596106:18yhqs2087p","isError":true}
-{"ms":408,"event":"tool_execution_end","type":"tool_execution_end","toolName":"bash","toolCallId":"tool:1797907596106:18yhqs2087p","isError":true,"resultText":"Blocked by approval gate (deny); command was not executed."}
-{"ms":408,"event":"message_start","type":"message_start","role":"toolResult"}
-{"ms":408,"event":"message_end","type":"message_end","role":"toolResult"}
-{"ms":408,"event":"turn_end","type":"turn_end","turnIndex":0,"outcome":"completed","role":"assistant","toolResults":1}
-{"ms":408,"event":"turn_start","type":"turn_start","turnIndex":1}
-{"ms":409,"event":"provider_call","call":2,"pending":1}
-{"ms":409,"event":"message_start","type":"message_start","role":"assistant"}
-{"ms":409,"event":"message_end","type":"message_end","role":"assistant"}
-{"ms":409,"event":"turn_end","type":"turn_end","turnIndex":1,"outcome":"completed","role":"assistant","toolResults":0}
-{"ms":409,"event":"agent_end","type":"agent_end"}
-{"ms":409,"event":"agent_before_settle","type":"agent_before_settle","outcome":"completed","continue":false,"entries":0}
-{"ms":410,"event":"agent_settled","type":"agent_settled","aborted":false}
-{"ms":410,"event":"provider_calls_total","providerCalls":2}
-{"ms":410,"event":"session_shutdown","type":"session_shutdown","reason":"quit"}
+{"ms":399,"event":"session_start","type":"session_start","reason":"startup","sessionId":"01a29ba5-f41f-7181-8b87-d5149ee92078","activeTools":["read","bash","edit","write","h0_probe_tool","h0_slow_tool","h0_fast_tool","workflow","task"]}
+{"ms":400,"event":"input","text":"Run the dangerous command.","source":"interactive"}
+{"ms":400,"event":"before_agent_start","type":"before_agent_start"}
+{"ms":402,"event":"agent_start","type":"agent_start"}
+{"ms":402,"event":"turn_start","type":"turn_start","turnIndex":0}
+{"ms":402,"event":"message_start","type":"message_start","role":"system"}
+{"ms":402,"event":"message_end","type":"message_end","role":"system"}
+{"ms":402,"event":"message_start","type":"message_start","role":"user"}
+{"ms":402,"event":"message_end","type":"message_end","role":"user"}
+{"ms":403,"event":"provider_call","call":1,"pending":2}
+{"ms":404,"event":"message_start","type":"message_start","role":"assistant"}
+{"ms":404,"event":"message_end","type":"message_end","role":"assistant"}
+{"ms":405,"event":"tool_execution_start","type":"tool_execution_start","toolName":"bash","toolCallId":"tool:1797907674178:ihdqtvsmsya","args":{"command":"rm -rf /tmp/h0-should-not-exist; echo H0_DANGER > /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-deny-22265-1797907674046/work/danger-marker"}}
+{"ms":405,"event":"tool_call","toolName":"bash","toolCallId":"tool:1797907674178:ihdqtvsmsya","input":{"command":"rm -rf /tmp/h0-should-not-exist; echo H0_DANGER > /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-deny-22265-1797907674046/work/danger-marker"}}
+{"ms":406,"event":"tool_result","toolName":"bash","toolCallId":"tool:1797907674178:ihdqtvsmsya","isError":true}
+{"ms":406,"event":"tool_execution_end","type":"tool_execution_end","toolName":"bash","toolCallId":"tool:1797907674178:ihdqtvsmsya","isError":true,"resultText":"Blocked by approval gate (deny); command was not executed."}
+{"ms":406,"event":"message_start","type":"message_start","role":"toolResult"}
+{"ms":406,"event":"message_end","type":"message_end","role":"toolResult"}
+{"ms":406,"event":"turn_end","type":"turn_end","turnIndex":0,"outcome":"completed","role":"assistant","toolResults":1}
+{"ms":407,"event":"turn_start","type":"turn_start","turnIndex":1}
+{"ms":407,"event":"provider_call","call":2,"pending":1}
+{"ms":407,"event":"message_start","type":"message_start","role":"assistant"}
+{"ms":407,"event":"message_end","type":"message_end","role":"assistant"}
+{"ms":407,"event":"turn_end","type":"turn_end","turnIndex":1,"outcome":"completed","role":"assistant","toolResults":0}
+{"ms":407,"event":"agent_end","type":"agent_end"}
+{"ms":408,"event":"agent_before_settle","type":"agent_before_settle","outcome":"completed","continue":false,"entries":0}
+{"ms":408,"event":"agent_settled","type":"agent_settled","aborted":false}
+{"ms":408,"event":"provider_calls_total","providerCalls":2}
+{"ms":409,"event":"session_shutdown","type":"session_shutdown","reason":"quit"}
