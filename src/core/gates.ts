@@ -10,7 +10,21 @@ export interface GateCheckEvidence {
   readonly checkId: string;
   readonly phase: 'red' | 'green' | 'integration';
   readonly expectedExitCodes?: readonly number[] | undefined;
-  readonly accessBinding?: { readonly leaseRef: string; readonly claimRef: string; readonly ownerRef: string; readonly releaseConfirmed: boolean } | undefined;
+  readonly accessBinding?: {
+    readonly leaseRef?: string;
+    readonly claimRef?: string;
+    readonly mode?: 'managed' | 'inline-collaboration';
+    readonly ownerRef?: string;
+    readonly releaseConfirmed: boolean;
+    readonly requestId?: string;
+    readonly workspaceRef?: { readonly workspaceId: string; readonly generation: number };
+    readonly cleanupUnconfirmed?: boolean;
+    readonly checkExecutionId?: string;
+    readonly operationIds?: { readonly acquire: string; readonly spawn: string; readonly release: string };
+    readonly authorizationRef?: string;
+    readonly executionIdentityDigest?: string;
+    readonly controllerGeneration?: number;
+  } | undefined;
   readonly endedAt?: number | undefined;
   readonly deliverableDigest?: string | undefined;
   readonly exitCode: number | null;
@@ -74,6 +88,10 @@ export interface GateContext {
   readonly unknownExecutions?: number | undefined;
   readonly declaredChecks?: number | undefined;
   readonly checkManifestDigest?: string | undefined;
+  readonly accessExpectation?: {
+    readonly workspaceRef?: { readonly workspaceId: string; readonly generation: number };
+    readonly ownerRef?: string;
+  } | undefined;
 }
 
 export interface GateResult {
@@ -87,13 +105,26 @@ const na = (gate: GateId): GateResult => ({ gate, status: 'not_applicable', reas
 const blocked = (gate: GateId, ...reasons: string[]): GateResult => ({ gate, status: 'blocked', reasons });
 const failed = (gate: GateId, ...reasons: string[]): GateResult => ({ gate, status: 'fail', reasons });
 
-function releaseConfirmed(evidence: GateCheckEvidence | undefined): boolean {
-  return evidence?.accessBinding !== undefined && evidence.accessBinding.releaseConfirmed === true;
+function releaseConfirmed(evidence: GateCheckEvidence | undefined, context?: GateContext): boolean {
+  const binding = evidence?.accessBinding;
+  if (binding === undefined || binding.releaseConfirmed !== true || binding.cleanupUnconfirmed === true) return false;
+  if (binding.claimRef === 'non-coding') return false;
+  if (binding.mode === 'inline-collaboration') {
+    if (binding.claimRef !== undefined || binding.workspaceRef !== undefined) return false;
+  } else {
+    if (typeof binding.claimRef !== 'string' || binding.claimRef.length === 0) return false;
+  }
+  const expectation = context?.accessExpectation;
+  if (expectation?.workspaceRef !== undefined) {
+    if (binding.workspaceRef?.workspaceId !== expectation.workspaceRef.workspaceId || binding.workspaceRef?.generation !== expectation.workspaceRef.generation) return false;
+  }
+  if (expectation?.ownerRef !== undefined && binding.ownerRef !== expectation.ownerRef) return false;
+  return true;
 }
 
-function checkPassed(evidence: GateCheckEvidence | undefined): boolean {
+function checkPassed(evidence: GateCheckEvidence | undefined, context?: GateContext): boolean {
   if (evidence === undefined) return false;
-  if (!releaseConfirmed(evidence)) return false;
+  if (!releaseConfirmed(evidence, context)) return false;
   if (evidence.definition?.report !== undefined) {
     return greenPassed({ cleanup: evidence.cleanup, timedOut: evidence.timedOut, signal: evidence.signal, exitCode: evidence.exitCode, stderr: '', report: evidence.report }, evidence.definition);
   }
@@ -144,13 +175,13 @@ function taskEvidenceReasons(context: GateContext): string[] | undefined {
       if (red.exitCode === 0) reasons.push(`TASK_RED_EXIT_ZERO:${task.id}`);
       if (red.assertionFailure !== true) reasons.push(`TASK_RED_NOT_ASSERTION:${task.id}`);
       if (red.cleanup !== 'confirmed') reasons.push(`TASK_RED_CLEANUP_UNKNOWN:${task.id}`);
-      if (!releaseConfirmed(red)) reasons.push(`TASK_RED_RELEASE_UNCONFIRMED:${task.id}`);
+      if (!releaseConfirmed(red, context)) reasons.push(`TASK_RED_RELEASE_UNCONFIRMED:${task.id}`);
     }
     for (const id of entry.greenEvidenceIds) {
       const green = context.checks.find((check) => check.id === id && check.phase === 'green');
       if (green === undefined) { reasons.push(`TASK_GREEN_MISSING:${task.id}`); continue; }
-      if (!releaseConfirmed(green)) reasons.push(`TASK_GREEN_RELEASE_UNCONFIRMED:${task.id}`);
-      if (!checkPassed(green)) reasons.push(`TASK_GREEN_NOT_PASSED:${task.id}`);
+      if (!releaseConfirmed(green, context)) reasons.push(`TASK_GREEN_RELEASE_UNCONFIRMED:${task.id}`);
+      if (!checkPassed(green, context)) reasons.push(`TASK_GREEN_NOT_PASSED:${task.id}`);
     }
   }
   return [...new Set(reasons)];
@@ -172,12 +203,12 @@ function regressionReasons(context: GateContext): string[] {
     if (red.exitCode === 0) reasons.push('RED_EXIT_ZERO');
     if (red.assertionFailure !== true) reasons.push('RED_NOT_ASSERTION');
     if (red.cleanup !== 'confirmed') reasons.push('RED_CLEANUP_UNKNOWN');
-    if (!releaseConfirmed(red)) reasons.push('RED_RELEASE_UNCONFIRMED');
+    if (!releaseConfirmed(red, context)) reasons.push('RED_RELEASE_UNCONFIRMED');
   }
   if (green === undefined) reasons.push('GREEN_MISSING');
   else {
-    if (!releaseConfirmed(green)) reasons.push('GREEN_RELEASE_UNCONFIRMED');
-    if (!checkPassed(green)) reasons.push('GREEN_NOT_PASSED');
+    if (!releaseConfirmed(green, context)) reasons.push('GREEN_RELEASE_UNCONFIRMED');
+    if (!checkPassed(green, context)) reasons.push('GREEN_NOT_PASSED');
   }
   if (context.regression === undefined) reasons.push('REGRESSION_BINDING_MISSING');
   else {
@@ -250,7 +281,7 @@ export function evaluateGate(gate: GateId, context: GateContext): GateResult {
       if (context.run.mode === 'writing') {
         const integrations = context.integrations ?? (context.integration === undefined ? [] : [context.integration]);
         if (integrations.length === 0) return blocked('G5', 'INTEGRATION_MISSING');
-        if (!integrations.every((check) => checkPassed(check) && check.accessBinding?.releaseConfirmed === true)) return blocked('G5', 'INTEGRATION_NOT_PASSED');
+        if (!integrations.every((check) => checkPassed(check, context) && releaseConfirmed(check, context))) return blocked('G5', 'INTEGRATION_NOT_PASSED');
         if (context.deliverable === undefined) return blocked('G5', 'DELIVERABLE_MISSING');
         if (!integrations.every((check) => check.deliverableDigest === context.deliverable?.digest)) return blocked('G5', 'INTEGRATION_DELIVERABLE_MISMATCH');
         if (context.deliverable.state !== 'reviewed' && context.deliverable.state !== 'approved') return blocked('G5', 'DELIVERABLE_NOT_REVIEWED');
@@ -273,7 +304,7 @@ export function evaluateGate(gate: GateId, context: GateContext): GateResult {
       if (tasks.length === 0) reasons.push('TASKS_MISSING');
       if (tasks.some((task) => task.status !== 'done')) reasons.push('TASKS_NOT_DONE');
       const integrations = context.integrations ?? (context.integration === undefined ? [] : [context.integration]);
-      if (integrations.length === 0 || integrations.some((check) => !checkPassed(check))) reasons.push('INTEGRATION_NOT_PASSED');
+      if (integrations.length === 0 || integrations.some((check) => !checkPassed(check, context))) reasons.push('INTEGRATION_NOT_PASSED');
       const reviewReasons = reviewValid(context.review, 'code');
       reasons.push(...reviewReasons);
       if (context.run.risk === 'complex') {

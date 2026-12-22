@@ -34,6 +34,7 @@ export interface HostTaskOutcome {
   readonly isError: boolean;
   readonly text: string;
   readonly ref?: { readonly runId: string; readonly attemptId: string };
+  readonly state?: string;
   readonly cleanup: 'confirmed' | 'unknown';
 }
 

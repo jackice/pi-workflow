@@ -14,7 +14,7 @@ import { runCommandPlan, type CommandPlanResult, type PlanDelegationPort, type P
 import { evaluateGate, evaluateGates, type GateCheckEvidence, type GateContext } from '../core/gates.ts';
 import { runCheck, type CheckRunEvidence } from '../evidence/check-runner.ts';
 import { greenPassed, redAssertionObserved } from '../evidence/check-report.ts';
-import { recoverManagedCheckLease, runManagedCheck, type ManagedCheckBinding } from '../execution/managed-check.ts';
+import { recoverManagedCheckLease, runManagedCheck, type ManagedCheckBinding, type ManagedCheckClaimPort } from '../execution/managed-check.ts';
 import { leftoverClaimReason } from '../execution/claim-guard.ts';
 import { validateCheckDefinition, type CheckDefinition } from '../evidence/check.ts';
 import type { GateClient } from './gate.ts';
@@ -38,6 +38,8 @@ import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { captureGitBaseline } from '../evidence/scope.ts';
 import { runCodingTaskLoop } from './coding-loop.ts';
 import { createProductionEvidence } from './production-evidence.ts';
+import { verifyReviewPackage } from '../evidence/review-package.ts';
+import { verifyRegressionBinding, type RegressionBinding } from '../evidence/regression.ts';
 
 const READ_ONLY_TOOLS: readonly string[] = ['read', 'grep', 'find', 'glob', 'ls', 'web_search'];
 const NATIVE_WRITE_TOOLS: readonly string[] = ['write', 'edit', 'bash'];
@@ -45,6 +47,30 @@ const READ_ONLY_TASK_AGENTS: readonly string[] = ['oracle', 'reviewer', 'evidenc
 const READ_ONLY_TASK_TOOLS: readonly string[] = ['read', 'grep', 'find', 'ls'];
 
 /** 读取实际 Agent 定义（若存在），只接受仅声明只读工具的角色；内置角色无覆盖文件时保持只读。 */
+function normalizeScopePath(value: string): string | undefined {
+  const raw = value.trim();
+  if (raw.length === 0 || raw.includes('\0') || path.isAbsolute(raw)) return undefined;
+  const normalized = path.posix.normalize(raw.replace(/\\/gu, '/')).replace(/^\.\//u, '');
+  if (normalized === '..' || normalized.startsWith('../') || normalized.includes('/../')) return undefined;
+  return normalized;
+}
+
+function scopePathAllowed(owned: string, allowed: readonly string[]): boolean {
+  const normalized = normalizeScopePath(owned);
+  if (normalized === undefined) return false;
+  for (const pattern of allowed) {
+    const rule = normalizeScopePath(pattern);
+    if (rule === undefined) continue;
+    if (rule === '**' || rule === normalized) return true;
+    if (rule.endsWith('/**')) {
+      const prefix: string = rule.slice(0, -3).replace(/\/$/u, '');
+      if (normalized === prefix || normalized.startsWith(`${prefix}/`)) return true;
+    }
+    if (rule.endsWith('/*') && normalized.startsWith(`${rule.slice(0, -2)}/`) && !normalized.slice(rule.length - 1).includes('/')) return true;
+  }
+  return false;
+}
+
 function readOnlyTaskAgent(agentDir: string, cwd: string | undefined, agent: string): boolean {
   if (!READ_ONLY_TASK_AGENTS.includes(agent)) return false;
   const candidates = [path.join(agentDir, 'agents', `${agent}.md`), ...(cwd === undefined ? [] : [path.join(cwd, '.pi', 'agents', `${agent}.md`)])];
@@ -77,11 +103,17 @@ function readCheckDefinitions(agentDir: string): Readonly<Record<string, CheckDe
   return result;
 }
 
-function codingManifestDigest(agentDir: string, tasks: readonly EngineeringTask[]): { checksDigest: string; tasksDigest: string; manifestDigest: string } {
-  const checksDigest = readCheckManifestDigest(agentDir);
-  const tasksDigest = createHash('sha256').update(JSON.stringify(tasks.map((task) => ({ id: task.id, checkIds: task.checkIds, ownedPaths: task.ownedPaths, dependencies: task.dependencies, acceptance: task.acceptance })))).digest('hex');
-  const manifestDigest = createHash('sha256').update(JSON.stringify({ checksDigest, tasksDigest })).digest('hex');
-  return { checksDigest, tasksDigest, manifestDigest };
+function codingManifestDigest(agentDir: string, tasks: readonly EngineeringTask[], dependencyDigests: Readonly<Record<string, string>> = {}): { content: string; manifestDigest: string; dependencyDigests: Readonly<Record<string, string>> } {
+  let definitions: Readonly<Record<string, CheckDefinition>> = {};
+  try { definitions = readCheckDefinitions(agentDir); } catch { definitions = {}; }
+  const manifest = {
+    version: 1,
+    tasks: tasks.map((task) => ({ id: task.id, title: task.title, briefRef: task.briefRef, briefDigest: task.briefDigest, acceptance: [...task.acceptance], dependencies: [...task.dependencies], ownedPaths: [...task.ownedPaths], checkIds: [...task.checkIds] })),
+    checks: tasks.flatMap((task) => task.checkIds.map((checkId) => ({ taskId: task.id, checkId, definition: definitions[checkId] ?? null }))),
+    dependencies: dependencyDigests,
+  };
+  const content = JSON.stringify(manifest, null, 2);
+  return { content, manifestDigest: createHash('sha256').update(content).digest('hex'), dependencyDigests };
 }
 
 function readCheckManifestDigest(agentDir: string): string {
@@ -106,6 +138,7 @@ async function executeHostCheck(input: {
   runDir: string;
   gate?: { tryAcquire(input: { ownerRef: string; requestId: string }): Promise<{ granted: boolean; leaseId?: string; token?: string; reason?: string }>; release(input: { leaseId: string; token: string }): Promise<unknown> } | undefined;
   ownerRef: string;
+  claim?: ManagedCheckClaimPort;
   deliverableDigest?: string;
 }): Promise<CheckRunEvidence> {
   const gate = input.gate;
@@ -119,12 +152,11 @@ async function executeHostCheck(input: {
     },
     async release(value: { leaseId: string; token: string }) { return await gate.release(value); },
   };
-  const claim = { async acquire() { return { claimRef: 'non-coding', token: 'non-coding' }; }, async release() { return undefined; } };
   return await runManagedCheck({
     definition: input.definition,
     root: input.root,
     lease,
-    claim,
+    ...(input.claim === undefined ? {} : { claim: input.claim }),
     spawn: ({ definition, root }) => runCheck({ definition, root }),
     persistPending: async (pending, binding) => {
       writePendingRecord(path.join(input.runDir, 'check-evidence'), input.ownerRef, pending, binding);
@@ -135,7 +167,7 @@ async function executeHostCheck(input: {
     persist: async (evidence, binding) => {
       const dir = path.join(input.runDir, 'check-evidence');
       mkdirSync(dir, { recursive: true });
-      atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify({ ...evidence, definition: input.definition, accessBinding: { leaseRef: binding.leaseId, claimRef: binding.claimRef, ownerRef: input.ownerRef, releaseConfirmed: binding.releaseConfirmed, ...(binding.pendingId === undefined ? {} : { pendingId: binding.pendingId }), ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }), ...(binding.cleanupUnconfirmed === true ? { cleanupUnconfirmed: true } : {}) }, ...(input.deliverableDigest === undefined ? {} : { deliverableDigest: input.deliverableDigest }) }, null, 2)}\n`);
+      atomicWriteFile(path.join(dir, `${evidence.id}.json`), `${JSON.stringify({ ...evidence, definition: input.definition, accessBinding: { leaseRef: binding.leaseId, ...(binding.claimRef === undefined ? {} : { claimRef: binding.claimRef }), mode: binding.mode ?? (binding.claimRef === undefined ? 'inline-collaboration' : 'managed'), ownerRef: input.ownerRef, releaseConfirmed: binding.releaseConfirmed, ...(binding.pendingId === undefined ? {} : { pendingId: binding.pendingId }), ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }), ...(binding.cleanupUnconfirmed === true ? { cleanupUnconfirmed: true } : {}) }, ...(input.deliverableDigest === undefined ? {} : { deliverableDigest: input.deliverableDigest }) }, null, 2)}\n`);
       if (binding.pendingId !== undefined && binding.releaseConfirmed && binding.cleanupUnconfirmed !== true) rmSync(path.join(dir, `pending-${binding.pendingId}.json`), { force: true });
     },
   });
@@ -148,8 +180,8 @@ function gatePhase(definition: CheckRunEvidence & { readonly definition?: CheckD
 function readGateChecks(runDir: string): GateCheckEvidence[] {
   const dir = path.join(runDir, 'check-evidence');
   if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter((name) => name.endsWith('.json')).map((name) => {
-    return JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as CheckRunEvidence & { readonly definition?: CheckDefinition; readonly accessBinding?: { readonly leaseRef: string; readonly claimRef: string; readonly ownerRef: string; readonly releaseConfirmed: boolean; readonly requestId?: string; readonly workspaceRef?: { readonly workspaceId: string; readonly generation: number }; readonly cleanupUnconfirmed?: boolean }; readonly deliverableDigest?: string };
+  return readdirSync(dir).filter((name) => name.endsWith('.json') && !name.startsWith('pending-')).map((name) => {
+    return JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as CheckRunEvidence & { readonly definition?: CheckDefinition; readonly accessBinding?: { readonly leaseRef: string; readonly claimRef?: string; readonly mode?: 'managed' | 'inline-collaboration'; readonly ownerRef: string; readonly releaseConfirmed: boolean; readonly requestId?: string; readonly workspaceRef?: { readonly workspaceId: string; readonly generation: number }; readonly cleanupUnconfirmed?: boolean }; readonly deliverableDigest?: string };
   }).sort((left, right) => left.endedAt - right.endedAt).map((raw) => ({
     id: raw.id,
     checkId: raw.checkId,
@@ -169,7 +201,7 @@ function readGateChecks(runDir: string): GateCheckEvidence[] {
 }
 function writePendingRecord(dir: string, ownerRef: string, pending: { pendingId: string; checkId: string }, binding: ManagedCheckBinding): void {
   mkdirSync(dir, { recursive: true });
-  atomicWriteFile(path.join(dir, `pending-${pending.pendingId}.json`), `${JSON.stringify({ id: pending.pendingId, checkId: pending.checkId, pending: true, accessBinding: { leaseRef: binding.leaseId, claimRef: binding.claimRef, ownerRef, releaseConfirmed: false, pendingId: pending.pendingId, ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }) } }, null, 2)}\n`);
+  atomicWriteFile(path.join(dir, `pending-${pending.pendingId}.json`), `${JSON.stringify({ id: pending.pendingId, checkId: pending.checkId, pending: true, accessBinding: { leaseRef: binding.leaseId, ...(binding.claimRef === undefined ? {} : { claimRef: binding.claimRef }), mode: binding.mode ?? (binding.claimRef === undefined ? 'inline-collaboration' : 'managed'), ownerRef, releaseConfirmed: false, pendingId: pending.pendingId, ...(binding.requestId === undefined ? {} : { requestId: binding.requestId }), ...(binding.workspaceRef === undefined ? {} : { workspaceRef: binding.workspaceRef }) } }, null, 2)}\n`);
 }
 function finalizePendingRecord(dir: string, pendingId: string, cleanupConfirmed: boolean, releaseConfirmed: boolean): void {
   const pendingFile = path.join(dir, `pending-${pendingId}.json`);
@@ -313,6 +345,9 @@ export interface WorkflowHostState {
   scopeAuthorized?: boolean | undefined;
   scopeRequired?: boolean | undefined;
   scopeDigest?: string | undefined;
+  scopeAllowedPaths?: readonly string[] | undefined;
+  scopeRoot?: string | undefined;
+  scopeBaselineDigest?: string | undefined;
   selection?: SelectionPolicy | undefined;
   explicitSelection?: string | undefined;
   enabled?: boolean | undefined;
@@ -507,12 +542,62 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       loadDrafts(runDir);
       state.approvals = state.approvalStore.list(run.id).filter((record) => record.status === 'approved').map((record) => ({ kind: record.kind as GateApproval['kind'], targetDigest: record.targetDigest }));
       const scopeApproval = state.approvalStore.list(run.id).find((record) => record.kind === 'scope' && record.status === 'approved');
-      state.scopeAuthorized = scopeApproval !== undefined;
+      const scopeAuthorization = (() => {
+        try {
+          return JSON.parse(readFileSync(path.join(runDir, 'scope-authorization.json'), 'utf8')) as { runId?: unknown; digest?: unknown; canonicalRoot?: unknown; allowedPaths?: unknown; baselineDigest?: unknown };
+        } catch { return undefined; }
+      })();
+      const scopeValid = scopeApproval !== undefined && scopeAuthorization?.runId === run.id && scopeAuthorization?.digest === scopeApproval.targetDigest
+        && typeof scopeAuthorization?.canonicalRoot === 'string' && Array.isArray(scopeAuthorization?.allowedPaths) && scopeAuthorization.allowedPaths.every((value) => typeof value === 'string')
+        && typeof scopeAuthorization?.baselineDigest === 'string';
+      state.scopeAuthorized = scopeValid;
       state.scopeRequired = run.mode === 'coding' || run.mode === 'writing';
-      state.scopeDigest = scopeApproval?.targetDigest;
+      state.scopeDigest = scopeValid ? scopeApproval?.targetDigest : undefined;
+      state.scopeAllowedPaths = scopeValid ? scopeAuthorization?.allowedPaths as string[] : undefined;
+      state.scopeRoot = scopeValid ? scopeAuthorization?.canonicalRoot as string : undefined;
+      state.scopeBaselineDigest = scopeValid ? scopeAuthorization?.baselineDigest as string : undefined;
       const planFile = path.join(runDir, 'plan-result.json');
       if (existsSync(planFile)) {
         try { state.planResult = JSON.parse(readFileSync(planFile, 'utf8')) as CommandPlanResult; } catch { /* ignore malformed presentation cache */ }
+      }
+      if (run.status === 'finalizing') {
+        void (async () => {
+          try {
+            if (state.runtimeAttach !== undefined) await state.runtimeAttach;
+            if (state.store !== store) return;
+            const workspace = state.runtime?.workspace;
+            if (workspace === undefined || deps.runtime === undefined) { state.reconcileRequired = true; return; }
+            const requestFile = path.join(runDir, 'finalize-request.json');
+            if (!existsSync(requestFile)) { state.reconcileRequired = true; return; }
+            const request = JSON.parse(readFileSync(requestFile, 'utf8')) as { runId?: unknown; report?: unknown };
+            if (request.runId !== run.id || request.report === null || typeof request.report !== 'object') { state.reconcileRequired = true; return; }
+            const receipt = await finalizeManaged({
+              runDir,
+              report: request.report as Parameters<typeof finalizeManaged>[0]['report'],
+              ports: {
+                async retainWorkspace(inputRef) {
+                  const closed = await deps.runtime?.closeWorkspace({ operationId: `final-retain-${run.id}`, ref: inputRef });
+                  if (closed?.state !== 'closed' || closed.workspaceId !== inputRef.workspaceId || closed.generation !== inputRef.generation) return { state: 'unknown' as const };
+                  return { state: 'closed' as const };
+                },
+                async closeOwner() {
+                  const closed = await deps.runtime?.closeOwner({ ownerRef: state.runtime?.ownerRef ?? run.sessionId, token: state.runtime?.owner.token ?? '' });
+                  if (closed?.state !== 'closed') throw new Error('OWNER_CLOSE_UNCONFIRMED');
+                  return { state: 'closed' as const };
+                },
+              },
+            });
+            if (!receipt.retained || !receipt.ownerClosed) { state.reconcileRequired = true; return; }
+            if (state.store !== store) return;
+            apply({ type: 'FINALIZE_COMPLETE', receiptDigest: receipt.report.digest }, ctx);
+            state.runtime = undefined;
+            state.runtimeRestoreRequired = false;
+            rmSync(path.join(runDir, 'runtime.json'), { force: true });
+            render(ctx);
+          } catch {
+            if (state.store === store) state.reconcileRequired = true;
+          }
+        })();
       }
       render(ctx);
       return;
@@ -612,7 +697,9 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       if (!roots.every((root) => readOnlyTaskAgent(deps.agentDir, root, agent))) throw new Error(`READ_ONLY_ROLE_CONFIG_INVALID:${agent}`);
     }
     hostTaskDepth += 1;
+    const operationId = `host-task-${randomUUID()}`;
     try {
+    apply({ type: 'DISPATCH', operationId, members: 1, requested: 1 }, ctx);
     const run = async () => ctx.executeTool!('task', {
       action: 'run', goal: task.slice(0, 1024), mode: 'foreground', tasks: [{ agent, task, name }],
       ...(state.runtime?.workspace === undefined ? {} : { workspaceRef: { ...state.runtime.workspace.ref } }),
@@ -628,13 +715,18 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     const reference = first?.ref;
     const agentOutput = first?.outcome?.result?.output;
     const textContent = typeof agentOutput === 'string' ? agentOutput : (outcome.result?.content ?? []).filter((part) => part.type === 'text' && typeof part.text === 'string').map((part) => part.text).join('');
+    if (typeof reference?.runId === 'string' && typeof reference?.attemptId === 'string') {
+      apply({ type: 'BIND_RECEIPT', operationId, requestDigest: createHash('sha256').update(JSON.stringify({ agent, task, name })).digest('hex'), members: [{ index: 0, runId: reference.runId, attemptId: reference.attemptId }] }, ctx);
+    }
     return {
       isError: outcome.isError,
       text: textContent,
       ...(typeof reference?.runId === 'string' && typeof reference?.attemptId === 'string' ? { ref: { runId: reference.runId, attemptId: reference.attemptId } } : {}),
+      ...(typeof first?.outcome?.result?.state === 'string' ? { state: first.outcome.result.state } : {}),
       cleanup: first?.outcome?.result?.cleanup === 'confirmed' ? 'confirmed' : 'unknown',
     };
     } finally {
+      try { apply({ type: 'SETTLE', operationId }, ctx); } catch { /* 已绑定或失败后保持可对账 */ }
       hostTaskDepth -= 1;
     }
   };
@@ -729,6 +821,9 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     state.scopeAuthorized = false;
     state.scopeRequired = mode === 'coding' || mode === 'writing';
     state.scopeDigest = undefined;
+    state.scopeAllowedPaths = undefined;
+    state.scopeRoot = undefined;
+    state.scopeBaselineDigest = undefined;
     state.consumedHandoff = undefined;
     render(ctx);
     return started.run;
@@ -944,7 +1039,20 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           const decided = state.approvalStore.decide({ requestId: record.requestId, decision, expected: record, source: 'native-confirm' });
           if (decided.status === 'approved') {
             state.approvals.push({ kind: record.kind as GateApproval['kind'], targetDigest: record.targetDigest });
-            if (record.kind === 'scope') { state.scopeAuthorized = true; state.scopeDigest = record.targetDigest; }
+            if (record.kind === 'scope') {
+              const scopeFile = path.join(state.controller?.runDir ?? deps.agentDir, 'scope-authorization.json');
+              let scopeAuthorization: { runId?: unknown; digest?: unknown; canonicalRoot?: unknown; allowedPaths?: unknown; baselineDigest?: unknown } | undefined;
+              try { scopeAuthorization = JSON.parse(readFileSync(scopeFile, 'utf8')) as typeof scopeAuthorization; } catch { scopeAuthorization = undefined; }
+              if (scopeAuthorization?.runId !== run.id || scopeAuthorization?.digest !== record.targetDigest || typeof scopeAuthorization?.canonicalRoot !== 'string'
+                || !Array.isArray(scopeAuthorization?.allowedPaths) || !scopeAuthorization.allowedPaths.every((value) => typeof value === 'string') || typeof scopeAuthorization?.baselineDigest !== 'string') {
+                throw new Error('SCOPE_AUTHORIZATION_INVALID');
+              }
+              state.scopeAuthorized = true;
+              state.scopeDigest = record.targetDigest;
+              state.scopeAllowedPaths = scopeAuthorization.allowedPaths as string[];
+              state.scopeRoot = scopeAuthorization.canonicalRoot;
+              state.scopeBaselineDigest = scopeAuthorization.baselineDigest;
+            }
             if (record.kind === 'draft' && state.drafts !== undefined) {
               const artifact = state.drafts.list().filter((entry) => entry.id.startsWith(`${run.id}:`) && entry.digest === record.targetDigest).at(-1);
               if (artifact !== undefined) {
@@ -1018,6 +1126,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         step: { type: 'string' },
         kind: { type: 'string' },
         content: { type: 'string' },
+        paths: { type: 'array' },
         artifactId: { type: 'string' },
         reviewer: { type: 'string', enum: ['primary', 'independent'] },
         data: { type: 'object' },
@@ -1059,29 +1168,66 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
             || !Array.isArray(entry.checkIds) || !entry.checkIds.every((value) => typeof value === 'string')) return text('invalid task fields', null, true);
           tasks.push({ id: entry.id, title: entry.title, briefRef: entry.briefRef, briefDigest: entry.briefDigest, acceptance: entry.acceptance as string[], dependencies: entry.dependencies as string[], ownedPaths: entry.ownedPaths as string[], checkIds: entry.checkIds as string[], status: 'pending', round: 1, evidenceIds: [] });
         }
+        if (run.mode === 'coding' && state.scopeRequired !== false) {
+          if (state.scopeAllowedPaths === undefined || state.scopeAllowedPaths.length === 0) return text('SCOPE_AUTHORIZATION_REQUIRED: submit structured scope before tasks', null, true);
+          for (const task of tasks) {
+            for (const owned of task.ownedPaths) {
+              if (!scopePathAllowed(owned, state.scopeAllowedPaths)) return text(`TASK_PATH_OUT_OF_SCOPE:${task.id}:${owned}`, null, true);
+            }
+          }
+        }
         let updated;
         try { updated = apply({ type: 'SET_TASKS', tasks }, ctx); } catch (error) { return text(error instanceof Error ? error.message : String(error), null, true); }
         if (run.risk === 'complex' && state.approvalStore !== undefined && state.controller !== undefined) {
-          const { checksDigest, tasksDigest, manifestDigest } = codingManifestDigest(deps.agentDir, tasks);
           const records = state.approvalStore.list(run.id);
+          const dependencyDigests = Object.fromEntries(records.filter((record) => record.status === 'approved' && (record.kind === 'spec' || record.kind === 'plan' || record.kind === 'scope')).map((record) => [record.kind, record.targetDigest]));
+          const { content, manifestDigest } = codingManifestDigest(deps.agentDir, tasks, dependencyDigests);
           const approved = records.some((record) => record.kind === 'check-manifest' && record.targetDigest === manifestDigest && record.status === 'approved');
           const pending = records.some((record) => record.kind === 'check-manifest' && record.targetDigest === manifestDigest && record.status === 'pending');
           if (!approved && !pending) {
-            state.approvalStore.request({ kind: 'check-manifest', runId: run.id, sessionId: state.sessionId ?? 'unknown-session', generation: state.generation, revision: updated.revision, targetDigest: manifestDigest, content: JSON.stringify({ checksDigest, tasksDigest }), dependencyDigests: {} });
+            state.approvalStore.request({ kind: 'check-manifest', runId: run.id, sessionId: state.sessionId ?? 'unknown-session', generation: state.generation, revision: updated.revision, targetDigest: manifestDigest, content, dependencyDigests });
           }
         }
         return text(JSON.stringify({ status: 'tasks_recorded', count: tasks.length, taskIds: tasks.map((task) => task.id) }, null, 2), tasks);
       }
       if (action === 'submit_scope') {
         if (state.approvalStore === undefined) return text('approvals are unavailable', null, true);
-        const content = typeof params.content === 'string' && params.content.trim().length > 0 ? params.content : JSON.stringify({ goal: run.goal, cwd: ctx.cwd, playbookId: run.playbookId });
-        if (Buffer.byteLength(content, 'utf8') > 256 * 1024) return text('scope exceeds 256KiB', null, true);
+        const rawContent = typeof params.content === 'string' && params.content.trim().length > 0 ? params.content : JSON.stringify({ goal: run.goal, cwd: ctx.cwd, playbookId: run.playbookId });
+        if (Buffer.byteLength(rawContent, 'utf8') > 256 * 1024) return text('scope exceeds 256KiB', null, true);
+        let rawPaths: unknown = Array.isArray(params.paths) ? params.paths : undefined;
+        if (rawPaths === undefined) {
+          try {
+            const parsed = JSON.parse(rawContent) as { paths?: unknown; allowedPaths?: unknown };
+            rawPaths = Array.isArray(parsed.paths) ? parsed.paths : parsed.allowedPaths;
+          } catch { /* free-form scope text */ }
+        }
+        const mappedPaths = Array.isArray(rawPaths) ? rawPaths.filter((value): value is string => typeof value === 'string').map(normalizeScopePath) : [];
+        if (mappedPaths.some((value) => value === undefined) || (run.mode === 'coding' && mappedPaths.length === 0)) {
+          return text('SCOPE_PATHS_REQUIRED: submit_scope must include explicit relative paths for coding runs', null, true);
+        }
+        const normalizedPaths = (mappedPaths.length === 0 ? ['**'] : mappedPaths) as string[];
+        const runDir = state.controller?.runDir ?? deps.agentDir;
+        let baselineDigest = '';
+        try { baselineDigest = String((JSON.parse(readFileSync(path.join(runDir, 'scope-baseline.json'), 'utf8')) as { digest?: unknown }).digest ?? ''); } catch { baselineDigest = ''; }
+        if (baselineDigest.length === 0) return text('SCOPE_BASELINE_MISSING', null, true);
+        let canonicalRoot: string;
+        try { canonicalRoot = realpathSync(ctx.cwd); } catch { canonicalRoot = path.resolve(ctx.cwd); }
+        const authorization = {
+          version: 1, runId: run.id, revision: run.revision, goalDigest: createHash('sha256').update(run.goal).digest('hex'),
+          risk: run.risk, playbookId: run.playbookId, canonicalRoot, allowedPaths: normalizedPaths, operations: ['read', 'write'], baselineDigest,
+        };
+        const content = JSON.stringify(authorization, null, 2);
         const digest = createHash('sha256').update(content).digest('hex');
+        atomicWriteFile(path.join(runDir, 'scope-authorization.json'), `${JSON.stringify({ ...authorization, digest }, null, 2)}\n`);
         state.scopeDigest = digest;
+        state.scopeAllowedPaths = normalizedPaths;
+        state.scopeRoot = canonicalRoot;
+        state.scopeBaselineDigest = baselineDigest;
         const record = state.approvalStore.request({ kind: 'scope', runId: run.id, sessionId: state.sessionId ?? 'unknown-session', generation: state.generation, revision: run.revision, targetDigest: digest, content, dependencyDigests: {} });
-        return text(JSON.stringify({ status: 'approval_pending', requestId: record.requestId, kind: 'scope', targetDigest: digest, displayedDigest: record.displayedDigest }, null, 2), record);
+        return text(JSON.stringify({ status: 'approval_pending', requestId: record.requestId, kind: 'scope', targetDigest: digest, displayedDigest: record.displayedDigest, allowedPaths: normalizedPaths, canonicalRoot }, null, 2), record);
       }
       if (action === 'run_check') {
+        if (state.scopeRequired === true && state.scopeAuthorized !== true) return text('SCOPE_AUTHORIZATION_REQUIRED: submit and approve scope before run_check', null, true);
         if (run.mode !== 'writing') return text('run_check is only available for writing runs', null, true);
         if (!['ready', 'running', 'waiting_approval'].includes(run.status)) return text(`run_check is unavailable in ${run.status}`, null, true);
         const checkId = typeof params.checkId === 'string' ? params.checkId : '';
@@ -1119,6 +1265,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         return text(JSON.stringify({ status: 'approval_pending', kind, approvalKind, digest, requestId: record.requestId, targetDigest: digest }, null, 2), record);
       }
       if (action === 'advance' || action === 'verify' || action === 'request_review') {
+        if (['paused', 'blocked', 'reconcile_required', 'interrupted', 'finalizing'].includes(run.status)) return text(`RUN_NOT_ACTIVE:${run.status}`, null, true);
         const stageId = run.cursor.stageId;
         const step = typeof params.step === 'string' ? params.step : action;
         const updated = apply({ type: 'REQUEST_HANDOFF', requestId: toolCallId, stageId, step }, ctx);
@@ -1260,12 +1407,16 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         return text('SDD_PREPARE_RETIRED: coding task-loop is driven by reducer/Gate stages', null, true);
       }
       if (action === 'sdd_run') {
+        if (['paused', 'blocked', 'reconcile_required', 'interrupted', 'finalizing'].includes(run.status)) return text(`RUN_NOT_ACTIVE:${run.status}`, null, true);
         const stage = state.playbook?.stages.find((entry) => entry.id === run.cursor.stageId);
         if (run.mode !== 'coding' || stage?.kind !== 'task-loop') return text('SDD_STAGE_NOT_READY: sdd_run only submits the current task-loop handoff', null, true);
         const updated = apply({ type: 'REQUEST_HANDOFF', requestId: toolCallId, stageId: run.cursor.stageId, step: 'sdd_run' }, ctx);
         return text(JSON.stringify({ status: 'handoff_pending', requestId: toolCallId, stageId: run.cursor.stageId }, null, 2), updated);
       }
       if (action === 'fanout_start') {
+        if (run.mode !== 'plan') return text('FANOUT_READ_ONLY_ONLY: fanout requires a read-only plan run', null, true);
+        const stage = state.playbook?.stages.find((entry) => entry.id === run.cursor.stageId);
+        if (stage === undefined || (stage.id !== 'collect' && stage.id !== 'synthesize')) return text('FANOUT_STAGE_NOT_ALLOWED: fanout is only allowed in read-only investigation stages', null, true);
         const data = (params.data ?? {}) as { members?: FanoutMemberSpec[]; budget?: number };
         try {
           state.fanout = FanoutRun.start({ members: data.members ?? [], budget: data.budget ?? 1 });
@@ -1275,16 +1426,31 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         }
       }
       if (action === 'fanout_dispatch') {
+        if (run.mode !== 'plan') return text('FANOUT_READ_ONLY_ONLY: fanout requires a read-only plan run', null, true);
+        const stage = state.playbook?.stages.find((entry) => entry.id === run.cursor.stageId);
+        if (stage === undefined || (stage.id !== 'collect' && stage.id !== 'synthesize')) return text('FANOUT_STAGE_NOT_ALLOWED: fanout is only allowed in read-only investigation stages', null, true);
         if (state.fanout === undefined) return text('no active fanout', null, true);
         if (ctx.executeTool === undefined) return text('FANOUT_DELEGATION_UNAVAILABLE: nested task tool required', null, true);
         const data = (params.data ?? {}) as { agent?: string };
         const agent = typeof data.agent === 'string' && data.agent.length > 0 ? data.agent : 'oracle';
+        if (!readOnlyTaskAgent(deps.agentDir, ctx.cwd, agent)) return text(`FANOUT_READ_ONLY_AGENT_REQUIRED:${agent}`, null, true);
         const results: FanoutMemberResult[] = [];
         for (const member of state.fanout.members) {
-          const outcome = await ctx.executeTool('task', {
-            action: 'run', goal: member.question, mode: 'foreground',
-            tasks: [{ agent, task: member.question }],
-          });
+          const operationId = `fanout-${member.id}-${randomUUID()}`;
+          apply({ type: 'DISPATCH', operationId, members: 1, requested: 1 }, ctx);
+          let outcome;
+          try {
+            outcome = await ctx.executeTool('task', {
+              action: 'run', goal: member.question, mode: 'foreground',
+              tasks: [{ agent, task: member.question }],
+            });
+            const memberRef = (outcome.result?.details as { items?: Array<{ ref?: { runId?: string; attemptId?: string } }> } | undefined)?.items?.[0]?.ref;
+            if (typeof memberRef?.runId === 'string' && typeof memberRef.attemptId === 'string') {
+              apply({ type: 'BIND_RECEIPT', operationId, requestDigest: createHash('sha256').update(JSON.stringify({ agent, question: member.question })).digest('hex'), members: [{ index: 0, runId: memberRef.runId, attemptId: memberRef.attemptId }] }, ctx);
+            }
+          } finally {
+            try { apply({ type: 'SETTLE', operationId }, ctx); } catch { /* 失败后保留可对账 intent */ }
+          }
           const details = outcome.result?.details as { items?: Array<{ outcome?: { result?: { state?: string; output?: string; cleanup?: string } } }> } | undefined;
           const memberOutcome = details?.items?.[0]?.outcome?.result;
           const textOutput = memberOutcome?.output ?? outcome.result?.content?.map((item) => item.text ?? '').join('\n') ?? '';
@@ -1423,14 +1589,19 @@ Available workflows: ${catalog}`,
       const autoInlineRoots = deps.autoInline?.roots ?? [];
       const real = (value: string): string => { try { return realpathSync(value); } catch { return path.resolve(value); } };
       const cwdReal = real(ctx.cwd);
-      const preauthorized = deps.autoInline?.enabled === true && (autoInlineRoots.length === 0 || autoInlineRoots.some((root) => cwdReal === real(root) || cwdReal.startsWith(`${real(root)}${path.sep}`)));
+      const preauthorized = deps.autoInline?.enabled === true && created.risk === 'simple' && (autoInlineRoots.length === 0 || autoInlineRoots.some((root) => cwdReal === real(root) || cwdReal.startsWith(`${real(root)}${path.sep}`)));
       state.scopeRequired = !preauthorized;
       state.scopeAuthorized = preauthorized;
       if (preauthorized) {
+        state.scopeAllowedPaths = ['**'];
+        state.scopeRoot = cwdReal;
         try {
           const scopeFile = path.join(deps.agentDir, 'workflows', 'v2', 'runs', created.id, 'scope-baseline.json');
           const baseline = JSON.parse(readFileSync(scopeFile, 'utf8')) as { digest?: unknown };
-          if (typeof baseline.digest === 'string') state.scopeDigest = baseline.digest;
+          if (typeof baseline.digest === 'string') {
+            state.scopeDigest = baseline.digest;
+            state.scopeBaselineDigest = baseline.digest;
+          }
         } catch { /* scope digest remains unset and entry validation fails closed */ }
       }
       if (deps.autoBugFix !== undefined && created.playbookId.startsWith('bug-fix')) {
@@ -1603,7 +1774,17 @@ Managed workflow activated. Available workflows: ${catalog}`,
     }
     const currentStage = state.playbook.stages.find((stage) => stage.id === handoff.stageId);
     if (production && run.mode === 'coding' && currentStage?.kind === 'task-loop') {
+      if (run.status !== 'running') return;
       const runDir = state.controller?.runDir ?? deps.agentDir;
+      const intentFile = path.join(runDir, 'task-loop-intent.json');
+      if (existsSync(intentFile)) { blockHandoff('TASK_LOOP_RECOVERY_REQUIRED'); return; }
+      if (state.scopeAuthorized !== true || state.scopeAllowedPaths === undefined || state.scopeAllowedPaths.length === 0) { blockHandoff('SCOPE_AUTHORIZATION_REQUIRED'); return; }
+      let currentRoot = ctx.cwd;
+      try { currentRoot = realpathSync(ctx.cwd); } catch { currentRoot = path.resolve(ctx.cwd); }
+      if (state.scopeRoot !== undefined && state.scopeRoot !== currentRoot) { blockHandoff('SCOPE_ROOT_DRIFT'); return; }
+      let baselineDigest = '';
+      try { baselineDigest = String((JSON.parse(readFileSync(path.join(runDir, 'scope-baseline.json'), 'utf8')) as { digest?: unknown }).digest ?? ''); } catch { baselineDigest = ''; }
+      if (baselineDigest.length === 0 || (state.scopeBaselineDigest !== undefined && state.scopeBaselineDigest !== baselineDigest)) { blockHandoff('SCOPE_BASELINE_DRIFT'); return; }
       const nestedCtx: HostContext = ctx.executeTool !== undefined ? ctx : (state.executeTool === undefined ? ctx : { ...ctx, executeTool: state.executeTool });
       const workspace = state.runtime?.workspace;
       if (workspace === undefined || deps.runtime === undefined || deps.gate === undefined) { blockHandoff('CODING_RUNTIME_PORTS_REQUIRED'); return; }
@@ -1634,11 +1815,12 @@ Managed workflow activated. Available workflows: ${catalog}`,
         shortPlanDigest = approvedPlan.targetDigest;
       }
       if (activeRun.risk === 'complex') {
-        const { checksDigest, tasksDigest, manifestDigest } = codingManifestDigest(deps.agentDir, activeRun.tasks);
+        const dependencyDigests = Object.fromEntries(approvedRecords.filter((record) => record.kind === 'spec' || record.kind === 'plan' || record.kind === 'scope').map((record) => [record.kind, record.targetDigest]));
+        const { content, manifestDigest } = codingManifestDigest(deps.agentDir, activeRun.tasks, dependencyDigests);
         if (!approvedRecords.some((record) => record.kind === 'check-manifest' && record.targetDigest === manifestDigest)) {
           const pending = records.find((record) => record.kind === 'check-manifest' && record.targetDigest === manifestDigest && record.status === 'pending');
           if (pending === undefined && state.approvalStore !== undefined) {
-            state.approvalStore.request({ kind: 'check-manifest', runId: activeRun.id, sessionId: state.sessionId ?? 'unknown-session', generation: state.generation, revision: activeRun.revision, targetDigest: manifestDigest, content: JSON.stringify({ checksDigest, tasksDigest }), dependencyDigests: {} });
+            state.approvalStore.request({ kind: 'check-manifest', runId: activeRun.id, sessionId: state.sessionId ?? 'unknown-session', generation: state.generation, revision: activeRun.revision, targetDigest: manifestDigest, content, dependencyDigests });
           }
           abandonHandoff();
           ctx.ui?.notify?.('CHECK_MANIFEST_APPROVAL_REQUIRED', 'info');
@@ -1662,17 +1844,24 @@ Managed workflow activated. Available workflows: ${catalog}`,
         ...entryEvidenceForPlaybook(runDir, state.playbook, approvedRecords),
       });
       if (!validation.ok) { blockHandoff(`PLAYBOOK_ENTRY_BLOCKED:${validation.reasons.join(',')}`); return; }
+      atomicWriteFile(intentFile, `${JSON.stringify({ runId: activeRun.id, requestId: handoff.requestId, startedAt: Date.now() }, null, 2)}\n`);
       state.sddActive = true;
       let loop;
       try {
-        loop = await runCodingTaskLoop({ run: activeRun, runDir, agentDir: deps.agentDir, workspace, runtime: deps.runtime, gate: deps.gate, checks, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', executeTask: (agent, task, name) => executeHostTask(nestedCtx, agent, task, name) });
+        loop = await runCodingTaskLoop({ run: activeRun, runDir, agentDir: deps.agentDir, workspace, runtime: deps.runtime, gate: deps.gate, checks, allowedPaths: state.scopeAllowedPaths, ownerRef: state.runtime?.ownerRef ?? state.sessionId ?? 'unknown-session', executeTask: (agent, task, name) => executeHostTask(nestedCtx, agent, task, name) });
       } catch (error) {
         state.sddActive = false;
+        rmSync(intentFile, { force: true });
+        if ((error as { code?: unknown } | null)?.code === 'GATE_LEASE_BUSY' || String(error).includes('GATE_LEASE_BUSY')) {
+          ctx.ui?.notify?.('GATE_BUSY_HANDOFF_PENDING: gate is busy; retry after activity settles', 'info');
+          return;
+        }
         blockHandoff(`CODING_TASK_LOOP_FAILED:${error instanceof Error ? error.message : String(error)}`);
         return;
       } finally {
         state.sddActive = false;
       }
+      rmSync(intentFile, { force: true });
       if (loop.status !== 'completed') { blockHandoff(`CODING_TASK_LOOP_${loop.status.toUpperCase()}:${loop.reasons.join(',')}`); return; }
       const changed = loop.tasks.some((task) => activeRun.tasks.find((entry) => entry.id === task.id)?.status !== task.status);
       if (changed) apply({ type: 'SET_TASKS', tasks: loop.tasks }, ctx);
@@ -1769,13 +1958,17 @@ Managed workflow activated. Available workflows: ${catalog}`,
       const currentStage = state.playbook.stages.find((stage) => stage.id === run.cursor.stageId);
       let checkManifestDigest: string | undefined;
       if (production && run.mode === 'coding' && run.risk === 'complex') {
-        try { checkManifestDigest = codingManifestDigest(deps.agentDir, run.tasks).manifestDigest; } catch { checkManifestDigest = undefined; }
+        try {
+          const depApprovals = (state.approvalStore?.list(run.id) ?? []).filter((record) => record.status === 'approved' && (record.kind === 'spec' || record.kind === 'plan' || record.kind === 'scope'));
+          const dependencyDigests = Object.fromEntries(depApprovals.map((record) => [record.kind, record.targetDigest]));
+          checkManifestDigest = codingManifestDigest(deps.agentDir, run.tasks, dependencyDigests).manifestDigest;
+        } catch { checkManifestDigest = undefined; }
       }
       const gate = evaluateTransitionGates({
         playbook: state.playbook,
         currentStageId: run.cursor.stageId,
         nextStageId: next.id,
-        context: { ...evidence, checks, tasks: run.tasks, declaredChecks, ...(production && run.mode === 'coding' ? { taskEvidenceRequired: true } : {}), ...(checkManifestDigest === undefined ? {} : { checkManifestDigest }), ...(currentStage === undefined ? {} : { stage: { kind: currentStage.kind, ...('target' in currentStage && typeof currentStage.target === 'string' ? { target: currentStage.target } : {}) } }), ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), ...(deliverable === undefined || deliverableState === undefined ? {} : { deliverable: { digest: deliverable.digest, state: deliverableState } }), ...(derivedReview === undefined ? {} : { review: derivedReview }), ...(specReview === undefined ? {} : { specReview }), ...(planReview === undefined ? {} : { planReview }), run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
+        context: { ...evidence, checks, tasks: run.tasks, declaredChecks, ...(production && run.mode === 'coding' ? { taskEvidenceRequired: true } : {}), ...(state.runtime?.workspace === undefined ? {} : { accessExpectation: { workspaceRef: state.runtime.workspace.ref, ownerRef: state.runtime.ownerRef } }), ...(checkManifestDigest === undefined ? {} : { checkManifestDigest }), ...(currentStage === undefined ? {} : { stage: { kind: currentStage.kind, ...('target' in currentStage && typeof currentStage.target === 'string' ? { target: currentStage.target } : {}) } }), ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), ...(deliverable === undefined || deliverableState === undefined ? {} : { deliverable: { digest: deliverable.digest, state: deliverableState } }), ...(derivedReview === undefined ? {} : { review: derivedReview }), ...(specReview === undefined ? {} : { specReview }), ...(planReview === undefined ? {} : { planReview }), run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
       });
       state.gateResults.save({ runRevision: run.revision, results: gate.results });
       if (!gate.ok) {
@@ -1803,10 +1996,24 @@ Managed workflow activated. Available workflows: ${catalog}`,
       if (workspace === undefined || deps.runtime === undefined) { blockHandoff('CODING_FINALIZE_PORTS_REQUIRED'); return; }
       try { bindCheckManifest(runDir, readCheckManifestDigest(deps.agentDir)); } catch (error) { blockHandoff(error instanceof Error ? error.message : 'CHECK_MANIFEST_CHANGED'); return; }
       const persisted = createProductionEvidence(deps.agentDir)(ctx, run);
+      const taskEvidenceRaw = (() => {
+        try { return JSON.parse(readFileSync(path.join(runDir, 'task-evidence.json'), 'utf8')) as { tasks?: Record<string, { bindingDetails?: RegressionBinding[] }> }; } catch { return undefined; }
+      })();
+      const definitions = readCheckDefinitions(deps.agentDir);
+      for (const task of run.tasks) {
+        const details = taskEvidenceRaw?.tasks?.[task.id]?.bindingDetails;
+        if (!Array.isArray(details) || details.length === 0) { blockHandoff(`TASK_BINDING_DETAILS_MISSING:${task.id}`); return; }
+        for (const binding of details) {
+          const greenDefinition = definitions[binding.checkId];
+          if (greenDefinition === undefined) { blockHandoff(`TASK_BINDING_CHECK_MISSING:${task.id}:${binding.checkId}`); return; }
+          const verified = verifyRegressionBinding({ binding, root: workspace.root, check: { ...greenDefinition, phase: 'green', expectedExitCodes: [0] }, executable: greenDefinition.argv[0] ?? 'unknown', envDigest: 'sdd-managed' });
+          if (!verified.valid) { blockHandoff(`TASK_BINDING_INVALID:${task.id}:${verified.reasons.join(',')}`); return; }
+        }
+      }
       const allIntegrations = persisted.checks.filter((check) => check.phase === 'integration');
       const integrations = [...new Map(allIntegrations.map((check) => [check.checkId, check])).values()];
       const integration = allIntegrations.at(-1);
-      const gates = evaluateGates({ ...persisted, run, tasks: run.tasks, taskEvidenceRequired: true, ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), approvals: [...(persisted.approvals ?? []), ...state.approvals] } as GateContext);
+      const gates = evaluateGates({ ...persisted, run, tasks: run.tasks, taskEvidenceRequired: true, ...(state.runtime?.workspace === undefined ? {} : { accessExpectation: { workspaceRef: state.runtime.workspace.ref, ownerRef: state.runtime.ownerRef } }), ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), approvals: [...(persisted.approvals ?? []), ...state.approvals] } as GateContext);
       if (gates.G3.status !== 'pass' || gates.G4.status !== 'pass' || gates.G5.status !== 'pass') {
         blockHandoff(`CODING_COMPLETE_GATES:${gates.G3.gate}:${gates.G3.status}:${gates.G3.reasons.join(',')};${gates.G4.gate}:${gates.G4.status}:${gates.G4.reasons.join(',')};${gates.G5.gate}:${gates.G5.status}:${gates.G5.reasons.join(',')}`);
         return;
@@ -1818,7 +2025,11 @@ Managed workflow activated. Available workflows: ${catalog}`,
       let currentWorkspaceDigest: string;
       try { currentWorkspaceDigest = captureGitBaseline(workspace.root).digest; } catch { currentWorkspaceDigest = ''; }
       if (snapshot.workspaceDigest !== currentWorkspaceDigest) { blockHandoff('SNAPSHOT_DRIFT: workspace changed after verification snapshot'); return; }
-      const finalReview = JSON.parse(readFileSync(path.join(runDir, 'final-review.json'), 'utf8')) as { packageDigest?: unknown };
+      const finalReview = JSON.parse(readFileSync(path.join(runDir, 'final-review.json'), 'utf8')) as { packageDigest?: unknown; packageRef?: unknown; workspaceDigest?: unknown };
+      if (typeof finalReview.packageRef !== 'string' || typeof finalReview.packageDigest !== 'string' || typeof finalReview.workspaceDigest !== 'string') { blockHandoff('FINAL_REVIEW_BINDING_MISSING'); return; }
+      const reviewPackageCheck = await verifyReviewPackage(finalReview.packageRef, finalReview.packageDigest);
+      if (!reviewPackageCheck.valid) { blockHandoff(`FINAL_REVIEW_PACKAGE_INVALID:${reviewPackageCheck.reasons.join(',')}`); return; }
+      if (finalReview.workspaceDigest !== snapshot.workspaceDigest) { blockHandoff('FINAL_REVIEW_WORKSPACE_DRIFT'); return; }
       const checks = readGateChecks(runDir);
       const snapshotDigest = String(snapshot.digest ?? '');
       const snapshotRef = String(snapshot.ref ?? '');
@@ -1828,25 +2039,44 @@ Managed workflow activated. Available workflows: ${catalog}`,
       const tasks = run.tasks;
       if (tasks.length === 0 || tasks.some((task) => task.status !== 'done')) { blockHandoff('CODING_TASKS_NOT_DONE'); return; }
       const packageDigest = createHash('sha256').update(JSON.stringify({ snapshotDigest, reviewDigest, checksDigest })).digest('hex');
+      const finalReport = {
+        runId: run.id,
+        workspace: { ...workspace.ref, root: workspace.root, baseOid: String(snapshot.baseOid ?? ''), headOid: String(snapshot.headOid ?? '') },
+        tasks: tasks.map((task) => task.id),
+        checksDigest,
+        reviewDigest,
+        snapshot: { ref: snapshotRef, digest: snapshotDigest },
+        changedPaths: Array.isArray(snapshot.changedPaths) ? snapshot.changedPaths.map(String) : [],
+        retained: true,
+      };
+      atomicWriteFile(path.join(runDir, 'finalize-request.json'), `${JSON.stringify({ runId: run.id, report: finalReport, receiptDigest: packageDigest }, null, 2)}\n`);
       try {
         apply({ type: 'BEGIN_FINALIZE', evidenceIds, completionProof: { gates: { G3: 'pass', G4: 'pass', G5: 'pass' }, packageDigest, tasks } }, ctx);
       } catch (error) { blockHandoff(`FINALIZE_START_FAILED:${error instanceof Error ? error.message : String(error)}`); return; }
+      let finalLease: { leaseId: string; token: string } | undefined;
       try {
+        if (deps.gate !== undefined) {
+          const grant = await deps.gate.tryAcquire({ ownerRef: state.runtime?.ownerRef ?? run.sessionId, requestId: randomUUID() });
+          if (!grant.granted) {
+            const reason = 'reason' in grant && typeof grant.reason === 'string' ? grant.reason : 'DENIED';
+            throw Object.assign(new Error(`GATE_LEASE_${reason.toUpperCase()}`), { code: 'GATE_LEASE_BUSY' });
+          }
+          finalLease = { leaseId: grant.leaseId, token: grant.token };
+        }
         const receipt = await finalizeManaged({
           runDir,
-          report: {
-            runId: run.id,
-            workspace: { ...workspace.ref, root: workspace.root, baseOid: String(snapshot.baseOid ?? ''), headOid: String(snapshot.headOid ?? '') },
-            tasks: tasks.map((task) => task.id),
-            checksDigest,
-            reviewDigest,
-            snapshot: { ref: snapshotRef, digest: snapshotDigest },
-            changedPaths: Array.isArray(snapshot.changedPaths) ? snapshot.changedPaths.map(String) : [],
-            retained: true,
-          },
+          report: finalReport,
           ports: {
-            async retainWorkspace(inputRef) { await deps.runtime?.closeWorkspace({ operationId: `final-retain-${run.id}`, ref: inputRef }); return { state: 'closed' as const }; },
-            async closeOwner() { await deps.runtime?.closeOwner({ ownerRef: state.runtime?.ownerRef ?? 'unknown-session', token: state.runtime?.owner.token ?? '' }); },
+            async retainWorkspace(inputRef) {
+              const closed = await deps.runtime?.closeWorkspace({ operationId: `final-retain-${run.id}`, ref: inputRef });
+              if (closed?.state !== 'closed' || closed.workspaceId !== inputRef.workspaceId || closed.generation !== inputRef.generation) return { state: 'unknown' as const };
+              return { state: 'closed' as const };
+            },
+            async closeOwner() {
+              const closed = await deps.runtime?.closeOwner({ ownerRef: state.runtime?.ownerRef ?? 'unknown-session', token: state.runtime?.owner.token ?? '' });
+              if (closed?.state !== 'closed') throw new Error('OWNER_CLOSE_UNCONFIRMED');
+              return { state: 'closed' as const };
+            },
           },
         });
         if (!receipt.retained || !receipt.ownerClosed) throw new Error('FINALIZE_UNCONFIRMED');
@@ -1858,9 +2088,13 @@ Managed workflow activated. Available workflows: ${catalog}`,
         pi.sendMessage({ customType: 'workflow-complete', content: `workflow completed at ${next.id}`, display: false }, { triggerTurn: true });
         return;
       } catch (error) {
-        try { apply({ type: 'CANCEL' }, ctx); } catch { /* terminal */ }
+        state.reconcileRequired = true;
         ctx.ui?.notify?.(`workflow finalize failed: ${error instanceof Error ? error.message : String(error)}`, 'error');
         return;
+      } finally {
+        if (finalLease !== undefined && deps.gate !== undefined) {
+          try { await deps.gate.release(finalLease); } catch { state.reconcileRequired = true; }
+        }
       }
     }
     if (production && run.mode === 'writing' && (next.kind === 'verify' || next.kind === 'complete')) {

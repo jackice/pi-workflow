@@ -90,13 +90,13 @@ function makeHost(input: { root: string; agentDir: string; defaultPlaybookId: st
     } as never,
     runtime: {
       async openOwner() { return { token: 'owner-token', generation: 1 }; },
-      async closeOwner() {},
+      async closeOwner() { return { state: 'closed' as const, ownerRef: 'session-convergence', generation: 1 }; },
       async openWorkspace() { return { ref: { workspaceId: 'ws-conv', generation: 1 }, root: input.root }; },
       async inspectWorkspace() { return { state: 'ready', claims: [] }; },
       async acquireWorkspaceClaim() { return { claimRef: 'claim-conv', token: 'claim-token' }; },
       async releaseWorkspaceClaim() {},
       async recoverWorkspaceClaim() {},
-      async closeWorkspace() {},
+      async closeWorkspace() { return { state: 'closed' as const, workspaceId: 'ws-conv', generation: 1 }; },
     },
   });
   return { handlers, commands, tools, ctx, notes };
@@ -121,7 +121,7 @@ test('[Convergence] Simple coding uses reducer stage, real managed checks, fresh
     const env = makeHost({ root, agentDir, defaultPlaybookId: 'feature-simple' });
     await env.handlers.get('session_start')?.({}, env.ctx as never);
     await runCommand(env, 'start implement feature');
-    await runTool(env, 'scope', { action: 'submit_scope', content: 'scope: solve add' });
+    await runTool(env, 'scope', { action: 'submit_scope', content: 'scope: solve add', paths: ['**'] });
     await runCommand(env, 'approve');
     const task = { id: 'task-a', title: 'fix add', briefRef: 'brief-a', briefDigest: 'a'.repeat(64), acceptance: ['test.mjs passes'], dependencies: [], ownedPaths: ['calc.js'], checkIds: ['add'] };
     const submitted = await runTool(env, 'tasks', { action: 'submit_tasks', tasks: [task] });
@@ -205,13 +205,13 @@ test('[Convergence] Simple coding uses reducer stage, real managed checks, fresh
   }
 });
 
-test('[Convergence] corrupt finalize receipt cancels without success', async () => {
+test('[Convergence] corrupt finalize receipt stays finalizing for reconciliation', async () => {
   const { root, agentDir } = repoFixture();
   try {
     const env = makeHost({ root, agentDir, defaultPlaybookId: 'feature-simple' });
     await env.handlers.get('session_start')?.({}, env.ctx as never);
     await runCommand(env, 'start implement feature');
-    await runTool(env, 'scope', { action: 'submit_scope', content: 'scope: solve add' });
+    await runTool(env, 'scope', { action: 'submit_scope', content: 'scope: solve add', paths: ['**'] });
     await runCommand(env, 'approve');
     const task = { id: 'task-a', title: 'fix add', briefRef: 'brief-a', briefDigest: 'a'.repeat(64), acceptance: ['test.mjs passes'], dependencies: [], ownedPaths: ['calc.js'], checkIds: ['add'] };
     await runTool(env, 'tasks', { action: 'submit_tasks', tasks: [task] });
@@ -226,7 +226,8 @@ test('[Convergence] corrupt finalize receipt cancels without success', async () 
     await runTool(env, 'adv2', { action: 'advance' });
     await settle(env);
     const done = await statusOf(env);
-    assert.equal(done.run?.status, 'cancelled', JSON.stringify(done));
+    assert.equal(done.run?.status, 'finalizing', JSON.stringify(done));
+    assert.equal(done.reconcileRequired, true, JSON.stringify(done));
     assert.equal(readFileSync(path.join(runDir, 'delivery-receipt.json'), 'utf8'), `${JSON.stringify(forged)}\n`);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -240,7 +241,7 @@ test('[Convergence] Complex coding requires G1/G2, two serial tasks, final revie
     const env = makeHost({ root, agentDir, defaultPlaybookId: 'feature-complex' });
     await env.handlers.get('session_start')?.({}, env.ctx as never);
     await runCommand(env, 'start implement feature');
-    await runTool(env, 'scope', { action: 'submit_scope', content: 'scope: solve add and multiply' });
+    await runTool(env, 'scope', { action: 'submit_scope', content: 'scope: solve add and multiply', paths: ['**'] });
     await runCommand(env, 'approve');
     await runTool(env, 'adv0', { action: 'advance' });
     await settle(env);
@@ -304,7 +305,7 @@ test('[Convergence] Complex transition out of spec-approval blocks without G1 ap
     const env = makeHost({ root, agentDir, defaultPlaybookId: 'feature-complex' });
     await env.handlers.get('session_start')?.({}, env.ctx as never);
     await runCommand(env, 'start implement feature');
-    await runTool(env, 'scope', { action: 'submit_scope', content: 'scope: solve add and multiply' });
+    await runTool(env, 'scope', { action: 'submit_scope', content: 'scope: solve add and multiply', paths: ['**'] });
     await runCommand(env, 'approve');
     await runTool(env, 'a0', { action: 'advance' });
     await settle(env);

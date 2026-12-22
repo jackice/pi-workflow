@@ -836,20 +836,20 @@ test('[H6-03] host opens owner/workspace before start and closes them on off', a
       planPlaybookId: 'plan-command',
       runtime: {
         async openOwner(input) { calls.push(`owner:${input.operationId}`); return { token: 'owner-token', generation: 1 }; },
-        async closeOwner() { calls.push('owner-close'); },
+        async closeOwner() { calls.push('owner-close'); return { state: 'closed' as const, ownerRef: 'session', generation: 1 }; },
         async openWorkspace(input) { calls.push(`workspace:${input.baseOid.length}`); return { ref: { workspaceId: 'ws-1', generation: 1 }, root: path.join(root, 'ws') }; },
         async inspectWorkspace() { return { state: 'ready', claims: [] }; },
         async acquireWorkspaceClaim() { calls.push('workspace-claim'); return { claimRef: 'claim-1', token: 'claim-token' }; },
         async releaseWorkspaceClaim() { calls.push('workspace-release'); },
         async recoverWorkspaceClaim() {},
-        async closeWorkspace() { calls.push('workspace-close'); },
+        async closeWorkspace() { calls.push('workspace-close'); return { state: 'closed' as const, workspaceId: 'ws-1', generation: 1 }; },
       },
     });
     const ctx = Object.assign({}, context().ctx as object, { cwd: root }) as never;
     (ctx as { ui: { confirm?: () => Promise<boolean> } }).ui.confirm = async () => true;
     await handlers.get('session_start')?.({}, ctx);
     await commands.get('workflow')?.('start implement', ctx);
-    await tools.get('workflow')?.execute('scope-1', { action: 'submit_scope', content: 'scope: .' }, undefined, undefined, ctx);
+    await tools.get('workflow')?.execute('scope-1', { action: 'submit_scope', content: 'scope: .', paths: ['**'] }, undefined, undefined, ctx);
     await commands.get('workflow')?.('approve', ctx);
     assert.equal(calls.some((call) => call.startsWith('owner:')), true);
     assert.equal(calls.some((call) => call.startsWith('workspace:')), true);
@@ -1015,7 +1015,7 @@ test('[H2-06] scope approval is separate from phase writes and survives reopen',
     await fake.handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix broken parser', systemPrompt: 'BASE' }, ctx);
     const blocked = fake.handlers.get('tool_call')?.({ toolName: 'edit', input: { path: 'calc.js' } }, ctx) as { block?: boolean; reason?: string } | undefined;
     assert.match(blocked?.reason ?? '', /SCOPE_AUTHORIZATION_REQUIRED/);
-    const pending = await fake.tools.get('workflow')?.execute('scope-1', { action: 'submit_scope', content: 'scope: calc.js' }, undefined, undefined, ctx) as { isError?: boolean; content?: Array<{ text?: string }> };
+    const pending = await fake.tools.get('workflow')?.execute('scope-1', { action: 'submit_scope', content: 'scope: calc.js', paths: ['calc.js'] }, undefined, undefined, ctx) as { isError?: boolean; content?: Array<{ text?: string }> };
     assert.equal(pending.isError, false);
     await fake.commands.get('workflow')?.('approve', ctx);
     assert.equal((host.state as { scopeAuthorized?: boolean }).scopeAuthorized, true);
@@ -1047,13 +1047,13 @@ test('[H2-06] explicit start requires scope approval and reload restores the req
     execFileSync('git', ['commit', '-qm', 'base'], { cwd: root });
     const runtime: HostRuntimePorts = {
       async openOwner() { return { token: 'owner-token', generation: 1 }; },
-      async closeOwner() {},
+      async closeOwner() { return { state: 'closed' as const, ownerRef: 'session', generation: 1 }; },
       async openWorkspace() { return { ref: { workspaceId: 'ws-1', generation: 1 }, root: path.join(root, 'ws') }; },
       async inspectWorkspace() { return { state: 'ready', root: path.join(root, 'ws'), claims: [] }; },
       async acquireWorkspaceClaim() { return { claimRef: 'claim-1', token: 'claim-token' }; },
       async releaseWorkspaceClaim() {},
       async recoverWorkspaceClaim() {},
-      async closeWorkspace() {},
+      async closeWorkspace() { return { state: 'closed' as const, workspaceId: 'ws-1', generation: 1 }; },
     };
     const make = () => {
       const fake = fakePi();
@@ -1440,13 +1440,13 @@ test('[H7-05] reconcile requires user confirmation, claim-before-lease order and
     };
     const runtime: HostRuntimePorts = {
       async openOwner() { return { token: 'owner-token', generation: 1 }; },
-      async closeOwner() {},
+      async closeOwner() { return { state: 'closed' as const, ownerRef: 'session', generation: 1 }; },
       async openWorkspace() { return { ref: { workspaceId: 'ws-1', generation: 1 }, root: path.join(dir, 'ws') }; },
       async inspectWorkspace() { return { state: 'ready', claims: [] }; },
       async acquireWorkspaceClaim() { return { claimRef: 'claim-1', token: 'claim-token' }; },
       async releaseWorkspaceClaim() {},
       async recoverWorkspaceClaim() { recovered.push('claim'); },
-      async closeWorkspace() {},
+      async closeWorkspace() { return { state: 'closed' as const, workspaceId: 'ws-1', generation: 1 }; },
     };
     createWorkflowHost(api as never, {
       agentDir: dir,
@@ -1761,7 +1761,7 @@ test('[H7-07] coding write barrier blocks unknown tools and read-only agent over
     (ctx as { ui: { confirm?: () => Promise<boolean> } }).ui.confirm = async () => true;
     await handlers.get('session_start')?.({}, ctx);
     await commands.get('workflow')?.('start implement feature', ctx);
-    await tools.get('workflow')?.execute('b-scope', { action: 'submit_scope', content: 'scope: feature' }, undefined, undefined, ctx);
+    await tools.get('workflow')?.execute('b-scope', { action: 'submit_scope', content: 'scope: feature', paths: ['**'] }, undefined, undefined, ctx);
     await commands.get('workflow')?.('approve', ctx);
     const unknown = handlers.get('tool_call')?.({ toolName: 'mcp_write', input: {} }, ctx) as { block?: boolean; reason?: string } | undefined;
     assert.equal(unknown?.block, true);
@@ -1824,13 +1824,13 @@ test('[Convergence] activation-intent without runtime.json is reconciled and blo
       enforceProductionGates: true,
       runtime: {
         async openOwner(input) { calls.push(`openOwner:${input.operationId}`); return { token: 'owner-token', generation: 1 }; },
-        async closeOwner() { calls.push('closeOwner'); },
+        async closeOwner() { calls.push('closeOwner'); return { state: 'closed' as const, ownerRef: 'session', generation: 1 }; },
         async openWorkspace() { open += 1; if (open === 1) return { ref: { workspaceId: 'ws-a', generation: 1 }, root: repo }; throw new Error('CRASHED_BEFORE_RUNTIME_JSON'); },
         async inspectWorkspace() { return { state: 'ready', claims: [] }; },
         async acquireWorkspaceClaim() { return { claimRef: 'claim-a', token: 'claim-token' }; },
         async releaseWorkspaceClaim() {},
         async recoverWorkspaceClaim() {},
-        async closeWorkspace() { calls.push('closeWorkspace'); },
+        async closeWorkspace() { calls.push('closeWorkspace'); return { state: 'closed' as const, workspaceId: 'ws-a', generation: 1 }; },
       },
     });
     const ctx = Object.assign({}, context().ctx as object, { cwd: repo }) as never;
@@ -1853,13 +1853,13 @@ test('[Convergence] activation-intent without runtime.json is reconciled and blo
       enforceProductionGates: true,
       runtime: {
         async openOwner(input) { calls.push(`reopenOwner:${input.operationId}`); return { token: 'owner2', generation: 1 }; },
-        async closeOwner() { calls.push('recloseOwner'); },
+        async closeOwner() { calls.push('recloseOwner'); return { state: 'closed' as const, ownerRef: 'session', generation: 1 }; },
         async openWorkspace() { return { ref: { workspaceId: 'ws-a', generation: 1 }, root: repo }; },
         async inspectWorkspace() { return { state: 'ready', claims: [] }; },
         async acquireWorkspaceClaim() { return { claimRef: 'claim-a', token: 'claim-token' }; },
         async releaseWorkspaceClaim() {},
         async recoverWorkspaceClaim() {},
-        async closeWorkspace() { calls.push('recloseWorkspace'); },
+        async closeWorkspace() { calls.push('recloseWorkspace'); return { state: 'closed' as const, workspaceId: 'ws-a', generation: 1 }; },
       },
     });
     await reopened.handlers.get('session_start')?.({}, ctx);
@@ -1885,13 +1885,13 @@ test('[H7-05] reload restores runtime binding and fails closed when workspace is
     execFileSync('git', ['commit', '-qm', 'base'], { cwd: root });
     const runtime = (state: string): HostRuntimePorts => ({
       async openOwner() { return { token: 'owner-token', generation: 1 }; },
-      async closeOwner() {},
+      async closeOwner() { return { state: 'closed' as const, ownerRef: 'session', generation: 1 }; },
       async openWorkspace() { return { ref: { workspaceId: 'ws-1', generation: 1 }, root: path.join(root, 'ws') }; },
       async inspectWorkspace() { return { state, ...(state === 'ready' ? { root: path.join(root, 'ws') } : {}), claims: [] }; },
       async acquireWorkspaceClaim() { return { claimRef: 'claim-1', token: 'claim-token' }; },
       async releaseWorkspaceClaim() {},
       async recoverWorkspaceClaim() {},
-      async closeWorkspace() {},
+      async closeWorkspace() { return { state: 'closed' as const, workspaceId: 'ws-1', generation: 1 }; },
     });
     const make = (runtimePorts: HostRuntimePorts) => {
       const { api, handlers, commands, tools } = fakePi();
@@ -1909,7 +1909,7 @@ test('[H7-05] reload restores runtime binding and fails closed when workspace is
     const first = make(runtime('ready'));
     await first.handlers.get('session_start')?.({}, ctx);
     await first.commands.get('workflow')?.('start implement the feature', ctx);
-    await first.tools.get('workflow')?.execute('scope-1', { action: 'submit_scope', content: 'scope: .' }, undefined, undefined, ctx);
+    await first.tools.get('workflow')?.execute('scope-1', { action: 'submit_scope', content: 'scope: .', paths: ['**'] }, undefined, undefined, ctx);
     await first.commands.get('workflow')?.('approve', ctx);
     await first.tools.get('workflow')?.execute('a-1', { action: 'advance' }, undefined, undefined, ctx);
     await first.handlers.get('agent_settled')?.({}, ctx);

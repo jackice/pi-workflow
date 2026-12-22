@@ -39,7 +39,7 @@ export function captureGitBaseline(root: string): GitBaseline {
 }
 
 function matches(relative: string, pattern: string): boolean {
-  if (pattern === '.') return true;
+  if (pattern === '.' || pattern === '**') return true;
   if (pattern.endsWith('/**')) return relative === pattern.slice(0, -3) || relative.startsWith(`${pattern.slice(0, -3)}/`);
   return relative === pattern;
 }

@@ -88,7 +88,7 @@ function statusPaths(root: string, baseOid: string): string[] {
 }
 
 function matchesScope(file: string, scope: readonly string[]): boolean {
-  return scope.some((pattern) => pattern === file || (pattern.endsWith('/**') && file.startsWith(`${pattern.slice(0, -3)}/`)));
+  return scope.some((pattern) => pattern === '**' || pattern === file || (pattern.endsWith('/**') && (file === pattern.slice(0, -3) || file.startsWith(`${pattern.slice(0, -3)}/`))));
 }
 
 function manifestDigest(manifest: ReviewManifest): string {

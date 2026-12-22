@@ -242,8 +242,8 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
         continue;
       }
       const record = body as {
-        binding?: { candidateHead?: unknown; workflowTarballSha256?: unknown; workflowBundleSha256?: unknown; subagentsBundleSha256?: unknown; gateSha256?: unknown };
-        candidateHead?: unknown; allPassed?: unknown; ok?: unknown; passed?: unknown; total?: unknown; status?: unknown;
+        binding?: { candidateHead?: unknown; workflowTarballSha256?: unknown; workflowBundleSha256?: unknown; subagentsBundleSha256?: unknown; gateSha256?: unknown; workflowLoaded?: unknown };
+        candidateHead?: unknown; workflowLoaded?: unknown; allPassed?: unknown; ok?: unknown; passed?: unknown; total?: unknown; status?: unknown;
         builds?: { workflowBundleSha256?: unknown; subagentsBundleSha256?: unknown; gateBundleSha256?: unknown };
         checks?: unknown; review?: { verdict?: unknown }; sourceEvidence?: Array<{ path?: unknown; sha256?: unknown }>;
         reviewers?: unknown; reviewSummary?: unknown;
@@ -258,6 +258,7 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
           const sourceFile = path.join(input.docsRoot, source.path);
           if (!existsSync(sourceFile)) { blockers.push(`${item.id}:SOURCE_EVIDENCE_MISSING:${source.path}`); continue; }
           if (hashFile(sourceFile) !== source.sha256) blockers.push(`${item.id}:SOURCE_EVIDENCE_HASH_MISMATCH:${source.path}`);
+          if (!sourceFile.endsWith('.json')) { if (enforced) blockers.push(`${item.id}:SOURCE_EVIDENCE_NOT_JSON:${source.path}`); continue; }
           if (sourceFile.endsWith('.json')) {
             try {
               const sourceBody = JSON.parse(readFileSync(sourceFile, 'utf8'));
@@ -299,6 +300,8 @@ export function validateRelease(input: { manifest: ReleaseManifest; docsRoot: st
       const boundHead = typeof record.binding?.candidateHead === 'string' ? record.binding.candidateHead : typeof record.candidateHead === 'string' ? record.candidateHead : undefined;
       const workflowHead = environment.workflowHead;
       if (boundHead !== undefined && typeof workflowHead === 'string' && boundHead !== workflowHead) blockers.push(`${item.id}:EVIDENCE_CANDIDATE_MISMATCH:${evidence.path}`);
+      if (record.binding?.workflowLoaded === false || record.workflowLoaded === false) blockers.push(`${item.id}:EVIDENCE_WORKFLOW_NOT_LOADED:${evidence.path}`);
+      if (enforced && record.binding?.workflowLoaded !== true && record.workflowLoaded !== true) blockers.push(`${item.id}:EVIDENCE_WORKFLOW_LOADED_MISSING:${evidence.path}`);
       if (record.allPassed === false || record.ok === false) blockers.push(`${item.id}:EVIDENCE_FAILED:${evidence.path}`);
       const bundleDigest = typeof record.binding?.workflowBundleSha256 === 'string' ? record.binding.workflowBundleSha256 : typeof record.builds?.workflowBundleSha256 === 'string' ? record.builds.workflowBundleSha256 : undefined;
       const expectedBundle = environment.bundles?.workflow;

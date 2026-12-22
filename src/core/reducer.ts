@@ -254,12 +254,16 @@ export function reduce(run: WorkflowRun, event: WorkflowEvent): { run: WorkflowR
       return { run: { ...nextRevision(run), status: 'running' }, effects: [] };
     }
     case 'CANCEL': {
+      if (run.status === 'finalizing') throw new InvalidTransitionError('INVALID_TRANSITION', 'finalizing run cannot be cancelled; recover finalize or reconcile');
       if (!LEGAL_TRANSITIONS[run.status].includes('cancelled')) {
         throw new InvalidTransitionError('INVALID_TRANSITION', `cannot cancel from ${run.status}`);
       }
       return { run: { ...nextRevision(run), status: 'cancelled' }, effects: [] };
     }
     case 'REQUEST_HANDOFF': {
+      if (run.status === 'paused' || run.status === 'blocked' || run.status === 'reconcile_required' || run.status === 'interrupted' || run.status === 'finalizing') {
+        throw new InvalidTransitionError('INVALID_TRANSITION', `handoff is not allowed in ${run.status}; resume or reconcile first`);
+      }
       if (run.pendingHandoff !== undefined) {
         if (run.pendingHandoff.requestId === event.requestId) return { run, effects: [] };
         throw new InvalidTransitionError('INVALID_TRANSITION', `handoff ${run.pendingHandoff.requestId} is already pending`);

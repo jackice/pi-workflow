@@ -56,7 +56,7 @@ test('[H2-05] packed Host SDD requires approvals and executes with nested tasks'
     mkdirSync(path.join(agentDir, 'workflows'), { recursive: true });
     writeFileSync(path.join(agentDir, 'workflows', 'checks.json'), JSON.stringify({ ...config.checks, integration: config.integrationCheck }));
     const { api, handlers, commands, tools } = fakePi();
-    createWorkflowHost(api as never, { agentDir, playbooks: new PlaybookRegistry(builtinPlaybooks()), defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command', annotate: 'auto', enforceProductionGates: true, gate: { async query() { return { busy: false }; }, async tryAcquire() { return { granted: true, leaseId: 'lease-h7', token: 'lease-token' }; }, async release() { return true; } } as never, runtime: { async openOwner() { return { token: 'owner-token', generation: 1 }; }, async closeOwner() {}, async openWorkspace() { return { ref: { workspaceId: 'ws-h7', generation: 1 }, root }; }, async inspectWorkspace() { return { state: 'ready', claims: [] }; }, async acquireWorkspaceClaim() { return { claimRef: 'claim-h7', token: 'claim-token' }; }, async releaseWorkspaceClaim() {}, async recoverWorkspaceClaim() {}, async closeWorkspace() {} } });
+    createWorkflowHost(api as never, { agentDir, playbooks: new PlaybookRegistry(builtinPlaybooks()), defaultPlaybookId: 'feature-standard', planPlaybookId: 'plan-command', annotate: 'auto', enforceProductionGates: true, gate: { async query() { return { busy: false }; }, async tryAcquire() { return { granted: true, leaseId: 'lease-h7', token: 'lease-token' }; }, async release() { return true; } } as never, runtime: { async openOwner() { return { token: 'owner-token', generation: 1 }; }, async closeOwner() { return { state: 'closed' as const, ownerRef: 'session-sdd', generation: 1 }; }, async openWorkspace() { return { ref: { workspaceId: 'ws-h7', generation: 1 }, root }; }, async inspectWorkspace() { return { state: 'ready', claims: [] }; }, async acquireWorkspaceClaim() { return { claimRef: 'claim-h7', token: 'claim-token' }; }, async releaseWorkspaceClaim() {}, async recoverWorkspaceClaim() {}, async closeWorkspace() { return { state: 'closed' as const, workspaceId: 'ws-h7', generation: 1 }; } } });
     const ctx = {
       cwd: root, hasUI: true, sessionManager: { getSessionId: () => 'session-sdd' }, ui: { notify() {}, async confirm() { return true; } },
       async executeTool(_name: string, args: { tasks: Array<{ name: string }> }) {
@@ -71,7 +71,7 @@ test('[H2-05] packed Host SDD requires approvals and executes with nested tasks'
     };
     await handlers.get('session_start')?.({}, ctx as never);
     await commands.get('workflow')?.('start fix add', ctx as never);
-    await tools.get('workflow')!.execute('scope', { action: 'submit_scope', content: 'scope: fix add' }, undefined, undefined, ctx as never);
+    await tools.get('workflow')!.execute('scope', { action: 'submit_scope', content: 'scope: fix add', paths: ['**'] }, undefined, undefined, ctx as never);
     await commands.get('workflow')?.('approve', ctx as never);
     await tools.get('workflow')!.execute('plan', { action: 'submit_artifact', kind: 'plan', content: '# short plan\n' }, undefined, undefined, ctx as never);
     await commands.get('workflow')?.('approve', ctx as never);

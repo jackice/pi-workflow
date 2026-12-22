@@ -82,7 +82,7 @@ export async function runSerialSdd(input: {
       if (!ids.has(dependency)) reasons.push(`UNKNOWN_DEPENDENCY:${dependency}`);
     }
     for (const owned of entry.task.ownedPaths) {
-      if (!input.allowedPaths.some((pattern) => pattern === owned || (pattern.endsWith('/**') && owned.startsWith(`${pattern.slice(0, -3)}/`)))) reasons.push(`TASK_PATH_OUT_OF_SCOPE:${entry.task.id}:${owned}`);
+      if (!input.allowedPaths.some((pattern) => pattern === '**' || pattern === owned || (pattern.endsWith('/**') && (owned === pattern.slice(0, -3) || owned.startsWith(`${pattern.slice(0, -3)}/`))))) reasons.push(`TASK_PATH_OUT_OF_SCOPE:${entry.task.id}:${owned}`);
     }
   }
   if (reasons.length > 0) return { status: 'blocked', reasons, completed: [], evidence: {} };
@@ -112,6 +112,22 @@ export async function runSerialSdd(input: {
     const greenChecks = entry.greenChecks ?? [entry.greenCheck];
     const redPhase = await input.ports.implement({ task: entry.task, phase: 'red', round: 1 });
     if (redPhase.cleanup !== 'confirmed') return { status: 'blocked', reasons: [`IMPLEMENT_RED_CLEANUP_UNKNOWN:${entry.task.id}`], completed, evidence };
+    const bindings: RegressionBinding[] = [];
+    for (let checkIndex = 0; checkIndex < greenChecks.length; checkIndex += 1) {
+      const greenCheck = greenChecks[checkIndex]!;
+      const redCheck = redChecks[Math.min(checkIndex, redChecks.length - 1)]!;
+      try {
+        bindings.push(createRegressionBinding({
+          root: input.root,
+          check: greenCheck,
+          expectedCase: greenCheck.report?.expectedCase ?? redCheck.regression?.id ?? redCheck.id,
+          executable: greenCheck.argv[0] ?? 'unknown',
+          envDigest: 'sdd-managed',
+        }));
+      } catch (error) {
+        return { status: 'blocked', reasons: [`REGRESSION_BINDING_MISSING:${entry.task.id}:${error instanceof Error ? error.message : String(error)}`], completed, evidence };
+      }
+    }
     const reds: CheckRunEvidence[] = [];
     const productionFiles: FileSnapshot[] = [];
     for (const dependency of entry.task.dependencies) {
@@ -136,22 +152,6 @@ export async function runSerialSdd(input: {
         }
       }
       reds.push(red);
-    }
-    const bindings: RegressionBinding[] = [];
-    for (let checkIndex = 0; checkIndex < greenChecks.length; checkIndex += 1) {
-      const greenCheck = greenChecks[checkIndex]!;
-      const redCheck = redChecks[Math.min(checkIndex, redChecks.length - 1)]!;
-      try {
-        bindings.push(createRegressionBinding({
-          root: input.root,
-          check: greenCheck,
-          expectedCase: greenCheck.report?.expectedCase ?? redCheck.regression?.id ?? redCheck.id,
-          executable: greenCheck.argv[0] ?? 'unknown',
-          envDigest: 'sdd-managed',
-        }));
-      } catch (error) {
-        return { status: 'blocked', reasons: [`REGRESSION_BINDING_MISSING:${entry.task.id}:${error instanceof Error ? error.message : String(error)}`], completed, evidence };
-      }
     }
     const repair = new RepairLoop({ maxRounds: 3 });
     for (;;) {

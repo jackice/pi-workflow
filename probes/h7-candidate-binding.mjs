@@ -9,12 +9,14 @@ export function candidateBinding(repo, options = {}) {
   const candidatePath = process.env.H7_CANDIDATE_RESULT ?? (existsSync(convergenceCandidate) ? convergenceCandidate : path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/result.json'));
   const candidate = JSON.parse(readFileSync(candidatePath, 'utf8'));
   const workflow = candidate.packages.workflow;
+  const subagents = candidate.packages.subagents;
+  const gate = candidate.packages.gate;
   return {
     candidateHead: workflow.gitHead,
     workflowTarballSha256: workflow.sha256,
-    workflowBundleSha256: sha(process.env.H7_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js')),
-    subagentsBundleSha256: sha(process.env.H7_SUBAGENTS_BUNDLE ?? path.join(repo, '../pi-subagents/bundle/index.js')),
-    gateSha256: sha(process.env.H7_GATE_BUNDLE ?? path.join(repo, '../pi-approval-gate/index.ts')),
+    workflowBundleSha256: workflow.files?.['bundle/index.js'] ?? sha(process.env.H7_WORKFLOW_BUNDLE ?? path.join(repo, 'bundle/index.js')),
+    subagentsBundleSha256: subagents.files?.['bundle/index.js'] ?? sha(process.env.H7_SUBAGENTS_BUNDLE ?? path.join(repo, '../pi-subagents/bundle/index.js')),
+    gateSha256: gate.files?.['index.ts'] ?? sha(process.env.H7_GATE_BUNDLE ?? path.join(repo, '../pi-approval-gate/index.ts')),
     workflowLoaded: options.workflowLoaded !== false,
   };
 }

@@ -12,19 +12,26 @@ export interface ManagedCheckLeasePort {
   release(input: { leaseId: string; token: string }): Promise<unknown>;
 }
 export interface ManagedCheckClaimPort {
-  acquire(): Promise<{ claimRef: string; token: string; workspaceRef?: ManagedCheckWorkspaceRef }>;
-  release(input: { claimRef: string; token: string }): Promise<void>;
+  acquire(input?: { operationId?: string }): Promise<{ claimRef: string; token: string; workspaceRef?: ManagedCheckWorkspaceRef }>;
+  release(input: { claimRef: string; token: string; operationId?: string }): Promise<void>;
 }
 
 export interface ManagedCheckBinding {
   readonly leaseId: string;
-  readonly claimRef: string;
+  readonly claimRef?: string;
+  readonly mode?: 'managed' | 'inline-collaboration';
   readonly releaseConfirmed: boolean;
   readonly requestId?: string;
   readonly workspaceRef?: ManagedCheckWorkspaceRef;
   readonly cleanupUnconfirmed?: boolean;
   readonly pendingId?: string;
   readonly definition?: CheckDefinition;
+  readonly checkExecutionId?: string;
+  readonly operationIds?: { readonly acquire: string; readonly spawn: string; readonly release: string };
+  readonly authorizationRef?: string;
+  readonly executionIdentityDigest?: string;
+  readonly ownerRef?: string;
+  readonly controllerGeneration?: number;
 }
 
 /** H3-01：先 Gate quiescence lease，再 workspace claim，最后 spawn；反序释放。cleanup 未证实时不释放保护并记录对账信息。 */
@@ -32,65 +39,87 @@ export async function runManagedCheck(input: {
   definition: CheckDefinition;
   root: string;
   lease: ManagedCheckLeasePort;
-  claim: ManagedCheckClaimPort;
+  claim?: ManagedCheckClaimPort;
   spawn?: (input: { definition: CheckDefinition; root: string }) => Promise<CheckRunEvidence>;
   persist?: (evidence: CheckRunEvidence, binding: ManagedCheckBinding) => Promise<void>;
   persistPending?: (pending: { pendingId: string; checkId: string }, binding: ManagedCheckBinding) => Promise<void>;
   finalizePending?: (pending: { pendingId: string; checkId: string; cleanupConfirmed: boolean; releaseConfirmed: boolean }, binding: ManagedCheckBinding) => Promise<void>;
+  checkExecutionId?: string;
+  operationIds?: { readonly acquire: string; readonly spawn: string; readonly release: string };
+  authorizationRef?: string;
+  executionIdentityDigest?: string;
+  ownerRef?: string;
+  controllerGeneration?: number;
 }): Promise<CheckRunEvidence> {
   const lease = await input.lease.acquire();
+  const checkExecutionId = input.checkExecutionId ?? randomUUID();
+  const operationIds = input.operationIds ?? { acquire: randomUUID(), spawn: randomUUID(), release: randomUUID() };
   let claim: { claimRef: string; token: string; workspaceRef?: ManagedCheckWorkspaceRef } | undefined;
   let evidence: CheckRunEvidence | undefined;
   let failure: unknown;
-  let claimReleased = false;
+  let claimReleased = input.claim === undefined;
   let leaseReleased = false;
   let persisted = false;
   let pendingWritten = false;
   let cleanupConfirmed = false;
+  let spawnStarted = false;
+  let persistFailed = false;
   const pendingId = randomUUID();
+  const mode = input.claim === undefined ? 'inline-collaboration' as const : 'managed' as const;
   const recovery = () => ({
     ...(lease.requestId === undefined ? {} : { requestId: lease.requestId }),
     ...(claim?.workspaceRef === undefined ? {} : { workspaceRef: claim.workspaceRef }),
   });
+  const bindingBase = (releaseConfirmed: boolean): ManagedCheckBinding => ({
+    leaseId: lease.leaseId,
+    ...(claim?.claimRef === undefined ? {} : { claimRef: claim.claimRef }),
+    mode,
+    releaseConfirmed,
+    pendingId,
+    definition: input.definition,
+    checkExecutionId,
+    operationIds,
+    ...(input.authorizationRef === undefined ? {} : { authorizationRef: input.authorizationRef }),
+    ...(input.executionIdentityDigest === undefined ? {} : { executionIdentityDigest: input.executionIdentityDigest }),
+    ...(input.ownerRef === undefined ? {} : { ownerRef: input.ownerRef }),
+    ...(input.controllerGeneration === undefined ? {} : { controllerGeneration: input.controllerGeneration }),
+    ...recovery(),
+    ...(cleanupConfirmed ? {} : { cleanupUnconfirmed: true }),
+  });
   try {
-    claim = await input.claim.acquire();
+    claim = input.claim === undefined ? undefined : await input.claim.acquire({ operationId: operationIds.acquire });
     if (input.persistPending !== undefined) {
-      await input.persistPending({ pendingId, checkId: input.definition.id }, {
-        leaseId: lease.leaseId,
-        claimRef: claim.claimRef,
-        releaseConfirmed: false,
-        definition: input.definition,
-        ...recovery(),
-      });
+      await input.persistPending({ pendingId, checkId: input.definition.id }, bindingBase(false));
       pendingWritten = true;
     }
+    spawnStarted = true;
     evidence = await (input.spawn ?? runCheck)({ definition: input.definition, root: input.root });
     cleanupConfirmed = evidence.cleanup === 'confirmed';
     if (evidence !== undefined && input.persist !== undefined) {
-      await input.persist(evidence, {
-        leaseId: lease.leaseId,
-        claimRef: claim.claimRef,
-        releaseConfirmed: false,
-        pendingId,
-        definition: input.definition,
-        ...recovery(),
-        ...(cleanupConfirmed ? {} : { cleanupUnconfirmed: true }),
-      });
-      persisted = true;
+      try {
+        await input.persist(evidence, bindingBase(false));
+        persisted = true;
+      } catch (error) {
+        persistFailed = true;
+        throw error;
+      }
     }
   } catch (error) {
     failure = error;
   } finally {
-    cleanupConfirmed = evidence === undefined || evidence.cleanup === 'confirmed';
-    if (cleanupConfirmed) {
+    const cleanupKnown = evidence !== undefined && evidence.cleanup === 'confirmed';
+    cleanupConfirmed = cleanupKnown;
+    const releaseAllowed = !spawnStarted || (cleanupKnown && !persistFailed);
+    if (releaseAllowed) {
       let claimFailure = false;
       try {
-        if (claim !== undefined) {
-          await input.claim.release({ claimRef: claim.claimRef, token: claim.token });
-          claimReleased = true;
+        if (claim !== undefined && input.claim !== undefined) {
+          await input.claim.release({ claimRef: claim.claimRef, token: claim.token, operationId: operationIds.release });
         }
+        claimReleased = true;
       } catch (error) {
         claimFailure = true;
+        claimReleased = false;
         if (failure === undefined) failure = error;
       }
       if (!claimFailure) {
@@ -101,20 +130,28 @@ export async function runManagedCheck(input: {
           if (failure === undefined) failure = error;
         }
       }
-    } else if (failure === undefined) {
-      failure = new Error('CHECK_CLEANUP_UNPROVEN');
+    } else {
+      cleanupConfirmed = false;
+      if (failure === undefined) failure = new Error('CHECK_CLEANUP_UNPROVEN');
     }
     if (pendingWritten && input.finalizePending !== undefined) {
       const releaseConfirmed = claimReleased && leaseReleased;
       try {
-        await input.finalizePending({ pendingId, checkId: input.definition.id, cleanupConfirmed, releaseConfirmed }, {
+        await input.finalizePending({ pendingId, checkId: input.definition.id, cleanupConfirmed: cleanupKnown && !persistFailed, releaseConfirmed }, {
           leaseId: lease.leaseId,
-          claimRef: claim?.claimRef ?? 'unknown',
+          ...(claim?.claimRef === undefined ? {} : { claimRef: claim.claimRef }),
+          mode,
           releaseConfirmed,
           pendingId,
           definition: input.definition,
+          checkExecutionId,
+          operationIds,
+          ...(input.authorizationRef === undefined ? {} : { authorizationRef: input.authorizationRef }),
+          ...(input.executionIdentityDigest === undefined ? {} : { executionIdentityDigest: input.executionIdentityDigest }),
+          ...(input.ownerRef === undefined ? {} : { ownerRef: input.ownerRef }),
+          ...(input.controllerGeneration === undefined ? {} : { controllerGeneration: input.controllerGeneration }),
           ...recovery(),
-          ...(cleanupConfirmed ? {} : { cleanupUnconfirmed: true }),
+          ...(cleanupKnown && !persistFailed ? {} : { cleanupUnconfirmed: true }),
         });
       } catch (error) {
         if (failure === undefined) failure = error;
@@ -122,15 +159,7 @@ export async function runManagedCheck(input: {
     }
   }
   if (persisted && evidence !== undefined && input.persist !== undefined) {
-    await input.persist(evidence, {
-      leaseId: lease.leaseId,
-      claimRef: claim?.claimRef ?? 'unknown',
-      releaseConfirmed: claimReleased && leaseReleased,
-      pendingId,
-      definition: input.definition,
-      ...recovery(),
-      ...(cleanupConfirmed ? {} : { cleanupUnconfirmed: true }),
-    });
+    await input.persist(evidence, bindingBase(claimReleased && leaseReleased));
   }
   if (failure !== undefined) throw failure;
   if (!claimReleased || !leaseReleased) throw new Error('CHECK_RELEASE_UNCONFIRMED');

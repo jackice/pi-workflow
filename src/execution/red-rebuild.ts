@@ -81,12 +81,10 @@ export async function rebuildPredecessorRed(input: {
   } finally {
     if (added) {
       try {
-        execFileSync('git', ['-C', input.repoRoot, 'worktree', 'remove', '--force', input.tempWorktree], { encoding: 'utf8', stdio: 'ignore' });
+        execFileSync('git', ['-C', input.repoRoot, 'worktree', 'remove', input.tempWorktree], { encoding: 'utf8', stdio: 'ignore' });
         cleanup = 'confirmed';
       } catch {
         cleanup = 'unknown';
-        rmSync(input.tempWorktree, { recursive: true, force: true });
-        try { execFileSync('git', ['-C', input.repoRoot, 'worktree', 'prune'], { stdio: 'ignore' }); } catch { /* keep unknown */ }
       }
     }
   }

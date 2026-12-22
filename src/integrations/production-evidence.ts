@@ -86,15 +86,15 @@ function readPlanDigest(runDir: string): string | undefined {
   return typeof plan?.digest === 'string' ? plan.digest : undefined;
 }
 
-function scopeOf(ctx: { cwd: string }, runDir: string): NonNullable<GateContext['scope']> | undefined {
+function scopeOf(_ctx: { cwd: string }, runDir: string): NonNullable<GateContext['scope']> | undefined {
   const persisted = readJson<{ digest?: unknown; baseClean?: unknown; revision?: unknown }>(path.join(runDir, 'scope-baseline.json'));
-  if (typeof persisted?.digest === 'string') return { revision: typeof persisted.revision === 'number' ? persisted.revision : 1, digest: persisted.digest, baseClean: persisted.baseClean === true };
-  try {
-    const baseline = captureGitBaseline(ctx.cwd);
-    return { revision: 1, digest: baseline.digest, baseClean: baseline.statusZ.length === 0 };
-  } catch {
-    return undefined;
+  if (typeof persisted?.digest !== 'string') return undefined;
+  const authorization = readJson<{ digest?: unknown; baselineDigest?: unknown; allowedPaths?: unknown; canonicalRoot?: unknown }>(path.join(runDir, 'scope-authorization.json'));
+  if (authorization !== undefined) {
+    if (typeof authorization.digest !== 'string' || authorization.baselineDigest !== persisted.digest || !Array.isArray(authorization.allowedPaths) || typeof authorization.canonicalRoot !== 'string') return undefined;
+    return { revision: typeof persisted.revision === 'number' ? persisted.revision : 1, digest: authorization.digest, baseClean: persisted.baseClean === true };
   }
+  return { revision: typeof persisted.revision === 'number' ? persisted.revision : 1, digest: persisted.digest, baseClean: persisted.baseClean === true };
 }
 
 /** 生产 evidence：全部从 run 目录的真实持久文件/审批回执读取，不合成占位 PASS。 */

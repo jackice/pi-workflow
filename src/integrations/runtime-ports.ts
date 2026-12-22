@@ -15,15 +15,22 @@ export interface HostRuntimeWorkspaceClaim {
   readonly token: string;
 }
 
+export interface HostRuntimeCloseReceipt {
+  readonly state: 'closed' | 'unknown';
+  readonly workspaceId?: string;
+  readonly ownerRef?: string;
+  readonly generation?: number;
+}
+
 export interface HostRuntimePorts {
   openOwner(input: { ownerRef: string; operationId: string; nonce: string }): Promise<HostRuntimeOwner>;
-  closeOwner(input: { ownerRef: string; token: string }): Promise<void>;
+  closeOwner(input: { ownerRef: string; token: string }): Promise<HostRuntimeCloseReceipt>;
   openWorkspace(input: { ownerRef: string; operationId: string; baseOid: string }): Promise<HostRuntimeWorkspace>;
   inspectWorkspace(input: { ref: HostRuntimeWorkspace['ref'] }): Promise<{ state: string; root?: string; claims: readonly { claimRef: string; access: string; state: string }[] }>;
   acquireWorkspaceClaim(input: { ownerRef: string; operationId: string; ref: HostRuntimeWorkspace['ref']; access: 'read' | 'write' }): Promise<HostRuntimeWorkspaceClaim>;
   releaseWorkspaceClaim(input: { operationId: string; ref: HostRuntimeWorkspace['ref']; claimToken: string }): Promise<void>;
   recoverWorkspaceClaim(input: { operationId: string; ref: HostRuntimeWorkspace['ref']; claimRef: string; cleanupConfirmed: boolean }): Promise<void>;
-  closeWorkspace(input: { operationId: string; ref: HostRuntimeWorkspace['ref'] }): Promise<void>;
+  closeWorkspace(input: { operationId: string; ref: HostRuntimeWorkspace['ref'] }): Promise<HostRuntimeCloseReceipt>;
 }
 
 interface EventsApi {
@@ -77,8 +84,11 @@ export function createSubagentsRuntimePorts(pi: EventsApi, options: { timeoutMs?
     },
     async closeOwner(input) {
       await ensureEpoch();
-      // Workflow 同一 session 的后续 run 需要重新 acquire；这里只 release，不把 owner 置为 terminal。
-      await request('owner.release', { token: input.token });
+      const released = await request('owner.release', { token: input.token }) as { released?: unknown };
+      if (released.released !== true) return { state: 'unknown' };
+      const closed = await request('owner.close', { token: input.token }) as { state?: unknown; ownerRef?: unknown; generation?: unknown };
+      if (closed.state !== 'closed' || typeof closed.ownerRef !== 'string' || !Number.isInteger(closed.generation)) return { state: 'unknown' };
+      return { state: 'closed', ownerRef: closed.ownerRef, generation: closed.generation as number };
     },
     async openWorkspace(input) {
       await ensureEpoch();
@@ -100,15 +110,19 @@ export function createSubagentsRuntimePorts(pi: EventsApi, options: { timeoutMs?
     },
     async releaseWorkspaceClaim(input) {
       await ensureEpoch();
-      await request('workspace.releaseClaim', { operationId: input.operationId, workspaceId: input.ref.workspaceId, generation: input.ref.generation, claimToken: input.claimToken });
+      const released = await request('workspace.releaseClaim', { operationId: input.operationId, workspaceId: input.ref.workspaceId, generation: input.ref.generation, claimToken: input.claimToken }) as { state?: unknown };
+      if (released.state !== 'released') throw new Error('WORKSPACE_CLAIM_RELEASE_UNCONFIRMED');
     },
     async recoverWorkspaceClaim(input) {
       await ensureEpoch();
-      await request('workspace.recoverClaim', { operationId: input.operationId, workspaceId: input.ref.workspaceId, generation: input.ref.generation, claimRef: input.claimRef, cleanupConfirmed: input.cleanupConfirmed });
+      const recovered = await request('workspace.recoverClaim', { operationId: input.operationId, workspaceId: input.ref.workspaceId, generation: input.ref.generation, claimRef: input.claimRef, cleanupConfirmed: input.cleanupConfirmed }) as { state?: unknown };
+      if (recovered.state !== 'released') throw new Error('WORKSPACE_CLAIM_RECOVER_UNCONFIRMED');
     },
     async closeWorkspace(input) {
       await ensureEpoch();
-      await request('workspace.close', { operationId: input.operationId, workspaceId: input.ref.workspaceId, generation: input.ref.generation, disposition: 'retain' });
+      const closed = await request('workspace.close', { operationId: input.operationId, workspaceId: input.ref.workspaceId, generation: input.ref.generation, disposition: 'retain' }) as { state?: unknown; workspaceId?: unknown; generation?: unknown };
+      if (closed.state !== 'closed' || typeof closed.workspaceId !== 'string' || !Number.isInteger(closed.generation)) return { state: 'unknown' };
+      return { state: 'closed', workspaceId: closed.workspaceId, generation: closed.generation as number };
     },
   };
 }

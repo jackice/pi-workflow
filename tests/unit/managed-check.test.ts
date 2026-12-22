@@ -28,7 +28,7 @@ test('[H3-01] claim acquisition failure releases the Gate lease without spawning
   assert.deepEqual(calls, ['lease-acquire', 'claim-acquire', 'lease-release']);
 });
 
-test('[H3-01] spawn failure releases claim and lease in reverse order', async () => {
+test('[H7-03] spawn failure keeps claim and lease held for reconciliation', async () => {
   const calls: string[] = [];
   await assert.rejects(runManagedCheck({
     definition, root: '.',
@@ -36,7 +36,7 @@ test('[H3-01] spawn failure releases claim and lease in reverse order', async ()
     claim: { async acquire() { calls.push('claim-acquire'); return { claimRef: 'c', token: 'ct' }; }, async release() { calls.push('claim-release'); } },
     spawn: async () => { calls.push('spawn'); throw new Error('SPAWN_FAILED'); },
   }), /SPAWN_FAILED/u);
-  assert.deepEqual(calls, ['lease-acquire', 'claim-acquire', 'spawn', 'claim-release', 'lease-release']);
+  assert.deepEqual(calls, ['lease-acquire', 'claim-acquire', 'spawn']);
 });
 
 test('[H3-01] recoverRelease only runs with confirmed cleanup and matching owner/request', async () => {
@@ -54,7 +54,7 @@ test('[H3-01] recoverRelease only runs with confirmed cleanup and matching owner
 
 test('[H7-05] cleanup unknown retains lease/claim and persists reconciliation metadata', async () => {
   const calls: string[] = [];
-  const bindings: Array<{ leaseId: string; claimRef: string; releaseConfirmed: boolean; requestId?: string; workspaceRef?: { workspaceId: string; generation: number }; cleanupUnconfirmed?: boolean }> = [];
+  const bindings: Array<{ leaseId: string; claimRef?: string; releaseConfirmed: boolean; requestId?: string; workspaceRef?: { workspaceId: string; generation: number }; cleanupUnconfirmed?: boolean }> = [];
   const unknown = { ...evidence, cleanup: 'unknown' as const };
   await assert.rejects(runManagedCheck({
     definition, root: '.',
@@ -96,7 +96,7 @@ test('[H7-05] finalizePending records cleanup/release state on spawn and release
     claim: { async acquire() { return { claimRef: 'c', token: 'ct' }; }, async release() {} },
     spawn: async () => { throw new Error('SPAWN_FAILED'); },
   }), /SPAWN_FAILED/u);
-  assert.deepEqual(finalized.at(-1), { cleanupConfirmed: true, releaseConfirmed: true });
+  assert.deepEqual(finalized.at(-1), { cleanupConfirmed: false, releaseConfirmed: false });
   await assert.rejects(runManagedCheck({
     ...base,
     lease: { async acquire() { return { leaseId: 'l', token: 'lt' }; }, async release() { return true; } },

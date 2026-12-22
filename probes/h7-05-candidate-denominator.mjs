@@ -10,9 +10,9 @@ const sha256File = (file) => createHash('sha256').update(readFileSync(file)).dig
 const binding = {
   candidateHead: candidate.packages.workflow.gitHead,
   workflowTarballSha256: candidate.packages.workflow.sha256,
-  workflowBundleSha256: sha256File(path.join(repo, 'bundle/index.js')),
-  subagentsBundleSha256: sha256File(path.join(repo, '../pi-subagents/bundle/index.js')),
-  gateSha256: sha256File(path.join(repo, '../pi-approval-gate/index.ts')),
+  workflowBundleSha256: candidate.packages.workflow.files['bundle/index.js'],
+  subagentsBundleSha256: candidate.packages.subagents.files['bundle/index.js'],
+  gateSha256: candidate.packages.gate.files['index.ts'],
 };
 const environment = {
   workflowHead: candidate.packages.workflow.gitHead,
@@ -53,7 +53,7 @@ const common = [
   '2026-12-11-h5/h5-exit-summary.md',
   '2026-12-11-h6/h6-exit-summary.md',
 ];
-const sourceFor = (id) => {
+const sourceForRaw = (id) => {
   if (id === 'A21') return [`${h7Evidence}/d2-feature/result.json`];
   if (id === 'A22') return [`${h7Evidence}/d2-complex/result.json`];
   if (id === 'A23') return [`${h7Evidence}/a23-pack/result.json`, `${h7Evidence}/a23-scope/result.json`, `${h7Evidence}/d2-bug/result.json`];
@@ -86,6 +86,7 @@ const sourceFor = (id) => {
   if (id === 'V23') return ['2026-12-11-h6/h6-05.md', `${refreshed}/2026-12-11-h6/h6-05-inspect.json`];
   return common;
 };
+const sourceFor = (id) => sourceForRaw(id).filter((relative) => relative.endsWith('.json'));
 const feasibilityFor = (id) => {
   if (id === 'HC01') return ['2026-12-08-h0-v251/probes/guard-block-edit-write-bash/result.json', '2026-12-08-h0-v251/probes/parallel-siblings/result.json', '2026-12-08-h0-v251/probes/user-bash-fallthrough/result.json', '2026-12-08-h0-v251/probes/user-bash-lease-blocked/result.json', '2026-12-08-h0-v251/probes/tool-bash-gate-allow/result.json', '2026-12-08-h0-v251/probes/tool-bash-gate-deny/result.json', '2026-12-08-h0-v251/probes/tool-bash-lease-blocked/result.json', '2026-12-08-h0-v251/probes/user-bash-operations-intercept/result.json', '2026-12-08-h0-v251/probes/plan-command-zero-main-turn/result.json'];
   if (id === 'HC02') return ['2026-12-07-h0/probes/sdk-e2e/result.json', '2026-12-10-h1-exit/real/result.json', '2026-12-10-h1-exit/controls/result.json'];
@@ -145,10 +146,10 @@ for (const id of candidateIds) {
   const sourceEvidence = refs(sourceFor(id), true);
   if (sourceEvidence.length === 0) throw new Error(`NO_SOURCE_EVIDENCE:${id}`);
   const feasibilityEvidence = refs(feasibilityFor(id));
-  const hcBound = id.startsWith('HC') ? sourceEvidence.every((entry) => hasCandidateBinding(entry.path)) : true;
-  const passed = sourceEvidence.every(sourceOk) && hcBound;
+  const candidateBound = sourceEvidence.every((entry) => hasCandidateBinding(entry.path));
+  const passed = sourceEvidence.every(sourceOk) && candidateBound;
   denominatorStatus.set(id, passed ? 'PASS' : 'FAIL');
-  const record = { version: 1, id, status: passed ? 'PASS' : 'FAIL', binding, allPassed: passed, ...(id.startsWith('HC') ? { candidateBound: hcBound } : {}), sourceEvidence, ...(feasibilityEvidence.length > 0 ? { feasibilityEvidence } : {}) };
+  const record = { version: 1, id, status: passed ? 'PASS' : 'FAIL', binding, allPassed: passed, candidateBound, sourceEvidence, ...(feasibilityEvidence.length > 0 ? { feasibilityEvidence } : {}) };
   const relative = `2026-12-11-h7/candidate/denominator/${id}.json`;
   const file = path.join(docsRoot, relative);
   writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`);
