@@ -1,28 +1,24 @@
 import { spawnSync, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { bundledWorkflowsV2, registryManagedDefaults } from '../src/playbooks/defaults-v2.ts';
-import { PlaybookRegistry } from '../src/playbooks/schema.ts';
-import { builtinPlaybooks } from '../src/playbooks/builtin.ts';
-import { WorkflowRegistryV2, CHAT_DIRECT, TRANSLATE_DIRECT, autoWorkflowId } from '../src/registry/v2.ts';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 
 const repo = process.cwd();
+const candidateBundles = resolveCandidateBundles(repo);
+const packageRoot = candidateBundles.packages.workflow.packageDir;
+const { bundledWorkflowsV2, registryManagedDefaults } = await import(path.join(packageRoot, 'src/playbooks/defaults-v2.ts'));
+const { PlaybookRegistry } = await import(path.join(packageRoot, 'src/playbooks/schema.ts'));
+const { builtinPlaybooks } = await import(path.join(packageRoot, 'src/playbooks/builtin.ts'));
+const { WorkflowRegistryV2, CHAT_DIRECT, TRANSLATE_DIRECT, autoWorkflowId } = await import(path.join(packageRoot, 'src/registry/v2.ts'));
 const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-21-h7-02'), 'a24-matrix');
 mkdirSync(evidence, { recursive: true });
 const candidatePath = process.env.H7_CANDIDATE_RESULT ?? path.join(repo, 'docs/acceptance/2026-12-21-h7-convergence/candidate/result.json');
 const candidate = JSON.parse(readFileSync(candidatePath, 'utf8'));
 const packagesDir = path.join(path.dirname(candidatePath), 'packages');
 const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
-const binding = {
-  candidateHead: candidate.packages.workflow.gitHead,
-  workflowTarballSha256: candidate.packages.workflow.sha256,
-  workflowBundleSha256: candidate.packages.workflow.files['bundle/index.js'],
-  subagentsBundleSha256: candidate.packages.subagents.files['bundle/index.js'],
-  gateSha256: candidate.packages.gate.files['index.ts'],
-  workflowLoaded: true,
-};
+const binding = candidateBinding(repo, { loaded: candidateBundles.loaded });
 
 const workflows = bundledWorkflowsV2();
 const catalog = workflows.map((workflow) => ({
@@ -65,7 +61,15 @@ const routingResults = ['openai-codex-gpt-6-luna.json', 'openai-codex-gpt-6-1-so
   return { name, passed: parsed.passed, total: parsed.total, failed: parsed.failed?.length, candidateHead: parsed.binding?.candidateHead };
 });
 const testFiles = ['tests/unit/workflow-catalog-v2.test.ts', 'tests/unit/registry-v2.test.ts', 'tests/unit/playbooks.test.ts', 'tests/unit/policy.test.ts', 'tests/unit/host.test.ts'];
-const testRun = spawnSync(process.execPath, ['--test', '--test-reporter=spec', ...testFiles], { cwd: repo, encoding: 'utf8', timeout: 180_000, maxBuffer: 16 * 1024 * 1024 });
+for (const file of testFiles) {
+  const dest = path.join(packageRoot, file);
+  mkdirSync(path.dirname(dest), { recursive: true });
+  cpSync(path.join(repo, file), dest);
+}
+mkdirSync(path.join(packageRoot, 'tests/fixtures'), { recursive: true });
+cpSync(path.join(repo, 'tests/fixtures/playbooks.ts'), path.join(packageRoot, 'tests/fixtures/playbooks.ts'));
+cpSync(path.join(repo, 'workflows'), path.join(packageRoot, 'workflows'), { recursive: true });
+const testRun = spawnSync(process.execPath, ['--test', '--test-reporter=spec', ...testFiles], { cwd: packageRoot, encoding: 'utf8', timeout: 180_000, maxBuffer: 16 * 1024 * 1024 });
 writeFileSync(path.join(evidence, 'tests.log'), `${testRun.stdout ?? ''}\n${testRun.stderr ?? ''}`);
 const candidateTarball = path.join(packagesDir, candidate.packages.workflow.tarball);
 const extractRoot = mkdtempSync(path.join(tmpdir(), 'h7-a24-candidate-'));

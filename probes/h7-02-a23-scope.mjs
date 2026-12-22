@@ -1,23 +1,22 @@
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 
 const repo = process.cwd();
 const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-21-h7-02'), 'a23-scope');
 mkdirSync(evidence, { recursive: true });
-const candidate = JSON.parse(readFileSync(process.env.H7_CANDIDATE_RESULT ?? path.join(repo, 'docs/acceptance/2026-12-21-h7-convergence/candidate/result.json'), 'utf8'));
-const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
-const binding = {
-  candidateHead: candidate.packages.workflow.gitHead,
-  workflowTarballSha256: candidate.packages.workflow.sha256,
-  workflowBundleSha256: candidate.packages.workflow.files['bundle/index.js'],
-  subagentsBundleSha256: candidate.packages.subagents.files['bundle/index.js'],
-  gateSha256: candidate.packages.gate.files['index.ts'],
-  workflowLoaded: true,
-};
+const candidateBundles = resolveCandidateBundles(repo);
+const packageRoot = candidateBundles.packages.workflow.packageDir;
+const binding = candidateBinding(repo, { loaded: candidateBundles.loaded });
 const files = ['tests/unit/serial-sdd.test.ts', 'tests/unit/fresh-reviewer.test.ts', 'tests/unit/inline-coding.test.ts'];
-const result = spawnSync(process.execPath, ['--test', '--test-reporter=spec', ...files], { cwd: repo, encoding: 'utf8', timeout: 180_000, maxBuffer: 16 * 1024 * 1024 });
+for (const file of files) {
+  const dest = path.join(packageRoot, file);
+  mkdirSync(path.dirname(dest), { recursive: true });
+  cpSync(path.join(repo, file), dest);
+}
+cpSync(path.join(repo, 'tests/fixtures/checks'), path.join(packageRoot, 'tests/fixtures/checks'), { recursive: true });
+const result = spawnSync(process.execPath, ['--test', '--test-reporter=spec', ...files], { cwd: packageRoot, encoding: 'utf8', timeout: 180_000, maxBuffer: 16 * 1024 * 1024 });
 const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
 writeFileSync(path.join(evidence, 'tests.log'), output);
 const checks = {

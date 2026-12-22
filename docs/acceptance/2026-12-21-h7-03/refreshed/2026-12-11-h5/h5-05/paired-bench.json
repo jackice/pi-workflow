@@ -1,12 +1,18 @@
 {
-  "generatedAt": "2026-12-22T04:33:49.149Z",
+  "generatedAt": "2026-12-22T06:52:29.975Z",
   "binding": {
     "candidateHead": "64d757fba408101fb391e7d41e79d92023d90e42",
     "workflowTarballSha256": "5262563674f9db1138310f1479e629881d6b6ca1406ca974871cc798f04d9209",
     "workflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e",
     "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
-    "workflowLoaded": true
+    "workflowLoaded": true,
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-2hV036/workflow/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e",
+    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-2hV036/subagents/package/bundle/index.js",
+    "loadedSubagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-2hV036/gate/package/index.ts",
+    "loadedGateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
   "rounds": 10000,
   "definitions": {
@@ -18,12 +24,12 @@
     "large": "5465b59cc92e9bce36ad9de1c53c9c331490204a23e9236025204509b6af461f"
   },
   "metrics": {
-    "defaultChatMs": 0.0003072583000000002,
-    "managedAutoMs": 0.00013016659999999974,
-    "pinnedMs": 0.00003117910000000066,
-    "largeCatalogChatMs": 0.00018824169999999966,
-    "largeCatalogManagedMs": 0.00010514170000000008,
-    "largeCatalogPinnedMs": 0.00003095420000000004
+    "defaultChatMs": 0.0003081666999999996,
+    "managedAutoMs": 0.00013171250000000044,
+    "pinnedMs": 0.000032091699999999434,
+    "largeCatalogChatMs": 0.00018813750000000055,
+    "largeCatalogManagedMs": 0.00010427080000000047,
+    "largeCatalogPinnedMs": 0.000027883400000000337
   },
   "checks": {
     "chatNoSlowdown": true,

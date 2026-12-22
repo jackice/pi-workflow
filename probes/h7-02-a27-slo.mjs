@@ -2,24 +2,18 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { WorkflowRegistryV2, CHAT_DIRECT, TRANSLATE_DIRECT } from '../src/registry/v2.ts';
-import { registryManagedDefaults } from '../src/playbooks/defaults-v2.ts';
-import { PlaybookRegistry } from '../src/playbooks/schema.ts';
-import { builtinPlaybooks } from '../src/playbooks/builtin.ts';
-import { DEFAULT_BUDGETS, runBenchmark, activeHandleCount } from '../src/performance/benchmark.ts';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 
 const repo = process.cwd();
-const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-11-h7/h7-02'));
-const candidate = JSON.parse(readFileSync(process.env.H7_CANDIDATE_RESULT ?? path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/result.json'), 'utf8'));
-const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
-const binding = {
-  candidateHead: candidate.packages.workflow.gitHead,
-  workflowTarballSha256: candidate.packages.workflow.sha256,
-  workflowBundleSha256: candidate.packages.workflow.files['bundle/index.js'],
-  subagentsBundleSha256: candidate.packages.subagents.files['bundle/index.js'],
-  gateSha256: candidate.packages.gate.files['index.ts'],
-  workflowLoaded: true,
-};
+const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-21-h7-02'));
+const candidateBundles = resolveCandidateBundles(repo);
+const packageRoot = candidateBundles.packages.workflow.packageDir;
+const { WorkflowRegistryV2, CHAT_DIRECT, TRANSLATE_DIRECT } = await import(path.join(packageRoot, 'src/registry/v2.ts'));
+const { registryManagedDefaults } = await import(path.join(packageRoot, 'src/playbooks/defaults-v2.ts'));
+const { PlaybookRegistry } = await import(path.join(packageRoot, 'src/playbooks/schema.ts'));
+const { builtinPlaybooks } = await import(path.join(packageRoot, 'src/playbooks/builtin.ts'));
+const { DEFAULT_BUDGETS, runBenchmark, activeHandleCount } = await import(path.join(packageRoot, 'src/performance/benchmark.ts'));
+const binding = candidateBinding(repo, { loaded: candidateBundles.loaded });
 
 const percentile = (values, ratio) => {
   const sorted = [...values].sort((left, right) => left - right);
