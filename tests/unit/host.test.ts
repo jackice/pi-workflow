@@ -1554,7 +1554,7 @@ test('[H7-07] production writing complex completes with scope, draft review, che
     await handlers.get('session_start')?.({}, ctx);
     await commands.get('workflow')?.('use writing', ctx);
     await commands.get('workflow')?.('start write recovery note', ctx);
-    await tools.get('workflow')?.execute('w-scope', { action: 'submit_scope', content: 'scope: recovery note' }, undefined, undefined, ctx);
+    await tools.get('workflow')?.execute('w-scope', { action: 'submit_scope', content: 'scope: recovery note', paths: ['**'] }, undefined, undefined, ctx);
     await commands.get('workflow')?.('approve', ctx);
     const first = (await tools.get('workflow')?.execute('w-draft', { action: 'submit_artifact', kind: 'writing', content: '# Recovery\nSteps.' }, undefined, undefined, ctx)) as { content: Array<{ text: string }> };
     assert.equal(JSON.parse(first.content[0]?.text as string).status, 'review_required');
@@ -1595,7 +1595,7 @@ test('[H7-07] internal reviewer task rejects writable reviewer agent definition'
     (ctx as { ui: { confirm?: () => Promise<boolean> } }).ui.confirm = async () => true;
     await handlers.get('session_start')?.({}, ctx);
     await commands.get('workflow')?.('start implement feature', ctx);
-    await tools.get('workflow')?.execute('rw-scope', { action: 'submit_scope', content: 'scope: feature' }, undefined, undefined, ctx);
+    await tools.get('workflow')?.execute('rw-scope', { action: 'submit_scope', content: 'scope: feature', paths: ['**'] }, undefined, undefined, ctx);
     await commands.get('workflow')?.('approve', ctx);
     await tools.get('workflow')?.execute('rw-spec', { action: 'submit_artifact', kind: 'spec', content: '# Spec' }, undefined, undefined, ctx);
     const reviewed = (await tools.get('workflow')?.execute('rw-review', { action: 'review', reviewer: 'primary' }, undefined, undefined, ctx)) as { isError?: boolean; content?: Array<{ text?: string }> };
@@ -1622,7 +1622,7 @@ test('[H7-07] pending approval in flight blocks writes and task dispatch', async
     (ctx as { ui: { confirm?: () => Promise<boolean> } }).ui.confirm = async () => true;
     await handlers.get('session_start')?.({}, ctx);
     await commands.get('workflow')?.('start implement feature', ctx);
-    await tools.get('workflow')?.execute('af-scope', { action: 'submit_scope', content: 'scope: feature' }, undefined, undefined, ctx);
+    await tools.get('workflow')?.execute('af-scope', { action: 'submit_scope', content: 'scope: feature', paths: ['**'] }, undefined, undefined, ctx);
     for (const toolName of ['write', 'edit', 'bash', 'task', 'mcp_write']) {
       const blocked = handlers.get('tool_call')?.({ toolName, input: { tasks: [{ agent: 'worker' }] } }, ctx) as { block?: boolean; reason?: string } | undefined;
       assert.equal(blocked?.block, true, `${toolName} must stay blocked while approval is pending`);
@@ -1726,7 +1726,7 @@ test('[H7-07] product check cleanup unknown retains pending evidence and blocks 
     await handlers.get('session_start')?.({}, ctx);
     await commands.get('workflow')?.('use writing', ctx);
     await commands.get('workflow')?.('start write note', ctx);
-    await tools.get('workflow')?.execute('c-scope', { action: 'submit_scope', content: 'scope: note' }, undefined, undefined, ctx);
+    await tools.get('workflow')?.execute('c-scope', { action: 'submit_scope', content: 'scope: note', paths: ['**'] }, undefined, undefined, ctx);
     await commands.get('workflow')?.('approve', ctx);
     let failed: unknown;
     try { await tools.get('workflow')?.execute('c-run', { action: 'run_check', checkId: 'leaky-check' }, undefined, undefined, ctx); } catch (error) { failed = error; }
@@ -1792,7 +1792,7 @@ test('[H7-07] review without exact attempt run is rejected', async () => {
     const { ctx } = context('session-review-attempt');
     await handlers.get('session_start')?.({}, ctx);
     await commands.get('workflow')?.('start implement feature', ctx);
-    await tools.get('workflow')?.execute('ra-scope', { action: 'submit_scope', content: 'scope: feature' }, undefined, undefined, ctx);
+    await tools.get('workflow')?.execute('ra-scope', { action: 'submit_scope', content: 'scope: feature', paths: ['**'] }, undefined, undefined, ctx);
     await commands.get('workflow')?.('approve', ctx);
     await tools.get('workflow')?.execute('ra-spec', { action: 'submit_artifact', kind: 'spec', content: '# Spec' }, undefined, undefined, ctx);
     const reviewed = (await tools.get('workflow')?.execute('ra-review', { action: 'review', reviewer: 'primary' }, undefined, undefined, ctx)) as { isError?: boolean; content?: Array<{ text?: string }> };

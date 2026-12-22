@@ -129,7 +129,7 @@ try {
   await rpc('/workflow start draft an offline recovery note');
   await new Promise((resolve) => setTimeout(resolve, 300));
   steps.push({ name: 'start' });
-  await rpc(`CONV_ACTION:${Date.now()}:${JSON.stringify({ action: 'submit_scope', content: 'scope: write an offline recovery note with verification and rollback' })}`);
+  await rpc(`CONV_ACTION:${Date.now()}:${JSON.stringify({ action: 'submit_scope', content: 'scope: write an offline recovery note with verification and rollback', paths: ['**'] })}`);
   await waitSettled();
   steps.push({ name: 'scope' });
   await rpc('/workflow approve');

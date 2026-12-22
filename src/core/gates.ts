@@ -90,6 +90,7 @@ export interface GateContext {
   readonly checkManifestDigest?: string | undefined;
   readonly accessExpectation?: {
     readonly workspaceRef?: { readonly workspaceId: string; readonly generation: number };
+    readonly additionalWorkspaceRefs?: readonly { readonly workspaceId: string; readonly generation: number }[];
     readonly ownerRef?: string;
   } | undefined;
 }
@@ -116,7 +117,9 @@ function releaseConfirmed(evidence: GateCheckEvidence | undefined, context?: Gat
   }
   const expectation = context?.accessExpectation;
   if (expectation?.workspaceRef !== undefined) {
-    if (binding.workspaceRef?.workspaceId !== expectation.workspaceRef.workspaceId || binding.workspaceRef?.generation !== expectation.workspaceRef.generation) return false;
+    const matched = binding.workspaceRef !== undefined && (binding.workspaceRef.workspaceId === expectation.workspaceRef.workspaceId && binding.workspaceRef.generation === expectation.workspaceRef.generation);
+    const additional = expectation.additionalWorkspaceRefs?.some((ref) => binding.workspaceRef?.workspaceId === ref.workspaceId && binding.workspaceRef?.generation === ref.generation) === true;
+    if (!matched && !additional) return false;
   }
   if (expectation?.ownerRef !== undefined && binding.ownerRef !== expectation.ownerRef) return false;
   return true;

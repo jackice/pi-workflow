@@ -187,7 +187,7 @@ try {
     if (start?.success !== true) throw new Error(`START_FAILED:${JSON.stringify(start)}`);
   }
   await waitForState(agentDir, 'start', (state) => state !== undefined, 10000);
-  await action(rpc, { action: 'submit_scope', content: kind === 'bug' ? 'scope: fix add regression' : kind === 'complex' ? 'scope: solve add and multiply' : 'scope: solve add' });
+  await action(rpc, { action: 'submit_scope', content: kind === 'bug' ? 'scope: fix add regression' : kind === 'complex' ? 'scope: solve add and multiply' : 'scope: solve add', paths: ['**'] });
   await approve(rpc);
   trace('scope');
   if (kind === 'complex') {

@@ -39,7 +39,7 @@ const steps = [];
 try {
   await new Promise((resolve) => setTimeout(resolve, 700)); await rpc('/workflow use writing'); await new Promise((resolve) => setTimeout(resolve, 300)); await rpc('/workflow start draft an offline recovery note'); await new Promise((resolve) => setTimeout(resolve, 300));
   steps.push({ name: 'start', runs: runCount() });
-  await rpc('Call the workflow tool exactly once with action "submit_scope", content "scope: write an offline recovery note with verification and rollback". Do not call other tools. After it returns, reply DONE.'); await waitSettled();
+  await rpc('Call the workflow tool exactly once with action "submit_scope", content "scope: write an offline recovery note with verification and rollback", paths ["**"]. Do not call other tools. After it returns, reply DONE.'); await waitSettled();
   steps.push({ name: 'scope' });
   await rpc('/workflow approve');
   await new Promise((resolve) => setTimeout(resolve, 500));

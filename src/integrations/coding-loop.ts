@@ -394,6 +394,13 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
       let currentTreeUnchanged = false;
       try {
         temp = await runtime.openWorkspace({ ownerRef: input.ownerRef, operationId: `red-ws-${randomUUID()}`, baseOid: request.baseOid });
+        const redWorkspacesFile = path.join(runDir, 'red-workspaces.json');
+        let redWorkspaces: Array<{ workspaceId: string; generation: number }> = [];
+        try { redWorkspaces = JSON.parse(readFileSync(redWorkspacesFile, 'utf8')) as Array<{ workspaceId: string; generation: number }>; } catch { redWorkspaces = []; }
+        if (!redWorkspaces.some((ref) => ref.workspaceId === temp!.ref.workspaceId && ref.generation === temp!.ref.generation)) {
+          redWorkspaces.push({ workspaceId: temp.ref.workspaceId, generation: temp.ref.generation });
+          writeJson(redWorkspacesFile, redWorkspaces);
+        }
         for (const file of [...request.productionFiles, ...request.testFiles]) {
           const target = path.join(temp.root, file.path);
           mkdirSync(path.dirname(target), { recursive: true });

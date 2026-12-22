@@ -218,7 +218,7 @@ async function runScenario(name, kind) {
     const start = await rpc.command('prompt', { message: startMessage, streamingBehavior: 'followUp' }, 60000);
     if (start?.success !== true) throw new Error(`START_FAILED:${JSON.stringify(start)}`);
     await waitForState(agentDir, 'start', (state) => state !== undefined, 10000);
-    await action(rpc, { action: 'submit_scope', content: 'scope: solve add and multiply' });
+    await action(rpc, { action: 'submit_scope', content: 'scope: solve add and multiply', paths: ['**'] });
     await approve(rpc);
     trace('scope');
     if (kind === 'complex') {

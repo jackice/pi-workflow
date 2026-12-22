@@ -89,6 +89,14 @@ function readOnlyTaskAgent(agentDir: string, cwd: string | undefined, agent: str
   return true;
 }
 
+function redWorkspaceRefs(runDir: string): Array<{ workspaceId: string; generation: number }> {
+  try {
+    const raw = JSON.parse(readFileSync(path.join(runDir, 'red-workspaces.json'), 'utf8')) as unknown;
+    if (!Array.isArray(raw)) return [];
+    return raw.filter((entry): entry is { workspaceId: string; generation: number } => entry !== null && typeof entry === 'object' && typeof (entry as { workspaceId?: unknown }).workspaceId === 'string' && Number.isInteger((entry as { generation?: unknown }).generation));
+  } catch { return []; }
+}
+
 function readCheckDefinitions(agentDir: string): Readonly<Record<string, CheckDefinition>> {
   const file = path.join(agentDir, 'workflows', 'checks.json');
   if (!existsSync(file)) return {};
@@ -1964,11 +1972,12 @@ Managed workflow activated. Available workflows: ${catalog}`,
           checkManifestDigest = codingManifestDigest(deps.agentDir, run.tasks, dependencyDigests).manifestDigest;
         } catch { checkManifestDigest = undefined; }
       }
+      const gateRunDir = state.controller?.runDir ?? deps.agentDir;
       const gate = evaluateTransitionGates({
         playbook: state.playbook,
         currentStageId: run.cursor.stageId,
         nextStageId: next.id,
-        context: { ...evidence, checks, tasks: run.tasks, declaredChecks, ...(production && run.mode === 'coding' ? { taskEvidenceRequired: true } : {}), ...(state.runtime?.workspace === undefined ? {} : { accessExpectation: { workspaceRef: state.runtime.workspace.ref, ownerRef: state.runtime.ownerRef } }), ...(checkManifestDigest === undefined ? {} : { checkManifestDigest }), ...(currentStage === undefined ? {} : { stage: { kind: currentStage.kind, ...('target' in currentStage && typeof currentStage.target === 'string' ? { target: currentStage.target } : {}) } }), ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), ...(deliverable === undefined || deliverableState === undefined ? {} : { deliverable: { digest: deliverable.digest, state: deliverableState } }), ...(derivedReview === undefined ? {} : { review: derivedReview }), ...(specReview === undefined ? {} : { specReview }), ...(planReview === undefined ? {} : { planReview }), run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
+        context: { ...evidence, checks, tasks: run.tasks, declaredChecks, ...(production && run.mode === 'coding' ? { taskEvidenceRequired: true } : {}), ...(state.runtime?.workspace === undefined ? {} : { accessExpectation: { workspaceRef: state.runtime.workspace.ref, ...(redWorkspaceRefs(gateRunDir).length === 0 ? {} : { additionalWorkspaceRefs: redWorkspaceRefs(gateRunDir) }), ownerRef: state.runtime.ownerRef } }), ...(checkManifestDigest === undefined ? {} : { checkManifestDigest }), ...(currentStage === undefined ? {} : { stage: { kind: currentStage.kind, ...('target' in currentStage && typeof currentStage.target === 'string' ? { target: currentStage.target } : {}) } }), ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), ...(deliverable === undefined || deliverableState === undefined ? {} : { deliverable: { digest: deliverable.digest, state: deliverableState } }), ...(derivedReview === undefined ? {} : { review: derivedReview }), ...(specReview === undefined ? {} : { specReview }), ...(planReview === undefined ? {} : { planReview }), run, approvals: [...(evidence.approvals ?? []), ...state.approvals] },
       });
       state.gateResults.save({ runRevision: run.revision, results: gate.results });
       if (!gate.ok) {
@@ -2013,7 +2022,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
       const allIntegrations = persisted.checks.filter((check) => check.phase === 'integration');
       const integrations = [...new Map(allIntegrations.map((check) => [check.checkId, check])).values()];
       const integration = allIntegrations.at(-1);
-      const gates = evaluateGates({ ...persisted, run, tasks: run.tasks, taskEvidenceRequired: true, ...(state.runtime?.workspace === undefined ? {} : { accessExpectation: { workspaceRef: state.runtime.workspace.ref, ownerRef: state.runtime.ownerRef } }), ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), approvals: [...(persisted.approvals ?? []), ...state.approvals] } as GateContext);
+      const gates = evaluateGates({ ...persisted, run, tasks: run.tasks, taskEvidenceRequired: true, ...(state.runtime?.workspace === undefined ? {} : { accessExpectation: { workspaceRef: state.runtime.workspace.ref, ...(redWorkspaceRefs(runDir).length === 0 ? {} : { additionalWorkspaceRefs: redWorkspaceRefs(runDir) }), ownerRef: state.runtime.ownerRef } }), ...(integrations.length === 0 ? {} : { integrations }), ...(integration === undefined ? {} : { integration }), approvals: [...(persisted.approvals ?? []), ...state.approvals] } as GateContext);
       if (gates.G3.status !== 'pass' || gates.G4.status !== 'pass' || gates.G5.status !== 'pass') {
         blockHandoff(`CODING_COMPLETE_GATES:${gates.G3.gate}:${gates.G3.status}:${gates.G3.reasons.join(',')};${gates.G4.gate}:${gates.G4.status}:${gates.G4.reasons.join(',')};${gates.G5.gate}:${gates.G5.status}:${gates.G5.reasons.join(',')}`);
         return;

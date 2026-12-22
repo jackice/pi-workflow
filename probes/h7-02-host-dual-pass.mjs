@@ -61,7 +61,7 @@ try {
   await new Promise((resolve) => setTimeout(resolve, 700)); await rpc('/workflow use writing'); await new Promise((resolve) => setTimeout(resolve, 300)); await rpc('/workflow start risk:complex draft an offline recovery note'); await new Promise((resolve) => setTimeout(resolve, 300));
   const runIds = readdirSync(runsRoot); const complex = runIds.map((id) => ({ id, state: JSON.parse(readFileSync(path.join(runsRoot, id, 'state.json'), 'utf8')).state })).find((entry) => entry.state.risk === 'complex'); const runId = complex?.id ?? runIds[0];
   steps.push({ name: 'start', runs: runCount() });
-  await rpc(`CONV_ACTION:${Date.now()}:${JSON.stringify({ action: 'submit_scope', content: 'scope: write an offline recovery note with verification and rollback' })}`); await waitSettled();
+  await rpc(`CONV_ACTION:${Date.now()}:${JSON.stringify({ action: 'submit_scope', content: 'scope: write an offline recovery note with verification and rollback', paths: ['**'] })}`); await waitSettled();
   await rpc('/workflow approve'); await new Promise((resolve) => setTimeout(resolve, 500));
   steps.push({ name: 'scope-approve' });
   await rpc(`CONV_ACTION:${Date.now() + 1}:${JSON.stringify({ action: 'submit_artifact', kind: 'writing', content: artifactContent })}`); await waitSettled();
