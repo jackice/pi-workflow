@@ -10,5 +10,5 @@
 - 对应验收：A01–A36、HC01–HC10、ARC01–ARC25、UI01–UI15、V01–V24、H7-01/H7-02/H7-03/A32/V24。
 - 支持边界：H7-04 production 保持 NOT_RUN；不修改生产安装/发布/推送。
 - 缺陷台账：`docs/acceptance/2026-12-21-h7-convergence/defects.md`（C-01..C-17、R-SEC/R-IMPL/R-SPEC/R-EV 记录）。
-- 已批准延期项：无。
+- 已批准延期项：见 `approved-deferrals.md`（2026-12-23 用户批准的 P2/环境项；不含未关闭 P0/P1）。
 - 说明：本清单在 fd1e9ea 冻结后更新；H7-01 预检已在最终候选上重新执行并刷新 `preflight/h7-01-binding.json`。
