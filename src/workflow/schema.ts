@@ -268,6 +268,38 @@ function validateBranch(definition: ManagedDefinition, risk: Risk, variant: Vari
     }
   }
 }
+
+const PUBLISHED_SHAPES: Readonly<Record<string, { readonly delivery: Delivery; readonly access: Access }>> = {
+  'feature': { delivery: 'code', access: 'write' },
+  'bug-fix': { delivery: 'code', access: 'write' },
+  'refactoring': { delivery: 'code', access: 'write' },
+  'performance': { delivery: 'code', access: 'write' },
+  'investigation': { delivery: 'report', access: 'read-only' },
+  'review': { delivery: 'report', access: 'read-only' },
+  'writing': { delivery: 'document', access: 'write' },
+};
+const PUBLISHED_REQUIREMENTS: Readonly<Record<string, Partial<Record<Risk, readonly Requirement[]>>>> = {
+  feature: { simple: ['independent-review'], standard: ['independent-review'], complex: ['independent-review'] },
+  'bug-fix': { simple: ['regression', 'independent-review'], standard: ['regression', 'independent-review'], complex: ['regression', 'independent-review'] },
+  refactoring: { simple: ['equivalence', 'independent-review'], standard: ['equivalence', 'independent-review'], complex: ['equivalence', 'independent-review'] },
+  performance: { simple: ['benchmark', 'independent-review'], standard: ['benchmark', 'independent-review'], complex: ['benchmark', 'independent-review'] },
+  investigation: { simple: [], standard: [], complex: [] },
+  review: { simple: ['independent-review'], standard: ['independent-review'], complex: ['independent-review', 'dual-pass-review'] },
+  writing: { simple: [], standard: [], complex: ['independent-review'] },
+};
+function enforcePublishedContract(definition: ManagedDefinition): void {
+  const shape = PUBLISHED_SHAPES[definition.id];
+  if (shape === undefined) return;
+  if (definition.delivery !== shape.delivery || definition.access !== shape.access) fail(`${definition.id}: published delivery/access commitment cannot be changed`);
+  const requirements = PUBLISHED_REQUIREMENTS[definition.id];
+  if (requirements === undefined) return;
+  for (const [risk, required] of Object.entries(requirements) as [Risk, readonly Requirement[]][]) {
+    const variant = definition.variants[risk];
+    if (variant === undefined) continue;
+    for (const requirement of required) if (!variant.requires.includes(requirement)) fail(`${definition.id}/${risk}: published requirement ${requirement} cannot be dropped`);
+  }
+}
+
 export function validateWorkflowDefinition(input: unknown): WorkflowDefinition {
   if (!isRecord(input)) fail('definition must be an object');
   if (input.version !== 3) fail('version must be 3');
@@ -332,6 +364,7 @@ export function validateWorkflowDefinition(input: unknown): WorkflowDefinition {
     if (delivery === 'document' && access === 'write' && targets?.includes('project-file')) validateBranch(definition, risk, variant, 'project-file');
     if (!(delivery === 'document' && access === 'write')) validateBranch(definition, risk, variant);
   }
+  enforcePublishedContract(definition);
   return definition;
 }
 

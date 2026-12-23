@@ -1,10 +1,28 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-23T12:23:43.311Z",
+  "generatedAt": "2026-12-23T12:36:34.626Z",
   "notifications": [
-    "next request will use translate (single-use)"
+    "next request will use translate (single-use)",
+    "pinned translate",
+    "selection: auto"
   ],
   "providerContexts": [
+    {
+      "hasChat": true,
+      "hasTranslate": false
+    },
+    {
+      "hasChat": true,
+      "hasTranslate": false
+    },
+    {
+      "hasChat": false,
+      "hasTranslate": true
+    },
+    {
+      "hasChat": false,
+      "hasTranslate": true
+    },
     {
       "hasChat": true,
       "hasTranslate": false
@@ -35,6 +53,8 @@
     "firstTurnChat": true,
     "useTurnTranslate": true,
     "useConsumedOnce": true,
+    "pinnedCustomTurn": true,
+    "unpinnedReturnsChat": true,
     "sideEffectsBlocked": true,
     "markerAbsent": true
   },

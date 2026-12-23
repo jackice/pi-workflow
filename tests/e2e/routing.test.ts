@@ -42,3 +42,24 @@ test('[T03] defaultDirectId settings selects custom direct by default', async ()
   host.input('rpc');
   assert.ok(String(host.before().systemPrompt).includes('TRANSLATE_CUSTOM_8421'));
 });
+
+test('[T03/T18] extension input clears stale request; steer/followUp do not create/inject new requests', async () => {
+  const host = makeTestHost({ workflows: { 'translate.yaml': translate } });
+  host.start(true);
+  host.input('rpc');
+  await host.command('use', 'translate');
+  host.input('extension', 'from extension');
+  assert.equal(host.before(), undefined);
+  host.input('rpc');
+  assert.ok(String(host.before().systemPrompt).includes('TRANSLATE_CUSTOM_8421'));
+  host.input('rpc');
+  host.input('rpc', 'steer input', 'steer');
+  assert.equal(host.before(), undefined);
+  host.input('rpc');
+  const follow = host.input as typeof host.input;
+  void follow;
+  host.input('rpc', 'follow input', 'followUp');
+  assert.equal(host.before(), undefined);
+  host.input('rpc');
+  assert.ok(String(host.before().systemPrompt).includes('直接回答用户'));
+});

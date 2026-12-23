@@ -66,6 +66,14 @@ try {
   await waitSettled(2);
   child.stdin.write(`${JSON.stringify({ id: 'p3', type: 'prompt', message: 'hello again' })}\n`);
   await waitSettled(3);
+  child.stdin.write(`${JSON.stringify({ id: 'pin', type: 'prompt', message: '/workflow pin translate' })}\n`);
+  await sleep(300);
+  child.stdin.write(`${JSON.stringify({ id: 'p4', type: 'prompt', message: 'pinned turn' })}\n`);
+  await waitSettled(4);
+  child.stdin.write(`${JSON.stringify({ id: 'unpin', type: 'prompt', message: '/workflow unpin' })}\n`);
+  await sleep(300);
+  child.stdin.write(`${JSON.stringify({ id: 'p5', type: 'prompt', message: 'unpinned turn' })}\n`);
+  await waitSettled(5);
   await sleep(300);
   for (const line of lines) { try { const r = JSON.parse(line); if (r?.type === 'extension_ui_request' && r?.method === 'notify') notifications.push(r.message); } catch {} }
   const driverResult = existsSync(driverResultFile) ? JSON.parse(readFileSync(driverResultFile, 'utf8')) : { providerContexts: [], calls: [], ended: [], executedTools: [], checks: {} };
@@ -78,6 +86,8 @@ try {
       firstTurnChat: contexts[0]?.hasChat === true && contexts[0]?.hasTranslate === false,
       useTurnTranslate: contexts[2]?.hasTranslate === true,
       useConsumedOnce: contexts[4]?.hasChat === true && contexts[4]?.hasTranslate === false,
+      pinnedCustomTurn: contexts[6]?.hasTranslate === true && notifications.some((m) => String(m).includes('pinned translate')),
+      unpinnedReturnsChat: contexts[8]?.hasChat === true && contexts[8]?.hasTranslate === false && notifications.some((m) => String(m).includes('selection: auto')),
       sideEffectsBlocked: driverResult.ended?.length > 0 && driverResult.ended.every((e) => e.isError === true) && (driverResult.executedTools?.length ?? 0) === 0,
       markerAbsent: !existsSync(marker) && !existsSync(`${marker}.bash`),
     },

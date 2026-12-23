@@ -22,7 +22,7 @@ export default async function r1V3PackedDriver(pi) {
       fauxToolCall('unknown_probe_tool', { value: 'x' }),
     ];
     if (process.env.R1_CHAT_ONLY === '1') faux.setResponses(Array.from({ length: 200 }, () => fauxAssistantMessage('CHAT_OK')));
-    else faux.setResponses([fauxAssistantMessage(calls, { stopReason: 'toolUse' }), fauxAssistantMessage('R1_DONE'), fauxAssistantMessage(calls, { stopReason: 'toolUse' }), fauxAssistantMessage('R1_DONE'), fauxAssistantMessage(calls, { stopReason: 'toolUse' }), fauxAssistantMessage('R1_DONE'), fauxAssistantMessage(calls, { stopReason: 'toolUse' }), fauxAssistantMessage('R1_DONE')]);
+    else faux.setResponses(Array.from({ length: 6 }, () => [fauxAssistantMessage(calls, { stopReason: 'toolUse' }), fauxAssistantMessage('R1_DONE')]).flat());
   }
   for (const name of ['task', 'debug', 'unknown_probe_tool']) {
     pi.registerTool({

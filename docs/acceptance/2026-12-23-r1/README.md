@@ -1,35 +1,27 @@
 # R1 Progress (2026-12-23)
 
-Status: **in progress — schema/loader/registry, canonical YAML, v3 host cutover, packed Direct guard, custom single-use selection and 100 Chat no-run probes landed; legacy code cleanup and full R1 Exit review remain.**
+Status: **in progress — delta review fixes applied; legacy v2 code/tests archived outside repo; R1 Exit delta re-review pending.**
 
-## Landed
+## Current implementation
 
-- `src/workflow/yaml.ts`, `schema.ts`, `loader.ts`, `registry.ts`: strict v3 definition/YAML/loader/registry/selector.
-- `src/workflow/host.ts`: minimal v3 host with snapshot rebuild, `/workflow` commands, `workflow` tool, Chat injection, Direct/idle tool and user_bash guard.
-- `index.ts`: production entry uses only `createV3WorkflowHost`.
-- `workflows/`: 8 canonical v3 YAML.
-- Tests: `tests/contracts/schema.test.ts`, migrated loader catalog test, `package.json` `test:contracts`/`typecheck`.
+- `src/workflow/{yaml,schema,loader,registry,host,digest}.ts`: strict v3 schema/parser/loader/registry/selector/host.
+- `index.ts` production entry imports only `createV3WorkflowHost`.
+- `workflows/`: 8 canonical v3 YAML files.
+- `src/` contains only `src/workflow/*`; legacy v2 code/tests moved outside repo to `../pi-workflow-backups/v3-legacy-v2-2026-12-23`.
+- `package.json` files include only `bundle`, `README.md`, `src/workflow`, `workflows`; no `./protocol` export.
 
-## Verification evidence
+## Verification (current HEAD)
 
 | Evidence | Result |
 |---|---|
-| `contract-tests.txt` / `contract-tests.exit` | contract/catalog tests 8/8 pass |
+| `contract-tests.txt` / `all-tests.txt` | `npm test`-equivalent v3 contract/e2e/catalog suite: **18/18 pass** |
 | `typecheck.txt` / `typecheck.exit` | `tsc --noEmit` exit 0 |
-| `all-tests.txt` | full legacy suite 276 tests / 275 pass / 1 fail (known local performance timing) |
-| `probes/packed-host/result.json` | allPassed=true: Chat injection in provider context; write/edit/bash/task/debug/unknown blocked; no probe executed/files written; `/workflow pin feature`/status notifications work |
-| `probes/selection/result.json` | allPassed=true: custom global `translate` direct workflow selected by `/workflow use translate`, used for next turn only, then auto returns Chat; guard holds |
-| `probes/chat100/result.json` | allPassed=true: 100 real RPC Chat turns, 100 provider contexts with Chat injection, 0 tool calls, no `workflows/v2/runs` storage |
+| `probes/packed-host/result.json` | allPassed=true: Chat injection; write/edit/bash/task/debug/unknown blocked; user_bash blocked enabled, native after off, blocked after on; Plan unavailable; pin/status |
+| `probes/selection/result.json` | allPassed=true: custom `translate` single-use use, pinned custom turn, unpin returns Chat; guard holds |
+| `probes/chat100/result.json` | allPassed=true: 100 real RPC Chat turns, 100 Chat-injected provider contexts, 0 tool calls, no `workflows/v2/runs` |
 
-## Remaining for R1 Exit
+## R1 review resolution
 
-- Delete remaining legacy production code (`src/playbooks/*`, `src/registry/v2.ts`, old host dependency chain) and migrate/delete obsolete legacy tests.
-- Complete request identity/queued/duplicate binding semantics, same-batch two-order barrier, Plan command read-only path, and registry project/trust full packed negatives.
-- Run R1 independent Exit review and close findings.
-
-## R1 Exit cleanup update
-
-- Legacy v2 source and tests are archived under `legacy/v2/` (outside `src/`, `tests/`, package `files`, and npm test/typecheck graphs).
-- Production entry graph is `index.ts -> src/workflow/*`; `package.json` exports only `bundle/index.js`; stale `./protocol` export removed.
-- `tests/contracts/architecture-r1.test.ts` verifies the entry graph has no legacy Playbook/old-registry import.
-- R1 test command: `npm test` now runs only v3 contract/e2e/catalog tests (15/15 pass); typecheck 0; packed probes allPassed=true.
+- F2, F4, F6, F7, F8, F14, F16 fixed and delta-confirmed; F3/F9/F10/F11/F12/F13/F15 fixed further in current HEAD with tests/probes.
+- F1 legacy v2 deleted from tracked worktree (archived externally); architecture test verifies entry graph.
+- Remaining non-blocking gaps: packed trust/root matrix (covered e2e), Auto/defaultDirectId packed (covered e2e), full request dedupe/lost-ACK and same-batch sibling preflight detailed barrier reason.

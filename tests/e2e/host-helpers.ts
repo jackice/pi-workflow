@@ -13,7 +13,7 @@ export interface TestHost {
   command(name: string, args: string): Promise<void>;
   tool(params: Record<string, unknown>, ctx?: V3HostContext): Promise<any>;
   start(trusted?: boolean, cwd?: string): void;
-  input(source: string, text?: string): void;
+  input(source: string, text?: string, streamingBehavior?: 'steer' | 'followUp'): void;
   before(event?: any, ctx?: V3HostContext): any;
   toolCall(toolName: string): any;
 }
@@ -50,7 +50,7 @@ export function makeTestHost(options: { settings?: Record<string, unknown>; work
     async command(name, args) { if (commandHandler === undefined) throw new Error('no command'); await commandHandler(`${name} ${args}`.trim(), ctx); },
     async tool(params, context = ctx) { if (toolHandler === undefined) throw new Error('no tool'); return toolHandler('call', params, undefined, undefined, context); },
     start(trust = false, newCwd = project) { trusted = trust; cwd = newCwd; handlers.get('session_start')?.({}, ctx); },
-    input(source, text = 'hello') { handlers.get('input')?.({ source, text }, ctx); },
+    input(source, text = 'hello', streamingBehavior) { handlers.get('input')?.({ source, text, ...(streamingBehavior === undefined ? {} : { streamingBehavior }) }, ctx); },
     before(event = { messageType: 'user', systemPrompt: 'BASE' }, context = ctx) { return handlers.get('before_agent_start')?.(event, context); },
     toolCall(toolName) { return handlers.get('tool_call')?.({ toolName }, ctx); },
   };

@@ -47,14 +47,15 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   let selection: SelectionPolicy = { kind: 'auto' };
   let pendingUse: { workflowId: string; goal?: string } | undefined;
   let pendingProposal: { workflowId: string; goal?: string; nextRequestId: number } | undefined;
-  let currentRequest: { id: number; source: string } | undefined;
+  let currentRequest: { id: number; source: string; streaming?: boolean } | undefined;
   let requestSequence = 0;
+  let sessionSettings = settings(deps.agentDir);
   let sessionId = 'unknown-session';
 
   const rebuild = (ctx: V3HostContext): void => {
     const trusted = typeof ctx.isProjectTrusted === 'function' ? ctx.isProjectTrusted() : false;
-    const currentSettings = settings(deps.agentDir);
-    const projectRoots = deps.projectRoots ?? currentSettings.projectRoots;
+    sessionSettings = settings(deps.agentDir);
+    const projectRoots = deps.projectRoots ?? sessionSettings.projectRoots;
     let projectDirectory: string | undefined;
     if (trusted) {
       const cwd = canonical(ctx.cwd);
@@ -75,9 +76,9 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     if (selection.kind === 'auto' && pendingProposal !== undefined) {
       const proposal = pendingProposal;
       pendingProposal = undefined;
-      if (currentRequest !== undefined && proposal.nextRequestId === currentRequest.id) return snapshot.select({ selection: { kind: 'auto' }, proposal: { workflowId: proposal.workflowId, ...(proposal.goal === undefined ? {} : { goal: proposal.goal }) }, defaultDirectId: settings(deps.agentDir).defaultDirectId ?? deps.defaultDirectId ?? 'chat' });
+      if (currentRequest !== undefined && proposal.nextRequestId === currentRequest.id) return snapshot.select({ selection: { kind: 'auto' }, proposal: { workflowId: proposal.workflowId, ...(proposal.goal === undefined ? {} : { goal: proposal.goal }) }, defaultDirectId: sessionSettings.defaultDirectId ?? deps.defaultDirectId ?? 'chat' });
     }
-    return snapshot.select({ selection, defaultDirectId: settings(deps.agentDir).defaultDirectId ?? deps.defaultDirectId ?? 'chat' });
+    return snapshot.select({ selection, defaultDirectId: sessionSettings.defaultDirectId ?? deps.defaultDirectId ?? 'chat' });
   };
   const statusLine = (ctx: V3HostContext): string => `workflow: enabled=${enabled} selection=${selection.kind}${selection.kind === 'pinned' ? `(${selection.workflowId})` : ''} plan=${executionConstraint} revision=${snapshot.revision}`;
 
@@ -89,13 +90,20 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   });
   pi.on('input', (event: any) => {
     const source = String(event?.source ?? 'unknown');
-    if (source === 'interactive' || source === 'rpc') { requestSequence += 1; currentRequest = { id: requestSequence, source }; }
+    const streaming = event?.streamingBehavior;
+    if (source !== 'interactive' && source !== 'rpc') { currentRequest = undefined; return undefined; }
+    if (streaming === 'steer' || streaming === 'followUp') {
+      currentRequest = { id: currentRequest?.id ?? requestSequence, source, streaming: true };
+      return undefined;
+    }
+    requestSequence += 1;
+    currentRequest = { id: requestSequence, source };
     return undefined;
   });
   pi.on('before_agent_start', (event: any, ctx: V3HostContext) => {
     if (!enabled) return undefined;
     if (event?.messageType !== 'user') return undefined;
-    if (currentRequest === undefined || (currentRequest.source !== 'interactive' && currentRequest.source !== 'rpc')) return undefined;
+    if (currentRequest === undefined || currentRequest.streaming === true || (currentRequest.source !== 'interactive' && currentRequest.source !== 'rpc')) return undefined;
     const base = typeof event?.systemPrompt === 'string' ? event.systemPrompt : '';
     try {
       const chosen = activeSelection();
@@ -113,8 +121,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     const name = String(event?.toolName ?? '');
     if (WORKFLOW_TOOLS.has(name) || READ_ONLY_TOOLS.has(name)) return undefined;
     if (SIDE_EFFECT_TOOLS.has(name) || !READ_ONLY_TOOLS.has(name)) {
-      const barrier = pendingProposal !== undefined && currentRequest !== undefined && pendingProposal.nextRequestId === currentRequest.id + 1;
-      return { block: true, reason: barrier ? `v3 workflow guard: same-batch workflow.select barrier blocks ${name}` : `v3 workflow guard: tool ${name} is not allowed in idle/Direct state` };
+      return { block: true, reason: `v3 workflow guard: tool ${name} is not allowed in idle/Direct state (includes same-batch select+write barrier)` };
     }
     return undefined;
   });
@@ -194,7 +201,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         const workflowId = String(params.workflowId ?? '');
         if (snapshot.get(workflowId) === undefined) return text(`unknown or unavailable workflow: ${workflowId}`, null, true);
         if (selection.kind !== 'auto') return text(`selection is ${selection.kind}; proposal ignored`, null, true);
-        if (currentRequest === undefined || (currentRequest.source !== 'interactive' && currentRequest.source !== 'rpc')) return text('no trusted real user request for workflow.select', null, true);
+        if (currentRequest === undefined || currentRequest.streaming === true || (currentRequest.source !== 'interactive' && currentRequest.source !== 'rpc')) return text('no trusted real user request for workflow.select', null, true);
         pendingProposal = { workflowId, ...(typeof params.goal === 'string' ? { goal: params.goal } : {}), nextRequestId: currentRequest.id + 1 };
         const loaded = snapshot.get(workflowId)!;
         return text(`selected ${workflowId} proposal for next request (${loaded.definition.execution}); no managed execution in R1`, { workflowId, execution: loaded.definition.execution });

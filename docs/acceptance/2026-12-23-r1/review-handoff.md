@@ -26,9 +26,9 @@ Independent read-only review of R1 progress for pi-workflow v3.0: strict v3 sche
 
 ## Verification
 
-- `node --test tests/contracts/*.test.ts tests/unit/workflow-catalog-v2.test.ts` → 8/8 pass (`contract-tests.txt`).
+- `node --test tests/contracts/*.test.ts tests/e2e/*.test.ts tests/unit/*.test.ts` → 18/18 pass (`contract-tests.txt`).
 - `tsc --noEmit` → exit 0 (`typecheck.txt`).
-- Full legacy suite: 276 tests / 275 pass / 1 fail (known local performance timing only) (`all-tests.txt`).
+- `all-tests.txt` logs the current v3 suite; legacy v2 tests are archived outside repo.
 - Packed Pi probes all `allPassed=true`: `probes/packed-host/result.json`, `probes/selection/result.json`, `probes/chat100/result.json`.
 
 ## Known Remaining / Explicit Non-claims

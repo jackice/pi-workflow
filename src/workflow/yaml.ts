@@ -95,20 +95,38 @@ function findColon(text: string): number {
   return -1;
 }
 
-interface Line { indent: number; text: string; raw: string; }
+interface Line { indent: number; text: string; raw: string; blank?: boolean; block?: boolean; }
+
+const BLOCK_SCALAR_OPENER = /:\s*[|>][-]?\s*$/u;
 
 function preprocess(source: string): Line[] {
   if (typeof source !== 'string') fail('source must be string');
-  if (/^[ ]*\t/mu.test(source)) fail('tabs are not allowed in indentation');
-  if (/^\s*(?:---|\.\.\.)\s*$/mu.test(source)) fail('multi-document YAML is not supported');
-  if (/(?:^|\s)[&*][A-Za-z0-9_-]+/u.test(source)) fail('anchors and aliases are not supported');
-  if (/^\s*<</mu.test(source)) fail('merge keys are not supported');
-  if (/(?:^|\s)(?:!!|!<|![A-Za-z])/mu.test(source)) fail('YAML tags are not supported');
+  const rawLines = source.replace(/\r$/gmu, '').split('\n');
   const lines: Line[] = [];
-  for (const raw of source.replace(/\r$/gmu, '').split('\n')) {
+  let blockParent: number | undefined;
+  for (const raw of rawLines) {
+    const trimmed = raw.trim();
+    if (blockParent !== undefined) {
+      const rawIndent = raw.length - raw.trimStart().length;
+      if (trimmed.length === 0 || rawIndent > blockParent) {
+        lines.push({ indent: rawIndent, text: trimmed, raw, ...(trimmed.length === 0 ? { blank: true } : {}), block: true });
+        continue;
+      }
+      blockParent = undefined;
+    }
+    const leading = raw.slice(0, raw.length - raw.trimStart().length);
+    if (leading.includes('\t')) fail('tabs are not allowed in indentation');
+    if (raw.includes('\t')) fail('tabs are not allowed in structural YAML');
     const clean = stripComment(raw).replace(/\s+$/u, '');
     if (clean.trim().length === 0) continue;
-    lines.push({ indent: clean.length - clean.trimStart().length, text: clean.trim(), raw });
+    const text = clean.trim();
+    if (text === '---' || text === '...') fail('multi-document YAML is not supported');
+    if (/(?:^|\s)[&*][A-Za-z0-9_-]+/u.test(clean)) fail('anchors and aliases are not supported');
+    if (/^\s*<</u.test(clean)) fail('merge keys are not supported');
+    if (/(?:^|\s)(?:!!|!<|![A-Za-z])/u.test(clean)) fail('YAML tags are not supported');
+    const indent = clean.length - clean.trimStart().length;
+    lines.push({ indent, text, raw });
+    if (BLOCK_SCALAR_OPENER.test(text)) blockParent = indent;
   }
   return lines;
 }
@@ -136,6 +154,7 @@ class Parser {
     const record: Record<string, unknown> = {};
     while (this.index < this.lines.length) {
       const line = this.lines[this.index]!;
+      if (line.block === true) break;
       if (line.indent < indent) break;
       if (line.indent > indent) fail(`unexpected indentation: ${line.text}`);
       if (line.text.startsWith('- ') || line.text === '-') fail(`unexpected sequence in map: ${line.text}`);
@@ -163,6 +182,7 @@ class Parser {
     const list: unknown[] = [];
     while (this.index < this.lines.length) {
       const line = this.lines[this.index]!;
+      if (line.block === true) break;
       if (line.indent < indent) break;
       if (line.indent > indent) fail(`unexpected indentation: ${line.text}`);
       if (!(line.text.startsWith('- ') || line.text === '-')) break;
@@ -195,8 +215,10 @@ class Parser {
     let contentIndent: number | undefined;
     while (this.index < this.lines.length) {
       const line = this.lines[this.index]!;
-      if (line.indent <= parentIndent) break;
+      if (line.block !== true) break;
+      if (line.blank === true) { collected.push(''); this.index += 1; continue; }
       if (contentIndent === undefined) contentIndent = line.indent;
+      if (line.indent < parentIndent) break;
       collected.push(line.raw.slice(Math.min(contentIndent, line.raw.length)));
       this.index += 1;
     }

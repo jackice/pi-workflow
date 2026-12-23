@@ -47,5 +47,18 @@
 
 ## Legacy cleanup update
 
-- F1: legacy v2 source/tests moved to `legacy/v2/` outside `src/`, `tests/`, package `files`, typecheck and npm test graphs; stale `./protocol` export removed; architecture test added. Legacy files remain archived in repo for R2 reuse reference, not production/test entry graph.
+- F1: legacy v2 source/tests archived outside tracked repo at `../pi-workflow-backups/v3-legacy-v2-2026-12-23` and removed from Git worktree; stale `./protocol` export removed; architecture test added.
 - Removed legacy test suite from default `npm test`; full v3 suite 15/15 pass plus 3 packed probes allPassed=true.
+
+
+## Delta review fixes (third pass)
+
+- Evidence refresh: regenerated contract/e2e/catalog logs, README/handoff counts now 18/18; summary hashes refreshed.
+- F11 request identity: input clears stale request on non-interactive/rpc sources; steer/followUp are streaming and never inject/consume; e2e added for extension/steer/followUp.
+- F10 trust/root: e2e covers untrusted, trusted, trust revocation, root switch and opt-in revocation; host cached settings in rebuild, no per-turn settings read.
+- F4/F11 proposals: workflow.select proposal scoped to next real request and consumed once; same-batch select+write remains blocked by idle guard.
+- F13: packed selection now covers custom use, pinned custom turn and unpin; Auto/defaultDirectId explicitly covered in e2e.
+- F6/F7/F8/F5: block scalar preserves blank/#/tabs/anchor-like content; built-in published requires and delivery/access commitments enforced on full-ID overrides with negative tests.
+- F1: legacy/v2 removed from tracked worktree; external archive at `../pi-workflow-backups/v3-legacy-v2-2026-12-23`; README/package files cleaned.
+- F12: packed user_bash enabled/off/on and Plan unavailable checks added.
+- Verification: contracts+e2e+catalog 18/18 pass; tsc 0; packed probes allPassed=true.

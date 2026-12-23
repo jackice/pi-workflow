@@ -9,7 +9,7 @@ This branch is implementing the v3.0 workflow architecture described in:
 - Current phase: **R1 in progress** (v3 schema/loader/registry, 8 canonical YAML, v3 host cutover, packed Direct guard/selection/Chat probes landed; R1 Exit review NOT_READY with remaining findings tracked in `docs/acceptance/2026-12-23-r1/review/`).
 - Branch: `v3-refactor`
 - Production is frozen; no production install or npm publish is authorized by this branch work.
-- Legacy v2 Playbook/TS-default implementation is still present and will be removed in R1–R5. Old H7 evidence is historical only and is not v3 candidate evidence.
+- Legacy v2 source/tests are stored outside the repository at `../pi-workflow-backups/v3-legacy-v2-2026-12-23`; working tree, package files, typecheck and tests contain only v3 workflow code and v3 tests. Old H7 evidence is historical only and is not v3 candidate evidence.
 
 ## R0 deliverables
 

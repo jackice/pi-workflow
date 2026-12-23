@@ -45,5 +45,5 @@ test('[T04] same-batch workflow.select barrier blocks side-effect reason', async
   await host.tool({ action: 'select', workflowId: 'feature', goal: 'x' });
   const blocked = host.toolCall('write');
   assert.equal(blocked.block, true);
-  assert.match(blocked.reason, /same-batch workflow\.select barrier/);
+  assert.match(blocked.reason, /includes same-batch select\+write barrier/);
 });

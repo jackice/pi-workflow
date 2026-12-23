@@ -138,3 +138,35 @@ test('[T01] budget whitelist, write-document targets, filtered references, and f
   assert.throws(() => validateWorkflowDefinition(badRef), /unavailable after target filter/);
 });
 
+
+test('[T01] built-in published requirements cannot be dropped by full-ID override', () => {
+  const reviewRaw = parseWorkflowYaml(readFileSync(path.join(workflows, 'review.yaml'), 'utf8')) as { variants: Record<string, { requires: string[] }> };
+  const dropped = structuredClone(reviewRaw);
+  dropped.variants.complex!.requires = ['independent-review'];
+  assert.throws(() => validateWorkflowDefinition(dropped), /published requirement dual-pass-review cannot be dropped/);
+  const bugRaw = parseWorkflowYaml(readFileSync(path.join(workflows, 'bug-fix.yaml'), 'utf8')) as { variants: Record<string, { requires: string[] }> };
+  const noRegression = structuredClone(bugRaw);
+  noRegression.variants.complex!.requires = ['independent-review'];
+  assert.throws(() => validateWorkflowDefinition(noRegression), /published requirement regression cannot be dropped/);
+  const perfRaw = parseWorkflowYaml(readFileSync(path.join(workflows, 'performance.yaml'), 'utf8')) as { delivery: string };
+  assert.throws(() => validateWorkflowDefinition({ ...(perfRaw as Record<string, unknown>), access: 'read-only' }), /code must be write|published delivery/);
+});
+
+test('[T01] block scalar preserves blank lines, # lines, tabs and anchor-like text', () => {
+  const source = `version: 3
+id: chat
+name: Chat
+description: block scalar
+execution: direct
+access: read-only
+agent: main
+instructions: |
+  line one
+
+  # literal hash
+  	tabbed &notAnchor *notAlias
+  line two
+`;
+  const parsed = parseWorkflowYaml(source) as { instructions: string };
+  assert.match(parsed.instructions, /line one\n\n# literal hash\n\ttabbed &notAnchor \*notAlias\nline two/);
+});
