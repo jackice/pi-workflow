@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "schema": "h7-04-v24-production@1",
+  "generatedAt": "2026-12-23T09:02:42.941Z",
+  "binding": {
+    "candidateHead": "b531c85d4b0d1ed1cf4c7be199e69048fbbb2718",
+    "workflowTarballSha256": "d6e2246831f4bb8559f83f85535ea3a3a0d5654bce982f540a11c83f81e26d5d",
+    "workflowBundleSha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d",
+    "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
+  "smoke": {
+    "task": {
+      "started": true,
+      "ended": true,
+      "error": false,
+      "promptSuccess": true,
+      "startArgs": {
+        "action": "run",
+        "goal": "production smoke",
+        "mode": "foreground",
+        "tasks": [
+          {
+            "agent": "reviewer",
+            "task": "Reply exactly H7_04_TASK_OK and nothing else."
+          }
+        ]
+      },
+      "resultContainsExpected": true,
+      "resultExcerpt": "{\"content\":[{\"type\":\"text\",\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"delegationId\\\": \\\"e56c446d-c73e-5254-924d-1f525e3ead84\\\",\\n  \\\"goal\\\": \\\"production smoke\\\",\\n  \\\"mode\\\": \\\"foreground\\\",\\n  \\\"items\\\": [\\n    {\\n      \\\"index\\\": 0,\\n      \\\"agentId\\\": \\\"reviewer\\\",\\n      \\\"ref\\\": {\\n        \\\"runId\\\": \\\"30bf9a14-0caa-5ccb-a2f9-721033a6d8c8\\\",\\n        \\\"attemptId\\\": \\\"a4a0de9f-fc89-5a5d-b58a-617203414d45\\\"\\n      },\\n      \\\"outcome\\\": {\\n        \\\"kind\\\": \\\"terminal\\\",\\n        \\\"result\\\": {\\n          \\\"runId\\\": \\\"30bf9a14-0caa-5ccb-a2f9-721033a6d8c8\\\",\\n          \\\"attemptId\\\": \\\"a4a0de9f-fc89-5a5d-b58a-617203414d45\\\",\\n          \\\"agentId\\\": \\\"reviewer\\\",\\n          \\\"task\\\": \\\"Reply exactly H7_04_TASK_OK and nothing else.\\\",\\n          \\\"mode\\\": \\\"foreground\\\",\\n          \\\"state\\\": \\\"succeeded\\\",\\n          \\\"cwd\\\": \\\"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-04-smoke-Y5BpMQ/project\\\",\\n          \\\"tools\\\": [\\n            \\\"read\\\",\\n            \\\"grep\\\",\\n            \\\"find\\\",\\n            \\\"ls\\\"\\n          ],\\n          \\\"queuedAt\\\": 1798016405343,\\n          \\\"sessionId\\\": \\\"h7-04-smoke-1798016389262\\\",\\n          \\\"branchId\\\": \\\"74cbb948\\\",\\n          \\\"genericSchema\\\": true,\\n          \\\"usage\\\": {\\n            \\\"completeness\\\": \\\"complete\\\",\\n            \\\"modelRequests\\\": 3,\\n            \\\"input\\\": 2971,\\n            \\\"output\\\": 428\\n          },\\n          \\\"cleanup\\\": \\\"confirmed\\\",\\n          \\\"revision\\\": 44,\\n          \\\"reservation\\\": {\\n            \\\"slot\\\": 0,\\n            \\\"token\\\": \\\"e4e2ebc5-eda4-4264-813d-52eb962918de\\\"\\n          },\\n          \\\"startedAt\\\": 1798016405422,\\n          \\\"observation\\\": {\\n            \\\"sessionPath\\\": \\\"/Users/jackice/.pi/agent/subagents/sessions/2026-12-23T09-00-05-481Z_01a2a221-0fe9-7670-8e73-d5cf80b967a5.jsonl\\\",\\n            \\\"nativeSessionId\\\": \\\"01a2a221-0fe9-7670-8e73-d5cf80b967a5\\\",\\n            \\\"startAnchor\\\": \\\"eedbdf36\\\",\\n            \\\"coverage\\\": \\\"exact\\\",\\n            \\\"endAnchor\\\""
+    },
+    "workflow": {
+      "started": true,
+      "runId": "06a2f5a9-82c4-4033-810e-4c624344fc71",
+      "playbookId": "feature-standard",
+      "initialStatus": "ready",
+      "status": "cancelled",
+      "cancelled": true,
+      "statusCommandSuccess": true,
+      "runDirFiles": [
+        "activation-intent.json",
+        "controller.lock",
+        "events.jsonl",
+        "runtime.json",
+        "scope-baseline.json",
+        "state.json"
+      ]
+    },
+    "cleanup": {
+      "relatedRuntimeRecords": [
+        {
+          "kind": "owners",
+          "file": "451353bbf7f5f8755f3fda184f33f401c5ee4d33dccd66603153173b929520de.json",
+          "state": "closed"
+        },
+        {
+          "kind": "workspaces",
+          "file": "b2a9bd40-2cb3-53c0-a7ac-e27735c76277.json",
+          "state": "closed"
+        }
+      ],
+      "ownersClosed": true,
+      "workspacesClosed": true,
+      "activeRelated": 0,
+      "runDirFiles": [
+        "activation-intent.json",
+        "events.jsonl",
+        "runtime.json",
+        "scope-baseline.json",
+        "state.json"
+      ],
+      "controllerLockAbsent": true,
+      "sessionPreferenceCreated": true,
+      "sessionPreferenceRemoved": true
+    }
+  },
+  "productionState": {
+    "runs": [
+      {
+        "id": "06a2f5a9-82c4-4033-810e-4c624344fc71",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard"
+      },
+      {
+        "id": "086153ae-d6e1-44ec-bcb5-e84e10041411",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard"
+      },
+      {
+        "id": "0c93f507-1101-41f7-b9f5-3f4b2c578fae",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard"
+      },
+      {
+        "id": "178c06ec-49cf-4533-8007-a6b4f81a8832",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard"
+      },
+      {
+        "id": "995c2656-58a2-41a8-b2d3-775a1c5e3f39",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard"
+      },
+      {
+        "id": "c5c41f7a-10eb-4c72-bb30-5d05d4d715cc",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard"
+      },
+      {
+        "id": "ee3d3e69-572b-470d-b285-4ac27516098d",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard"
+      },
+      {
+        "id": "fd0c8ce2-a1ce-495e-b978-3e0a57384554",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard"
+      }
+    ],
+    "activeRuntime": [],
+    "settingsSha256": "bb70d589f38556aa25e381f52d587219ab2f85995e13cd4613a90a976c2a3d72",
+    "npmShas": [
+      "b3f5701cbc87346b7901eeaf77b4e7553ea8ae0abc051233d038310a0abe1736",
+      "5c7a0ae247300de807cd8422bef9509635048fec21836c2785c2ec9d31734ef1"
+    ],
+    "packages": {
+      "workflow": {
+        "version": "0.2.0",
+        "packageJsonSha256": "7fd2246e669820fc7e438e4424bede0225c971f2808475a9ae080b1429c2c359",
+        "bundleSha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d",
+        "exists": true
+      },
+      "subagents": {
+        "version": "0.3.15",
+        "packageJsonSha256": "d7cc2907e12e78110e2dd4a9d258a52edb7be705634c0355a8d3859de167d8ac",
+        "bundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
+        "exists": true
+      },
+      "gate": {
+        "version": "0.2.3",
+        "packageJsonSha256": "11f148e128c95d52469ae4a93855a2ded5b89a7a419d9a5b938cf4a935b53daf",
+        "bundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+        "exists": true
+      },
+      "todo": {
+        "version": "0.1.4",
+        "packageJsonSha256": "46eace67f0f1fe75cb587fe550df8cfb55a53733c9663a02763ef0ad81b0fe7a",
+        "bundleSha256": "227b1cb85c14159018e037da876bd285b8e6aea60211ad1fb2ad221d4a18b832",
+        "exists": true
+      }
+    }
+  },
+  "rollback": {
+    "backupDir": "/Users/jackice/pi-workflow-backups/2026-12-23-h7-04",
+    "manifestSha256": "8a24e09147c9375d8531e053865baf00dbab850c088f6641a0f2a752edf2dc00",
+    "planPath": "2026-12-23-h7-04/production-switch/rollback-plan.json",
+    "planSha256": "f42cc950c3aaa07b3840333003c07f2459d0f0256f19ebc724483dcbcc1f9f81",
+    "verifiedBadFiles": 0
+  },
+  "checks": {
+    "taskSmokePassed": true,
+    "workflowSmokePassed": true,
+    "workflowRunCancelled": true,
+    "cleanupConfirmed": true,
+    "noActiveRunAdded": true,
+    "noActiveRuntime": true,
+    "backupVerified": true,
+    "rollbackPlanPresent": true,
+    "loaderClean": true
+  },
+  "allPassed": true
+}

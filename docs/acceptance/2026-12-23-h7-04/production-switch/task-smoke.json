@@ -1,0 +1,19 @@
+{
+  "started": true,
+  "ended": true,
+  "error": false,
+  "promptSuccess": true,
+  "startArgs": {
+    "action": "run",
+    "goal": "production smoke",
+    "mode": "foreground",
+    "tasks": [
+      {
+        "agent": "reviewer",
+        "task": "Reply exactly H7_04_TASK_OK and nothing else."
+      }
+    ]
+  },
+  "resultContainsExpected": true,
+  "resultExcerpt": "{\"content\":[{\"type\":\"text\",\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"delegationId\\\": \\\"e56c446d-c73e-5254-924d-1f525e3ead84\\\",\\n  \\\"goal\\\": \\\"production smoke\\\",\\n  \\\"mode\\\": \\\"foreground\\\",\\n  \\\"items\\\": [\\n    {\\n      \\\"index\\\": 0,\\n      \\\"agentId\\\": \\\"reviewer\\\",\\n      \\\"ref\\\": {\\n        \\\"runId\\\": \\\"30bf9a14-0caa-5ccb-a2f9-721033a6d8c8\\\",\\n        \\\"attemptId\\\": \\\"a4a0de9f-fc89-5a5d-b58a-617203414d45\\\"\\n      },\\n      \\\"outcome\\\": {\\n        \\\"kind\\\": \\\"terminal\\\",\\n        \\\"result\\\": {\\n          \\\"runId\\\": \\\"30bf9a14-0caa-5ccb-a2f9-721033a6d8c8\\\",\\n          \\\"attemptId\\\": \\\"a4a0de9f-fc89-5a5d-b58a-617203414d45\\\",\\n          \\\"agentId\\\": \\\"reviewer\\\",\\n          \\\"task\\\": \\\"Reply exactly H7_04_TASK_OK and nothing else.\\\",\\n          \\\"mode\\\": \\\"foreground\\\",\\n          \\\"state\\\": \\\"succeeded\\\",\\n          \\\"cwd\\\": \\\"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-04-smoke-Y5BpMQ/project\\\",\\n          \\\"tools\\\": [\\n            \\\"read\\\",\\n            \\\"grep\\\",\\n            \\\"find\\\",\\n            \\\"ls\\\"\\n          ],\\n          \\\"queuedAt\\\": 1798016405343,\\n          \\\"sessionId\\\": \\\"h7-04-smoke-1798016389262\\\",\\n          \\\"branchId\\\": \\\"74cbb948\\\",\\n          \\\"genericSchema\\\": true,\\n          \\\"usage\\\": {\\n            \\\"completeness\\\": \\\"complete\\\",\\n            \\\"modelRequests\\\": 3,\\n            \\\"input\\\": 2971,\\n            \\\"output\\\": 428\\n          },\\n          \\\"cleanup\\\": \\\"confirmed\\\",\\n          \\\"revision\\\": 44,\\n          \\\"reservation\\\": {\\n            \\\"slot\\\": 0,\\n            \\\"token\\\": \\\"e4e2ebc5-eda4-4264-813d-52eb962918de\\\"\\n          },\\n          \\\"startedAt\\\": 1798016405422,\\n          \\\"observation\\\": {\\n            \\\"sessionPath\\\": \\\"/Users/jackice/.pi/agent/subagents/sessions/2026-12-23T09-00-05-481Z_01a2a221-0fe9-7670-8e73-d5cf80b967a5.jsonl\\\",\\n            \\\"nativeSessionId\\\": \\\"01a2a221-0fe9-7670-8e73-d5cf80b967a5\\\",\\n            \\\"startAnchor\\\": \\\"eedbdf36\\\",\\n            \\\"coverage\\\": \\\"exact\\\",\\n            \\\"endAnchor\\\""
+}

@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "schema": "h7-04-production-rollback@1",
+  "generatedAt": "2026-12-23T09:02:42.924Z",
+  "candidateHead": "b531c85d4b0d1ed1cf4c7be199e69048fbbb2718",
+  "binding": {
+    "candidateHead": "b531c85d4b0d1ed1cf4c7be199e69048fbbb2718",
+    "workflowTarballSha256": "d6e2246831f4bb8559f83f85535ea3a3a0d5654bce982f540a11c83f81e26d5d",
+    "workflowBundleSha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d",
+    "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
+  "backup": {
+    "dir": "/Users/jackice/pi-workflow-backups/2026-12-23-h7-04",
+    "manifestPath": "/Users/jackice/pi-workflow-backups/2026-12-23-h7-04/backup-manifest.json",
+    "manifestSha256": "8a24e09147c9375d8531e053865baf00dbab850c088f6641a0f2a752edf2dc00",
+    "fileCount": 2440,
+    "verifiedBadFiles": 0
+  },
+  "triggers": [
+    "candidate loader errors/warnings",
+    "task or workflow smoke failure",
+    "active/unknown writer or cleanup unconfirmed",
+    "settings/npm manifest/package hash mismatch",
+    "production data or user tree unexpected change"
+  ],
+  "steps": [
+    "停止新派发并确认无 active/unknown writer",
+    "保存失败现场（settings/npm/pi list/smoke/runtime/worktree）",
+    "从备份恢复 settings.json 与 npm/package.json/package-lock.json（如变化）",
+    "从备份恢复 @jackice/pi-workflow、pi-subagents、pi-approval-gate、pi-session-todo 四个包目录",
+    "保留 workflows/v2、subagents/runtime-v2 与用户新树，不 reset/stash/delete",
+    "运行 pi list 与旧包 standalone Task/SDD smoke，确认 v2 数据与用户树 hash 未变化",
+    "写 rollback.json 归档，不自动重试切换"
+  ],
+  "restoredHashes": {
+    "settingsSha256": "bb70d589f38556aa25e381f52d587219ab2f85995e13cd4613a90a976c2a3d72",
+    "packageJsonSha256": "b3f5701cbc87346b7901eeaf77b4e7553ea8ae0abc051233d038310a0abe1736",
+    "packageLockSha256": "5c7a0ae247300de807cd8422bef9509635048fec21836c2785c2ec9d31734ef1",
+    "packages": {
+      "workflow": {
+        "packageJsonSha256": "df6a222a858dfe7b4bb406d159ecca41edb714748aabb8fbc8abbf9db0fad3f9",
+        "bundleSha256": "afa95349513922c3cb50bbcc56c8ff42130f8fa560aab60be20b36437b4a7a00",
+        "version": "0.2.0"
+      },
+      "subagents": {
+        "packageJsonSha256": "289759c8ae1fa55d73dcd0f9e40ba0614c15d9667b0226f9f44713f14295d786",
+        "bundleSha256": "20aea53489db2267b6758e3543bd00f6741a03b1e1311f5448605c609b5e25b6",
+        "version": "0.3.15"
+      },
+      "gate": {
+        "packageJsonSha256": "11f148e128c95d52469ae4a93855a2ded5b89a7a419d9a5b938cf4a935b53daf",
+        "bundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+        "version": "0.2.3"
+      },
+      "todo": {
+        "packageJsonSha256": "46eace67f0f1fe75cb587fe550df8cfb55a53733c9663a02763ef0ad81b0fe7a",
+        "bundleSha256": "e0887651ffdce343df4c7a2b97399d52bca8e673f827fca950bd6cf10d115fc2",
+        "version": "0.1.4"
+      }
+    }
+  },
+  "verify": {
+    "backupVerified": true,
+    "smokeResultsPreserved": true,
+    "activeRuntime": 0,
+    "runsAllCancelled": true
+  },
+  "allPassed": true
+}

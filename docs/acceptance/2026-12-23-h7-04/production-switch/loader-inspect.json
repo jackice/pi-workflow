@@ -1,0 +1,88 @@
+{
+  "binding": {
+    "candidateHead": "b531c85d4b0d1ed1cf4c7be199e69048fbbb2718",
+    "workflowTarballSha256": "d6e2246831f4bb8559f83f85535ea3a3a0d5654bce982f540a11c83f81e26d5d",
+    "workflowBundleSha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d",
+    "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
+  "productionHashes": {
+    "workflowBundleSha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d",
+    "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "todoSha256": "227b1cb85c14159018e037da876bd285b8e6aea60211ad1fb2ad221d4a18b832"
+  },
+  "loader": {
+    "errors": [],
+    "warnings": [],
+    "tools": [
+      {
+        "package": "workflow",
+        "name": "workflow",
+        "properties": [
+          "action",
+          "artifactId",
+          "checkId",
+          "content",
+          "data",
+          "goal",
+          "kind",
+          "path",
+          "paths",
+          "reviewer",
+          "stageId",
+          "step",
+          "tasks",
+          "workflowId"
+        ]
+      },
+      {
+        "package": "subagents",
+        "name": "task",
+        "properties": [
+          "action",
+          "agent",
+          "attemptId",
+          "delegationId",
+          "goal",
+          "message",
+          "mode",
+          "runId",
+          "task",
+          "tasks",
+          "workspaceRef"
+        ]
+      },
+      {
+        "package": "gate",
+        "name": "bash",
+        "properties": [
+          "command",
+          "timeout"
+        ]
+      },
+      {
+        "package": "todo",
+        "name": "session_todo",
+        "properties": [
+          "action",
+          "content",
+          "expectedRevision",
+          "mode",
+          "phaseId",
+          "phases",
+          "replace",
+          "taskId"
+        ]
+      }
+    ]
+  },
+  "checks": {
+    "loaderClean": true,
+    "workflowToolPresent": true,
+    "taskToolPresent": true,
+    "todoToolPresent": true,
+    "taskSchemaNoLegacy": true
+  }
+}

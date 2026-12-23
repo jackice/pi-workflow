@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "schema": "h7-04-a32-production@1",
+  "generatedAt": "2026-12-23T09:02:42.940Z",
+  "binding": {
+    "candidateHead": "b531c85d4b0d1ed1cf4c7be199e69048fbbb2718",
+    "workflowTarballSha256": "d6e2246831f4bb8559f83f85535ea3a3a0d5654bce982f540a11c83f81e26d5d",
+    "workflowBundleSha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d",
+    "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
+  "authorizedBy": "real user 2026-12-23: A1, A3-A7 approved; scheme A local frozen tarballs, no npm publish",
+  "authorizationScope": [
+    "A1",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7"
+  ],
+  "candidate": {
+    "sourceCommit": "f10c9787994cd457462ea303458698cf4d1c8ea6",
+    "productGitHead": "b531c85d4b0d1ed1cf4c7be199e69048fbbb2718"
+  },
+  "production": {
+    "path": "/Users/jackice/.pi/agent",
+    "realPath": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent"
+  },
+  "reference": {
+    "reviewSummary": "2026-12-21-h7-03/review/summary-b531.json",
+    "rollbackPlanSha256": "f42cc950c3aaa07b3840333003c07f2459d0f0256f19ebc724483dcbcc1f9f81"
+  },
+  "checks": {
+    "authorized": true,
+    "switchPassed": true,
+    "candidateMatchesInstalled": true,
+    "productionSmokePassed": true,
+    "reviewSummaryBound": true,
+    "evidenceBound": true,
+    "noProductionPending": true
+  },
+  "allPassed": true
+}

@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "schema": "h7-04-a30-production@1",
+  "generatedAt": "2026-12-23T09:02:42.940Z",
+  "binding": {
+    "candidateHead": "b531c85d4b0d1ed1cf4c7be199e69048fbbb2718",
+    "workflowTarballSha256": "d6e2246831f4bb8559f83f85535ea3a3a0d5654bce982f540a11c83f81e26d5d",
+    "workflowBundleSha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d",
+    "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
+  "production": {
+    "path": "/Users/jackice/.pi/agent",
+    "realPath": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent",
+    "settingsPath": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/settings.json",
+    "settingsSha256": "bb70d589f38556aa25e381f52d587219ab2f85995e13cd4613a90a976c2a3d72",
+    "npmManifest": {
+      "packageJsonSha256": "b3f5701cbc87346b7901eeaf77b4e7553ea8ae0abc051233d038310a0abe1736",
+      "packageLockSha256": "5c7a0ae247300de807cd8422bef9509635048fec21836c2785c2ec9d31734ef1"
+    },
+    "packages": {
+      "workflow": {
+        "packageJsonSha256": "7fd2246e669820fc7e438e4424bede0225c971f2808475a9ae080b1429c2c359",
+        "bundleSha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d",
+        "version": "0.2.0",
+        "expectedPackageJsonSha256": "7fd2246e669820fc7e438e4424bede0225c971f2808475a9ae080b1429c2c359",
+        "expectedBundleSha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d"
+      },
+      "subagents": {
+        "packageJsonSha256": "d7cc2907e12e78110e2dd4a9d258a52edb7be705634c0355a8d3859de167d8ac",
+        "bundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
+        "version": "0.3.15",
+        "expectedPackageJsonSha256": "d7cc2907e12e78110e2dd4a9d258a52edb7be705634c0355a8d3859de167d8ac",
+        "expectedBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18"
+      },
+      "gate": {
+        "packageJsonSha256": "11f148e128c95d52469ae4a93855a2ded5b89a7a419d9a5b938cf4a935b53daf",
+        "bundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+        "version": "0.2.3",
+        "expectedPackageJsonSha256": "11f148e128c95d52469ae4a93855a2ded5b89a7a419d9a5b938cf4a935b53daf",
+        "expectedBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+      },
+      "todo": {
+        "packageJsonSha256": "46eace67f0f1fe75cb587fe550df8cfb55a53733c9663a02763ef0ad81b0fe7a",
+        "bundleSha256": "227b1cb85c14159018e037da876bd285b8e6aea60211ad1fb2ad221d4a18b832",
+        "version": "0.1.4",
+        "expectedPackageJsonSha256": "46eace67f0f1fe75cb587fe550df8cfb55a53733c9663a02763ef0ad81b0fe7a",
+        "expectedBundleSha256": "227b1cb85c14159018e037da876bd285b8e6aea60211ad1fb2ad221d4a18b832"
+      }
+    },
+    "piUi": {
+      "version": "0.11.8",
+      "path": "/Users/jackice/.pi/agent/npm/node_modules/@jackice/pi-ui"
+    },
+    "toolUi": {
+      "version": "1.3.4",
+      "path": "/Users/jackice/.pi/agent/npm/node_modules/@jackice/pi-tool-ui"
+    },
+    "toolSources": [
+      {
+        "package": "workflow",
+        "name": "workflow"
+      },
+      {
+        "package": "subagents",
+        "name": "task"
+      },
+      {
+        "package": "gate",
+        "name": "bash"
+      },
+      {
+        "package": "todo",
+        "name": "session_todo"
+      }
+    ],
+    "piListPath": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice"
+  },
+  "checks": {
+    "candidateTarballsVerified": true,
+    "packagesInstalledFromLocalTarballs": true,
+    "versionsMatch": true,
+    "integrityMatch": true,
+    "pathsMatch": true,
+    "toolSourceLoaded": true,
+    "piUiResolved": true,
+    "configConsistent": true,
+    "smokePassed": true
+  },
+  "allPassed": true
+}

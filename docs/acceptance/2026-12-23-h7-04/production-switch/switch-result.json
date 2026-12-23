@@ -1,0 +1,267 @@
+{
+  "version": 1,
+  "schema": "h7-04-production-switch@1",
+  "generatedAt": "2026-12-23T08:55:32.800Z",
+  "authorizedBy": "real user 2026-12-23: A1, A3-A7 approved; scheme A local frozen tarballs, no npm publish",
+  "candidate": {
+    "sourceCommit": "f10c9787994cd457462ea303458698cf4d1c8ea6",
+    "workflowHead": "b531c85d4b0d1ed1cf4c7be199e69048fbbb2718",
+    "packages": {
+      "workflow": {
+        "packageName": "@jackice/pi-workflow",
+        "version": "0.2.0",
+        "gitHead": "b531c85d4b0d1ed1cf4c7be199e69048fbbb2718",
+        "tarball": "jackice-pi-workflow-0.2.0.tgz",
+        "tarballSha256": "d6e2246831f4bb8559f83f85535ea3a3a0d5654bce982f540a11c83f81e26d5d",
+        "packageJsonSha256": "7fd2246e669820fc7e438e4424bede0225c971f2808475a9ae080b1429c2c359",
+        "bundleSha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d"
+      },
+      "subagents": {
+        "packageName": "@jackice/pi-subagents",
+        "version": "0.3.15",
+        "gitHead": "47b535fc545cfc84a3eafc5d7c680190430fe9bf",
+        "tarball": "jackice-pi-subagents-0.3.15.tgz",
+        "tarballSha256": "32a5c07aaa7d0ef5ce8ccd5f1556274c305a0edd140571f31225d4b3d45c9ffe",
+        "packageJsonSha256": "d7cc2907e12e78110e2dd4a9d258a52edb7be705634c0355a8d3859de167d8ac",
+        "bundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18"
+      },
+      "gate": {
+        "packageName": "@jackice/pi-approval-gate",
+        "version": "0.2.3",
+        "gitHead": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
+        "tarball": "jackice-pi-approval-gate-0.2.3.tgz",
+        "tarballSha256": "a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d",
+        "packageJsonSha256": "11f148e128c95d52469ae4a93855a2ded5b89a7a419d9a5b938cf4a935b53daf",
+        "bundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+      },
+      "todo": {
+        "packageName": "@jackice/pi-session-todo",
+        "version": "0.1.4",
+        "gitHead": "232f5f600a6dd20c2e1db0de64221ef03a4d4c30",
+        "tarball": "jackice-pi-session-todo-0.1.4.tgz",
+        "tarballSha256": "82b59e0e4005d4f4119328185f9d57b35d065cf052f912c0896d8ccf7685401d",
+        "packageJsonSha256": "46eace67f0f1fe75cb587fe550df8cfb55a53733c9663a02763ef0ad81b0fe7a",
+        "bundleSha256": "227b1cb85c14159018e037da876bd285b8e6aea60211ad1fb2ad221d4a18b832"
+      }
+    }
+  },
+  "production": "/Users/jackice/.pi/agent",
+  "realProduction": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent",
+  "backup": {
+    "dir": "/Users/jackice/pi-workflow-backups/2026-12-23-h7-04",
+    "manifestPath": "/Users/jackice/pi-workflow-backups/2026-12-23-h7-04/backup-manifest.json",
+    "manifestSha256": "8a24e09147c9375d8531e053865baf00dbab850c088f6641a0f2a752edf2dc00",
+    "fileCount": 2440,
+    "copied": [
+      "settings.json",
+      "npm/package.json",
+      "npm/package-lock.json",
+      "npm/node_modules/.package-lock.json",
+      "workflows",
+      "subagents",
+      "agents",
+      "skills",
+      "extensions",
+      "npm/node_modules/@jackice/pi-workflow",
+      "npm/node_modules/@jackice/pi-subagents",
+      "npm/node_modules/@jackice/pi-approval-gate",
+      "npm/node_modules/@jackice/pi-session-todo"
+    ]
+  },
+  "before": {
+    "settingsSha256": "bb70d589f38556aa25e381f52d587219ab2f85995e13cd4613a90a976c2a3d72",
+    "packageJsonSha256": "b3f5701cbc87346b7901eeaf77b4e7553ea8ae0abc051233d038310a0abe1736",
+    "packageLockSha256": "5c7a0ae247300de807cd8422bef9509635048fec21836c2785c2ec9d31734ef1",
+    "packages": {
+      "workflow": {
+        "packageJsonSha256": "df6a222a858dfe7b4bb406d159ecca41edb714748aabb8fbc8abbf9db0fad3f9",
+        "bundleSha256": "afa95349513922c3cb50bbcc56c8ff42130f8fa560aab60be20b36437b4a7a00",
+        "version": "0.2.0"
+      },
+      "subagents": {
+        "packageJsonSha256": "289759c8ae1fa55d73dcd0f9e40ba0614c15d9667b0226f9f44713f14295d786",
+        "bundleSha256": "20aea53489db2267b6758e3543bd00f6741a03b1e1311f5448605c609b5e25b6",
+        "version": "0.3.15"
+      },
+      "gate": {
+        "packageJsonSha256": "11f148e128c95d52469ae4a93855a2ded5b89a7a419d9a5b938cf4a935b53daf",
+        "bundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+        "version": "0.2.3"
+      },
+      "todo": {
+        "packageJsonSha256": "46eace67f0f1fe75cb587fe550df8cfb55a53733c9663a02763ef0ad81b0fe7a",
+        "bundleSha256": "e0887651ffdce343df4c7a2b97399d52bca8e673f827fca950bd6cf10d115fc2",
+        "version": "0.1.4"
+      }
+    },
+    "runStates": [
+      {
+        "id": "086153ae-d6e1-44ec-bcb5-e84e10041411",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard",
+        "cursor": {
+          "stageId": "discover",
+          "step": "enter",
+          "round": 0
+        }
+      },
+      {
+        "id": "0c93f507-1101-41f7-b9f5-3f4b2c578fae",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard",
+        "cursor": {
+          "stageId": "discover",
+          "step": "enter",
+          "round": 0
+        }
+      },
+      {
+        "id": "178c06ec-49cf-4533-8007-a6b4f81a8832",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard",
+        "cursor": {
+          "stageId": "discover",
+          "step": "enter",
+          "round": 0
+        }
+      },
+      {
+        "id": "995c2656-58a2-41a8-b2d3-775a1c5e3f39",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard",
+        "cursor": {
+          "stageId": "discover",
+          "step": "enter",
+          "round": 0
+        }
+      },
+      {
+        "id": "c5c41f7a-10eb-4c72-bb30-5d05d4d715cc",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard",
+        "cursor": {
+          "stageId": "discover",
+          "step": "enter",
+          "round": 0
+        }
+      },
+      {
+        "id": "ee3d3e69-572b-470d-b285-4ac27516098d",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard",
+        "cursor": {
+          "stageId": "discover",
+          "step": "enter",
+          "round": 0
+        }
+      },
+      {
+        "id": "fd0c8ce2-a1ce-495e-b978-3e0a57384554",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard",
+        "cursor": {
+          "stageId": "discover",
+          "step": "enter",
+          "round": 0
+        }
+      }
+    ],
+    "activeRuntime": [],
+    "livePi": [],
+    "staleHarness": [
+      "5575     1 tmux -S /private/tmp/h6pkg-b0wd3uid/candidate.sock -f /dev/null new-session -d -x 150 -y 42 /bin/sh -c read -r start; exec \"$@\" media-h6 /Users/jackice/.bun/bin/pi --offline --no-approve --no-mcp -nc --no-skills --no-prompt-templates --no-tools -e /Users/jackice/dev/src/github.com/jackice/pi-prompt/tests/host/media-h6-package.ts --provider media-h6-package --model local --session-dir /private/tmp/h6pkg-b0wd3uid/sessions",
+      "48683     1 tmux -S /private/tmp/h6pkg-oc692ezf/published.sock -f /dev/null new-session -d -x 150 -y 42 /bin/sh -c read -r start; exec \"$@\" media-h6 /Users/jackice/.bun/bin/pi --offline --no-approve --no-mcp -nc --no-skills --no-prompt-templates --no-tools -e /Users/jackice/dev/src/github.com/jackice/pi-prompt/tests/host/media-h6-package.ts --provider media-h6-package --model local --session /private/tmp/h6pkg-oc692ezf/sessions/2026-12-15T08-44-17-742Z_01a278df-b9ce-75cc-87d4-54dce569b372.jsonl"
+    ]
+  },
+  "after": {
+    "settingsSha256": "bb70d589f38556aa25e381f52d587219ab2f85995e13cd4613a90a976c2a3d72",
+    "packageJsonSha256": "b3f5701cbc87346b7901eeaf77b4e7553ea8ae0abc051233d038310a0abe1736",
+    "packageLockSha256": "5c7a0ae247300de807cd8422bef9509635048fec21836c2785c2ec9d31734ef1",
+    "packages": {
+      "workflow": {
+        "packageJsonSha256": "7fd2246e669820fc7e438e4424bede0225c971f2808475a9ae080b1429c2c359",
+        "bundleSha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d",
+        "version": "0.2.0",
+        "expectedPackageJsonSha256": "7fd2246e669820fc7e438e4424bede0225c971f2808475a9ae080b1429c2c359",
+        "expectedBundleSha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d"
+      },
+      "subagents": {
+        "packageJsonSha256": "d7cc2907e12e78110e2dd4a9d258a52edb7be705634c0355a8d3859de167d8ac",
+        "bundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
+        "version": "0.3.15",
+        "expectedPackageJsonSha256": "d7cc2907e12e78110e2dd4a9d258a52edb7be705634c0355a8d3859de167d8ac",
+        "expectedBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18"
+      },
+      "gate": {
+        "packageJsonSha256": "11f148e128c95d52469ae4a93855a2ded5b89a7a419d9a5b938cf4a935b53daf",
+        "bundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+        "version": "0.2.3",
+        "expectedPackageJsonSha256": "11f148e128c95d52469ae4a93855a2ded5b89a7a419d9a5b938cf4a935b53daf",
+        "expectedBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+      },
+      "todo": {
+        "packageJsonSha256": "46eace67f0f1fe75cb587fe550df8cfb55a53733c9663a02763ef0ad81b0fe7a",
+        "bundleSha256": "227b1cb85c14159018e037da876bd285b8e6aea60211ad1fb2ad221d4a18b832",
+        "version": "0.1.4",
+        "expectedPackageJsonSha256": "46eace67f0f1fe75cb587fe550df8cfb55a53733c9663a02763ef0ad81b0fe7a",
+        "expectedBundleSha256": "227b1cb85c14159018e037da876bd285b8e6aea60211ad1fb2ad221d4a18b832"
+      }
+    },
+    "piListChecks": {
+      "pi-workflow@0.2.0": true,
+      "pi-subagents": true,
+      "pi-approval-gate": true,
+      "pi-session-todo": true
+    }
+  },
+  "checks": {
+    "candidateTarballsVerified": true,
+    "productionBaselineClean": true,
+    "backupVerified": true,
+    "packagesInstalledFromLocalTarballs": true,
+    "settingsUnchanged": true,
+    "npmManifestUnchanged": true,
+    "piListSingleEntry": true
+  },
+  "rollback": {
+    "backupDir": "/Users/jackice/pi-workflow-backups/2026-12-23-h7-04",
+    "steps": [
+      "停止新派发并确认无 active/unknown writer",
+      "恢复 /Users/jackice/pi-workflow-backups/2026-12-23-h7-04/npm/node_modules/@jackice/{pi-workflow,pi-subagents,pi-approval-gate,pi-session-todo}",
+      "恢复 /Users/jackice/pi-workflow-backups/2026-12-23-h7-04/settings.json、npm/package.json、npm/package-lock.json（如变化）",
+      "保留 workflows/v2、subagents/runtime-v2 与用户新树，不 reset/stash/delete",
+      "运行旧包 pi list 与旧 Task/SDD smoke 验证"
+    ],
+    "settingsBeforeSha256": "bb70d589f38556aa25e381f52d587219ab2f85995e13cd4613a90a976c2a3d72",
+    "packagesBefore": {
+      "workflow": {
+        "packageJsonSha256": "df6a222a858dfe7b4bb406d159ecca41edb714748aabb8fbc8abbf9db0fad3f9",
+        "bundleSha256": "afa95349513922c3cb50bbcc56c8ff42130f8fa560aab60be20b36437b4a7a00",
+        "version": "0.2.0"
+      },
+      "subagents": {
+        "packageJsonSha256": "289759c8ae1fa55d73dcd0f9e40ba0614c15d9667b0226f9f44713f14295d786",
+        "bundleSha256": "20aea53489db2267b6758e3543bd00f6741a03b1e1311f5448605c609b5e25b6",
+        "version": "0.3.15"
+      },
+      "gate": {
+        "packageJsonSha256": "11f148e128c95d52469ae4a93855a2ded5b89a7a419d9a5b938cf4a935b53daf",
+        "bundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+        "version": "0.2.3"
+      },
+      "todo": {
+        "packageJsonSha256": "46eace67f0f1fe75cb587fe550df8cfb55a53733c9663a02763ef0ad81b0fe7a",
+        "bundleSha256": "e0887651ffdce343df4c7a2b97399d52bca8e673f827fca950bd6cf10d115fc2",
+        "version": "0.1.4"
+      }
+    }
+  },
+  "allPassed": true
+}
