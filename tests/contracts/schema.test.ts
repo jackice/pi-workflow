@@ -170,3 +170,12 @@ instructions: |
   const parsed = parseWorkflowYaml(source) as { instructions: string };
   assert.match(parsed.instructions, /line one\n\n# literal hash\n\ttabbed &notAnchor \*notAlias\nline two/);
 });
+
+test('[T01] block scalar chomping exact: | clip, |- strip, > fold', () => {
+  const clip = parseWorkflowYaml('instructions: |\n  a\n  b\n\n') as { instructions: string };
+  assert.equal(clip.instructions, 'a\nb\n');
+  const strip = parseWorkflowYaml('instructions: |-\n  a\n  b\n\n') as { instructions: string };
+  assert.equal(strip.instructions, 'a\nb');
+  const folded = parseWorkflowYaml('instructions: >\n  a\n  b\n') as { instructions: string };
+  assert.equal(folded.instructions, 'a b\n');
+});

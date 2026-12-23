@@ -11,7 +11,7 @@ const SIDE_EFFECT_TOOLS = new Set(['write', 'edit', 'hashline', 'apply_edit', 'b
 export interface V3HostContext {
   cwd: string;
   hasUI?: boolean;
-  sessionManager?: { getSessionId?(): string };
+  sessionManager?: { getSessionId?(): string; getLeafId?(): string | null };
   isProjectTrusted?: () => boolean;
   ui?: { notify?(message: string, type?: string): void; setStatus?(key: string, text: string | undefined): void; select?(title: string, options: string[]): Promise<string | undefined> };
   reload?(): Promise<void>;
@@ -47,8 +47,10 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   let selection: SelectionPolicy = { kind: 'auto' };
   let pendingUse: { workflowId: string; goal?: string } | undefined;
   let pendingProposal: { workflowId: string; goal?: string; nextRequestId: number } | undefined;
-  let currentRequest: { id: number; source: string; streaming?: boolean } | undefined;
+  let currentRequest: { id: number; source: string; streaming?: boolean; key?: string; consumed?: boolean } | undefined;
   let requestSequence = 0;
+  const seenRequestKeys = new Set<string>();
+  let batchHasSelect = false;
   let sessionSettings = settings(deps.agentDir);
   let sessionId = 'unknown-session';
 
@@ -88,7 +90,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     ctx.ui?.setStatus?.('workflow', statusLine(ctx));
     return undefined;
   });
-  pi.on('input', (event: any) => {
+  pi.on('input', (event: any, ctx: V3HostContext) => {
     const source = String(event?.source ?? 'unknown');
     const streaming = event?.streamingBehavior;
     if (source !== 'interactive' && source !== 'rpc') { currentRequest = undefined; return undefined; }
@@ -96,14 +98,20 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       currentRequest = { id: currentRequest?.id ?? requestSequence, source, streaming: true };
       return undefined;
     }
+    const leaf = typeof ctx?.sessionManager?.getLeafId === 'function' ? (ctx.sessionManager.getLeafId() ?? 'no-leaf') : 'no-leaf';
+    const key = `${sessionId}:${leaf}:${source}:${String(event?.text ?? '')}`;
+    if (seenRequestKeys.has(key)) { currentRequest = undefined; return undefined; }
+    seenRequestKeys.add(key);
+    if (seenRequestKeys.size > 256) { const first = seenRequestKeys.values().next().value; if (first !== undefined) seenRequestKeys.delete(first); }
     requestSequence += 1;
-    currentRequest = { id: requestSequence, source };
+    currentRequest = { id: requestSequence, source, key, consumed: false };
     return undefined;
   });
   pi.on('before_agent_start', (event: any, ctx: V3HostContext) => {
     if (!enabled) return undefined;
     if (event?.messageType !== 'user') return undefined;
-    if (currentRequest === undefined || currentRequest.streaming === true || (currentRequest.source !== 'interactive' && currentRequest.source !== 'rpc')) return undefined;
+    if (currentRequest === undefined || currentRequest.consumed === true || currentRequest.streaming === true || (currentRequest.source !== 'interactive' && currentRequest.source !== 'rpc')) return undefined;
+    currentRequest.consumed = true;
     const base = typeof event?.systemPrompt === 'string' ? event.systemPrompt : '';
     try {
       const chosen = activeSelection();
@@ -116,12 +124,21 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       return { systemPrompt: `${base}\n\n## Workflow: degraded native read-only\n${error instanceof Error ? error.message : String(error)}` };
     }
   });
+  pi.on('message_end', (event: any) => {
+    const message = event?.message;
+    if (message?.role === 'assistant' && Array.isArray(message.content)) {
+      const calls = message.content.filter((part: any) => part?.type === 'toolCall' || part?.type === 'tool_call');
+      batchHasSelect = calls.some((call: any) => call?.name === 'workflow' && (call.arguments?.action === 'select' || call.arguments?.action === 'submit'));
+    }
+    return undefined;
+  });
+  pi.on('agent_settled', () => { batchHasSelect = false; return undefined; });
   pi.on('tool_call', (event: any) => {
     if (!enabled) return undefined;
     const name = String(event?.toolName ?? '');
     if (WORKFLOW_TOOLS.has(name) || READ_ONLY_TOOLS.has(name)) return undefined;
     if (SIDE_EFFECT_TOOLS.has(name) || !READ_ONLY_TOOLS.has(name)) {
-      return { block: true, reason: `v3 workflow guard: tool ${name} is not allowed in idle/Direct state (includes same-batch select+write barrier)` };
+      return { block: true, reason: batchHasSelect ? `v3 workflow guard: same-batch workflow select barrier blocks ${name}` : `v3 workflow guard: tool ${name} is not allowed in idle/Direct state` };
     }
     return undefined;
   });

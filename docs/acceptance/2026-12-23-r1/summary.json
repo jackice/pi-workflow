@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "schema": "r1-progress@7",
-  "generatedAt": "2026-12-23T12:37:19.382Z",
+  "schema": "r1-progress@8",
+  "generatedAt": "2026-12-23T12:45:02.638Z",
   "status": "in_progress",
-  "reviewVerdict": "NOT_READY (delta fixes applied; re-review pending)",
+  "reviewVerdict": "NOT_READY (fourth-pass fixes applied; re-review pending)",
   "checks": {
     "packedHost": true,
     "selection": true,
@@ -14,15 +14,19 @@
   "evidence": [
     {
       "path": "README.md",
-      "sha256": "c0abad1dfeda2262bb0be7884fa2bd618700ef4715cbf44e7873af338f7471da"
+      "sha256": "9a4a94abcf9357bdd1a86e6eeabb3c70886a333eff726b20930865eb34655371"
     },
     {
       "path": "review-handoff.md",
-      "sha256": "3541a3d12780dc86c54978a2ec0df30e9cdaf450f5443066840d821a4eaab743"
+      "sha256": "89765a081316b4c1974ed3cfebcf1c862ba3c5b813afe35363de866abecc9b27"
+    },
+    {
+      "path": "archive-manifest.json",
+      "sha256": "068bda2d1b1f60772f17901df7931de998ec253aeb8246553b48bd33ee75030e"
     },
     {
       "path": "review/r1-findings-resolution.md",
-      "sha256": "8e2a51350023d8b902a5eed0c0c492c48bfd8b664bdf08a7ddbeef7497368d12"
+      "sha256": "8e80a78c255ce21d865e5847c96f0312832e528da8948e271b2c59daee789fea"
     },
     {
       "path": "schema-contract-tests.txt",
@@ -42,7 +46,7 @@
     },
     {
       "path": "contract-tests.txt",
-      "sha256": "f3376955a8acf52fc87c8ada6c09b500ccace4a685641c1aa3bd715d44de1731"
+      "sha256": "baa36cdb55f95a8c9baad82ae7cde7a73a76142bf96741919349e5d37c65ae57"
     },
     {
       "path": "contract-tests.exit",
@@ -50,39 +54,39 @@
     },
     {
       "path": "all-tests.txt",
-      "sha256": "f3376955a8acf52fc87c8ada6c09b500ccace4a685641c1aa3bd715d44de1731"
+      "sha256": "baa36cdb55f95a8c9baad82ae7cde7a73a76142bf96741919349e5d37c65ae57"
     },
     {
       "path": "probes/packed-host/result.json",
-      "sha256": "1bbea4cbb1bd64207b7d267b7890c95b875be4631517a7ae71a4efd04fb49dbf"
+      "sha256": "30f1f9cf3f8f99ab966cd14ee29d6992226ed82a6d668bd3351f93c098637a30"
     },
     {
       "path": "probes/packed-host/driver-result.json",
-      "sha256": "d6881831023bc5b973c0f0865bbed19d4c48851d72048ea918afcd0cecebd629"
+      "sha256": "0e264dc6d4efc1e52ac790f00df23d38c97d486b54a4ea769b487a43b6f4ba4d"
     },
     {
       "path": "probes/packed-host/events.jsonl",
-      "sha256": "9ef91765671a676bb463f478b5fefa249062c61045d28f8153ae65508ebe027b"
+      "sha256": "f45c8b156bbbea6f403939fa51e3b5e01b077f42dab6444a2b699a7f2a3ab45d"
     },
     {
       "path": "probes/packed-host/stdout.txt",
-      "sha256": "0995c9ee79984dcf3fd30bb6b1ccc4ebe65f8121bb7e52f108ea14dade5984ae"
+      "sha256": "2bfbea46cd2aa53f1ada2b038aa6e54daae2c4c5df7a91b6b60ed85f3603eb03"
     },
     {
       "path": "probes/selection/result.json",
-      "sha256": "bef78109ebbc2f3836162569a5e3a65199bf0e44b948175c66a3295606765a8d"
+      "sha256": "4e9722651b15d5a55f16bf9ee01b4a3eccee3f858660c2e03a09ce66abc15f63"
     },
     {
       "path": "probes/selection/driver-result.json",
-      "sha256": "d70a731d436bb1b91e5a8abe0e513e5b71638e76de094385b412f04e6effece6"
+      "sha256": "044e04922ac6c988a89d321c980a72113047be39ee5dcb575c0e90fc9ac0eefd"
     },
     {
       "path": "probes/selection/events.jsonl",
-      "sha256": "3791808531edd2e0558414e6bf6e48e92393bcc61ffdc895e0a02daeed36c1b9"
+      "sha256": "de3def47eb505a8357f9bad9d478edba2f8b0e22d4f671255d5da3e230715eac"
     },
     {
       "path": "probes/selection/stdout.txt",
-      "sha256": "3a0f55daef9070be759acbc82d521deb8f8df8a78ff505443aaf3565f5854e77"
+      "sha256": "142387ccf098dafa4f2b56077f21a6aa01d4e220bc3b27f75a003babbd04adb6"
     },
     {
       "path": "probes/selection/translate.yaml",
@@ -90,19 +94,19 @@
     },
     {
       "path": "probes/chat100/result.json",
-      "sha256": "dc681b6fc4513d789b98332c228ef3a68ba05658a195a91e57726e59106145d9"
+      "sha256": "b58c63d2815d9e9f32b2960a6640d1b7d46fb9cdd16bde8cafc7c37f99b50bb3"
     },
     {
       "path": "probes/chat100/driver-result.json",
-      "sha256": "8a6a21fba7c7e393502c4186dcf0fa20605ca443173a0eea689f0dfd0396e06e"
+      "sha256": "4555278739e1b720d4ab26b9dc57ebadd2d89de01b35136458251c14039a6c1b"
     },
     {
       "path": "probes/chat100/events.jsonl",
-      "sha256": "2e1371ad154b3bbc018ddbe2babdafdaba6ebbc9c676744305b3cdfb95d36a27"
+      "sha256": "fe10350a957d894137b7022dbcf3e8b4fa70ce9f87f769ed95e53b4385680091"
     },
     {
       "path": "probes/chat100/stdout.txt",
-      "sha256": "f2b7a81accfd83232d090c3e2f317b6cba11ecedf3ef6a1f8f88f7314c008ae4"
+      "sha256": "ccd482a03942c8954ecaca0217f2296fad9dcd232d9bedbe880729d8e097a8f6"
     }
   ]
 }

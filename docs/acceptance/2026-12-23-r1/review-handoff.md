@@ -26,15 +26,15 @@ Independent read-only review of R1 progress for pi-workflow v3.0: strict v3 sche
 
 ## Verification
 
-- `node --test tests/contracts/*.test.ts tests/e2e/*.test.ts tests/unit/*.test.ts` → 18/18 pass (`contract-tests.txt`).
+- `node --test tests/contracts/*.test.ts tests/e2e/*.test.ts tests/unit/*.test.ts` → 20/20 pass (`contract-tests.txt`).
 - `tsc --noEmit` → exit 0 (`typecheck.txt`).
 - `all-tests.txt` logs the current v3 suite; legacy v2 tests are archived outside repo.
 - Packed Pi probes all `allPassed=true`: `probes/packed-host/result.json`, `probes/selection/result.json`, `probes/chat100/result.json`.
 
 ## Known Remaining / Explicit Non-claims
 
-- R1 Exit is NOT claimed yet: legacy production code files (`src/playbooks/*`, `src/registry/v2.ts`, old host dependency chain) still exist outside production entry graph; full legacy test deletion/migration remains.
-- Request identity queued/duplicate semantics, same-batch two-order barrier, Plan command read-only path, and project/trust full packed negatives are not fully implemented/tested.
+- Legacy v2 code/tests were moved outside tracked repo to `../pi-workflow-backups/v3-legacy-v2-2026-12-23`; manifest: `archive-manifest.json`.
+- Plan read-only goal path is explicitly degraded with `PLAN_UNAVAILABLE`; request identity/dedupe, message_end sibling barrier, trust/root e2e and packed user_bash/off/selection are covered in current HEAD. Packed trust/root and Auto/defaultDirectId remain explicit e2e-only non-claims for R1.
 - R1 independent review findings must be closed before declaring R1 READY.
 
 ## Request

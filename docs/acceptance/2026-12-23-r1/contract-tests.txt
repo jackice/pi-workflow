@@ -1,26 +1,28 @@
-✔ [T15] production entry graph does not import legacy Playbook/old registry modules (0.585875ms)
-✔ [T01] eight canonical v3 YAML files parse and validate with full applicable variants (5.919542ms)
-✔ [T01] strict schema rejects version 999, unknown keys, missing variants, and malicious stage fields (0.78525ms)
-✔ [T02] registry layers: project overrides by ID, bad high layer isolates known ID, trust ignored (11.347666ms)
-✔ [T01] loader rejects oversize, invalid encoding, and symlink sources (0.745458ms)
-✔ [T01/T02] unknown-identity bad YAML in highest layer blocks lower selectable definitions (1.733875ms)
-✔ [T01] budget whitelist, write-document targets, filtered references, and final-review target rules (0.875458ms)
-✔ [T01] built-in published requirements cannot be dropped by full-ID override (0.510042ms)
-✔ [T01] block scalar preserves blank lines, # lines, tabs and anchor-like text (0.100875ms)
-✔ [T04] Direct/idle guard blocks side effects, off restores native, custom message does not inject (16.915167ms)
-✔ [T04] Plan command goal path is explicitly unavailable without starting a run (4.296958ms)
-✔ [T04] same-batch workflow.select barrier blocks side-effect reason (3.671917ms)
-✔ [T02/T04] project workflow override requires trust + opt-in and reload re-reads settings (23.364958ms)
-✔ [T03] custom direct use/pin/defaultDirectId and Auto select proposal are one-request scoped (14.512458ms)
-✔ [T03] defaultDirectId settings selects custom direct by default (3.829875ms)
-✔ [T03/T18] extension input clears stale request; steer/followUp do not create/inject new requests (3.5515ms)
-✔ [T01] bundled catalog contains eight v3 workflows with all variants (5.365083ms)
-✔ [T01] canonical v3 workflows parse through the strict loader (2.072583ms)
-ℹ tests 18
+✔ [T15] production entry graph does not import legacy Playbook/old registry modules (0.479791ms)
+✔ [T01] eight canonical v3 YAML files parse and validate with full applicable variants (6.092375ms)
+✔ [T01] strict schema rejects version 999, unknown keys, missing variants, and malicious stage fields (0.786875ms)
+✔ [T02] registry layers: project overrides by ID, bad high layer isolates known ID, trust ignored (11.120167ms)
+✔ [T01] loader rejects oversize, invalid encoding, and symlink sources (1.091625ms)
+✔ [T01/T02] unknown-identity bad YAML in highest layer blocks lower selectable definitions (1.844ms)
+✔ [T01] budget whitelist, write-document targets, filtered references, and final-review target rules (0.869542ms)
+✔ [T01] built-in published requirements cannot be dropped by full-ID override (0.500583ms)
+✔ [T01] block scalar preserves blank lines, # lines, tabs and anchor-like text (0.091458ms)
+✔ [T01] block scalar chomping exact: | clip, |- strip, > fold (0.07025ms)
+✔ [T04] Direct/idle guard blocks side effects, off restores native, custom message does not inject (16.051917ms)
+✔ [T04] Plan command goal path is explicitly unavailable without starting a run (4.17275ms)
+✔ [T04] same-batch workflow select barrier blocks both sibling orders via message_end preflight (6.646583ms)
+✔ [T02/T04] project workflow override requires trust + opt-in and reload re-reads settings (25.606625ms)
+✔ [T03] custom direct use/pin/defaultDirectId and Auto select proposal are one-request scoped (18.435791ms)
+✔ [T03] defaultDirectId settings selects custom direct by default (4.467583ms)
+✔ [T03/T18] extension input clears stale request; steer/followUp do not create/inject new requests (4.417833ms)
+✔ [T03] duplicate/queued same request is deduped; system-like extension/steer cannot authorize (3.49975ms)
+✔ [T01] bundled catalog contains eight v3 workflows with all variants (4.951458ms)
+✔ [T01] canonical v3 workflows parse through the strict loader (2.589875ms)
+ℹ tests 20
 ℹ suites 0
-ℹ pass 18
+ℹ pass 20
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 93.195125
+ℹ duration_ms 105.286042

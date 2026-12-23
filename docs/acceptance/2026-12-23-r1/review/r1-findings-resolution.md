@@ -62,3 +62,13 @@
 - F1: legacy/v2 removed from tracked worktree; external archive at `../pi-workflow-backups/v3-legacy-v2-2026-12-23`; README/package files cleaned.
 - F12: packed user_bash enabled/off/on and Plan unavailable checks added.
 - Verification: contracts+e2e+catalog 18/18 pass; tsc 0; packed probes allPassed=true.
+
+
+## Fourth pass (delta findings)
+
+- Request identity: input key uses sessionId/leafId/source/text + dedupe set; duplicate/queued same request ignored; extension sources clear stale request; steer/followUp are streaming and excluded; e2e duplicate/queued/steer/followUp tests added.
+- Same-batch: `message_end` tracks assistant sibling workflow select calls before preflight; tool_call guard uses barrier-specific reason for both [select,write] and [write,select]; e2e tests added.
+- YAML chomping: blockScalar implements clip (`|`), strip (`|-`), fold (`>`) with trailing blank handling; exact equality tests added.
+- Packed trust/root and Auto/defaultDirectId: explicitly frozen as R1 e2e-only non-claims (not packed); guest trust/root e2e covers revocation/root switch/opt-in revoke; defaultDirectId/Auto covered by e2e.
+- Docs/evidence: review-handoff/README stale conflicts fixed; archive manifest with 141 file SHA-256s written to `archive-manifest.json`.
+- Verification: 20/20 tests pass; tsc 0; packed probes allPassed=true.

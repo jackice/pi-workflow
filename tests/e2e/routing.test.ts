@@ -63,3 +63,20 @@ test('[T03/T18] extension input clears stale request; steer/followUp do not crea
   host.input('rpc');
   assert.ok(String(host.before().systemPrompt).includes('直接回答用户'));
 });
+
+test('[T03] duplicate/queued same request is deduped; system-like extension/steer cannot authorize', async () => {
+  const host = makeTestHost({ workflows: { 'translate.yaml': translate } });
+  host.start(true);
+  host.input('rpc', 'hello', undefined, true);
+  const first = host.before();
+  assert.ok(String(first.systemPrompt).includes('直接回答用户'));
+  // same leaf/text duplicate arrives while already consumed -> ignored, no new injection/consumption.
+  host.input('rpc', 'hello', undefined, true);
+  assert.equal(host.before(), undefined);
+  // queued/extension source clears current request and cannot consume pending use.
+  await host.command('use', 'translate');
+  host.input('extension', 'queued');
+  assert.equal(host.before(), undefined);
+  host.input('rpc', 'next', undefined, true);
+  assert.ok(String(host.before().systemPrompt).includes('TRANSLATE_CUSTOM_8421'));
+});

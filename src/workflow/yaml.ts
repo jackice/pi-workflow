@@ -107,9 +107,9 @@ function preprocess(source: string): Line[] {
   for (const raw of rawLines) {
     const trimmed = raw.trim();
     if (blockParent !== undefined) {
-      const rawIndent = raw.length - raw.trimStart().length;
-      if (trimmed.length === 0 || rawIndent > blockParent) {
-        lines.push({ indent: rawIndent, text: trimmed, raw, ...(trimmed.length === 0 ? { blank: true } : {}), block: true });
+      const spaceIndent = /^ */u.exec(raw)![0].length;
+      if (trimmed.length === 0 || spaceIndent > blockParent) {
+        lines.push({ indent: spaceIndent, text: trimmed, raw, ...(trimmed.length === 0 ? { blank: true } : {}), block: true });
         continue;
       }
       blockParent = undefined;
@@ -217,13 +217,27 @@ class Parser {
       const line = this.lines[this.index]!;
       if (line.block !== true) break;
       if (line.blank === true) { collected.push(''); this.index += 1; continue; }
+      if (line.indent <= parentIndent) break;
       if (contentIndent === undefined) contentIndent = line.indent;
-      if (line.indent < parentIndent) break;
       collected.push(line.raw.slice(Math.min(contentIndent, line.raw.length)));
       this.index += 1;
     }
-    let value = collected.join(folded ? ' ' : '\n');
-    if (!stripFinal && collected.length > 0) value += '\n';
+    while (collected.length > 0 && collected.at(-1) === '') collected.pop();
+    let value: string;
+    if (folded) {
+      const out: string[] = [];
+      let paragraph: string[] = [];
+      const flush = () => { if (paragraph.length > 0) { out.push(paragraph.join(' ')); paragraph = []; } };
+      for (const line of collected) {
+        if (line === '') { flush(); out.push(''); }
+        else paragraph.push(line);
+      }
+      flush();
+      value = out.join('\n');
+    } else {
+      value = collected.join('\n');
+    }
+    if (!stripFinal && value.length > 0) value += '\n';
     return value;
   }
 }

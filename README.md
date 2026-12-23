@@ -13,7 +13,7 @@ This branch is implementing the v3.0 workflow architecture described in:
 
 ## R0 deliverables
 
-- `docs/acceptance/2026-12-23-r1/` — R1 schema/registry/host probes, e2e tests, review findings and resolution.
+- `docs/acceptance/2026-12-23-r1/` — R1 schema/registry/host probes, e2e tests, archive manifest, review findings and resolution.
 - `docs/acceptance/2026-12-23-r0/` — inventory, host/Gate/Runtime/trust probes, clean-clone and RED evidence.
 - `docs/acceptance/2026-12-23-r0/schema-freeze.md` — frozen v3 workflow schema contract.
 - `docs/acceptance/2026-12-23-r0/role-freeze.md` — Role/Agent/Skill ownership and binding contract.
@@ -27,7 +27,7 @@ H0_EVIDENCE_ROOT=$PWD/docs/acceptance/2026-12-23-r0/probes/host node scripts/h0-
 H2_EVIDENCE=$PWD/docs/acceptance/2026-12-23-r0/probes/gate-lease H2_SCENARIO=lease node probes/h2-gate-lease-probe.mjs
 node scripts/r0-runtime-probe.mjs
 node scripts/r0-trust-probe.mjs
-node --test tests/r0/v3-schema-red.test.ts   # expected RED until R1
+node --test tests/contracts/*.test.ts tests/e2e/*.test.ts tests/unit/*.test.ts
 ```
 
 No old schema/version compatibility bridge will be added; R1 starts the single v3 schema/loader/registry migration.

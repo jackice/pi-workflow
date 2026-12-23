@@ -38,12 +38,17 @@ test('[T04] Plan command goal path is explicitly unavailable without starting a 
   assert.ok(host.notifications.some((message) => message.includes('plan: on')));
 });
 
-test('[T04] same-batch workflow.select barrier blocks side-effect reason', async () => {
-  const host = makeTestHost();
-  host.start(true);
-  host.input('rpc');
-  await host.tool({ action: 'select', workflowId: 'feature', goal: 'x' });
-  const blocked = host.toolCall('write');
-  assert.equal(blocked.block, true);
-  assert.match(blocked.reason, /includes same-batch select\+write barrier/);
+test('[T04] same-batch workflow select barrier blocks both sibling orders via message_end preflight', async () => {
+  for (const calls of [
+    [{ name: 'workflow', arguments: { action: 'select', workflowId: 'feature' } }, { name: 'write' }],
+    [{ name: 'write' }, { name: 'workflow', arguments: { action: 'select', workflowId: 'feature' } }],
+  ]) {
+    const host = makeTestHost();
+    host.start(true);
+    host.input('rpc');
+    host.messageEnd(calls);
+    const blocked = host.toolCall('write');
+    assert.equal(blocked.block, true);
+    assert.match(blocked.reason, /same-batch workflow select barrier/);
+  }
 });

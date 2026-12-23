@@ -1,6 +1,6 @@
 # R1 Progress (2026-12-23)
 
-Status: **in progress — delta review fixes applied; legacy v2 code/tests archived outside repo; R1 Exit delta re-review pending.**
+Status: **in progress — delta review fixes applied; R1 Exit re-review pending. Explicit R1 non-claims: packed trust/root matrix and packed Auto/defaultDirectId (both e2e-covered).**
 
 ## Current implementation
 
@@ -14,7 +14,7 @@ Status: **in progress — delta review fixes applied; legacy v2 code/tests archi
 
 | Evidence | Result |
 |---|---|
-| `contract-tests.txt` / `all-tests.txt` | `npm test`-equivalent v3 contract/e2e/catalog suite: **18/18 pass** |
+| `contract-tests.txt` / `all-tests.txt` | `npm test`-equivalent v3 contract/e2e/catalog suite: **20/20 pass** |
 | `typecheck.txt` / `typecheck.exit` | `tsc --noEmit` exit 0 |
 | `probes/packed-host/result.json` | allPassed=true: Chat injection; write/edit/bash/task/debug/unknown blocked; user_bash blocked enabled, native after off, blocked after on; Plan unavailable; pin/status |
 | `probes/selection/result.json` | allPassed=true: custom `translate` single-use use, pinned custom turn, unpin returns Chat; guard holds |
@@ -24,4 +24,4 @@ Status: **in progress — delta review fixes applied; legacy v2 code/tests archi
 
 - F2, F4, F6, F7, F8, F14, F16 fixed and delta-confirmed; F3/F9/F10/F11/F12/F13/F15 fixed further in current HEAD with tests/probes.
 - F1 legacy v2 deleted from tracked worktree (archived externally); architecture test verifies entry graph.
-- Remaining non-blocking gaps: packed trust/root matrix (covered e2e), Auto/defaultDirectId packed (covered e2e), full request dedupe/lost-ACK and same-batch sibling preflight detailed barrier reason.
+- Explicit R1 non-claims (e2e-covered, not packed): trust/root matrix and Auto/defaultDirectId. Request identity/dedupe, streaming/extension rejection, message_end sibling barrier, YAML chomping and built-in published contracts are covered by current tests.
