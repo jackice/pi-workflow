@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseWorkflowYaml } from '../../src/workflow/yaml.ts';
@@ -78,7 +78,7 @@ test('[T02] registry layers: project overrides by ID, bad high layer isolates kn
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
-test('[T01] loader rejects oversize and symlink sources without truncation', () => {
+test('[T01] loader rejects oversize, invalid encoding, and symlink sources', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'v3-loader-'));
   try {
     const file = path.join(root, 'feature.yaml');
@@ -86,5 +86,55 @@ test('[T01] loader rejects oversize and symlink sources without truncation', () 
     const result = loadWorkflowFile(file);
     assert.equal(result.definition, undefined);
     assert.equal(result.diagnostic?.code, 'FILE_TOO_LARGE');
+    const badEncoding = path.join(root, 'bad.yaml');
+    writeFileSync(badEncoding, Buffer.from([0xff, 0xfe, 0x00]));
+    assert.equal(loadWorkflowFile(badEncoding).diagnostic?.code, 'INVALID_ENCODING');
+    const link = path.join(root, 'link.yaml');
+    symlinkSync(file, link);
+    assert.equal(loadWorkflowFile(link).diagnostic?.code, 'NOT_REGULAR_FILE');
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+
+test('[T01/T02] unknown-identity bad YAML in highest layer blocks lower selectable definitions', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'v3-unknown-bad-'));
+  try {
+    const bundled = path.join(root, 'bundled'); const global = path.join(root, 'global');
+    mkdirSync(bundled, { recursive: true }); mkdirSync(global, { recursive: true });
+    cpSync(path.join(workflows, 'chat.yaml'), path.join(bundled, 'chat.yaml'));
+    cpSync(path.join(workflows, 'feature.yaml'), path.join(bundled, 'feature.yaml'));
+    writeFileSync(path.join(global, 'broken.yaml'), 'version: 3\nid: [broken\n');
+    const snapshot = buildRegistrySnapshot({ layers: [{ source: 'bundled', directory: bundled }, { source: 'global', directory: global }] });
+    assert.equal(snapshot.get('chat'), undefined);
+    assert.equal(snapshot.get('feature'), undefined);
+    assert.ok(snapshot.blockedIds.has('chat'));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('[T01] budget whitelist, write-document targets, filtered references, and final-review target rules', () => {
+  const featureRaw = parseWorkflowYaml(readFileSync(path.join(workflows, 'feature.yaml'), 'utf8')) as { variants: { simple: { budget?: unknown; stages: Array<Record<string, unknown>> } } };
+  const withBudget = structuredClone(featureRaw);
+  withBudget.variants.simple.budget = { maxDelegations: 8, maxRepairRounds: 2, maxParallel: 2 };
+  assert.doesNotThrow(() => validateWorkflowDefinition(withBudget));
+  const badBudget = structuredClone(featureRaw);
+  badBudget.variants.simple.budget = { maxDelegations: 99, maxRepairRounds: 2, maxParallel: 2 };
+  assert.throws(() => validateWorkflowDefinition(badBudget), /maxDelegations/);
+  const badTarget = structuredClone(featureRaw.variants.simple.stages);
+  const review = badTarget.find((stage) => stage.kind === 'review')!;
+  review.target = 'req';
+  const featureRawForBad = structuredClone(featureRaw) as { variants: { simple: { stages: Array<Record<string, unknown>> } } };
+  featureRawForBad.variants.simple.stages = badTarget;
+  assert.throws(() => validateWorkflowDefinition(featureRawForBad), /final review must target/);
+  const writingRaw = parseWorkflowYaml(readFileSync(path.join(workflows, 'writing.yaml'), 'utf8')) as { variants: Record<string, unknown> };
+  assert.throws(() => validateWorkflowDefinition({ ...(writingRaw as Record<string, unknown>), targets: ['response'] }), /write document targets/);
+  const fileOnly = { ...(parseWorkflowYaml(readFileSync(path.join(workflows, 'writing.yaml'), 'utf8')) as Record<string, unknown>), targets: ['project-file'] };
+  const validatedFileOnly = validateWorkflowDefinition(fileOnly);
+  assert.throws(() => compileVariant(validatedFileOnly, 'simple', 'response'), /not declared/);
+  const badRef = { ...(writingRaw as Record<string, unknown>), variants: { ...(writingRaw.variants as Record<string, unknown>), simple: { strategy: 'inline', requires: [], stages: [
+    { id: 'file-only', kind: 'agent', agent: 'writer', task: 'x', output: { id: 'doc', type: 'document' }, when: 'project-output' },
+    { id: 'use-file', kind: 'agent', agent: 'main', task: 'x', inputs: ['doc'], output: { id: 'final', type: 'document' } },
+    { id: 'done', kind: 'complete' },
+  ] } } };
+  assert.throws(() => validateWorkflowDefinition(badRef), /unavailable after target filter/);
+});
+

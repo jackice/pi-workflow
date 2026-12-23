@@ -47,11 +47,13 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   let selection: SelectionPolicy = { kind: 'auto' };
   let pendingUse: { workflowId: string; goal?: string } | undefined;
   let lastProposal: { workflowId: string; goal?: string } | undefined;
+  let currentRequestSource = 'unknown';
   let sessionId = 'unknown-session';
 
-  const projectRoots = deps.projectRoots ?? settings(deps.agentDir).projectRoots;
   const rebuild = (ctx: V3HostContext): void => {
     const trusted = typeof ctx.isProjectTrusted === 'function' ? ctx.isProjectTrusted() : false;
+    const currentSettings = settings(deps.agentDir);
+    const projectRoots = deps.projectRoots ?? currentSettings.projectRoots;
     let projectDirectory: string | undefined;
     if (trusted) {
       const cwd = canonical(ctx.cwd);
@@ -69,7 +71,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   };
   const activeSelection = () => {
     if (pendingUse !== undefined) { const id = pendingUse.workflowId; pendingUse = undefined; return snapshot.select({ selection: { kind: 'explicit', workflowId: id } }); }
-    if (selection.kind === 'auto' && lastProposal !== undefined) return snapshot.select({ selection: { kind: 'auto' }, proposal: lastProposal, defaultDirectId: settings(deps.agentDir).defaultDirectId ?? deps.defaultDirectId ?? 'chat' });
+    if (selection.kind === 'auto' && lastProposal !== undefined) { const proposal = lastProposal; lastProposal = undefined; return snapshot.select({ selection: { kind: 'auto' }, proposal, defaultDirectId: settings(deps.agentDir).defaultDirectId ?? deps.defaultDirectId ?? 'chat' }); }
     return snapshot.select({ selection, defaultDirectId: settings(deps.agentDir).defaultDirectId ?? deps.defaultDirectId ?? 'chat' });
   };
   const statusLine = (ctx: V3HostContext): string => `workflow: enabled=${enabled} selection=${selection.kind}${selection.kind === 'pinned' ? `(${selection.workflowId})` : ''} plan=${executionConstraint} revision=${snapshot.revision}`;
@@ -80,13 +82,16 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     ctx.ui?.setStatus?.('workflow', statusLine(ctx));
     return undefined;
   });
+  pi.on('input', (event: any) => { currentRequestSource = String(event?.source ?? 'unknown'); return undefined; });
   pi.on('before_agent_start', (event: any, ctx: V3HostContext) => {
-    if (typeof ctx?.cwd === 'string' && !snapshot.rootIdentity.project?.startsWith(canonical(ctx.cwd) ?? '')) { /* project layer rebuilt on session_start/reload */ }
+    if (!enabled) return undefined;
+    if (event?.messageType !== 'user') return undefined;
+    if (currentRequestSource !== 'interactive' && currentRequestSource !== 'rpc') return undefined;
     const base = typeof event?.systemPrompt === 'string' ? event.systemPrompt : '';
     try {
       const chosen = activeSelection();
       if (chosen.definition.execution === 'direct') {
-        const catalog = snapshot.catalog().map((entry) => `${entry.id}:${entry.execution}:${entry.access}`).join(', ');
+        const catalog = snapshot.catalog().map((entry) => `${entry.id}:${entry.execution}:${entry.access}:${entry.name}:${entry.description}`).join(', ').slice(0, 2000);
         return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id} (${chosen.source})\n${chosen.definition.instructions}\n\nAvailable workflows: ${catalog}` };
       }
       return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id} (${chosen.source})\nManaged workflow selected; execution is not available in this R1 build. Do not write files.` };
@@ -135,9 +140,9 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         if (command === 'plan') {
           const value = rest[0];
           if (value === 'on' || value === 'off') { executionConstraint = value === 'on' ? 'plan' : 'default'; notify(ctx, `plan: ${value}`); return; }
-          notify(ctx, 'usage: /workflow plan on|off', 'error'); return;
+          notify(ctx, 'PLAN_UNAVAILABLE: trusted read-only Plan execution is not available in R1; no workflow was started', 'error'); return;
         }
-        if (command === 'off') { enabled = false; notify(ctx, 'workflow off: native Pi/Gate/Task restored'); return; }
+        if (command === 'off') { enabled = false; pendingUse = undefined; lastProposal = undefined; notify(ctx, 'workflow off: native Pi/Gate/Task restored'); return; }
         if (command === 'on') { enabled = true; rebuild(ctx); notify(ctx, 'workflow on'); return; }
         if (command === 'reload') { rebuild(ctx); notify(ctx, `registry reloaded: revision ${snapshot.revision} digest ${snapshot.digest.slice(0, 12)}`); return; }
         if (command === 'inspect') {
@@ -180,9 +185,10 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       if (action === 'select') {
         const workflowId = String(params.workflowId ?? '');
         if (snapshot.get(workflowId) === undefined) return text(`unknown or unavailable workflow: ${workflowId}`, null, true);
+        if (selection.kind !== 'auto') return text(`selection is ${selection.kind}; proposal ignored`, null, true);
         lastProposal = { workflowId, ...(typeof params.goal === 'string' ? { goal: params.goal } : {}) };
-        if (selection.kind === 'auto') { const loaded = snapshot.get(workflowId)!; return text(`selected ${workflowId} proposal (${loaded.definition.execution}); no managed execution in R1`, { workflowId, execution: loaded.definition.execution }); }
-        return text(`selection is ${selection.kind}; proposal ignored`, null, true);
+        const loaded = snapshot.get(workflowId)!;
+        return text(`selected ${workflowId} proposal (${loaded.definition.execution}); no managed execution in R1`, { workflowId, execution: loaded.definition.execution });
       }
       if (action === 'submit' || action === 'request_handoff') return text('managed workflow execution is not available in this R1 build', null, true);
       void ctx;

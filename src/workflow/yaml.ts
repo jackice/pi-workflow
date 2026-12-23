@@ -99,7 +99,7 @@ interface Line { indent: number; text: string; raw: string; }
 
 function preprocess(source: string): Line[] {
   if (typeof source !== 'string') fail('source must be string');
-  if (source.includes('\t')) fail('tabs are not allowed');
+  if (/^[ ]*\t/mu.test(source)) fail('tabs are not allowed in indentation');
   if (/^\s*(?:---|\.\.\.)\s*$/mu.test(source)) fail('multi-document YAML is not supported');
   if (/(?:^|\s)[&*][A-Za-z0-9_-]+/u.test(source)) fail('anchors and aliases are not supported');
   if (/^\s*<</mu.test(source)) fail('merge keys are not supported');

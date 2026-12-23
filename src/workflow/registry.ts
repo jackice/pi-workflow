@@ -34,25 +34,24 @@ export function buildRegistrySnapshot(input: { layers: readonly RegistryLayer[];
   const effective = new Map<string, LoadedDefinition>();
   const blocked = new Set<string>();
   const diagnostics: LoadDiagnostic[] = [];
-  let unknownBadLayer: WorkflowSource | undefined;
   for (const layer of layers) {
-    if (unknownBadLayer !== undefined && layer.source !== unknownBadLayer) {
-      for (const id of [...effective.keys()]) { effective.delete(id); blocked.add(id); }
-      unknownBadLayer = undefined;
-    }
     const result = loadWorkflowDirectory(layer.directory);
     diagnostics.push(...result.diagnostics.map((entry) => ({ ...entry, file: `${layer.source}:${entry.file}` })));
+    const unknownBad = result.diagnostics.some((diag) => diag.id === undefined);
     const layerBadIds = new Set<string>();
     const local = new Map<string, LoadedDefinition>();
     for (const def of result.definitions) local.set(def.id, def);
+    if (unknownBad) {
+      for (const id of [...effective.keys()]) { effective.delete(id); blocked.add(id); }
+      for (const id of local.keys()) blocked.add(id);
+      continue;
+    }
     for (const diag of result.diagnostics) {
       if (diag.id !== undefined) {
         layerBadIds.add(diag.id);
         effective.delete(diag.id);
         blocked.add(diag.id);
         local.delete(diag.id);
-      } else {
-        unknownBadLayer = layer.source;
       }
     }
     for (const [id, def] of local) {
@@ -66,8 +65,15 @@ export function buildRegistrySnapshot(input: { layers: readonly RegistryLayer[];
   }
   const definitions = new Map([...effective.entries()].sort(([a], [b]) => a.localeCompare(b)));
   const revision = input.revision ?? 1;
+  const rootIdentity = {
+    bundled: input.layers.find((layer) => layer.source === 'bundled')?.directory ?? '',
+    global: input.layers.find((layer) => layer.source === 'global')?.directory ?? '',
+    ...(input.layers.find((layer) => layer.source === 'project') === undefined ? {} : { project: input.layers.find((layer) => layer.source === 'project')!.directory }),
+    projectTrusted: input.projectTrusted === true,
+  };
   const digest = createHash('sha256').update(canonicalJson({
     revision,
+    rootIdentity,
     definitions: [...definitions.values()].map((entry) => ({ id: entry.id, source: entry.sourcePath, sourceDigest: entry.sourceDigest, definitionDigest: entry.definitionDigest, definition: entry.definition })),
     diagnostics,
     blocked: [...blocked].sort(),
@@ -75,12 +81,7 @@ export function buildRegistrySnapshot(input: { layers: readonly RegistryLayer[];
   const snapshot: RegistrySnapshot = {
     revision,
     digest,
-    rootIdentity: {
-      bundled: input.layers.find((layer) => layer.source === 'bundled')?.directory ?? '',
-      global: input.layers.find((layer) => layer.source === 'global')?.directory ?? '',
-      ...(input.layers.find((layer) => layer.source === 'project') === undefined ? {} : { project: input.layers.find((layer) => layer.source === 'project')!.directory }),
-      projectTrusted: input.projectTrusted === true,
-    },
+    rootIdentity,
     definitions,
     diagnostics,
     blockedIds: blocked,

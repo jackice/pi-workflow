@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { validateWorkflowDefinition, type WorkflowDefinition } from './schema.ts';
 import { parseWorkflowYaml } from './yaml.ts';
@@ -37,7 +38,13 @@ export function loadWorkflowFile(filePath: string): { definition?: LoadedDefinit
   if (!info.isFile() || info.isSymbolicLink()) return { diagnostic: { file: filePath, code: 'NOT_REGULAR_FILE', message: 'workflow source must be a regular file' } };
   if (info.size > MAX_WORKFLOW_FILE_BYTES) return { diagnostic: { file: filePath, code: 'FILE_TOO_LARGE', message: `workflow file exceeds ${MAX_WORKFLOW_FILE_BYTES} bytes` } };
   let source: string;
-  try { source = readFileSync(filePath, 'utf8'); } catch (error) { return { diagnostic: { file: filePath, code: 'READ_FAILED', message: String(error) } }; }
+  try {
+    const buffer = readFileSync(filePath);
+    source = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+  } catch (error) {
+    const message = String(error);
+    return { diagnostic: { file: filePath, code: message.includes('encoding') || message.includes('UTF-8') ? 'INVALID_ENCODING' : 'READ_FAILED', message } };
+  }
   let raw: unknown;
   try { raw = parseWorkflowYaml(source); } catch (error) {
     const id = typeof raw === 'object' && raw !== null && typeof (raw as Record<string, unknown>).id === 'string' ? (raw as Record<string, unknown>).id as string : undefined;
@@ -53,6 +60,7 @@ export function loadWorkflowFile(filePath: string): { definition?: LoadedDefinit
 
 export function loadWorkflowDirectory(directory: string): DirectoryLoadResult {
   let names: string[];
+  if (!existsSync(directory)) return { directory, definitions: [], diagnostics: [] };
   try { names = readdirSync(directory).filter((name) => name.endsWith('.yaml') || name.endsWith('.yml')).sort(); } catch (error) {
     return { directory, definitions: [], diagnostics: [{ file: directory, code: 'DIRECTORY_READ_FAILED', message: String(error) }] };
   }

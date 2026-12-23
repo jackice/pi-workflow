@@ -154,7 +154,7 @@ function parseStage(raw: unknown, where: string, variant: { strategy: Strategy; 
 
 function parseVariant(raw: unknown, where: string, definition: ManagedDefinition): VariantDefinition {
   if (!isRecord(raw)) fail(`${where}: variant object required`);
-  exactKeys(raw, ['strategy', 'requires', 'stages'], where);
+  exactKeys(raw, ['strategy', 'requires', 'stages', 'budget'], where);
   if (!['readonly', 'inline', 'serial-sdd'].includes(raw.strategy as string)) fail(`${where}.strategy: invalid strategy`);
   const strategy = raw.strategy as Strategy;
   if (!Array.isArray(raw.requires)) fail(`${where}.requires: array required`);
@@ -204,7 +204,22 @@ function validateBranch(definition: ManagedDefinition, risk: Risk, variant: Vari
   if (effectiveStrategy === 'readonly' && effectiveStages.some((stage) => stage.kind === 'task-loop')) fail(`${where}: readonly effective path cannot contain task-loop`);
   if (isWriteDocument && target === 'project-file' && effectiveStages.some((stage) => stage.when === undefined && stage.kind === 'task-loop')) fail(`${where}: unexpected task-loop`);
   const outputType = new Map<string, OutputType>();
-  for (const stage of effectiveStages) if (stage.kind === 'agent') outputType.set(stage.output.id, stage.output.type);
+  const visibleOutputs = new Set<string>();
+  for (const stage of effectiveStages) {
+    if (stage.kind === 'agent') {
+      if (stage.inputs !== undefined) for (const input of stage.inputs) if (!visibleOutputs.has(input)) fail(`${where}: ${stage.id}.inputs references artifact unavailable after target filter: ${input}`);
+      outputType.set(stage.output.id, stage.output.type);
+      visibleOutputs.add(stage.output.id);
+    } else if (stage.kind === 'approval') {
+      if (!visibleOutputs.has(stage.target)) fail(`${where}: ${stage.id}.target references artifact unavailable after target filter: ${stage.target}`);
+    } else if (stage.kind === 'review') {
+      if (!['changeset', 'review-input'].includes(stage.target) && !visibleOutputs.has(stage.target)) fail(`${where}: ${stage.id}.target references artifact unavailable after target filter: ${stage.target}`);
+      if (stage.output !== undefined) { outputType.set(stage.output.id, stage.output.type); visibleOutputs.add(stage.output.id); }
+    } else if (stage.kind === 'fanout') {
+      outputType.set(stage.output.id, stage.output.type); visibleOutputs.add(stage.output.id);
+    }
+  }
+  const complex = definition.risk.minimum === 'complex' || risk === 'complex';
   const needWriteGates = definition.delivery === 'code' || (isWriteDocument && target === 'project-file');
   if (needWriteGates) {
     if (effectiveStrategy === 'readonly') fail(`${where}: write path cannot be readonly`);
@@ -214,9 +229,14 @@ function validateBranch(definition: ManagedDefinition, risk: Risk, variant: Vari
     if (loop.reviewer === undefined && (definition.delivery === 'code' || risk === 'complex')) fail(`${where}: reviewer required`);
     const verifyIndex = effectiveStages.findIndex((stage, index) => index > taskLoopIndex && stage.kind === 'verify' && stage.scope === 'integration');
     if (verifyIndex < 0) fail(`${where}: integration verify after task-loop required`);
-    const complex = definition.risk.minimum === 'complex' || risk === 'complex';
     const reviewIndex = effectiveStages.findIndex((stage, index) => index > verifyIndex && stage.kind === 'review');
     if (reviewIndex < 0 && (definition.delivery === 'code' || (isWriteDocument && complex))) fail(`${where}: independent review after integration verify required`);
+    if (reviewIndex >= 0) {
+      const finalReview = effectiveStages[reviewIndex] as ReviewStage;
+      if (definition.delivery === 'code' || complex) {
+        if (!['changeset', 'review-input'].includes(finalReview.target)) fail(`${where}: final review must target changeset or review-input`);
+      }
+    }
     if (complex) {
       if (effectiveStrategy !== 'serial-sdd') fail(`${where}: complex write requires serial-sdd`);
       const findOrdered = (kind: string, predicate: (stage: WorkflowStage) => boolean, after = -1) => effectiveStages.findIndex((stage, index) => index > after && stage.kind === kind && predicate(stage));
@@ -231,14 +251,23 @@ function validateBranch(definition: ManagedDefinition, risk: Risk, variant: Vari
       const planReview = findOrdered('review', (stage) => stage.kind === 'review' && stage.target === planId, planIndex);
       const planApproval = findOrdered('approval', (stage) => stage.kind === 'approval' && stage.target === planId, planReview);
       if (planReview < 0 || planApproval < 0 || planApproval >= taskLoopIndex) fail(`${where}: complex requires plan review/approval before task-loop`);
-    } else if (effectiveStrategy === 'serial-sdd' && !effectiveStages.some((stage) => stage.kind === 'agent' && stage.output.type === 'plan')) {
-      fail(`${where}: serial-sdd requires plan artifact`);
+    } else if (effectiveStrategy === 'serial-sdd') {
+      const planIndex = effectiveStages.findIndex((stage) => stage.kind === 'agent' && stage.output.type === 'plan');
+      if (planIndex < 0 || planIndex > taskLoopIndex) fail(`${where}: serial-sdd requires plan artifact before task-loop`);
     }
-  } else if (outputType.size === 0 && effectiveStages.some((stage) => stage.kind === 'agent')) {
-    // agent stages with output are validated by parseStage; no extra gate needed for readonly/report paths
+  } else {
+    if (isWriteDocument && target === 'response' && complex) {
+      if (!effectiveStages.some((stage) => stage.kind === 'review' && stage.agent !== 'main')) fail(`${where}: complex write-document response requires independent edit review`);
+    }
+    if (definition.delivery === 'document' && definition.access === 'read-only' && complex) {
+      if (!effectiveStages.some((stage) => stage.kind === 'review' && stage.agent !== 'main')) fail(`${where}: complex read-only document requires independent edit review`);
+    }
+    if (definition.delivery === 'report' && complex && variant.requires.includes('dual-pass-review')) {
+      const reviews = effectiveStages.filter((stage) => stage.kind === 'review');
+      if (reviews.length < 2 || !reviews.every((stage) => stage.target === reviews[0]!.target)) fail(`${where}: complex report with dual-pass-review requires two blind reviews on the same target`);
+    }
   }
 }
-
 export function validateWorkflowDefinition(input: unknown): WorkflowDefinition {
   if (!isRecord(input)) fail('definition must be an object');
   if (input.version !== 3) fail('version must be 3');
@@ -273,6 +302,7 @@ export function validateWorkflowDefinition(input: unknown): WorkflowDefinition {
       if (!Array.isArray(rawTargets) || rawTargets.length === 0 || rawTargets.some((t) => t !== 'response' && t !== 'project-file')) fail('managed: write document requires targets');
       targets = [...(rawTargets as Target[])];
       if (new Set(targets).size !== targets.length) fail('managed: duplicate targets');
+      if (targets.length === 1 && targets[0] !== 'project-file') fail('managed: write document targets must be [project-file] or [response, project-file]');
       if (targets.length === 2 && !(targets.includes('response') && targets.includes('project-file'))) fail('managed: invalid write document targets');
     } else if (input.targets !== undefined) {
       if (!Array.isArray(input.targets) || input.targets.length !== 1 || input.targets[0] !== 'response') fail('managed: read-only document targets only response');
@@ -310,7 +340,10 @@ export function compileVariant(definition: WorkflowDefinition, risk: Risk, targe
   const variant = definition.variants[risk];
   if (variant === undefined) fail(`${definition.id}: variant ${risk} unavailable`);
   if (RISK_ORDER.indexOf(risk) < RISK_ORDER.indexOf(definition.risk.minimum)) fail(`${definition.id}: variant ${risk} below minimum`);
-  if (definition.delivery === 'document' && definition.access === 'write' && target === undefined) fail(`${definition.id}: target required for write document`);
+  if (definition.delivery === 'document' && definition.access === 'write') {
+    if (target === undefined) fail(`${definition.id}: target required for write document`);
+    if (!definition.targets?.includes(target)) fail(`${definition.id}: target ${target} not declared`);
+  }
   if (definition.delivery !== 'document' || definition.access !== 'write') target = undefined;
   const effectiveStages = target === 'response' ? variant.stages.filter((stage) => stage.when === undefined) : variant.stages;
   const effectiveStrategy = target === 'response' ? 'readonly' : variant.strategy;
