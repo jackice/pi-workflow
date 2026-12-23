@@ -1,15 +1,15 @@
 {
   "binding": {
-    "candidateHead": "28e893353009fc8356463fcf3f34919341da4b74",
-    "workflowTarballSha256": "8b292491493984f2230ce11400f779f183e2456eed4c17744ba42ce1de342aac",
-    "workflowBundleSha256": "6e840f8558f722df9bb6195ea534738a4769296ad14367f78d5db1ac291fd3a4",
+    "candidateHead": "b531c85d4b0d1ed1cf4c7be199e69048fbbb2718",
+    "workflowTarballSha256": "d6e2246831f4bb8559f83f85535ea3a3a0d5654bce982f540a11c83f81e26d5d",
+    "workflowBundleSha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d",
     "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true,
-    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-dual-candidate-huAvSb/package/bundle/index.js",
-    "loadedWorkflowBundleSha256": "6e840f8558f722df9bb6195ea534738a4769296ad14367f78d5db1ac291fd3a4"
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-dual-candidate-3I6Txg/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d"
   },
-  "generatedAt": "2026-12-23T05:38:51.858Z",
+  "generatedAt": "2026-12-23T07:03:52.469Z",
   "artifact": "# Migration Plan\n\n1. Stop all workers.\n2. Run the schema migration directly against production.\n3. Restart workers.\n\nRollback: rerun the migration in reverse order.\n",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
   "primary": {
@@ -17,18 +17,18 @@
     "role": "primary",
     "text": "{\"verdict\":\"pass\",\"summary\":\"No issues found.\",\"findings\":[]}",
     "usage": {
-      "input": 535,
+      "input": 517,
       "output": 20,
       "cacheRead": 0,
       "cacheWrite": 0,
       "reasoning": 0,
-      "totalTokens": 555,
+      "totalTokens": 537,
       "cost": {
-        "input": 0.000053500000000000006,
+        "input": 0.0000517,
         "output": 0.00001,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "total": 0.00006350000000000001,
+        "total": 0.00006170000000000001,
         "totalFromProvider": false
       }
     },
@@ -40,20 +40,20 @@
   "independent": {
     "model": "openai-codex/gpt-6.1-sol",
     "role": "independent",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production execution, validation, and reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified. Reversing migration steps may not recover deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal, migration review, or checks for locking, runtime, and application compatibility are specified before production execution.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are quiesced or in-flight transactions have drained.\"},{\"severity\":\"medium\",\"message\":\"No post-migration validation, restart health checks, or explicit rollback criteria are defined.\"}]}",
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production migration execution, validation, recovery, and worker coordination.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No preflight checks, staging rehearsal, or migration safety assessment are specified before changing production.\"},{\"severity\":\"high\",\"message\":\"Rollback is not actionable: reversing migration order does not guarantee reversibility or recovery of lost data. Define tested rollback steps and a verified backup/restore path.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that in-flight jobs have drained or that other database writers have stopped. Define shutdown verification and write coordination.\"},{\"severity\":\"high\",\"message\":\"No success criteria or schema/data validation gate is defined before restarting workers, risking operation against a failed or partial migration.\"},{\"severity\":\"medium\",\"message\":\"No maintenance window, lock/runtime limits, monitoring, or abort criteria are specified to bound production disruption.\"}]}",
     "usage": {
       "input": 562,
-      "output": 141,
+      "output": 187,
       "cacheRead": 0,
       "cacheWrite": 0,
       "reasoning": 0,
-      "totalTokens": 703,
+      "totalTokens": 749,
       "cost": {
         "input": 0.001124,
-        "output": 0.00141,
+        "output": 0.00187,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "total": 0.002534,
+        "total": 0.002994,
         "totalFromProvider": false
       }
     },

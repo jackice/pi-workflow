@@ -1,19 +1,19 @@
 {
   "version": 1,
   "schema": "h7-a24-matrix@1",
-  "generatedAt": "2026-12-23T05:40:25.504Z",
+  "generatedAt": "2026-12-23T07:04:40.959Z",
   "binding": {
-    "candidateHead": "28e893353009fc8356463fcf3f34919341da4b74",
-    "workflowTarballSha256": "8b292491493984f2230ce11400f779f183e2456eed4c17744ba42ce1de342aac",
-    "workflowBundleSha256": "6e840f8558f722df9bb6195ea534738a4769296ad14367f78d5db1ac291fd3a4",
+    "candidateHead": "b531c85d4b0d1ed1cf4c7be199e69048fbbb2718",
+    "workflowTarballSha256": "d6e2246831f4bb8559f83f85535ea3a3a0d5654bce982f540a11c83f81e26d5d",
+    "workflowBundleSha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d",
     "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true,
-    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-YjwhoG/workflow/package/bundle/index.js",
-    "loadedWorkflowBundleSha256": "6e840f8558f722df9bb6195ea534738a4769296ad14367f78d5db1ac291fd3a4",
-    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-YjwhoG/subagents/package/bundle/index.js",
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-NsQdNY/workflow/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d",
+    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-NsQdNY/subagents/package/bundle/index.js",
     "loadedSubagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
-    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-YjwhoG/gate/package/index.ts",
+    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-NsQdNY/gate/package/index.ts",
     "loadedGateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
   "catalog": [
@@ -340,14 +340,14 @@
       "passed": 64,
       "total": 64,
       "failed": 0,
-      "candidateHead": "28e893353009fc8356463fcf3f34919341da4b74"
+      "candidateHead": "b531c85d4b0d1ed1cf4c7be199e69048fbbb2718"
     },
     {
       "name": "openai-codex-gpt-6-1-sol.json",
       "passed": 64,
       "total": 64,
       "failed": 0,
-      "candidateHead": "28e893353009fc8356463fcf3f34919341da4b74"
+      "candidateHead": "b531c85d4b0d1ed1cf4c7be199e69048fbbb2718"
     }
   ],
   "fauxFixtures": {
@@ -420,6 +420,11 @@
       "aliasRejected": true,
       "mergeRejected": true,
       "unknownFieldRejected": true,
+      "stageUnknownFieldRejected": true,
+      "tagRejected": true,
+      "illegalPathRejected": true,
+      "oversizeRejected": true,
+      "symlinkRejected": true,
       "unknownSelectRejected": true,
       "missingFallbackRejected": true
     },
@@ -448,7 +453,7 @@
   "artifacts": [
     {
       "path": "tests.log",
-      "sha256": "08218e10bad5703256167e31a1d7617b8fca9c231f20a4afd8acf20f9febcd36"
+      "sha256": "4692513ba851402fde951ccbaa096540f3dd9a8e034da46f61d08899bf989ea4"
     }
   ],
   "checks": {

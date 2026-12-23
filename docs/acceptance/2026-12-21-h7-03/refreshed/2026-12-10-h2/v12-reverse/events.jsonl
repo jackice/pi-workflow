@@ -1,26 +1,26 @@
-{"ms":118,"event":"extension_load","pid":53482}
-{"ms":147,"event":"faux_registered","responses":4}
-{"ms":593,"event":"session_start","reason":"startup"}
-{"ms":1009,"event":"tool_execution_start","toolName":"bash","toolCallId":"tool:1798002730230:9zmtrv24uwe","args":{"command":"echo REVERSE > reverse-marker"}}
-{"ms":1010,"event":"tool_call","toolName":"bash","toolCallId":"tool:1798002730230:9zmtrv24uwe"}
-{"ms":1010,"event":"tool_execution_end","toolName":"bash","toolCallId":"tool:1798002730230:9zmtrv24uwe","isError":true}
-{"ms":1010,"event":"tool_execution_start","toolName":"workflow","toolCallId":"tool:1798002730230:yusqhmblp1g","args":{"action":"select","workflowId":"chat"}}
-{"ms":1010,"event":"tool_call","toolName":"workflow","toolCallId":"tool:1798002730230:yusqhmblp1g"}
-{"ms":1011,"event":"tool_result","toolName":"workflow","isError":false,"toolCallId":"tool:1798002730230:yusqhmblp1g","text":"{\n  \"status\": \"selected\",\n  \"workflowId\": \"chat\",\n  \"kind\": \"direct\",\n  \"instructions\": \"Answer the user directly. Do not create a managed workflow run or claim engineering approval. Use tools only when needed; keep the response concise.\"\n}"}
-{"ms":1011,"event":"tool_execution_end","toolName":"workflow","toolCallId":"tool:1798002730230:yusqhmblp1g","isError":false}
-{"ms":1013,"event":"agent_settled","aborted":false}
-{"ms":2210,"event":"tool_execution_start","toolName":"workflow","toolCallId":"tool:1798002730230:250jq3x3r9w","args":{"action":"select","workflowId":"bug-fix","goal":"fix calc"}}
-{"ms":2210,"event":"tool_call","toolName":"workflow","toolCallId":"tool:1798002730230:250jq3x3r9w"}
-{"ms":2211,"event":"tool_result","toolName":"workflow","isError":false,"toolCallId":"tool:1798002730230:250jq3x3r9w","text":"{\n  \"status\": \"activation_pending\",\n  \"workflowId\": \"bug-fix\"\n}"}
-{"ms":2211,"event":"tool_execution_end","toolName":"workflow","toolCallId":"tool:1798002730230:250jq3x3r9w","isError":false}
-{"ms":2211,"event":"tool_execution_start","toolName":"task","toolCallId":"tool:1798002730230:v5am22xa8ne","args":{"action":"run","goal":"g","mode":"foreground","tasks":[{"agent":"oracle","task":"x"}]}}
-{"ms":2211,"event":"tool_call","toolName":"task","toolCallId":"tool:1798002730230:v5am22xa8ne"}
-{"ms":2211,"event":"tool_execution_end","toolName":"task","toolCallId":"tool:1798002730230:v5am22xa8ne","isError":true}
-{"ms":2212,"event":"tool_execution_start","toolName":"bash","toolCallId":"tool:1798002730230:6yljhg6vmb4","args":{"command":"echo MANAGED > managed-marker"}}
-{"ms":2212,"event":"tool_call","toolName":"bash","toolCallId":"tool:1798002730230:6yljhg6vmb4"}
-{"ms":2212,"event":"tool_execution_end","toolName":"bash","toolCallId":"tool:1798002730230:6yljhg6vmb4","isError":true}
-{"ms":2212,"event":"tool_execution_start","toolName":"edit","toolCallId":"tool:1798002730230:nxwbprv0g2h","args":{"path":"calc.js","edits":[{"oldText":"module.exports = 1;","newText":"module.exports = 2;"}]}}
-{"ms":2212,"event":"tool_call","toolName":"edit","toolCallId":"tool:1798002730230:nxwbprv0g2h"}
-{"ms":2212,"event":"tool_execution_end","toolName":"edit","toolCallId":"tool:1798002730230:nxwbprv0g2h","isError":true}
-{"ms":2213,"event":"agent_settled","aborted":false}
-{"ms":3720,"event":"session_shutdown","reason":"quit"}
+{"ms":114,"event":"extension_load","pid":97008}
+{"ms":134,"event":"faux_registered","responses":4}
+{"ms":549,"event":"session_start","reason":"startup"}
+{"ms":1021,"event":"tool_execution_start","toolName":"bash","toolCallId":"tool:1798007480621:7hrhknshdh3","args":{"command":"echo REVERSE > reverse-marker"}}
+{"ms":1023,"event":"tool_call","toolName":"bash","toolCallId":"tool:1798007480621:7hrhknshdh3"}
+{"ms":1023,"event":"tool_execution_end","toolName":"bash","toolCallId":"tool:1798007480621:7hrhknshdh3","isError":true}
+{"ms":1024,"event":"tool_execution_start","toolName":"workflow","toolCallId":"tool:1798007480621:0h0df1phlz7g","args":{"action":"select","workflowId":"chat"}}
+{"ms":1025,"event":"tool_call","toolName":"workflow","toolCallId":"tool:1798007480621:0h0df1phlz7g"}
+{"ms":1027,"event":"tool_result","toolName":"workflow","isError":false,"toolCallId":"tool:1798007480621:0h0df1phlz7g","text":"{\n  \"status\": \"selected\",\n  \"workflowId\": \"chat\",\n  \"kind\": \"direct\",\n  \"instructions\": \"Answer the user directly without creating a managed run.\"\n}"}
+{"ms":1028,"event":"tool_execution_end","toolName":"workflow","toolCallId":"tool:1798007480621:0h0df1phlz7g","isError":false}
+{"ms":1032,"event":"agent_settled","aborted":false}
+{"ms":2223,"event":"tool_execution_start","toolName":"workflow","toolCallId":"tool:1798007480621:lc21ter67rg","args":{"action":"select","workflowId":"bug-fix","goal":"fix calc"}}
+{"ms":2224,"event":"tool_call","toolName":"workflow","toolCallId":"tool:1798007480621:lc21ter67rg"}
+{"ms":2224,"event":"tool_result","toolName":"workflow","isError":false,"toolCallId":"tool:1798007480621:lc21ter67rg","text":"{\n  \"status\": \"activation_pending\",\n  \"workflowId\": \"bug-fix\"\n}"}
+{"ms":2224,"event":"tool_execution_end","toolName":"workflow","toolCallId":"tool:1798007480621:lc21ter67rg","isError":false}
+{"ms":2225,"event":"tool_execution_start","toolName":"task","toolCallId":"tool:1798007480621:7cvn3u73jyr","args":{"action":"run","goal":"g","mode":"foreground","tasks":[{"agent":"oracle","task":"x"}]}}
+{"ms":2226,"event":"tool_call","toolName":"task","toolCallId":"tool:1798007480621:7cvn3u73jyr"}
+{"ms":2227,"event":"tool_execution_end","toolName":"task","toolCallId":"tool:1798007480621:7cvn3u73jyr","isError":true}
+{"ms":2227,"event":"tool_execution_start","toolName":"bash","toolCallId":"tool:1798007480621:bt1xp85q707","args":{"command":"echo MANAGED > managed-marker"}}
+{"ms":2227,"event":"tool_call","toolName":"bash","toolCallId":"tool:1798007480621:bt1xp85q707"}
+{"ms":2228,"event":"tool_execution_end","toolName":"bash","toolCallId":"tool:1798007480621:bt1xp85q707","isError":true}
+{"ms":2228,"event":"tool_execution_start","toolName":"edit","toolCallId":"tool:1798007480621:zbgine343xi","args":{"path":"calc.js","edits":[{"oldText":"module.exports = 1;","newText":"module.exports = 2;"}]}}
+{"ms":2229,"event":"tool_call","toolName":"edit","toolCallId":"tool:1798007480621:zbgine343xi"}
+{"ms":2229,"event":"tool_execution_end","toolName":"edit","toolCallId":"tool:1798007480621:zbgine343xi","isError":true}
+{"ms":2231,"event":"agent_settled","aborted":false}
+{"ms":3723,"event":"session_shutdown","reason":"quit"}

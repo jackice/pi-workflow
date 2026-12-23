@@ -221,13 +221,14 @@ if (h7_01?.evidence) {
 }
 const h7_02 = existing.get('H7-02');
 if (h7_02?.evidence) {
+  h7_02.evidence = h7_02.evidence.filter((entry) => entry.path !== '2026-12-21-h7-convergence/model-authorization.md');
   for (const name of ['openai-codex-gpt-6-luna.json', 'openai-codex-gpt-6-1-sol.json']) {
     const relative = `${h7Evidence}/routing/${name}`;
     if (existsSync(path.join(docsRoot, relative)) && !h7_02.evidence.some((entry) => entry.path === relative)) {
       h7_02.evidence.push({ path: relative, sha256: sha256File(path.join(docsRoot, relative)) });
     }
   }
-  for (const relative of [`${h7Evidence}/a27-slo.json`, `${h7Evidence}/a27-runtime.json`, `${h7Evidence}/annotate-auto-complex/result.json`, `${h7Evidence}/sdd-host-evidence/result.json`, '2026-12-21-h7-convergence/model-authorization.md']) {
+  for (const relative of [`${h7Evidence}/a27-slo.json`, `${h7Evidence}/a27-runtime.json`, `${h7Evidence}/annotate-auto-complex/result.json`, `${h7Evidence}/sdd-host-evidence/result.json`, '2026-12-21-h7-02/model-authorization.json']) {
     if (existsSync(path.join(docsRoot, relative)) && !h7_02.evidence.some((entry) => entry.path === relative)) {
       h7_02.evidence.push({ path: relative, sha256: sha256File(path.join(docsRoot, relative)) });
     }

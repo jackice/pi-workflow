@@ -1,18 +1,18 @@
-{"ms":147,"event":"extension_load","pid":38881}
-{"ms":170,"event":"faux_registered","responses":7}
-{"ms":634,"event":"session_start","reason":"startup"}
-{"ms":1019,"event":"agent_settled","aborted":false}
-{"ms":1524,"event":"tool_execution_start","toolName":"workflow","toolCallId":"tool:1798002686245:5mhsexjs37q","args":{"action":"select","workflowId":"bug-fix","goal":"fix calc"}}
-{"ms":1528,"event":"tool_call","toolName":"workflow","toolCallId":"tool:1798002686245:5mhsexjs37q"}
-{"ms":1531,"event":"tool_execution_start","toolName":"edit","toolCallId":"tool:1798002686245:xe0kioydmqf","args":{"path":"calc.js","edits":[{"oldText":"module.exports = 1;","newText":"module.exports = 2;"}]}}
-{"ms":1531,"event":"tool_call","toolName":"edit","toolCallId":"tool:1798002686245:xe0kioydmqf"}
-{"ms":1534,"event":"tool_execution_end","toolName":"edit","toolCallId":"tool:1798002686245:xe0kioydmqf","isError":true}
-{"ms":1539,"event":"tool_result","toolName":"workflow","isError":false,"toolCallId":"tool:1798002686245:5mhsexjs37q","text":"{\n  \"status\": \"activation_pending\",\n  \"workflowId\": \"bug-fix\"\n}"}
-{"ms":1540,"event":"tool_execution_end","toolName":"workflow","toolCallId":"tool:1798002686245:5mhsexjs37q","isError":false}
-{"ms":1553,"event":"agent_settled","aborted":false}
-{"ms":2729,"event":"agent_settled","aborted":false}
-{"ms":5828,"event":"tool_execution_start","toolName":"edit","toolCallId":"tool:1798002686245:c9ad5zkmd5a","args":{"path":"calc.js","edits":[{"oldText":"module.exports = 1;","newText":"module.exports = 3;"}]}}
-{"ms":5831,"event":"tool_call","toolName":"edit","toolCallId":"tool:1798002686245:c9ad5zkmd5a"}
-{"ms":5832,"event":"tool_execution_end","toolName":"edit","toolCallId":"tool:1798002686245:c9ad5zkmd5a","isError":true}
-{"ms":5839,"event":"agent_settled","aborted":false}
-{"ms":9329,"event":"session_shutdown","reason":"quit"}
+{"ms":151,"event":"extension_load","pid":83336}
+{"ms":192,"event":"faux_registered","responses":7}
+{"ms":1189,"event":"session_start","reason":"startup"}
+{"ms":1207,"event":"agent_settled","aborted":false}
+{"ms":1713,"event":"tool_execution_start","toolName":"workflow","toolCallId":"tool:1798007432216:1h3g16vom6s","args":{"action":"select","workflowId":"bug-fix","goal":"fix calc"}}
+{"ms":1714,"event":"tool_call","toolName":"workflow","toolCallId":"tool:1798007432216:1h3g16vom6s"}
+{"ms":1721,"event":"tool_execution_start","toolName":"edit","toolCallId":"tool:1798007432216:wogxqbm5ht","args":{"path":"calc.js","edits":[{"oldText":"module.exports = 1;","newText":"module.exports = 2;"}]}}
+{"ms":1725,"event":"tool_call","toolName":"edit","toolCallId":"tool:1798007432216:wogxqbm5ht"}
+{"ms":1727,"event":"tool_execution_end","toolName":"edit","toolCallId":"tool:1798007432216:wogxqbm5ht","isError":true}
+{"ms":1731,"event":"tool_result","toolName":"workflow","isError":false,"toolCallId":"tool:1798007432216:1h3g16vom6s","text":"{\n  \"status\": \"activation_pending\",\n  \"workflowId\": \"bug-fix\"\n}"}
+{"ms":1733,"event":"tool_execution_end","toolName":"workflow","toolCallId":"tool:1798007432216:1h3g16vom6s","isError":false}
+{"ms":1742,"event":"agent_settled","aborted":false}
+{"ms":2918,"event":"agent_settled","aborted":false}
+{"ms":5853,"event":"tool_execution_start","toolName":"edit","toolCallId":"tool:1798007432216:8j7e0vxlgw5","args":{"path":"calc.js","edits":[{"oldText":"module.exports = 1;","newText":"module.exports = 3;"}]}}
+{"ms":5853,"event":"tool_call","toolName":"edit","toolCallId":"tool:1798007432216:8j7e0vxlgw5"}
+{"ms":5853,"event":"tool_execution_end","toolName":"edit","toolCallId":"tool:1798007432216:8j7e0vxlgw5","isError":true}
+{"ms":5854,"event":"agent_settled","aborted":false}
+{"ms":9359,"event":"session_shutdown","reason":"quit"}

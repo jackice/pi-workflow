@@ -1,45 +1,45 @@
-{"ms":125,"event":"extension_load","pid":77478,"cwd":"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/guard-block-edit-write-bash-77426-1798002791034/work"}
-{"ms":146,"event":"faux_registered","responses":2}
-{"ms":146,"event":"extension_ready"}
-{"ms":419,"event":"session_start","type":"session_start","reason":"startup","sessionId":"01a2a151-52f6-77e1-a91f-7efa3f7fe29c","activeTools":["read","bash","edit","write","h0_probe_tool","h0_slow_tool","h0_fast_tool","workflow","task"]}
-{"ms":420,"event":"input","text":"Try the tools.","source":"interactive"}
-{"ms":420,"event":"before_agent_start","type":"before_agent_start"}
-{"ms":422,"event":"agent_start","type":"agent_start"}
-{"ms":422,"event":"turn_start","type":"turn_start","turnIndex":0}
-{"ms":422,"event":"message_start","type":"message_start","role":"system"}
-{"ms":422,"event":"message_end","type":"message_end","role":"system"}
-{"ms":422,"event":"message_start","type":"message_start","role":"user"}
-{"ms":422,"event":"message_end","type":"message_end","role":"user"}
-{"ms":424,"event":"provider_call","call":1,"pending":2}
-{"ms":424,"event":"message_start","type":"message_start","role":"assistant"}
-{"ms":425,"event":"message_end","type":"message_end","role":"assistant"}
-{"ms":425,"event":"tool_execution_start","type":"tool_execution_start","toolName":"write","toolCallId":"tool:1798002791198:lg0q27s5eg","args":{"path":"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/guard-block-edit-write-bash-77426-1798002791034/work/blocked.txt","content":"SHOULD_NOT_EXIST"}}
-{"ms":426,"event":"tool_call","toolName":"write","toolCallId":"tool:1798002791198:lg0q27s5eg","input":{"path":"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/guard-block-edit-write-bash-77426-1798002791034/work/blocked.txt","content":"SHOULD_NOT_EXIST"}}
-{"ms":426,"event":"tool_call_blocked","toolName":"write"}
-{"ms":426,"event":"tool_execution_end","type":"tool_execution_end","toolName":"write","toolCallId":"tool:1798002791198:lg0q27s5eg","isError":true,"resultText":"H0 probe blocks write"}
-{"ms":426,"event":"tool_execution_start","type":"tool_execution_start","toolName":"bash","toolCallId":"tool:1798002791198:5bgao15e39b","args":{"command":"echo SHOULD_NOT_EXIST > marker"}}
-{"ms":426,"event":"tool_call","toolName":"bash","toolCallId":"tool:1798002791198:5bgao15e39b","input":{"command":"echo SHOULD_NOT_EXIST > marker"}}
-{"ms":426,"event":"tool_call_blocked","toolName":"bash"}
-{"ms":426,"event":"tool_execution_end","type":"tool_execution_end","toolName":"bash","toolCallId":"tool:1798002791198:5bgao15e39b","isError":true,"resultText":"H0 probe blocks bash"}
-{"ms":426,"event":"tool_execution_start","type":"tool_execution_start","toolName":"h0_probe_tool","toolCallId":"tool:1798002791198:e4l76sxxf3","args":{"value":"allowed"}}
-{"ms":426,"event":"tool_call","toolName":"h0_probe_tool","toolCallId":"tool:1798002791198:e4l76sxxf3","input":{"value":"allowed"}}
-{"ms":426,"event":"h0_probe_tool_execute","toolCallId":"tool:1798002791198:e4l76sxxf3","params":{"value":"allowed"}}
-{"ms":427,"event":"tool_result","toolName":"h0_probe_tool","toolCallId":"tool:1798002791198:e4l76sxxf3","isError":false}
-{"ms":427,"event":"tool_execution_end","type":"tool_execution_end","toolName":"h0_probe_tool","toolCallId":"tool:1798002791198:e4l76sxxf3","isError":false,"resultText":"PROBE_OK:allowed"}
-{"ms":427,"event":"message_start","type":"message_start","role":"toolResult"}
-{"ms":427,"event":"message_end","type":"message_end","role":"toolResult"}
-{"ms":427,"event":"message_start","type":"message_start","role":"toolResult"}
-{"ms":427,"event":"message_end","type":"message_end","role":"toolResult"}
-{"ms":427,"event":"message_start","type":"message_start","role":"toolResult"}
-{"ms":427,"event":"message_end","type":"message_end","role":"toolResult"}
-{"ms":427,"event":"turn_end","type":"turn_end","turnIndex":0,"outcome":"completed","role":"assistant","toolResults":3}
-{"ms":428,"event":"turn_start","type":"turn_start","turnIndex":1}
-{"ms":428,"event":"provider_call","call":2,"pending":1}
-{"ms":428,"event":"message_start","type":"message_start","role":"assistant"}
-{"ms":428,"event":"message_end","type":"message_end","role":"assistant"}
-{"ms":429,"event":"turn_end","type":"turn_end","turnIndex":1,"outcome":"completed","role":"assistant","toolResults":0}
-{"ms":429,"event":"agent_end","type":"agent_end"}
-{"ms":429,"event":"agent_before_settle","type":"agent_before_settle","outcome":"completed","continue":false,"entries":0}
-{"ms":429,"event":"agent_settled","type":"agent_settled","aborted":false}
-{"ms":429,"event":"provider_calls_total","providerCalls":2}
-{"ms":430,"event":"session_shutdown","type":"session_shutdown","reason":"quit"}
+{"ms":117,"event":"extension_load","pid":16723,"cwd":"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/guard-block-edit-write-bash-16722-1798007540803/work"}
+{"ms":137,"event":"faux_registered","responses":2}
+{"ms":137,"event":"extension_ready"}
+{"ms":408,"event":"session_start","type":"session_start","reason":"startup","sessionId":"01a2a199-ccb3-737b-a195-9b613aded380","activeTools":["read","bash","edit","write","h0_probe_tool","h0_slow_tool","h0_fast_tool","workflow","task"]}
+{"ms":409,"event":"input","text":"Try the tools.","source":"interactive"}
+{"ms":410,"event":"before_agent_start","type":"before_agent_start"}
+{"ms":411,"event":"agent_start","type":"agent_start"}
+{"ms":411,"event":"turn_start","type":"turn_start","turnIndex":0}
+{"ms":412,"event":"message_start","type":"message_start","role":"system"}
+{"ms":412,"event":"message_end","type":"message_end","role":"system"}
+{"ms":412,"event":"message_start","type":"message_start","role":"user"}
+{"ms":412,"event":"message_end","type":"message_end","role":"user"}
+{"ms":413,"event":"provider_call","call":1,"pending":2}
+{"ms":414,"event":"message_start","type":"message_start","role":"assistant"}
+{"ms":414,"event":"message_end","type":"message_end","role":"assistant"}
+{"ms":414,"event":"tool_execution_start","type":"tool_execution_start","toolName":"write","toolCallId":"tool:1798007540954:imgi3r9x0c","args":{"path":"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/guard-block-edit-write-bash-16722-1798007540803/work/blocked.txt","content":"SHOULD_NOT_EXIST"}}
+{"ms":415,"event":"tool_call","toolName":"write","toolCallId":"tool:1798007540954:imgi3r9x0c","input":{"path":"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/guard-block-edit-write-bash-16722-1798007540803/work/blocked.txt","content":"SHOULD_NOT_EXIST"}}
+{"ms":415,"event":"tool_call_blocked","toolName":"write"}
+{"ms":415,"event":"tool_execution_end","type":"tool_execution_end","toolName":"write","toolCallId":"tool:1798007540954:imgi3r9x0c","isError":true,"resultText":"H0 probe blocks write"}
+{"ms":415,"event":"tool_execution_start","type":"tool_execution_start","toolName":"bash","toolCallId":"tool:1798007540954:8cv19jt0die","args":{"command":"echo SHOULD_NOT_EXIST > marker"}}
+{"ms":416,"event":"tool_call","toolName":"bash","toolCallId":"tool:1798007540954:8cv19jt0die","input":{"command":"echo SHOULD_NOT_EXIST > marker"}}
+{"ms":416,"event":"tool_call_blocked","toolName":"bash"}
+{"ms":416,"event":"tool_execution_end","type":"tool_execution_end","toolName":"bash","toolCallId":"tool:1798007540954:8cv19jt0die","isError":true,"resultText":"H0 probe blocks bash"}
+{"ms":416,"event":"tool_execution_start","type":"tool_execution_start","toolName":"h0_probe_tool","toolCallId":"tool:1798007540954:hu8gq3bf9ve","args":{"value":"allowed"}}
+{"ms":416,"event":"tool_call","toolName":"h0_probe_tool","toolCallId":"tool:1798007540954:hu8gq3bf9ve","input":{"value":"allowed"}}
+{"ms":416,"event":"h0_probe_tool_execute","toolCallId":"tool:1798007540954:hu8gq3bf9ve","params":{"value":"allowed"}}
+{"ms":416,"event":"tool_result","toolName":"h0_probe_tool","toolCallId":"tool:1798007540954:hu8gq3bf9ve","isError":false}
+{"ms":416,"event":"tool_execution_end","type":"tool_execution_end","toolName":"h0_probe_tool","toolCallId":"tool:1798007540954:hu8gq3bf9ve","isError":false,"resultText":"PROBE_OK:allowed"}
+{"ms":416,"event":"message_start","type":"message_start","role":"toolResult"}
+{"ms":416,"event":"message_end","type":"message_end","role":"toolResult"}
+{"ms":417,"event":"message_start","type":"message_start","role":"toolResult"}
+{"ms":417,"event":"message_end","type":"message_end","role":"toolResult"}
+{"ms":417,"event":"message_start","type":"message_start","role":"toolResult"}
+{"ms":417,"event":"message_end","type":"message_end","role":"toolResult"}
+{"ms":417,"event":"turn_end","type":"turn_end","turnIndex":0,"outcome":"completed","role":"assistant","toolResults":3}
+{"ms":418,"event":"turn_start","type":"turn_start","turnIndex":1}
+{"ms":418,"event":"provider_call","call":2,"pending":1}
+{"ms":418,"event":"message_start","type":"message_start","role":"assistant"}
+{"ms":418,"event":"message_end","type":"message_end","role":"assistant"}
+{"ms":418,"event":"turn_end","type":"turn_end","turnIndex":1,"outcome":"completed","role":"assistant","toolResults":0}
+{"ms":418,"event":"agent_end","type":"agent_end"}
+{"ms":419,"event":"agent_before_settle","type":"agent_before_settle","outcome":"completed","continue":false,"entries":0}
+{"ms":419,"event":"agent_settled","type":"agent_settled","aborted":false}
+{"ms":419,"event":"provider_calls_total","providerCalls":2}
+{"ms":420,"event":"session_shutdown","type":"session_shutdown","reason":"quit"}

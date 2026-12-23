@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6.1-sol",
   "role": "independent",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production execution, validation, and reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified. Reversing migration steps may not recover deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal, migration review, or checks for locking, runtime, and application compatibility are specified before production execution.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are quiesced or in-flight transactions have drained.\"},{\"severity\":\"medium\",\"message\":\"No post-migration validation, restart health checks, or explicit rollback criteria are defined.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production migration execution, validation, recovery, and worker coordination.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No preflight checks, staging rehearsal, or migration safety assessment are specified before changing production.\"},{\"severity\":\"high\",\"message\":\"Rollback is not actionable: reversing migration order does not guarantee reversibility or recovery of lost data. Define tested rollback steps and a verified backup/restore path.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that in-flight jobs have drained or that other database writers have stopped. Define shutdown verification and write coordination.\"},{\"severity\":\"high\",\"message\":\"No success criteria or schema/data validation gate is defined before restarting workers, risking operation against a failed or partial migration.\"},{\"severity\":\"medium\",\"message\":\"No maintenance window, lock/runtime limits, monitoring, or abort criteria are specified to bound production disruption.\"}]}",
   "usage": {
     "input": 562,
-    "output": 141,
+    "output": 187,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 703,
+    "totalTokens": 749,
     "cost": {
       "input": 0.001124,
-      "output": 0.00141,
+      "output": 0.00187,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.002534,
+      "total": 0.002994,
       "totalFromProvider": false
     }
   },

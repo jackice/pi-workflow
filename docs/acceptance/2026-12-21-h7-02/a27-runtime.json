@@ -1,43 +1,43 @@
 {
   "version": 1,
   "schema": "h7-a27-runtime@1",
-  "generatedAt": "2026-12-23T05:20:11.700Z",
+  "generatedAt": "2026-12-23T06:39:24.274Z",
   "binding": {
-    "candidateHead": "28e893353009fc8356463fcf3f34919341da4b74",
-    "workflowTarballSha256": "8b292491493984f2230ce11400f779f183e2456eed4c17744ba42ce1de342aac",
-    "workflowBundleSha256": "6e840f8558f722df9bb6195ea534738a4769296ad14367f78d5db1ac291fd3a4",
+    "candidateHead": "b531c85d4b0d1ed1cf4c7be199e69048fbbb2718",
+    "workflowTarballSha256": "d6e2246831f4bb8559f83f85535ea3a3a0d5654bce982f540a11c83f81e26d5d",
+    "workflowBundleSha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d",
     "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true,
-    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-lTPMWj/workflow/package/bundle/index.js",
-    "loadedWorkflowBundleSha256": "6e840f8558f722df9bb6195ea534738a4769296ad14367f78d5db1ac291fd3a4",
-    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-lTPMWj/subagents/package/bundle/index.js",
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-kMWVLn/workflow/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d",
+    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-kMWVLn/subagents/package/bundle/index.js",
     "loadedSubagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
-    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-lTPMWj/gate/package/index.ts",
+    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-kMWVLn/gate/package/index.ts",
     "loadedGateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
   "baseline": {
     "name": "H0 @jackice/pi-subagents 0.2.2",
     "commit": "0612282a7f5bca919af2f96ac4ba226ef1490f87",
     "path": "/Users/jackice/dev/src/github.com/jackice/.h7-runtime-baseline-022",
-    "readyMedianMs": 420.1499170000002,
-    "readyP95Ms": 455.95429200000035,
+    "readyMedianMs": 431.0716659999998,
+    "readyP95Ms": 461.09858299999905,
     "rss": {
       "samples": [
-        188432384,
-        188497920,
-        192561152,
-        198950912,
-        192462848,
-        192495616,
-        192528384,
-        192544768,
-        192544768,
-        192544768
+        189038592,
+        189087744,
+        193052672,
+        199606272,
+        193118208,
+        193134592,
+        193134592,
+        193134592,
+        193150976,
+        193150976
       ],
-      "p50": 192528384,
-      "p95": 198950912,
-      "max": 198950912
+      "p50": 193134592,
+      "p95": 199606272,
+      "max": 199606272
     },
     "leasesAfter5s": 0,
     "handles": [
@@ -46,35 +46,35 @@
       "PipeWrap"
     ],
     "process": {
-      "realSec": 68.95,
-      "userSec": 41.45,
-      "sysSec": 10.46,
-      "maxRssBytes": 201768960
+      "realSec": 70.72,
+      "userSec": 42.5,
+      "sysSec": 10.79,
+      "maxRssBytes": 202571776
     }
   },
   "current": {
     "name": "candidate @jackice/pi-subagents",
     "commit": "47b535fc545cfc84a3eafc5d7c680190430fe9bf",
-    "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-lTPMWj/subagents/package",
+    "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-kMWVLn/subagents/package",
     "packageTarball": "jackice-pi-subagents-0.3.15.tgz",
-    "readyMedianMs": 439.60820899999817,
-    "readyP95Ms": 455.2122090000048,
+    "readyMedianMs": 435.372583999997,
+    "readyP95Ms": 464.9043340000062,
     "rss": {
       "samples": [
-        188825600,
-        188923904,
-        194772992,
-        199278592,
-        192790528,
-        193839104,
-        201506816,
-        202653696,
-        202670080,
-        202686464
+        189267968,
+        189366272,
+        195395584,
+        199917568,
+        193445888,
+        194215936,
+        201867264,
+        203014144,
+        203030528,
+        203046912
       ],
-      "p50": 194772992,
-      "p95": 202686464,
-      "max": 202686464
+      "p50": 195395584,
+      "p95": 203046912,
+      "max": 203046912
     },
     "leasesAfter5s": 0,
     "handles": [
@@ -83,17 +83,17 @@
       "PipeWrap"
     ],
     "process": {
-      "realSec": 74.04,
-      "userSec": 42,
-      "sysSec": 10.93,
-      "maxRssBytes": 206766080
+      "realSec": 74,
+      "userSec": 41.91,
+      "sysSec": 11.08,
+      "maxRssBytes": 207011840
     }
   },
   "comparison": {
-    "p95Regression": -0.0016275381392737175,
-    "medianRegression": 0.04631273555624188,
-    "rssMaxRegression": 0.018776249691180105,
-    "rssP50Regression": 0.011658582248319291
+    "p95Regression": 0.008253660150604187,
+    "medianRegression": 0.009977269069679898,
+    "rssMaxRegression": 0.017237133710908643,
+    "rssP50Regression": 0.01170682049541907
   },
   "checks": {
     "baselineRuns": true,
