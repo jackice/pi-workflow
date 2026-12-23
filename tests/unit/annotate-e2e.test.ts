@@ -1,11 +1,26 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { startAnnotationServer } from '../../../pi-annotate/server.ts';
+import { pathToFileURL } from 'node:url';
 import { ApprovalStore } from '../../src/evidence/approval.ts';
-import { AnnotateReviewCoordinator, type AnnotationV2 } from '../../src/integrations/annotate.ts';
+import { AnnotateReviewCoordinator, type AnnotateAction, type AnnotationV2 } from '../../src/integrations/annotate.ts';
+
+type AnnotationServer = {
+  url: string;
+  waitForDecision(): Promise<{ action: string }>;
+  stop(): void;
+};
+type StartAnnotationServer = (options: Record<string, unknown>) => Promise<AnnotationServer>;
+const annotateRoot = process.env.PI_ANNOTATE_ROOT ?? path.resolve(process.cwd(), '..', 'pi-annotate');
+const annotateServerFile = path.join(annotateRoot, 'server.ts');
+let startAnnotationServer: StartAnnotationServer | undefined;
+if (existsSync(annotateServerFile)) {
+  const loaded = await import(pathToFileURL(annotateServerFile).href) as { startAnnotationServer?: StartAnnotationServer };
+  startAnnotationServer = loaded.startAnnotationServer;
+}
+const skipReason = startAnnotationServer === undefined ? 'optional pi-annotate sibling not available' : false;
 
 const specDigest = 'a'.repeat(64);
 
@@ -25,13 +40,14 @@ async function post(base: string, route: string, sessionToken: string, body: unk
 }
 
 function wire(coordinator: AnnotateReviewCoordinator, open: ReturnType<AnnotateReviewCoordinator['begin']>, markdown: string) {
+  if (startAnnotationServer === undefined) throw new Error('pi-annotate sibling unavailable');
   return startAnnotationServer({
     markdown,
     htmlContent: '<html><body>review UI<script>window.__ANNOTATE_DATA__ = __ANNOTATE_DATA__;</script></body></html>',
     mode: 'annotate',
     sourceInfo: 'plan review',
     workflowReview: { requestId: open.requestId, generation: open.generation, stage: open.stage, revision: open.revision },
-    confirmDecision: async (decision) => {
+    confirmDecision: async (decision: { action: AnnotateAction; feedback?: string; annotations?: readonly AnnotationV2[] }) => {
       const ready = coordinator.ready({ protocolVersion: 2, requestId: open.requestId, generation: open.generation, displayedDigest: open.expectedDigest });
       if (ready.status !== 'accepted') return { accepted: false, ...(ready.reason === undefined ? {} : { message: ready.reason }) };
       const ack = coordinator.decide({
@@ -45,7 +61,7 @@ function wire(coordinator: AnnotateReviewCoordinator, open: ReturnType<AnnotateR
   });
 }
 
-test('[A12] real annotate HTTP UI approves once and rejects duplicate/reload decisions', async () => {
+test('[A12] real annotate HTTP UI approves once and rejects duplicate/reload decisions', { skip: skipReason }, async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'a12-e2e-'));
   const markdown = '# Full plan\nAll review bytes.';
   try {
@@ -79,7 +95,7 @@ test('[A12] real annotate HTTP UI approves once and rejects duplicate/reload dec
   }
 });
 
-test('[A12] real annotate HTTP UI feedback preserves annotations and blocks approval', async () => {
+test('[A12] real annotate HTTP UI feedback preserves annotations and blocks approval', { skip: skipReason }, async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'a12-e2e-feedback-'));
   const markdown = '# Spec\nNeeds changes.';
   try {
