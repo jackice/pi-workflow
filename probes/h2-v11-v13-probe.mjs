@@ -25,7 +25,11 @@ mkdirSync(evidenceRoot, { recursive: true }); mkdirSync(root, { recursive: true 
 const workflow = pack('workflow', workflowRepo, true);
 const subagents = pack('subagents', subagentsRepo, true);
 const gate = pack('gate', gateRepo);
-const writeSettings = (agentDir, envExtra = {}) => writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ approvalGate: { activity: true, mode: 'yolo' }, ...(envExtra.PI_WORKFLOW_AUTOINLINE === '1' ? { autoInline: { enabled: true, roots: [envExtra.PI_WORKFLOW_AUTOINLINE_ROOT] } } : {}) }, null, 2));
+const writeSettings = (agentDir, envExtra = {}) => {
+  mkdirSync(path.join(agentDir, 'workflows'), { recursive: true });
+  writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ approvalGate: { activity: true, mode: 'yolo' } }, null, 2));
+  writeFileSync(path.join(agentDir, 'workflows', 'settings.json'), JSON.stringify({ defaultDirectId: 'chat', projectRoots: [], ...(envExtra.PI_WORKFLOW_AUTOINLINE === '1' ? { autoInline: { enabled: true, roots: [envExtra.PI_WORKFLOW_AUTOINLINE_ROOT] } } : { autoInline: { enabled: false } }) }, null, 2));
+};
 async function runCase(name, envExtra, steps) {
   const agentDir = path.join(root, `${name}-agent`); const work = path.join(root, `${name}-work`); const sessions = path.join(root, `${name}-sessions`);
   mkdirSync(agentDir, { recursive: true }); mkdirSync(work, { recursive: true }); mkdirSync(sessions, { recursive: true });
@@ -66,6 +70,13 @@ const editCall = { calls: [{ name: 'edit', args: { path: 'calc.js', edits: [{ ol
 let result;
 try {
   const enabled = await runCase('v11-enabled', { PI_WORKFLOW_AUTOINLINE: '1', PI_WORKFLOW_AUTOINLINE_ROOT: path.join(root, 'v11-enabled-work') }, [{ prompt: 'fix the calc bug', response: editCall }]);
+  const submitScope = { calls: [{ name: 'workflow', args: { action: 'submit_scope', content: 'scope: fix calc bug', paths: ['calc.js'] } }] };
+  const autoScope = await runCase('v11-auto-scope', { PI_WORKFLOW_AUTOINLINE: '1', PI_WORKFLOW_AUTOINLINE_ROOT: path.join(root, 'v11-auto-scope-work') }, [
+    { prompt: '/workflow use bug-fix', response: 'USE', after: 'DONE' },
+    { prompt: '/workflow start --risk simple fix the calc bug', response: 'START', after: 'DONE' },
+    { prompt: 'submit the scope', response: submitScope, after: 'DONE' },
+    { prompt: 'apply fix', response: editCall, after: 'DONE' },
+  ]);
   const disabled = await runCase('v11-disabled', {}, [{ prompt: 'fix the calc bug', response: editCall }]);
   const wrongRoot = await runCase('v11-wrong-root', { PI_WORKFLOW_AUTOINLINE: '1', PI_WORKFLOW_AUTOINLINE_ROOT: '/tmp/not-this-root' }, [{ prompt: 'fix the calc bug', response: editCall }]);
   const plan = await runCase('v13-plan', {}, [
@@ -75,14 +86,16 @@ try {
     { prompt: 'fix the calc bug', response: editCall, after: 'DONE' },
   ]);
   const enabledText = readFileSync(path.join(evidenceRoot, 'v11-enabled-stdout.txt'), 'utf8');
+  const autoScopeText = readFileSync(path.join(evidenceRoot, 'v11-auto-scope-stdout.txt'), 'utf8');
   const checks = {
-    autoInlineEnabledNoScope: enabled.runCount === 1 && (enabledText.includes('CODING_NATIVE_WRITE_BLOCKED') || enabledText.includes('workflow coding phase only allows read-only')) && !enabledText.includes('SCOPE_AUTHORIZATION_REQUIRED'),
+    autoInlineUnsubmittedScopeBlocked: enabled.runCount === 1 && enabledText.includes('SCOPE_AUTHORIZATION_REQUIRED'),
+    autoInlineSubmittedScopeAuthorized: autoScope.runCount === 1 && autoScopeText.includes('scope_authorized') && autoScopeText.includes('CODING_NATIVE_WRITE_BLOCKED') && !autoScopeText.includes('SCOPE_AUTHORIZATION_REQUIRED'),
     autoInlineDisabledScope: disabled.runCount === 1 && /SCOPE_AUTHORIZATION_REQUIRED/.test(disabled.stderr),
     autoInlineWrongRootScope: wrongRoot.runCount === 1 && /SCOPE_AUTHORIZATION_REQUIRED/.test(wrongRoot.stderr),
     sessionPlanBlocksWrite: /SESSION_PLAN_READ_ONLY/.test(plan.stderr),
     sessionPlanOffReleases: /SCOPE_AUTHORIZATION_REQUIRED/.test(plan.stderr),
   };
-  result = { generatedAt: new Date().toISOString(), binding: candidateBinding(workflowRepo, { loaded: candidateBundles.loaded }), packages: { workflow: workflow.sha256, subagents: subagents.sha256, gate: gate.sha256 }, checks, runs: { enabled: enabled.runCount, disabled: disabled.runCount, wrongRoot: wrongRoot.runCount, plan: plan.runCount }, allPassed: Object.values(checks).every(Boolean) };
+  result = { generatedAt: new Date().toISOString(), binding: candidateBinding(workflowRepo, { loaded: candidateBundles.loaded }), packages: { workflow: workflow.sha256, subagents: subagents.sha256, gate: gate.sha256 }, checks, runs: { enabled: enabled.runCount, autoScope: autoScope.runCount, disabled: disabled.runCount, wrongRoot: wrongRoot.runCount, plan: plan.runCount }, allPassed: Object.values(checks).every(Boolean) };
   writeFileSync(path.join(evidenceRoot, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
   console.log(JSON.stringify({ checks, allPassed: result.allPassed }, null, 2));
   if (!result.allPassed) process.exitCode = 1;

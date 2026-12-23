@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { candidateBinding } from '../probes/h7-candidate-binding.mjs';
+import { candidateBinding, resolveCandidateBundles } from '../probes/h7-candidate-binding.mjs';
 import { WorkflowStore } from '../src/storage/store.ts';
 import { OwnerStore } from '../../pi-subagents/src/storage/owner-store.ts';
 import { ManagedWorkspaces } from '../../pi-subagents/src/worktree/managed.ts';
@@ -26,7 +26,8 @@ const activeRuns = runs.filter((run) => ['ready', 'running', 'waiting_approval',
 const activeOwners = owners.filter((owner) => owner.state !== 'closed');
 const activeWorkspaces = workspaces.filter((ws) => ws.state !== 'closed');
 
-const receipt = { generatedAt: new Date().toISOString(), binding: candidateBinding(process.cwd(), { workflowLoaded: true }), apply, agentDir, backupDir, activeRuns, activeOwners, activeWorkspaces, cancelled: [], closedOwners: [], closedWorkspaces: [], errors: [] };
+const candidateBundles = resolveCandidateBundles(process.cwd());
+const receipt = { generatedAt: new Date().toISOString(), binding: candidateBinding(process.cwd(), { loaded: candidateBundles.loaded }), apply, agentDir, backupDir, activeRuns, activeOwners, activeWorkspaces, cancelled: [], closedOwners: [], closedWorkspaces: [], errors: [] };
 if (apply) {
   mkdirSync(backupDir, { recursive: true });
   if (existsSync(runsRoot)) cpSync(runsRoot, path.join(backupDir, 'runs'), { recursive: true });

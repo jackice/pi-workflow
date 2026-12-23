@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { candidateBinding } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const subagents = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
 const gate = '/Users/jackice/dev/src/github.com/jackice/pi-approval-gate';
@@ -63,13 +64,12 @@ const checks = {
   isolatedAgentDir: agentDir.startsWith('/tmp/'),
   statusAccepted: status?.success === true,
 };
-const binding = {
-  candidateHead: packages.workflow.gitHead,
-  workflowTarballSha256: packages.workflow.sha256,
-  workflowBundleSha256: sha(readFileSync(path.join(packages.workflow.packageDir, 'bundle/index.js'))),
-  subagentsBundleSha256: sha(readFileSync(path.join(packages.subagents.packageDir, 'bundle/index.js'))),
-  gateSha256: sha(readFileSync(path.join(packages.gate.packageDir, 'index.ts'))),
+const candidateLoaded = {
+  workflow: { path: path.join(packages.workflow.packageDir, 'bundle/index.js'), sha256: sha(readFileSync(path.join(packages.workflow.packageDir, 'bundle/index.js'))) },
+  subagents: { path: path.join(packages.subagents.packageDir, 'bundle/index.js'), sha256: sha(readFileSync(path.join(packages.subagents.packageDir, 'bundle/index.js'))) },
+  gate: { path: path.join(packages.gate.packageDir, 'index.ts'), sha256: sha(readFileSync(path.join(packages.gate.packageDir, 'index.ts'))) },
 };
+const binding = candidateBinding(repo, { loaded: candidateLoaded });
 const summary = { generatedAt: new Date().toISOString(), binding, packages: Object.fromEntries(Object.entries(packages).map(([name, value]) => [name, { version: value.version, gitHead: value.gitHead, sha256: value.sha256, tarball: path.basename(value.tarball) }])), entries, commands, toolNames: tools.map(([name]) => name).sort(), taskProperties: properties, checks, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(summary, null, 2)}\n`);
 writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);

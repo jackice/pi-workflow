@@ -120,27 +120,13 @@ try {
       'package.json': fileSha(path.join(packages.todo.packageDir, 'package.json')),
     },
   };
-  const fixtures = {
-    'probes/h9-convergence-packed-e2e.mjs': fileSha(path.join(repo, 'probes/h9-convergence-packed-e2e.mjs')),
-    'probes/h9-convergence-child-provider.mjs': fileSha(path.join(repo, 'probes/h9-convergence-child-provider.mjs')),
-    'probes/h9-convergence-parent-probe.mjs': fileSha(path.join(repo, 'probes/h9-convergence-parent-probe.mjs')),
-    'probes/h7-02-routing-fixtures.json': fileSha(path.join(repo, 'probes/h7-02-routing-fixtures.json')),
-    'probes/h7-02-production-real.mjs': fileSha(path.join(repo, 'probes/h7-02-production-real.mjs')),
-    'probes/h7-02-routing-run.mjs': fileSha(path.join(repo, 'probes/h7-02-routing-run.mjs')),
-    'probes/h7-02-smoke.mjs': fileSha(path.join(repo, 'probes/h7-02-smoke.mjs')),
-    'probes/h7-02-chat-plan.mjs': fileSha(path.join(repo, 'probes/h7-02-chat-plan.mjs')),
-    'probes/h7-02-dual-pass.mjs': fileSha(path.join(repo, 'probes/h7-02-dual-pass.mjs')),
-    'probes/h7-02-managed-writing.mjs': fileSha(path.join(repo, 'probes/h7-02-managed-writing.mjs')),
-    'probes/h7-02-managed-investigation.mjs': fileSha(path.join(repo, 'probes/h7-02-managed-investigation.mjs')),
-    'probes/h7-02-abnormal.mjs': fileSha(path.join(repo, 'probes/h7-02-abnormal.mjs')),
-    'probes/h7-02-host-dual-pass.mjs': fileSha(path.join(repo, 'probes/h7-02-host-dual-pass.mjs')),
-    'probes/h7-02-host-conflict.mjs': fileSha(path.join(repo, 'probes/h7-02-host-conflict.mjs')),
-    'probes/h7-02-long-check.mjs': fileSha(path.join(repo, 'probes/h7-02-long-check.mjs')),
-    'probes/h7-02-a27-slo.mjs': fileSha(path.join(repo, 'probes/h7-02-a27-slo.mjs')),
-    'probes/h7-02-a27-runtime.mjs': fileSha(path.join(repo, 'probes/h7-02-a27-runtime.mjs')),
-    'probes/h7-candidate-binding.mjs': fileSha(path.join(repo, 'probes/h7-candidate-binding.mjs')),
-    'docs/acceptance/2026-12-11-h7/expected-evidence.json': fileSha(path.join(repo, 'docs/acceptance/2026-12-11-h7/expected-evidence.json')),
-  };
+  const fixtures = {};
+  for (const dir of ['probes', 'scripts']) {
+    for (const name of readdirSync(path.join(repo, dir)).filter((entry) => entry.endsWith('.mjs')).sort()) {
+      fixtures[`${dir}/${name}`] = fileSha(path.join(repo, dir, name));
+    }
+  }
+  fixtures['docs/acceptance/2026-12-11-h7/expected-evidence.json'] = fileSha(path.join(repo, 'docs/acceptance/2026-12-11-h7/expected-evidence.json'));
   const environment = {
     node: process.version,
     bun: run('bun', ['--version'], repo),
