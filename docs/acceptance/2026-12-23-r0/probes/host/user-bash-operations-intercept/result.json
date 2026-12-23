@@ -1,0 +1,55 @@
+{
+  "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/user-bash-operations-intercept-8968-1798023512062",
+  "name": "user-bash-operations-intercept",
+  "ok": true,
+  "response": {
+    "id": "bash-2",
+    "type": "response",
+    "command": "bash",
+    "success": true,
+    "data": {
+      "output": "",
+      "exitCode": 0,
+      "cancelled": false,
+      "truncated": false
+    }
+  },
+  "opsEvents": [
+    "user_bash_ops_exec_start",
+    "user_bash_ops_exec_end"
+  ],
+  "events": [
+    {
+      "ms": 152,
+      "event": "extension_load"
+    },
+    {
+      "ms": 181,
+      "event": "faux_registered"
+    },
+    {
+      "ms": 181,
+      "event": "extension_ready"
+    },
+    {
+      "ms": 215,
+      "event": "session_start"
+    },
+    {
+      "ms": 704,
+      "event": "user_bash"
+    },
+    {
+      "ms": 705,
+      "event": "user_bash_operations_returned"
+    },
+    {
+      "ms": 706,
+      "event": "user_bash_ops_exec_start"
+    },
+    {
+      "ms": 717,
+      "event": "user_bash_ops_exec_end"
+    }
+  ]
+}

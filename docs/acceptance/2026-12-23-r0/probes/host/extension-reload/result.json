@@ -1,0 +1,64 @@
+{
+  "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/extension-reload-8968-1798023516185",
+  "name": "extension-reload",
+  "ok": true,
+  "response": {
+    "id": "reload-1",
+    "type": "response",
+    "command": "prompt",
+    "success": true,
+    "data": {
+      "disposition": "handled"
+    }
+  },
+  "loads": 2,
+  "shutdownReasons": [
+    "reload"
+  ],
+  "events": [
+    {
+      "ms": 138,
+      "event": "extension_load"
+    },
+    {
+      "ms": 158,
+      "event": "faux_registered"
+    },
+    {
+      "ms": 159,
+      "event": "extension_ready"
+    },
+    {
+      "ms": 177,
+      "event": "session_start"
+    },
+    {
+      "ms": 704,
+      "event": "command_reload_start"
+    },
+    {
+      "ms": 705,
+      "event": "session_shutdown"
+    },
+    {
+      "ms": 711,
+      "event": "extension_load"
+    },
+    {
+      "ms": 711,
+      "event": "faux_registered"
+    },
+    {
+      "ms": 711,
+      "event": "extension_ready"
+    },
+    {
+      "ms": 713,
+      "event": "session_start"
+    },
+    {
+      "ms": 714,
+      "event": "command_reload_done"
+    }
+  ]
+}

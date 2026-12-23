@@ -1,0 +1,22 @@
+{"ms":115,"event":"extension_load","pid":9262,"cwd":"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/settle-continue-invalid-8968-1798023509127/work"}
+{"ms":135,"event":"faux_registered","responses":2}
+{"ms":135,"event":"extension_ready"}
+{"ms":155,"event":"session_start","type":"session_start","reason":"startup","sessionId":"01a2a28d-74eb-71da-95d2-325a0c65b21f","activeTools":["read","bash","edit","write","h0_probe_tool","h0_slow_tool","h0_fast_tool"]}
+{"ms":155,"event":"input","text":"First answer.","source":"interactive"}
+{"ms":155,"event":"before_agent_start","type":"before_agent_start"}
+{"ms":156,"event":"agent_start","type":"agent_start"}
+{"ms":156,"event":"turn_start","type":"turn_start","turnIndex":0}
+{"ms":156,"event":"message_start","type":"message_start","role":"system"}
+{"ms":156,"event":"message_end","type":"message_end","role":"system"}
+{"ms":156,"event":"message_start","type":"message_start","role":"user"}
+{"ms":157,"event":"message_end","type":"message_end","role":"user"}
+{"ms":158,"event":"provider_call","call":1,"pending":2}
+{"ms":158,"event":"message_start","type":"message_start","role":"assistant"}
+{"ms":158,"event":"message_end","type":"message_end","role":"assistant"}
+{"ms":159,"event":"turn_end","type":"turn_end","turnIndex":0,"outcome":"completed","role":"assistant","toolResults":0}
+{"ms":159,"event":"agent_end","type":"agent_end"}
+{"ms":159,"event":"agent_before_settle","type":"agent_before_settle","outcome":"completed","continue":false,"entries":0}
+{"ms":159,"event":"settle_continue_only_requested"}
+{"ms":160,"event":"agent_settled","type":"agent_settled","aborted":false}
+{"ms":160,"event":"provider_calls_total","providerCalls":1}
+{"ms":160,"event":"session_shutdown","type":"session_shutdown","reason":"quit"}

@@ -1,0 +1,1628 @@
+[
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/guard-block-edit-write-bash-8968-1798023508262",
+    "name": "guard-block-edit-write-bash",
+    "ok": true,
+    "blocked": [
+      "write",
+      "bash"
+    ],
+    "targetExists": false,
+    "events": [
+      {
+        "ms": 137,
+        "event": "extension_load"
+      },
+      {
+        "ms": 184,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 184,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 204,
+        "event": "session_start"
+      },
+      {
+        "ms": 204,
+        "event": "input"
+      },
+      {
+        "ms": 204,
+        "event": "before_agent_start"
+      },
+      {
+        "ms": 205,
+        "event": "agent_start"
+      },
+      {
+        "ms": 205,
+        "event": "turn_start"
+      },
+      {
+        "ms": 205,
+        "event": "message_start"
+      },
+      {
+        "ms": 206,
+        "event": "message_end"
+      },
+      {
+        "ms": 206,
+        "event": "message_start"
+      },
+      {
+        "ms": 206,
+        "event": "message_end"
+      },
+      {
+        "ms": 207,
+        "event": "provider_call"
+      },
+      {
+        "ms": 208,
+        "event": "message_start"
+      },
+      {
+        "ms": 208,
+        "event": "message_end"
+      },
+      {
+        "ms": 208,
+        "event": "tool_execution_start",
+        "toolName": "write"
+      },
+      {
+        "ms": 209,
+        "event": "tool_call",
+        "toolName": "write"
+      },
+      {
+        "ms": 209,
+        "event": "tool_call_blocked",
+        "toolName": "write"
+      },
+      {
+        "ms": 209,
+        "event": "tool_execution_end",
+        "toolName": "write"
+      },
+      {
+        "ms": 209,
+        "event": "tool_execution_start",
+        "toolName": "bash"
+      },
+      {
+        "ms": 209,
+        "event": "tool_call",
+        "toolName": "bash"
+      },
+      {
+        "ms": 209,
+        "event": "tool_call_blocked",
+        "toolName": "bash"
+      },
+      {
+        "ms": 210,
+        "event": "tool_execution_end",
+        "toolName": "bash"
+      },
+      {
+        "ms": 210,
+        "event": "tool_execution_start",
+        "toolName": "h0_probe_tool"
+      },
+      {
+        "ms": 210,
+        "event": "tool_call",
+        "toolName": "h0_probe_tool"
+      },
+      {
+        "ms": 210,
+        "event": "h0_probe_tool_execute"
+      },
+      {
+        "ms": 210,
+        "event": "tool_result",
+        "toolName": "h0_probe_tool"
+      },
+      {
+        "ms": 210,
+        "event": "tool_execution_end",
+        "toolName": "h0_probe_tool"
+      },
+      {
+        "ms": 210,
+        "event": "message_start"
+      },
+      {
+        "ms": 210,
+        "event": "message_end"
+      },
+      {
+        "ms": 210,
+        "event": "message_start"
+      },
+      {
+        "ms": 210,
+        "event": "message_end"
+      },
+      {
+        "ms": 210,
+        "event": "message_start"
+      },
+      {
+        "ms": 211,
+        "event": "message_end"
+      },
+      {
+        "ms": 211,
+        "event": "turn_end"
+      },
+      {
+        "ms": 211,
+        "event": "turn_start"
+      },
+      {
+        "ms": 212,
+        "event": "provider_call"
+      },
+      {
+        "ms": 212,
+        "event": "message_start"
+      },
+      {
+        "ms": 212,
+        "event": "message_end"
+      },
+      {
+        "ms": 212,
+        "event": "turn_end"
+      },
+      {
+        "ms": 212,
+        "event": "agent_end"
+      },
+      {
+        "ms": 212,
+        "event": "agent_before_settle"
+      },
+      {
+        "ms": 212,
+        "event": "agent_settled"
+      },
+      {
+        "ms": 213,
+        "event": "provider_calls_total"
+      },
+      {
+        "ms": 213,
+        "event": "session_shutdown"
+      }
+    ]
+  },
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/parallel-siblings-8968-1798023508508",
+    "name": "parallel-siblings",
+    "ok": true,
+    "toolCalls": [
+      "h0_slow_tool",
+      "h0_fast_tool"
+    ],
+    "order": [
+      19,
+      21,
+      24
+    ],
+    "events": [
+      {
+        "ms": 114,
+        "event": "extension_load"
+      },
+      {
+        "ms": 134,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 134,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 153,
+        "event": "session_start"
+      },
+      {
+        "ms": 153,
+        "event": "input"
+      },
+      {
+        "ms": 154,
+        "event": "before_agent_start"
+      },
+      {
+        "ms": 155,
+        "event": "agent_start"
+      },
+      {
+        "ms": 155,
+        "event": "turn_start"
+      },
+      {
+        "ms": 155,
+        "event": "message_start"
+      },
+      {
+        "ms": 155,
+        "event": "message_end"
+      },
+      {
+        "ms": 155,
+        "event": "message_start"
+      },
+      {
+        "ms": 155,
+        "event": "message_end"
+      },
+      {
+        "ms": 156,
+        "event": "provider_call"
+      },
+      {
+        "ms": 157,
+        "event": "message_start"
+      },
+      {
+        "ms": 157,
+        "event": "message_end"
+      },
+      {
+        "ms": 157,
+        "event": "tool_execution_start",
+        "toolName": "h0_slow_tool"
+      },
+      {
+        "ms": 158,
+        "event": "tool_call",
+        "toolName": "h0_slow_tool"
+      },
+      {
+        "ms": 158,
+        "event": "tool_execution_start",
+        "toolName": "h0_fast_tool"
+      },
+      {
+        "ms": 158,
+        "event": "tool_call",
+        "toolName": "h0_fast_tool"
+      },
+      {
+        "ms": 158,
+        "event": "h0_slow_tool_start"
+      },
+      {
+        "ms": 158,
+        "event": "h0_fast_tool_start"
+      },
+      {
+        "ms": 169,
+        "event": "h0_fast_tool_end"
+      },
+      {
+        "ms": 169,
+        "event": "tool_result",
+        "toolName": "h0_fast_tool"
+      },
+      {
+        "ms": 169,
+        "event": "tool_execution_end",
+        "toolName": "h0_fast_tool"
+      },
+      {
+        "ms": 410,
+        "event": "h0_slow_tool_end"
+      },
+      {
+        "ms": 410,
+        "event": "tool_result",
+        "toolName": "h0_slow_tool"
+      },
+      {
+        "ms": 411,
+        "event": "tool_execution_end",
+        "toolName": "h0_slow_tool"
+      },
+      {
+        "ms": 412,
+        "event": "message_start"
+      },
+      {
+        "ms": 412,
+        "event": "message_end"
+      },
+      {
+        "ms": 412,
+        "event": "message_start"
+      },
+      {
+        "ms": 412,
+        "event": "message_end"
+      },
+      {
+        "ms": 413,
+        "event": "turn_end"
+      },
+      {
+        "ms": 414,
+        "event": "turn_start"
+      },
+      {
+        "ms": 414,
+        "event": "provider_call"
+      },
+      {
+        "ms": 415,
+        "event": "message_start"
+      },
+      {
+        "ms": 415,
+        "event": "message_end"
+      },
+      {
+        "ms": 415,
+        "event": "turn_end"
+      },
+      {
+        "ms": 415,
+        "event": "agent_end"
+      },
+      {
+        "ms": 416,
+        "event": "agent_before_settle"
+      },
+      {
+        "ms": 416,
+        "event": "agent_settled"
+      },
+      {
+        "ms": 417,
+        "event": "provider_calls_total"
+      },
+      {
+        "ms": 417,
+        "event": "session_shutdown"
+      }
+    ]
+  },
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/settle-continue-8968-1798023508936",
+    "name": "settle-continue",
+    "ok": true,
+    "providerCalls": 2,
+    "settleEvents": 2,
+    "events": [
+      {
+        "ms": 138,
+        "event": "extension_load"
+      },
+      {
+        "ms": 159,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 160,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 177,
+        "event": "session_start"
+      },
+      {
+        "ms": 178,
+        "event": "input"
+      },
+      {
+        "ms": 178,
+        "event": "before_agent_start"
+      },
+      {
+        "ms": 179,
+        "event": "agent_start"
+      },
+      {
+        "ms": 179,
+        "event": "turn_start"
+      },
+      {
+        "ms": 179,
+        "event": "message_start"
+      },
+      {
+        "ms": 179,
+        "event": "message_end"
+      },
+      {
+        "ms": 179,
+        "event": "message_start"
+      },
+      {
+        "ms": 179,
+        "event": "message_end"
+      },
+      {
+        "ms": 180,
+        "event": "provider_call"
+      },
+      {
+        "ms": 181,
+        "event": "message_start"
+      },
+      {
+        "ms": 181,
+        "event": "message_end"
+      },
+      {
+        "ms": 181,
+        "event": "turn_end"
+      },
+      {
+        "ms": 181,
+        "event": "agent_end"
+      },
+      {
+        "ms": 182,
+        "event": "agent_before_settle"
+      },
+      {
+        "ms": 182,
+        "event": "settle_continue_requested"
+      },
+      {
+        "ms": 182,
+        "event": "agent_start"
+      },
+      {
+        "ms": 182,
+        "event": "turn_start"
+      },
+      {
+        "ms": 182,
+        "event": "provider_call"
+      },
+      {
+        "ms": 182,
+        "event": "message_start"
+      },
+      {
+        "ms": 182,
+        "event": "message_end"
+      },
+      {
+        "ms": 182,
+        "event": "turn_end"
+      },
+      {
+        "ms": 183,
+        "event": "agent_end"
+      },
+      {
+        "ms": 183,
+        "event": "agent_before_settle"
+      },
+      {
+        "ms": 183,
+        "event": "agent_settled"
+      },
+      {
+        "ms": 183,
+        "event": "provider_calls_total"
+      },
+      {
+        "ms": 183,
+        "event": "session_shutdown"
+      }
+    ]
+  },
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/settle-continue-invalid-8968-1798023509127",
+    "name": "settle-continue-invalid",
+    "ok": true,
+    "providerCalls": 1,
+    "rejected": true,
+    "events": [
+      {
+        "ms": 115,
+        "event": "extension_load"
+      },
+      {
+        "ms": 135,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 135,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 155,
+        "event": "session_start"
+      },
+      {
+        "ms": 155,
+        "event": "input"
+      },
+      {
+        "ms": 155,
+        "event": "before_agent_start"
+      },
+      {
+        "ms": 156,
+        "event": "agent_start"
+      },
+      {
+        "ms": 156,
+        "event": "turn_start"
+      },
+      {
+        "ms": 156,
+        "event": "message_start"
+      },
+      {
+        "ms": 156,
+        "event": "message_end"
+      },
+      {
+        "ms": 156,
+        "event": "message_start"
+      },
+      {
+        "ms": 157,
+        "event": "message_end"
+      },
+      {
+        "ms": 158,
+        "event": "provider_call"
+      },
+      {
+        "ms": 158,
+        "event": "message_start"
+      },
+      {
+        "ms": 158,
+        "event": "message_end"
+      },
+      {
+        "ms": 159,
+        "event": "turn_end"
+      },
+      {
+        "ms": 159,
+        "event": "agent_end"
+      },
+      {
+        "ms": 159,
+        "event": "agent_before_settle"
+      },
+      {
+        "ms": 159,
+        "event": "settle_continue_only_requested"
+      },
+      {
+        "ms": 160,
+        "event": "agent_settled"
+      },
+      {
+        "ms": 160,
+        "event": "provider_calls_total"
+      },
+      {
+        "ms": 160,
+        "event": "session_shutdown"
+      }
+    ]
+  },
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/auto-continue-after-settled-8968-1798023509294",
+    "name": "auto-continue-after-settled",
+    "ok": true,
+    "providerCalls": 2,
+    "events": [
+      {
+        "ms": 119,
+        "event": "extension_load"
+      },
+      {
+        "ms": 139,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 139,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 157,
+        "event": "session_start"
+      },
+      {
+        "ms": 157,
+        "event": "input"
+      },
+      {
+        "ms": 158,
+        "event": "before_agent_start"
+      },
+      {
+        "ms": 158,
+        "event": "agent_start"
+      },
+      {
+        "ms": 159,
+        "event": "turn_start"
+      },
+      {
+        "ms": 159,
+        "event": "message_start"
+      },
+      {
+        "ms": 159,
+        "event": "message_end"
+      },
+      {
+        "ms": 159,
+        "event": "message_start"
+      },
+      {
+        "ms": 159,
+        "event": "message_end"
+      },
+      {
+        "ms": 160,
+        "event": "provider_call"
+      },
+      {
+        "ms": 160,
+        "event": "message_start"
+      },
+      {
+        "ms": 161,
+        "event": "message_end"
+      },
+      {
+        "ms": 161,
+        "event": "turn_end"
+      },
+      {
+        "ms": 161,
+        "event": "agent_end"
+      },
+      {
+        "ms": 161,
+        "event": "agent_before_settle"
+      },
+      {
+        "ms": 162,
+        "event": "agent_settled"
+      },
+      {
+        "ms": 162,
+        "event": "settled_send_trigger_turn"
+      },
+      {
+        "ms": 162,
+        "event": "provider_calls_total"
+      },
+      {
+        "ms": 162,
+        "event": "before_agent_start"
+      },
+      {
+        "ms": 162,
+        "event": "agent_start"
+      },
+      {
+        "ms": 162,
+        "event": "turn_start"
+      },
+      {
+        "ms": 162,
+        "event": "message_start"
+      },
+      {
+        "ms": 162,
+        "event": "message_end"
+      },
+      {
+        "ms": 163,
+        "event": "provider_call"
+      },
+      {
+        "ms": 163,
+        "event": "message_start"
+      },
+      {
+        "ms": 163,
+        "event": "message_end"
+      },
+      {
+        "ms": 163,
+        "event": "turn_end"
+      },
+      {
+        "ms": 163,
+        "event": "agent_end"
+      },
+      {
+        "ms": 163,
+        "event": "agent_before_settle"
+      },
+      {
+        "ms": 163,
+        "event": "agent_settled"
+      },
+      {
+        "ms": 163,
+        "event": "provider_calls_total"
+      },
+      {
+        "ms": 164,
+        "event": "session_shutdown"
+      }
+    ]
+  },
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/no-turn-after-settled-8968-1798023509466",
+    "name": "no-turn-after-settled",
+    "ok": true,
+    "providerCalls": 1,
+    "events": [
+      {
+        "ms": 118,
+        "event": "extension_load"
+      },
+      {
+        "ms": 139,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 140,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 158,
+        "event": "session_start"
+      },
+      {
+        "ms": 158,
+        "event": "input"
+      },
+      {
+        "ms": 158,
+        "event": "before_agent_start"
+      },
+      {
+        "ms": 159,
+        "event": "agent_start"
+      },
+      {
+        "ms": 159,
+        "event": "turn_start"
+      },
+      {
+        "ms": 159,
+        "event": "message_start"
+      },
+      {
+        "ms": 159,
+        "event": "message_end"
+      },
+      {
+        "ms": 159,
+        "event": "message_start"
+      },
+      {
+        "ms": 159,
+        "event": "message_end"
+      },
+      {
+        "ms": 160,
+        "event": "provider_call"
+      },
+      {
+        "ms": 161,
+        "event": "message_start"
+      },
+      {
+        "ms": 161,
+        "event": "message_end"
+      },
+      {
+        "ms": 161,
+        "event": "turn_end"
+      },
+      {
+        "ms": 161,
+        "event": "agent_end"
+      },
+      {
+        "ms": 162,
+        "event": "agent_before_settle"
+      },
+      {
+        "ms": 162,
+        "event": "agent_settled"
+      },
+      {
+        "ms": 162,
+        "event": "settled_send_no_turn"
+      },
+      {
+        "ms": 162,
+        "event": "provider_calls_total"
+      },
+      {
+        "ms": 162,
+        "event": "session_shutdown"
+      }
+    ]
+  },
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/input-block-8968-1798023509635",
+    "name": "input-block",
+    "ok": true,
+    "providerCalls": 0,
+    "events": [
+      {
+        "ms": 116,
+        "event": "extension_load"
+      },
+      {
+        "ms": 136,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 137,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 155,
+        "event": "session_start"
+      },
+      {
+        "ms": 155,
+        "event": "input"
+      },
+      {
+        "ms": 155,
+        "event": "input_blocked"
+      },
+      {
+        "ms": 155,
+        "event": "session_shutdown"
+      }
+    ]
+  },
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/command-waitforidle-8968-1798023509797",
+    "name": "command-waitforidle",
+    "ok": true,
+    "response": {
+      "id": "cmd-1",
+      "type": "response",
+      "command": "prompt",
+      "success": true,
+      "data": {
+        "disposition": "handled"
+      }
+    },
+    "commandEvents": [
+      "command_start",
+      "command_after_wait_idle",
+      "command_end"
+    ],
+    "events": [
+      {
+        "ms": 117,
+        "event": "extension_load"
+      },
+      {
+        "ms": 137,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 137,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 156,
+        "event": "session_start"
+      },
+      {
+        "ms": 705,
+        "event": "command_start"
+      },
+      {
+        "ms": 706,
+        "event": "command_after_wait_idle"
+      },
+      {
+        "ms": 706,
+        "event": "command_end"
+      }
+    ]
+  },
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/user-bash-fallthrough-8968-1798023510921",
+    "name": "user-bash-fallthrough",
+    "ok": true,
+    "response": {
+      "id": "bash-1",
+      "type": "response",
+      "command": "bash",
+      "success": true,
+      "data": {
+        "output": "",
+        "exitCode": 0,
+        "cancelled": false,
+        "truncated": false
+      }
+    },
+    "sawUserBash": true,
+    "markerExists": true,
+    "events": [
+      {
+        "ms": 144,
+        "event": "extension_load"
+      },
+      {
+        "ms": 171,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 171,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 218,
+        "event": "session_start"
+      },
+      {
+        "ms": 703,
+        "event": "user_bash"
+      }
+    ]
+  },
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/user-bash-operations-intercept-8968-1798023512062",
+    "name": "user-bash-operations-intercept",
+    "ok": true,
+    "response": {
+      "id": "bash-2",
+      "type": "response",
+      "command": "bash",
+      "success": true,
+      "data": {
+        "output": "",
+        "exitCode": 0,
+        "cancelled": false,
+        "truncated": false
+      }
+    },
+    "opsEvents": [
+      "user_bash_ops_exec_start",
+      "user_bash_ops_exec_end"
+    ],
+    "events": [
+      {
+        "ms": 152,
+        "event": "extension_load"
+      },
+      {
+        "ms": 181,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 181,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 215,
+        "event": "session_start"
+      },
+      {
+        "ms": 704,
+        "event": "user_bash"
+      },
+      {
+        "ms": 705,
+        "event": "user_bash_operations_returned"
+      },
+      {
+        "ms": 706,
+        "event": "user_bash_ops_exec_start"
+      },
+      {
+        "ms": 717,
+        "event": "user_bash_ops_exec_end"
+      }
+    ]
+  },
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-8968-1798023513193",
+    "name": "tool-bash-gate-allow",
+    "ok": true,
+    "markerExists": true,
+    "events": [
+      {
+        "ms": 130,
+        "event": "extension_load"
+      },
+      {
+        "ms": 152,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 152,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 183,
+        "event": "session_start"
+      },
+      {
+        "ms": 184,
+        "event": "input"
+      },
+      {
+        "ms": 184,
+        "event": "before_agent_start"
+      },
+      {
+        "ms": 185,
+        "event": "agent_start"
+      },
+      {
+        "ms": 185,
+        "event": "turn_start"
+      },
+      {
+        "ms": 185,
+        "event": "message_start"
+      },
+      {
+        "ms": 185,
+        "event": "message_end"
+      },
+      {
+        "ms": 185,
+        "event": "message_start"
+      },
+      {
+        "ms": 185,
+        "event": "message_end"
+      },
+      {
+        "ms": 186,
+        "event": "provider_call"
+      },
+      {
+        "ms": 187,
+        "event": "message_start"
+      },
+      {
+        "ms": 187,
+        "event": "message_end"
+      },
+      {
+        "ms": 187,
+        "event": "tool_execution_start",
+        "toolName": "bash"
+      },
+      {
+        "ms": 188,
+        "event": "tool_call",
+        "toolName": "bash"
+      },
+      {
+        "ms": 194,
+        "event": "tool_result",
+        "toolName": "bash"
+      },
+      {
+        "ms": 194,
+        "event": "tool_execution_end",
+        "toolName": "bash"
+      },
+      {
+        "ms": 194,
+        "event": "message_start"
+      },
+      {
+        "ms": 194,
+        "event": "message_end"
+      },
+      {
+        "ms": 195,
+        "event": "turn_end"
+      },
+      {
+        "ms": 195,
+        "event": "turn_start"
+      },
+      {
+        "ms": 196,
+        "event": "provider_call"
+      },
+      {
+        "ms": 196,
+        "event": "message_start"
+      },
+      {
+        "ms": 196,
+        "event": "message_end"
+      },
+      {
+        "ms": 196,
+        "event": "turn_end"
+      },
+      {
+        "ms": 196,
+        "event": "agent_end"
+      },
+      {
+        "ms": 196,
+        "event": "agent_before_settle"
+      },
+      {
+        "ms": 197,
+        "event": "agent_settled"
+      },
+      {
+        "ms": 197,
+        "event": "provider_calls_total"
+      },
+      {
+        "ms": 197,
+        "event": "session_shutdown"
+      }
+    ]
+  },
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-deny-8968-1798023513397",
+    "name": "tool-bash-gate-deny",
+    "ok": true,
+    "markerExists": false,
+    "bashResults": [
+      {
+        "ms": 190,
+        "event": "tool_result",
+        "toolName": "bash",
+        "toolCallId": "tool:1798023513551:f9ju3861uvm",
+        "isError": true
+      }
+    ],
+    "events": [
+      {
+        "ms": 131,
+        "event": "extension_load"
+      },
+      {
+        "ms": 153,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 154,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 185,
+        "event": "session_start"
+      },
+      {
+        "ms": 185,
+        "event": "input"
+      },
+      {
+        "ms": 186,
+        "event": "before_agent_start"
+      },
+      {
+        "ms": 186,
+        "event": "agent_start"
+      },
+      {
+        "ms": 186,
+        "event": "turn_start"
+      },
+      {
+        "ms": 187,
+        "event": "message_start"
+      },
+      {
+        "ms": 187,
+        "event": "message_end"
+      },
+      {
+        "ms": 187,
+        "event": "message_start"
+      },
+      {
+        "ms": 187,
+        "event": "message_end"
+      },
+      {
+        "ms": 188,
+        "event": "provider_call"
+      },
+      {
+        "ms": 189,
+        "event": "message_start"
+      },
+      {
+        "ms": 189,
+        "event": "message_end"
+      },
+      {
+        "ms": 189,
+        "event": "tool_execution_start",
+        "toolName": "bash"
+      },
+      {
+        "ms": 190,
+        "event": "tool_call",
+        "toolName": "bash"
+      },
+      {
+        "ms": 190,
+        "event": "tool_result",
+        "toolName": "bash"
+      },
+      {
+        "ms": 190,
+        "event": "tool_execution_end",
+        "toolName": "bash"
+      },
+      {
+        "ms": 190,
+        "event": "message_start"
+      },
+      {
+        "ms": 190,
+        "event": "message_end"
+      },
+      {
+        "ms": 191,
+        "event": "turn_end"
+      },
+      {
+        "ms": 192,
+        "event": "turn_start"
+      },
+      {
+        "ms": 192,
+        "event": "provider_call"
+      },
+      {
+        "ms": 192,
+        "event": "message_start"
+      },
+      {
+        "ms": 192,
+        "event": "message_end"
+      },
+      {
+        "ms": 192,
+        "event": "turn_end"
+      },
+      {
+        "ms": 193,
+        "event": "agent_end"
+      },
+      {
+        "ms": 193,
+        "event": "agent_before_settle"
+      },
+      {
+        "ms": 193,
+        "event": "agent_settled"
+      },
+      {
+        "ms": 193,
+        "event": "provider_calls_total"
+      },
+      {
+        "ms": 193,
+        "event": "session_shutdown"
+      }
+    ]
+  },
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/plan-command-zero-main-turn-8968-1798023513598",
+    "name": "plan-command-zero-main-turn",
+    "ok": true,
+    "providerCalls": 0,
+    "beforeAgentStart": 0,
+    "commandSent": true,
+    "events": [
+      {
+        "ms": 125,
+        "event": "extension_load"
+      },
+      {
+        "ms": 146,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 147,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 166,
+        "event": "session_start"
+      },
+      {
+        "ms": 702,
+        "event": "command_start"
+      },
+      {
+        "ms": 702,
+        "event": "command_after_wait_idle"
+      },
+      {
+        "ms": 703,
+        "event": "command_sent_message"
+      },
+      {
+        "ms": 703,
+        "event": "command_end"
+      }
+    ]
+  },
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/session-clone-8968-1798023514922",
+    "name": "session-clone",
+    "ok": true,
+    "response": {
+      "id": "clone-1",
+      "type": "response",
+      "command": "clone",
+      "success": true,
+      "data": {
+        "cancelled": false
+      }
+    },
+    "forkEvents": 1,
+    "shutdownReasons": [
+      "fork"
+    ],
+    "events": [
+      {
+        "ms": 136,
+        "event": "extension_load"
+      },
+      {
+        "ms": 155,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 156,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 173,
+        "event": "session_start"
+      },
+      {
+        "ms": 702,
+        "event": "input"
+      },
+      {
+        "ms": 703,
+        "event": "before_agent_start"
+      },
+      {
+        "ms": 704,
+        "event": "agent_start"
+      },
+      {
+        "ms": 705,
+        "event": "turn_start"
+      },
+      {
+        "ms": 705,
+        "event": "message_start"
+      },
+      {
+        "ms": 705,
+        "event": "message_end"
+      },
+      {
+        "ms": 706,
+        "event": "message_start"
+      },
+      {
+        "ms": 706,
+        "event": "message_end"
+      },
+      {
+        "ms": 708,
+        "event": "provider_call"
+      },
+      {
+        "ms": 708,
+        "event": "message_start"
+      },
+      {
+        "ms": 709,
+        "event": "message_end"
+      },
+      {
+        "ms": 709,
+        "event": "turn_end"
+      },
+      {
+        "ms": 710,
+        "event": "agent_end"
+      },
+      {
+        "ms": 710,
+        "event": "agent_before_settle"
+      },
+      {
+        "ms": 710,
+        "event": "agent_settled"
+      },
+      {
+        "ms": 710,
+        "event": "provider_calls_total"
+      },
+      {
+        "ms": 732,
+        "event": "session_before_fork"
+      },
+      {
+        "ms": 732,
+        "event": "session_shutdown"
+      },
+      {
+        "ms": 738,
+        "event": "extension_load"
+      },
+      {
+        "ms": 738,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 739,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 744,
+        "event": "session_start"
+      }
+    ]
+  },
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/extension-reload-8968-1798023516185",
+    "name": "extension-reload",
+    "ok": true,
+    "response": {
+      "id": "reload-1",
+      "type": "response",
+      "command": "prompt",
+      "success": true,
+      "data": {
+        "disposition": "handled"
+      }
+    },
+    "loads": 2,
+    "shutdownReasons": [
+      "reload"
+    ],
+    "events": [
+      {
+        "ms": 138,
+        "event": "extension_load"
+      },
+      {
+        "ms": 158,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 159,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 177,
+        "event": "session_start"
+      },
+      {
+        "ms": 704,
+        "event": "command_reload_start"
+      },
+      {
+        "ms": 705,
+        "event": "session_shutdown"
+      },
+      {
+        "ms": 711,
+        "event": "extension_load"
+      },
+      {
+        "ms": 711,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 711,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 713,
+        "event": "session_start"
+      },
+      {
+        "ms": 714,
+        "event": "command_reload_done"
+      }
+    ]
+  },
+  {
+    "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/session-new-8968-1798023517726",
+    "name": "session-new",
+    "ok": true,
+    "response": {
+      "id": "new-1",
+      "type": "response",
+      "command": "new_session",
+      "success": true,
+      "data": {
+        "cancelled": false
+      }
+    },
+    "starts": 2,
+    "shutdownReasons": [
+      "new"
+    ],
+    "events": [
+      {
+        "ms": 126,
+        "event": "extension_load"
+      },
+      {
+        "ms": 147,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 147,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 167,
+        "event": "session_start"
+      },
+      {
+        "ms": 705,
+        "event": "session_before_switch"
+      },
+      {
+        "ms": 706,
+        "event": "session_shutdown"
+      },
+      {
+        "ms": 721,
+        "event": "extension_load"
+      },
+      {
+        "ms": 722,
+        "event": "faux_registered"
+      },
+      {
+        "ms": 722,
+        "event": "extension_ready"
+      },
+      {
+        "ms": 732,
+        "event": "session_start"
+      }
+    ]
+  }
+]

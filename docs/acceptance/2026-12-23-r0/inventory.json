@@ -1,0 +1,2605 @@
+{
+  "version": 1,
+  "schema": "r0-baseline-inventory@1",
+  "generatedAt": "2026-12-23T11:00:07.318Z",
+  "repositories": {
+    "pi-workflow": {
+      "path": "/Users/jackice/dev/src/github.com/jackice/pi-workflow",
+      "head": "4c8d8139d0f7bfdf21992fd220c734b03a94a185",
+      "branch": "v3-refactor",
+      "dirty": 64,
+      "package": {
+        "name": "@jackice/pi-workflow",
+        "version": "0.2.0",
+        "type": "module",
+        "description": "Pi engineering workflow: host probes, acceptance harness, and implementation",
+        "scripts": {
+          "h0:env": "node scripts/h0-collect-env.mjs",
+          "h0:probe": "node scripts/h0-host-probe.mjs",
+          "h0:sdk": "node scripts/h0-sdk-probe.mjs",
+          "h0:check": "node scripts/h0-check-probe.mjs",
+          "h0:regression": "node scripts/h0-regression-probe.mjs",
+          "h0:ui": "node scripts/h0-ui-inventory.mjs",
+          "h0:evidence": "node scripts/h0-expected-evidence.mjs",
+          "h1:acceptance": "node scripts/h1-acceptance.mjs",
+          "test": "node --test tests/unit/*.test.ts tests/contracts/*.test.ts",
+          "matrix": "node scripts/gen-transition-matrix.mjs",
+          "build": "bun build index.ts --outdir bundle --target node --format esm --entry-naming \"[name].js\" --external @earendil-works/pi-coding-agent",
+          "prepack": "bun run build",
+          "recover": "node --experimental-strip-types src/recovery-cli.ts",
+          "bench": "node --experimental-strip-types scripts/h5-performance.mjs",
+          "migrate": "node --experimental-strip-types src/migration-cli.ts",
+          "h6:switch": "node scripts/h6-offline-switch.mjs",
+          "validate": "node --experimental-strip-types src/validate-cli.ts"
+        },
+        "license": "MIT",
+        "main": "./index.ts",
+        "exports": {
+          ".": "./bundle/index.js",
+          "./protocol": "./bundle/protocol.js"
+        },
+        "pi": {
+          "extensions": [
+            "./bundle/index.js"
+          ]
+        },
+        "files": [
+          "bundle",
+          "README.md",
+          "src",
+          "workflows"
+        ],
+        "devDependencies": {
+          "@types/node": "^25.8.0",
+          "typescript": "^5.9.3"
+        }
+      }
+    },
+    "pi-subagents": {
+      "path": "/Users/jackice/dev/src/github.com/jackice/pi-subagents",
+      "head": "47b535fc545cfc84a3eafc5d7c680190430fe9bf",
+      "branch": "main",
+      "dirty": 0,
+      "package": {
+        "name": "@jackice/pi-subagents",
+        "version": "0.3.15",
+        "description": "Candidate durable subagent runtime and product commands for Pi",
+        "type": "module",
+        "exports": {
+          ".": "./bundle/index.js",
+          "./protocol": {
+            "types": "./src/api/protocol-v2.ts",
+            "import": "./bundle/protocol-v2.js",
+            "default": "./bundle/protocol-v2.js"
+          }
+        },
+        "pi": {
+          "extensions": [
+            "./bundle/index.js"
+          ]
+        },
+        "files": [
+          "bundle",
+          "README.md",
+          "src"
+        ],
+        "scripts": {
+          "build": "bun build index.ts src/api/protocol-v2.ts src/runner/detached-runner.ts src/runner/detached-bootstrap.ts src/repair-cli.ts --outdir bundle --target node --format esm --entry-naming \"[name].js\" --external @earendil-works/pi-coding-agent --external typebox --external @jackice/pi-ui --minify",
+          "test": "PI_SUBAGENTS_TEST_HOOKS=1 node --test --test-concurrency=1 tests/unit/*.test.ts tests/integration/*.test.ts",
+          "prepack": "bun run build",
+          "typecheck": "tsc -p tsconfig.json --noEmit",
+          "verify": "node scripts/verify-release.mjs --require-mandatory --report release-report.json",
+          "verify:release": "node scripts/verify-release.mjs --require-mandatory --report release-report.json"
+        },
+        "engines": {
+          "node": ">=22"
+        },
+        "peerDependencies": {
+          "@earendil-works/pi-coding-agent": ">=1.6.1 <2",
+          "typebox": ">=1.0.0 <2"
+        },
+        "devDependencies": {
+          "@earendil-works/pi-coding-agent": "1.6.1",
+          "@types/node": "24.19.4",
+          "typebox": "1.4.7",
+          "typescript": "5.9.3"
+        },
+        "license": "MIT",
+        "repository": {
+          "type": "git",
+          "url": "git+https://github.com/jackice/pi-subagents.git"
+        },
+        "homepage": "https://github.com/jackice/pi-subagents",
+        "bugs": {
+          "url": "https://github.com/jackice/pi-subagents/issues"
+        },
+        "bin": {
+          "pi-subagents-repair": "./bundle/repair-cli.js"
+        },
+        "dependencies": {
+          "@jackice/pi-ui": "^0.11.8"
+        }
+      }
+    },
+    "pi-approval-gate": {
+      "path": "/Users/jackice/dev/src/github.com/jackice/pi-approval-gate",
+      "head": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
+      "branch": "develop",
+      "dirty": 1,
+      "package": {
+        "name": "@jackice/pi-approval-gate",
+        "version": "0.2.3",
+        "description": "Dangerous bash approval gate for Pi with final execution-parameter binding.",
+        "type": "module",
+        "license": "MIT",
+        "author": "jackice",
+        "repository": {
+          "type": "git",
+          "url": "git+https://github.com/jackice/pi-approval-gate.git"
+        },
+        "bugs": {
+          "url": "https://github.com/jackice/pi-approval-gate/issues"
+        },
+        "homepage": "https://github.com/jackice/pi-approval-gate#readme",
+        "keywords": [
+          "pi",
+          "pi-coding-agent",
+          "extension",
+          "approval",
+          "bash"
+        ],
+        "main": "./index.ts",
+        "types": "./index.ts",
+        "pi": {
+          "extensions": [
+            "./index.ts"
+          ]
+        },
+        "files": [
+          "index.ts",
+          "src",
+          "README.md",
+          "CHANGELOG.md"
+        ],
+        "scripts": {
+          "typecheck": "tsc -p tsconfig.json --noEmit",
+          "test": "vitest run",
+          "prepublishOnly": "pnpm test && pnpm typecheck"
+        },
+        "dependencies": {
+          "@jackice/pi-ui": "^0.11.6"
+        },
+        "peerDependencies": {
+          "@earendil-works/pi-coding-agent": "*",
+          "@earendil-works/pi-tui": "*"
+        },
+        "devDependencies": {
+          "@earendil-works/pi-coding-agent": "1.6.0",
+          "@earendil-works/pi-tui": "1.6.0",
+          "@types/node": "^24.0.0",
+          "typescript": "^5.9.0",
+          "vitest": "^3.2.0"
+        }
+      }
+    },
+    "dotfiles": {
+      "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles",
+      "head": "2d865b83dbbd3f62f765de4b3da50703936116a5",
+      "branch": "feat/refactor-pi",
+      "dirty": 190,
+      "package": null
+    }
+  },
+  "environment": {
+    "node": "v25.9.0",
+    "bun": "1.3.14",
+    "pi": "1.9.1",
+    "piPackageRoot": "/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent",
+    "piPackageVersion": "1.9.1",
+    "piAiPackageRoot": "/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai",
+    "piExports": [
+      "AgentSession",
+      "AgentSessionRuntime",
+      "ArminComponent",
+      "AssistantMessageComponent",
+      "BashExecutionComponent",
+      "BorderedLoader",
+      "BranchSummaryMessageComponent",
+      "CONFIG_DIR_NAME",
+      "CURRENT_SESSION_VERSION",
+      "CompactionSummaryMessageComponent",
+      "CredentialSynchronizationError",
+      "CustomEditor",
+      "CustomMessageComponent",
+      "DEFAULT_COMPACTION_SETTINGS",
+      "DEFAULT_MAX_BYTES",
+      "DEFAULT_MAX_LINES",
+      "DefaultPackageManager",
+      "DefaultResourceLoader",
+      "DynamicBorder",
+      "ExtensionEditorComponent",
+      "ExtensionInputComponent",
+      "ExtensionRunner",
+      "ExtensionSelectorComponent",
+      "FooterComponent",
+      "InteractiveMode",
+      "LoginDialogComponent",
+      "ModelRegistry",
+      "ModelRuntime",
+      "ModelSelectorComponent",
+      "OAuthSelectorComponent",
+      "ProjectTrustStore",
+      "RpcClient",
+      "SHELL_COMMAND_ENV_VAR",
+      "SessionManager",
+      "SessionSelectorComponent",
+      "SettingsManager",
+      "SettingsSelectorComponent",
+      "ShowImagesSelectorComponent",
+      "SkillInvocationMessageComponent",
+      "Theme",
+      "ThemeSelectorComponent",
+      "ThinkingSelectorComponent",
+      "ToolExecutionComponent",
+      "TreeSelectorComponent",
+      "UserMessageComponent",
+      "UserMessageSelectorComponent",
+      "VERSION",
+      "VIRTUAL_MODEL_STATE_ENTRY",
+      "buildContextEntries",
+      "buildSessionContext",
+      "buildSessionProjection",
+      "calculateContextTokens",
+      "collectEntriesForBranchSummary",
+      "compact",
+      "convertToLlm",
+      "convertToPng",
+      "copyToClipboard",
+      "createAgentSession",
+      "createAgentSessionFromServices",
+      "createAgentSessionRuntime",
+      "createAgentSessionServices",
+      "createBashTool",
+      "createBashToolDefinition",
+      "createCodemodeExtension",
+      "createCodingTools",
+      "createEditTool",
+      "createEditToolDefinition",
+      "createEventBus",
+      "createExtensionRuntime",
+      "createFindTool",
+      "createFindToolDefinition",
+      "createGrepTool",
+      "createGrepToolDefinition",
+      "createLocalBashOperations",
+      "createLocalPowerShellOperations",
+      "createLsTool",
+      "createLsToolDefinition",
+      "createMcpExtension",
+      "createPowerShellTool",
+      "createPowerShellToolDefinition",
+      "createReadOnlyTools",
+      "createReadTool",
+      "createReadToolDefinition",
+      "createSyntheticSourceInfo",
+      "createToolSearchExtension",
+      "createWriteTool",
+      "createWriteToolDefinition",
+      "defineTool",
+      "detectSupportedImageMimeTypeFromFile",
+      "discoverAndLoadExtensions",
+      "estimateTokens",
+      "findCutPoint",
+      "findTurnStartIndex",
+      "formatDimensionNote",
+      "formatReadLineRange",
+      "formatSize",
+      "formatSkillsForPrompt",
+      "generateBranchSummary",
+      "generateDiffString",
+      "generateSummary",
+      "generateSummaryWithUsage",
+      "generateUnifiedPatch",
+      "getAgentDir",
+      "getDocsPath",
+      "getExamplesPath",
+      "getLanguageFromPath",
+      "getLastAssistantUsage",
+      "getLatestCompactionEntry",
+      "getMarkdownTheme",
+      "getPackageDir",
+      "getPowerShellConfig",
+      "getReadmePath",
+      "getSelectListTheme",
+      "getSettingsListTheme",
+      "getShellConfig",
+      "hasTrustRequiringProjectResources",
+      "highlightCode",
+      "initTheme",
+      "isBashToolResult",
+      "isEditToolResult",
+      "isFindToolResult",
+      "isGrepToolResult",
+      "isLsToolResult",
+      "isPowerShellToolResult",
+      "isReadToolResult",
+      "isToolCallEventType",
+      "isWriteToolResult",
+      "keyHint",
+      "keyText",
+      "loadProjectContextFiles",
+      "loadSkills",
+      "loadSkillsFromDir",
+      "main",
+      "migrateSessionEntries",
+      "parseArgs",
+      "parseFrontmatter",
+      "parseSessionEntries",
+      "parseSkillBlock",
+      "prepareBranchEntries",
+      "rawKeyHint",
+      "readStoredCredential",
+      "renderDiff",
+      "resizeImage",
+      "resolveCliModel",
+      "resolveModelScopeWithDiagnostics",
+      "runPrintMode",
+      "runRpcMode",
+      "serializeConversation",
+      "sessionEntryToContextMessages",
+      "shouldCompact",
+      "stripFrontmatter",
+      "truncateHead",
+      "truncateLine",
+      "truncateTail",
+      "truncateToVisualLines",
+      "withFileMutationQueue",
+      "wrapRegisteredTool",
+      "wrapRegisteredTools"
+    ],
+    "piExportsCount": 158,
+    "git": "git version 2.55.0",
+    "tmux": "tmux 3.8a",
+    "python": "Python 3.14.7",
+    "go": "go version go1.25.14 darwin/arm64",
+    "cargo": "cargo 1.97.1 (c980f4866 2026-06-30)",
+    "java": ""
+  },
+  "corePackages": {
+    "local": {
+      "pi-workflow": {
+        "name": "@jackice/pi-workflow",
+        "version": "0.2.0",
+        "type": "module",
+        "description": "Pi engineering workflow: host probes, acceptance harness, and implementation",
+        "scripts": {
+          "h0:env": "node scripts/h0-collect-env.mjs",
+          "h0:probe": "node scripts/h0-host-probe.mjs",
+          "h0:sdk": "node scripts/h0-sdk-probe.mjs",
+          "h0:check": "node scripts/h0-check-probe.mjs",
+          "h0:regression": "node scripts/h0-regression-probe.mjs",
+          "h0:ui": "node scripts/h0-ui-inventory.mjs",
+          "h0:evidence": "node scripts/h0-expected-evidence.mjs",
+          "h1:acceptance": "node scripts/h1-acceptance.mjs",
+          "test": "node --test tests/unit/*.test.ts tests/contracts/*.test.ts",
+          "matrix": "node scripts/gen-transition-matrix.mjs",
+          "build": "bun build index.ts --outdir bundle --target node --format esm --entry-naming \"[name].js\" --external @earendil-works/pi-coding-agent",
+          "prepack": "bun run build",
+          "recover": "node --experimental-strip-types src/recovery-cli.ts",
+          "bench": "node --experimental-strip-types scripts/h5-performance.mjs",
+          "migrate": "node --experimental-strip-types src/migration-cli.ts",
+          "h6:switch": "node scripts/h6-offline-switch.mjs",
+          "validate": "node --experimental-strip-types src/validate-cli.ts"
+        },
+        "license": "MIT",
+        "main": "./index.ts",
+        "exports": {
+          ".": "./bundle/index.js",
+          "./protocol": "./bundle/protocol.js"
+        },
+        "pi": {
+          "extensions": [
+            "./bundle/index.js"
+          ]
+        },
+        "files": [
+          "bundle",
+          "README.md",
+          "src",
+          "workflows"
+        ],
+        "devDependencies": {
+          "@types/node": "^25.8.0",
+          "typescript": "^5.9.3"
+        }
+      },
+      "pi-subagents": {
+        "name": "@jackice/pi-subagents",
+        "version": "0.3.15",
+        "description": "Candidate durable subagent runtime and product commands for Pi",
+        "type": "module",
+        "exports": {
+          ".": "./bundle/index.js",
+          "./protocol": {
+            "types": "./src/api/protocol-v2.ts",
+            "import": "./bundle/protocol-v2.js",
+            "default": "./bundle/protocol-v2.js"
+          }
+        },
+        "pi": {
+          "extensions": [
+            "./bundle/index.js"
+          ]
+        },
+        "files": [
+          "bundle",
+          "README.md",
+          "src"
+        ],
+        "scripts": {
+          "build": "bun build index.ts src/api/protocol-v2.ts src/runner/detached-runner.ts src/runner/detached-bootstrap.ts src/repair-cli.ts --outdir bundle --target node --format esm --entry-naming \"[name].js\" --external @earendil-works/pi-coding-agent --external typebox --external @jackice/pi-ui --minify",
+          "test": "PI_SUBAGENTS_TEST_HOOKS=1 node --test --test-concurrency=1 tests/unit/*.test.ts tests/integration/*.test.ts",
+          "prepack": "bun run build",
+          "typecheck": "tsc -p tsconfig.json --noEmit",
+          "verify": "node scripts/verify-release.mjs --require-mandatory --report release-report.json",
+          "verify:release": "node scripts/verify-release.mjs --require-mandatory --report release-report.json"
+        },
+        "engines": {
+          "node": ">=22"
+        },
+        "peerDependencies": {
+          "@earendil-works/pi-coding-agent": ">=1.6.1 <2",
+          "typebox": ">=1.0.0 <2"
+        },
+        "devDependencies": {
+          "@earendil-works/pi-coding-agent": "1.6.1",
+          "@types/node": "24.19.4",
+          "typebox": "1.4.7",
+          "typescript": "5.9.3"
+        },
+        "license": "MIT",
+        "repository": {
+          "type": "git",
+          "url": "git+https://github.com/jackice/pi-subagents.git"
+        },
+        "homepage": "https://github.com/jackice/pi-subagents",
+        "bugs": {
+          "url": "https://github.com/jackice/pi-subagents/issues"
+        },
+        "bin": {
+          "pi-subagents-repair": "./bundle/repair-cli.js"
+        },
+        "dependencies": {
+          "@jackice/pi-ui": "^0.11.8"
+        }
+      },
+      "pi-approval-gate": {
+        "name": "@jackice/pi-approval-gate",
+        "version": "0.2.3",
+        "description": "Dangerous bash approval gate for Pi with final execution-parameter binding.",
+        "type": "module",
+        "license": "MIT",
+        "author": "jackice",
+        "repository": {
+          "type": "git",
+          "url": "git+https://github.com/jackice/pi-approval-gate.git"
+        },
+        "bugs": {
+          "url": "https://github.com/jackice/pi-approval-gate/issues"
+        },
+        "homepage": "https://github.com/jackice/pi-approval-gate#readme",
+        "keywords": [
+          "pi",
+          "pi-coding-agent",
+          "extension",
+          "approval",
+          "bash"
+        ],
+        "main": "./index.ts",
+        "types": "./index.ts",
+        "pi": {
+          "extensions": [
+            "./index.ts"
+          ]
+        },
+        "files": [
+          "index.ts",
+          "src",
+          "README.md",
+          "CHANGELOG.md"
+        ],
+        "scripts": {
+          "typecheck": "tsc -p tsconfig.json --noEmit",
+          "test": "vitest run",
+          "prepublishOnly": "pnpm test && pnpm typecheck"
+        },
+        "dependencies": {
+          "@jackice/pi-ui": "^0.11.6"
+        },
+        "peerDependencies": {
+          "@earendil-works/pi-coding-agent": "*",
+          "@earendil-works/pi-tui": "*"
+        },
+        "devDependencies": {
+          "@earendil-works/pi-coding-agent": "1.6.0",
+          "@earendil-works/pi-tui": "1.6.0",
+          "@types/node": "^24.0.0",
+          "typescript": "^5.9.0",
+          "vitest": "^3.2.0"
+        }
+      }
+    },
+    "production": {
+      "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent",
+      "settingsSha256": "bb70d589f38556aa25e381f52d587219ab2f85995e13cd4613a90a976c2a3d72",
+      "npmPackageSha256": "b3f5701cbc87346b7901eeaf77b4e7553ea8ae0abc051233d038310a0abe1736",
+      "packageLockSha256": "5c7a0ae247300de807cd8422bef9509635048fec21836c2785c2ec9d31734ef1",
+      "packages": {
+        "@jackice/pi-workflow": {
+          "present": true,
+          "version": "0.2.0",
+          "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-workflow",
+          "entry": "bundle/index.js",
+          "entrySha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d"
+        },
+        "@jackice/pi-subagents": {
+          "present": true,
+          "version": "0.3.15",
+          "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-subagents",
+          "entry": "bundle/index.js",
+          "entrySha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18"
+        },
+        "@jackice/pi-approval-gate": {
+          "present": true,
+          "version": "0.2.3",
+          "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-approval-gate",
+          "entry": "index.ts",
+          "entrySha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+        },
+        "@jackice/pi-session-todo": {
+          "present": true,
+          "version": "0.1.4",
+          "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-session-todo",
+          "entry": "index.ts",
+          "entrySha256": "227b1cb85c14159018e037da876bd285b8e6aea60211ad1fb2ad221d4a18b832"
+        },
+        "@jackice/pi-ui": {
+          "present": true,
+          "version": "0.11.8",
+          "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-ui",
+          "entry": "dist/index.js",
+          "entrySha256": "6d54d4ab82aab39617afb5512cf954ea13302cb129a4e64c237886fb75782257"
+        },
+        "@jackice/pi-tool-ui": {
+          "present": true,
+          "version": "1.3.4",
+          "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-tool-ui",
+          "entry": "dist/index.js",
+          "entrySha256": "cd64b8559c194dbe90839b4b590dacaa5e4b4db344523fa380976b5e45551b07"
+        }
+      }
+    }
+  },
+  "resolution": {
+    "agents": {
+      "production": [
+        "architect.md",
+        "integrator.md",
+        "planner.md",
+        "tester.md",
+        "worker.md"
+      ],
+      "project": []
+    },
+    "skills": {
+      "production": [
+        "archify",
+        "brainstorming",
+        "commit",
+        "dispatching-parallel-agents",
+        "finishing-a-development-branch",
+        "foreground-chains",
+        "frontend-design",
+        "github",
+        "grill-me",
+        "grilling",
+        "last30days",
+        "mermaid",
+        "native-web-search",
+        "pi-anydoc",
+        "pi-ocr",
+        "pptx",
+        "receiving-code-review",
+        "requesting-code-review",
+        "subagent-driven-development",
+        "summarize",
+        "systematic-debugging",
+        "teach",
+        "test-driven-development",
+        "using-git-worktrees",
+        "using-superpowers",
+        "verification-before-completion",
+        "writing-plans",
+        "writing-skills"
+      ],
+      "project": []
+    },
+    "builtinRuntimeAgents": [
+      {
+        "id": "evidence-auditor",
+        "agentDigest": "3f68ed801e99a6b42c6254023346cdf225d0abd63c10b4133251d295d2e5893f",
+        "source": "<builtin>",
+        "toolCapabilities": {
+          "tools": [
+            "read",
+            "grep",
+            "find",
+            "ls"
+          ],
+          "write": false
+        }
+      },
+      {
+        "id": "implementer",
+        "agentDigest": "3f8e040b173924948c597ed9ecc324121278d1f9608f8de6b8da4e42b241729b",
+        "source": "<builtin>",
+        "toolCapabilities": {
+          "tools": [
+            "read",
+            "grep",
+            "find",
+            "ls",
+            "edit",
+            "write",
+            "bash"
+          ],
+          "write": true
+        }
+      },
+      {
+        "id": "oracle",
+        "agentDigest": "3637d092e16391e65f7b44f9841bc2f523a9a7be1897a391b83df621c4c6ea84",
+        "source": "<builtin>",
+        "toolCapabilities": {
+          "tools": [
+            "read",
+            "grep",
+            "find",
+            "ls"
+          ],
+          "write": false
+        }
+      },
+      {
+        "id": "reviewer",
+        "agentDigest": "9c54dbb8894d8478288df00b5af3966dba262fd59f41a242bb60249d17ad7414",
+        "source": "<builtin>",
+        "toolCapabilities": {
+          "tools": [
+            "read",
+            "grep",
+            "find",
+            "ls"
+          ],
+          "write": false
+        }
+      }
+    ],
+    "runtimeProtocol": {
+      "epoch": "5e21d71b-b21a-4ec6-98bb-73fa941c496e",
+      "methods": [
+        "hello",
+        "listAgents",
+        "spawn",
+        "spawnMany",
+        "delegate",
+        "getByOperation",
+        "list",
+        "inspect",
+        "wait",
+        "cancel",
+        "steer",
+        "reuse",
+        "resume",
+        "followUp",
+        "reattach",
+        "confirmCleanup",
+        "owner.open",
+        "owner.acquire",
+        "owner.release",
+        "owner.close",
+        "workspace.open",
+        "workspace.inspect",
+        "workspace.claim",
+        "workspace.releaseClaim",
+        "workspace.recoverClaim",
+        "workspace.close"
+      ]
+    }
+  },
+  "productionState": {
+    "runs": [
+      {
+        "id": "06a2f5a9-82c4-4033-810e-4c624344fc71",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard"
+      },
+      {
+        "id": "086153ae-d6e1-44ec-bcb5-e84e10041411",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard"
+      },
+      {
+        "id": "0c93f507-1101-41f7-b9f5-3f4b2c578fae",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard"
+      },
+      {
+        "id": "178c06ec-49cf-4533-8007-a6b4f81a8832",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard"
+      },
+      {
+        "id": "995c2656-58a2-41a8-b2d3-775a1c5e3f39",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard"
+      },
+      {
+        "id": "c5c41f7a-10eb-4c72-bb30-5d05d4d715cc",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard"
+      },
+      {
+        "id": "ee3d3e69-572b-470d-b285-4ac27516098d",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard"
+      },
+      {
+        "id": "fd0c8ce2-a1ce-495e-b978-3e0a57384554",
+        "status": "cancelled",
+        "mode": "coding",
+        "playbookId": "feature-standard"
+      }
+    ],
+    "activeRuns": [],
+    "runtimeActive": [],
+    "gateActivity": {
+      "present": false,
+      "activeLeases": 0,
+      "executions": 0
+    },
+    "livePiProcesses": [
+      " 5575     1 tmux -S /private/tmp/h6pkg-b0wd3uid/candidate.sock -f /dev/null new-session -d -x 150 -y 42 /bin/sh -c read -r start; exec \"$@\" media-h6 /Users/jackice/.bun/bin/pi --offline --no-approve --no-mcp -nc --no-skills --no-prompt-templates --no-tools -e /Users/jackice/dev/src/github.com/jackice/pi-prompt/tests/host/media-h6-package.ts --provider media-h6-package --model local --session-dir /private/tmp/h6pkg-b0wd3uid/sessions",
+      "48683     1 tmux -S /private/tmp/h6pkg-oc692ezf/published.sock -f /dev/null new-session -d -x 150 -y 42 /bin/sh -c read -r start; exec \"$@\" media-h6 /Users/jackice/.bun/bin/pi --offline --no-approve --no-mcp -nc --no-skills --no-prompt-templates --no-tools -e /Users/jackice/dev/src/github.com/jackice/pi-prompt/tests/host/media-h6-package.ts --provider media-h6-package --model local --session /private/tmp/h6pkg-oc692ezf/sessions/2026-12-15T08-44-17-742Z_01a278df-b9ce-75cc-87d4-54dce569b372.jsonl"
+    ]
+  },
+  "oldEvidence": {
+    "trackedFiles": 1735,
+    "filesOnDisk": 1867,
+    "bytesOnDisk": 72695845,
+    "manifest": {
+      "items": 114,
+      "path": "docs/acceptance/2026-12-11-h7/expected-evidence.json"
+    },
+    "validatorExit": 0,
+    "note": "旧 H7 证据仅作历史基线，不作为 v3 候选证据；完整旧证据将在归档后退出 tracked 目录。",
+    "validator": {
+      "ok": true,
+      "counts": {
+        "PASS": 113,
+        "FAIL": 0,
+        "NOT_RUN": 0
+      },
+      "blockers": []
+    }
+  },
+  "r0Probes": {
+    "host": [
+      {
+        "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/guard-block-edit-write-bash-8968-1798023508262",
+        "name": "guard-block-edit-write-bash",
+        "ok": true,
+        "blocked": [
+          "write",
+          "bash"
+        ],
+        "targetExists": false,
+        "events": [
+          {
+            "ms": 137,
+            "event": "extension_load"
+          },
+          {
+            "ms": 184,
+            "event": "faux_registered"
+          },
+          {
+            "ms": 184,
+            "event": "extension_ready"
+          },
+          {
+            "ms": 204,
+            "event": "session_start"
+          },
+          {
+            "ms": 204,
+            "event": "input"
+          },
+          {
+            "ms": 204,
+            "event": "before_agent_start"
+          },
+          {
+            "ms": 205,
+            "event": "agent_start"
+          },
+          {
+            "ms": 205,
+            "event": "turn_start"
+          },
+          {
+            "ms": 205,
+            "event": "message_start"
+          },
+          {
+            "ms": 206,
+            "event": "message_end"
+          },
+          {
+            "ms": 206,
+            "event": "message_start"
+          },
+          {
+            "ms": 206,
+            "event": "message_end"
+          },
+          {
+            "ms": 207,
+            "event": "provider_call"
+          },
+          {
+            "ms": 208,
+            "event": "message_start"
+          },
+          {
+            "ms": 208,
+            "event": "message_end"
+          },
+          {
+            "ms": 208,
+            "event": "tool_execution_start",
+            "toolName": "write"
+          },
+          {
+            "ms": 209,
+            "event": "tool_call",
+            "toolName": "write"
+          },
+          {
+            "ms": 209,
+            "event": "tool_call_blocked",
+            "toolName": "write"
+          },
+          {
+            "ms": 209,
+            "event": "tool_execution_end",
+            "toolName": "write"
+          },
+          {
+            "ms": 209,
+            "event": "tool_execution_start",
+            "toolName": "bash"
+          },
+          {
+            "ms": 209,
+            "event": "tool_call",
+            "toolName": "bash"
+          },
+          {
+            "ms": 209,
+            "event": "tool_call_blocked",
+            "toolName": "bash"
+          },
+          {
+            "ms": 210,
+            "event": "tool_execution_end",
+            "toolName": "bash"
+          },
+          {
+            "ms": 210,
+            "event": "tool_execution_start",
+            "toolName": "h0_probe_tool"
+          },
+          {
+            "ms": 210,
+            "event": "tool_call",
+            "toolName": "h0_probe_tool"
+          },
+          {
+            "ms": 210,
+            "event": "h0_probe_tool_execute"
+          },
+          {
+            "ms": 210,
+            "event": "tool_result",
+            "toolName": "h0_probe_tool"
+          },
+          {
+            "ms": 210,
+            "event": "tool_execution_end",
+            "toolName": "h0_probe_tool"
+          },
+          {
+            "ms": 210,
+            "event": "message_start"
+          },
+          {
+            "ms": 210,
+            "event": "message_end"
+          },
+          {
+            "ms": 210,
+            "event": "message_start"
+          },
+          {
+            "ms": 210,
+            "event": "message_end"
+          },
+          {
+            "ms": 210,
+            "event": "message_start"
+          },
+          {
+            "ms": 211,
+            "event": "message_end"
+          },
+          {
+            "ms": 211,
+            "event": "turn_end"
+          },
+          {
+            "ms": 211,
+            "event": "turn_start"
+          },
+          {
+            "ms": 212,
+            "event": "provider_call"
+          },
+          {
+            "ms": 212,
+            "event": "message_start"
+          },
+          {
+            "ms": 212,
+            "event": "message_end"
+          },
+          {
+            "ms": 212,
+            "event": "turn_end"
+          },
+          {
+            "ms": 212,
+            "event": "agent_end"
+          },
+          {
+            "ms": 212,
+            "event": "agent_before_settle"
+          },
+          {
+            "ms": 212,
+            "event": "agent_settled"
+          },
+          {
+            "ms": 213,
+            "event": "provider_calls_total"
+          },
+          {
+            "ms": 213,
+            "event": "session_shutdown"
+          }
+        ]
+      },
+      {
+        "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/parallel-siblings-8968-1798023508508",
+        "name": "parallel-siblings",
+        "ok": true,
+        "toolCalls": [
+          "h0_slow_tool",
+          "h0_fast_tool"
+        ],
+        "order": [
+          19,
+          21,
+          24
+        ],
+        "events": [
+          {
+            "ms": 114,
+            "event": "extension_load"
+          },
+          {
+            "ms": 134,
+            "event": "faux_registered"
+          },
+          {
+            "ms": 134,
+            "event": "extension_ready"
+          },
+          {
+            "ms": 153,
+            "event": "session_start"
+          },
+          {
+            "ms": 153,
+            "event": "input"
+          },
+          {
+            "ms": 154,
+            "event": "before_agent_start"
+          },
+          {
+            "ms": 155,
+            "event": "agent_start"
+          },
+          {
+            "ms": 155,
+            "event": "turn_start"
+          },
+          {
+            "ms": 155,
+            "event": "message_start"
+          },
+          {
+            "ms": 155,
+            "event": "message_end"
+          },
+          {
+            "ms": 155,
+            "event": "message_start"
+          },
+          {
+            "ms": 155,
+            "event": "message_end"
+          },
+          {
+            "ms": 156,
+            "event": "provider_call"
+          },
+          {
+            "ms": 157,
+            "event": "message_start"
+          },
+          {
+            "ms": 157,
+            "event": "message_end"
+          },
+          {
+            "ms": 157,
+            "event": "tool_execution_start",
+            "toolName": "h0_slow_tool"
+          },
+          {
+            "ms": 158,
+            "event": "tool_call",
+            "toolName": "h0_slow_tool"
+          },
+          {
+            "ms": 158,
+            "event": "tool_execution_start",
+            "toolName": "h0_fast_tool"
+          },
+          {
+            "ms": 158,
+            "event": "tool_call",
+            "toolName": "h0_fast_tool"
+          },
+          {
+            "ms": 158,
+            "event": "h0_slow_tool_start"
+          },
+          {
+            "ms": 158,
+            "event": "h0_fast_tool_start"
+          },
+          {
+            "ms": 169,
+            "event": "h0_fast_tool_end"
+          },
+          {
+            "ms": 169,
+            "event": "tool_result",
+            "toolName": "h0_fast_tool"
+          },
+          {
+            "ms": 169,
+            "event": "tool_execution_end",
+            "toolName": "h0_fast_tool"
+          },
+          {
+            "ms": 410,
+            "event": "h0_slow_tool_end"
+          },
+          {
+            "ms": 410,
+            "event": "tool_result",
+            "toolName": "h0_slow_tool"
+          },
+          {
+            "ms": 411,
+            "event": "tool_execution_end",
+            "toolName": "h0_slow_tool"
+          },
+          {
+            "ms": 412,
+            "event": "message_start"
+          },
+          {
+            "ms": 412,
+            "event": "message_end"
+          },
+          {
+            "ms": 412,
+            "event": "message_start"
+          },
+          {
+            "ms": 412,
+            "event": "message_end"
+          },
+          {
+            "ms": 413,
+            "event": "turn_end"
+          },
+          {
+            "ms": 414,
+            "event": "turn_start"
+          },
+          {
+            "ms": 414,
+            "event": "provider_call"
+          },
+          {
+            "ms": 415,
+            "event": "message_start"
+          },
+          {
+            "ms": 415,
+            "event": "message_end"
+          },
+          {
+            "ms": 415,
+            "event": "turn_end"
+          },
+          {
+            "ms": 415,
+            "event": "agent_end"
+          },
+          {
+            "ms": 416,
+            "event": "agent_before_settle"
+          },
+          {
+            "ms": 416,
+            "event": "agent_settled"
+          },
+          {
+            "ms": 417,
+            "event": "provider_calls_total"
+          },
+          {
+            "ms": 417,
+            "event": "session_shutdown"
+          }
+        ]
+      },
+      {
+        "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/settle-continue-8968-1798023508936",
+        "name": "settle-continue",
+        "ok": true,
+        "providerCalls": 2,
+        "settleEvents": 2,
+        "events": [
+          {
+            "ms": 138,
+            "event": "extension_load"
+          },
+          {
+            "ms": 159,
+            "event": "faux_registered"
+          },
+          {
+            "ms": 160,
+            "event": "extension_ready"
+          },
+          {
+            "ms": 177,
+            "event": "session_start"
+          },
+          {
+            "ms": 178,
+            "event": "input"
+          },
+          {
+            "ms": 178,
+            "event": "before_agent_start"
+          },
+          {
+            "ms": 179,
+            "event": "agent_start"
+          },
+          {
+            "ms": 179,
+            "event": "turn_start"
+          },
+          {
+            "ms": 179,
+            "event": "message_start"
+          },
+          {
+            "ms": 179,
+            "event": "message_end"
+          },
+          {
+            "ms": 179,
+            "event": "message_start"
+          },
+          {
+            "ms": 179,
+            "event": "message_end"
+          },
+          {
+            "ms": 180,
+            "event": "provider_call"
+          },
+          {
+            "ms": 181,
+            "event": "message_start"
+          },
+          {
+            "ms": 181,
+            "event": "message_end"
+          },
+          {
+            "ms": 181,
+            "event": "turn_end"
+          },
+          {
+            "ms": 181,
+            "event": "agent_end"
+          },
+          {
+            "ms": 182,
+            "event": "agent_before_settle"
+          },
+          {
+            "ms": 182,
+            "event": "settle_continue_requested"
+          },
+          {
+            "ms": 182,
+            "event": "agent_start"
+          },
+          {
+            "ms": 182,
+            "event": "turn_start"
+          },
+          {
+            "ms": 182,
+            "event": "provider_call"
+          },
+          {
+            "ms": 182,
+            "event": "message_start"
+          },
+          {
+            "ms": 182,
+            "event": "message_end"
+          },
+          {
+            "ms": 182,
+            "event": "turn_end"
+          },
+          {
+            "ms": 183,
+            "event": "agent_end"
+          },
+          {
+            "ms": 183,
+            "event": "agent_before_settle"
+          },
+          {
+            "ms": 183,
+            "event": "agent_settled"
+          },
+          {
+            "ms": 183,
+            "event": "provider_calls_total"
+          },
+          {
+            "ms": 183,
+            "event": "session_shutdown"
+          }
+        ]
+      },
+      {
+        "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/settle-continue-invalid-8968-1798023509127",
+        "name": "settle-continue-invalid",
+        "ok": true,
+        "providerCalls": 1,
+        "rejected": true,
+        "events": [
+          {
+            "ms": 115,
+            "event": "extension_load"
+          },
+          {
+            "ms": 135,
+            "event": "faux_registered"
+          },
+          {
+            "ms": 135,
+            "event": "extension_ready"
+          },
+          {
+            "ms": 155,
+            "event": "session_start"
+          },
+          {
+            "ms": 155,
+            "event": "input"
+          },
+          {
+            "ms": 155,
+            "event": "before_agent_start"
+          },
+          {
+            "ms": 156,
+            "event": "agent_start"
+          },
+          {
+            "ms": 156,
+            "event": "turn_start"
+          },
+          {
+            "ms": 156,
+            "event": "message_start"
+          },
+          {
+            "ms": 156,
+            "event": "message_end"
+          },
+          {
+            "ms": 156,
+            "event": "message_start"
+          },
+          {
+            "ms": 157,
+            "event": "message_end"
+          },
+          {
+            "ms": 158,
+            "event": "provider_call"
+          },
+          {
+            "ms": 158,
+            "event": "message_start"
+          },
+          {
+            "ms": 158,
+            "event": "message_end"
+          },
+          {
+            "ms": 159,
+            "event": "turn_end"
+          },
+          {
+            "ms": 159,
+            "event": "agent_end"
+          },
+          {
+            "ms": 159,
+            "event": "agent_before_settle"
+          },
+          {
+            "ms": 159,
+            "event": "settle_continue_only_requested"
+          },
+          {
+            "ms": 160,
+            "event": "agent_settled"
+          },
+          {
+            "ms": 160,
+            "event": "provider_calls_total"
+          },
+          {
+            "ms": 160,
+            "event": "session_shutdown"
+          }
+        ]
+      },
+      {
+        "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/auto-continue-after-settled-8968-1798023509294",
+        "name": "auto-continue-after-settled",
+        "ok": true,
+        "providerCalls": 2,
+        "events": [
+          {
+            "ms": 119,
+            "event": "extension_load"
+          },
+          {
+            "ms": 139,
+            "event": "faux_registered"
+          },
+          {
+            "ms": 139,
+            "event": "extension_ready"
+          },
+          {
+            "ms": 157,
+            "event": "session_start"
+          },
+          {
+            "ms": 157,
+            "event": "input"
+          },
+          {
+            "ms": 158,
+            "event": "before_agent_start"
+          },
+          {
+            "ms": 158,
+            "event": "agent_start"
+          },
+          {
+            "ms": 159,
+            "event": "turn_start"
+          },
+          {
+            "ms": 159,
+            "event": "message_start"
+          },
+          {
+            "ms": 159,
+            "event": "message_end"
+          },
+          {
+            "ms": 159,
+            "event": "message_start"
+          },
+          {
+            "ms": 159,
+            "event": "message_end"
+          },
+          {
+            "ms": 160,
+            "event": "provider_call"
+          },
+          {
+            "ms": 160,
+            "event": "message_start"
+          },
+          {
+            "ms": 161,
+            "event": "message_end"
+          },
+          {
+            "ms": 161,
+            "event": "turn_end"
+          },
+          {
+            "ms": 161,
+            "event": "agent_end"
+          },
+          {
+            "ms": 161,
+            "event": "agent_before_settle"
+          },
+          {
+            "ms": 162,
+            "event": "agent_settled"
+          },
+          {
+            "ms": 162,
+            "event": "settled_send_trigger_turn"
+          },
+          {
+            "ms": 162,
+            "event": "provider_calls_total"
+          },
+          {
+            "ms": 162,
+            "event": "before_agent_start"
+          },
+          {
+            "ms": 162,
+            "event": "agent_start"
+          },
+          {
+            "ms": 162,
+            "event": "turn_start"
+          },
+          {
+            "ms": 162,
+            "event": "message_start"
+          },
+          {
+            "ms": 162,
+            "event": "message_end"
+          },
+          {
+            "ms": 163,
+            "event": "provider_call"
+          },
+          {
+            "ms": 163,
+            "event": "message_start"
+          },
+          {
+            "ms": 163,
+            "event": "message_end"
+          },
+          {
+            "ms": 163,
+            "event": "turn_end"
+          },
+          {
+            "ms": 163,
+            "event": "agent_end"
+          },
+          {
+            "ms": 163,
+            "event": "agent_before_settle"
+          },
+          {
+            "ms": 163,
+            "event": "agent_settled"
+          },
+          {
+            "ms": 163,
+            "event": "provider_calls_total"
+          },
+          {
+            "ms": 164,
+            "event": "session_shutdown"
+          }
+        ]
+      },
+      {
+        "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/no-turn-after-settled-8968-1798023509466",
+        "name": "no-turn-after-settled",
+        "ok": true,
+        "providerCalls": 1,
+        "events": [
+          {
+            "ms": 118,
+            "event": "extension_load"
+          },
+          {
+            "ms": 139,
+            "event": "faux_registered"
+          },
+          {
+            "ms": 140,
+            "event": "extension_ready"
+          },
+          {
+            "ms": 158,
+            "event": "session_start"
+          },
+          {
+            "ms": 158,
+            "event": "input"
+          },
+          {
+            "ms": 158,
+            "event": "before_agent_start"
+          },
+          {
+            "ms": 159,
+            "event": "agent_start"
+          },
+          {
+            "ms": 159,
+            "event": "turn_start"
+          },
+          {
+            "ms": 159,
+            "event": "message_start"
+          },
+          {
+            "ms": 159,
+            "event": "message_end"
+          },
+          {
+            "ms": 159,
+            "event": "message_start"
+          },
+          {
+            "ms": 159,
+            "event": "message_end"
+          },
+          {
+            "ms": 160,
+            "event": "provider_call"
+          },
+          {
+            "ms": 161,
+            "event": "message_start"
+          },
+          {
+            "ms": 161,
+            "event": "message_end"
+          },
+          {
+            "ms": 161,
+            "event": "turn_end"
+          },
+          {
+            "ms": 161,
+            "event": "agent_end"
+          },
+          {
+            "ms": 162,
+            "event": "agent_before_settle"
+          },
+          {
+            "ms": 162,
+            "event": "agent_settled"
+          },
+          {
+            "ms": 162,
+            "event": "settled_send_no_turn"
+          },
+          {
+            "ms": 162,
+            "event": "provider_calls_total"
+          },
+          {
+            "ms": 162,
+            "event": "session_shutdown"
+          }
+        ]
+      },
+      {
+        "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/input-block-8968-1798023509635",
+        "name": "input-block",
+        "ok": true,
+        "providerCalls": 0,
+        "events": [
+          {
+            "ms": 116,
+            "event": "extension_load"
+          },
+          {
+            "ms": 136,
+            "event": "faux_registered"
+          },
+          {
+            "ms": 137,
+            "event": "extension_ready"
+          },
+          {
+            "ms": 155,
+            "event": "session_start"
+          },
+          {
+            "ms": 155,
+            "event": "input"
+          },
+          {
+            "ms": 155,
+            "event": "input_blocked"
+          },
+          {
+            "ms": 155,
+            "event": "session_shutdown"
+          }
+        ]
+      },
+      {
+        "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/command-waitforidle-8968-1798023509797",
+        "name": "command-waitforidle",
+        "ok": true,
+        "response": {
+          "id": "cmd-1",
+          "type": "response",
+          "command": "prompt",
+          "success": true,
+          "data": {
+            "disposition": "handled"
+          }
+        },
+        "commandEvents": [
+          "command_start",
+          "command_after_wait_idle",
+          "command_end"
+        ],
+        "events": [
+          {
+            "ms": 117,
+            "event": "extension_load"
+          },
+          {
+            "ms": 137,
+            "event": "faux_registered"
+          },
+          {
+            "ms": 137,
+            "event": "extension_ready"
+          },
+          {
+            "ms": 156,
+            "event": "session_start"
+          },
+          {
+            "ms": 705,
+            "event": "command_start"
+          },
+          {
+            "ms": 706,
+            "event": "command_after_wait_idle"
+          },
+          {
+            "ms": 706,
+            "event": "command_end"
+          }
+        ]
+      },
+      {
+        "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/user-bash-fallthrough-8968-1798023510921",
+        "name": "user-bash-fallthrough",
+        "ok": true,
+        "response": {
+          "id": "bash-1",
+          "type": "response",
+          "command": "bash",
+          "success": true,
+          "data": {
+            "output": "",
+            "exitCode": 0,
+            "cancelled": false,
+            "truncated": false
+          }
+        },
+        "sawUserBash": true,
+        "markerExists": true,
+        "events": [
+          {
+            "ms": 144,
+            "event": "extension_load"
+          },
+          {
+            "ms": 171,
+            "event": "faux_registered"
+          },
+          {
+            "ms": 171,
+            "event": "extension_ready"
+          },
+          {
+            "ms": 218,
+            "event": "session_start"
+          },
+          {
+            "ms": 703,
+            "event": "user_bash"
+          }
+        ]
+      },
+      {
+        "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/user-bash-operations-intercept-8968-1798023512062",
+        "name": "user-bash-operations-intercept",
+        "ok": true,
+        "response": {
+          "id": "bash-2",
+          "type": "response",
+          "command": "bash",
+          "success": true,
+          "data": {
+            "output": "",
+            "exitCode": 0,
+            "cancelled": false,
+            "truncated": false
+          }
+        },
+        "opsEvents": [
+          "user_bash_ops_exec_start",
+          "user_bash_ops_exec_end"
+        ],
+        "events": [
+          {
+            "ms": 152,
+            "event": "extension_load"
+          },
+          {
+            "ms": 181,
+            "event": "faux_registered"
+          },
+          {
+            "ms": 181,
+            "event": "extension_ready"
+          },
+          {
+            "ms": 215,
+            "event": "session_start"
+          },
+          {
+            "ms": 704,
+            "event": "user_bash"
+          },
+          {
+            "ms": 705,
+            "event": "user_bash_operations_returned"
+          },
+          {
+            "ms": 706,
+            "event": "user_bash_ops_exec_start"
+          },
+          {
+            "ms": 717,
+            "event": "user_bash_ops_exec_end"
+          }
+        ]
+      },
+      {
+        "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-allow-8968-1798023513193",
+        "name": "tool-bash-gate-allow",
+        "ok": true,
+        "markerExists": true,
+        "events": [
+          {
+            "ms": 130,
+            "event": "extension_load"
+          },
+          {
+            "ms": 152,
+            "event": "faux_registered"
+          },
+          {
+            "ms": 152,
+            "event": "extension_ready"
+          },
+          {
+            "ms": 183,
+            "event": "session_start"
+          },
+          {
+            "ms": 184,
+            "event": "input"
+          },
+          {
+            "ms": 184,
+            "event": "before_agent_start"
+          },
+          {
+            "ms": 185,
+            "event": "agent_start"
+          },
+          {
+            "ms": 185,
+            "event": "turn_start"
+          },
+          {
+            "ms": 185,
+            "event": "message_start"
+          },
+          {
+            "ms": 185,
+            "event": "message_end"
+          },
+          {
+            "ms": 185,
+            "event": "message_start"
+          },
+          {
+            "ms": 185,
+            "event": "message_end"
+          },
+          {
+            "ms": 186,
+            "event": "provider_call"
+          },
+          {
+            "ms": 187,
+            "event": "message_start"
+          },
+          {
+            "ms": 187,
+            "event": "message_end"
+          },
+          {
+            "ms": 187,
+            "event": "tool_execution_start",
+            "toolName": "bash"
+          },
+          {
+            "ms": 188,
+            "event": "tool_call",
+            "toolName": "bash"
+          },
+          {
+            "ms": 194,
+            "event": "tool_result",
+            "toolName": "bash"
+          },
+          {
+            "ms": 194,
+            "event": "tool_execution_end",
+            "toolName": "bash"
+          },
+          {
+            "ms": 194,
+            "event": "message_start"
+          },
+          {
+            "ms": 194,
+            "event": "message_end"
+          },
+          {
+            "ms": 195,
+            "event": "turn_end"
+          },
+          {
+            "ms": 195,
+            "event": "turn_start"
+          },
+          {
+            "ms": 196,
+            "event": "provider_call"
+          },
+          {
+            "ms": 196,
+            "event": "message_start"
+          },
+          {
+            "ms": 196,
+            "event": "message_end"
+          },
+          {
+            "ms": 196,
+            "event": "turn_end"
+          },
+          {
+            "ms": 196,
+            "event": "agent_end"
+          },
+          {
+            "ms": 196,
+            "event": "agent_before_settle"
+          },
+          {
+            "ms": 197,
+            "event": "agent_settled"
+          },
+          {
+            "ms": 197,
+            "event": "provider_calls_total"
+          },
+          {
+            "ms": 197,
+            "event": "session_shutdown"
+          }
+        ]
+      },
+      {
+        "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/tool-bash-gate-deny-8968-1798023513397",
+        "name": "tool-bash-gate-deny",
+        "ok": true,
+        "markerExists": false,
+        "bashResults": [
+          {
+            "ms": 190,
+            "event": "tool_result",
+            "toolName": "bash",
+            "toolCallId": "tool:1798023513551:f9ju3861uvm",
+            "isError": true
+          }
+        ],
+        "events": [
+          {
+            "ms": 131,
+            "event": "extension_load"
+          },
+          {
+            "ms": 153,
+            "event": "faux_registered"
+          },
+          {
+            "ms": 154,
+            "event": "extension_ready"
+          },
+          {
+            "ms": 185,
+            "event": "session_start"
+          },
+          {
+            "ms": 185,
+            "event": "input"
+          },
+          {
+            "ms": 186,
+            "event": "before_agent_start"
+          },
+          {
+            "ms": 186,
+            "event": "agent_start"
+          },
+          {
+            "ms": 186,
+            "event": "turn_start"
+          },
+          {
+            "ms": 187,
+            "event": "message_start"
+          },
+          {
+            "ms": 187,
+            "event": "message_end"
+          },
+          {
+            "ms": 187,
+            "event": "message_start"
+          },
+          {
+            "ms": 187,
+            "event": "message_end"
+          },
+          {
+            "ms": 188,
+            "event": "provider_call"
+          },
+          {
+            "ms": 189,
+            "event": "message_start"
+          },
+          {
+            "ms": 189,
+            "event": "message_end"
+          },
+          {
+            "ms": 189,
+            "event": "tool_execution_start",
+            "toolName": "bash"
+          },
+          {
+            "ms": 190,
+            "event": "tool_call",
+            "toolName": "bash"
+          },
+          {
+            "ms": 190,
+            "event": "tool_result",
+            "toolName": "bash"
+          },
+          {
+            "ms": 190,
+            "event": "tool_execution_end",
+            "toolName": "bash"
+          },
+          {
+            "ms": 190,
+            "event": "message_start"
+          },
+          {
+            "ms": 190,
+            "event": "message_end"
+          },
+          {
+            "ms": 191,
+            "event": "turn_end"
+          },
+          {
+            "ms": 192,
+            "event": "turn_start"
+          },
+          {
+            "ms": 192,
+            "event": "provider_call"
+          },
+          {
+            "ms": 192,
+            "event": "message_start"
+          },
+          {
+            "ms": 192,
+            "event": "message_end"
+          },
+          {
+            "ms": 192,
+            "event": "turn_end"
+          },
+          {
+            "ms": 193,
+            "event": "agent_end"
+          },
+          {
+            "ms": 193,
+            "event": "agent_before_settle"
+          },
+          {
+            "ms": 193,
+            "event": "agent_settled"
+          },
+          {
+            "ms": 193,
+            "event": "provider_calls_total"
+          },
+          {
+            "ms": 193,
+            "event": "session_shutdown"
+          }
+        ]
+      },
+      {
+        "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/plan-command-zero-main-turn-8968-1798023513598",
+        "name": "plan-command-zero-main-turn",
+        "ok": true,
+        "providerCalls": 0,
+        "beforeAgentStart": 0,
+        "commandSent": true,
+        "events": [
+          {
+            "ms": 125,
+            "event": "extension_load"
+          },
+          {
+            "ms": 146,
+            "event": "faux_registered"
+          },
+          {
+            "ms": 147,
+            "event": "extension_ready"
+          },
+          {
+            "ms": 166,
+            "event": "session_start"
+          },
+          {
+            "ms": 702,
+            "event": "command_start"
+          },
+          {
+            "ms": 702,
+            "event": "command_after_wait_idle"
+          },
+          {
+            "ms": 703,
+            "event": "command_sent_message"
+          },
+          {
+            "ms": 703,
+            "event": "command_end"
+          }
+        ]
+      },
+      {
+        "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/session-clone-8968-1798023514922",
+        "name": "session-clone",
+        "ok": true,
+        "response": {
+          "id": "clone-1",
+          "type": "response",
+          "command": "clone",
+          "success": true,
+          "data": {
+            "cancelled": false
+          }
+        },
+        "forkEvents": 1,
+        "shutdownReasons": [
+          "fork"
+        ],
+        "events": [
+          {
+            "ms": 136,
+            "event": "extension_load"
+          },
+          {
+            "ms": 155,
+            "event": "faux_registered"
+          },
+          {
+            "ms": 156,
+            "event": "extension_ready"
+          },
+          {
+            "ms": 173,
+            "event": "session_start"
+          },
+          {
+            "ms": 702,
+            "event": "input"
+          },
+          {
+            "ms": 703,
+            "event": "before_agent_start"
+          },
+          {
+            "ms": 704,
+            "event": "agent_start"
+          },
+          {
+            "ms": 705,
+            "event": "turn_start"
+          },
+          {
+            "ms": 705,
+            "event": "message_start"
+          },
+          {
+            "ms": 705,
+            "event": "message_end"
+          },
+          {
+            "ms": 706,
+            "event": "message_start"
+          },
+          {
+            "ms": 706,
+            "event": "message_end"
+          },
+          {
+            "ms": 708,
+            "event": "provider_call"
+          },
+          {
+            "ms": 708,
+            "event": "message_start"
+          },
+          {
+            "ms": 709,
+            "event": "message_end"
+          },
+          {
+            "ms": 709,
+            "event": "turn_end"
+          },
+          {
+            "ms": 710,
+            "event": "agent_end"
+          },
+          {
+            "ms": 710,
+            "event": "agent_before_settle"
+          },
+          {
+            "ms": 710,
+            "event": "agent_settled"
+          },
+          {
+            "ms": 710,
+            "event": "provider_calls_total"
+          },
+          {
+            "ms": 732,
+            "event": "session_before_fork"
+          },
+          {
+            "ms": 732,
+            "event": "session_shutdown"
+          },
+          {
+            "ms": 738,
+            "event": "extension_load"
+          },
+          {
+            "ms": 738,
+            "event": "faux_registered"
+          },
+          {
+            "ms": 739,
+            "event": "extension_ready"
+          },
+          {
+            "ms": 744,
+            "event": "session_start"
+          }
+        ]
+      },
+      {
+        "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/extension-reload-8968-1798023516185",
+        "name": "extension-reload",
+        "ok": true,
+        "response": {
+          "id": "reload-1",
+          "type": "response",
+          "command": "prompt",
+          "success": true,
+          "data": {
+            "disposition": "handled"
+          }
+        },
+        "loads": 2,
+        "shutdownReasons": [
+          "reload"
+        ],
+        "events": [
+          {
+            "ms": 138,
+            "event": "extension_load"
+          },
+          {
+            "ms": 158,
+            "event": "faux_registered"
+          },
+          {
+            "ms": 159,
+            "event": "extension_ready"
+          },
+          {
+            "ms": 177,
+            "event": "session_start"
+          },
+          {
+            "ms": 704,
+            "event": "command_reload_start"
+          },
+          {
+            "ms": 705,
+            "event": "session_shutdown"
+          },
+          {
+            "ms": 711,
+            "event": "extension_load"
+          },
+          {
+            "ms": 711,
+            "event": "faux_registered"
+          },
+          {
+            "ms": 711,
+            "event": "extension_ready"
+          },
+          {
+            "ms": 713,
+            "event": "session_start"
+          },
+          {
+            "ms": 714,
+            "event": "command_reload_done"
+          }
+        ]
+      },
+      {
+        "workspace": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h0-probe/session-new-8968-1798023517726",
+        "name": "session-new",
+        "ok": true,
+        "response": {
+          "id": "new-1",
+          "type": "response",
+          "command": "new_session",
+          "success": true,
+          "data": {
+            "cancelled": false
+          }
+        },
+        "starts": 2,
+        "shutdownReasons": [
+          "new"
+        ],
+        "events": [
+          {
+            "ms": 126,
+            "event": "extension_load"
+          },
+          {
+            "ms": 147,
+            "event": "faux_registered"
+          },
+          {
+            "ms": 147,
+            "event": "extension_ready"
+          },
+          {
+            "ms": 167,
+            "event": "session_start"
+          },
+          {
+            "ms": 705,
+            "event": "session_before_switch"
+          },
+          {
+            "ms": 706,
+            "event": "session_shutdown"
+          },
+          {
+            "ms": 721,
+            "event": "extension_load"
+          },
+          {
+            "ms": 722,
+            "event": "faux_registered"
+          },
+          {
+            "ms": 722,
+            "event": "extension_ready"
+          },
+          {
+            "ms": 732,
+            "event": "session_start"
+          }
+        ]
+      }
+    ],
+    "gateLease": {
+      "generatedAt": "2026-12-23T10:59:00.770Z",
+      "scenario": "lease",
+      "gate": {
+        "source": "/Users/jackice/dev/src/github.com/jackice/pi-approval-gate",
+        "tarballSha256": "a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d"
+      },
+      "checks": {
+        "leaseGranted": true,
+        "blockedWhileLeased": true,
+        "toolBlockedWhileLeased": true,
+        "toolAllowedAfterRelease": true,
+        "releaseVisible": true,
+        "allowedAfterRelease": true,
+        "userBashSuccess": true
+      },
+      "allPassed": true,
+      "blocked": {
+        "id": "h2-2",
+        "type": "response",
+        "command": "bash",
+        "success": true,
+        "data": {
+          "output": "Blocked: managed quiescence lease is active; retry after it is released.",
+          "exitCode": 1,
+          "cancelled": true,
+          "truncated": false
+        }
+      },
+      "allowed": {
+        "id": "h2-3",
+        "type": "response",
+        "command": "bash",
+        "success": true,
+        "data": {
+          "output": "",
+          "exitCode": 0,
+          "cancelled": false,
+          "truncated": false
+        }
+      },
+      "evidence": {
+        "log": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-23-r0/probes/gate-lease/events.jsonl",
+        "stdout": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-23-r0/probes/gate-lease/stdout.txt"
+      }
+    },
+    "runtime": {
+      "version": 1,
+      "generatedAt": "2026-12-23T10:59:34.586Z",
+      "checks": {
+        "hello": true,
+        "listAgents": true,
+        "ownerOpen": true,
+        "ownerClose": true
+      },
+      "errors": [],
+      "hello": {
+        "epoch": "5e21d71b-b21a-4ec6-98bb-73fa941c496e",
+        "methods": [
+          "hello",
+          "listAgents",
+          "spawn",
+          "spawnMany",
+          "delegate",
+          "getByOperation",
+          "list",
+          "inspect",
+          "wait",
+          "cancel",
+          "steer",
+          "reuse",
+          "resume",
+          "followUp",
+          "reattach",
+          "confirmCleanup",
+          "owner.open",
+          "owner.acquire",
+          "owner.release",
+          "owner.close",
+          "workspace.open",
+          "workspace.inspect",
+          "workspace.claim",
+          "workspace.releaseClaim",
+          "workspace.recoverClaim",
+          "workspace.close"
+        ]
+      },
+      "agents": [
+        {
+          "id": "evidence-auditor",
+          "agentDigest": "3f68ed801e99a6b42c6254023346cdf225d0abd63c10b4133251d295d2e5893f",
+          "source": "<builtin>",
+          "toolCapabilities": {
+            "tools": [
+              "read",
+              "grep",
+              "find",
+              "ls"
+            ],
+            "write": false
+          }
+        },
+        {
+          "id": "implementer",
+          "agentDigest": "3f8e040b173924948c597ed9ecc324121278d1f9608f8de6b8da4e42b241729b",
+          "source": "<builtin>",
+          "toolCapabilities": {
+            "tools": [
+              "read",
+              "grep",
+              "find",
+              "ls",
+              "edit",
+              "write",
+              "bash"
+            ],
+            "write": true
+          }
+        },
+        {
+          "id": "oracle",
+          "agentDigest": "3637d092e16391e65f7b44f9841bc2f523a9a7be1897a391b83df621c4c6ea84",
+          "source": "<builtin>",
+          "toolCapabilities": {
+            "tools": [
+              "read",
+              "grep",
+              "find",
+              "ls"
+            ],
+            "write": false
+          }
+        },
+        {
+          "id": "reviewer",
+          "agentDigest": "9c54dbb8894d8478288df00b5af3966dba262fd59f41a242bb60249d17ad7414",
+          "source": "<builtin>",
+          "toolCapabilities": {
+            "tools": [
+              "read",
+              "grep",
+              "find",
+              "ls"
+            ],
+            "write": false
+          }
+        }
+      ],
+      "owner": {
+        "state": "active",
+        "generation": 1,
+        "hasToken": true,
+        "release": {
+          "released": true
+        },
+        "close": {
+          "version": 1,
+          "ownerRef": "01a2a28e-71b0-73ec-9b92-dd4141e44bbc",
+          "generation": 1,
+          "state": "closed",
+          "nonce": "r0-nonce-1798023574615",
+          "openOperationId": "r0-owner-1798023574615",
+          "createdAt": 1798023574615,
+          "updatedAt": 1798023574634
+        }
+      },
+      "allPassed": true
+    },
+    "hostSummary": {
+      "passed": 16,
+      "total": 16
+    }
+  }
+}

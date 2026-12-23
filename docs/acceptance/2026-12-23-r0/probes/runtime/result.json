@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-23T10:59:34.586Z",
+  "checks": {
+    "hello": true,
+    "listAgents": true,
+    "ownerOpen": true,
+    "ownerClose": true
+  },
+  "errors": [],
+  "hello": {
+    "epoch": "5e21d71b-b21a-4ec6-98bb-73fa941c496e",
+    "methods": [
+      "hello",
+      "listAgents",
+      "spawn",
+      "spawnMany",
+      "delegate",
+      "getByOperation",
+      "list",
+      "inspect",
+      "wait",
+      "cancel",
+      "steer",
+      "reuse",
+      "resume",
+      "followUp",
+      "reattach",
+      "confirmCleanup",
+      "owner.open",
+      "owner.acquire",
+      "owner.release",
+      "owner.close",
+      "workspace.open",
+      "workspace.inspect",
+      "workspace.claim",
+      "workspace.releaseClaim",
+      "workspace.recoverClaim",
+      "workspace.close"
+    ]
+  },
+  "agents": [
+    {
+      "id": "evidence-auditor",
+      "agentDigest": "3f68ed801e99a6b42c6254023346cdf225d0abd63c10b4133251d295d2e5893f",
+      "source": "<builtin>",
+      "toolCapabilities": {
+        "tools": [
+          "read",
+          "grep",
+          "find",
+          "ls"
+        ],
+        "write": false
+      }
+    },
+    {
+      "id": "implementer",
+      "agentDigest": "3f8e040b173924948c597ed9ecc324121278d1f9608f8de6b8da4e42b241729b",
+      "source": "<builtin>",
+      "toolCapabilities": {
+        "tools": [
+          "read",
+          "grep",
+          "find",
+          "ls",
+          "edit",
+          "write",
+          "bash"
+        ],
+        "write": true
+      }
+    },
+    {
+      "id": "oracle",
+      "agentDigest": "3637d092e16391e65f7b44f9841bc2f523a9a7be1897a391b83df621c4c6ea84",
+      "source": "<builtin>",
+      "toolCapabilities": {
+        "tools": [
+          "read",
+          "grep",
+          "find",
+          "ls"
+        ],
+        "write": false
+      }
+    },
+    {
+      "id": "reviewer",
+      "agentDigest": "9c54dbb8894d8478288df00b5af3966dba262fd59f41a242bb60249d17ad7414",
+      "source": "<builtin>",
+      "toolCapabilities": {
+        "tools": [
+          "read",
+          "grep",
+          "find",
+          "ls"
+        ],
+        "write": false
+      }
+    }
+  ],
+  "owner": {
+    "state": "active",
+    "generation": 1,
+    "hasToken": true,
+    "release": {
+      "released": true
+    },
+    "close": {
+      "version": 1,
+      "ownerRef": "01a2a28e-71b0-73ec-9b92-dd4141e44bbc",
+      "generation": 1,
+      "state": "closed",
+      "nonce": "r0-nonce-1798023574615",
+      "openOperationId": "r0-owner-1798023574615",
+      "createdAt": 1798023574615,
+      "updatedAt": 1798023574634
+    }
+  },
+  "allPassed": true
+}
