@@ -22,3 +22,9 @@
 ## 结论
 
 R0 feasibility 通过：公开 Pi 事件面、idle guard、settle、Plan、Gate lease、Runtime transport/discovery 都有实际 host 证据；未发现需要停止的公共接缝。旧实现仍为 v2 Playbook/TS defaults，尚未改造；R1 开始唯一 v3 schema/loader/registry/8 YAML 与 Direct guard 迁移。旧 H7 证据不作为 v3 候选证据。
+
+## Clean clone 复跑
+
+- clone `v3-refactor` 到临时目录，`npm ci --prefer-offline` 成功（3 packages），`tsc --noEmit` exit 0。
+- 旧基线 `npm test`：272 tests，268 pass / 1 fail（本机 performance timing）/ 3 skipped（无 sibling 的 annotate 测试显式 skip）。
+- 结果：`clean-clone-npmci.txt`、`clean-clone-tests.txt`、`clean-clone-tsc.txt`。

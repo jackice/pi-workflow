@@ -69,3 +69,9 @@
 3. 基线 `npm test` 272 tests：271 PASS / 1 FAIL（`tests/unit/performance.test.ts` 的 `journalAppend1000Ms` 10637ms > 10000ms 本机时间抖动）；`tsc --noEmit` exit 0。此为本机旧基线，不作为 v3 验收。
 4. 仓库原无 lockfile；已生成 `package-lock.json` 以支持方案 §13.2 的 `npm ci` 可复跑要求（尚未提交前以工作树状态记录）。
 5. R0 可行性结论：Pi 1.9.1 公开事件/Guard/settle/Plan/Gate lease/Runtime transport & discovery 均有实际 host 证据；未发现必须停止的能力接缝。R0 后按 R1→R2 继续，不得把旧 H7 PASS 当作 v3 证据。
+
+## 8. Clean clone 复跑（R0 追加）
+
+- 临时 clean clone `v3-refactor`：`npm ci --prefer-offline` 成功；`tsc --noEmit` exit 0。
+- `npm test` 272 tests：268 PASS / 1 FAIL（旧 performance 计时在本机 10.6s > 10s）/ 3 SKIP（无 pi-annotate sibling 的 annotate e2e 按可选依赖缺失显式 skip）。
+- 已修复旧 annotate 测试硬编码 `../../../pi-annotate/server.ts` 路径，使其在 clean clone 可 typecheck，可选依赖缺失时明确 skip。

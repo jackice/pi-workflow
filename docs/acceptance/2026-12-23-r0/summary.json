@@ -14,7 +14,10 @@
     "noActiveWorkflowOrRuntime": true,
     "oldEvidenceInventoryCaptured": true,
     "baselineTscPass": true,
-    "redTestConfirmedFailing": true
+    "redTestConfirmedFailing": true,
+    "cleanCloneNpmCi": true,
+    "cleanCloneTscPass": true,
+    "cleanCloneBaselineTestsReproduced": true
   },
   "evidence": [
     {
@@ -68,6 +71,26 @@
     {
       "path": "package-lock.json",
       "sha256": "e8534c372b37d35c531de1213de6726c8d0ffcf1ce2c07442dbb2f5a41ab5c76"
+    },
+    {
+      "path": "clean-clone-npmci.txt",
+      "sha256": "d2e6db9047c7bf7a99d31487b3e1f3890e7cb66182fc5c9047af5287cf6834ac"
+    },
+    {
+      "path": "clean-clone-tests.txt",
+      "sha256": "2e23488333c394ef2c5f3f258e132792e21eb3e1f5791c20d5a4e158f1b20b24"
+    },
+    {
+      "path": "clean-clone-tests.exit",
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "clean-clone-tsc.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "clean-clone-tsc.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
     }
   ]
 }
