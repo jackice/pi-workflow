@@ -30,7 +30,7 @@ const writeSettings = (agentDir, envExtra = {}) => {
   writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ approvalGate: { activity: true, mode: 'yolo' } }, null, 2));
   writeFileSync(path.join(agentDir, 'workflows', 'settings.json'), JSON.stringify({ defaultDirectId: 'chat', projectRoots: [], ...(envExtra.PI_WORKFLOW_AUTOINLINE === '1' ? { autoInline: { enabled: true, roots: [envExtra.PI_WORKFLOW_AUTOINLINE_ROOT] } } : { autoInline: { enabled: false } }) }, null, 2));
 };
-async function runCase(name, envExtra, steps) {
+async function runCase(name, envExtra, steps, options = {}) {
   const agentDir = path.join(root, `${name}-agent`); const work = path.join(root, `${name}-work`); const sessions = path.join(root, `${name}-sessions`);
   mkdirSync(agentDir, { recursive: true }); mkdirSync(work, { recursive: true }); mkdirSync(sessions, { recursive: true });
   writeFileSync(path.join(work, 'calc.js'), 'module.exports = 1;\n');
@@ -38,13 +38,21 @@ async function runCase(name, envExtra, steps) {
   writeSettings(agentDir, envExtra);
   const log = path.join(evidenceRoot, `${name}-events.jsonl`);
   const responses = steps.filter((step) => !step.prompt.startsWith('/workflow')).flatMap((step) => [step.response, step.after ?? 'DONE']);
+  const planEnv = {};
+  if (options.planSpec) {
+    const specFile = path.join(agentDir, 'plan-spec.json');
+    writeFileSync(specFile, JSON.stringify({ version: 1, scopeDigest: 'a'.repeat(64), scopeRevision: 1, questions: [{ id: 'q1', required: false, sourceIds: ['src'] }], sources: [{ id: 'src', required: false, rootRef: '.', selectors: ['calc.js'], exclude: [] }] }, null, 2));
+    planEnv.PI_WORKFLOW_PLAN_SPEC = specFile;
+    planEnv.PI_WORKFLOW_PLAN_AGENT = 'reviewer';
+  }
+  const gateArgs = options.skipGate ? [] : ['-e', path.join(gate.packageDir, 'index.ts')];
   const child = spawn(pi, ['--agent-dir', agentDir, '--session-id', `h2-${name}`, '--session-dir', sessions, '--no-extensions',
     '-e', path.join(workflowRepo, 'probes/h1-parent-probe-v251.mjs'),
     '-e', path.join(workflow.packageDir, 'bundle/index.js'),
     '-e', path.join(subagents.packageDir, 'bundle/index.js'),
-    '-e', path.join(gate.packageDir, 'index.ts'),
+    ...gateArgs,
     '--offline', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', 'faux-h1/faux-1', '--mode', 'rpc'],
-    { cwd: work, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir, PI_SUBAGENTS_TEST_HOOKS: '1', PI_SUBAGENTS_TEST_PROVIDER_MODULE: path.join(workflowRepo, 'probes/h1-child-provider-v251.mjs'), H1_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', H1_FAUX: '1', H1_LOG: log, H1_T0: String(Date.now()), H1_CHILD_OUTPUT: 'H1_CHILD_OK', H1_RESPONSES: JSON.stringify(responses), PI_APPROVAL_ACTIVITY: '1', PI_WORKFLOW_DEBUG: '1', ...envExtra }, stdio: ['pipe', 'pipe', 'pipe'] });
+    { cwd: work, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir, PI_SUBAGENTS_TEST_HOOKS: '1', PI_SUBAGENTS_TEST_PROVIDER_MODULE: path.join(workflowRepo, 'probes/h1-child-provider-v251.mjs'), H1_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', H1_FAUX: '1', H1_LOG: log, H1_T0: String(Date.now()), H1_CHILD_OUTPUT: 'H1_CHILD_OK', H1_RESPONSES: JSON.stringify(responses), PI_APPROVAL_ACTIVITY: '1', PI_WORKFLOW_DEBUG: '1', ...envExtra, ...planEnv }, stdio: ['pipe', 'pipe', 'pipe'] });
   let stdout = ''; let stderr = '';
   child.stdout.on('data', (chunk) => { stdout += chunk; }); child.stderr.on('data', (chunk) => { stderr += chunk; });
   let next = 0;
@@ -56,7 +64,7 @@ async function runCase(name, envExtra, steps) {
   });
   try {
     await sleep(1000);
-    for (const step of steps) { await rpc({ type: 'prompt', message: step.prompt }); await sleep(900); }
+    for (const step of steps) { await rpc({ type: 'prompt', message: step.prompt }); await sleep(options.stepDelay ?? 900); }
   } finally {
     child.stdin.end(); await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2000); child.on('close', () => { clearTimeout(timer); resolve(); }); });
   }
@@ -97,7 +105,11 @@ try {
   const planCommand = await runCase('v13-plan-command', {}, [
     { prompt: '/workflow plan analyze the calc module', response: 'PLAN', after: 'DONE' },
     { prompt: '/workflow refine narrow to calc.js', response: 'REFINE', after: 'DONE' },
-  ]);
+  ], { planSpec: true, stepDelay: 3000 });
+  const noGuard = await runCase('v13-no-guard', {}, [
+    { prompt: '/workflow start implement feature', response: 'START', after: 'DONE' },
+    { prompt: 'apply fix', response: editCall, after: 'DONE' },
+  ], { skipGate: true });
   const activeSwitch = await runCase('v13-active-switch', {}, [
     { prompt: '/workflow start implement feature', response: 'START', after: 'DONE' },
     { prompt: '/workflow pin translate', response: 'PIN', after: 'DONE' },
@@ -109,6 +121,7 @@ try {
   const useFeatureText = readFileSync(path.join(evidenceRoot, 'v13-use-feature-stdout.txt'), 'utf8');
   const planCommandText = readFileSync(path.join(evidenceRoot, 'v13-plan-command-stdout.txt'), 'utf8');
   const activeSwitchText = readFileSync(path.join(evidenceRoot, 'v13-active-switch-stdout.txt'), 'utf8');
+  const noGuardText = readFileSync(path.join(evidenceRoot, 'v13-no-guard-stdout.txt'), 'utf8');
   const checks = {
     autoInlineUnsubmittedScopeBlocked: enabled.runCount === 1 && enabledText.includes('SCOPE_AUTHORIZATION_REQUIRED'),
     autoInlineSubmittedScopeAuthorized: autoScope.runCount === 1 && autoScopeText.includes('scope_authorized') && autoScopeText.includes('CODING_NATIVE_WRITE_BLOCKED') && !autoScopeText.includes('SCOPE_AUTHORIZATION_REQUIRED'),
@@ -118,12 +131,12 @@ try {
     sessionPlanOffReleases: /SCOPE_AUTHORIZATION_REQUIRED/.test(plan.stderr),
     pinFeatureStartsRun: pinStart.runCount === 1 && (pinStartText.includes('feature') || /CODING_NATIVE_WRITE_BLOCKED|SCOPE_AUTHORIZATION_REQUIRED/u.test(pinStartText)),
     useFeatureStartsRun: useFeature.runCount === 1 && (useFeatureText.includes('feature') || /CODING_NATIVE_WRITE_BLOCKED|SCOPE_AUTHORIZATION_REQUIRED/u.test(useFeatureText)),
-    independentPlanCommand: planCommand.runCount === 1 && (planCommandText.includes('command plan run started') || /SESSION_PLAN_READ_ONLY/u.test(planCommandText)),
-    planRefineAccepted: /refine|plan /u.test(planCommandText),
-    activeWriteSwitchPreserved: activeSwitch.runCount === 1 && (activeSwitchText.includes('pinned translate') || activeSwitchText.includes('workflow started')),
-    noGuardCombinationBlocked: disabled.runCount === 1 && /SCOPE_AUTHORIZATION_REQUIRED/.test(disabled.stderr),
+    independentPlanCommand: planCommand.runCount === 1 && !/PLAN_PORTS_UNAVAILABLE/u.test(planCommandText) && /plan completed/u.test(planCommandText),
+    planRefineAccepted: (planCommandText.match(/plan completed/gu) ?? []).length >= 2 && !/PLAN_PORTS_UNAVAILABLE/u.test(planCommandText),
+    activeWriteSwitchPreserved: activeSwitch.runCount === 1 && activeSwitchText.includes('workflow started') && activeSwitchText.includes('pinned translate'),
+    noGuardCombinationBlocked: noGuard.runCount === 1 && /SCOPE_AUTHORIZATION_REQUIRED|CODING_NATIVE_WRITE_BLOCKED/u.test(noGuardText),
   };
-  result = { generatedAt: new Date().toISOString(), binding: candidateBinding(workflowRepo, { loaded: candidateBundles.loaded }), packages: { workflow: workflow.sha256, subagents: subagents.sha256, gate: gate.sha256 }, checks, runs: { enabled: enabled.runCount, autoScope: autoScope.runCount, disabled: disabled.runCount, wrongRoot: wrongRoot.runCount, plan: plan.runCount, pinStart: pinStart.runCount, useFeature: useFeature.runCount, planCommand: planCommand.runCount, activeSwitch: activeSwitch.runCount }, allPassed: Object.values(checks).every(Boolean) };
+  result = { generatedAt: new Date().toISOString(), binding: candidateBinding(workflowRepo, { loaded: candidateBundles.loaded }), packages: { workflow: workflow.sha256, subagents: subagents.sha256, gate: gate.sha256 }, checks, runs: { enabled: enabled.runCount, autoScope: autoScope.runCount, disabled: disabled.runCount, wrongRoot: wrongRoot.runCount, plan: plan.runCount, pinStart: pinStart.runCount, useFeature: useFeature.runCount, planCommand: planCommand.runCount, noGuard: noGuard.runCount, activeSwitch: activeSwitch.runCount }, allPassed: Object.values(checks).every(Boolean) };
   writeFileSync(path.join(evidenceRoot, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
   console.log(JSON.stringify({ checks, allPassed: result.allPassed }, null, 2));
   if (!result.allPassed) process.exitCode = 1;

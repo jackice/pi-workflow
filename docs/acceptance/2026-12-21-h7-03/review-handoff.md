@@ -8,7 +8,7 @@
 - subagents tarball：`jackice-pi-subagents-0.3.15.tgz`（`32a5c07aaa7d0ef5ce8ccd5f1556274c305a0edd140571f31225d4b3d45c9ffe`，gitHead `47b535fc545cfc84a3eafc5d7c680190430fe9bf`）
 - gate tarball：`jackice-pi-approval-gate-0.2.3.tgz`（`a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d`，gitHead `bb4af819f42e4bc11cdc6d7687595b90a377e900`）
 - session-todo tarball：`jackice-pi-session-todo-0.1.4.tgz`（`82b59e0e4005d4f4119328185f9d57b35d065cf052f912c0896d8ccf7685401d`）
-- candidate result：`docs/acceptance/2026-12-21-h7-convergence/candidate/result.json`（sourceCommit=b531c85d4b0d1ed1cf4c7be199e69048fbbb2718，sourceDirty=false，fixtures=116）
+- candidate result：`docs/acceptance/2026-12-21-h7-convergence/candidate/result.json`（sourceCommit=见 candidate/result.json（证据定稿提交），sourceDirty=false，fixtures=116）
 
 ## Review Handoff
 
