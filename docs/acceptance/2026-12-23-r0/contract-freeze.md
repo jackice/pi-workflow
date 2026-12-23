@@ -71,7 +71,7 @@
 ## 7. R0 发现与后续门禁
 
 1. 旧实现仍以 22 个 family YAML + TS defaults + v2/v1 转换运行；严格 v3 schema 合同见 `schema-freeze.md`，尚未实现。RED 回归 `tests/r0/v3-schema-red.test.ts` 已先写并实际失败（旧 YAML parser 在 v3 `variants` 处 `INVALID_YAML: unexpected indentation`，见 `red-schema-test.txt`），R1 必须迁移为 `tests/contracts/schema.test.ts` 并转 GREEN。
-2. 旧 tracked baseline（`4c8d813`）有 1,735 文件 / 71,965,821 字节；clean checkout 旧 candidate validator 有 26 blockers、3 个缺失日志（`host-probe.log`, `scenarios/hc07-active.log`, `tests.log`），详见 `old-baseline-validator.json`。当前工作树另有 1,891 文件 / R0 产物；旧证据不得作为 v3 候选证据，R5/R6 前按方案 §11.1 归档并清理 tracked 生成目录。
+2. 旧 tracked baseline（`4c8d813`）有 1,735 文件 / 71,965,821 字节；clean checkout 旧 candidate validator 有 26 blockers、3 个缺失日志（`host-probe.log`, `scenarios/hc07-active.log`, `tests.log`），详见 `old-baseline-validator.json`。当前工作树另有 on-disk/R0 产物（具体计数见 inventory.json.oldEvidence）；旧证据不得作为 v3 候选证据，R5/R6 前按方案 §11.1 归档并清理 tracked 生成目录。
 3. 基线 `npm test` 272 tests：271 PASS / 1 FAIL（`tests/unit/performance.test.ts` 的 `journalAppend1000Ms` 10637ms > 10000ms 本机时间抖动）；`tsc --noEmit` exit 0。此为本机旧基线，不作为 v3 验收。
 4. Clean clone 复跑：`npm ci --prefer-offline` 成功；`tsc --noEmit` exit 0；旧 `npm test` 272 tests，268 PASS / 1 FAIL（performance）/ 3 SKIP（2 个可选 pi-annotate sibling 的 annotate e2e + 1 个 H5-04 因 clean clone 未 build bundle 而 skip）。因此基线重建是**部分复现**，不是完全等价；`clean-clone-*` 已如实记录。
 5. R0 可行性结论：Pi 1.9.1 公开事件/Guard/settle/Plan/Gate lease/Runtime transport & discovery/trust & input provenance 均有实际 host 证据；未发现必须停止的能力接缝。R0 后按 R1→R2 继续，不得把旧 H7 PASS 当作 v3 证据。

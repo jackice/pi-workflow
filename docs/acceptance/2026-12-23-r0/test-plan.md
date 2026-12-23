@@ -43,7 +43,7 @@ npm run validate -- --phase production --manifest ./artifacts/manifest.json
 | T17 | `scripts/validate.mjs` preflight/candidate/production 负测 | R6 | 未实现（旧 validator 仅历史） |
 | T18 | 安装新包/role drift/旧生产回滚演练 | R6/R7 | 未实现；生产状态隔离已盘点（含 3 条 quarantine unknown） |
 | T19 | 冻结 packed 真实模型场景（授权前 faux） | R6 | 未实现 |
-| T20 | 独立 reviewer（设计/实现/安全/证据/最终包） | R6/R7 | R0 独立审查记录见 `review/`（待本轮复审更新） |
+| T20 | 独立 reviewer（设计/实现/安全/证据/最终包） | R6/R7 | R0 独立审查 READY 见 `review/r0-review.md` |
 
 ## R0 已落地命令
 

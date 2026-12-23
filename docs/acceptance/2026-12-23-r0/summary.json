@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "schema": "r0-summary@2",
-  "generatedAt": "2026-12-23T11:19:31.977Z",
+  "schema": "r0-summary@3",
+  "generatedAt": "2026-12-23T11:23:41.391Z",
   "baseCommit": "4c8d8139d0f7bfdf21992fd220c734b03a94a185",
   "plan": "dotfiles/docs/pi-workflow/pi-workflow-v3.0-design-implementation-plan.md",
-  "verdict": "R0 feasibility PASS; findings addressed; R1 implementation not started",
+  "verdict": "R0 READY (independent review READY); R1 implementation not started",
   "corePackages": [
     "@jackice/pi-workflow",
     "@jackice/pi-subagents",
@@ -35,7 +35,8 @@
     "cleanCloneNpmCi": true,
     "cleanCloneTscPass": true,
     "cleanCloneBaselineReproducedExactly": false,
-    "cleanCloneSkipBreakdownRecorded": true
+    "cleanCloneSkipBreakdownRecorded": true,
+    "independentReviewReady": true
   },
   "knownLimitations": [
     "clean clone old tests: 272 tests / 268 pass / 1 fail (performance timing) / 3 skipped (2 optional pi-annotate sibling + 1 H5-04 missing bundle)",
@@ -44,60 +45,72 @@
   ],
   "evidence": [
     {
-      "path": "baseline-tests.exit",
-      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
-    },
-    {
-      "path": "baseline-tests.txt",
-      "sha256": "c7b50c74a8e7db1488ff8a59e7c61d5a56cf5e0f686284d2c966176b6bc4845e"
-    },
-    {
-      "path": "baseline-tsc.exit",
-      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
-    },
-    {
-      "path": "baseline-tsc.txt",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "path": "clean-clone-npmci.txt",
-      "sha256": "d2e6db9047c7bf7a99d31487b3e1f3890e7cb66182fc5c9047af5287cf6834ac"
-    },
-    {
-      "path": "clean-clone-tests.exit",
-      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
-    },
-    {
-      "path": "clean-clone-tests.txt",
-      "sha256": "2e23488333c394ef2c5f3f258e132792e21eb3e1f5791c20d5a4e158f1b20b24"
-    },
-    {
-      "path": "clean-clone-tsc.exit",
-      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
-    },
-    {
-      "path": "clean-clone-tsc.txt",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "path": "inventory.json",
+      "sha256": "8a0bdf8c7f0e26be7504941775562fb35e25d4708508a847fc7cfd832ad1aeaf"
     },
     {
       "path": "contract-freeze.md",
-      "sha256": "26deaf8b7dd05473a89eead9154db1b8c97490d7b7607556a224859588e01232"
+      "sha256": "c41a077cb5befe6186374d9d4ca3ba313ced07b8e8df132d1a1c29039a5175f5"
     },
     {
-      "path": "inventory.json",
-      "sha256": "2f87ddfb36c071dc20d8c814c2018f3c79798de9360231551c2bb24c3d71b0b8"
+      "path": "README.md",
+      "sha256": "15abeedf3c56d6d4f21c99ca12be9e890dfedb2c69f93bedf3d2928fd2aa8673"
+    },
+    {
+      "path": "schema-freeze.md",
+      "sha256": "6a57d2dad6f77ed6d57be2d9c4f868b13a75d85d744fa7ecf2557f15ede125e4"
+    },
+    {
+      "path": "role-freeze.md",
+      "sha256": "d24df1dc912ff2b4d107885f2a9200c0deabe0a1fa9340e911472ed5e0d800d1"
+    },
+    {
+      "path": "test-plan.md",
+      "sha256": "9223b36ce3153ca36e918cc0a04f23b2a2b36a7921e7d4790afe98e63762fe33"
+    },
+    {
+      "path": "review-handoff.md",
+      "sha256": "c8ef419619124d3e20a293f8dff3692e522f1690f235d8e7a533b1cc204b171f"
+    },
+    {
+      "path": "review/r0-review.md",
+      "sha256": "beb68339dab02e9bca539b48ac205f8774ec20c6ad899992f79127cc33628d01"
     },
     {
       "path": "old-baseline-validator.json",
       "sha256": "8911e35c04ec572d7cdb30ca3e261f6378887b28372cc6c14ccb400e0c12f29c"
     },
     {
-      "path": "probes/gate-lease/result.json",
-      "sha256": "8690e16d415fad90eb1082b04ed515fc823c7164fe0963d8e98545b8c5b605bd"
+      "path": "baseline-tests.txt",
+      "sha256": "c7b50c74a8e7db1488ff8a59e7c61d5a56cf5e0f686284d2c966176b6bc4845e"
+    },
+    {
+      "path": "baseline-tests.exit",
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "baseline-tsc.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "baseline-tsc.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "red-schema-test.txt",
+      "sha256": "91fb92d5c785049652dab85b00613dbe713b1d4a2ff0b7a323b96b90f0cd905a"
+    },
+    {
+      "path": "red-schema-test.exit",
+      "sha256": "52884d44ada9e5862e11c0792f4b0ba6a2f7003433f1581d6fbec236f09a3bec"
     },
     {
       "path": "probes/host/summary.json",
       "sha256": "0cecc8c64f50f1e07749c51d6e3f138e4c23402f22ed413208ad4c1ded3fc155"
+    },
+    {
+      "path": "probes/gate-lease/result.json",
+      "sha256": "8690e16d415fad90eb1082b04ed515fc823c7164fe0963d8e98545b8c5b605bd"
     },
     {
       "path": "probes/runtime/result.json",
@@ -105,35 +118,27 @@
     },
     {
       "path": "probes/trust/result.json",
-      "sha256": "f5538c636d6fabc3a34f89f89e151093e58bfc74214d707fd6eeac0d9f06873e"
+      "sha256": "e78a17df3e3566756445238beaa4fd935953b81dcfaf23e1dc388eb7ef90329d"
     },
     {
-      "path": "README.md",
-      "sha256": "cde7b69130b0e9b28943c4965863fee0dee102e4c6348b34f6702c2d06337896"
+      "path": "clean-clone-npmci.txt",
+      "sha256": "d2e6db9047c7bf7a99d31487b3e1f3890e7cb66182fc5c9047af5287cf6834ac"
     },
     {
-      "path": "red-schema-test.exit",
-      "sha256": "52884d44ada9e5862e11c0792f4b0ba6a2f7003433f1581d6fbec236f09a3bec"
+      "path": "clean-clone-tests.txt",
+      "sha256": "2e23488333c394ef2c5f3f258e132792e21eb3e1f5791c20d5a4e158f1b20b24"
     },
     {
-      "path": "red-schema-test.txt",
-      "sha256": "91fb92d5c785049652dab85b00613dbe713b1d4a2ff0b7a323b96b90f0cd905a"
+      "path": "clean-clone-tests.exit",
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
     },
     {
-      "path": "review-handoff.md",
-      "sha256": "c8ef419619124d3e20a293f8dff3692e522f1690f235d8e7a533b1cc204b171f"
+      "path": "clean-clone-tsc.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": "role-freeze.md",
-      "sha256": "d24df1dc912ff2b4d107885f2a9200c0deabe0a1fa9340e911472ed5e0d800d1"
-    },
-    {
-      "path": "schema-freeze.md",
-      "sha256": "6a57d2dad6f77ed6d57be2d9c4f868b13a75d85d744fa7ecf2557f15ede125e4"
-    },
-    {
-      "path": "test-plan.md",
-      "sha256": "eb4a3e2fbfc1bebaf1441fb17a6cf2cd7ff9e9230d4dddf8f3314959f6ba301c"
+      "path": "clean-clone-tsc.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
     }
   ]
 }

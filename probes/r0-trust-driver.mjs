@@ -24,7 +24,7 @@ export default async function r0TrustDriver(pi) {
     result.checks.rpcInput = sources.has('rpc');
     result.checks.extensionInput = sources.has('extension');
     result.allPassed = Object.values(result.checks).every(Boolean);
-    if (resultFile && result.checks.trustedObservation && (result.checks.rpcInput || result.checks.extensionInput)) writeFileSync(resultFile, `${JSON.stringify(result, null, 2)}\n`);
+    if (resultFile && result.checks.trustedObservation && result.checks.rpcInput && result.checks.extensionInput) writeFileSync(resultFile, `${JSON.stringify(result, null, 2)}\n`);
   };
   pi.on('session_start', (_event, ctx) => {
     result.trusted = typeof ctx?.isProjectTrusted === 'function' ? ctx.isProjectTrusted() : null;

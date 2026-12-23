@@ -3,7 +3,7 @@
 - Branch: `v3-refactor`
 - Design baseline: `dotfiles/docs/pi-workflow/pi-workflow-v3.0-design-implementation-plan.md`
 - Base commit: `4c8d8139d0f7bfdf21992fd220c734b03a94a185`
-- Status: R0 evidence complete; independent review pending final recheck. R1 is not implemented yet.
+- Status: R0 independent review READY (see `review/r0-review.md`). R1 is not implemented yet.
 
 ## Deliverables
 
@@ -15,6 +15,7 @@
 | `role-freeze.md` | Frozen Role/Agent/Skill ownership, binding fields, default role IDs and current availability gaps |
 | `test-plan.md` | Long-term T01–T20 test mapping and reproducible command registry |
 | `review-handoff.md` | Independent review handoff package |
+| `review/r0-review.md` | Independent R0 review report (READY for R0 only) |
 | `probes/host/` | 16 real Pi 1.9.1 host feasibility scenarios (16/16 OK; guard scenario covers write/bash/h0_probe only, full edit/task/debug/unknown tracked for R1) |
 | `probes/gate-lease/` | Real packed Gate 0.2.3 + RPC quiescence lease probe (7/7) |
 | `probes/runtime/` | Actual pi-subagents bundle v2 event channel hello/listAgents/owner + admission negative checks (8/8) |

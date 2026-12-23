@@ -6,7 +6,7 @@ This branch is implementing the v3.0 workflow architecture described in:
 
 ## Status
 
-- Current phase: **R0 complete (baseline, feasibility, frozen contracts); R1 not started**
+- Current phase: **R0 complete; independent R0 review READY (`docs/acceptance/2026-12-23-r0/review/r0-review.md`); R1 not started**
 - Branch: `v3-refactor`
 - Production is frozen; no production install or npm publish is authorized by this branch work.
 - Legacy v2 Playbook/TS-default implementation is still present and will be removed in R1–R5. Old H7 evidence is historical only and is not v3 candidate evidence.
