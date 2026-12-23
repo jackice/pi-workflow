@@ -72,3 +72,11 @@
 - Packed trust/root and Auto/defaultDirectId: explicitly frozen as R1 e2e-only non-claims (not packed); guest trust/root e2e covers revocation/root switch/opt-in revoke; defaultDirectId/Auto covered by e2e.
 - Docs/evidence: review-handoff/README stale conflicts fixed; archive manifest with 141 file SHA-256s written to `archive-manifest.json`.
 - Verification: 20/20 tests pass; tsc 0; packed probes allPassed=true.
+
+
+## Fifth pass (final delta findings)
+
+- Direct overrides of published managed IDs rejected (`feature`, `bug-fix`, etc.); invalid Chat Direct shapes rejected; tests added.
+- Duplicate input no longer clears active valid request; tests for duplicate before first start and duplicate old while newer active added.
+- Folded YAML `>`/`>-` blank-line/chomping semantics corrected with exact equality tests.
+- Evidence refreshed: 22/22 tests pass; tsc 0; packed probes allPassed=true; self-contained relative archive path in manifest.

@@ -14,7 +14,7 @@ Status: **in progress — delta review fixes applied; R1 Exit re-review pending.
 
 | Evidence | Result |
 |---|---|
-| `contract-tests.txt` / `all-tests.txt` | `npm test`-equivalent v3 contract/e2e/catalog suite: **20/20 pass** |
+| `contract-tests.txt` / `all-tests.txt` | `npm test`-equivalent v3 contract/e2e/catalog suite: **22/22 pass** |
 | `typecheck.txt` / `typecheck.exit` | `tsc --noEmit` exit 0 |
 | `probes/packed-host/result.json` | allPassed=true: Chat injection; write/edit/bash/task/debug/unknown blocked; user_bash blocked enabled, native after off, blocked after on; Plan unavailable; pin/status |
 | `probes/selection/result.json` | allPassed=true: custom `translate` single-use use, pinned custom turn, unpin returns Chat; guard holds |

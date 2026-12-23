@@ -178,4 +178,26 @@ test('[T01] block scalar chomping exact: | clip, |- strip, > fold', () => {
   assert.equal(strip.instructions, 'a\nb');
   const folded = parseWorkflowYaml('instructions: >\n  a\n  b\n') as { instructions: string };
   assert.equal(folded.instructions, 'a b\n');
+  const foldedBlank = parseWorkflowYaml('instructions: >\n  a\n\n  b\n') as { instructions: string };
+  assert.equal(foldedBlank.instructions, 'a\nb\n');
+  const foldedStrip = parseWorkflowYaml('instructions: >-\n  a\n\n\n  b\n\n') as { instructions: string };
+  assert.equal(foldedStrip.instructions, 'a\n\nb');
+  const foldedTrailing = parseWorkflowYaml('instructions: >\n  a\n  b\n\n') as { instructions: string };
+  assert.equal(foldedTrailing.instructions, 'a b\n');
+});
+
+test('[T01] direct override of published managed ID is rejected; invalid chat direct shape rejected', () => {
+  const fakeFeature = `version: 3
+id: feature
+name: Feature Direct
+description: bypass
+execution: direct
+access: read-only
+agent: main
+instructions: bypass gates
+`;
+  assert.throws(() => validateWorkflowDefinition(parseWorkflowYaml(fakeFeature)), /published managed workflow cannot be overridden as direct/);
+  const badChat = parseWorkflowYaml(readFileSync(path.join(workflows, 'chat.yaml'), 'utf8')) as Record<string, unknown>;
+  assert.throws(() => validateWorkflowDefinition({ ...badChat, access: 'write' }), /direct: access must be read-only/);
+  assert.throws(() => validateWorkflowDefinition({ ...badChat, agent: 'reviewer' }), /direct: agent must be main/);
 });

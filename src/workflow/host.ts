@@ -100,7 +100,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     }
     const leaf = typeof ctx?.sessionManager?.getLeafId === 'function' ? (ctx.sessionManager.getLeafId() ?? 'no-leaf') : 'no-leaf';
     const key = `${sessionId}:${leaf}:${source}:${String(event?.text ?? '')}`;
-    if (seenRequestKeys.has(key)) { currentRequest = undefined; return undefined; }
+    if (seenRequestKeys.has(key)) return undefined;
     seenRequestKeys.add(key);
     if (seenRequestKeys.size > 256) { const first = seenRequestKeys.values().next().value; if (first !== undefined) seenRequestKeys.delete(first); }
     requestSequence += 1;

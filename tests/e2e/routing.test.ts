@@ -80,3 +80,16 @@ test('[T03] duplicate/queued same request is deduped; system-like extension/stee
   host.input('rpc', 'next', undefined, true);
   assert.ok(String(host.before().systemPrompt).includes('TRANSLATE_CUSTOM_8421'));
 });
+
+test('[T03/V18] duplicate input does not clear active valid request (before first start and old duplicate while newer active)', async () => {
+  const host = makeTestHost();
+  host.start(true);
+  host.input('rpc', 'one', undefined, true, 'leaf-0');
+  host.input('rpc', 'one', undefined, true, 'leaf-0');
+  const first = host.before();
+  assert.ok(String(first.systemPrompt).includes('直接回答用户'));
+  host.input('rpc', 'two');
+  host.input('rpc', 'one', undefined, true, 'leaf-0');
+  const second = host.before();
+  assert.ok(String(second.systemPrompt).includes('直接回答用户'));
+});

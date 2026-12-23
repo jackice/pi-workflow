@@ -309,6 +309,7 @@ export function validateWorkflowDefinition(input: unknown): WorkflowDefinition {
     if (input.access !== 'read-only') fail('direct: access must be read-only');
     if (input.agent !== 'main') fail('direct: agent must be main');
     const id = text(input.id, 'id'); if (!ID.test(id)) fail('direct: id must be lowercase kebab-case');
+    if (PUBLISHED_SHAPES[id] !== undefined) fail(`${id}: published managed workflow cannot be overridden as direct`);
     const name = text(input.name, 'name'); const description = text(input.description, 'description');
     const instructions = text(input.instructions, 'instructions');
     return { version: 3, id, name, description, execution: 'direct', access: 'read-only', agent: 'main', instructions };

@@ -225,15 +225,16 @@ class Parser {
     while (collected.length > 0 && collected.at(-1) === '') collected.pop();
     let value: string;
     if (folded) {
-      const out: string[] = [];
-      let paragraph: string[] = [];
-      const flush = () => { if (paragraph.length > 0) { out.push(paragraph.join(' ')); paragraph = []; } };
+      value = '';
+      let pendingBlank = 0;
+      let hasLine = false;
       for (const line of collected) {
-        if (line === '') { flush(); out.push(''); }
-        else paragraph.push(line);
+        if (line === '') { pendingBlank += 1; continue; }
+        if (!hasLine) { value = `${'\n'.repeat(pendingBlank)}${line}`; hasLine = true; }
+        else if (pendingBlank > 0) value += `${'\n'.repeat(pendingBlank)}${line}`;
+        else value += ` ${line}`;
+        pendingBlank = 0;
       }
-      flush();
-      value = out.join('\n');
     } else {
       value = collected.join('\n');
     }

@@ -1,28 +1,30 @@
-✔ [T15] production entry graph does not import legacy Playbook/old registry modules (0.479791ms)
-✔ [T01] eight canonical v3 YAML files parse and validate with full applicable variants (6.092375ms)
-✔ [T01] strict schema rejects version 999, unknown keys, missing variants, and malicious stage fields (0.786875ms)
-✔ [T02] registry layers: project overrides by ID, bad high layer isolates known ID, trust ignored (11.120167ms)
-✔ [T01] loader rejects oversize, invalid encoding, and symlink sources (1.091625ms)
-✔ [T01/T02] unknown-identity bad YAML in highest layer blocks lower selectable definitions (1.844ms)
-✔ [T01] budget whitelist, write-document targets, filtered references, and final-review target rules (0.869542ms)
-✔ [T01] built-in published requirements cannot be dropped by full-ID override (0.500583ms)
-✔ [T01] block scalar preserves blank lines, # lines, tabs and anchor-like text (0.091458ms)
-✔ [T01] block scalar chomping exact: | clip, |- strip, > fold (0.07025ms)
-✔ [T04] Direct/idle guard blocks side effects, off restores native, custom message does not inject (16.051917ms)
-✔ [T04] Plan command goal path is explicitly unavailable without starting a run (4.17275ms)
-✔ [T04] same-batch workflow select barrier blocks both sibling orders via message_end preflight (6.646583ms)
-✔ [T02/T04] project workflow override requires trust + opt-in and reload re-reads settings (25.606625ms)
-✔ [T03] custom direct use/pin/defaultDirectId and Auto select proposal are one-request scoped (18.435791ms)
-✔ [T03] defaultDirectId settings selects custom direct by default (4.467583ms)
-✔ [T03/T18] extension input clears stale request; steer/followUp do not create/inject new requests (4.417833ms)
-✔ [T03] duplicate/queued same request is deduped; system-like extension/steer cannot authorize (3.49975ms)
-✔ [T01] bundled catalog contains eight v3 workflows with all variants (4.951458ms)
-✔ [T01] canonical v3 workflows parse through the strict loader (2.589875ms)
-ℹ tests 20
+✔ [T15] production entry graph does not import legacy Playbook/old registry modules (0.445958ms)
+✔ [T01] eight canonical v3 YAML files parse and validate with full applicable variants (7.342459ms)
+✔ [T01] strict schema rejects version 999, unknown keys, missing variants, and malicious stage fields (1.204459ms)
+✔ [T02] registry layers: project overrides by ID, bad high layer isolates known ID, trust ignored (11.746292ms)
+✔ [T01] loader rejects oversize, invalid encoding, and symlink sources (0.910375ms)
+✔ [T01/T02] unknown-identity bad YAML in highest layer blocks lower selectable definitions (1.978042ms)
+✔ [T01] budget whitelist, write-document targets, filtered references, and final-review target rules (1.068375ms)
+✔ [T01] built-in published requirements cannot be dropped by full-ID override (0.752125ms)
+✔ [T01] block scalar preserves blank lines, # lines, tabs and anchor-like text (0.117042ms)
+✔ [T01] block scalar chomping exact: | clip, |- strip, > fold (0.133ms)
+✔ [T01] direct override of published managed ID is rejected; invalid chat direct shape rejected (0.329917ms)
+✔ [T04] Direct/idle guard blocks side effects, off restores native, custom message does not inject (17.189333ms)
+✔ [T04] Plan command goal path is explicitly unavailable without starting a run (4.041417ms)
+✔ [T04] same-batch workflow select barrier blocks both sibling orders via message_end preflight (7.055792ms)
+✔ [T02/T04] project workflow override requires trust + opt-in and reload re-reads settings (25.114166ms)
+✔ [T03] custom direct use/pin/defaultDirectId and Auto select proposal are one-request scoped (16.131042ms)
+✔ [T03] defaultDirectId settings selects custom direct by default (5.287292ms)
+✔ [T03/T18] extension input clears stale request; steer/followUp do not create/inject new requests (4.475458ms)
+✔ [T03] duplicate/queued same request is deduped; system-like extension/steer cannot authorize (3.267958ms)
+✔ [T03/V18] duplicate input does not clear active valid request (before first start and old duplicate while newer active) (3.165209ms)
+✔ [T01] bundled catalog contains eight v3 workflows with all variants (4.812083ms)
+✔ [T01] canonical v3 workflows parse through the strict loader (1.691625ms)
+ℹ tests 22
 ℹ suites 0
-ℹ pass 20
+ℹ pass 22
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 105.286042
+ℹ duration_ms 108.573958
