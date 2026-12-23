@@ -99,3 +99,10 @@
 复验：`node --test --test-concurrency=1 tests/unit/*.test.ts tests/contracts/*.test.ts` 269/269 PASS；`tsc --noEmit` EXIT 0；pi-subagents `tsc` 0，facade 19/19 PASS。
 
 - R-IMPL-11（补充）：candidateBinding 仅在 loaded workflow 存在时声明 workflowLoaded=true（显式 false 可覆盖）；H7-01 preflight 已用新候选重跑通过。
+
+## 2026-12-23 最终候选 fd1e9ea 全量重跑
+
+- 候选 `fd1e9ea309d633e4dad7faf82a392fcc782d9645` 重新冻结（sourceDirty=false，fixtures=114），workflow tarball `1f1d4ceafe6e68c48e5013ebcb1d417e061ac5f2b871b11f4be006832a6bb3bf` / bundle `906f9768dbe822c967f120711a3047dc5f6142ae02030c6364e9b615ac8ddc13`。
+- H2/H4/H5/H6 刷新证据实际重跑并绑定最终候选；H5 long-300 通过；H6 offline-close 7/3/3 夹具通过；H7-02 全部真实模型/宿主/专项证据在最终候选重跑并绑定。
+- workflow tests 269/269 PASS；subagents tests 589/589 PASS；workflow/subagents tsc exit 0；H7-01 preflight architecture/performance PASS；candidate validator 110 PASS / 0 FAIL / 3 NOT_RUN（H7-03/A32/V24 待独立复审）。
+- C-16/C-17 仍为 P2 open；未在本表自行关闭独立复审发现，等待四路 Reviewer 复核。

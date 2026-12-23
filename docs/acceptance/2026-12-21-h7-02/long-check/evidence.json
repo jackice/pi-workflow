@@ -1,39 +1,39 @@
 {
   "binding": {
-    "candidateHead": "0e0d130e3d11b9a63ee8db5b19617d163f8032a5",
-    "workflowTarballSha256": "bf0ba630515a78215a02532be8deb9b1518f1c02a37c190d02c47b41905a7ac3",
-    "workflowBundleSha256": "54d4e8d54f7e13da4dbe95513047261a62af9562443b9d04147de8c7fa138658",
+    "candidateHead": "fd1e9ea309d633e4dad7faf82a392fcc782d9645",
+    "workflowTarballSha256": "1f1d4ceafe6e68c48e5013ebcb1d417e061ac5f2b871b11f4be006832a6bb3bf",
+    "workflowBundleSha256": "906f9768dbe822c967f120711a3047dc5f6142ae02030c6364e9b615ac8ddc13",
     "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true,
-    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-IxQRvT/workflow/package/bundle/index.js",
-    "loadedWorkflowBundleSha256": "54d4e8d54f7e13da4dbe95513047261a62af9562443b9d04147de8c7fa138658",
-    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-IxQRvT/subagents/package/bundle/index.js",
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-A1WAWj/workflow/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "906f9768dbe822c967f120711a3047dc5f6142ae02030c6364e9b615ac8ddc13",
+    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-A1WAWj/subagents/package/bundle/index.js",
     "loadedSubagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
-    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-IxQRvT/gate/package/index.ts",
+    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-A1WAWj/gate/package/index.ts",
     "loadedGateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
-  "generatedAt": "2026-12-23T00:47:04.447Z",
+  "generatedAt": "2026-12-23T02:06:17.702Z",
   "timing": {
-    "startedAt": 1797986502874,
-    "endedAt": 1797986824447,
-    "wallMs": 321573,
-    "checkMs": 305124
+    "startedAt": 1797991254440,
+    "endedAt": 1797991577702,
+    "wallMs": 323262,
+    "checkMs": 305036
   },
   "usage": {
-    "input": 3672,
-    "output": 968,
-    "cacheRead": 11392,
+    "input": 3417,
+    "output": 991,
+    "cacheRead": 12032,
     "cacheWrite": 0,
-    "totalTokens": 16032,
+    "totalTokens": 16440,
     "cost": 0
   },
   "slo": {
     "minCheckMs": 300000,
-    "checkMs": 305124,
+    "checkMs": 305036,
     "checkPassed": true,
-    "wallMs": 321573,
-    "usageTotalTokens": 16032,
+    "wallMs": 323262,
+    "usageTotalTokens": 16440,
     "usageRecorded": true
   },
   "checks": {
@@ -46,16 +46,16 @@
   },
   "allPassed": true,
   "checkRecord": {
-    "id": "5ef1f9d7-f922-4a0f-a20a-da902ea1f683",
+    "id": "205ee3ef-73f3-42d8-a461-02104d11b0a8",
     "checkId": "writing-check",
     "argv": [
       "/Users/jackice/.local/share/mise/installs/node/25/bin/node",
       "-e",
       "setTimeout(() => process.exit(0), 305000)"
     ],
-    "cwd": "/private/tmp/h7-managed-write-93657-1797986502874/project",
-    "startedAt": 1797986519047,
-    "endedAt": 1797986824171,
+    "cwd": "/private/tmp/h7-managed-write-53929-1797991254440/project",
+    "startedAt": 1797991272526,
+    "endedAt": 1797991577562,
     "exitCode": 0,
     "signal": null,
     "timedOut": false,
@@ -81,25 +81,25 @@
       "dispatchInputs": []
     },
     "accessBinding": {
-      "leaseRef": "7cf82f39-828f-4a5b-a61a-3c334c8c61c7",
+      "leaseRef": "d39c57a0-8f50-4617-b66f-a4803c039018",
       "mode": "inline-collaboration",
       "ownerRef": "h7-managed-writing",
       "releaseConfirmed": true,
-      "pendingId": "c80555c9-7528-4c2f-8156-d47afa502778",
-      "requestId": "8fb8c952-3427-4fda-abfc-718b5b9b7725",
-      "checkExecutionId": "af629915-f053-4d8d-9626-9c7e1f086344",
+      "pendingId": "257f1331-6812-4958-8e35-82339341f8f2",
+      "requestId": "2786b951-9c62-4191-b8f8-ac226b7f3d18",
+      "checkExecutionId": "9a9a8fb7-640d-4528-b9d2-8176ed8c3c45",
       "operationIds": {
-        "acquire": "277b2252-21e0-4b4a-b991-a658645b3166",
-        "spawn": "3547fb09-f70f-412a-9b52-7694a4f3df54",
-        "release": "3d4e745d-87d2-4d10-9a0d-7f15a860a88e"
+        "acquire": "5a45b03a-592f-4b93-87fa-5aaf4c5ece6d",
+        "spawn": "5aae741f-ce55-495f-8d24-7353861fc6b3",
+        "release": "e99c5134-ff95-492b-9577-182f2adf3202"
       },
-      "authorizationRef": "dcc4a636cc1357aa1d6443906726de97c35f01f109248282c70cdb7d0ed7e56b",
-      "executionIdentityDigest": "40314eb7fcc5ee74436dab9cb518d23892da75aa791e857c3e2ac539cb29fa89",
+      "authorizationRef": "2241793a76c7f04b2fae54269b203a2bd31b9a88c0b58791d32d660457bd0ff0",
+      "executionIdentityDigest": "91235c697d50562e416745461fac03ab09291ea3c3d0bc92c047fc59f572b5d1",
       "controllerGeneration": 1,
       "leaseGeneration": 1,
-      "canonicalRoot": "/private/tmp/h7-managed-write-93657-1797986502874/project",
-      "canonicalCwd": "/private/tmp/h7-managed-write-93657-1797986502874/project"
+      "canonicalRoot": "/private/tmp/h7-managed-write-53929-1797991254440/project",
+      "canonicalCwd": "/private/tmp/h7-managed-write-53929-1797991254440/project"
     },
-    "deliverableDigest": "686e6ef636a971ebeea8e620f6f01154e8924d6cbe95dc5e96c7148677e37ae4"
+    "deliverableDigest": "eff7bf0f6fdfd516580d3cb9d06b799e65446db71cf8581ad792bcb7b26e2dfc"
   }
 }

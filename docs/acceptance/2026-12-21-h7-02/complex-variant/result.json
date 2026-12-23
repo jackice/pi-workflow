@@ -1,23 +1,29 @@
 {
   "version": 1,
   "schema": "h7-complex-variant@1",
-  "generatedAt": "2026-12-22T02:57:21.320Z",
+  "generatedAt": "2026-12-23T01:54:03.159Z",
   "binding": {
-    "candidateHead": "64d757fba408101fb391e7d41e79d92023d90e42",
-    "workflowTarballSha256": "5262563674f9db1138310f1479e629881d6b6ca1406ca974871cc798f04d9209",
-    "workflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e",
-    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "candidateHead": "fd1e9ea309d633e4dad7faf82a392fcc782d9645",
+    "workflowTarballSha256": "1f1d4ceafe6e68c48e5013ebcb1d417e061ac5f2b871b11f4be006832a6bb3bf",
+    "workflowBundleSha256": "906f9768dbe822c967f120711a3047dc5f6142ae02030c6364e9b615ac8ddc13",
+    "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
-    "workflowLoaded": true
+    "workflowLoaded": true,
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-complex-r9Pf02/workflow/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "906f9768dbe822c967f120711a3047dc5f6142ae02030c6364e9b615ac8ddc13",
+    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-complex-r9Pf02/subagents/package/bundle/index.js",
+    "loadedSubagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
+    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-complex-r9Pf02/gate/package/index.ts",
+    "loadedGateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
-  "runId": "888d1bac-2321-483b-9385-abad03abf7a8",
+  "runId": "e684b132-4ba7-4294-8c39-4fe9e6b67448",
   "playbookId": "feature-complex",
   "risk": "complex",
   "stageId": "discover",
   "artifacts": [
     {
       "path": "events.jsonl",
-      "sha256": "26ac7982272ca93c6f5a11c554b54011031697dd8266371639a6f62f941920c9"
+      "sha256": "62face27cb3587f5eda1c5df3436e936ad877a64d8841a305bddfa61d694325b"
     }
   ],
   "checks": {
@@ -29,5 +35,5 @@
     "sddRunBlockedAtDiscover": true
   },
   "allPassed": true,
-  "stderr": "Warning: No project session found with id 'h7-complex'; creating a new session with that id.\nPreparing worktree (detached HEAD 31ba6b4)\n"
+  "stderr": "Warning: No project session found with id 'h7-complex'; creating a new session with that id.\nPreparing worktree (detached HEAD 2b2348b)\n"
 }

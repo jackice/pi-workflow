@@ -1,3 +1,5 @@
+> 历史收敛复审交接（64d757f 时期）；最终候选 H7-03 复审以 `docs/acceptance/2026-12-21-h7-03/review-handoff.md` 为准。
+
 # H7 收敛 Exit 独立复审交接包（2026-12-21）
 
 ## Review Handoff

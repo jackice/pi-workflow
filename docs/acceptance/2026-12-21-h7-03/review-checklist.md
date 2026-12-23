@@ -1,11 +1,14 @@
-# H7-03 最终候选审查清单（64d757f）
+# H7-03 最终候选审查清单（fd1e9ea）
 
-- 候选：`64d757fba408101fb391e7d41e79d92023d90e42`
-- workflow tarball：`5262563674f9db1138310f1479e629881d6b6ca1406ca974871cc798f04d9209`
-- workflow bundle：`f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e`
-- 风险领域：scope/审批/写入口、Gate lease/claim、fresh reviewer、final review/snapshot、managed check/finalize 恢复、Red rebuild、check manifest、内部 Task 预算、证据冻结与候选绑定。
+- 候选：`fd1e9ea309d633e4dad7faf82a392fcc782d9645`
+- workflow tarball：`1f1d4ceafe6e68c48e5013ebcb1d417e061ac5f2b871b11f4be006832a6bb3bf`（`jackice-pi-workflow-0.2.0.tgz`）
+- workflow bundle：`906f9768dbe822c967f120711a3047dc5f6142ae02030c6364e9b615ac8ddc13`
+- subagents tarball：`2f0c845d1213552a4673669ca65f94320f74c0bc8ff5c88587770e9f464c1f12`（`jackice-pi-subagents-0.3.15.tgz`）
+- gate tarball：`a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d`（`jackice-pi-approval-gate-0.2.3.tgz`）
+- session-todo tarball：`82b59e0e4005d4f4119328185f9d57b35d065cf052f912c0896d8ccf7685401d`（`jackice-pi-session-todo-0.1.4.tgz`）
+- 风险领域：scope/审批/写入口、Gate lease/claim、fresh reviewer、final review/snapshot、managed check/finalize 恢复、Red rebuild、check manifest、内部 Task 预算、证据冻结/候选绑定、V11 低风险 autoInline。
 - 对应验收：A01–A36、HC01–HC10、ARC01–ARC25、UI01–UI15、V01–V24、H7-01/H7-02/H7-03/A32/V24。
 - 支持边界：H7-04 production 保持 NOT_RUN；不修改生产安装/发布/推送。
-- 缺陷台账：`docs/acceptance/2026-12-21-h7-convergence/defects.md`（含 C-01..C-17、R-SPEC-01..09）。
+- 缺陷台账：`docs/acceptance/2026-12-21-h7-convergence/defects.md`（C-01..C-17、R-SEC/R-IMPL/R-SPEC/R-EV 记录）。
 - 已批准延期项：无。
-- 登记时间：2026-12-22 13:21（本地）；该清单为首轮 H7-01 预检（04:43Z）之后的补救补登记，已在 2026-12-22T07:06Z 重新执行 H7-01 预检（tests/tsc/performance/architecture）并刷新 `preflight/h7-01-binding.json`，最终独立复审需基于重新预检后的证据。
+- 说明：本清单在 fd1e9ea 冻结后更新；H7-01 预检已在最终候选上重新执行并刷新 `preflight/h7-01-binding.json`。

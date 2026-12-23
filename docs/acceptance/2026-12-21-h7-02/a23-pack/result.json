@@ -1,34 +1,40 @@
 {
   "version": 1,
   "schema": "h9-convergence-packed-e2e@1",
-  "generatedAt": "2026-12-22T04:30:09.134Z",
+  "generatedAt": "2026-12-23T01:52:24.607Z",
   "binding": {
-    "candidateHead": "64d757fba408101fb391e7d41e79d92023d90e42",
-    "workflowTarballSha256": "5262563674f9db1138310f1479e629881d6b6ca1406ca974871cc798f04d9209",
-    "workflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e",
-    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "candidateHead": "fd1e9ea309d633e4dad7faf82a392fcc782d9645",
+    "workflowTarballSha256": "1f1d4ceafe6e68c48e5013ebcb1d417e061ac5f2b871b11f4be006832a6bb3bf",
+    "workflowBundleSha256": "906f9768dbe822c967f120711a3047dc5f6142ae02030c6364e9b615ac8ddc13",
+    "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
-    "workflowLoaded": true
+    "workflowLoaded": true,
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-U3Yx9Z/workflow/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "906f9768dbe822c967f120711a3047dc5f6142ae02030c6364e9b615ac8ddc13",
+    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-U3Yx9Z/subagents/package/bundle/index.js",
+    "loadedSubagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
+    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-U3Yx9Z/gate/package/index.ts",
+    "loadedGateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
-  "sourceCommit": "64d757fba408101fb391e7d41e79d92023d90e42",
+  "sourceCommit": "fd1e9ea309d633e4dad7faf82a392fcc782d9645",
   "sourceDirty": false,
   "bundles": {
     "workflow": {
       "tarball": "jackice-pi-workflow-0.2.0.tgz",
-      "tarballSha256": "5262563674f9db1138310f1479e629881d6b6ca1406ca974871cc798f04d9209",
-      "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-packages-EOrreC/workflow-extract/package/bundle/index.js",
-      "sha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e"
+      "tarballSha256": "1f1d4ceafe6e68c48e5013ebcb1d417e061ac5f2b871b11f4be006832a6bb3bf",
+      "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-U3Yx9Z/workflow/package/bundle/index.js",
+      "sha256": "906f9768dbe822c967f120711a3047dc5f6142ae02030c6364e9b615ac8ddc13"
     },
     "subagents": {
       "tarball": "jackice-pi-subagents-0.3.15.tgz",
-      "tarballSha256": "e579fef2931b266e18ea33e68136bb8ee4b3893886b40c0d1e8f7afe43ada27c",
-      "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-packages-EOrreC/subagents-extract/package/bundle/index.js",
-      "sha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75"
+      "tarballSha256": "2f0c845d1213552a4673669ca65f94320f74c0bc8ff5c88587770e9f464c1f12",
+      "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-U3Yx9Z/subagents/package/bundle/index.js",
+      "sha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18"
     },
     "gate": {
       "tarball": "jackice-pi-approval-gate-0.2.3.tgz",
       "tarballSha256": "a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d",
-      "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-packages-EOrreC/gate-extract/package/index.ts",
+      "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-U3Yx9Z/gate/package/index.ts",
       "sha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
     }
   },
@@ -49,7 +55,7 @@
           "status": "ready"
         }
       ],
-      "runId": "d78b701c-99ed-4493-9699-fd5168586952",
+      "runId": "b55fbb75-73dd-42ef-a482-a80daba2aff0",
       "playbookId": "feature-standard",
       "risk": "standard",
       "files": {
@@ -65,7 +71,7 @@
       "reviewPasses": 2,
       "reviewRepairObserved": true,
       "passed": true,
-      "artifactDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-agent-standard-4Y4AmP"
+      "artifactDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-agent-standard-AUPKdz"
     },
     {
       "name": "complex",
@@ -92,7 +98,7 @@
           "status": "running"
         }
       ],
-      "runId": "71461b5f-ba54-4c36-8d1c-b879a80bbd0b",
+      "runId": "96fad1b2-ded3-4601-9474-2ac89f459a68",
       "playbookId": "feature-complex",
       "risk": "complex",
       "files": {
@@ -108,7 +114,7 @@
       "reviewPasses": 7,
       "reviewRepairObserved": false,
       "passed": true,
-      "artifactDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-agent-complex-MsVaIh"
+      "artifactDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h9-agent-complex-lWUbyI"
     }
   ],
   "allPassed": true

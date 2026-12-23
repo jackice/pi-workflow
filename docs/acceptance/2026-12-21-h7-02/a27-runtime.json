@@ -1,43 +1,43 @@
 {
   "version": 1,
   "schema": "h7-a27-runtime@1",
-  "generatedAt": "2026-12-22T14:55:04.086Z",
+  "generatedAt": "2026-12-23T01:56:37.359Z",
   "binding": {
-    "candidateHead": "0e0d130e3d11b9a63ee8db5b19617d163f8032a5",
-    "workflowTarballSha256": "bf0ba630515a78215a02532be8deb9b1518f1c02a37c190d02c47b41905a7ac3",
-    "workflowBundleSha256": "54d4e8d54f7e13da4dbe95513047261a62af9562443b9d04147de8c7fa138658",
+    "candidateHead": "fd1e9ea309d633e4dad7faf82a392fcc782d9645",
+    "workflowTarballSha256": "1f1d4ceafe6e68c48e5013ebcb1d417e061ac5f2b871b11f4be006832a6bb3bf",
+    "workflowBundleSha256": "906f9768dbe822c967f120711a3047dc5f6142ae02030c6364e9b615ac8ddc13",
     "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true,
-    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-v72Mw1/workflow/package/bundle/index.js",
-    "loadedWorkflowBundleSha256": "54d4e8d54f7e13da4dbe95513047261a62af9562443b9d04147de8c7fa138658",
-    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-v72Mw1/subagents/package/bundle/index.js",
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-tJTfff/workflow/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "906f9768dbe822c967f120711a3047dc5f6142ae02030c6364e9b615ac8ddc13",
+    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-tJTfff/subagents/package/bundle/index.js",
     "loadedSubagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
-    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-v72Mw1/gate/package/index.ts",
+    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-tJTfff/gate/package/index.ts",
     "loadedGateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
   "baseline": {
     "name": "H0 @jackice/pi-subagents 0.2.2",
     "commit": "0612282a7f5bca919af2f96ac4ba226ef1490f87",
     "path": "/Users/jackice/dev/src/github.com/jackice/.h7-runtime-baseline-022",
-    "readyMedianMs": 420.6827090000006,
-    "readyP95Ms": 450.34125000000495,
+    "readyMedianMs": 401.87512499999866,
+    "readyP95Ms": 459.1188750000001,
     "rss": {
       "samples": [
-        188743680,
-        188825600,
-        193101824,
-        199442432,
-        192954368,
-        193003520,
-        196935680,
-        202375168,
-        202375168,
-        202375168
+        189857792,
+        189890560,
+        193642496,
+        200654848,
+        200654848,
+        200654848,
+        203374592,
+        203161600,
+        203161600,
+        203177984
       ],
-      "p50": 193101824,
-      "p95": 202375168,
-      "max": 202375168
+      "p50": 200654848,
+      "p95": 203374592,
+      "max": 203374592
     },
     "leasesAfter5s": 0,
     "handles": [
@@ -46,34 +46,34 @@
       "PipeWrap"
     ],
     "process": {
-      "realSec": 72.87,
-      "userSec": 41.21,
-      "sysSec": 10.27,
-      "maxRssBytes": 203358208
+      "realSec": 69.02,
+      "userSec": 41.52,
+      "sysSec": 10.15,
+      "maxRssBytes": 206372864
     }
   },
   "current": {
     "name": "candidate @jackice/pi-subagents",
     "commit": "e3ab22cf6c714656218dd17cf10f200976b5dfc2",
     "path": "/Users/jackice/dev/src/github.com/jackice/.h7-runtime-candidate-e3ab22cf6c71",
-    "readyMedianMs": 419.08387500000026,
-    "readyP95Ms": 448.5791250000002,
+    "readyMedianMs": 427.8379999999961,
+    "readyP95Ms": 464.1672499999986,
     "rss": {
       "samples": [
-        189562880,
-        189661184,
-        195444736,
-        200196096,
-        193708032,
-        193708032,
-        201146368,
-        202735616,
-        202735616,
-        202752000
+        189939712,
+        190070784,
+        196182016,
+        200638464,
+        194150400,
+        194953216,
+        202555392,
+        203964416,
+        203997184,
+        204029952
       ],
-      "p50": 195444736,
-      "p95": 202752000,
-      "max": 202752000
+      "p50": 196182016,
+      "p95": 204029952,
+      "max": 204029952
     },
     "leasesAfter5s": 0,
     "handles": [
@@ -82,17 +82,17 @@
       "PipeWrap"
     ],
     "process": {
-      "realSec": 86.43,
-      "userSec": 41.03,
-      "sysSec": 10.31,
-      "maxRssBytes": 206700544
+      "realSec": 73.37,
+      "userSec": 41.65,
+      "sysSec": 10.98,
+      "maxRssBytes": 208093184
     }
   },
   "comparison": {
-    "p95Regression": -0.003912866076569101,
-    "medianRegression": -0.0038005698018844635,
-    "rssMaxRegression": 0.0018620466321243522,
-    "rssP50Regression": 0.01213303919904972
+    "p95Regression": 0.010995790578199351,
+    "medianRegression": 0.0646043344932024,
+    "rssMaxRegression": 0.0032224280995730285,
+    "rssP50Regression": -0.022291173348575163
   },
   "checks": {
     "baselineRuns": true,

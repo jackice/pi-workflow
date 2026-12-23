@@ -1,10 +1,12 @@
-# H7-02 真实模型授权清单（候选 64d757f）
+# H7-02 真实模型授权清单（候选 fd1e9ea）
 
 冻结候选：`docs/acceptance/2026-12-21-h7-convergence/candidate/result.json`
-- workflow tarball `jackice-pi-workflow-0.2.0.tgz`，SHA-256 `5262563674f9db1138310f1479e629881d6b6ca1406ca974871cc798f04d9209`，bundle `f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e`
-- subagents tarball `jackice-pi-subagents-0.3.15.tgz`，SHA-256 `e579fef2931b266e18ea33e68136bb8ee4b3893886b40c0d1e8f7afe43ada27c`，bundle `b634cafb…`
+- workflow tarball `jackice-pi-workflow-0.2.0.tgz`，SHA-256 `1f1d4ceafe6e68c48e5013ebcb1d417e061ac5f2b871b11f4be006832a6bb3bf`，bundle `906f9768dbe822c967f120711a3047dc5f6142ae02030c6364e9b615ac8ddc13`
+- subagents tarball `jackice-pi-subagents-0.3.15.tgz`，SHA-256 `2f0c845d1213552a4673669ca65f94320f74c0bc8ff5c88587770e9f464c1f12`，bundle `40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18`
 - gate tarball `jackice-pi-approval-gate-0.2.3.tgz`，SHA-256 `a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d`
 - session-todo tarball `jackice-pi-session-todo-0.1.4.tgz`，SHA-256 `82b59e0e4005d4f4119328185f9d57b35d065cf052f912c0896d8ccf7685401d`
+
+说明：2026-12-23 在最终候选上重跑 H7-02 真实模型与专项证据；仅使用已授权的 openai-codex/gpt-6-luna、openai-codex/gpt-6.1-sol、zkdn-ds-proxy/deepseek-v4.1-flash；未进行生产安装/发布/push。
 
 ## 需要授权的模型
 
