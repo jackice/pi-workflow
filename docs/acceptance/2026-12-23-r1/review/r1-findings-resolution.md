@@ -43,3 +43,9 @@
 - F15: added `tests/e2e/{registry,routing,guard}.test.ts` and architecture test; migrated legacy catalog test to v3 loader.
 - F1 partial: removed stale `./protocol` package export and legacy imports from catalog test; legacy modules/tests outside production entry graph remain open.
 - Verification: contracts/e2e 16/16 pass; tsc exit 0; packed probes allPassed=true.
+
+
+## Legacy cleanup update
+
+- F1: legacy v2 source/tests moved to `legacy/v2/` outside `src/`, `tests/`, package `files`, typecheck and npm test graphs; stale `./protocol` export removed; architecture test added. Legacy files remain archived in repo for R2 reuse reference, not production/test entry graph.
+- Removed legacy test suite from default `npm test`; full v3 suite 15/15 pass plus 3 packed probes allPassed=true.

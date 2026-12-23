@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { canonicalJson } from '../core/digest.ts';
+import { canonicalJson } from './digest.ts';
 
 export type Risk = 'simple' | 'standard' | 'complex';
 export type Delivery = 'code' | 'document' | 'report';

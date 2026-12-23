@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { canonicalJson } from '../core/digest.ts';
+import { canonicalJson } from './digest.ts';
 import { loadWorkflowDirectory, type LoadDiagnostic, type LoadedDefinition } from './loader.ts';
 import type { WorkflowDefinition } from './schema.ts';
 

@@ -26,3 +26,10 @@ Status: **in progress — schema/loader/registry, canonical YAML, v3 host cutove
 - Delete remaining legacy production code (`src/playbooks/*`, `src/registry/v2.ts`, old host dependency chain) and migrate/delete obsolete legacy tests.
 - Complete request identity/queued/duplicate binding semantics, same-batch two-order barrier, Plan command read-only path, and registry project/trust full packed negatives.
 - Run R1 independent Exit review and close findings.
+
+## R1 Exit cleanup update
+
+- Legacy v2 source and tests are archived under `legacy/v2/` (outside `src/`, `tests/`, package `files`, and npm test/typecheck graphs).
+- Production entry graph is `index.ts -> src/workflow/*`; `package.json` exports only `bundle/index.js`; stale `./protocol` export removed.
+- `tests/contracts/architecture-r1.test.ts` verifies the entry graph has no legacy Playbook/old-registry import.
+- R1 test command: `npm test` now runs only v3 contract/e2e/catalog tests (15/15 pass); typecheck 0; packed probes allPassed=true.
