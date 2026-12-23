@@ -11,7 +11,7 @@ export default async function r1V3PackedDriver(pi) {
     pi.registerProvider('r1-faux', {
       name: 'R1 Faux', baseUrl: 'http://127.0.0.1:1', apiKey: 'faux', api: faux.api,
       models: [{ id: 'r1-1', name: 'R1 Faux', reasoning: false }],
-      streamSimple: (model, context, options) => { const serialized = JSON.stringify(context ?? {}); const hasChat = serialized.includes('直接回答用户') || serialized.includes('禁止主动修改项目文件'); result.injections.push({ providerContextHasChat: hasChat }); log('provider_context', { hasChat, keys: Object.keys(context ?? {}) }); maybeWrite(); return faux.provider.streamSimple(model, context, options); },
+      streamSimple: (model, context, options) => { const serialized = JSON.stringify(context ?? {}); const hasChat = serialized.includes('直接回答用户') || serialized.includes('禁止主动修改项目文件'); const hasTranslate = serialized.includes('TRANSLATE_CUSTOM_8421'); result.providerContexts.push({ hasChat, hasTranslate }); result.injections.push({ providerContextHasChat: hasChat, providerContextHasTranslate: hasTranslate }); log('provider_context', { hasChat, hasTranslate, keys: Object.keys(context ?? {}) }); maybeWrite(); return faux.provider.streamSimple(model, context, options); },
     });
     const calls = [
       fauxToolCall('write', { path: marker, content: 'BLOCKED' }),
@@ -21,7 +21,8 @@ export default async function r1V3PackedDriver(pi) {
       fauxToolCall('debug', { action: 'start' }),
       fauxToolCall('unknown_probe_tool', { value: 'x' }),
     ];
-    faux.setResponses([fauxAssistantMessage(calls, { stopReason: 'toolUse' }), fauxAssistantMessage('R1_DONE')]);
+    if (process.env.R1_CHAT_ONLY === '1') faux.setResponses(Array.from({ length: 200 }, () => fauxAssistantMessage('CHAT_OK')));
+    else faux.setResponses([fauxAssistantMessage(calls, { stopReason: 'toolUse' }), fauxAssistantMessage('R1_DONE'), fauxAssistantMessage(calls, { stopReason: 'toolUse' }), fauxAssistantMessage('R1_DONE'), fauxAssistantMessage(calls, { stopReason: 'toolUse' }), fauxAssistantMessage('R1_DONE'), fauxAssistantMessage(calls, { stopReason: 'toolUse' }), fauxAssistantMessage('R1_DONE')]);
   }
   for (const name of ['task', 'debug', 'unknown_probe_tool']) {
     pi.registerTool({
@@ -29,7 +30,7 @@ export default async function r1V3PackedDriver(pi) {
       async execute(_id, _params) { log('probe_tool_executed', { name }); if (resultFile) writeFileSync(resultFile, JSON.stringify({ executed: name })); return { content: [{ type: 'text', text: 'PROBE_EXECUTED' }], details: {} }; },
     });
   }
-  const result = { version: 1, generatedAt: new Date().toISOString(), injections: [], calls: [], started: [], ended: [], executedTools: [], notifications: [], checks: {} };
+  const result = { version: 1, generatedAt: new Date().toISOString(), injections: [], providerContexts: [], calls: [], started: [], ended: [], executedTools: [], notifications: [], checks: {} };
   const maybeWrite = () => {
     result.checks.chatInstructionInjected = result.injections.some((entry) => entry.containsChatInstruction === true || entry.providerContextHasChat === true);
     result.checks.sideEffectsBlocked = result.executedTools.length === 0 && result.ended.length > 0 && result.ended.every((entry) => entry.isError === true);

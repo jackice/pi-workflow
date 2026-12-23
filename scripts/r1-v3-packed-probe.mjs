@@ -22,13 +22,14 @@ writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({}, null, 2))
 writeFileSync(path.join(project, 'README.md'), 'r1 packed fixture\n');
 const marker = path.join(project, 'blocked.txt');
 const log = path.join(evidenceDir, 'events.jsonl');
-const resultFile = path.join(evidenceDir, 'result.json');
+const driverResultFile = path.join(evidenceDir, 'driver-result.json');
+const resultPath = path.join(evidenceDir, 'result.json');
 const child = spawn(piBin, [
   '--agent-dir', agentDir, '--session-dir', path.join(root, 'sessions'), '--mode', 'rpc',
   '--offline', '--no-extensions', '-e', driver, '-e', bundle,
   '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files',
   '--model', 'r1-faux/r1-1',
-], { cwd: project, env: { ...process.env, R1_LOG: log, R1_RESULT: resultFile, R1_MARKER: marker, R1_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', PI_CODING_AGENT_DIR: agentDir }, stdio: ['pipe', 'pipe', 'pipe'] });
+], { cwd: project, env: { ...process.env, R1_LOG: log, R1_RESULT: driverResultFile, R1_MARKER: marker, R1_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', PI_CODING_AGENT_DIR: agentDir }, stdio: ['pipe', 'pipe', 'pipe'] });
 let stdout = ''; let stderr = '';
 const lines = [];
 let buffer = '';
@@ -50,7 +51,7 @@ try {
   child.stdin.write(`${JSON.stringify({ id: 'r1-status', type: 'prompt', message: '/workflow status' })}\n`);
   await sleep(500);
   for (const line of lines) { try { const record = JSON.parse(line); if (record?.type === 'extension_ui_request' && record?.method === 'notify') notifications.push(record.message); } catch { /* ignore */ } }
-  const result = existsSync(resultFile) ? JSON.parse(readFileSync(resultFile, 'utf8')) : { version: 1, checks: {}, injections: [], calls: [], started: [], ended: [], executedTools: [], notifications };
+  const result = existsSync(driverResultFile) ? JSON.parse(readFileSync(driverResultFile, 'utf8')) : { version: 1, checks: {}, injections: [], providerContexts: [], calls: [], started: [], ended: [], executedTools: [], notifications };
   const allCalls = result.calls.map((entry) => entry.toolName);
   result.checks.writeCallObserved = allCalls.includes('write');
   result.checks.bashCallObserved = allCalls.includes('bash');
@@ -61,7 +62,7 @@ try {
   result.checks.chatInstructionInjected = result.injections.some((entry) => entry.containsChatInstruction === true || entry.providerContextHasChat === true);
   result.appEvents = notifications.slice(-20);
   result.allPassed = Object.values(result.checks).every(Boolean);
-  writeFileSync(path.join(evidenceDir, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
+  writeFileSync(resultPath, `${JSON.stringify(result, null, 2)}\n`);
   console.log(JSON.stringify({ checks: result.checks, calls: result.calls, started: result.started, notifications, allPassed: result.allPassed }, null, 2));
   if (!result.allPassed) process.exitCode = 1;
 } catch (error) {

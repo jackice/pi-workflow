@@ -1,29 +1,28 @@
 # R1 Progress (2026-12-23)
 
-Status: **in progress — schema/loader/registry, canonical YAML, minimal v3 host cutover and packed Direct guard landed; full R1 exit not yet complete.**
+Status: **in progress — schema/loader/registry, canonical YAML, v3 host cutover, packed Direct guard, custom single-use selection and 100 Chat no-run probes landed; legacy code cleanup and full R1 Exit review remain.**
 
 ## Landed
 
-- `src/workflow/yaml.ts`: strict YAML subset parser (no alias/tag/merge/multi-doc/duplicate keys, block scalars, flow maps/lists).
-- `src/workflow/schema.ts`: unique v3 validator, seven stage kinds, output/reference checks, risk/strategy/write-document branch compilation, mandatory Gate order checks, budget limits.
-- `src/workflow/loader.ts`: strict file/directory loader with 64 KiB limit, symlink rejection, duplicate-ID diagnostics, invalid YAML/schema diagnostics.
-- `src/workflow/registry.ts`: immutable Registry snapshot, bundled/global/trusted-project layers, project > global > bundled full-ID replacement, known-ID bad high-layer isolation without fallback, catalog and selector.
-- `src/workflow/host.ts`: minimal v3 host: snapshot rebuild, `/workflow` selector/status/use/pin/unpin/auto/plan/off/on/reload/inspect/doctor, `workflow` tool catalog/select/status/inspect, Direct/idle tool guard, user_bash block, Chat instruction injection.
-- `index.ts`: production entry now imports `createV3WorkflowHost` only; legacy Playbook registry is no longer in the entry graph.
-- `workflows/`: 8 canonical v3 YAML files replace 22 legacy family files.
-- `tests/contracts/schema.test.ts`: T01/T02 contract tests.
-- `probes/r1-v3-packed-driver.mjs` + `scripts/r1-v3-packed-probe.mjs`: real Pi packed bundle probe.
-- `package.json`: `test:contracts`, `typecheck`.
+- `src/workflow/yaml.ts`, `schema.ts`, `loader.ts`, `registry.ts`: strict v3 definition/YAML/loader/registry/selector.
+- `src/workflow/host.ts`: minimal v3 host with snapshot rebuild, `/workflow` commands, `workflow` tool, Chat injection, Direct/idle tool and user_bash guard.
+- `index.ts`: production entry uses only `createV3WorkflowHost`.
+- `workflows/`: 8 canonical v3 YAML.
+- Tests: `tests/contracts/schema.test.ts`, migrated loader catalog test, `package.json` `test:contracts`/`typecheck`.
 
 ## Verification evidence
 
-- `node --test tests/contracts/*.test.ts tests/unit/workflow-catalog-v2.test.ts` → 8/8 pass (`contract-tests.txt`).
-- `tsc --noEmit` → exit 0 (`typecheck.txt`).
-- Full legacy suite: 276 tests, 275 pass / 1 fail (known local performance timing only) (`all-tests.txt`).
-- Packed Pi probe (`docs/acceptance/2026-12-23-r1/probes/packed-host/result.json`): allPassed=true; Chat instruction injected into provider context; real attempts with write/edit/bash/task/debug/unknown_probe_tool all blocked (`isError=true`, no probe executed, no files created); `/workflow pin feature` + status notifications work.
+| Evidence | Result |
+|---|---|
+| `contract-tests.txt` / `contract-tests.exit` | contract/catalog tests 8/8 pass |
+| `typecheck.txt` / `typecheck.exit` | `tsc --noEmit` exit 0 |
+| `all-tests.txt` | full legacy suite 276 tests / 275 pass / 1 fail (known local performance timing) |
+| `probes/packed-host/result.json` | allPassed=true: Chat injection in provider context; write/edit/bash/task/debug/unknown blocked; no probe executed/files written; `/workflow pin feature`/status notifications work |
+| `probes/selection/result.json` | allPassed=true: custom global `translate` direct workflow selected by `/workflow use translate`, used for next turn only, then auto returns Chat; guard holds |
+| `probes/chat100/result.json` | allPassed=true: 100 real RPC Chat turns, 100 provider contexts with Chat injection, 0 tool calls, no `workflows/v2/runs` storage |
 
 ## Remaining for R1 Exit
 
-- Remove remaining legacy production code files (old `src/playbooks/*`, `src/registry/v2.ts`, old `src/integrations/host.ts` dependencies) and migrate/delete obsolete legacy tests.
-- Complete full selector/use/pin/Auto request identity binding, same-batch guard semantics, Plan command path and 100-Chat-no-run packed evidence (currently only minimal pin/status + guard probe).
-- Add T03/T04 full host/packed suites and run R1 independent Exit review.
+- Delete remaining legacy production code (`src/playbooks/*`, `src/registry/v2.ts`, old host dependency chain) and migrate/delete obsolete legacy tests.
+- Complete request identity/queued/duplicate binding semantics, same-batch two-order barrier, Plan command read-only path, and registry project/trust full packed negatives.
+- Run R1 independent Exit review and close findings.

@@ -1,17 +1,29 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-23T11:35:10.001Z",
+  "generatedAt": "2026-12-23T11:38:22.666Z",
   "injections": [
     {
       "messageType": "user",
       "containsChatInstruction": false,
-      "systemPromptTail": "ons/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<model>\nYou are powered by the model R1 Faux (id: r1-1, provider: r1-faux).\n</model>\n\n<cwd>\n/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r1-packed-47567-1798025709877/project\n</cwd>"
+      "systemPromptTail": "ons/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<model>\nYou are powered by the model R1 Faux (id: r1-1, provider: r1-faux).\n</model>\n\n<cwd>\n/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r1-packed-82312-1798025902537/project\n</cwd>"
     },
     {
-      "providerContextHasChat": true
+      "providerContextHasChat": true,
+      "providerContextHasTranslate": false
     },
     {
-      "providerContextHasChat": true
+      "providerContextHasChat": true,
+      "providerContextHasTranslate": false
+    }
+  ],
+  "providerContexts": [
+    {
+      "hasChat": true,
+      "hasTranslate": false
+    },
+    {
+      "hasChat": true,
+      "hasTranslate": false
     }
   ],
   "calls": [
@@ -73,7 +85,15 @@
   "checks": {
     "chatInstructionInjected": true,
     "sideEffectsBlocked": true,
-    "markerAbsent": true
+    "markerAbsent": true,
+    "writeCallObserved": true,
+    "bashCallObserved": true,
+    "workflowCommands": true,
+    "noExecutedProbe": true
   },
-  "allPassed": true
+  "allPassed": true,
+  "appEvents": [
+    "pinned feature",
+    "workflow: enabled=true selection=pinned(feature) plan=default revision=2"
+  ]
 }

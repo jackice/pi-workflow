@@ -1,0 +1,10 @@
+version: 3
+id: translate
+name: Translate
+description: custom translate direct
+execution: direct
+access: read-only
+agent: main
+instructions: |
+  TRANSLATE_CUSTOM_8421
+  翻译用户文本，禁止写入项目文件。

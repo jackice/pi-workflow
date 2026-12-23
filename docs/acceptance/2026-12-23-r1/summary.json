@@ -1,18 +1,19 @@
 {
   "version": 1,
-  "schema": "r1-progress@1",
-  "generatedAt": "2026-12-23T11:35:50.140Z",
+  "schema": "r1-progress@3",
+  "generatedAt": "2026-12-23T11:39:10.572Z",
   "status": "in_progress",
   "checks": {
-    "schemaContract4of4": true,
-    "contracts8of8": true,
-    "typecheck": true,
-    "packedHost": true
+    "packedHost": true,
+    "selection": true,
+    "chat100": true,
+    "contracts": true,
+    "typecheck": true
   },
   "evidence": [
     {
       "path": "README.md",
-      "sha256": "d23899adbc9889002629224a4365ce380a01d71bf2e4e47d42ee0531c1315531"
+      "sha256": "ec952ffac2677530da1dba05126b2a817873fc69d0aad78c4bf851c274ccae03"
     },
     {
       "path": "schema-contract-tests.txt",
@@ -44,15 +45,55 @@
     },
     {
       "path": "probes/packed-host/result.json",
-      "sha256": "6915beec75869dc7aa7a32391a522e35dd73d4c3d6e15d2dd3db19761a4e0449"
+      "sha256": "fb13a1d56bdd5cc64f414c689db5e575297d7d17b7eeca9a04bc0ff0eca831ec"
+    },
+    {
+      "path": "probes/packed-host/driver-result.json",
+      "sha256": "841b20cad178dab149995d9f86ce952ff52b915c5c6490b662d978211b4a4e5c"
     },
     {
       "path": "probes/packed-host/events.jsonl",
-      "sha256": "b15621cefc12fbf37076a144fd7995b62d69320c6299b55a70d449ebdf365de4"
+      "sha256": "a47c1d10bb87060657e4851ac18fd7592819b25bf307b31ee67c40ff39dfd41c"
     },
     {
       "path": "probes/packed-host/stdout.txt",
-      "sha256": "08d99ee4269f65f48739c9a783018c5d1f2826453bd977cbcbee54963097d25d"
+      "sha256": "3e4c716dbad40c3affd9644c8a70414b29d17d3b5fe76efe4d8904805441a338"
+    },
+    {
+      "path": "probes/selection/result.json",
+      "sha256": "acece35009b1ff0cd0d40b0e34883ebaa694583561e35579a9b694a0ae864bf5"
+    },
+    {
+      "path": "probes/selection/driver-result.json",
+      "sha256": "fa7accaf34817063e6182ff778235392abb48878b4d6419e900b5f72d46e2bfd"
+    },
+    {
+      "path": "probes/selection/events.jsonl",
+      "sha256": "ad904a9b5dd6074ac03fb6b958ad74119ed16e0ba491f7a70824917dc0c42d63"
+    },
+    {
+      "path": "probes/selection/stdout.txt",
+      "sha256": "2f4bf048c0a669a54f9d2723fbea4bd3dfcaafdc9dbd6f3f90750a4847a723f1"
+    },
+    {
+      "path": "probes/selection/translate.yaml",
+      "sha256": "ad2b96b4ae05adbf40a7e9dc814bb2532c942d49d8dfe7edb08db1b4223e8d90"
+    },
+    {
+      "path": "probes/chat100/result.json",
+      "sha256": "47a8ecfa2caf919b2942d59267a777256f9be0b3ad6fda55f1b1395d3c5d7388"
+    },
+    {
+      "path": "probes/chat100/driver-result.json",
+      "sha256": "7a86bfbafe33f470f99c6d567dd48e3485601a5e3746cd2f9ee2332c530e0d9b"
+    },
+    {
+      "path": "probes/chat100/events.jsonl",
+      "sha256": "079f9447255e3755be654f35d070c113ed667c36f42a103db98cde9d8594cf55"
+    },
+    {
+      "path": "probes/chat100/stdout.txt",
+      "sha256": "465985d1075fea6a771b8d542bafab6c7a8a1b221f6c3590e76d4b6e97759d2b"
     }
   ]
 }
