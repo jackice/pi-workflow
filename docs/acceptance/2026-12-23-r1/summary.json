@@ -1,24 +1,34 @@
 {
   "version": 1,
-  "schema": "r1-progress@9",
-  "generatedAt": "2026-12-23T13:04:40.930Z",
-  "status": "in_progress",
-  "reviewVerdict": "NOT_READY (fifth-pass fixes applied; re-review pending)",
+  "schema": "r1-summary@1",
+  "generatedAt": "2026-12-23T13:06:58.432Z",
+  "status": "READY",
+  "reviewVerdict": "READY",
+  "head": "0374b65f004328e19de1edb9012c8449a6679ba0",
   "checks": {
     "packedHost": true,
     "selection": true,
     "chat100": true,
     "contracts": true,
-    "typecheck": true
+    "typecheck": true,
+    "reviewReady": true
   },
+  "nonClaims": [
+    "packed trust/root matrix (e2e-covered)",
+    "packed Auto/defaultDirectId (e2e-covered)"
+  ],
   "evidence": [
     {
       "path": "README.md",
-      "sha256": "2b2e7624f64ad45b524fffc905c9cdb164b9137c73b48d0517aaa4ef767b8995"
+      "sha256": "3ec35c717a4313ee47e80a31f03504de6c8db8ef3840fc86b3f69785cb89b047"
     },
     {
       "path": "review-handoff.md",
       "sha256": "1411db92c76a4bb87ae03a2a879cb4f2764067f875effbfc10885c7ee716d524"
+    },
+    {
+      "path": "review/r1-review.md",
+      "sha256": "7b4267cd905e99dd56a057fec81cddcf42a6a84d74e7d5ddc9edebd250497979"
     },
     {
       "path": "archive-manifest.json",
@@ -26,7 +36,7 @@
     },
     {
       "path": "review/r1-findings-resolution.md",
-      "sha256": "37a16070913b0a9051c0fafc0bc2e7448c51fffb41c0ef4a03b59f00a1386312"
+      "sha256": "d7e3f825b5c049a2af750c6b78de34f88a168e377dc2e683dd84589c2fada46d"
     },
     {
       "path": "schema-contract-tests.txt",

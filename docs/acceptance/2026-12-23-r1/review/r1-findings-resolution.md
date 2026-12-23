@@ -80,3 +80,8 @@
 - Duplicate input no longer clears active valid request; tests for duplicate before first start and duplicate old while newer active added.
 - Folded YAML `>`/`>-` blank-line/chomping semantics corrected with exact equality tests.
 - Evidence refreshed: 22/22 tests pass; tsc 0; packed probes allPassed=true; self-contained relative archive path in manifest.
+
+
+## Final R1 verdict
+
+- Independent `R1Reviewer` delta review at HEAD `0374b65f00`: **READY**; no blocking findings. Residual e2e-only non-claims documented.

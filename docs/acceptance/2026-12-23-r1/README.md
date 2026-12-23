@@ -1,6 +1,6 @@
 # R1 Progress (2026-12-23)
 
-Status: **in progress — delta review fixes applied; R1 Exit re-review pending. Explicit R1 non-claims: packed trust/root matrix and packed Auto/defaultDirectId (both e2e-covered).**
+Status: **R1 READY** — independent review READY at `0374b65f00` (`review/r1-review.md`). Explicit non-claims: packed trust/root matrix and packed Auto/defaultDirectId (both e2e-covered).
 
 ## Current implementation
 
