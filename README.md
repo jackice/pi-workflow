@@ -6,13 +6,14 @@ This branch is implementing the v3.0 workflow architecture described in:
 
 ## Status
 
-- Current phase: **R0 complete; independent R0 review READY (`docs/acceptance/2026-12-23-r0/review/r0-review.md`); R1 not started**
+- Current phase: **R1 in progress** (v3 schema/loader/registry, 8 canonical YAML, v3 host cutover, packed Direct guard/selection/Chat probes landed; R1 Exit review NOT_READY with remaining findings tracked in `docs/acceptance/2026-12-23-r1/review/`).
 - Branch: `v3-refactor`
 - Production is frozen; no production install or npm publish is authorized by this branch work.
 - Legacy v2 Playbook/TS-default implementation is still present and will be removed in R1–R5. Old H7 evidence is historical only and is not v3 candidate evidence.
 
 ## R0 deliverables
 
+- `docs/acceptance/2026-12-23-r1/` — R1 schema/registry/host probes, e2e tests, review findings and resolution.
 - `docs/acceptance/2026-12-23-r0/` — inventory, host/Gate/Runtime/trust probes, clean-clone and RED evidence.
 - `docs/acceptance/2026-12-23-r0/schema-freeze.md` — frozen v3 workflow schema contract.
 - `docs/acceptance/2026-12-23-r0/role-freeze.md` — Role/Agent/Skill ownership and binding contract.

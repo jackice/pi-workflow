@@ -1,0 +1,57 @@
+import { mkdtempSync, cpSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { createV3WorkflowHost, type V3HostContext, type V3HostPi } from '../../src/workflow/host.ts';
+
+export interface TestHost {
+  agentDir: string;
+  project: string;
+  pi: V3HostPi;
+  ctx: V3HostContext;
+  handlers: Map<string, (event: any, ctx: V3HostContext) => unknown>;
+  notifications: string[];
+  command(name: string, args: string): Promise<void>;
+  tool(params: Record<string, unknown>, ctx?: V3HostContext): Promise<any>;
+  start(trusted?: boolean, cwd?: string): void;
+  input(source: string, text?: string): void;
+  before(event?: any, ctx?: V3HostContext): any;
+  toolCall(toolName: string): any;
+}
+
+export function makeTestHost(options: { settings?: Record<string, unknown>; workflows?: Record<string, string> } = {}): TestHost {
+  const root = mkdtempSync(path.join(tmpdir(), 'v3-host-test-'));
+  const agentDir = path.join(root, 'agent');
+  const project = path.join(root, 'project');
+  mkdirSync(path.join(agentDir, 'workflows'), { recursive: true });
+  mkdirSync(project, { recursive: true });
+  writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify(options.settings ?? {}, null, 2));
+  writeFileSync(path.join(agentDir, 'workflows', 'settings.json'), JSON.stringify(options.settings ?? {}, null, 2));
+  if (options.workflows !== undefined) for (const [name, source] of Object.entries(options.workflows)) writeFileSync(path.join(agentDir, 'workflows', name), source);
+  let trusted = false;
+  let cwd = project;
+  const handlers = new Map<string, (event: any, ctx: V3HostContext) => unknown>();
+  let commandHandler: ((args: string, ctx: V3HostContext) => Promise<void>) | undefined;
+  let toolHandler: ((id: string, params: Record<string, unknown>, signal: unknown, onUpdate: unknown, ctx: V3HostContext) => Promise<any>) | undefined;
+  const notifications: string[] = [];
+  const pi: V3HostPi = {
+    on(event, handler) { handlers.set(event, handler); return () => undefined; },
+    registerCommand(_name, opts) { commandHandler = opts.handler as (args: string, ctx: V3HostContext) => Promise<void>; },
+    registerTool(tool) { toolHandler = tool.execute as (id: string, params: Record<string, unknown>, signal: unknown, onUpdate: unknown, ctx: V3HostContext) => Promise<any>; },
+  };
+  const ctx: V3HostContext = {
+    get cwd() { return cwd; },
+    isProjectTrusted: () => trusted,
+    sessionManager: { getSessionId: () => 'session-test' },
+    ui: { notify(message) { notifications.push(message); }, setStatus() {} },
+  };
+  createV3WorkflowHost(pi, { agentDir });
+  return {
+    agentDir, project, pi, ctx, handlers, notifications,
+    async command(name, args) { if (commandHandler === undefined) throw new Error('no command'); await commandHandler(`${name} ${args}`.trim(), ctx); },
+    async tool(params, context = ctx) { if (toolHandler === undefined) throw new Error('no tool'); return toolHandler('call', params, undefined, undefined, context); },
+    start(trust = false, newCwd = project) { trusted = trust; cwd = newCwd; handlers.get('session_start')?.({}, ctx); },
+    input(source, text = 'hello') { handlers.get('input')?.({ source, text }, ctx); },
+    before(event = { messageType: 'user', systemPrompt: 'BASE' }, context = ctx) { return handlers.get('before_agent_start')?.(event, context); },
+    toolCall(toolName) { return handlers.get('tool_call')?.({ toolName }, ctx); },
+  };
+}

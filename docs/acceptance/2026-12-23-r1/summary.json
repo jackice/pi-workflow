@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "schema": "r1-progress@4",
-  "generatedAt": "2026-12-23T12:15:52.481Z",
+  "schema": "r1-progress@5",
+  "generatedAt": "2026-12-23T12:20:59.664Z",
   "status": "in_progress",
-  "reviewVerdict": "NOT_READY (fixes partial)",
+  "reviewVerdict": "NOT_READY (most findings fixed; F1 legacy cleanup remains)",
   "checks": {
     "packedHost": true,
     "selection": true,
@@ -22,7 +22,7 @@
     },
     {
       "path": "review/r1-findings-resolution.md",
-      "sha256": "335799591d5967018e909487b5c9facbd1edbb84d25570cc1375b07c6666592d"
+      "sha256": "55d124ea686763c1c64ced74fcedf8f35d8438d3048179eb8d90bfbccff94ce3"
     },
     {
       "path": "schema-contract-tests.txt",
@@ -42,7 +42,7 @@
     },
     {
       "path": "contract-tests.txt",
-      "sha256": "03d304ef89d5fbb650e062250657fab1cfc0c6053ae6a6bad7c9a84e4913869d"
+      "sha256": "cc5a5cbe7c918a9c3ba07f98f4fb28365b49aab4c9d14a133213e903bce79a05"
     },
     {
       "path": "contract-tests.exit",
@@ -50,39 +50,39 @@
     },
     {
       "path": "all-tests.txt",
-      "sha256": "8c5a1ed1003d316bfff500fdc144fe3991a212f2880dd8ff5f9d104e97ce3b76"
+      "sha256": "626f46ad4f4c3231dba396f7b10b2818ffd6799ae4c852ac33017b2d5f6d3fb7"
     },
     {
       "path": "probes/packed-host/result.json",
-      "sha256": "7197e9105c45494140979796512cb8735bd27527243f501ac003a5b14ed542e8"
+      "sha256": "9df8ceb129aa5ba12ead19035c3ead4eb49c9d6036084bd53ba205ebcb28b540"
     },
     {
       "path": "probes/packed-host/driver-result.json",
-      "sha256": "7dfa93415fff74be483a2bf2e37264fa3cd238ec45a46ec8de5c50483ec0af3a"
+      "sha256": "cdbd49c3f75bf9dfb2034d48a0e415d000aeed0d4a36e1a17a1c2201e1fd1de2"
     },
     {
       "path": "probes/packed-host/events.jsonl",
-      "sha256": "d04ce1b5db8586c289fc25cc086e87c5a83281f9f62dfb4594284634ea4206c5"
+      "sha256": "d34b31faef111a410847c88760fe82b67813b054510df9ef5a44b7072ac25c51"
     },
     {
       "path": "probes/packed-host/stdout.txt",
-      "sha256": "48ca94231fb8ffd713f99eac052c4d75ff551821616c4f6ef45607111a477f82"
+      "sha256": "6d8fc122e41b8e1a6769361b1431d54c3e7dee45504f48f398e49d66696544d0"
     },
     {
       "path": "probes/selection/result.json",
-      "sha256": "ae0d9a86d330361521ed7910ea0ee430d271e9ed579b6dfda350759418da33a7"
+      "sha256": "9579e869facec9c4c041b08e643e384fa36a0201d6f0267769b8ce0d1948bf84"
     },
     {
       "path": "probes/selection/driver-result.json",
-      "sha256": "e2ef62aeeb7fafcc128f54d72b5ae3c6bc3607b7f2ebe65bbe276c15a3ae0e8e"
+      "sha256": "73ce25b93672a6593a5e2fcc814e2227a44c9b7ee4b01c17d3ef6279d1ac3ce8"
     },
     {
       "path": "probes/selection/events.jsonl",
-      "sha256": "fe1d3fbe863edd0b9d98aba55b519cf3ac552ce30d053786744888a09ccfc0ac"
+      "sha256": "c685dfecc99cbf27db30d2ebfc38f2d72bec34ec4d8f6ab4e088ff94bd6a2f0b"
     },
     {
       "path": "probes/selection/stdout.txt",
-      "sha256": "4f69d5d1ac3bfd922fec2e0c229ce8212802d932e33c4d469dcb3adc273020c2"
+      "sha256": "3998f10ccea8ab5660fb45eb411f1336c954a89e53ef0084d2f74a68102a22e6"
     },
     {
       "path": "probes/selection/translate.yaml",
@@ -90,19 +90,19 @@
     },
     {
       "path": "probes/chat100/result.json",
-      "sha256": "b7864ed19fce77826e2a1a3b5f0ddd8a6e127b933f1bce3e7e1314c63c3c428c"
+      "sha256": "1d2550b8684a1ed2e262d3a3458662aca802a704db96b0da1b25fd4f144d6258"
     },
     {
       "path": "probes/chat100/driver-result.json",
-      "sha256": "fa2576aa0e0f6a44851a82e716ac9982ada10854df1b5989e51801cd5722647d"
+      "sha256": "4508995b6b1744f3d1df60583b546d962d65af35458529ca6aae64b8961d72b7"
     },
     {
       "path": "probes/chat100/events.jsonl",
-      "sha256": "4939187fd07201b10109656f2b669d62a963d76d69317da48b79a95a14d4a9de"
+      "sha256": "d44d6f7eccedf7e69af561f3bb3c3e3cac30eb1ef9307dbc5fb7bd21e0b3cfaa"
     },
     {
       "path": "probes/chat100/stdout.txt",
-      "sha256": "06b8622d9a935e4a566d1f954d8c2a1a99e8defadd0490e0569070881a15b3d0"
+      "sha256": "ab7112f3fb2f205774f2a1975a81643a84b9366e84c21a209e4431f889ef1577"
     }
   ]
 }

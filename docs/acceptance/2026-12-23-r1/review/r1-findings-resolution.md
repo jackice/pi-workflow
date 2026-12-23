@@ -32,3 +32,14 @@
 - `node --test tests/contracts/*.test.ts tests/unit/workflow-catalog-v2.test.ts` → 10/10 pass.
 - `tsc --noEmit` → exit 0.
 - Packed probes after fixes: `probes/packed-host/result.json` allPassed=true; `probes/selection/result.json` allPassed=true; `probes/chat100/result.json` allPassed=true.
+
+
+## Follow-up fixes (second pass)
+
+- F10: host rebuild re-reads projectRoots/settings and trust; e2e test covers untrusted -> trusted -> opt-in revoked reload.
+- F11: request sequence + input provenance source recorded; workflow.select proposal bound to next real request only; `/workflow plan [goal]` returns PLAN_UNAVAILABLE; same-batch select barrier reason tested.
+- F12: packed probe now exercises real RPC user_bash enabled (blocked, marker absent), `/workflow off` (native execution succeeds), `/workflow on` (blocked again), and `/workflow plan <goal>` unavailable.
+- F13: e2e tests cover custom use single-use, pin persistence, unpin/auto, defaultDirectId, Auto select one-time proposal; packed selection covers custom use + return to chat.
+- F15: added `tests/e2e/{registry,routing,guard}.test.ts` and architecture test; migrated legacy catalog test to v3 loader.
+- F1 partial: removed stale `./protocol` package export and legacy imports from catalog test; legacy modules/tests outside production entry graph remain open.
+- Verification: contracts/e2e 16/16 pass; tsc exit 0; packed probes allPassed=true.

@@ -46,8 +46,9 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   let executionConstraint: 'default' | 'plan' = 'default';
   let selection: SelectionPolicy = { kind: 'auto' };
   let pendingUse: { workflowId: string; goal?: string } | undefined;
-  let lastProposal: { workflowId: string; goal?: string } | undefined;
-  let currentRequestSource = 'unknown';
+  let pendingProposal: { workflowId: string; goal?: string; nextRequestId: number } | undefined;
+  let currentRequest: { id: number; source: string } | undefined;
+  let requestSequence = 0;
   let sessionId = 'unknown-session';
 
   const rebuild = (ctx: V3HostContext): void => {
@@ -71,7 +72,11 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   };
   const activeSelection = () => {
     if (pendingUse !== undefined) { const id = pendingUse.workflowId; pendingUse = undefined; return snapshot.select({ selection: { kind: 'explicit', workflowId: id } }); }
-    if (selection.kind === 'auto' && lastProposal !== undefined) { const proposal = lastProposal; lastProposal = undefined; return snapshot.select({ selection: { kind: 'auto' }, proposal, defaultDirectId: settings(deps.agentDir).defaultDirectId ?? deps.defaultDirectId ?? 'chat' }); }
+    if (selection.kind === 'auto' && pendingProposal !== undefined) {
+      const proposal = pendingProposal;
+      pendingProposal = undefined;
+      if (currentRequest !== undefined && proposal.nextRequestId === currentRequest.id) return snapshot.select({ selection: { kind: 'auto' }, proposal: { workflowId: proposal.workflowId, ...(proposal.goal === undefined ? {} : { goal: proposal.goal }) }, defaultDirectId: settings(deps.agentDir).defaultDirectId ?? deps.defaultDirectId ?? 'chat' });
+    }
     return snapshot.select({ selection, defaultDirectId: settings(deps.agentDir).defaultDirectId ?? deps.defaultDirectId ?? 'chat' });
   };
   const statusLine = (ctx: V3HostContext): string => `workflow: enabled=${enabled} selection=${selection.kind}${selection.kind === 'pinned' ? `(${selection.workflowId})` : ''} plan=${executionConstraint} revision=${snapshot.revision}`;
@@ -82,11 +87,15 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     ctx.ui?.setStatus?.('workflow', statusLine(ctx));
     return undefined;
   });
-  pi.on('input', (event: any) => { currentRequestSource = String(event?.source ?? 'unknown'); return undefined; });
+  pi.on('input', (event: any) => {
+    const source = String(event?.source ?? 'unknown');
+    if (source === 'interactive' || source === 'rpc') { requestSequence += 1; currentRequest = { id: requestSequence, source }; }
+    return undefined;
+  });
   pi.on('before_agent_start', (event: any, ctx: V3HostContext) => {
     if (!enabled) return undefined;
     if (event?.messageType !== 'user') return undefined;
-    if (currentRequestSource !== 'interactive' && currentRequestSource !== 'rpc') return undefined;
+    if (currentRequest === undefined || (currentRequest.source !== 'interactive' && currentRequest.source !== 'rpc')) return undefined;
     const base = typeof event?.systemPrompt === 'string' ? event.systemPrompt : '';
     try {
       const chosen = activeSelection();
@@ -104,7 +113,8 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     const name = String(event?.toolName ?? '');
     if (WORKFLOW_TOOLS.has(name) || READ_ONLY_TOOLS.has(name)) return undefined;
     if (SIDE_EFFECT_TOOLS.has(name) || !READ_ONLY_TOOLS.has(name)) {
-      return { block: true, reason: `v3 workflow guard: tool ${name} is not allowed in idle/Direct state` };
+      const barrier = pendingProposal !== undefined && currentRequest !== undefined && pendingProposal.nextRequestId === currentRequest.id + 1;
+      return { block: true, reason: barrier ? `v3 workflow guard: same-batch workflow.select barrier blocks ${name}` : `v3 workflow guard: tool ${name} is not allowed in idle/Direct state` };
     }
     return undefined;
   });
@@ -124,7 +134,6 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           const id = rest[0]; if (id === undefined) throw new Error('usage: /workflow use <id> [goal]');
           if (snapshot.get(id) === undefined) throw new Error(`unknown or unavailable workflow: ${id}`);
           pendingUse = { workflowId: id, ...(rest.length > 1 ? { goal: rest.slice(1).join(' ') } : {}) };
-          lastProposal = undefined;
           notify(ctx, `next request will use ${id} (single-use)`);
           return;
         }
@@ -132,17 +141,16 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           const id = rest[0]; if (id === undefined) throw new Error('usage: /workflow pin <id>');
           if (snapshot.get(id) === undefined) throw new Error(`unknown or unavailable workflow: ${id}`);
           selection = { kind: 'pinned', workflowId: id };
-          lastProposal = undefined;
           notify(ctx, `pinned ${id}`);
           return;
         }
-        if (command === 'unpin' || command === 'auto') { selection = { kind: 'auto' }; lastProposal = undefined; notify(ctx, 'selection: auto'); return; }
+        if (command === 'unpin' || command === 'auto') { selection = { kind: 'auto' }; pendingProposal = undefined; notify(ctx, 'selection: auto'); return; }
         if (command === 'plan') {
           const value = rest[0];
           if (value === 'on' || value === 'off') { executionConstraint = value === 'on' ? 'plan' : 'default'; notify(ctx, `plan: ${value}`); return; }
           notify(ctx, 'PLAN_UNAVAILABLE: trusted read-only Plan execution is not available in R1; no workflow was started', 'error'); return;
         }
-        if (command === 'off') { enabled = false; pendingUse = undefined; lastProposal = undefined; notify(ctx, 'workflow off: native Pi/Gate/Task restored'); return; }
+        if (command === 'off') { enabled = false; pendingUse = undefined; pendingProposal = undefined; notify(ctx, 'workflow off: native Pi/Gate/Task restored'); return; }
         if (command === 'on') { enabled = true; rebuild(ctx); notify(ctx, 'workflow on'); return; }
         if (command === 'reload') { rebuild(ctx); notify(ctx, `registry reloaded: revision ${snapshot.revision} digest ${snapshot.digest.slice(0, 12)}`); return; }
         if (command === 'inspect') {
@@ -186,9 +194,10 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         const workflowId = String(params.workflowId ?? '');
         if (snapshot.get(workflowId) === undefined) return text(`unknown or unavailable workflow: ${workflowId}`, null, true);
         if (selection.kind !== 'auto') return text(`selection is ${selection.kind}; proposal ignored`, null, true);
-        lastProposal = { workflowId, ...(typeof params.goal === 'string' ? { goal: params.goal } : {}) };
+        if (currentRequest === undefined || (currentRequest.source !== 'interactive' && currentRequest.source !== 'rpc')) return text('no trusted real user request for workflow.select', null, true);
+        pendingProposal = { workflowId, ...(typeof params.goal === 'string' ? { goal: params.goal } : {}), nextRequestId: currentRequest.id + 1 };
         const loaded = snapshot.get(workflowId)!;
-        return text(`selected ${workflowId} proposal (${loaded.definition.execution}); no managed execution in R1`, { workflowId, execution: loaded.definition.execution });
+        return text(`selected ${workflowId} proposal for next request (${loaded.definition.execution}); no managed execution in R1`, { workflowId, execution: loaded.definition.execution });
       }
       if (action === 'submit' || action === 'request_handoff') return text('managed workflow execution is not available in this R1 build', null, true);
       void ctx;
