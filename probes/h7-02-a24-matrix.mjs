@@ -1,6 +1,6 @@
 import { spawnSync, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
@@ -69,7 +69,6 @@ for (const file of testFiles) {
 }
 mkdirSync(path.join(packageRoot, 'tests/fixtures'), { recursive: true });
 cpSync(path.join(repo, 'tests/fixtures/playbooks.ts'), path.join(packageRoot, 'tests/fixtures/playbooks.ts'));
-cpSync(path.join(repo, 'workflows'), path.join(packageRoot, 'workflows'), { recursive: true });
 const testRun = spawnSync(process.execPath, ['--test', '--test-reporter=spec', ...testFiles], { cwd: packageRoot, encoding: 'utf8', timeout: 180_000, maxBuffer: 16 * 1024 * 1024 });
 writeFileSync(path.join(evidence, 'tests.log'), `${testRun.stdout ?? ''}\n${testRun.stderr ?? ''}`);
 const candidateTarball = path.join(packagesDir, candidate.packages.workflow.tarball);
@@ -150,7 +149,7 @@ const vMatrix = (() => {
       v02.chatOverride = direct?.kind === 'direct' && direct.instructions.includes('CUSTOM_CHAT_FAMILY');
     } catch { v02.chatOverride = false; } finally { rmSync(dir, { recursive: true, force: true }); }
   }
-  const v05 = { knownBadIsolated: false, duplicateRejected: false, aliasRejected: false, mergeRejected: false, unknownFieldRejected: false, unknownSelectRejected: false, missingFallbackRejected: false };
+  const v05 = { knownBadIsolated: false, duplicateRejected: false, aliasRejected: false, mergeRejected: false, unknownFieldRejected: false, stageUnknownFieldRejected: false, tagRejected: false, illegalPathRejected: false, oversizeRejected: false, symlinkRejected: false, unknownSelectRejected: false, missingFallbackRejected: false };
   {
     const dir = temp();
     try {
@@ -165,6 +164,9 @@ const vMatrix = (() => {
     ['alias', codingYaml('feature', 'standard').replace('version: 1\n', 'version: 1\nx: &a 1\n') + 'alias: *a\n', 'aliasRejected'],
     ['merge', codingYaml('feature', 'standard').replace('version: 1\n', 'version: 1\n<<: { a: 1 }\n'), 'mergeRejected'],
     ['unknown', codingYaml('feature', 'standard').replace('version: 1\n', 'version: 1\nunknownKey: true\n'), 'unknownFieldRejected'],
+    ['stageUnknown', codingYaml('feature', 'standard').replace('    kind: complete\n', '    kind: complete\n    foo: 1\n'), 'stageUnknownFieldRejected'],
+    ['tag', codingYaml('feature', 'standard').replace('version: 1\n', 'version: 1\ntag: !!str value\n'), 'tagRejected'],
+    ['illegalPath', codingYaml('feature', 'standard').replace('id: feature-standard', 'id: ../feature-standard'), 'illegalPathRejected'],
   ]) {
     const dir = temp();
     try {
@@ -179,6 +181,26 @@ const vMatrix = (() => {
         v05[key] = loaded.length === 0;
       }
     } finally { rmSync(dir, { recursive: true, force: true }); }
+  }
+  {
+    const dir = temp();
+    try {
+      writeFileSync(path.join(dir, 'oversize-simple.yaml'), `${codingYaml('feature', 'simple')}${'#'.repeat(66 * 1024)}\n`);
+      const loaded = loadWorkflowDirectory(dir);
+      v05.oversizeRejected = loaded.length === 0;
+    } catch { v05.oversizeRejected = false; } finally { rmSync(dir, { recursive: true, force: true }); }
+  }
+  {
+    const dir = temp();
+    try {
+      const outside = path.join(tmpdir(), `h7-symlink-target-${process.pid}-${Date.now()}.yaml`);
+      writeFileSync(outside, codingYaml('feature', 'simple'));
+      const link = path.join(dir, 'feature-simple.yaml');
+      try { symlinkSync(outside, link); } catch { /* symlink may be unavailable */ }
+      const loaded = loadWorkflowDirectory(dir);
+      v05.symlinkRejected = loaded.length === 0;
+      rmSync(outside, { force: true });
+    } catch { v05.symlinkRejected = false; } finally { rmSync(dir, { recursive: true, force: true }); }
   }
   {
     const registry = new WorkflowRegistryV2({ directs: [] });

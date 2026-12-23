@@ -1939,6 +1939,26 @@ Managed workflow activated. Available workflows: ${catalog}`,
       return;
     }
     const currentStage = state.playbook.stages.find((stage) => stage.id === handoff.stageId);
+    if (production && run.mode === 'coding' && run.risk === 'complex' && next.kind === 'task-loop' && run.tasks.length > 0 && state.approvalStore !== undefined) {
+      const dependencyDigests = currentDependencyMap(run.id, ['spec', 'plan', 'scope']);
+      const { content, manifestDigest } = codingManifestDigest(deps.agentDir, run.tasks, dependencyDigests);
+      const manifestRecords = state.approvalStore.list(run.id);
+      const approvedManifests = manifestRecords.filter((record) => record.status === 'approved');
+      for (const record of manifestRecords) {
+        if (record.kind === 'check-manifest' && record.status === 'pending' && record.targetDigest !== manifestDigest) {
+          try { state.approvalStore.invalidate(record.requestId); } catch { /* 保留原记录供对账 */ }
+        }
+      }
+      if (!approvedManifests.some((record) => record.kind === 'check-manifest' && record.targetDigest === manifestDigest)) {
+        const pendingManifest = manifestRecords.find((record) => record.kind === 'check-manifest' && record.targetDigest === manifestDigest && record.status === 'pending');
+        if (pendingManifest === undefined) {
+          state.approvalStore.request({ kind: 'check-manifest', runId: run.id, sessionId: state.sessionId ?? 'unknown-session', generation: state.generation, revision: run.revision, targetDigest: manifestDigest, content, dependencyDigests });
+        }
+        abandonHandoff();
+        ctx.ui?.notify?.('CHECK_MANIFEST_APPROVAL_REQUIRED', 'info');
+        return;
+      }
+    }
     if (production && run.mode === 'coding' && currentStage?.kind === 'task-loop') {
       if (run.status !== 'running') return;
       const runDir = state.controller?.runDir ?? deps.agentDir;

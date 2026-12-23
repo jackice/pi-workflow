@@ -54,7 +54,9 @@ function pack(name, dir, build) {
     packageDir,
     tarball: copy,
     sha256: fileSha(copy),
-    gitHead: run('git', ['-C', dir, 'rev-parse', 'HEAD'], dir),
+    gitHead: name === 'workflow' && process.env.H9_WORKFLOW_GIT_HEAD !== undefined
+      ? process.env.H9_WORKFLOW_GIT_HEAD
+      : run('git', ['-C', dir, 'rev-parse', 'HEAD'], dir),
     version: pkg.version,
     packageName: pkg.name,
     sourceTree: 'git-archive HEAD',

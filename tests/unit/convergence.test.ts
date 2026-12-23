@@ -93,7 +93,7 @@ function makeHost(input: { root: string; agentDir: string; defaultPlaybookId: st
       async openOwner() { return { token: 'owner-token', generation: 1 }; },
       async closeOwner() { return { state: 'closed' as const, ownerRef: 'session-convergence', generation: 1 }; },
       async openWorkspace() { return { ref: { workspaceId: 'ws-conv', generation: 1 }, root: input.root }; },
-      async inspectWorkspace() { return { state: 'ready', claims: [] }; },
+      async inspectWorkspace() { return { state: 'ready', root: input.root, claims: [] }; },
       async acquireWorkspaceClaim() { return { claimRef: 'claim-conv', token: 'claim-token' }; },
       async releaseWorkspaceClaim() {},
       async recoverWorkspaceClaim() {},
@@ -112,7 +112,7 @@ const runCommand = async (env: ReturnType<typeof makeHost>, args: string) => { a
 const settle = async (env: ReturnType<typeof makeHost>) => { await env.handlers.get('agent_settled')?.({}, env.ctx as never); };
 const statusOf = async (env: ReturnType<typeof makeHost>) => {
   const result = await runTool(env, 'status', { action: 'status' });
-  const body = JSON.parse(result.content?.[0]?.text ?? '{}') as { run?: { status: string; cursor: { stageId: string }; blockReason?: string; tasks?: Array<{ status: string }> }; reconcileRequired?: boolean };
+  const body = JSON.parse(result.content?.[0]?.text ?? '{}') as { run?: { id: string; status: string; cursor: { stageId: string }; blockReason?: string; tasks?: Array<{ status: string }> }; reconcileRequired?: boolean };
   return body;
 };
 
@@ -130,6 +130,7 @@ test('[Convergence] Simple coding uses reducer stage, real managed checks, fresh
     await runTool(env, 'adv0', { action: 'advance' });
     await settle(env);
     assert.equal((await statusOf(env)).run?.cursor.stageId, 'implement');
+    writeFileSync(path.join(root, 'external-writer.txt'), 'external-v1\n');
     await runTool(env, 'adv', { action: 'advance' });
     await settle(env);
     const afterLoop = await statusOf(env);
@@ -181,13 +182,13 @@ test('[Convergence] Simple coding uses reducer stage, real managed checks, fresh
     assert.equal(unconfirmed.isError, true, JSON.stringify(unconfirmed));
     assert.match(unconfirmed.content?.[0]?.text ?? '', /RECONCILE_REQUIRED/u);
     writeFileSync(integrationFile, originalIntegration);
-    writeFileSync(path.join(root, 'external-writer.txt'), 'external\n');
+    writeFileSync(path.join(root, 'external-writer.txt'), 'external-v2\n');
     await runTool(env, 'neg-drift', { action: 'advance' });
     await settle(env);
     const drift = await statusOf(env);
     assert.equal(drift.run?.status, 'blocked', JSON.stringify(drift));
     assert.match(drift.run?.blockReason ?? '', /SNAPSHOT_DRIFT/u);
-    rmSync(path.join(root, 'external-writer.txt'), { force: true });
+    writeFileSync(path.join(root, 'external-writer.txt'), 'external-v1\n');
     await runCommand(env, 'resume');
     await runTool(env, 'adv2', { action: 'advance' });
     await settle(env);
@@ -291,10 +292,19 @@ test('[Convergence] Complex default annotate auto binds spec/plan approvals and 
     const planStore = (env.host.state as { approvalStore?: { get(id: string): { status?: string; dependencyDigests?: Record<string, string> } | undefined } }).approvalStore;
     assert.equal(planStore?.get(planOpen.requestId)?.status, 'approved');
     assert.equal(planStore?.get(planOpen.requestId)?.dependencyDigests?.spec, specOpen.targetDigest);
+    const tasks = [{ id: 'task-a', title: 'fix add', briefRef: 'brief-a', briefDigest: 'a'.repeat(64), acceptance: ['test.mjs passes'], dependencies: [], ownedPaths: ['calc.js'], checkIds: ['add'] }];
+    await runTool(env, 'tasks', { action: 'submit_tasks', tasks });
+    await runCommand(env, 'approve');
+    const runState = (await statusOf(env)).run as unknown as { id: string };
+    const approvedManifest = (env.host.state as { approvalStore?: { list(id: string): Array<{ requestId: string; kind: string; status: string; targetDigest: string }> } }).approvalStore?.list(runState.id).find((record) => record.kind === 'check-manifest' && record.status === 'approved');
+    assert.notEqual(approvedManifest, undefined);
     await runTool(env, 'spec-replace', { action: 'submit_artifact', kind: 'spec', content: '# Spec changed after approval\n' });
     assert.notEqual(planStore?.get(planOpen.requestId)?.status, 'approved');
+    const manifestAfterReplace = (env.host.state as { approvalStore?: { get(id: string): { status?: string } | undefined } }).approvalStore?.get(approvedManifest!.requestId);
+    assert.notEqual(manifestAfterReplace?.status, 'approved');
     const approvals = (env.host.state as { approvals: Array<{ kind: string; targetDigest: string }> }).approvals;
     assert.equal(approvals.some((approval) => approval.kind === 'plan' && approval.targetDigest === planOpen.targetDigest), false);
+    assert.equal(approvals.some((approval) => approval.kind === 'check-manifest' && approval.targetDigest === approvedManifest!.targetDigest), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
     rmSync(agentDir, { recursive: true, force: true });
@@ -304,7 +314,7 @@ test('[Convergence] Complex default annotate auto binds spec/plan approvals and 
 test('[Convergence] Complex coding requires G1/G2, two serial tasks, final review, G5 and retain/close', async () => {
   const { root, agentDir } = repoFixture();
   try {
-    const env = makeHost({ root, agentDir, defaultPlaybookId: 'feature-complex' });
+    let env = makeHost({ root, agentDir, defaultPlaybookId: 'feature-complex' });
     await env.handlers.get('session_start')?.({}, env.ctx as never);
     await runCommand(env, 'start implement feature');
     await runTool(env, 'scope', { action: 'submit_scope', content: 'scope: solve add and multiply', paths: ['**'] });
@@ -319,21 +329,45 @@ test('[Convergence] Complex coding requires G1/G2, two serial tasks, final revie
     const specApproval = await runTool(env, 'spec-a', { action: 'submit_artifact', kind: 'spec', content: '# Spec\nAdd and multiply.\n' });
     assert.equal(JSON.parse(specApproval.content?.[0]?.text ?? '{}').status, 'approval_pending');
     await runCommand(env, 'approve');
+    const specDigest = (env.host.state as { approvals: Array<{ kind: string; targetDigest: string }> }).approvals.find((approval) => approval.kind === 'spec')?.targetDigest;
+    assert.match(specDigest ?? '', /^[0-9a-f]{64}$/u);
     for (const id of ['adv1', 'adv2', 'adv3']) { await runTool(env, id, { action: 'advance' }); await settle(env); }
     assert.equal((await statusOf(env)).run?.cursor.stageId, 'plan');
     const plan = await runTool(env, 'plan', { action: 'submit_artifact', kind: 'plan', content: '# Plan\n1. add\n2. multiply\n' });
     assert.equal(JSON.parse(plan.content?.[0]?.text ?? '{}').status, 'review_required');
     await runTool(env, 'plan-p', { action: 'review', reviewer: 'primary' });
     await runTool(env, 'plan-i', { action: 'review', reviewer: 'independent' });
+    const stalePlan = await runTool(env, 'plan-native-stale', { action: 'submit_artifact', kind: 'plan', content: '# Plan\n1. add\n2. multiply\n', data: { dependencyDigests: { spec: '0'.repeat(64) } } });
+    assert.equal(stalePlan.isError, true, JSON.stringify(stalePlan));
+    assert.match(stalePlan.content?.[0]?.text ?? '', /APPROVAL_DEPENDENCY_STALE/u);
     const planApproval = await runTool(env, 'plan-a', { action: 'submit_artifact', kind: 'plan', content: '# Plan\n1. add\n2. multiply\n' });
-    assert.equal(JSON.parse(planApproval.content?.[0]?.text ?? '{}').status, 'approval_pending');
+    const planApprovalBody = JSON.parse(planApproval.content?.[0]?.text ?? '{}') as { status?: string; requestId?: string };
+    assert.equal(planApprovalBody.status, 'approval_pending');
     await runCommand(env, 'approve');
+    const nativePlanRecord = (env.host.state as { approvalStore?: { get(id: string): { dependencyDigests?: Record<string, string>; status?: string } | undefined } }).approvalStore?.get(planApprovalBody.requestId ?? '');
+    assert.equal(nativePlanRecord?.status, 'approved');
+    assert.equal(nativePlanRecord?.dependencyDigests?.spec, specDigest);
+    const stateRun = (await statusOf(env)).run as unknown as { id: string; revision: number };
+    const stalePending = env.host.state.approvalStore as unknown as { request(input: Record<string, unknown>): { requestId: string }; invalidate(id: string): void } | undefined;
+    const staleRecord = stalePending?.request({ kind: 'plan', runId: stateRun.id, sessionId: 'session-convergence', generation: 1, revision: stateRun.revision, targetDigest: 'f'.repeat(64), content: 'stale plan', dependencyDigests: { spec: 'e'.repeat(64) } });
+    const beforeStaleApprove = env.notes.length;
+    await runCommand(env, 'approve');
+    assert.match(env.notes.slice(beforeStaleApprove).join('\n'), /APPROVAL_DEPENDENCY_STALE/u);
+    if (staleRecord !== undefined) stalePending?.invalidate(staleRecord.requestId);
     const tasks = [
       { id: 'task-a', title: 'fix add', briefRef: 'brief-a', briefDigest: 'a'.repeat(64), acceptance: ['test.mjs passes'], dependencies: [], ownedPaths: ['calc.js'], checkIds: ['add'] },
       { id: 'task-b', title: 'add multiply', briefRef: 'brief-b', briefDigest: 'b'.repeat(64), acceptance: ['multiply.test.mjs passes'], dependencies: ['task-a'], ownedPaths: ['calc.js', 'multiply.test.mjs', 'all-tests.mjs'], checkIds: ['multiply'] },
     ];
     await runTool(env, 'tasks', { action: 'submit_tasks', tasks });
     await runCommand(env, 'approve');
+    const lock = (env.host.state as { controller?: { lock: { release(token: string): void }; token: string } }).controller;
+    if (lock !== undefined) lock.lock.release(lock.token);
+    const reopened = makeHost({ root, agentDir, defaultPlaybookId: 'feature-complex' });
+    await reopened.handlers.get('session_start')?.({}, reopened.ctx as never);
+    await reopened.host.state.runtimeAttach;
+    const restoredApprovals = (reopened.host.state as { approvals: Array<{ kind: string; targetDigest: string }> }).approvals;
+    assert.equal(['spec', 'plan', 'check-manifest'].every((kind) => restoredApprovals.some((approval) => approval.kind === kind)), true, JSON.stringify(restoredApprovals));
+    env = reopened;
     for (const id of ['p-adv1', 'p-adv2', 'p-adv3']) { await runTool(env, id, { action: 'advance' }); await settle(env); }
     assert.equal((await statusOf(env)).run?.cursor.stageId, 'implement');
     const tamperedTasks = [{ ...tasks[0], ownedPaths: ['other.js'] }, tasks[1]];
@@ -362,6 +396,67 @@ test('[Convergence] Complex coding requires G1/G2, two serial tasks, final revie
     assert.equal(existsSync(path.join(runDir, runId, 'final-review.json')), true);
     assert.equal(existsSync(path.join(runDir, runId, 'regression.json')), true);
     assert.equal(existsSync(path.join(runDir, runId, 'snapshot.json')), true);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(agentDir, { recursive: true, force: true });
+  }
+});
+
+test('[Convergence] Complex tasks submitted before plan approval request current manifest at plan-approval exit', async () => {
+  const { root, agentDir } = repoFixture();
+  try {
+    const env = makeHost({ root, agentDir, defaultPlaybookId: 'feature-complex' });
+    await env.handlers.get('session_start')?.({}, env.ctx as never);
+    await runCommand(env, 'start implement feature');
+    await runTool(env, 'scope', { action: 'submit_scope', content: 'scope: solve add and multiply', paths: ['**'] });
+    await runCommand(env, 'approve');
+    await runTool(env, 'adv0', { action: 'advance' });
+    await settle(env);
+    const spec = await runTool(env, 'spec', { action: 'submit_artifact', kind: 'spec', content: '# Spec\nAdd and multiply.\n' });
+    assert.equal(JSON.parse(spec.content?.[0]?.text ?? '{}').status, 'review_required');
+    await runTool(env, 'spec-p', { action: 'review', reviewer: 'primary' });
+    await runTool(env, 'spec-i', { action: 'review', reviewer: 'independent' });
+    const specApproval = await runTool(env, 'spec-a', { action: 'submit_artifact', kind: 'spec', content: '# Spec\nAdd and multiply.\n' });
+    assert.equal(JSON.parse(specApproval.content?.[0]?.text ?? '{}').status, 'approval_pending');
+    await runCommand(env, 'approve');
+    for (const id of ['adv1', 'adv2', 'adv3']) { await runTool(env, id, { action: 'advance' }); await settle(env); }
+    const plan = await runTool(env, 'plan', { action: 'submit_artifact', kind: 'plan', content: '# Plan\n1. add\n2. multiply\n' });
+    assert.equal(JSON.parse(plan.content?.[0]?.text ?? '{}').status, 'review_required');
+    await runTool(env, 'plan-p', { action: 'review', reviewer: 'primary' });
+    await runTool(env, 'plan-i', { action: 'review', reviewer: 'independent' });
+    const planApproval = await runTool(env, 'plan-a', { action: 'submit_artifact', kind: 'plan', content: '# Plan\n1. add\n2. multiply\n' });
+    const planBody = JSON.parse(planApproval.content?.[0]?.text ?? '{}') as { status?: string; requestId?: string };
+    assert.equal(planBody.status, 'approval_pending');
+    const task = { id: 'task-a', title: 'fix add', briefRef: 'brief-a', briefDigest: 'a'.repeat(64), acceptance: ['test.mjs passes'], dependencies: [], ownedPaths: ['calc.js'], checkIds: ['add'] };
+    await runTool(env, 'tasks', { action: 'submit_tasks', tasks: [task] });
+    const store = env.host.state.approvalStore as unknown as {
+      get(id: string): { requestId: string; generation: number; revision: number; targetDigest: string; displayedDigest: string } | undefined;
+      decide(input: Record<string, unknown>): unknown;
+      listPending(id: string): Array<{ kind: string; requestId: string }>;
+    } | undefined;
+    const planRecord = store?.get(planBody.requestId ?? '');
+    assert.notEqual(planRecord, undefined);
+    store?.decide({ requestId: planRecord!.requestId, decision: 'approved', expected: { generation: planRecord!.generation, revision: planRecord!.revision, targetDigest: planRecord!.targetDigest, displayedDigest: planRecord!.displayedDigest }, source: 'native-confirm' });
+    (env.host.state as unknown as { approvals: Array<{ kind: string; targetDigest: string }> }).approvals.push({ kind: 'plan', targetDigest: planRecord!.targetDigest });
+    let manifestRequired = false;
+    for (let index = 0; index < 4; index += 1) {
+      await runTool(env, `p-adv-${index}`, { action: 'advance' });
+      await settle(env);
+      if (env.notes.filter((note) => note === 'CHECK_MANIFEST_APPROVAL_REQUIRED').length >= 1) manifestRequired = true;
+      if ((await statusOf(env)).run?.cursor.stageId === 'implement') break;
+    }
+    assert.equal(manifestRequired, true, JSON.stringify({ notes: env.notes, state: await statusOf(env) }));
+    assert.notEqual((await statusOf(env)).run?.cursor.stageId, 'implement');
+    const runId = (await statusOf(env)).run?.id ?? '';
+    const pendingManifest = store?.listPending(runId).find((entry) => entry.kind === 'check-manifest');
+    assert.notEqual(pendingManifest, undefined);
+    await runCommand(env, 'approve');
+    for (let index = 0; index < 3; index += 1) {
+      await runTool(env, `q-adv-${index}`, { action: 'advance' });
+      await settle(env);
+      if ((await statusOf(env)).run?.cursor.stageId === 'implement') break;
+    }
+    assert.equal((await statusOf(env)).run?.cursor.stageId, 'implement', JSON.stringify({ notes: env.notes, state: await statusOf(env) }));
   } finally {
     rmSync(root, { recursive: true, force: true });
     rmSync(agentDir, { recursive: true, force: true });

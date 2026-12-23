@@ -66,6 +66,7 @@ export function parsePlaybookYaml(source: string): PlaybookDefinition {
   if (/^\s*(?:---|\.\.\.)\s*$/mu.test(source)) throw new YamlError('multi-document YAML is not supported');
   if (/(?:^|\s)[&*][A-Za-z0-9_-]+/u.test(source)) throw new YamlError('anchors and aliases are not supported');
   if (/^\s*<</mu.test(source)) throw new YamlError('merge keys are not supported');
+  if (/(?:^|\s)(?:!!|!<|![A-Za-z])/mu.test(source)) throw new YamlError('YAML tags are not supported');
   const lines = source.split('\n').map((line) => line.replace(/\s+#.*$/u, '').replace(/\r$/u, '')).filter((line) => line.trim().length > 0 && !line.trim().startsWith('#'));
   const root: Record<string, unknown> = {};
   let inStages = false;

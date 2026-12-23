@@ -28,11 +28,14 @@ async function step(name, messages) { const before = runCount(); const responses
 try {
   await new Promise((resolve) => setTimeout(resolve, 800));
   await step('chat-default', ['hello, explain idempotency']);
+  await step('chat-zh', ['你好，请解释幂等性']);
   await step('use-translate', ['/workflow use translate', 'translate this paragraph into Chinese']);
   await step('pin-translate', ['/workflow pin translate', 'translate this note', '/workflow unpin']);
   await step('plan-on', ['/workflow plan-on', 'analyze idempotency without editing', '/workflow plan-off']);
   await step('override-chat', ['hello again']);
   await step('thanks', ['thanks']);
+  await step('feature-start', ['/workflow use feature', '/workflow start implement feature', '/workflow status']);
+  await step('feature-cancel-chat', ['/workflow cancel', 'hello once more', '谢谢你']);
 } finally { child.stdin.end(); await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 2000); child.on('close', () => { clearTimeout(timer); resolve(); }); }); }
 const events = existsSync(routingLog) ? readFileSync(routingLog, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : [];
 const payloads = existsSync(payloadLog) ? readFileSync(payloadLog, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : [];
@@ -44,10 +47,13 @@ const checks = {
   planNoRun: steps[3]?.after === 0,
   planInjected: payloads.some((entry) => String(entry.systemPrompt ?? '').includes('Session Plan: read-only')),
   overrideChatInjected: payloads.some((entry) => String(entry.systemPrompt ?? '').includes('CUSTOM_CHAT_OVERRIDE')),
+  chineseChatNoRun: steps.find((entry) => entry.name === 'chat-zh')?.after === 0 && payloads.some((entry) => String(entry.prompt ?? '').includes('你好') && String(entry.systemPrompt ?? '').includes('CUSTOM_CHAT_OVERRIDE')),
   thanksNoRun: steps.find((entry) => entry.name === 'thanks')?.after === 0,
-  noRuns: runCount() === 0,
+  chatNoNewRunAfterFeature: steps.find((entry) => entry.name === 'feature-cancel-chat')?.before === 1 && steps.find((entry) => entry.name === 'feature-cancel-chat')?.after === 1
+    && payloads.some((entry) => String(entry.prompt ?? '').includes('hello once more') && String(entry.systemPrompt ?? '').includes('CUSTOM_CHAT_OVERRIDE'))
+    && payloads.some((entry) => String(entry.prompt ?? '').includes('谢谢你') && String(entry.systemPrompt ?? '').includes('CUSTOM_CHAT_OVERRIDE')),
 };
-const report = { binding: candidateBinding(repo, { loaded: candidateBundles.loaded }), generatedAt: new Date().toISOString(), model, steps, selections, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-2000) };
+const report = { binding: candidateBinding(repo, { loaded: candidateBundles.loaded }), generatedAt: new Date().toISOString(), model, steps, selections, checks, runs: runCount(), allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-2000) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
 writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
 console.log(JSON.stringify({ checks, selections, steps }, null, 2));

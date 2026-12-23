@@ -115,7 +115,7 @@ const sourceForRaw = (id) => {
   if (id === 'V10') return [`${refreshed}/2026-12-10-h2/v10-v12/result.json`];
   if (id === 'V11') return [`${refreshed}/2026-12-10-h2/v11-v13/result.json`];
   if (id === 'V12') return [`${refreshed}/2026-12-10-h2/v12-reverse/result.json`];
-  if (id === 'V13') return [`${refreshed}/2026-12-10-h2/v11-v13/result.json`];
+  if (id === 'V13') return [`${refreshed}/2026-12-10-h2/v11-v13/result.json`, `${h7Evidence}/chat-plan/result.json`];
   if (id === 'V14') return [`${refreshed}/2026-12-11-h4/fanout-dispatch/result.json`, `${h7Evidence}/a24-matrix/result.json`];
   if (id === 'V15') return [`${h7Evidence}/a23-scope/result.json`, `${h7Evidence}/a24-matrix/result.json`, `${h7Evidence}/managed-writing/result.json`];
   if (id === 'V16') return [`${h7Evidence}/hc02-controls/result.json`, `${refreshed}/2026-12-10-h2/v12-reverse/result.json`, `${h7Evidence}/hc-host/result.json`];
