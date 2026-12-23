@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "schema": "h7-model-authorization@1",
+  "generatedAt": "2026-12-23T05:45:03.965Z",
+  "binding": {
+    "candidateHead": "28e893353009fc8356463fcf3f34919341da4b74",
+    "workflowTarballSha256": "8b292491493984f2230ce11400f779f183e2456eed4c17744ba42ce1de342aac",
+    "workflowBundleSha256": "6e840f8558f722df9bb6195ea534738a4769296ad14367f78d5db1ac291fd3a4",
+    "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
+  "document": "2026-12-21-h7-convergence/model-authorization.md",
+  "documentSha256": "318c4ca862f88487519b151967c543079205e40e4066ac0eaf8996a3faaa42e1",
+  "authorizedModels": [
+    "openai-codex/gpt-6-luna",
+    "openai-codex/gpt-6.1-sol",
+    "zkdn-ds-proxy/deepseek-v4.1-flash"
+  ],
+  "childTaskAuthorized": true,
+  "timeWindow": "2026-12-23",
+  "fixturesDirectories": [
+    "probes/h7-02-*",
+    "probes/h2-*",
+    "scripts/h7-*"
+  ],
+  "evidenceDirectories": [
+    "docs/acceptance/2026-12-21-h7-02/",
+    "docs/acceptance/2026-12-21-h7-03/refreshed/"
+  ],
+  "approvalSource": "用户 2026-12-23 会话授权（三个模型）",
+  "limits": {
+    "maxRequests": 500,
+    "maxInputTokens": 200000,
+    "maxOutputTokens": 100000,
+    "maxCostUsd": 10
+  },
+  "checks": {
+    "modelsAuthorized": true,
+    "childAuthorized": true,
+    "windowRecorded": true,
+    "limitsRecorded": true,
+    "approvalSourceRecorded": true
+  },
+  "allPassed": true
+}
