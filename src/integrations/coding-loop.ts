@@ -396,7 +396,7 @@ export async function runCodingTaskLoop(input: CodingLoopInput): Promise<CodingL
     },
     async packageFor({ task, round, checks: checkList }) {
       ensureActive();
-      const built = await withReadClaim(() => buildReviewPackage({ root: workspace.root, evidenceRoot, runId: run.id, taskId: task.id, round, baseOid, briefRef: task.briefRef, briefDigest: task.briefDigest, acceptance: task.acceptance, checks: checkList ?? [], scopePaths: allowedPaths }));
+      const built = await withLease(() => withReadClaim(() => buildReviewPackage({ root: workspace.root, evidenceRoot, runId: run.id, taskId: task.id, round, baseOid, briefRef: task.briefRef, briefDigest: task.briefDigest, acceptance: task.acceptance, checks: checkList ?? [], scopePaths: allowedPaths })));
       const body = readPackageBody(built.dir);
       packageBodies.set(built.digest, body);
       for (const summary of checkList ?? []) if (!checkSummaries.some((entry) => entry.id === summary.id)) checkSummaries.push(summary);

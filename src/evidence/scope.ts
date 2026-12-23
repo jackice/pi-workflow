@@ -1,5 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
 export interface GitBaseline {
   readonly head: string | null;
@@ -10,6 +12,22 @@ export interface GitBaseline {
 
 function git(root: string, args: readonly string[]): string {
   return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+}
+
+function untrackedContentDigest(root: string, statusZ: string): Array<{ readonly path: string; readonly sha256: string }> {
+  const records = statusZ.split('\0').filter((entry) => entry.length > 0);
+  const files = records
+    .filter((record) => record.startsWith('?? '))
+    .map((record) => record.slice(3))
+    .filter((relative) => relative.length > 0)
+    .sort();
+  return files.map((relative) => {
+    try {
+      return { path: relative, sha256: createHash('sha256').update(readFileSync(path.join(root, relative))).digest('hex') };
+    } catch {
+      return { path: relative, sha256: 'MISSING' };
+    }
+  });
 }
 
 function parseStatus(statusZ: string): string[] {
@@ -34,7 +52,8 @@ export function captureGitBaseline(root: string): GitBaseline {
   }
   const statusZ = git(root, ['status', '--porcelain=v1', '-z', '--untracked-files=all']);
   const diff = head === null ? git(root, ['diff', '--binary', '--']) : git(root, ['diff', '--binary', 'HEAD', '--']);
-  const digest = createHash('sha256').update(JSON.stringify({ head, statusZ, diff })).digest('hex');
+  const untracked = untrackedContentDigest(root, statusZ);
+  const digest = createHash('sha256').update(JSON.stringify({ head, statusZ, diff, untracked })).digest('hex');
   return { head, statusZ, changedPaths: parseStatus(statusZ), digest };
 }
 

@@ -25,7 +25,7 @@ export interface PlanDelegationPort {
 
 export interface PlanLeasePort {
   tryAcquire(input: { ownerRef: string; requestId: string }): Promise<
-    | { granted: true; leaseId: string; token?: string; recovered?: boolean }
+    | { granted: true; leaseId: string; token?: string; recovered?: boolean; record?: { readonly generation?: number } }
     | { granted: false; reason: 'busy' | 'lease_active' | 'corrupt' }
   >;
   /** token 缺省时只允许在收尾证明安全后调用 recoverRelease；由 runner 强制。 */

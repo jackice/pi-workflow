@@ -184,8 +184,20 @@ export async function runSddFromConfig(input: {
     ports,
   });
   const evidence = Object.fromEntries(Object.entries(result.evidence).map(([id, value]) => [id, {
-    red: { exitCode: value.red.exitCode, stderrHash: value.red.stderrHash, stderr: value.red.stderr },
-    green: { exitCode: value.green.exitCode },
+    red: {
+      exitCode: value.red.exitCode,
+      stderrHash: value.red.stderrHash,
+      stderr: value.red.stderr,
+      ...(value.red.report === undefined ? {} : { report: value.red.report }),
+      ...(config.checks[value.red.checkId] === undefined ? {} : { definition: config.checks[value.red.checkId] }),
+    },
+    green: {
+      exitCode: value.green.exitCode,
+      ...(value.green.report === undefined ? {} : { report: value.green.report }),
+      ...(config.checks[value.green.checkId] === undefined ? {} : { definition: config.checks[value.green.checkId] }),
+    },
+    ...(value.binding === undefined ? {} : { regression: value.binding }),
+    ...(value.bindings === undefined ? {} : { regressions: value.bindings }),
     package: value.package,
   }]));
   return { status: result.status, reasons: result.reasons, completed: result.completed, approvals: input.approvals, evidence };

@@ -443,11 +443,14 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
     publishProjection(ctx);
   };
   const current = (): WorkflowRun | undefined => state.store?.load();
-  const currentDependencyMap = (runId: string, revision: number, kinds: readonly ApprovalKind[]): Record<string, string> => {
+  const currentDependencyMap = (runId: string, kinds: readonly ApprovalKind[]): Record<string, string> => {
     const records = state.approvalStore?.list(runId) ?? [];
     const map: Record<string, string> = {};
     for (const kind of kinds) {
-      const latest = records.filter((record) => record.kind === kind && record.status === 'approved' && record.revision === revision).at(-1);
+      const latest = records
+        .filter((record) => record.kind === kind && record.status === 'approved')
+        .sort((left, right) => (left.decidedAt ?? 0) - (right.decidedAt ?? 0))
+        .at(-1);
       if (latest !== undefined) map[kind] = latest.targetDigest;
     }
     return map;
@@ -580,7 +583,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
       state.repairLoop = deps.repair === undefined ? undefined : new RepairLoop({ ...(deps.repair.maxRounds === undefined ? {} : { maxRounds: deps.repair.maxRounds }) });
       state.approvalStore = new ApprovalStore(runDir);
       loadDrafts(runDir);
-      state.approvals = state.approvalStore.list(run.id).filter((record) => record.status === 'approved' && record.revision === run.revision).map((record) => ({ kind: record.kind as GateApproval['kind'], targetDigest: record.targetDigest }));
+      state.approvals = state.approvalStore.list(run.id).filter((record) => record.status === 'approved').map((record) => ({ kind: record.kind as GateApproval['kind'], targetDigest: record.targetDigest }));
       const scopeApproval = state.approvalStore.list(run.id).find((record) => record.kind === 'scope' && record.status === 'approved');
       const scopeAuthorization = (() => {
         try {
@@ -1107,8 +1110,8 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           if (run === undefined || state.approvalStore === undefined) throw new Error('no active workflow');
           const pending = state.approvalStore.listPending(run.id);
           if (pending.length === 0) throw new Error('no pending approval');
-          const currentApprovals = state.approvalStore.list(run.id).filter((record) => record.status === 'approved' && record.revision === run.revision);
-          const eligible = pending.find((entry) => entry.revision === run.revision && Object.entries(entry.dependencyDigests).every(([kind, digest]) => currentApprovals.some((approval) => approval.kind === kind && approval.targetDigest === digest))) ?? pending[pending.length - 1]!;
+          const currentApprovals = state.approvalStore.list(run.id).filter((record) => record.status === 'approved');
+          const eligible = pending.find((entry) => Object.entries(entry.dependencyDigests).every(([kind, digest]) => currentApprovals.some((approval) => approval.kind === kind && approval.targetDigest === digest))) ?? pending[pending.length - 1]!;
           if (state.annotate !== undefined && state.annotate.hasPending(eligible.requestId)) {
             ctx.ui?.notify?.('approval is handled by the Annotate v2 review window', 'info');
             return;
@@ -1120,7 +1123,6 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
             const approved = await ctx.ui?.confirm?.(`Approve ${value.kind}`, value.content);
             return approved === true ? { decision: 'approve' as const } : { decision: 'reject' as const };
           };
-          if (record.revision !== run.revision) throw new Error('APPROVAL_REVISION_STALE');
           const staleDependencies = Object.entries(record.dependencyDigests).filter(([kind, digest]) => !currentApprovals.some((approval) => approval.kind === kind && approval.targetDigest === digest));
           if (staleDependencies.length > 0) throw new Error(`APPROVAL_DEPENDENCY_STALE: ${staleDependencies.map(([kind]) => kind).join(',')}`);
           const shown = await show({
@@ -1133,7 +1135,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
             : 'rejected';
           const decided = state.approvalStore.decide({ requestId: record.requestId, decision, expected: record, source: 'native-confirm' });
           if (decided.status === 'approved') {
-            if (record.revision === run.revision) state.approvals.push({ kind: record.kind as GateApproval['kind'], targetDigest: record.targetDigest });
+            if (!state.approvals.some((approval) => approval.kind === record.kind && approval.targetDigest === record.targetDigest)) state.approvals.push({ kind: record.kind as GateApproval['kind'], targetDigest: record.targetDigest });
             if (record.kind === 'scope') {
               const scopeFile = path.join(state.controller?.runDir ?? deps.agentDir, 'scope-authorization.json');
               let scopeAuthorization: { runId?: unknown; digest?: unknown; canonicalRoot?: unknown; allowedPaths?: unknown; baselineDigest?: unknown } | undefined;
@@ -1275,8 +1277,13 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         try { updated = apply({ type: 'SET_TASKS', tasks }, ctx); } catch (error) { return text(error instanceof Error ? error.message : String(error), null, true); }
         if (run.risk === 'complex' && state.approvalStore !== undefined && state.controller !== undefined) {
           const records = state.approvalStore.list(run.id);
-          const dependencyDigests = currentDependencyMap(run.id, updated.revision, ['spec', 'plan', 'scope']);
+          const dependencyDigests = currentDependencyMap(run.id, ['spec', 'plan', 'scope']);
           const { content, manifestDigest } = codingManifestDigest(deps.agentDir, tasks, dependencyDigests);
+          for (const record of records) {
+            if (record.kind === 'check-manifest' && record.status === 'pending' && record.targetDigest !== manifestDigest) {
+              try { state.approvalStore.invalidate(record.requestId); } catch { /* 保留原记录供对账 */ }
+            }
+          }
           const approved = records.some((record) => record.kind === 'check-manifest' && record.targetDigest === manifestDigest && record.status === 'approved');
           const pending = records.some((record) => record.kind === 'check-manifest' && record.targetDigest === manifestDigest && record.status === 'pending');
           if (!approved && !pending) {
@@ -1328,7 +1335,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         const inlinePlaybook = state.playbook?.stages.some((stage) => stage.kind === 'task-loop' && stage.strategy === 'inline') === true;
         const withinRoot = roots.some((root) => { const canonical = realPath(root); return canonicalRoot === canonical || canonicalRoot.startsWith(`${canonical}${path.sep}`); });
         const autoInlineEligible = deps.autoInline?.enabled === true && run.risk === 'simple' && run.playbookId.startsWith('bug-fix-') && inlinePlaybook
-          && normalizedPaths.length > 0 && !normalizedPaths.includes('**') && normalizedPaths.every((entry) => !entry.startsWith('/') && entry !== '.' && entry !== '**')
+          && normalizedPaths.length > 0 && normalizedPaths.every((entry) => !entry.startsWith('/') && entry !== '.' && !/[?*[]/u.test(entry))
           && roots.length > 0 && withinRoot;
         if (autoInlineEligible) {
           const decided = state.approvalStore.decide({ requestId: record.requestId, decision: 'approved', expected: { generation: record.generation, revision: record.revision, targetDigest: record.targetDigest, displayedDigest: record.displayedDigest }, source: 'auto-inline' });
@@ -1406,7 +1413,14 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         });
         const digest = submitted.artifact.digest;
         const runDir = state.controller?.runDir ?? deps.agentDir;
-        if (kind === 'spec' || kind === 'plan') invalidateApprovalKind(run.id, kind);
+        if (kind === 'spec') {
+          invalidateApprovalKind(run.id, 'spec');
+          invalidateApprovalKind(run.id, 'plan');
+          invalidateApprovalKind(run.id, 'check-manifest');
+        } else if (kind === 'plan') {
+          invalidateApprovalKind(run.id, 'plan');
+          invalidateApprovalKind(run.id, 'check-manifest');
+        }
         atomicWriteFile(path.join(runDir, 'artifacts', `${submitted.artifact.revision}-${digest}.md`), content);
         if (kind === 'plan') atomicWriteFile(path.join(runDir, 'short-plan.json'), `${JSON.stringify({ digest, revision: submitted.artifact.revision, kind }, null, 2)}\n`);
         persistDrafts();
@@ -1414,14 +1428,18 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
         if (run.risk === 'complex' && draftStatus.state !== 'reviewed' && draftStatus.state !== 'approved') {
           return text(JSON.stringify({ status: 'review_required', artifactId, targetDigest: digest, draft: draftStatus }, null, 2), submitted.artifact, draftStatus.state === 'blocked');
         }
+        const stage = kind === 'spec' || kind === 'outline' || kind === 'draft' || kind === 'writing' ? (kind === 'writing' ? 'draft' : kind) : 'plan';
+        const envelope = params.data as { dependencyDigests?: Record<string, string>; path?: string } | undefined;
+        const providedDeps = envelope?.dependencyDigests ?? {};
+        const knownDeps = currentDependencyMap(run.id, ['spec', 'plan', 'scope']);
+        for (const [depKind, digest] of Object.entries(providedDeps)) {
+          if (knownDeps[depKind] !== digest) return text(`APPROVAL_DEPENDENCY_STALE:${depKind}`, null, true);
+        }
+        const dependencyDigests = {
+          ...(kind === 'plan' && knownDeps.spec !== undefined ? { spec: knownDeps.spec } : {}),
+          ...providedDeps,
+        };
         if (state.annotate !== undefined && pi.events !== undefined) {
-          const stage = kind === 'spec' || kind === 'outline' || kind === 'draft' || kind === 'writing' ? (kind === 'writing' ? 'draft' : kind) : 'plan';
-          const envelope = params.data as { dependencyDigests?: Record<string, string>; path?: string } | undefined;
-          const dependencyDigests = envelope?.dependencyDigests ?? {};
-          const knownDeps = currentDependencyMap(run.id, run.revision, ['spec', 'plan', 'scope']);
-          for (const [kind, digest] of Object.entries(dependencyDigests)) {
-            if (knownDeps[kind] !== digest) return text(`APPROVAL_DEPENDENCY_STALE:${kind}`, null, true);
-          }
           const autoAnnotate = run.risk === 'complex' || stage === 'spec' || Buffer.byteLength(content, 'utf8') > 4096 || Object.keys(dependencyDigests).length > 0;
           if (deps.annotate === 'auto' && !autoAnnotate) {
             // 简单/短审批保留 native confirm；继续走下方 approvalStore。
@@ -1448,7 +1466,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           revision: run.revision,
           targetDigest: digest,
           content,
-          dependencyDigests: {},
+          dependencyDigests,
         });
         return text(JSON.stringify({ status: 'approval_pending', requestId: record.requestId, artifactId, kind, targetDigest: digest, displayedDigest: record.displayedDigest }, null, 2), record);
       }
@@ -1952,7 +1970,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
         shortPlanDigest = approvedPlan.targetDigest;
       }
       if (activeRun.risk === 'complex') {
-        const dependencyDigests = currentDependencyMap(activeRun.id, activeRun.revision, ['spec', 'plan', 'scope']);
+        const dependencyDigests = currentDependencyMap(activeRun.id, ['spec', 'plan', 'scope']);
         const { content, manifestDigest } = codingManifestDigest(deps.agentDir, activeRun.tasks, dependencyDigests);
         if (!approvedRecords.some((record) => record.kind === 'check-manifest' && record.targetDigest === manifestDigest)) {
           const pending = records.find((record) => record.kind === 'check-manifest' && record.targetDigest === manifestDigest && record.status === 'pending');
@@ -2100,7 +2118,7 @@ Managed workflow activated. Available workflows: ${catalog}`,
       let checkManifestDigest: string | undefined;
       if (production && run.mode === 'coding' && run.risk === 'complex') {
         try {
-          const dependencyDigests = currentDependencyMap(run.id, run.revision, ['spec', 'plan', 'scope']);
+          const dependencyDigests = currentDependencyMap(run.id, ['spec', 'plan', 'scope']);
           checkManifestDigest = codingManifestDigest(deps.agentDir, run.tasks, dependencyDigests).manifestDigest;
         } catch { checkManifestDigest = undefined; }
       }

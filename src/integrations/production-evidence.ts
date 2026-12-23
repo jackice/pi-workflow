@@ -177,7 +177,7 @@ export function createProductionEvidence(agentDir: string): (ctx: { cwd: string 
     const pending = pendingEvidenceFiles(runDir);
     const approvals = (() => {
       try {
-        return new ApprovalStore(runDir).list(run.id).filter((record) => record.status === 'approved' && record.revision === run.revision).map((record) => ({ kind: record.kind as GateContext['approvals'] extends readonly (infer T)[] | undefined ? T extends { kind: infer K } ? K : never : never, targetDigest: record.targetDigest }));
+        return new ApprovalStore(runDir).list(run.id).filter((record) => record.status === 'approved').map((record) => ({ kind: record.kind as GateContext['approvals'] extends readonly (infer T)[] | undefined ? T extends { kind: infer K } ? K : never : never, targetDigest: record.targetDigest }));
       } catch { return []; }
     })();
     const handoff = pending.length === 0 ? { permitted: true, reasons: [] } : { permitted: false, reasons: ['PENDING_CHECK_RECONCILE'] };
