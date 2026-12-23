@@ -1,0 +1,45 @@
+version: 3
+id: writing
+name: Writing
+description: 起草、编辑和按授权写入项目文档
+execution: managed
+access: write
+delivery: document
+targets: [response, project-file]
+risk: { minimum: simple }
+variants:
+  simple:
+    strategy: inline
+    requires: []
+    stages:
+      - { id: draft, kind: agent, agent: main, task: 起草并核实文档, output: { id: draft, type: document } }
+      - { id: save, kind: task-loop, agent: main, strategy: inline, when: project-output }
+      - { id: verify, kind: verify, scope: integration, when: project-output }
+      - { id: done, kind: complete }
+  standard:
+    strategy: serial-sdd
+    requires: []
+    stages:
+      - { id: draft, kind: agent, agent: writer, task: 起草文档, output: { id: draft, type: document } }
+      - { id: revise, kind: agent, agent: main, task: 核实并校订, inputs: [draft], output: { id: final-doc, type: document } }
+      - { id: file-plan, kind: agent, agent: planner, task: 制定落盘任务清单, inputs: [final-doc], output: { id: short-plan, type: plan }, when: project-output }
+      - { id: save, kind: task-loop, agent: implementer, reviewer: editorial-reviewer, strategy: serial-sdd, when: project-output }
+      - { id: verify, kind: verify, scope: integration, when: project-output }
+      - { id: done, kind: complete }
+  complex:
+    strategy: serial-sdd
+    requires: [independent-review]
+    stages:
+      - { id: draft, kind: agent, agent: writer, task: 起草文档并附证据, output: { id: draft, type: document } }
+      - { id: revise, kind: agent, agent: main, task: 核实并形成最终正文, inputs: [draft], output: { id: final-doc, type: document } }
+      - { id: edit-review, kind: review, agent: editorial-reviewer, target: final-doc }
+      - { id: file-spec, kind: agent, agent: architect, task: 设计落盘范围及约束, inputs: [final-doc], output: { id: spec, type: spec }, when: project-output }
+      - { id: spec-review, kind: review, agent: design-reviewer, target: spec, when: project-output }
+      - { id: spec-approve, kind: approval, target: spec, when: project-output }
+      - { id: file-plan, kind: agent, agent: planner, task: 制定落盘任务及检查, inputs: [spec], output: { id: plan, type: plan }, when: project-output }
+      - { id: plan-review, kind: review, agent: design-reviewer, target: plan, when: project-output }
+      - { id: plan-approve, kind: approval, target: plan, when: project-output }
+      - { id: save, kind: task-loop, agent: implementer, reviewer: editorial-reviewer, strategy: serial-sdd, when: project-output }
+      - { id: verify, kind: verify, scope: integration, when: project-output }
+      - { id: final-review, kind: review, agent: editorial-reviewer, target: changeset, when: project-output }
+      - { id: done, kind: complete }

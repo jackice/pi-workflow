@@ -1,0 +1,43 @@
+version: 3
+id: refactoring
+name: Refactoring
+description: 改善代码结构且保持现有行为
+execution: managed
+access: write
+delivery: code
+risk: { minimum: simple }
+variants:
+  simple:
+    strategy: inline
+    requires: [equivalence, independent-review]
+    stages:
+      - { id: discover, kind: agent, agent: main, task: 核实原有行为并冻结等价性基线, output: { id: req, type: requirements } }
+      - { id: implement, kind: task-loop, agent: main, reviewer: reviewer, strategy: inline }
+      - { id: verify, kind: verify, scope: integration }
+      - { id: final-review, kind: review, agent: reviewer, target: changeset }
+      - { id: done, kind: complete }
+  standard:
+    strategy: serial-sdd
+    requires: [equivalence, independent-review]
+    stages:
+      - { id: discover, kind: agent, agent: main, task: 核实原有行为并冻结等价性基线, output: { id: req, type: requirements } }
+      - { id: planning, kind: agent, agent: planner, task: 制定短计划和真实检查, output: { id: short-plan, type: plan }, inputs: [req] }
+      - { id: implement, kind: task-loop, agent: implementer, reviewer: reviewer, strategy: serial-sdd }
+      - { id: verify, kind: verify, scope: integration }
+      - { id: final-review, kind: review, agent: reviewer, target: changeset }
+      - { id: done, kind: complete }
+  complex:
+    strategy: serial-sdd
+    requires: [equivalence, independent-review]
+    stages:
+      - { id: discover, kind: agent, agent: main, task: 核实原有行为并冻结等价性基线, output: { id: req, type: requirements } }
+      - { id: spec, kind: agent, agent: architect, task: 设计技术方案, output: { id: spec, type: spec }, inputs: [req] }
+      - { id: spec-review, kind: review, agent: design-reviewer, target: spec }
+      - { id: spec-approve, kind: approval, target: spec }
+      - { id: plan, kind: agent, agent: planner, task: 制定任务与检查计划, output: { id: plan, type: plan }, inputs: [spec] }
+      - { id: plan-review, kind: review, agent: design-reviewer, target: plan }
+      - { id: plan-approve, kind: approval, target: plan }
+      - { id: implement, kind: task-loop, agent: implementer, reviewer: reviewer, strategy: serial-sdd }
+      - { id: verify, kind: verify, scope: integration }
+      - { id: final-review, kind: review, agent: reviewer, target: changeset }
+      - { id: done, kind: complete }

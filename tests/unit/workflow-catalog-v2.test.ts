@@ -16,12 +16,12 @@ test('[H4-01] bundled catalog contains eight workflows with explicit variants an
   assert.equal(perf?.kind === 'managed' && perf.evidence.some((entry) => entry.kind === 'performance'), true);
 });
 
-test('[H4-01] every managed default YAML parses and covers the bundled variants', async () => {
-  const { readdirSync, readFileSync } = await import('node:fs');
-  const { parsePlaybookYaml } = await import('../../src/playbooks/yaml.ts');
-  const ids = readdirSync('workflows').filter((file) => file.endsWith('.yaml') && file !== 'chat.yaml').map((file) => parsePlaybookYaml(readFileSync(`workflows/${file}`, 'utf8')).id);
-  assert.equal(ids.length, 21);
-  assert.deepEqual([...new Set(ids.map((id) => id.replace(/-(simple|standard|complex)$/u, '')))].sort(), ['bug-fix', 'feature', 'investigation', 'performance', 'refactoring', 'review', 'writing']);
+test('[T01] canonical v3 workflows parse through the strict loader', async () => {
+  const { loadWorkflowDirectory } = await import('../../src/workflow/loader.ts');
+  const loaded = loadWorkflowDirectory('workflows');
+  assert.deepEqual(loaded.diagnostics, []);
+  assert.deepEqual(loaded.definitions.map((entry) => entry.id).sort(), ['bug-fix', 'chat', 'feature', 'investigation', 'performance', 'refactoring', 'review', 'writing']);
+  assert.equal(loaded.definitions.filter((entry) => entry.definition.execution === 'managed').length, 7);
 });
 
 test('[H4-05] production managed defaults load feature/refactor/performance/writing/investigation/review', async () => {

@@ -1,0 +1,28 @@
+version: 3
+id: investigation
+name: Investigation
+description: 调查资料和项目事实并输出证据报告
+execution: managed
+access: read-only
+delivery: report
+risk: { minimum: simple }
+variants:
+  simple:
+    strategy: readonly
+    requires: []
+    stages:
+      - { id: analysis, kind: agent, agent: main, task: 调查问题并提供来源, output: { id: report, type: report } }
+      - { id: done, kind: complete }
+  standard:
+    strategy: readonly
+    requires: []
+    stages:
+      - { id: analysis, kind: agent, agent: investigator, task: 调查证据及解释可能原因, output: { id: report, type: report } }
+      - { id: done, kind: complete }
+  complex:
+    strategy: readonly
+    requires: []
+    stages:
+      - { id: collect, kind: fanout, agents: [investigator, investigator], tasks: [审查现有实现和历史, 核对边界条件和证据], verifier: evidence-verifier, output: { id: findings, type: findings } }
+      - { id: synthesize, kind: agent, agent: main, task: 汇总核实发现并说明覆盖, output: { id: report, type: report }, inputs: [findings] }
+      - { id: done, kind: complete }

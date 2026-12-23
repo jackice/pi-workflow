@@ -1,0 +1,90 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { parseWorkflowYaml } from '../../src/workflow/yaml.ts';
+import { validateWorkflowDefinition, compileVariant } from '../../src/workflow/schema.ts';
+import { loadWorkflowDirectory, loadWorkflowFile } from '../../src/workflow/loader.ts';
+import { buildRegistrySnapshot } from '../../src/workflow/registry.ts';
+
+const workflows = path.resolve('workflows');
+const canonical = ['bug-fix', 'chat', 'feature', 'investigation', 'performance', 'refactoring', 'review', 'writing'];
+
+test('[T01] eight canonical v3 YAML files parse and validate with full applicable variants', () => {
+  const result = loadWorkflowDirectory(workflows);
+  assert.deepEqual(result.diagnostics, []);
+  assert.deepEqual(result.definitions.map((entry) => entry.id).sort(), canonical);
+  for (const entry of result.definitions) {
+    assert.equal(entry.definition.version, 3);
+    if (entry.id === 'chat') { assert.equal(entry.definition.execution, 'direct'); continue; }
+    assert.equal(entry.definition.execution, 'managed');
+    for (const risk of ['simple', 'standard', 'complex']) assert.ok(entry.definition.variants[risk as 'simple' | 'standard' | 'complex'], `${entry.id} missing ${risk}`);
+  }
+  const feature = result.definitions.find((entry) => entry.id === 'feature')!.definition;
+  assert.equal(feature.execution, 'managed');
+  assert.equal(compileVariant(feature, 'simple').effectiveStrategy, 'inline');
+  assert.equal(compileVariant(feature, 'complex').effectiveStrategy, 'serial-sdd');
+  const writing = result.definitions.find((entry) => entry.id === 'writing')!.definition;
+  assert.equal(compileVariant(writing, 'complex', 'response').effectiveStrategy, 'readonly');
+  assert.ok(compileVariant(writing, 'complex', 'project-file').stages.some((stage) => stage.kind === 'task-loop'));
+});
+
+test('[T01] strict schema rejects version 999, unknown keys, missing variants, and malicious stage fields', () => {
+  const raw = parseWorkflowYaml(readFileSync(path.join(workflows, 'chat.yaml'), 'utf8')) as Record<string, unknown>;
+  assert.throws(() => validateWorkflowDefinition({ ...raw, version: 999 }), /version must be 3/);
+  assert.throws(() => validateWorkflowDefinition({ ...raw, extra: true }), /unknown field extra/);
+  const featureRaw = parseWorkflowYaml(readFileSync(path.join(workflows, 'feature.yaml'), 'utf8')) as Record<string, unknown>;
+  const variants = featureRaw.variants as Record<string, unknown>;
+  assert.throws(() => validateWorkflowDefinition({ ...featureRaw, variants: { simple: variants.simple } }), /missing required variant standard/);
+  assert.throws(() => validateWorkflowDefinition({ ...featureRaw, id: 'Bad_ID' }), /lowercase kebab-case/);
+  const malicious = structuredClone(featureRaw) as { variants: { simple: { stages: Array<Record<string, unknown>> } } };
+  malicious.variants.simple.stages[0]!.skill = 'brainstorming';
+  assert.throws(() => validateWorkflowDefinition(malicious), /unknown field skill/);
+  const aliased = 'version: 3\nid: x\nname: &a X\n';
+  assert.throws(() => parseWorkflowYaml(aliased), /anchors|aliases/);
+  const duplicate = 'version: 3\nid: a\nid: b\n';
+  assert.throws(() => parseWorkflowYaml(duplicate), /duplicate key/);
+});
+
+test('[T02] registry layers: project overrides by ID, bad high layer isolates known ID, trust ignored', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'v3-registry-'));
+  try {
+    const bundled = path.join(root, 'bundled'); const global = path.join(root, 'global'); const project = path.join(root, 'project');
+    for (const dir of [bundled, global, project]) mkdirSync(dir, { recursive: true });
+    cpSync(path.join(workflows, 'feature.yaml'), path.join(bundled, 'feature.yaml'));
+    cpSync(path.join(workflows, 'chat.yaml'), path.join(bundled, 'chat.yaml'));
+    writeFileSync(path.join(bundled, 'investigation.yaml'), readFileSync(path.join(workflows, 'investigation.yaml')));
+    writeFileSync(path.join(global, 'feature.yaml'), readFileSync(path.join(bundled, 'feature.yaml'), 'utf8').replace('id: feature', 'id: feature'));
+    cpSync(path.join(workflows, 'chat.yaml'), path.join(global, 'chat.yaml'));
+    writeFileSync(path.join(project, 'feature.yaml'), readFileSync(path.join(workflows, 'feature.yaml'), 'utf8').replace('description: 新增功能、模块或系统能力', 'description: project override'));
+    const untrusted = buildRegistrySnapshot({ layers: [{ source: 'bundled', directory: bundled }, { source: 'global', directory: global }, { source: 'project', directory: project }], projectTrusted: false });
+    assert.equal(untrusted.get('feature')?.definition.description, '新增功能、模块或系统能力');
+    const trusted = buildRegistrySnapshot({ layers: [{ source: 'bundled', directory: bundled }, { source: 'global', directory: global }, { source: 'project', directory: project }], projectTrusted: true });
+    assert.equal(trusted.get('feature')?.definition.description, 'project override');
+    // 高层已知 ID 坏定义阻断该 ID，不回退到低层。
+    writeFileSync(path.join(project, 'feature.yaml'), 'version: 3\nid: feature\nbad: true\n');
+    const bad = buildRegistrySnapshot({ layers: [{ source: 'bundled', directory: bundled }, { source: 'global', directory: global }, { source: 'project', directory: project }], projectTrusted: true });
+    assert.equal(bad.get('feature'), undefined);
+    assert.ok(bad.blockedIds.has('feature'));
+    assert.throws(() => bad.select({ selection: { kind: 'pinned', workflowId: 'feature' } }), /unavailable/);
+    assert.equal(bad.get('chat')?.definition.id, 'chat');
+    // Auto 默认 chat，未知 proposal 显式失败，不按关键词枚举业务 ID。
+    const selected = bad.select({ selection: { kind: 'auto' }, defaultDirectId: 'chat' });
+    assert.equal(selected.source, 'auto');
+    assert.equal(selected.kind, 'direct');
+    assert.equal(selected.definition.id, 'chat');
+    assert.throws(() => bad.select({ selection: { kind: 'auto' }, proposal: { workflowId: 'unknown-id' } }), /unavailable|unknown/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('[T01] loader rejects oversize and symlink sources without truncation', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'v3-loader-'));
+  try {
+    const file = path.join(root, 'feature.yaml');
+    writeFileSync(file, `${readFileSync(path.join(workflows, 'chat.yaml'), 'utf8')}${' '.repeat(70 * 1024)}`);
+    const result = loadWorkflowFile(file);
+    assert.equal(result.definition, undefined);
+    assert.equal(result.diagnostic?.code, 'FILE_TOO_LARGE');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});

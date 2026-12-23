@@ -1,0 +1,32 @@
+version: 3
+id: review
+name: Engineering Review
+description: 独立审查方案计划和代码
+execution: managed
+access: read-only
+delivery: report
+risk: { minimum: simple }
+variants:
+  simple:
+    strategy: readonly
+    requires: [independent-review]
+    stages:
+      - { id: independent, kind: review, agent: reviewer, target: review-input, output: { id: independent, type: review } }
+      - { id: report, kind: agent, agent: main, task: 基于审查结果交付报告, output: { id: report, type: report }, inputs: [independent] }
+      - { id: done, kind: complete }
+  standard:
+    strategy: readonly
+    requires: [independent-review]
+    stages:
+      - { id: primary, kind: agent, agent: main, task: 初步核实范围和问题, output: { id: primary, type: report } }
+      - { id: independent, kind: review, agent: reviewer, target: review-input, output: { id: independent, type: review } }
+      - { id: reconcile, kind: agent, agent: main, task: 逐项核实审查结果, output: { id: report, type: report }, inputs: [primary, independent] }
+      - { id: done, kind: complete }
+  complex:
+    strategy: readonly
+    requires: [independent-review, dual-pass-review]
+    stages:
+      - { id: first, kind: review, agent: reviewer, target: review-input, output: { id: first, type: review } }
+      - { id: second, kind: review, agent: reviewer, target: review-input, output: { id: second, type: review } }
+      - { id: reconcile, kind: agent, agent: main, task: 逐项核实两个独立审查的发现, output: { id: report, type: report }, inputs: [first, second] }
+      - { id: done, kind: complete }

@@ -1,0 +1,43 @@
+version: 3
+id: feature
+name: Feature
+description: 新增功能、模块或系统能力
+execution: managed
+access: write
+delivery: code
+risk: { minimum: simple }
+variants:
+  simple:
+    strategy: inline
+    requires: [independent-review]
+    stages:
+      - { id: discover, kind: agent, agent: main, task: 澄清目标与影响, output: { id: req, type: requirements } }
+      - { id: implement, kind: task-loop, agent: main, reviewer: reviewer, strategy: inline }
+      - { id: verify, kind: verify, scope: integration }
+      - { id: final-review, kind: review, agent: reviewer, target: changeset }
+      - { id: done, kind: complete }
+  standard:
+    strategy: serial-sdd
+    requires: [independent-review]
+    stages:
+      - { id: discover, kind: agent, agent: main, task: 明确需求与短计划范围, output: { id: req, type: requirements } }
+      - { id: planning, kind: agent, agent: planner, task: 制定任务与检查清单, inputs: [req], output: { id: short-plan, type: plan } }
+      - { id: implement, kind: task-loop, agent: implementer, reviewer: reviewer, strategy: serial-sdd }
+      - { id: verify, kind: verify, scope: integration }
+      - { id: final-review, kind: review, agent: reviewer, target: changeset }
+      - { id: done, kind: complete }
+  complex:
+    strategy: serial-sdd
+    requires: [independent-review]
+    stages:
+      - { id: discover, kind: agent, agent: main, task: 澄清需求并冻结验收, output: { id: req, type: requirements } }
+      - { id: spec, kind: agent, agent: architect, task: 输出技术设计, inputs: [req], output: { id: spec, type: spec } }
+      - { id: spec-review, kind: review, agent: design-reviewer, target: spec }
+      - { id: spec-approve, kind: approval, target: spec }
+      - { id: plan, kind: agent, agent: planner, task: 拆分可执行任务, inputs: [spec], output: { id: plan, type: plan } }
+      - { id: plan-review, kind: review, agent: design-reviewer, target: plan }
+      - { id: plan-approve, kind: approval, target: plan }
+      - { id: implement, kind: task-loop, agent: implementer, reviewer: reviewer, strategy: serial-sdd }
+      - { id: verify, kind: verify, scope: integration }
+      - { id: final-review, kind: review, agent: reviewer, target: changeset }
+      - { id: done, kind: complete }

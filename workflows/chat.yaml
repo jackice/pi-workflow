@@ -1,6 +1,10 @@
-version: 2
-kind: direct
+version: 3
 id: chat
 name: Chat
-readOnly: true
-instructions: Answer the user directly without creating a managed run.
+description: 普通问答和技术解释
+execution: direct
+access: read-only
+agent: main
+instructions: |
+  直接回答用户，必要时读取资料。
+  禁止主动修改项目文件，不创建工程任务。
