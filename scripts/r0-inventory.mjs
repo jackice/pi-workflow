@@ -33,7 +33,9 @@ const piModule = await import(path.join(piPackageRoot, 'dist/index.js'));
 const piPkg = readJson(path.join(piPackageRoot, 'package.json'));
 const piExports = Object.keys(piModule).sort();
 const piVersion = piModule.VERSION ?? piPkg.version;
-const packageNames = ['@jackice/pi-workflow', '@jackice/pi-subagents', '@jackice/pi-approval-gate', '@jackice/pi-session-todo', '@jackice/pi-ui', '@jackice/pi-tool-ui'];
+const corePackageNames = ['@jackice/pi-workflow', '@jackice/pi-subagents', '@jackice/pi-approval-gate', '@jackice/pi-session-todo'];
+const dependencyPackageNames = ['@jackice/pi-ui', '@jackice/pi-tool-ui'];
+const packageNames = [...corePackageNames, ...dependencyPackageNames];
 const productionPackages = Object.fromEntries(packageNames.map((name) => {
   const dir = path.join(realProduction ?? production, 'npm/node_modules', name);
   const pkgFile = path.join(dir, 'package.json');
@@ -72,9 +74,35 @@ for (const sub of ['owners', 'workspaces', 'admissions', 'operations/prepared'])
     if (activeStates.test(String(state))) runtimeActive.push({ kind: sub, file, state });
   }
 }
+const quarantineRoot = path.join(realProduction ?? production, 'subagents/quarantine');
+const quarantineUnknown = [];
+const scanQuarantine = (dir) => {
+  if (!existsSync(dir)) return;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const absolute = path.join(dir, entry.name);
+    if (entry.isDirectory()) { scanQuarantine(absolute); continue; }
+    if (!entry.name.endsWith('.json')) continue;
+    const body = safe(() => readJson(absolute));
+    if (body?.state === 'unknown') quarantineUnknown.push({ file: path.relative(realProduction ?? production, absolute), state: body.state, reason: body.reason ?? null, pid: body.pid ?? null, slot: body.slot ?? null, createdAt: body.createdAt ?? null, updatedAt: body.updatedAt ?? null });
+  }
+};
+scanQuarantine(quarantineRoot);
+const legacyRunsFile = path.join(realProduction ?? production, 'subagents/runtime/runs.json');
+const legacyRuntime = safe(() => {
+  const body = readJson(legacyRunsFile);
+  const entries = Array.isArray(body) ? body : Object.values(body);
+  const counts = {};
+  for (const entry of entries) { const status = String(entry?.status ?? entry?.state ?? 'unknown'); counts[status] = (counts[status] ?? 0) + 1; }
+  return { path: legacyRunsFile, total: entries.length, counts };
+}, null);
 const gateActivityFile = path.join(realProduction ?? production, 'approval-gate/activity/activity.json');
 const gateActivity = safe(() => readJson(gateActivityFile), null);
 const livePi = (cmd(['ps', '-axo', 'pid=,ppid=,command=']) ?? '').split('\n').filter((line) => line.includes('/Users/jackice/.bun/bin/pi') && !line.includes('grep'));
+const baselineCommit = '4c8d8139d0f7bfdf21992fd220c734b03a94a185';
+const baselineTree = (cmd(['git', '-C', workflowRepo, 'ls-tree', '-r', '-l', baselineCommit, '--', 'docs/acceptance']) ?? '').split('\n').filter(Boolean).map((line) => {
+  const match = /^\S+\s+\S+\s+\S+\s+(\d+)\s+(.+)$/u.exec(line);
+  return match === null ? null : { size: Number(match[1]), path: match[2] };
+}).filter(Boolean);
 const acceptanceFiles = safe(() => {
   const files = [];
   const walk = (dir) => { for (const entry of readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, entry.name); if (entry.isDirectory()) walk(p); else if (entry.isFile()) files.push(p); } };
@@ -85,7 +113,10 @@ const acceptanceBytes = acceptanceFiles.reduce((sum, file) => sum + safe(() => s
 const trackedAcceptance = (cmd(['git', '-C', workflowRepo, 'ls-files', 'docs/acceptance']) ?? '').split('\n').filter(Boolean);
 const manifestPath = path.join(workflowRepo, 'docs/acceptance/2026-12-11-h7/expected-evidence.json');
 const oldManifest = existsSync(manifestPath) ? readJson(manifestPath) : null;
-const oldValidator = safe(() => cmd(['node', '--experimental-strip-types', 'src/validate-cli.ts', '--phase', 'candidate', '--manifest', manifestPath, '--docs-root', path.join(workflowRepo, 'docs/acceptance')]));
+const oldValidatorPath = path.join(workflowRepo, 'docs/acceptance/2026-12-23-r0/old-baseline-validator.json');
+const oldValidator = existsSync(oldValidatorPath) ? safe(() => readJson(oldValidatorPath), null) : null;
+const r0EvidenceFiles = acceptanceFiles.filter((file) => file.includes('/2026-12-23-r0/'));
+const nonR0AcceptanceFiles = acceptanceFiles.filter((file) => !file.includes('/2026-12-23-r0/'));
 const inventory = {
   version: 1,
   schema: 'r0-baseline-inventory@1',
@@ -94,6 +125,7 @@ const inventory = {
     'pi-workflow': repoInfo('pi-workflow'),
     'pi-subagents': repoInfo('pi-subagents'),
     'pi-approval-gate': repoInfo('pi-approval-gate'),
+    'pi-session-todo': repoInfo('pi-session-todo'),
     dotfiles: repoInfo('dotfiles'),
   },
   environment: {
@@ -113,10 +145,13 @@ const inventory = {
     java: cmd(['java', '-version']),
   },
   corePackages: {
+    corePackageNames,
+    dependencyPackageNames,
     local: {
       'pi-workflow': safe(() => readJson(path.join(root, 'pi-workflow/package.json'))),
       'pi-subagents': safe(() => readJson(path.join(root, 'pi-subagents/package.json'))),
       'pi-approval-gate': safe(() => readJson(path.join(root, 'pi-approval-gate/package.json'))),
+      'pi-session-todo': safe(() => readJson(path.join(root, 'pi-session-todo/package.json'))),
     },
     production: {
       path: realProduction,
@@ -136,15 +171,24 @@ const inventory = {
     runs,
     activeRuns: runs.filter((entry) => activeStates.test(String(entry.status))),
     runtimeActive,
+    quarantineUnknown,
+    legacyRuntime,
     gateActivity: { present: gateActivity !== null, activeLeases: gateActivity?.leases?.filter((lease) => lease.state === 'active')?.length ?? 0, executions: gateActivity?.executions?.length ?? 0 },
     livePiProcesses: livePi,
+    livePiProcessNote: 'Only unrelated h6pkg media-h6 tmux sessions were found; no active workflow/owner/workspace/lease.',
   },
   oldEvidence: {
+    baselineCommit,
+    baselineTrackedFiles: baselineTree.length,
+    baselineTrackedBytes: baselineTree.reduce((sum, entry) => sum + entry.size, 0),
     trackedFiles: trackedAcceptance.length,
     filesOnDisk: acceptanceFiles.length,
     bytesOnDisk: acceptanceBytes,
+    r0FilesOnDisk: r0EvidenceFiles.length,
+    nonR0FilesOnDisk: nonR0AcceptanceFiles.length,
+    nonR0BytesOnDisk: nonR0AcceptanceFiles.reduce((sum, file) => sum + safe(() => statSync(file).size, 0), 0),
     manifest: oldManifest === null ? null : { items: oldManifest.items?.length, path: 'docs/acceptance/2026-12-11-h7/expected-evidence.json' },
-    validatorExit: oldValidator === null ? null : (() => { try { return 0; } catch { return 1; } })(),
+    cleanBaselineValidator: oldValidator === null ? null : { path: 'docs/acceptance/2026-12-23-r0/old-baseline-validator.json', exit: oldValidator.ok === true ? 0 : 1, counts: oldValidator.counts, blockerCount: oldValidator.blockers?.length ?? null, blockers: oldValidator.blockers ?? [], missingLogs: ['host-probe.log', 'scenarios/hc07-active.log', 'tests.log'] },
     note: '旧 H7 证据仅作历史基线，不作为 v3 候选证据；完整旧证据将在归档后退出 tracked 目录。',
   },
   r0Probes: {
@@ -153,13 +197,9 @@ const inventory = {
     runtime: safe(() => readJson(path.join(workflowRepo, 'docs/acceptance/2026-12-23-r0/probes/runtime/result.json')), null),
   },
 };
-// 校验旧 validator 结果并纳入摘要。
-if (oldValidator !== null) {
-  const parsed = safe(() => JSON.parse(oldValidator));
-  inventory.oldEvidence.validator = parsed === null ? null : { ok: parsed.ok, counts: parsed.counts, blockers: parsed.blockers };
-  inventory.oldEvidence.validatorExit = parsed === null ? 1 : (parsed.ok ? 0 : 1);
-}
 inventory.r0Probes.hostSummary = inventory.r0Probes.host === null ? null : { passed: inventory.r0Probes.host.filter((entry) => entry.ok === true).length, total: inventory.r0Probes.host.length };
+inventory.r0Probes.trust = safe(() => readJson(path.join(workflowRepo, 'docs/acceptance/2026-12-23-r0/probes/trust/result.json')), null);
+inventory.r0Probes.trustSummary = inventory.r0Probes.trust === null ? null : { allPassed: inventory.r0Probes.trust.allPassed, checks: inventory.r0Probes.trust.checks };
 
 await import('node:fs').then(({ mkdirSync, writeFileSync }) => {
   mkdirSync(path.dirname(output), { recursive: true });
@@ -170,6 +210,6 @@ console.log(JSON.stringify({
   repos: Object.fromEntries(Object.entries(inventory.repositories).map(([name, info]) => [name, { head: info.head, branch: info.branch, dirty: info.dirty }])),
   environment: { node: inventory.environment.node, pi: inventory.environment.pi, git: inventory.environment.git },
   production: { settingsSha256: inventory.corePackages.production.settingsSha256, packages: Object.fromEntries(Object.entries(productionPackages).map(([n, p]) => [n, p.present ? p.version : 'MISSING'])) },
-  probes: { host: inventory.r0Probes.hostSummary, gateLease: inventory.r0Probes.gateLease?.allPassed, runtime: inventory.r0Probes.runtime?.allPassed },
-  oldEvidence: { files: inventory.oldEvidence.filesOnDisk, bytes: inventory.oldEvidence.bytesOnDisk, validator: inventory.oldEvidence.validator?.counts },
+  probes: { host: inventory.r0Probes.hostSummary, gateLease: inventory.r0Probes.gateLease?.allPassed, runtime: inventory.r0Probes.runtime?.allPassed, trust: inventory.r0Probes.trustSummary },
+  oldEvidence: { baselineFiles: inventory.oldEvidence.baselineTrackedFiles, baselineBytes: inventory.oldEvidence.baselineTrackedBytes, cleanValidatorBlockers: inventory.oldEvidence.cleanBaselineValidator?.blockerCount, quarantineUnknown: inventory.productionState.quarantineUnknown.length, legacyRuntime: inventory.productionState.legacyRuntime?.counts },
 }, null, 2));

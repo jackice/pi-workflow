@@ -1,13 +1,13 @@
 {
   "version": 1,
   "schema": "r0-baseline-inventory@1",
-  "generatedAt": "2026-12-23T11:00:07.318Z",
+  "generatedAt": "2026-12-23T11:19:08.684Z",
   "repositories": {
     "pi-workflow": {
       "path": "/Users/jackice/dev/src/github.com/jackice/pi-workflow",
-      "head": "4c8d8139d0f7bfdf21992fd220c734b03a94a185",
+      "head": "a5d25a4bb6b10b73516021da72ae6da2572f2197",
       "branch": "v3-refactor",
-      "dirty": 64,
+      "dirty": 24,
       "package": {
         "name": "@jackice/pi-workflow",
         "version": "0.2.0",
@@ -177,6 +177,64 @@
           "@earendil-works/pi-coding-agent": "1.6.0",
           "@earendil-works/pi-tui": "1.6.0",
           "@types/node": "^24.0.0",
+          "typescript": "^5.9.0",
+          "vitest": "^3.2.0"
+        }
+      }
+    },
+    "pi-session-todo": {
+      "path": "/Users/jackice/dev/src/github.com/jackice/pi-session-todo",
+      "head": "232f5f600a6dd20c2e1db0de64221ef03a4d4c30",
+      "branch": "develop",
+      "dirty": 1,
+      "package": {
+        "name": "@jackice/pi-session-todo",
+        "version": "0.1.4",
+        "description": "Session-scoped TODO tool and HUD for Pi.",
+        "type": "module",
+        "license": "MIT",
+        "author": "jackice",
+        "repository": {
+          "type": "git",
+          "url": "git+https://github.com/jackice/pi-session-todo.git"
+        },
+        "main": "./src/index.ts",
+        "types": "./src/index.ts",
+        "exports": {
+          ".": {
+            "types": "./src/index.ts",
+            "import": "./src/index.ts"
+          }
+        },
+        "pi": {
+          "extensions": [
+            "./index.ts"
+          ]
+        },
+        "files": [
+          "index.ts",
+          "src",
+          "README.md",
+          "CHANGELOG.md"
+        ],
+        "scripts": {
+          "typecheck": "tsc -p tsconfig.json --noEmit",
+          "test": "vitest run",
+          "test:watch": "vitest"
+        },
+        "dependencies": {
+          "@jackice/pi-ui": "^0.11.6"
+        },
+        "peerDependencies": {
+          "@earendil-works/pi-coding-agent": "*",
+          "@earendil-works/pi-tui": "*",
+          "typebox": "*"
+        },
+        "devDependencies": {
+          "@earendil-works/pi-coding-agent": "1.6.0",
+          "@earendil-works/pi-tui": "1.6.0",
+          "@types/node": "^24.0.0",
+          "typebox": "1.3.27",
           "typescript": "^5.9.0",
           "vitest": "^3.2.0"
         }
@@ -366,6 +424,16 @@
     "java": ""
   },
   "corePackages": {
+    "corePackageNames": [
+      "@jackice/pi-workflow",
+      "@jackice/pi-subagents",
+      "@jackice/pi-approval-gate",
+      "@jackice/pi-session-todo"
+    ],
+    "dependencyPackageNames": [
+      "@jackice/pi-ui",
+      "@jackice/pi-tool-ui"
+    ],
     "local": {
       "pi-workflow": {
         "name": "@jackice/pi-workflow",
@@ -524,6 +592,58 @@
           "@earendil-works/pi-coding-agent": "1.6.0",
           "@earendil-works/pi-tui": "1.6.0",
           "@types/node": "^24.0.0",
+          "typescript": "^5.9.0",
+          "vitest": "^3.2.0"
+        }
+      },
+      "pi-session-todo": {
+        "name": "@jackice/pi-session-todo",
+        "version": "0.1.4",
+        "description": "Session-scoped TODO tool and HUD for Pi.",
+        "type": "module",
+        "license": "MIT",
+        "author": "jackice",
+        "repository": {
+          "type": "git",
+          "url": "git+https://github.com/jackice/pi-session-todo.git"
+        },
+        "main": "./src/index.ts",
+        "types": "./src/index.ts",
+        "exports": {
+          ".": {
+            "types": "./src/index.ts",
+            "import": "./src/index.ts"
+          }
+        },
+        "pi": {
+          "extensions": [
+            "./index.ts"
+          ]
+        },
+        "files": [
+          "index.ts",
+          "src",
+          "README.md",
+          "CHANGELOG.md"
+        ],
+        "scripts": {
+          "typecheck": "tsc -p tsconfig.json --noEmit",
+          "test": "vitest run",
+          "test:watch": "vitest"
+        },
+        "dependencies": {
+          "@jackice/pi-ui": "^0.11.6"
+        },
+        "peerDependencies": {
+          "@earendil-works/pi-coding-agent": "*",
+          "@earendil-works/pi-tui": "*",
+          "typebox": "*"
+        },
+        "devDependencies": {
+          "@earendil-works/pi-coding-agent": "1.6.0",
+          "@earendil-works/pi-tui": "1.6.0",
+          "@types/node": "^24.0.0",
+          "typebox": "1.3.27",
           "typescript": "^5.9.0",
           "vitest": "^3.2.0"
         }
@@ -686,7 +806,7 @@
       }
     ],
     "runtimeProtocol": {
-      "epoch": "5e21d71b-b21a-4ec6-98bb-73fa941c496e",
+      "epoch": "766584cc-1a80-4a9e-8bd5-195b77202a5e",
       "methods": [
         "hello",
         "listAgents",
@@ -770,6 +890,44 @@
     ],
     "activeRuns": [],
     "runtimeActive": [],
+    "quarantineUnknown": [
+      {
+        "file": "subagents/quarantine/manual-capacity-1796807194/slot-0.json",
+        "state": "unknown",
+        "reason": "cleanup unknown after failed",
+        "pid": 96866,
+        "slot": 0,
+        "createdAt": 1796737249166,
+        "updatedAt": 1796737264858
+      },
+      {
+        "file": "subagents/quarantine/manual-capacity-1796807194/slot-1.json",
+        "state": "unknown",
+        "reason": "cleanup unknown after failed",
+        "pid": 96866,
+        "slot": 1,
+        "createdAt": 1796737309829,
+        "updatedAt": 1796737325573
+      },
+      {
+        "file": "subagents/quarantine/repair-1796715508743/slot-0.json",
+        "state": "unknown",
+        "reason": "cleanup unknown after failed",
+        "pid": 6086,
+        "slot": 0,
+        "createdAt": 1796344492364,
+        "updatedAt": 1796344500255
+      }
+    ],
+    "legacyRuntime": {
+      "path": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/subagents/runtime/runs.json",
+      "total": 160,
+      "counts": {
+        "succeeded": 113,
+        "cancelled": 35,
+        "failed": 12
+      }
+    },
     "gateActivity": {
       "present": false,
       "activeLeases": 0,
@@ -778,27 +936,67 @@
     "livePiProcesses": [
       " 5575     1 tmux -S /private/tmp/h6pkg-b0wd3uid/candidate.sock -f /dev/null new-session -d -x 150 -y 42 /bin/sh -c read -r start; exec \"$@\" media-h6 /Users/jackice/.bun/bin/pi --offline --no-approve --no-mcp -nc --no-skills --no-prompt-templates --no-tools -e /Users/jackice/dev/src/github.com/jackice/pi-prompt/tests/host/media-h6-package.ts --provider media-h6-package --model local --session-dir /private/tmp/h6pkg-b0wd3uid/sessions",
       "48683     1 tmux -S /private/tmp/h6pkg-oc692ezf/published.sock -f /dev/null new-session -d -x 150 -y 42 /bin/sh -c read -r start; exec \"$@\" media-h6 /Users/jackice/.bun/bin/pi --offline --no-approve --no-mcp -nc --no-skills --no-prompt-templates --no-tools -e /Users/jackice/dev/src/github.com/jackice/pi-prompt/tests/host/media-h6-package.ts --provider media-h6-package --model local --session /private/tmp/h6pkg-oc692ezf/sessions/2026-12-15T08-44-17-742Z_01a278df-b9ce-75cc-87d4-54dce569b372.jsonl"
-    ]
+    ],
+    "livePiProcessNote": "Only unrelated h6pkg media-h6 tmux sessions were found; no active workflow/owner/workspace/lease."
   },
   "oldEvidence": {
-    "trackedFiles": 1735,
-    "filesOnDisk": 1867,
-    "bytesOnDisk": 72695845,
+    "baselineCommit": "4c8d8139d0f7bfdf21992fd220c734b03a94a185",
+    "baselineTrackedFiles": 1735,
+    "baselineTrackedBytes": 71965821,
+    "trackedFiles": 1811,
+    "filesOnDisk": 1894,
+    "bytesOnDisk": 72937472,
+    "r0FilesOnDisk": 82,
+    "nonR0FilesOnDisk": 1812,
+    "nonR0BytesOnDisk": 72542257,
     "manifest": {
       "items": 114,
       "path": "docs/acceptance/2026-12-11-h7/expected-evidence.json"
     },
-    "validatorExit": 0,
-    "note": "旧 H7 证据仅作历史基线，不作为 v3 候选证据；完整旧证据将在归档后退出 tracked 目录。",
-    "validator": {
-      "ok": true,
+    "cleanBaselineValidator": {
+      "path": "docs/acceptance/2026-12-23-r0/old-baseline-validator.json",
+      "exit": 1,
       "counts": {
         "PASS": 113,
         "FAIL": 0,
         "NOT_RUN": 0
       },
-      "blockers": []
-    }
+      "blockerCount": 26,
+      "blockers": [
+        "A11:2026-12-21-h7-02/hc-host/result.json:ARTIFACT_MISSING:host-probe.log",
+        "A11:2026-12-21-h7-02/hc-host/result.json:ARTIFACT_MISSING:scenarios/hc07-active.log",
+        "A14:2026-12-21-h7-02/a24-matrix/result.json:ARTIFACT_MISSING:tests.log",
+        "A18:2026-12-21-h7-02/a24-matrix/result.json:ARTIFACT_MISSING:tests.log",
+        "HC01:2026-12-21-h7-02/hc-host/result.json:ARTIFACT_MISSING:host-probe.log",
+        "HC01:2026-12-21-h7-02/hc-host/result.json:ARTIFACT_MISSING:scenarios/hc07-active.log",
+        "HC02:2026-12-21-h7-02/hc-host/result.json:ARTIFACT_MISSING:host-probe.log",
+        "HC02:2026-12-21-h7-02/hc-host/result.json:ARTIFACT_MISSING:scenarios/hc07-active.log",
+        "HC04:2026-12-21-h7-02/hc-host/result.json:ARTIFACT_MISSING:host-probe.log",
+        "HC04:2026-12-21-h7-02/hc-host/result.json:ARTIFACT_MISSING:scenarios/hc07-active.log",
+        "HC07:2026-12-21-h7-02/hc-host/result.json:ARTIFACT_MISSING:host-probe.log",
+        "HC07:2026-12-21-h7-02/hc-host/result.json:ARTIFACT_MISSING:scenarios/hc07-active.log",
+        "HC08:2026-12-21-h7-02/hc-host/result.json:ARTIFACT_MISSING:host-probe.log",
+        "HC08:2026-12-21-h7-02/hc-host/result.json:ARTIFACT_MISSING:scenarios/hc07-active.log",
+        "V02:2026-12-21-h7-02/a24-matrix/result.json:ARTIFACT_MISSING:tests.log",
+        "V05:2026-12-21-h7-02/a24-matrix/result.json:ARTIFACT_MISSING:tests.log",
+        "V06:2026-12-21-h7-02/a24-matrix/result.json:ARTIFACT_MISSING:tests.log",
+        "V07:2026-12-21-h7-02/a24-matrix/result.json:ARTIFACT_MISSING:tests.log",
+        "V08:2026-12-21-h7-02/a24-matrix/result.json:ARTIFACT_MISSING:tests.log",
+        "V14:2026-12-21-h7-02/a24-matrix/result.json:ARTIFACT_MISSING:tests.log",
+        "V15:2026-12-21-h7-02/a24-matrix/result.json:ARTIFACT_MISSING:tests.log",
+        "V16:2026-12-21-h7-02/hc-host/result.json:ARTIFACT_MISSING:host-probe.log",
+        "V16:2026-12-21-h7-02/hc-host/result.json:ARTIFACT_MISSING:scenarios/hc07-active.log",
+        "V18:2026-12-21-h7-02/hc-host/result.json:ARTIFACT_MISSING:host-probe.log",
+        "V18:2026-12-21-h7-02/hc-host/result.json:ARTIFACT_MISSING:scenarios/hc07-active.log",
+        "V19:2026-12-21-h7-02/a24-matrix/result.json:ARTIFACT_MISSING:tests.log"
+      ],
+      "missingLogs": [
+        "host-probe.log",
+        "scenarios/hc07-active.log",
+        "tests.log"
+      ]
+    },
+    "note": "旧 H7 证据仅作历史基线，不作为 v3 候选证据；完整旧证据将在归档后退出 tracked 目录。"
   },
   "r0Probes": {
     "host": [
@@ -2477,16 +2675,20 @@
     },
     "runtime": {
       "version": 1,
-      "generatedAt": "2026-12-23T10:59:34.586Z",
+      "generatedAt": "2026-12-23T11:17:33.317Z",
       "checks": {
         "hello": true,
         "listAgents": true,
         "ownerOpen": true,
-        "ownerClose": true
+        "ownerClose": true,
+        "untrustedOwnerRejected": true,
+        "staleEpochRejected": true,
+        "writeWithoutWorkspaceRejected": true,
+        "invalidDelegateRejected": true
       },
       "errors": [],
       "hello": {
-        "epoch": "5e21d71b-b21a-4ec6-98bb-73fa941c496e",
+        "epoch": "766584cc-1a80-4a9e-8bd5-195b77202a5e",
         "methods": [
           "hello",
           "listAgents",
@@ -2586,20 +2788,94 @@
         },
         "close": {
           "version": 1,
-          "ownerRef": "01a2a28e-71b0-73ec-9b92-dd4141e44bbc",
+          "ownerRef": "01a2a29e-e5f2-7369-86bd-3969aa5b072d",
           "generation": 1,
           "state": "closed",
-          "nonce": "r0-nonce-1798023574615",
-          "openOperationId": "r0-owner-1798023574615",
-          "createdAt": 1798023574615,
-          "updatedAt": 1798023574634
+          "nonce": "r0-nonce-1798024653345",
+          "openOperationId": "r0-owner-1798024653345",
+          "createdAt": 1798024653345,
+          "updatedAt": 1798024653362
         }
       },
-      "allPassed": true
+      "allPassed": true,
+      "admissionNegativeChecks": {
+        "untrustedOwnerRejected": true,
+        "staleEpochRejected": true,
+        "writeWithoutWorkspaceRejected": true,
+        "invalidDelegateRejected": true
+      }
     },
     "hostSummary": {
       "passed": 16,
       "total": 16
+    },
+    "trust": {
+      "version": 1,
+      "generatedAt": "2026-12-23T11:15:51.144Z",
+      "untrusted": {
+        "version": 1,
+        "generatedAt": "2026-12-23T11:15:49.238Z",
+        "trusted": false,
+        "cwd": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r0-trust-untrusted-17632-1798024549108/project",
+        "inputs": [
+          {
+            "source": "rpc",
+            "text": "R0_RPC_INPUT",
+            "streamingBehavior": null
+          },
+          {
+            "source": "extension",
+            "text": "R0_EXTENSION_INPUT",
+            "streamingBehavior": null
+          }
+        ],
+        "checks": {
+          "trustedObservation": true,
+          "rpcInput": true,
+          "extensionInput": true
+        },
+        "allPassed": true
+      },
+      "trusted": {
+        "version": 1,
+        "generatedAt": "2026-12-23T11:15:50.255Z",
+        "trusted": true,
+        "cwd": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r0-trust-trusted-17632-1798024550121/project",
+        "inputs": [
+          {
+            "source": "rpc",
+            "text": "R0_RPC_INPUT",
+            "streamingBehavior": null
+          },
+          {
+            "source": "extension",
+            "text": "R0_EXTENSION_INPUT",
+            "streamingBehavior": null
+          }
+        ],
+        "checks": {
+          "trustedObservation": true,
+          "rpcInput": true,
+          "extensionInput": true
+        },
+        "allPassed": true
+      },
+      "checks": {
+        "untrustedTrustedFalse": true,
+        "trustedTrustedTrue": true,
+        "rpcProvenance": true,
+        "extensionProvenance": true
+      },
+      "allPassed": true
+    },
+    "trustSummary": {
+      "allPassed": true,
+      "checks": {
+        "untrustedTrustedFalse": true,
+        "trustedTrustedTrue": true,
+        "rpcProvenance": true,
+        "extensionProvenance": true
+      }
     }
   }
 }

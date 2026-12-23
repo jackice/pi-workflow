@@ -17,7 +17,7 @@ export default async function r0RuntimeDriver(pi) {
     faux.setResponses([fauxAssistantMessage('R0_FAUX_READY')]);
   }
   let call = 0;
-  const request = (method, params = {}, epoch) => new Promise((resolve, reject) => {
+  const request = (method, params = {}, epoch, extra = {}) => new Promise((resolve, reject) => {
     if (pi.events === undefined) { reject(new Error('NO_EVENT_BUS')); return; }
     const callId = `r0-runtime-${++call}`;
     const topic = `jackice:subagents:v2:reply:${callId}`;
@@ -28,8 +28,9 @@ export default async function r0RuntimeDriver(pi) {
       if (payload?.ok === true) resolve(payload.result);
       else reject(new Error(`${payload?.error?.code ?? 'ERROR'}:${payload?.error?.message ?? method}`));
     });
-    pi.events.emit('jackice:subagents:v2:request', { v: 2, callId, method, params, ...(epoch === undefined ? {} : { epoch }) });
+    pi.events.emit('jackice:subagents:v2:request', { v: 2, callId, method, params, ...(epoch === undefined ? {} : { epoch }), ...extra });
   });
+  const rejectsWith = async (fn, code) => { try { await fn(); return false; } catch (error) { return String(error).includes(code); } };
   pi.on('session_start', () => {
     setTimeout(() => void (async () => {
       const result = { version: 1, generatedAt: new Date().toISOString(), checks: {}, errors: [] };
@@ -53,11 +54,24 @@ export default async function r0RuntimeDriver(pi) {
         result.owner.release = released;
         result.owner.close = closed;
         result.checks.ownerClose = released?.released === true && closed?.state === 'closed' && typeof closed?.ownerRef === 'string';
+        result.checks.untrustedOwnerRejected = await rejectsWith(() => request('listAgents', {}, hello?.epoch, { ownerRef: 'wrong-owner' }), 'FORBIDDEN');
+        result.checks.staleEpochRejected = await rejectsWith(() => request('delegate', {}, 'stale-epoch'), 'STALE_EPOCH');
+        result.checks.writeWithoutWorkspaceRejected = await rejectsWith(() => request('delegate', {
+          operationId: '00000000-0000-4000-8000-000000000001', goal: 'r0 admission probe', mode: 'foreground',
+          tasks: [{ agent: 'reviewer', task: 'read only probe', access: 'write' }],
+        }, hello?.epoch), 'INVALID_REQUEST');
+        result.checks.invalidDelegateRejected = await rejectsWith(() => request('delegate', {}, hello?.epoch), 'INVALID_REQUEST');
       } catch (error) {
         result.errors.push(String(error));
         log('error', { message: String(error) });
       }
       result.allPassed = Object.values(result.checks).every(Boolean);
+      result.admissionNegativeChecks = {
+        untrustedOwnerRejected: result.checks.untrustedOwnerRejected,
+        staleEpochRejected: result.checks.staleEpochRejected,
+        writeWithoutWorkspaceRejected: result.checks.writeWithoutWorkspaceRejected,
+        invalidDelegateRejected: result.checks.invalidDelegateRejected,
+      };
       if (resultFile) writeFileSync(resultFile, `${JSON.stringify(result, null, 2)}\n`);
       log('done', { allPassed: result.allPassed });
     })(), 300);

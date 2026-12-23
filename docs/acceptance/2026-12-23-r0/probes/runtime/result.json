@@ -1,15 +1,19 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-23T10:59:34.586Z",
+  "generatedAt": "2026-12-23T11:17:33.317Z",
   "checks": {
     "hello": true,
     "listAgents": true,
     "ownerOpen": true,
-    "ownerClose": true
+    "ownerClose": true,
+    "untrustedOwnerRejected": true,
+    "staleEpochRejected": true,
+    "writeWithoutWorkspaceRejected": true,
+    "invalidDelegateRejected": true
   },
   "errors": [],
   "hello": {
-    "epoch": "5e21d71b-b21a-4ec6-98bb-73fa941c496e",
+    "epoch": "766584cc-1a80-4a9e-8bd5-195b77202a5e",
     "methods": [
       "hello",
       "listAgents",
@@ -109,14 +113,20 @@
     },
     "close": {
       "version": 1,
-      "ownerRef": "01a2a28e-71b0-73ec-9b92-dd4141e44bbc",
+      "ownerRef": "01a2a29e-e5f2-7369-86bd-3969aa5b072d",
       "generation": 1,
       "state": "closed",
-      "nonce": "r0-nonce-1798023574615",
-      "openOperationId": "r0-owner-1798023574615",
-      "createdAt": 1798023574615,
-      "updatedAt": 1798023574634
+      "nonce": "r0-nonce-1798024653345",
+      "openOperationId": "r0-owner-1798024653345",
+      "createdAt": 1798024653345,
+      "updatedAt": 1798024653362
     }
   },
-  "allPassed": true
+  "allPassed": true,
+  "admissionNegativeChecks": {
+    "untrustedOwnerRejected": true,
+    "staleEpochRejected": true,
+    "writeWithoutWorkspaceRejected": true,
+    "invalidDelegateRejected": true
+  }
 }
