@@ -1,33 +1,33 @@
 {
   "version": 1,
   "schema": "h9-candidate-freeze@1",
-  "generatedAt": "2026-12-23T01:46:55.233Z",
-  "sourceCommit": "fd1e9ea309d633e4dad7faf82a392fcc782d9645",
+  "generatedAt": "2026-12-23T03:19:26.502Z",
+  "sourceCommit": "b88fb0fd08deccfdd3ee23362935f565c66cb207",
   "sourceDirty": false,
   "packages": {
     "workflow": {
       "packageName": "@jackice/pi-workflow",
       "version": "0.2.0",
-      "gitHead": "fd1e9ea309d633e4dad7faf82a392fcc782d9645",
-      "sha256": "1f1d4ceafe6e68c48e5013ebcb1d417e061ac5f2b871b11f4be006832a6bb3bf",
+      "gitHead": "b88fb0fd08deccfdd3ee23362935f565c66cb207",
+      "sha256": "7a802cb3795e2feb5487e69a08670ef7024e86523e85e27a2680f5a982ab320d",
       "tarball": "jackice-pi-workflow-0.2.0.tgz",
       "workingTreeDirty": false,
       "files": {
-        "bundle/index.js": "906f9768dbe822c967f120711a3047dc5f6142ae02030c6364e9b615ac8ddc13",
+        "bundle/index.js": "20d9a384d1d15a7cf0525020d0d08f4f61f784a7635299285d838d1e9575705b",
         "package.json": "df6a222a858dfe7b4bb406d159ecca41edb714748aabb8fbc8abbf9db0fad3f9"
       }
     },
     "subagents": {
       "packageName": "@jackice/pi-subagents",
       "version": "0.3.15",
-      "gitHead": "e3ab22cf6c714656218dd17cf10f200976b5dfc2",
-      "sha256": "2f0c845d1213552a4673669ca65f94320f74c0bc8ff5c88587770e9f464c1f12",
+      "gitHead": "47b535fc545cfc84a3eafc5d7c680190430fe9bf",
+      "sha256": "32a5c07aaa7d0ef5ce8ccd5f1556274c305a0edd140571f31225d4b3d45c9ffe",
       "tarball": "jackice-pi-subagents-0.3.15.tgz",
       "workingTreeDirty": false,
       "files": {
         "bundle/index.js": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
         "bundle/protocol-v2.js": "308eb9830a4f1cb2c173f4edcb8f7f9c606b28859aba3314e8f17f1640cd746c",
-        "package.json": "289759c8ae1fa55d73dcd0f9e40ba0614c15d9667b0226f9f44713f14295d786"
+        "package.json": "d7cc2907e12e78110e2dd4a9d258a52edb7be705634c0355a8d3859de167d8ac"
       }
     },
     "gate": {
@@ -106,7 +106,7 @@
     "probes/h1-child-provider-v251.mjs": "81388a440c70ed74a567bafa47276d37a4d1e52796a61424cbe6949cf51e8842",
     "probes/h1-child-provider.mjs": "26a3c04680e732eb76902f123552a6cd86c99ebdae3cf91a6a54ccdab6b5fa07",
     "probes/h1-crash-probe-v251.mjs": "f95f01443f053bd9391e562d5199e043b06496a1660dd239347161a72ded747f",
-    "probes/h1-parent-probe-v251.mjs": "130bb2a38d4d503ca9b5351e2584744da58588b1fd37bcb897d4c86960d8f749",
+    "probes/h1-parent-probe-v251.mjs": "a1ad04e1f65d5ea0307776041f5a234c4f2f1480c7c87bae5a20e6ca5444276f",
     "probes/h1-parent-probe.mjs": "3ed96820fda0173ddba9cb5189668a7b5f263e6b5565655f143041ed3998ca7a",
     "probes/h2-06-selection-probe.mjs": "df7525cc7a1c138a006205038dec3616341c8ba284b05bf09128007bb6fd7d07",
     "probes/h2-a34-probe.mjs": "541b4a063aab6f199ef2eb302f185a62b490a0cfb850a39a264c658f3dd9476c",
@@ -136,12 +136,12 @@
     "probes/h4-02-fanout-probe.mjs": "d600b2a61d6cd450d80a1159dc1ec8885409d07c1390b8c73fe4515a5e3ba272",
     "probes/h4-02-writing-probe.mjs": "17c35cf088f822f167ff40ee709c0fd2741c3c3d5e761ddddd23050ae609a6b7",
     "probes/h4-04-capability-probe.mjs": "907640956e6dccabadac99780f30b680cc6f76b6eb7b6fed1b55e393b4ac3909",
-    "probes/h4-05-project-trust-probe.mjs": "2c47a7f57614e487fac88f1e68461cde7421624c7e823af13baaf001e66d0ae5",
+    "probes/h4-05-project-trust-probe.mjs": "2722eba930b7222249406ed8ea1027a393bec8f90994e7a0b839eb2ce8b40c43",
     "probes/h5-01-manual-todo-driver.mjs": "7e8e23709f16402b1b81769e99cf01f2c0753e0c8f37461df32fe5b3d9a675b4",
     "probes/h5-01-projection-driver.mjs": "a9b0015d07f00db497d15309342be049167fe3f9e5de750e9f72ff1df2facf14",
     "probes/h5-01-projection-probe.mjs": "49932d08ac82c386da566c5026b4426e0cab3e27b4fbda82ccbf3ce57f7b0b27",
     "probes/h5-01-todo-bridge-probe.mjs": "f80fcc11db5970e6ec9af53a908379c90da8d02b285c2e370456202b9a5ef23a",
-    "probes/h5-01-ui-gallery.mjs": "513a3ca8530afdbd5f82c8e4a86610f894653e9488c70bb330d567d30bb0bda2",
+    "probes/h5-01-ui-gallery.mjs": "c7c1afc95acbeb341421f7d3abf43e7e62e0c85a885334782faf5c7f7c17cca4",
     "probes/h5-01-ui-stream.mjs": "4b7cf606d65ea2dfafc46794719c65e52b05a80c63a255c8e198a6e8cf33c5b7",
     "probes/h5-02-a03-a05-driver.mjs": "c0cbfa337390864d74a7e5247c680e5557975f0cb324550bc5969006ab3b95f4",
     "probes/h5-02-a03-a05-probe.mjs": "e4864129dbbb444ae6044d6fdff494ecfc318443b287de0000dabe3ff43fb084",
@@ -164,7 +164,7 @@
     "probes/h7-02-a23-scope.mjs": "965827459a09f7e0d850fd919f2d19482b08329d277dd394a54219a55f5fd741",
     "probes/h7-02-a24-matrix.mjs": "f6e39bc38e9e7e0db74339018addb9468aba3ac68ff7d26b00f8b7ead4475628",
     "probes/h7-02-a27-pi-slo.mjs": "1b0fa85bf18c2f81af5e5e316def8c391294898a0ffeaf796e2c2afc7801c132",
-    "probes/h7-02-a27-runtime.mjs": "59add25d2a6f4024817f77e8364ab0a2dda3ac40da5900906c02bee19c9caf95",
+    "probes/h7-02-a27-runtime.mjs": "bb819c21105de52ff4f7cb75f7989082a3500952b6e467bf493fc0f6f22302d9",
     "probes/h7-02-a27-slo.mjs": "6c43ad90706cc1ed21b11627d350b958ef6b1747eb28059ce7340dbe5c860966",
     "probes/h7-02-abnormal.mjs": "42532904ecfed38a399368b84fdaed6ae2c093868e8d6716ff4fe3b002a13931",
     "probes/h7-02-chat-plan.mjs": "48d534ad19a97634de1f3dc77e864a5b75073135d9e69ec92583ee48e843076a",
@@ -177,7 +177,7 @@
     "probes/h7-02-hc05-check-runner.mjs": "dbac84000201bc77e8f74d4861b077dd6220d4caf5159689a47cf12574678ad1",
     "probes/h7-02-hc09-version.mjs": "e7302a905f2899b655389e2526e1033751dd3d61a7abe56524fb5c7b1404da16",
     "probes/h7-02-host-conflict.mjs": "e01439913d5d07a830b5fb0a821d93b3612d1c5f1455434d3b2bf00f2995509c",
-    "probes/h7-02-host-dual-pass.mjs": "4d1049fabd86d6e599af4dc2a6c5340e950a0068d090c675e41b050d586e1801",
+    "probes/h7-02-host-dual-pass.mjs": "b713fc4b3dd7671287b36949545b7c8fdc1d5cebeb11a104747a31f67d5477ad",
     "probes/h7-02-investigation.mjs": "9f979781d64e81d0b203f5f73dc0f31448ca514c319f5918dc53352c5b8363a0",
     "probes/h7-02-long-check.mjs": "51b068758f969ac7cb5bd0c352efee93e17d706e8a9b32ffc8f04ffecdee3cdf",
     "probes/h7-02-managed-investigation.mjs": "554d089188bfa0ab56475c738330f9703539189a9ec3d18045e50c4169b67815",
@@ -189,8 +189,8 @@
     "probes/h7-02-smoke.mjs": "d40402859e402982e76199cfd1c8191036bd9364030c553db4260379f063dff6",
     "probes/h7-02-writing.mjs": "e05d6aaa029a4984adae3c46ef1258ea38f8b3c0a72cddfbdfaee460c85a1587",
     "probes/h7-03-candidate.mjs": "77f02ef46b97b0413d4f1c80c48fa02d47f080a7baa18f1a1d16cab2a1917b8f",
-    "probes/h7-05-candidate-denominator.mjs": "487839119515f40aab9ac1d96c1731cbba5f63e0746ecbf6ceeffb2aa425e99f",
-    "probes/h7-candidate-binding.mjs": "7746ba1daa408fbaff10f2d38af1028e936840237b4d04c54166b46f1bddd929",
+    "probes/h7-05-candidate-denominator.mjs": "c51c903f5ec5b1cedb72997797d884290b971ae6a79948e79d57eddafe328f7c",
+    "probes/h7-candidate-binding.mjs": "3fe1f4f539cfd85072a8b838512acc805af4cc85147b4198856f23eb596a096b",
     "probes/h7-review-driver.mjs": "2230710fd15810de933c65b041e786824a31ddcace8ce88a949cec24b22a5d1b",
     "probes/h7-routing-driver.mjs": "249e4399a050b4f6e039c6046d69cb4ce4b91e6397bdc4f6f43a50a9f71f60af",
     "probes/h9-candidate-freeze.mjs": "9eab17b3158097851ea57399a5f141d4964b05a5ae2a502bedc2e595b0d50e70",
@@ -208,13 +208,13 @@
     "scripts/h0-ui-inventory.mjs": "5afee4e5acb0ae847f733a967f732b4a0643ae578fa8873451d50c6aee7eca2c",
     "scripts/h1-acceptance.mjs": "3a472eb52a163d3671082cb9529ef5c2bbb7e7a59f37fe73dc4e85cef520b7d1",
     "scripts/h2-packed-e2e.mjs": "53a3a659280081cb6ea26555fe5f46008fe4ab3e90419045d8ef2688bbcb228f",
-    "scripts/h5-performance.mjs": "db0682ec69a36440d32704adc3ec253ab6520d780e238481c58d24e55d8d293a",
-    "scripts/h6-offline-close.mjs": "6ecf24ea9668f311b211a9dfff1226482547794c375138934ac5e35236e31343",
+    "scripts/h5-performance.mjs": "2aadef36495fbb58a5083c5b7bc629a58f63332511ad52a3ecb2b10478dbcdce",
+    "scripts/h6-offline-close.mjs": "67feee8f12501448f669461a5ba2c768067b8b7836b228728196600e8ebc0123",
     "scripts/h6-offline-switch.mjs": "b25e5793224ea23509a19a0f99994227c12fc00f66b8a62b7cf248af441e8ad0",
     "scripts/h7-managed-sdd.mjs": "3b1b32d9ab0810d1d876c10d950522b5d4a0e2c7ef8109a16733e2127798e6b4",
     "scripts/h7-packed-sdd.mjs": "88244d2598e106449a7dcdcf0db792ebaf82821a5d7f9c6bb11218b3e65561aa",
     "scripts/h7-real-model.mjs": "ffe7e6708e08932c61259ed0693dcb2b70388d00a13aae53341131db46dab416",
-    "docs/acceptance/2026-12-11-h7/expected-evidence.json": "0da971027d65a48d4d839278b1ec3d4c65193ffd43ee23e48fb1b526982b1ea5"
+    "docs/acceptance/2026-12-11-h7/expected-evidence.json": "37eb2f1a065bcce43dab7ade9984c22dbbfb497a075d9e2a726513e8f3c585ae"
   },
   "environment": {
     "node": "v25.9.0",
@@ -225,5 +225,6 @@
     "piAi": "1.9.1",
     "git": "git version 2.55.0"
   },
-  "allPassed": true
+  "allPassed": true,
+  "fixturesSyncedAt": "2026-12-23T04:25:14.089Z"
 }

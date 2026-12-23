@@ -1,19 +1,19 @@
 {
   "binding": {
-    "candidateHead": "fd1e9ea309d633e4dad7faf82a392fcc782d9645",
-    "workflowTarballSha256": "1f1d4ceafe6e68c48e5013ebcb1d417e061ac5f2b871b11f4be006832a6bb3bf",
-    "workflowBundleSha256": "906f9768dbe822c967f120711a3047dc5f6142ae02030c6364e9b615ac8ddc13",
+    "candidateHead": "b88fb0fd08deccfdd3ee23362935f565c66cb207",
+    "workflowTarballSha256": "7a802cb3795e2feb5487e69a08670ef7024e86523e85e27a2680f5a982ab320d",
+    "workflowBundleSha256": "20d9a384d1d15a7cf0525020d0d08f4f61f784a7635299285d838d1e9575705b",
     "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true,
-    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-A1WAWj/workflow/package/bundle/index.js",
-    "loadedWorkflowBundleSha256": "906f9768dbe822c967f120711a3047dc5f6142ae02030c6364e9b615ac8ddc13",
-    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-A1WAWj/subagents/package/bundle/index.js",
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-U5NHp5/workflow/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "20d9a384d1d15a7cf0525020d0d08f4f61f784a7635299285d838d1e9575705b",
+    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-U5NHp5/subagents/package/bundle/index.js",
     "loadedSubagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
-    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-A1WAWj/gate/package/index.ts",
+    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-U5NHp5/gate/package/index.ts",
     "loadedGateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
-  "generatedAt": "2026-12-23T02:06:17.702Z",
+  "generatedAt": "2026-12-23T03:41:28.182Z",
   "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
   "steps": [
     {
@@ -37,10 +37,10 @@
       "status": "completed"
     }
   ],
-  "runId": "8a3a3519-c08c-4a94-82f7-e87421c41f4a",
+  "runId": "755ff1db-43d6-422f-b2d9-ecaf582030ae",
   "state": {
     "version": 1,
-    "id": "8a3a3519-c08c-4a94-82f7-e87421c41f4a",
+    "id": "755ff1db-43d6-422f-b2d9-ecaf582030ae",
     "sessionId": "h7-managed-writing",
     "revision": 6,
     "status": "completed",
@@ -57,7 +57,7 @@
     "tasks": [],
     "approvals": [],
     "evidenceIds": [
-      "205ee3ef-73f3-42d8-a461-02104d11b0a8",
+      "937a6c43-3f3b-41aa-9803-dd112bd8425e",
       "eff7bf0f6fdfd516580d3cb9d06b799e65446db71cf8581ad792bcb7b26e2dfc"
     ],
     "intents": [],
@@ -80,25 +80,25 @@
     "usageRecorded": true
   },
   "timing": {
-    "startedAt": 1797991254440,
-    "endedAt": 1797991577702,
-    "wallMs": 323262,
-    "checkMs": 305036
+    "startedAt": 1797996959785,
+    "endedAt": 1797997288181,
+    "wallMs": 328396,
+    "checkMs": 305022
   },
   "usage": {
-    "input": 3417,
-    "output": 991,
-    "cacheRead": 12032,
+    "input": 3658,
+    "output": 834,
+    "cacheRead": 11136,
     "cacheWrite": 0,
-    "totalTokens": 16440,
+    "totalTokens": 15628,
     "cost": 0
   },
   "slo": {
     "minCheckMs": 300000,
-    "checkMs": 305036,
+    "checkMs": 305022,
     "checkPassed": true,
-    "wallMs": 323262,
-    "usageTotalTokens": 16440,
+    "wallMs": 328396,
+    "usageTotalTokens": 15628,
     "usageRecorded": true
   },
   "allPassed": true,

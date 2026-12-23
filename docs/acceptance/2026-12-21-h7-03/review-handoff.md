@@ -1,19 +1,19 @@
-# H7-03 独立复审交接包（最终候选 fd1e9ea）
+# H7-03 独立复审交接包（最终候选 b88fb0f）
 
 ## 最终候选身份
 
-- workflow gitHead：`fd1e9ea309d633e4dad7faf82a392fcc782d9645`
-- workflow tarball：`jackice-pi-workflow-0.2.0.tgz`（`1f1d4ceafe6e68c48e5013ebcb1d417e061ac5f2b871b11f4be006832a6bb3bf`）
-- workflow bundle：`906f9768dbe822c967f120711a3047dc5f6142ae02030c6364e9b615ac8ddc13`
-- subagents tarball：`jackice-pi-subagents-0.3.15.tgz`（`2f0c845d1213552a4673669ca65f94320f74c0bc8ff5c88587770e9f464c1f12`，gitHead `e3ab22cf6c714656218dd17cf10f200976b5dfc2`）
+- workflow gitHead：`b88fb0fd08deccfdd3ee23362935f565c66cb207`
+- workflow tarball：`jackice-pi-workflow-0.2.0.tgz`（`7a802cb3795e2feb5487e69a08670ef7024e86523e85e27a2680f5a982ab320d`）
+- workflow bundle：`20d9a384d1d15a7cf0525020d0d08f4f61f784a7635299285d838d1e9575705b`
+- subagents tarball：`jackice-pi-subagents-0.3.15.tgz`（`32a5c07aaa7d0ef5ce8ccd5f1556274c305a0edd140571f31225d4b3d45c9ffe`，gitHead `47b535fc545cfc84a3eafc5d7c680190430fe9bf`）
 - gate tarball：`jackice-pi-approval-gate-0.2.3.tgz`（`a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d`，gitHead `bb4af819f42e4bc11cdc6d7687595b90a377e900`）
 - session-todo tarball：`jackice-pi-session-todo-0.1.4.tgz`（`82b59e0e4005d4f4119328185f9d57b35d065cf052f912c0896d8ccf7685401d`）
-- candidate result：`docs/acceptance/2026-12-21-h7-convergence/candidate/result.json`（sourceCommit=fd1e9ea309d633e4dad7faf82a392fcc782d9645，sourceDirty=false，fixtures=114）
+- candidate result：`docs/acceptance/2026-12-21-h7-convergence/candidate/result.json`（sourceCommit=b88fb0fd08deccfdd3ee23362935f565c66cb207，sourceDirty=false，fixtures=114）
 
 ## Review Handoff
 
 **目标**
-- 对最终候选 `fd1e9ea309d633e4dad7faf82a392fcc782d9645` 完成 H7-03 四路独立复审（spec/security/implementation/evidence）：确认 §11.11 单一生产执行链、§12.8 冻结证据、§9.2 门禁与 M1/M2 契约成立；确认 P0/P1 关闭或给出可关闭条件；判定 P2 是否需修复/延期。
+- 对最终候选 `b88fb0fd08deccfdd3ee23362935f565c66cb207` 完成 H7-03 四路独立复审（spec/security/implementation/evidence）：确认 §11.11 单一生产执行链、§12.8 冻结证据、§9.2 门禁与 M1/M2 契约成立；确认 P0/P1 关闭或给出可关闭条件；判定 P2 是否需修复/延期。
 - 仅只读审查，不修改仓库、不运行付费模型、不做生产安装/发布/切换。
 
 **范围**
@@ -33,11 +33,11 @@
 - 最终候选在这批源码/探针提交后重新冻结；所有 H7-02 证据、刷新证据、preflight 与 denominator 已在最终候选上实际重跑，未手工改写旧绑定。
 
 **验证证据**
-- `node probes/h7-01-refresh.mjs`：architecture=true，performance=true，candidateHead=fd1e9ea309d633e4dad7faf82a392fcc782d9645。
+- `node probes/h7-01-refresh.mjs`：architecture=true，performance=true，candidateHead=b88fb0fd08deccfdd3ee23362935f565c66cb207。
 - workflow tests：269/269 PASS；subagents tests：589/589 PASS；workflow/subagents tsc：exit 0（日志见 preflight）。
 - `node --experimental-strip-types src/validate-cli.ts --phase preflight ...`：PASS。
 - `node --experimental-strip-types src/validate-cli.ts --phase candidate ...`：110 PASS / 0 FAIL / 3 NOT_RUN（仅 H7-03、A32、V24 等待本次独立复审）。
-- 最终候选上 H7-02 证据全部 `binding.candidateHead=fd1e9ea309d633e4dad7faf82a392fcc782d9645` 且 `workflowLoaded=true`，包含：真实模型 Feature/Bug/Complex、managed Writing/Investigation、chat-plan、long-check（checkMs≈305s）、host dual-pass、dual-pass/conflict（luna+sol）、routing 64/64×2、hc 系列、packed a23-pack、a30-candidate、a24-matrix、a23-scope、a27-slo/runtime/pi-slo、abnormal、complex-variant、host-conflict。
+- 最终候选上 H7-02 证据全部 `binding.candidateHead=b88fb0fd08deccfdd3ee23362935f565c66cb207` 且 `workflowLoaded=true`，包含：真实模型 Feature/Bug/Complex、managed Writing/Investigation、chat-plan、long-check（checkMs≈305s）、host dual-pass、dual-pass/conflict（luna+sol）、routing 64/64×2、hc 系列、packed a23-pack、a30-candidate、a24-matrix、a23-scope、a27-slo/runtime/pi-slo、abnormal、complex-variant、host-conflict。
 - 最终候选上 H2/H4/H5/H6 刷新证据全部通过并写入 `refreshed/`。
 
 **Remaining risks / 待 Reviewer 判定**

@@ -1,9 +1,9 @@
-{"ms":0,"event":"extension_load","pid":76655}
-{"ms":21,"event":"faux_registered","responses":2}
-{"ms":304,"event":"session_start","reason":"startup"}
-{"ms":795,"event":"tool_execution_start","toolName":"h5_workspace_matrix","toolCallId":"tool:1797990530295:msh3lbe9be","args":{}}
-{"ms":796,"event":"tool_call","toolName":"h5_workspace_matrix","toolCallId":"tool:1797990530295:msh3lbe9be"}
-{"ms":1159,"event":"tool_result","toolName":"h5_workspace_matrix","isError":false,"toolCallId":"tool:1797990530295:msh3lbe9be","text":"{\"checks\":{\"opened\":true,\"readRead\":true,\"readBlocksWrite\":true,\"writeWriteBlocked\":true,\"activeClaimBlocksClose\":true,\"closeRetain\":true,\"removeCleanRejected\":true,\"parentDirtyPreserved\":true},\"errors\":{\"writeBlocked\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"write access requires an exclusive workspace\"},\"write2\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"write access requires an exclusive workspace\"},\"closeWithClaim\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"workspace still has active claims\"},\"removeClean\":{\"code\":\"INVALID_REQUEST\",\"message\":\"only retain disposition is supported over the API\"}}}"}
-{"ms":1159,"event":"tool_execution_end","toolName":"h5_workspace_matrix","toolCallId":"tool:1797990530295:msh3lbe9be","isError":false}
-{"ms":1162,"event":"agent_settled","aborted":false}
-{"ms":1612,"event":"session_shutdown","reason":"quit"}
+{"ms":0,"event":"extension_load","pid":58417}
+{"ms":20,"event":"faux_registered","responses":2}
+{"ms":285,"event":"session_start","reason":"startup"}
+{"ms":793,"event":"tool_execution_start","toolName":"h5_workspace_matrix","toolCallId":"tool:1797996323567:ogl6hzrdop","args":{}}
+{"ms":793,"event":"tool_call","toolName":"h5_workspace_matrix","toolCallId":"tool:1797996323567:ogl6hzrdop"}
+{"ms":1146,"event":"tool_result","toolName":"h5_workspace_matrix","isError":false,"toolCallId":"tool:1797996323567:ogl6hzrdop","text":"{\"checks\":{\"opened\":true,\"readRead\":true,\"readBlocksWrite\":true,\"writeWriteBlocked\":true,\"activeClaimBlocksClose\":true,\"closeRetain\":true,\"removeCleanRejected\":true,\"parentDirtyPreserved\":true},\"errors\":{\"writeBlocked\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"write access requires an exclusive workspace\"},\"write2\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"write access requires an exclusive workspace\"},\"closeWithClaim\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"workspace still has active claims\"},\"removeClean\":{\"code\":\"INVALID_REQUEST\",\"message\":\"only retain disposition is supported over the API\"}}}"}
+{"ms":1146,"event":"tool_execution_end","toolName":"h5_workspace_matrix","toolCallId":"tool:1797996323567:ogl6hzrdop","isError":false}
+{"ms":1148,"event":"agent_settled","aborted":false}
+{"ms":1617,"event":"session_shutdown","reason":"quit"}

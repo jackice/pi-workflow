@@ -1,19 +1,19 @@
 {
   "binding": {
-    "candidateHead": "fd1e9ea309d633e4dad7faf82a392fcc782d9645",
-    "workflowTarballSha256": "1f1d4ceafe6e68c48e5013ebcb1d417e061ac5f2b871b11f4be006832a6bb3bf",
-    "workflowBundleSha256": "906f9768dbe822c967f120711a3047dc5f6142ae02030c6364e9b615ac8ddc13",
+    "candidateHead": "b88fb0fd08deccfdd3ee23362935f565c66cb207",
+    "workflowTarballSha256": "7a802cb3795e2feb5487e69a08670ef7024e86523e85e27a2680f5a982ab320d",
+    "workflowBundleSha256": "20d9a384d1d15a7cf0525020d0d08f4f61f784a7635299285d838d1e9575705b",
     "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true,
-    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-CWuFuz/workflow/package/bundle/index.js",
-    "loadedWorkflowBundleSha256": "906f9768dbe822c967f120711a3047dc5f6142ae02030c6364e9b615ac8ddc13",
-    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-CWuFuz/subagents/package/bundle/index.js",
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-fWRFn5/workflow/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "20d9a384d1d15a7cf0525020d0d08f4f61f784a7635299285d838d1e9575705b",
+    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-fWRFn5/subagents/package/bundle/index.js",
     "loadedSubagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
-    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-CWuFuz/gate/package/index.ts",
+    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-fWRFn5/gate/package/index.ts",
     "loadedGateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
-  "generatedAt": "2026-12-23T02:03:18.089Z",
+  "generatedAt": "2026-12-23T03:37:32.403Z",
   "model": "openai-codex/gpt-6-luna",
   "steps": [
     {
@@ -45,10 +45,10 @@
       "name": "advance-4"
     }
   ],
-  "runId": "8b9615c5-5b02-4d24-b835-66d9ea09e75f",
+  "runId": "b12472da-a684-4056-85f3-0771f52e7f11",
   "state": {
     "version": 1,
-    "id": "8b9615c5-5b02-4d24-b835-66d9ea09e75f",
+    "id": "b12472da-a684-4056-85f3-0771f52e7f11",
     "sessionId": "h7-managed-investigation",
     "revision": 12,
     "status": "completed",
@@ -69,14 +69,14 @@
     ],
     "intents": [
       {
-        "operationId": "host-task-eb815d0b-6adc-47a8-a08c-c1da9cb80276",
+        "operationId": "host-task-a643ddc4-283d-4f56-9ab5-d1b2be9cb00c",
         "kind": "delegate",
         "requested": 1,
         "members": 1,
         "disposition": "settled"
       },
       {
-        "operationId": "host-task-100a5d0f-a9d4-4e15-9d4c-b122a3a5d6ba",
+        "operationId": "host-task-cc8c85ac-b857-420e-8018-df87aedc2a22",
         "kind": "delegate",
         "requested": 1,
         "members": 1,
@@ -85,24 +85,24 @@
     ],
     "receipts": [
       {
-        "operationId": "host-task-eb815d0b-6adc-47a8-a08c-c1da9cb80276",
-        "requestDigest": "29ea4185189a0143a2151df0c33d2344f72f44e9e29d1672e4548722fc51c031",
+        "operationId": "host-task-a643ddc4-283d-4f56-9ab5-d1b2be9cb00c",
+        "requestDigest": "279a42293d5c18cf94a4d1297c6e085a04e45fb1274845698c1f161215489e62",
         "members": [
           {
             "index": 0,
-            "runId": "88dfacad-95e5-59c4-b321-0487e1e9422a",
-            "attemptId": "6859e408-bc03-53f1-b95d-a76bd44a664a"
+            "runId": "a5339457-377c-5651-9c69-36850447ab8f",
+            "attemptId": "006e8750-0f64-524a-8548-26d257ebccd5"
           }
         ]
       },
       {
-        "operationId": "host-task-100a5d0f-a9d4-4e15-9d4c-b122a3a5d6ba",
-        "requestDigest": "82e403739f41a0942f861d8e34d0d2d0ed309736e0c68d3adcd8c1ba9a39997d",
+        "operationId": "host-task-cc8c85ac-b857-420e-8018-df87aedc2a22",
+        "requestDigest": "a186ab3ccf6a69b5fffd810dc05cc52e0fb3da06901216c2ede7b5410014e781",
         "members": [
           {
             "index": 0,
-            "runId": "a60557f6-62c6-5978-ac17-1424a40c4213",
-            "attemptId": "70100df9-d13c-5d7b-a6f8-faf26f99b293"
+            "runId": "2b6c215f-051f-57bb-8e58-35e5c77abd25",
+            "attemptId": "9de517e2-3238-5a56-bf80-edd5d39d1cd7"
           }
         ]
       }

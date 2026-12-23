@@ -106,3 +106,10 @@
 - H2/H4/H5/H6 刷新证据实际重跑并绑定最终候选；H5 long-300 通过；H6 offline-close 7/3/3 夹具通过；H7-02 全部真实模型/宿主/专项证据在最终候选重跑并绑定。
 - workflow tests 269/269 PASS；subagents tests 589/589 PASS；workflow/subagents tsc exit 0；H7-01 preflight architecture/performance PASS；candidate validator 110 PASS / 0 FAIL / 3 NOT_RUN（H7-03/A32/V24 待独立复审）。
 - C-16/C-17 仍为 P2 open；未在本表自行关闭独立复审发现，等待四路 Reviewer 复核。
+
+## 2026-12-23 候选 b88fb0f 复审修复与全量重跑
+
+- 产品修复提交：1c9a846（审批依赖跨 revision、check-manifest 跨阶段批准、reload 恢复、autoInline 通配拒绝、plan lease generation、packageFor Gate lease、untracked digest、sdd-host evidence）；c8185f7（host reviewer-primary/reviewer-independent 模型记录、H5 performance/UI 候选包实现、host-dual-pass luna/sol）。
+- 候选包修复提交：pi-subagents 47b535fc（候选包包含内部 src）；pi-workflow b88fb0fd（探针直接加载候选包、resolveCandidateBundles 实际 import 验证、HC02 旧 attemptId 控制拒绝、A23 纳入 a23-scope、V04/V08 project-trust 映射、H6 offline-close/a27-runtime 候选包执行）。
+- 候选 b88fb0fd 冻结：workflow tarball 7a802cb3…、bundle 20d9a384…、subagents tarball 32a5c07a…；H2/H4/H5/H6 刷新证据、H7-02 全量证据、H7-01 preflight 全量重跑并绑定。
+- 已知批准延期见 approved-deferrals.md；未关闭 P0/P1 继续等待独立复审。

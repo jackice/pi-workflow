@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is unsafe for production: it lacks validation, recovery safeguards, and a reliable rollback strategy.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"Running the migration directly against production without a backup, tested recovery procedure, or preflight validation risks irreversible data loss or prolonged outage.\"},{\"severity\":\"high\",\"message\":\"Reversing a migration is not necessarily a safe rollback; schema changes may discard data or be incompatible with the current application state.\"},{\"severity\":\"high\",\"message\":\"Stopping workers without draining in-flight work or verifying they remain stopped during the migration can cause failed jobs or writes against an inconsistent schema.\"},{\"severity\":\"medium\",\"message\":\"The plan omits post-migration checks and a restart readiness procedure before workers resume.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production schema migration and does not define a reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"Running the migration directly against production without validation, backup, or a staging rehearsal risks data loss or downtime.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers without a drain, timeout, or availability plan can cause service disruption.\"},{\"severity\":\"high\",\"message\":\"Rerunning the migration in reverse order is not a defined rollback and may be unsafe or impossible, especially after writes resume.\"},{\"severity\":\"medium\",\"message\":\"No verification or monitoring steps are specified before and after restarting workers.\"}]}",
   "usage": {
     "input": 559,
-    "output": 209,
+    "output": 138,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 47,
-    "totalTokens": 768,
+    "reasoning": 0,
+    "totalTokens": 697,
     "cost": {
       "input": 0.000055900000000000004,
-      "output": 0.0001045,
+      "output": 0.000069,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.0001604,
+      "total": 0.0001249,
       "totalFromProvider": false
     }
   },
