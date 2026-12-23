@@ -34,7 +34,9 @@ const model = process.env.H7_MODEL ?? 'openai-codex/gpt-6-luna';
 const primaryModel = process.env.H7_PRIMARY_MODEL ?? 'openai-codex/gpt-6-luna';
 const independentModel = process.env.H7_INDEPENDENT_MODEL ?? 'openai-codex/gpt-6.1-sol';
 mkdirSync(path.join(agentDir, 'agents'), { recursive: true });
-writeFileSync(path.join(agentDir, 'agents', 'reviewer.md'), `---\nname: reviewer\ndescription: H7 host dual reviewer\ntools: read, grep, find, ls\nmodel: ${process.env.H7_HOST_REVIEW_MODEL ?? 'zkdn-ds-proxy/deepseek-v4.1-flash'}\n---\nReview only and return the requested JSON.\n`);
+for (const [agentName, agentModel] of [['reviewer-primary', primaryModel], ['reviewer-independent', independentModel]]) {
+  writeFileSync(path.join(agentDir, 'agents', `${agentName}.md`), `---\nname: ${agentName}\ndescription: H7 host dual reviewer\ntools: read, grep, find, ls\nmodel: ${agentModel}\n---\nReview only and return the requested JSON.\n`);
+}
 const child = spawn('/Users/jackice/.bun/bin/pi', ['--agent-dir', agentDir, '--session-id', 'h7-host-dual', '--session-dir', path.join(agentDir, 'sessions'), '--no-extensions', '-e', parentProbe, '-e', process.env.H7_WORKFLOW_BUNDLE ?? candidateBundles.workflowBundle, '-e', process.env.H7_SUBAGENTS_BUNDLE ?? candidateBundles.subagentsBundle, '-e', process.env.H7_GATE_BUNDLE ?? candidateBundles.gateBundle, '--tools', 'workflow,task', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--model', 'faux-conv/conv-1', '--mode', 'rpc'], { cwd: project, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir, H1_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', H9_LOG: path.join(agentDir, 'h9-events.jsonl') }, stdio: ['pipe', 'pipe', 'pipe'] });
 let out = ''; let err = ''; child.stdout.on('data', (chunk) => { out += chunk; }); child.stderr.on('data', (chunk) => { err += chunk; });
 let uiBuffer = '';
@@ -105,7 +107,7 @@ try {
     complexRisk: state.risk === 'complex',
     expectedOutcome: hostPrimary !== undefined && hostIndependent !== undefined && (hostPrimary.verdict !== 'pass' || hostIndependent.verdict !== 'pass') ? toolResults.some((text) => text.includes('DRAFT_REVIEW_FAILED')) : toolResults.some((text) => text.includes('"status": "reviewed"')),
   };
-  const report = { binding: candidateBinding(repo, { loaded: candidateBundles.loaded }), generatedAt: new Date().toISOString(), model, runId, hostReviews, toolResults, state: { status: state.status, stage: state.cursor.stageId, mode: state.mode, risk: state.risk }, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-2000) };
+  const report = { binding: candidateBinding(repo, { loaded: candidateBundles.loaded }), generatedAt: new Date().toISOString(), model: 'faux-conv/conv-1', reviewerModels: { primary: primaryModel, independent: independentModel }, runId, hostReviews, toolResults, state: { status: state.status, stage: state.cursor.stageId, mode: state.mode, risk: state.risk }, checks, allPassed: Object.values(checks).every(Boolean), stderr: err.slice(-2000) };
   writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(report, null, 2)}\n`); writeFileSync(path.join(evidence, 'stdout.txt'), `${out}\n---STDERR---\n${err}`);
   console.log(JSON.stringify({ checks, state: report.state, toolResults: toolResults.slice(-3) }, null, 2));
   if (!report.allPassed) process.exitCode = 1;

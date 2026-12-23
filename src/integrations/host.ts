@@ -43,7 +43,7 @@ import { verifyRegressionBinding, type RegressionBinding } from '../evidence/reg
 
 const READ_ONLY_TOOLS: readonly string[] = ['read', 'grep', 'find', 'glob', 'ls', 'web_search'];
 const NATIVE_WRITE_TOOLS: readonly string[] = ['write', 'edit', 'bash'];
-const READ_ONLY_TASK_AGENTS: readonly string[] = ['oracle', 'reviewer', 'evidence-auditor'];
+const READ_ONLY_TASK_AGENTS: readonly string[] = ['oracle', 'reviewer', 'reviewer-primary', 'reviewer-independent', 'evidence-auditor'];
 const READ_ONLY_TASK_TOOLS: readonly string[] = ['read', 'grep', 'find', 'ls'];
 
 /** 读取实际 Agent 定义（若存在），只接受仅声明只读工具的角色；内置角色无覆盖文件时保持只读。 */
@@ -69,6 +69,24 @@ function scopePathAllowed(owned: string, allowed: readonly string[]): boolean {
     if (rule.endsWith('/*') && normalized.startsWith(`${rule.slice(0, -2)}/`) && !normalized.slice(rule.length - 1).includes('/')) return true;
   }
   return false;
+}
+
+function readOnlyTaskAgentModel(agentDir: string, cwd: string | undefined, agent: string): string | undefined {
+  const candidates = [path.join(agentDir, 'agents', `${agent}.md`), ...(cwd === undefined ? [] : [path.join(cwd, '.pi', 'agents', `${agent}.md`)])];
+  for (const file of candidates) {
+    if (!existsSync(file)) continue;
+    try {
+      const content = readFileSync(file, 'utf8');
+      const match = /^---\s*[\s\S]*?^model:\s*([^\n]+)/mu.exec(content);
+      if (match !== null && match[1]!.trim().length > 0) return match[1]!.trim();
+    } catch { /* keep looking */ }
+  }
+  return undefined;
+}
+
+function reviewAgentForRole(agentDir: string, role: 'primary' | 'independent'): string {
+  const specific = role === 'primary' ? 'reviewer-primary' : 'reviewer-independent';
+  return existsSync(path.join(agentDir, 'agents', `${specific}.md`)) ? specific : 'reviewer';
 }
 
 function readOnlyTaskAgent(agentDir: string, cwd: string | undefined, agent: string): boolean {
@@ -1507,9 +1525,10 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
               if (!grant.granted) return text('REVIEW_NOT_ELIGIBLE:GATE_BUSY', null, true);
               reviewLease = { leaseId: grant.leaseId, token: grant.token };
             }
+            const reviewAgent = reviewAgentForRole(deps.agentDir, role);
             let outcome: Awaited<ReturnType<typeof executeHostTask>>;
             try {
-              outcome = await executeHostTask(reviewCtx, 'reviewer', prompt, reviewName);
+              outcome = await executeHostTask(reviewCtx, reviewAgent, prompt, reviewName);
             } finally {
               if (reviewLease !== undefined && deps.gate !== undefined) {
                 try { await deps.gate.release(reviewLease); } catch { leaseReleaseConfirmed = false; }
@@ -1530,7 +1549,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
               reviewer: `${role}:${outcome.ref.runId}/${outcome.ref.attemptId}`,
               verdict: parsed.verdict,
               digest: artifact.digest,
-              model: 'task-reviewer',
+              model: readOnlyTaskAgentModel(deps.agentDir, ctx.cwd, reviewAgent) ?? 'task-reviewer',
               dimensions: parsed.dimensions,
               attemptId: outcome.ref.attemptId,
               attemptRunId: outcome.ref.runId,

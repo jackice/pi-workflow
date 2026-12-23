@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { candidateBinding, resolveCandidateBundles } from '../probes/h7-candidate-binding.mjs';
-import { compareBenchmarks, runBenchmark } from '../src/performance/benchmark.ts';
 
 const args = process.argv.slice(2);
 const value = (flag) => {
@@ -12,6 +13,7 @@ const longSeconds = Number(value('--long-seconds') ?? 0);
 const baselinePath = value('--baseline');
 const out = value('--out');
 const candidateBundles = resolveCandidateBundles(process.cwd());
+const { compareBenchmarks, runBenchmark } = await import(pathToFileURL(path.join(candidateBundles.packages.workflow.packageDir, 'src/performance/benchmark.ts')).href);
 const result = await runBenchmark({ ...(Number.isFinite(longSeconds) && longSeconds > 0 ? { longSeconds } : {}) });
 let comparison = undefined;
 if (baselinePath !== undefined) {

@@ -19,6 +19,12 @@ const packageDir = path.join(extract, 'package'); symlinkSync(path.join(uiRepo, 
 const { StatusLine } = await import(path.join(packageDir, 'dist/index.js'));
 const { TodoView } = await import(path.join(packageDir, 'dist/views/todo.js'));
 const { displayWidth } = await import(path.join(packageDir, 'dist/core/ansi.js'));
+const workflowPackageDir = candidateBundles.packages.workflow.packageDir;
+await import(path.join(workflowPackageDir, 'src/integrations/ui-model.ts'));
+const { startRun } = await import(path.join(workflowPackageDir, 'src/core/reducer.ts'));
+const { FEATURE_STANDARD } = await import(path.join(workflowPackageDir, 'src/playbooks/builtin.ts'));
+const { TodoProjectionConsumer } = await import(path.join(workflowPackageDir, 'src/integrations/todo-projection.ts'));
+const { createWorkflowUiModel } = await import(path.join(workflowPackageDir, 'src/integrations/ui-model.ts'));
 const palettes = {
   mocha: { text: 252, muted: 245, accent: 117, success: 114, warning: 221, error: 203, border: 240 },
   latte: { text: 236, muted: 243, accent: 25, success: 28, warning: 136, error: 160, border: 250 },
@@ -27,16 +33,17 @@ const theme = (palette) => ({
   fg(tone, text) { return `\x1b[38;5;${palette[tone] ?? palette.text}m${text}\x1b[0m`; },
   bold(text) { return `\x1b[1m${text}\x1b[22m`; },
 });
-const todo = {
-  title: '工程阶段 workflow',
-  mode: 'serial',
+const uiRun = startRun({ id: 'h5-ui', sessionId: 'h5-ui', goal: 'UI gallery fixture', mode: 'coding', risk: 'standard', playbook: FEATURE_STANDARD }).run;
+const projection = new TodoProjectionConsumer({ ownerRef: 'h5-ui' }).apply({
+  protocolVersion: 1, ownerRef: 'h5-ui', generation: 1, revision: 1,
   phases: [
     { id: 'scope', name: '范围 范围 📐', tasks: [{ id: 't1', content: '确认目标与验收', status: 'completed' }, { id: 't2', content: '写失败测试 🧪', status: 'completed' }] },
     { id: 'implement', name: '实现 实现', tasks: [{ id: 't3', content: '接 projection:v2 桥', status: 'in_progress' }, { id: 't4', content: 'CJK 宽度与 emoji 😀 检查', status: 'pending' }] },
     { id: 'verify', name: '验证', tasks: [{ id: 't5', content: '真实终端/宽度/resize', status: 'pending' }] },
   ],
   currentTaskId: 't3',
-};
+});
+const todo = createWorkflowUiModel({ run: uiRun, todo: projection.state?.projection }).todo;
 const widths = [40, 64, 80, 120, 240];
 const renders = [];
 for (const [name, palette] of Object.entries(palettes)) {
