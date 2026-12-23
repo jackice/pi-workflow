@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "schema": "h7-03-review-summary@1",
+  "generatedAt": "2026-12-23T08:15:09.472Z",
+  "candidateHead": "b531c85d4b0d1ed1cf4c7be199e69048fbbb2718",
+  "overall": "READY",
+  "allPassed": true,
+  "review": {
+    "verdict": "READY"
+  },
+  "binding": {
+    "candidateHead": "b531c85d4b0d1ed1cf4c7be199e69048fbbb2718",
+    "workflowTarballSha256": "d6e2246831f4bb8559f83f85535ea3a3a0d5654bce982f540a11c83f81e26d5d",
+    "workflowBundleSha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d",
+    "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true
+  },
+  "reviewers": [
+    {
+      "role": "spec",
+      "name": "SpecFinalB531",
+      "verdict": "READY",
+      "file": "2026-12-21-h7-03/review/spec-delta-b531.md",
+      "sha256": "c868b08c3dcb2b82c8e3dc2b44a28c8f629cfdddf94ff5fc2c278698fd89771b"
+    },
+    {
+      "role": "security",
+      "name": "SecurityFinalB531",
+      "verdict": "READY",
+      "file": "2026-12-21-h7-03/review/security-delta-b531.md",
+      "sha256": "71c55eddccdf12fa2b095ebc3de0d2ff751898e6294da52ed518f57f7ec9a735"
+    },
+    {
+      "role": "implementation",
+      "name": "ImplFinalB531",
+      "verdict": "READY",
+      "file": "2026-12-21-h7-03/review/impl-final-b531.md",
+      "sha256": "82c21a1ca246d2d1a464afaa9a2f960800d5e5fcb03f0df0b504203c20d8d4ed"
+    },
+    {
+      "role": "evidence",
+      "name": "EvidenceFinalB531",
+      "verdict": "READY",
+      "file": "2026-12-21-h7-03/review/evidence-final-b531.md",
+      "sha256": "d18dfb2191a23321a6f21176a734a76861a04b31952ba525fc77fc25ff3ddbf6"
+    }
+  ],
+  "closureMatrix": {
+    "path": "2026-12-21-h7-03/closure-matrix.md",
+    "sha256": "ee0dcebfbd8b4caa0776f5485fe1fb4870a9cd4e081a6eaf5cac66adbc8d1096"
+  },
+  "notes": [
+    "四路最终报告均 READY；R-SPEC-05/R-SPEC-02/R-SEC-17 已关闭；R-SPEC-12 P2 与 R-SPEC-08 P3 非阻断；已批准延期见 approved-deferrals.md。",
+    "H7-04 production 仍为 NOT_RUN，需生产授权后执行。"
+  ]
+}

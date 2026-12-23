@@ -1,35 +1,32 @@
-## H7-03 规格/验收 delta 复核（最终冻结 sourceCommit `2fcfec7` / product `b531c85d4b`）
+## H7-03 R-SPEC-02 delta 复核结果（closure-matrix commit `5b2f68d954`）
 
-**Verdict: NOT_READY**（只读 delta 复核，未改文件、未运行付费模型）
+**Verdict: READY**
 
-### 一、最终冻结 delta 核对（通过）
-- `candidate/result.json`：`sourceCommit=2fcfec731990fad6df03848c37c399805c2d21b4`、`sourceDirty=false`、fixtures 116；`packages.workflow.gitHead=b531c85d4b…`、tarball `d6e22468…`、bundle `ee5f44c7…`；按 `git show 2fcfec7:<fixture>` 逐项核对 **0 失配**；候选包 tarball 哈希一致。
-- Validator 只读运行：candidate **110 PASS / 0 FAIL / 3 NOT_RUN**（H7-03/A32/V24 `independent_review_pending`）；V13 denominator 的 `sourceEvidence` 哈希已更新为新的 refreshed `v11-v13/result.json`。
+只读复核，未修改文件。本轮仅确认 R-SPEC-02 的 delta；R-SPEC-05、R-SEC-17 及 Security/Evidence/Impl 维度已在前轮/并发 delta 中关闭或 READY。
 
-### 二、R-SPEC-05 — **已关闭**
-- `probes/h2-v11-v13-probe.mjs` 已更新：
-  - `v13-plan-command` 使用 `options.planSpec` 注入 `PI_WORKFLOW_PLAN_SPEC` 与 `PI_WORKFLOW_PLAN_AGENT='reviewer'`，重跑输出 `v13-plan-command-stdout.txt` 出现两次 `plan completed`，`PLAN_PORTS_UNAVAILABLE` 消失；`independentPlanCommand` 断言 `plan completed` 且无 `PLAN_PORTS_UNAVAILABLE`，`planRefineAccepted` 断言 `plan completed` ≥2 且无错误。
-  - `noGuard` 场景独立运行（`skipGate: true` 不加载 gate 扩展），`v13-no-guard-stdout.txt` 中 edit 被 `SCOPE_AUTHORIZATION_REQUIRED` 阻断，`runs.noGuard=1`；`noGuardCombinationBlocked` 断言该真实输出。
-  - `v13-active-switch` 有 start→pin→cancel 真实事件输出。
-- `refreshed/.../v11-v13/result.json` 12 项 checks 全 true、`allPassed=true`，`binding.candidateHead=b531…`、`workflowLoaded=true`。
-- 保留一点非阻断观察：`activeWriteSwitchPreserved` 仍主要基于输出文本匹配，未深度断言活动写 run 内部状态，但场景与事件已真实执行，不构成阻断。
+### 一、closure-matrix §12.8 逐项字段核对（通过）
+- **结构与覆盖**：115 行、115 个唯一 finding ID，覆盖 C-01..C-17、H7-03-AS-01..12、H7-03-IR-01..08、R-SEC-01..17、R-IMPL-01..26、R-SPEC-01..19、R-EV-01..16；所有行均解析为 **8 列**，无空单元格。
+- **字段**：
+  - 复现入口：逐项给出报告/defects 文件 `#L` 行与原文片段；
+  - 严重度：P0 14 / P1 73 / P2-P3 28；
+  - 违反合同/验收：占位符 `见该报告…` 已清零；逐项实际契约/验收 ID（如 R-SPEC-05 `§12.6/V05/V01/V13`、R-SPEC-12 `§11.9/模型授权使用记录`、R-SEC-17 `V13/skipGate/无 guard 组合`）；
+  - 关闭条件：逐项实际条件，无 `undefined`；
+  - 责任仓、修复提交/证据：每行含提交引用与证据路径；
+  - 独立复核结果：按 finding 的最终角色报告 + 行号给出结论（105 个不同结论值，无统一模板占位）；
+  - 已批准延期：7 行（R-SEC-08/09、R-SPEC-08/14/15/16、R-EV-08）显式标 `accepted-deferred`，关闭条件含范围/影响/后续，独立复核列引用用户 2026-12-23 批准与 approved-deferrals 行号。
+- **哈希校验**：全表 241 组 `路径 (sha256 …)`，逐一计算实际文件 SHA-256：**0 失配**；无裸哈希或无路径哈希；每行 C7 均含至少一个路径+sha256。上一轮发现的 18 处 stale defects.md 哈希已全部重算为当前值 `1376e9c4…`。
+- **最终身份/验证**：`candidate/result.json` `sourceCommit=2fcfec7`、fixtures 116 与 sourceCommit 树 **0 失配**、product gitHead `b531c85d4b`、tarball `d6e22468…`；candidate validator 复跑 **110 PASS / 0 FAIL / 3 NOT_RUN**（H7-03/A32/V24 待独立审查汇总，H7-04 production NOT_RUN）。
 
-### 三、R-SPEC-02 — **仍未关闭（P1）**
-虽然 `closure-matrix.md` 已扩展为 **115 行、115 个唯一 finding ID**（覆盖 C-01..C-17、H7-03-AS/IR、R-SEC-01..17、R-IMPL-01..26、R-SPEC-01..19、R-EV-01..16）且列结构包含 §12.8 要求的字段名，但 **逐 finding 内容仍是通用模板引用**，未满足原关闭条件：
+### 二、关闭结论
+- **R-SPEC-02：已关闭**（原 P1；115 行逐项字段、证据路径+实际哈希、独立复核结论、accepted-deferred 标记均满足 §12.8，`defects.md` 状态已更新为独立复核确认）。
+- **R-SPEC-05：已关闭**（前轮 delta 已确认）。
+- **R-SEC-17：已关闭**（Security delta READY，同一 V13 修复）。
 
-- 115 行中 **0 行**给出实际的逐 finding 复现入口：全部是 `defects.md 对应 C-ID 行` / `review/...-final-*.md、defects.md 对应 ID`（无具体 fixture/probe/命令/路径）。
-- **关闭条件列恒为** `见对应 finding 关闭条件（复现入口已列）`（自引用/占位，未逐项写出关闭条件）。
-- **修复提交/回归证据列**多数是通用串 `见 defects.md 修复记录（1c9a846/c8185f7/b88fb0/28e/b531）；证据：defects.md、review/*-final*.md、candidate/result.json、expected-evidence/denominator`；全文 **0 个哈希值**，无逐 finding 回归证据引用/哈希。
-- **独立复核结果列**恒为 `前轮独立审查记录见 review/；Evidence/Impl 复审 READY；P2/P3 见 approved-deferrals 或非阻断说明`，未逐项登记四路独立复核结论（且对 P0/P1 行也统一写 Evidence/Impl READY，无法体现 Spec/Security 的实际结果）。
-- 已批准延期行（`R-SEC-08`、`R-SEC-09`、`R-SPEC-14/15/16`、`R-EV-08` 等）全文 **0 处 `accepted-deferred` 标记**，也未逐行保留范围/影响/批准来源。
-- 违反：§12.8 逐 finding 登记字段 + 独立复核结果 + 已批准延期标记；H7-03 Exit、V24/A32。
-- 关闭条件：为 115 行逐项填入实际复现入口（具体 fixture/probe/result 路径）、关闭条件、逐 finding 回归证据路径及哈希、候选/提交、逐 findinding 四路独立结论，并对已批准延期行标 `accepted-deferred` 及其范围/影响/批准来源；或经确认后将矩阵改为逐项展开的非模板内容。
+### 三、剩余 findings（均为非阻断）
+- **R-SPEC-12 — P2（不阻断 READY）**：model-authorization 预算上限为实施方自记，用户批准引文仅授权三模型；实测 usage 低于上限，不影响必做契约与 READY。
+- **R-SPEC-08 — P3（不阻断 READY）**：`convergence/packed-e2e/result.json` 仍绑定旧 fd1e9ea；未被 denominator/expected-evidence 引用，a23-pack 候选证据已覆盖。
+- 已批准延期项 R-SEC-08/09、R-EV-08、R-SPEC-14/15/16 及历史归档部分按 `approved-deferrals.md` 保留（用户 2026-12-23 批准）。
 
-### 四、剩余非阻断 findings（维持上一轮）
-- **R-SPEC-12 — P2（不阻断）**：`model-authorization.md/.json` 的预算上限（500 请求 / 200k input / 100k output / $10）仍由实施方自记，引用批准原文仅授权三模型并“开始 H7-02”；已记录 usage 低于上限，不构成超限。
-- **R-SPEC-08 — P3（不阻断）**：`convergence/packed-e2e/result.json` 仍绑定旧 fd1e9ea；未被 denominator/expected-evidence 引用，且 a23-pack 已覆盖。
+**FINAL VERDICT: READY**（H7-03/A32/V24 由独立审查汇总后按流程更新为 PASS；H7-04 production 保持 NOT_RUN）。
 
-### 结论
-R-SPEC-05 已按 delta 证据关闭（同时修复了 R-SEC-17 指向的同一 V13 证据问题）；但 **R-SPEC-02 的 closure-matrix 仍是模板化占位内容，未满足原关闭条件的逐 finding 证据/哈希/独立复核字段**，仍为 P1。因此最终 verdict 保持 **NOT_READY**；若仅剩上述 P2/P3（R-SPEC-12、R-SPEC-08），不阻断 READY。
-
-**confidence: 0.9**
+**confidence: 0.92**
