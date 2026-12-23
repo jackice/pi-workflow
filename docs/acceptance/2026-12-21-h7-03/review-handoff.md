@@ -52,3 +52,14 @@
 4. evidence：核对 tarball/bundle 身份、denominator/expected-evidence 绑定、H7-02 原始证据、旧证据刷新合法性、validator 输出与候选/生产分离。
 
 每个 Reviewer 仅只读；发现按 `R-SPEC-*`/`R-SEC-*`/`R-IMPL-*`/`R-EV-*` 记录严重度/文件:行/证据/违反契约/关闭条件；最终 verdict 为 READY 或 NOT_READY。
+
+## b88fb0 候选复审修复与重跑
+
+- 相对于 fd1e9e：
+  - 1c9a846：审批依赖不再按事件 revision 过滤；Complex 默认 annotate 路径依赖可用；check-manifest 可跨阶段批准；reload 恢复旧批准；新 spec/plan 失效 plan/check-manifest；native 依赖绑定；autoInline 拒绝通配 scope；plan lease generation；packageFor 持 Gate lease；untracked 文件内容进入 baseline digest；sdd-host evidence 补齐。
+  - c8185f7：host review 依 primary/independent 选择 reviewer-primary/reviewer-independent 并记录实际模型；host-dual-pass 使用 luna/sol 双模型。
+  - b88fb0f：resolveCandidateBundles 实际 import 验证；H6 offline-close、a27-runtime、H5 performance/UI 由候选包/候选包源码执行；HC02 增加旧 attemptId 拒绝检查；A23 纳入 a23-scope；V04/V08 用 project-trust 刷新证据；V01 100轮、V02–V13 独立映射；approved deferrals 与 closure/dependency 文档。
+- 新候选冻结：workflow gitHead b88fb0f；tarball 7a802cb3…；bundle 20d9a384…；subagents gitHead 47b535fc；tarball 32a5c07a…。
+- H7-01 预检（tests 269/269、subagents 589/589、tsc 0、architecture/performance）在 H7-02/刷新证据前完成；全部刷新证据、H7-02 全量证据在 b88fb0f 重跑并绑定；candidate validator 110 PASS/0 FAIL/3 NOT_RUN。
+- C-16 已修；HC02/A23 负向覆盖已补；HC09 Pi1.8、R-SEC-08/09、授权上限字段、旧 H5 历史改写等按 approved-deferrals 用户批准延期。
+- 仍需 Reviewer 判定：R-SPEC-02 closure-matrix 独立关闭记录、R-SPEC-05 dependency-closure 复用边界、V01–V13 场景映射是否足够、R-EV-01/03/05/06 证据可复现性与绑定。
