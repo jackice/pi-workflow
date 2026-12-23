@@ -12,6 +12,7 @@ const { bundledWorkflowsV2, registryManagedDefaults } = await import(path.join(p
 const { PlaybookRegistry } = await import(path.join(packageRoot, 'src/playbooks/schema.ts'));
 const { builtinPlaybooks } = await import(path.join(packageRoot, 'src/playbooks/builtin.ts'));
 const { WorkflowRegistryV2, CHAT_DIRECT, TRANSLATE_DIRECT, autoWorkflowId } = await import(path.join(packageRoot, 'src/registry/v2.ts'));
+const { loadWorkflowDirectory, loadWorkflowDirectories } = await import(path.join(packageRoot, 'src/playbooks/loader.ts'));
 const evidence = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'docs/acceptance/2026-12-21-h7-02'), 'a24-matrix');
 mkdirSync(evidence, { recursive: true });
 const candidatePath = process.env.H7_CANDIDATE_RESULT ?? path.join(repo, 'docs/acceptance/2026-12-21-h7-convergence/candidate/result.json');
@@ -60,7 +61,7 @@ const routingResults = ['openai-codex-gpt-6-luna.json', 'openai-codex-gpt-6-1-so
   const parsed = JSON.parse(readFileSync(file, 'utf8'));
   return { name, passed: parsed.passed, total: parsed.total, failed: parsed.failed?.length, candidateHead: parsed.binding?.candidateHead };
 });
-const testFiles = ['tests/unit/workflow-catalog-v2.test.ts', 'tests/unit/registry-v2.test.ts', 'tests/unit/playbooks.test.ts', 'tests/unit/policy.test.ts', 'tests/unit/host.test.ts'];
+const testFiles = ['tests/unit/workflow-catalog-v2.test.ts', 'tests/unit/registry-v2.test.ts', 'tests/unit/playbooks.test.ts', 'tests/unit/policy.test.ts', 'tests/unit/host.test.ts', 'tests/unit/workflow-loader.test.ts', 'tests/unit/v07-invariants.test.ts'];
 for (const file of testFiles) {
   const dest = path.join(packageRoot, file);
   mkdirSync(path.dirname(dest), { recursive: true });
@@ -127,6 +128,90 @@ try {
   rmSync(extractRoot, { recursive: true, force: true });
 }
 const expectedManaged = ['bug-fix', 'feature', 'investigation', 'performance', 'refactoring', 'review', 'writing'];
+const vMatrix = (() => {
+  const familyYaml = (id, risk) => `version: 1\nid: ${id}-${risk}\nmode: writing\nrisk: ${risk}\nstages:\n  - id: draft\n    kind: artifact\n    skill: writing-plans\n    produces: draft\n  - id: done\n    kind: complete\n`;
+  const codingYaml = (id, risk) => `version: 1\nid: ${id}-${risk}\nmode: coding\nrisk: ${risk}\nstages:\n  - id: implement\n    kind: task-loop\n    strategy: inline\n  - id: verify\n    kind: verify\n    scope: integration\n  - id: review\n    kind: review\n    target: review-input\n  - id: done\n    kind: complete\n`;
+  const temp = () => mkdtempSync(path.join(tmpdir(), 'h7-a24-vmatrix-'));
+  const v02 = { families: [], chatOverride: false };
+  for (const id of expectedManaged) {
+    const dir = temp();
+    try {
+      for (const risk of ['simple', 'standard', 'complex']) writeFileSync(path.join(dir, `${id}-${risk}.yaml`), familyYaml(id, risk));
+      const loaded = loadWorkflowDirectory(dir);
+      const definition = loaded.find((entry) => entry.id === id);
+      v02.families.push({ id, loaded: loaded.length === 1 && definition !== undefined, variants: Object.keys(definition?.variants ?? {}).sort().join(',') === 'complex,simple,standard' });
+    } catch (error) { v02.families.push({ id, error: String(error) }); } finally { rmSync(dir, { recursive: true, force: true }); }
+  }
+  {
+    const dir = temp();
+    try {
+      writeFileSync(path.join(dir, 'chat.yaml'), 'version: 2\nkind: direct\nid: chat\nname: Chat Custom\nreadOnly: true\ninstructions: "CUSTOM_CHAT_FAMILY: answer with citations."\n');
+      const direct = loadWorkflowDirectories([dir]).find((entry) => entry.kind === 'direct' && entry.id === 'chat');
+      v02.chatOverride = direct?.kind === 'direct' && direct.instructions.includes('CUSTOM_CHAT_FAMILY');
+    } catch { v02.chatOverride = false; } finally { rmSync(dir, { recursive: true, force: true }); }
+  }
+  const v05 = { knownBadIsolated: false, duplicateRejected: false, aliasRejected: false, mergeRejected: false, unknownFieldRejected: false, unknownSelectRejected: false, missingFallbackRejected: false };
+  {
+    const dir = temp();
+    try {
+      writeFileSync(path.join(dir, 'feature-simple.yaml'), codingYaml('feature', 'simple'));
+      writeFileSync(path.join(dir, 'feature-standard.yaml'), 'not: [valid');
+      const loaded = loadWorkflowDirectory(dir);
+      v05.knownBadIsolated = loaded.length === 1 && loaded[0]?.id === 'feature' && Object.keys(loaded[0]?.variants ?? {}).join(',') === 'simple';
+    } catch { v05.knownBadIsolated = false; } finally { rmSync(dir, { recursive: true, force: true }); }
+  }
+  for (const [name, content, key] of [
+    ['duplicate', codingYaml('feature', 'standard'), 'duplicateRejected'],
+    ['alias', codingYaml('feature', 'standard').replace('version: 1\n', 'version: 1\nx: &a 1\n') + 'alias: *a\n', 'aliasRejected'],
+    ['merge', codingYaml('feature', 'standard').replace('version: 1\n', 'version: 1\n<<: { a: 1 }\n'), 'mergeRejected'],
+    ['unknown', codingYaml('feature', 'standard').replace('version: 1\n', 'version: 1\nunknownKey: true\n'), 'unknownFieldRejected'],
+  ]) {
+    const dir = temp();
+    try {
+      if (name === 'duplicate') {
+        writeFileSync(path.join(dir, 'a.yaml'), content);
+        writeFileSync(path.join(dir, 'b.yaml'), content);
+        try { loadWorkflowDirectory(dir); v05[key] = false; } catch (error) { v05[key] = /DUPLICATE_WORKFLOW_VARIANT/u.test(String(error)); }
+      } else {
+        writeFileSync(path.join(dir, `${name}.yaml`), content);
+        let loaded;
+        try { loaded = loadWorkflowDirectory(dir); } catch { loaded = []; }
+        v05[key] = loaded.length === 0;
+      }
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  }
+  {
+    const registry = new WorkflowRegistryV2({ directs: [] });
+    try { registry.select({ selection: { kind: 'explicit', workflowId: 'unknown-workflow' }, goal: 'x' }); } catch (error) { v05.unknownSelectRejected = /unknown workflow/u.test(String(error)); }
+    try { registry.select({ selection: { kind: 'auto' }, goal: 'hello' }); } catch (error) { v05.missingFallbackRejected = /auto workflow is not registered: chat/u.test(String(error)); }
+  }
+  const v06 = { managedLoaded: false, explicitSelected: false, pinnedSelected: false, catalogListed: false, customTranslateLoaded: false, customTranslateSelected: false };
+  {
+    const dir = temp();
+    try {
+      writeFileSync(path.join(dir, 'database-migration-simple.yaml'), codingYaml('database-migration', 'simple'));
+      writeFileSync(path.join(dir, 'database-migration-standard.yaml'), codingYaml('database-migration', 'standard'));
+      writeFileSync(path.join(dir, 'translate.yaml'), 'version: 2\nkind: direct\nid: translate\nname: Translate Custom\nreadOnly: true\ninstructions: "CUSTOM_TRANSLATE: migrate with glossary."\n');
+      const definitions = loadWorkflowDirectories([dir]);
+      const managed = definitions.find((entry) => entry.kind === 'managed' && entry.id === 'database-migration');
+      const direct = definitions.find((entry) => entry.kind === 'direct' && entry.id === 'translate');
+      v06.managedLoaded = managed !== undefined;
+      v06.customTranslateLoaded = direct !== undefined && direct.kind === 'direct' && direct.instructions.includes('CUSTOM_TRANSLATE');
+      const registry = new WorkflowRegistryV2({ managed: managed === undefined ? [] : [managed], directs: [CHAT_DIRECT, ...(direct === undefined ? [] : [direct])] });
+      try { v06.explicitSelected = registry.select({ selection: { kind: 'explicit', workflowId: 'database-migration' }, goal: 'migrate' }).kind === 'managed'; } catch { v06.explicitSelected = false; }
+      try { v06.pinnedSelected = registry.select({ selection: { kind: 'pinned', workflowId: 'database-migration' }, goal: 'migrate' }).kind === 'managed'; } catch { v06.pinnedSelected = false; }
+      try { v06.customTranslateSelected = registry.select({ selection: { kind: 'explicit', workflowId: 'translate' }, goal: 'x' }).kind === 'direct'; } catch { v06.customTranslateSelected = false; }
+      v06.catalogListed = registry.catalog().some((entry) => entry.id === 'database-migration') && registry.catalog().some((entry) => entry.id === 'translate');
+    } catch (error) { v06.error = String(error); } finally { rmSync(dir, { recursive: true, force: true }); }
+  }
+  const testLog = existsSync(path.join(evidence, 'tests.log')) ? readFileSync(path.join(evidence, 'tests.log'), 'utf8') : '';
+  return {
+    v02: { allFamiliesReplaced: v02.families.length === expectedManaged.length && v02.families.every((entry) => entry.loaded && entry.variants === true), chatOverride: v02.chatOverride, families: v02.families },
+    v05,
+    v06,
+    v07: { loaderTestsRan: /workflow-loader|\[H4-05/u.test(testLog), invariantTestsRan: /\[V07\]/u.test(testLog) },
+  };
+})();
 const checks = {
   eightWorkflows: workflows.length === 8 && ['chat', 'bug-fix', 'feature', 'investigation', 'performance', 'refactoring', 'review', 'writing'].every((id) => workflows.some((workflow) => workflow.id === id)),
   allManagedVariants: catalog.filter((entry) => entry.kind === 'managed').every((entry) => entry.variants.join(',') === 'complex,simple,standard'),
@@ -135,6 +220,11 @@ const checks = {
   autoRoutingValid: autoRouting.every((entry) => entry.pass),
   routingModelsValid: routingResults.every((entry) => entry.total === 64 && entry.passed === 64 && entry.failed === 0 && entry.candidateHead === binding.candidateHead),
   testsPassed: testRun.status === 0,
+  v02AllFamiliesReplaced: vMatrix.v02.allFamiliesReplaced,
+  v02ChatOverride: vMatrix.v02.chatOverride,
+  v05Diagnostics: Object.values(vMatrix.v05).every(Boolean),
+  v06CustomWorkflow: Object.values(vMatrix.v06).filter((value) => typeof value === 'boolean').every(Boolean),
+  v07LoaderAndInvariants: vMatrix.v07.loaderTestsRan === true && vMatrix.v07.invariantTestsRan === true,
   fauxFixtures: fauxFixtures.refactoring.pass === 'completed' && fauxFixtures.refactoring.fail === 'failed' && fauxFixtures.refactoring.failReasons.includes('GREEN_NOT_PASSED')
     && fauxFixtures.performance.pass === 'completed' && fauxFixtures.performance.fail === 'failed' && fauxFixtures.performance.failReasons.includes('GREEN_NOT_PASSED')
     && fauxFixtures.review.pass === 'pass' && fauxFixtures.review.invalidRejected === true,
@@ -151,6 +241,7 @@ const summary = {
   autoRouting,
   routingResults,
   fauxFixtures,
+  vMatrix,
   testFiles,
   artifacts,
   checks,

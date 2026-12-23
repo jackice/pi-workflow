@@ -5,6 +5,8 @@ import { candidateBinding, resolveCandidateBundles } from './h7-candidate-bindin
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const subagents = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
 const evidence = process.env.H5_CRASH_EVIDENCE ?? path.join(repo, 'docs/acceptance/2026-12-11-h5/crash');
+const candidatePath = process.env.H7_CANDIDATE_RESULT ?? path.join(repo, 'docs/acceptance/2026-12-21-h7-convergence/candidate/result.json');
+const candidate = JSON.parse(readFileSync(candidatePath, 'utf8'));
 const work = `/tmp/h5-02-matrix-${process.pid}-${Date.now()}`;
 mkdirSync(evidence, { recursive: true }); mkdirSync(work, { recursive: true });
 const inventory = JSON.parse(readFileSync(path.join(evidence, 'inventory.json'), 'utf8'));
@@ -32,7 +34,7 @@ function record(name, result, kind, extra = {}) {
   const result = run('node', ['--test', '--test-concurrency=1', ...files], { cwd: subagents, env: { ...process.env, PI_SUBAGENTS_TEST_HOOKS: '1' }, timeout: 180000 });
   const log = path.join(evidence, 'subagents-crash-tests.log');
   writeFileSync(log, `${result.stdout ?? ''}\n---STDERR---\n${result.stderr ?? ''}`);
-  record('subagents-receipt-claim-cancel-repair', result, 'source-tests', { evidence: log });
+  record('subagents-receipt-claim-cancel-repair', result, 'source-tests-non-candidate', { evidence: log, note: 'runs sibling repo tests; not a candidate artifact' });
 }
 {
   const result = run('node', [path.join(repo, 'probes/h5-02-combined-recovery.mjs')], { cwd: repo, env: { ...process.env, H5_COMBINED_EVIDENCE: path.join(evidence, 'combined') }, timeout: 180000 });
@@ -64,8 +66,12 @@ function record(name, result, kind, extra = {}) {
   writeFileSync(path.join(dir, 'matrix-run.log'), `${result.stdout ?? ''}\n---STDERR---\n${result.stderr ?? ''}`);
   record('a23-packed-fail-replay', result, 'packed', { evidence: dir, summary: existsSync(path.join(dir, 'result.json')) ? JSON.parse(readFileSync(path.join(dir, 'result.json'), 'utf8')) : undefined });
 }
+const candidateBundles = resolveCandidateBundles(repo);
+const binding = candidateBinding(repo, { loaded: candidateBundles.loaded });
 const checks = {
   inventoryAllHashes: Object.values(inventory.packages).every((entry) => /^[0-9a-f]{64}$/u.test(entry.sha256)),
+  inventoryCandidateBound: inventory.binding?.candidateHead === binding.candidateHead && inventory.allClean === true
+    && Object.entries(inventory.packages).every(([name, entry]) => candidate.packages?.[name]?.sha256 === entry.sha256),
   h1ParentCrash: scenarios[0]?.exitCode === 0 && scenarios[0]?.summary?.allPassed === true,
   managedCheckCrash: scenarios[1]?.exitCode === 0 && scenarios[1]?.summary?.allPassed === true,
   receiptClaimCancelRepairTests: scenarios[2]?.exitCode === 0,
@@ -75,8 +81,7 @@ const checks = {
   twoRuntimeClaims: scenarios[6]?.exitCode === 0 && scenarios[6]?.summary?.allPassed === true,
   a23PackedFailReplay: scenarios[7]?.exitCode === 0 && (scenarios[7]?.summary?.ok === true || scenarios[7]?.summary?.allPassed === true),
 };
-const candidateBundles = resolveCandidateBundles(repo);
-const result = { generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { loaded: candidateBundles.loaded }), inventory: 'inventory.json', scenarios, checks, allPassed: Object.values(checks).every(Boolean) };
+const result = { generatedAt: new Date().toISOString(), binding, inventory: 'inventory.json', scenarios, checks, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'matrix.json'), `${JSON.stringify(result, null, 2)}\n`);
 console.log(JSON.stringify({ checks, scenarios: scenarios.map((entry) => ({ name: entry.name, kind: entry.kind, exitCode: entry.exitCode })) }, null, 2));
 if (!result.allPassed) process.exitCode = 1;

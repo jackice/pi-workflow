@@ -75,6 +75,10 @@ test('[H2-04] G1/G2 apply to Complex only and require review plus approval', () 
   assert.equal(noTasks.reasons.includes('TASKS_MISSING'), true);
   const noChecks = evaluateGate('G2', context({ ...ready, checks: [] }));
   assert.equal(noChecks.reasons.includes('CHECKS_MISSING'), true);
+  const staleFirst = context({ ...ready, approvals: [{ kind: 'spec', targetDigest: 'x'.repeat(64) }, { kind: 'plan', targetDigest: 'y'.repeat(64) }, { kind: 'check-manifest', targetDigest: 'old'.repeat(16) }, { kind: 'check-manifest', targetDigest: 'm'.repeat(64) }] });
+  assert.equal(evaluateGate('G2', staleFirst).status, 'pass');
+  const onlyStale = context({ ...ready, approvals: [{ kind: 'spec', targetDigest: 'x'.repeat(64) }, { kind: 'plan', targetDigest: 'y'.repeat(64) }, { kind: 'check-manifest', targetDigest: 'old'.repeat(16) }] });
+  assert.equal(evaluateGate('G2', onlyStale).reasons.includes('CHECK_MANIFEST_DIGEST_MISMATCH'), true);
 });
 
 test('[H2-04] G3 requires real Red/Green, valid binding, cleanup, snapshot and handoff', () => {

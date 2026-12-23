@@ -85,8 +85,24 @@ try {
     { prompt: '/workflow plan-off', response: 'PLAN_OFF', after: 'DONE' },
     { prompt: 'fix the calc bug', response: editCall, after: 'DONE' },
   ]);
+  const pinStart = await runCase('v13-pin-feature', {}, [
+    { prompt: '/workflow pin feature', response: 'PIN', after: 'DONE' },
+    { prompt: '开始实施', response: editCall, after: 'DONE' },
+    { prompt: '/workflow unpin', response: 'UNPIN', after: 'DONE' },
+  ]);
+  const useFeature = await runCase('v13-use-feature', {}, [
+    { prompt: '/workflow use feature', response: 'USE', after: 'DONE' },
+    { prompt: 'implement this feature', response: editCall, after: 'DONE' },
+  ]);
+  const planCommand = await runCase('v13-plan-command', {}, [
+    { prompt: '/workflow plan analyze the calc module', response: 'PLAN', after: 'DONE' },
+    { prompt: '/workflow refine narrow to calc.js', response: 'REFINE', after: 'DONE' },
+  ]);
   const enabledText = readFileSync(path.join(evidenceRoot, 'v11-enabled-stdout.txt'), 'utf8');
   const autoScopeText = readFileSync(path.join(evidenceRoot, 'v11-auto-scope-stdout.txt'), 'utf8');
+  const pinStartText = readFileSync(path.join(evidenceRoot, 'v13-pin-feature-stdout.txt'), 'utf8');
+  const useFeatureText = readFileSync(path.join(evidenceRoot, 'v13-use-feature-stdout.txt'), 'utf8');
+  const planCommandText = readFileSync(path.join(evidenceRoot, 'v13-plan-command-stdout.txt'), 'utf8');
   const checks = {
     autoInlineUnsubmittedScopeBlocked: enabled.runCount === 1 && enabledText.includes('SCOPE_AUTHORIZATION_REQUIRED'),
     autoInlineSubmittedScopeAuthorized: autoScope.runCount === 1 && autoScopeText.includes('scope_authorized') && autoScopeText.includes('CODING_NATIVE_WRITE_BLOCKED') && !autoScopeText.includes('SCOPE_AUTHORIZATION_REQUIRED'),
@@ -94,8 +110,12 @@ try {
     autoInlineWrongRootScope: wrongRoot.runCount === 1 && /SCOPE_AUTHORIZATION_REQUIRED/.test(wrongRoot.stderr),
     sessionPlanBlocksWrite: /SESSION_PLAN_READ_ONLY/.test(plan.stderr),
     sessionPlanOffReleases: /SCOPE_AUTHORIZATION_REQUIRED/.test(plan.stderr),
+    pinFeatureStartsRun: pinStart.runCount === 1 && (pinStartText.includes('feature') || /CODING_NATIVE_WRITE_BLOCKED|SCOPE_AUTHORIZATION_REQUIRED/u.test(pinStartText)),
+    useFeatureStartsRun: useFeature.runCount === 1 && (useFeatureText.includes('feature') || /CODING_NATIVE_WRITE_BLOCKED|SCOPE_AUTHORIZATION_REQUIRED/u.test(useFeatureText)),
+    independentPlanCommand: planCommand.runCount === 1 && (planCommandText.includes('command plan run started') || /SESSION_PLAN_READ_ONLY/u.test(planCommandText)),
+    planRefineAccepted: /refine|plan /u.test(planCommandText),
   };
-  result = { generatedAt: new Date().toISOString(), binding: candidateBinding(workflowRepo, { loaded: candidateBundles.loaded }), packages: { workflow: workflow.sha256, subagents: subagents.sha256, gate: gate.sha256 }, checks, runs: { enabled: enabled.runCount, autoScope: autoScope.runCount, disabled: disabled.runCount, wrongRoot: wrongRoot.runCount, plan: plan.runCount }, allPassed: Object.values(checks).every(Boolean) };
+  result = { generatedAt: new Date().toISOString(), binding: candidateBinding(workflowRepo, { loaded: candidateBundles.loaded }), packages: { workflow: workflow.sha256, subagents: subagents.sha256, gate: gate.sha256 }, checks, runs: { enabled: enabled.runCount, autoScope: autoScope.runCount, disabled: disabled.runCount, wrongRoot: wrongRoot.runCount, plan: plan.runCount, pinStart: pinStart.runCount, useFeature: useFeature.runCount, planCommand: planCommand.runCount }, allPassed: Object.values(checks).every(Boolean) };
   writeFileSync(path.join(evidenceRoot, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
   console.log(JSON.stringify({ checks, allPassed: result.allPassed }, null, 2));
   if (!result.allPassed) process.exitCode = 1;

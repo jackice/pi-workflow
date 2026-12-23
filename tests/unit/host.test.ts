@@ -630,16 +630,23 @@ test('[H4-03] host routes approval through Annotate v2 events and persists the d
     api.events.emit('pi-annotate:review:v2:decision', { protocolVersion: 2, requestId: open.requestId, generation: '1', revision, stage: 'plan', displayedDigest: open.expectedDigest, action: 'approve' });
     const result = events.find((event) => event.name === 'pi-annotate:review:v2:decision-result');
     assert.equal(result?.data.accepted, true);
-    const record = (host.state as { approvalStore?: { get(id: string): { status: string; source: string } | undefined } }).approvalStore?.get(open.requestId);
+    const record = (host.state as { approvalStore?: { get(id: string): { status: string; source: string; dependencyDigests?: Record<string, string> } | undefined } }).approvalStore?.get(open.requestId);
     assert.equal(record?.status, 'approved');
     assert.equal(record?.source, 'annotate');
     assert.equal((record as { targetDigest?: string } | undefined)?.targetDigest, open.targetDigest);
+    assert.equal(record?.dependencyDigests?.spec, 'a'.repeat(64));
     const approved = (host.state as { approvals: Array<{ kind: string }> }).approvals;
     assert.equal(approved.some((approval) => approval.kind === 'plan'), true);
     api.events.emit('pi-annotate:review:v2:decision', { protocolVersion: 2, requestId: open.requestId, generation: '1', revision, stage: 'plan', displayedDigest: open.expectedDigest, action: 'approve' });
     assert.equal(events.filter((event) => event.name === 'pi-annotate:review:v2:decision-result').at(-1)?.data.accepted, true);
     api.events.emit('pi-annotate:review:v2:decision', { protocolVersion: 2, requestId: open.requestId, generation: '1', revision, stage: 'plan', displayedDigest: 'b'.repeat(64), action: 'approve' });
     assert.equal(events.filter((event) => event.name === 'pi-annotate:review:v2:decision-result').at(-1)?.data.accepted, false);
+    const stalePlan = await tools.get('workflow')?.execute('a-2', {
+      action: 'submit_artifact', kind: 'plan', content: 'FULL PLAN BODY',
+      data: { dependencyDigests: { spec: 'b'.repeat(64) } },
+    }, undefined, undefined, ctx) as { isError?: boolean; content?: Array<{ text?: string }> };
+    assert.equal(stalePlan.isError, true);
+    assert.match(stalePlan.content?.[0]?.text ?? '', /APPROVAL_DEPENDENCY_STALE/u);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -1171,6 +1178,14 @@ test('[H2-06] autoInline preauthorization is root-bound and can be disabled', as
       assert.equal((blocked.host.state as { scopeAuthorized?: boolean }).scopeAuthorized, false);
       const edit = blocked.fake.handlers.get('tool_call')?.({ toolName: 'edit', input: { path: 'x' } }, ctx) as { reason?: string } | undefined;
       assert.match(edit?.reason ?? '', /SCOPE_AUTHORIZATION_REQUIRED/);
+    }
+    for (const paths of [['src/**'], ['src/*'], ['src/a?.js'], ['src/[ab].js']]) {
+      const wildcard = create({ enabled: true, roots: ['/tmp/work'] });
+      await wildcard.fake.handlers.get('session_start')?.({}, ctx);
+      await wildcard.fake.handlers.get('before_agent_start')?.({ messageType: 'user', prompt: 'fix broken parser', systemPrompt: 'BASE' }, ctx);
+      const pending = await wildcard.fake.tools.get('workflow')?.execute('scope-wild', { action: 'submit_scope', paths }, undefined, undefined, ctx) as { content?: Array<{ text?: string }> };
+      assert.match(pending?.content?.[0]?.text ?? '', /approval_pending/u, JSON.stringify(paths));
+      assert.equal((wildcard.host.state as { scopeAuthorized?: boolean }).scopeAuthorized, false);
     }
   } finally {
     await rm(dir, { recursive: true, force: true });

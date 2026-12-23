@@ -77,7 +77,7 @@ const sourceForRaw = (id) => {
   if (id === 'A19') return [`${h7Evidence}/hc02-controls/result.json`, `${refreshed}/2026-12-10-h2/v12-reverse/result.json`, `${refreshed}/2026-12-10-h2/v20-ab/result.json`];
   if (id === 'A20') return [`${h7Evidence}/chat-plan/result.json`, `${refreshed}/2026-12-10-h2/v11-v13/result.json`, `${refreshed}/2026-12-10-h2/v12-reverse/result.json`, `${h7Evidence}/managed-investigation/result.json`];
   if (id === 'A21') return [`${h7Evidence}/d2-feature/result.json`];
-  if (id === 'A22') return [`${h7Evidence}/d2-complex/result.json`];
+  if (id === 'A22') return [`${h7Evidence}/d2-complex/result.json`, `${h7Evidence}/sdd-host-evidence/result.json`];
   if (id === 'A23') return [`${h7Evidence}/a23-pack/result.json`, `${h7Evidence}/d2-bug/result.json`, `${h7Evidence}/a23-scope/result.json`];
   if (id === 'A24') return [`${h7Evidence}/complex-variant/result.json`, `${h7Evidence}/d2-feature/result.json`, `${h7Evidence}/d2-complex/result.json`, `${h7Evidence}/d2-bug/result.json`, `${h7Evidence}/managed-writing/result.json`, `${h7Evidence}/managed-investigation/result.json`];
   if (id === 'A25') return ['2026-12-11-h5/ui/a25-a35.md', `${refreshed}/2026-12-11-h5/ui/result.json`];
@@ -97,13 +97,13 @@ const sourceForRaw = (id) => {
   if (id === 'HC03') return [`${h7Evidence}/hc03-payload/result.json`, `${h7Evidence}/chat-plan/result.json`, `${h7Evidence}/long-check/result.json`];
   if (id === 'HC04') return [`${h7Evidence}/hc-host/result.json`, `${h7Evidence}/hc-gate-negatives/result.json`, `${h7Evidence}/long-check/result.json`, `${h7Evidence}/abnormal/result.json`];
   if (id === 'HC05') return [`${h7Evidence}/hc05-check-runner/result.json`, `${h7Evidence}/managed-writing/result.json`];
-  if (id === 'HC06') return [`${h7Evidence}/d2-feature/result.json`, `${h7Evidence}/d2-complex/result.json`, `${h7Evidence}/managed-writing/result.json`];
+  if (id === 'HC06') return [`${h7Evidence}/d2-feature/result.json`, `${h7Evidence}/d2-complex/result.json`, `${h7Evidence}/managed-writing/result.json`, `${h7Evidence}/annotate-auto-complex/result.json`];
   if (id === 'HC07') return [`${h7Evidence}/hc-host/result.json`, `${h7Evidence}/hc-gate-negatives/result.json`, `${h7Evidence}/hc02-controls/result.json`, `${h7Evidence}/host-dual-pass/result.json`, `${h7Evidence}/long-check/result.json`];
   if (id === 'HC08') return [`${h7Evidence}/hc-host/result.json`, `${h7Evidence}/host-dual-pass/result.json`];
   if (id === 'HC09') return [`${h7Evidence}/hc09-version/result.json`, '2026-12-11-h7/preflight/architecture.json', '2026-12-11-h7/preflight/h7-01-binding.json', '2026-12-11-h7/preflight/performance.json'];
   if (id === 'HC10') return [`${h7Evidence}/d2-feature/result.json`, `${h7Evidence}/d2-bug/result.json`, `${h7Evidence}/managed-writing/result.json`];
   if (id.startsWith('UI')) return ['2026-12-11-h5/ui/matrix.md', `${refreshed}/2026-12-11-h5/ui/result.json`];
-  if (id === 'V01') return [`${refreshed}/2026-12-10-h2/v20-ab/result.json`, `${refreshed}/2026-12-11-h5/h5-05/paired-bench.json`];
+  if (id === 'V01') return [`${refreshed}/2026-12-10-h2/v20-ab/result.json`, `${refreshed}/2026-12-11-h5/h5-05/paired-bench.json`, `${h7Evidence}/chat-plan/result.json`];
   if (id === 'V02') return [`${h7Evidence}/a24-matrix/result.json`];
   if (id === 'V03') return [`${h7Evidence}/chat-plan/result.json`];
   if (id === 'V04') return [`${refreshed}/2026-12-11-h4/project-trust/result.json`];
@@ -119,7 +119,7 @@ const sourceForRaw = (id) => {
   if (id === 'V14') return [`${refreshed}/2026-12-11-h4/fanout-dispatch/result.json`, `${h7Evidence}/a24-matrix/result.json`];
   if (id === 'V15') return [`${h7Evidence}/a23-scope/result.json`, `${h7Evidence}/a24-matrix/result.json`, `${h7Evidence}/managed-writing/result.json`];
   if (id === 'V16') return [`${h7Evidence}/hc02-controls/result.json`, `${refreshed}/2026-12-10-h2/v12-reverse/result.json`, `${h7Evidence}/hc-host/result.json`];
-  if (id === 'V17') return [`${h7Evidence}/host-dual-pass/result.json`, `${h7Evidence}/dual-pass/result.json`, `${h7Evidence}/dual-conflict/result.json`, `${h7Evidence}/long-check/result.json`];
+  if (id === 'V17') return [`${h7Evidence}/host-dual-pass/result.json`, `${h7Evidence}/dual-pass/result.json`, `${h7Evidence}/dual-conflict/result.json`, `${h7Evidence}/long-check/result.json`, `${h7Evidence}/annotate-auto-complex/result.json`, `${h7Evidence}/sdd-host-evidence/result.json`];
   if (id === 'V18') return [`${refreshed}/2026-12-10-h2/v11-v13/result.json`, `${refreshed}/2026-12-10-h2/a34/result.json`, `${h7Evidence}/hc-host/result.json`, `${h7Evidence}/hc02-controls/result.json`];
   if (id === 'V19') return [`${h7Evidence}/a24-matrix/result.json`, `${h7Evidence}/d2-feature/result.json`, `${h7Evidence}/d2-bug/result.json`, `${h7Evidence}/d2-complex/result.json`, `${h7Evidence}/managed-writing/result.json`, `${h7Evidence}/managed-investigation/result.json`];
   if (id === 'V20') return [`${refreshed}/2026-12-10-h2/v20-ab/result.json`, `${h7Evidence}/chat-plan/result.json`, `${h7Evidence}/a27-slo.json`, `${h7Evidence}/a27-pi-slo/result.json`, `${h7Evidence}/long-check/result.json`];
@@ -227,7 +227,7 @@ if (h7_02?.evidence) {
       h7_02.evidence.push({ path: relative, sha256: sha256File(path.join(docsRoot, relative)) });
     }
   }
-  for (const relative of [`${h7Evidence}/a27-slo.json`, `${h7Evidence}/a27-runtime.json`]) {
+  for (const relative of [`${h7Evidence}/a27-slo.json`, `${h7Evidence}/a27-runtime.json`, `${h7Evidence}/annotate-auto-complex/result.json`, `${h7Evidence}/sdd-host-evidence/result.json`, '2026-12-21-h7-convergence/model-authorization.md']) {
     if (existsSync(path.join(docsRoot, relative)) && !h7_02.evidence.some((entry) => entry.path === relative)) {
       h7_02.evidence.push({ path: relative, sha256: sha256File(path.join(docsRoot, relative)) });
     }

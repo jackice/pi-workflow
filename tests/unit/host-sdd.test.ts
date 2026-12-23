@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -84,6 +84,14 @@ test('[H2-05] packed Host SDD requires approvals and executes with nested tasks'
     await handlers.get('agent_settled')?.({}, ctx as never);
     const status = await tools.get('workflow')!.execute('st', { action: 'status' }, undefined, undefined, ctx as never) as { details?: { status?: string; blockReason?: string } };
     assert.equal(status.details?.status, 'completed', JSON.stringify({ status: status.details, config: configFile }));
+    const runsRoot = path.join(agentDir, 'workflows', 'v2', 'runs');
+    const runDir = path.join(runsRoot, readdirSync(runsRoot)[0] as string);
+    const checkDir = path.join(runDir, 'check-evidence');
+    assert.equal(existsSync(checkDir), true, JSON.stringify({ runId: runDir, files: existsSync(runDir) ? readdirSync(runDir) : [] }));
+    const entries = readdirSync(checkDir).filter((name) => name.endsWith('.json') && !name.startsWith('pending-'))
+      .map((name) => JSON.parse(readFileSync(path.join(checkDir, name), 'utf8')) as { definition?: { id?: string }; report?: unknown; regression?: unknown });
+    assert.equal(entries.length > 0, true);
+    assert.equal(entries.every((entry) => entry.definition?.id !== undefined), true);
   } finally {
     rmSync(root, { recursive: true, force: true });
     rmSync(agentDir, { recursive: true, force: true });

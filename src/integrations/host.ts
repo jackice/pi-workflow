@@ -1991,6 +1991,11 @@ Managed workflow activated. Available workflows: ${catalog}`,
       if (activeRun.risk === 'complex') {
         const dependencyDigests = currentDependencyMap(activeRun.id, ['spec', 'plan', 'scope']);
         const { content, manifestDigest } = codingManifestDigest(deps.agentDir, activeRun.tasks, dependencyDigests);
+        for (const record of records) {
+          if (record.kind === 'check-manifest' && record.status === 'pending' && record.targetDigest !== manifestDigest) {
+            try { state.approvalStore?.invalidate(record.requestId); } catch { /* 保留原记录供对账 */ }
+          }
+        }
         if (!approvedRecords.some((record) => record.kind === 'check-manifest' && record.targetDigest === manifestDigest)) {
           const pending = records.find((record) => record.kind === 'check-manifest' && record.targetDigest === manifestDigest && record.status === 'pending');
           if (pending === undefined && state.approvalStore !== undefined) {

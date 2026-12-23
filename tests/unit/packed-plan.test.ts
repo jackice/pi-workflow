@@ -73,14 +73,14 @@ test('[H2-02] packed plan recovers a lost grant ACK by owner/request query', asy
     const fake = bus((topic, payload) => {
       if (!topic.startsWith('jackice:approval-gate:activity:v1:request')) return;
       if (payload.method === 'query') {
-        fake.reply(`jackice:approval-gate:activity:v1:reply:${payload.id}`, { ok: true, result: { busy: true, executions: [], leases: [{ leaseId: 'lease-lost', ownerRef: 'owner', requestId: 'req', state: 'active' }] } });
+        fake.reply(`jackice:approval-gate:activity:v1:reply:${payload.id}`, { ok: true, result: { busy: true, executions: [], leases: [{ leaseId: 'lease-lost', ownerRef: 'owner', requestId: 'req', state: 'active', generation: 7 }] } });
       }
       // tryAcquire reply is intentionally dropped, simulating lost grant ACK.
     });
     const ports = createPackedPlanPorts(fake, { specPath: file, agentId: 'reviewer', timeoutMs: 30 });
     assert.ok(ports);
     const granted = await ports.gate.tryAcquire({ ownerRef: 'owner', requestId: 'req' });
-    assert.deepEqual(granted, { granted: true, leaseId: 'lease-lost', recovered: true });
+    assert.deepEqual(granted, { granted: true, leaseId: 'lease-lost', recovered: true, record: { generation: 7 } });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

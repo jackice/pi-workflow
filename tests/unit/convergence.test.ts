@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { createWorkflowHost } from '../../src/integrations/host.ts';
+import { captureGitBaseline } from '../../src/evidence/scope.ts';
 import { builtinPlaybooks } from '../../src/playbooks/builtin.ts';
 import { PlaybookRegistry } from '../../src/playbooks/schema.ts';
 
@@ -44,7 +45,7 @@ function repoFixture() {
   return { root, agentDir };
 }
 
-function makeHost(input: { root: string; agentDir: string; defaultPlaybookId: string; extraReview?: boolean }) {
+function makeHost(input: { root: string; agentDir: string; defaultPlaybookId: string; extraReview?: boolean; annotate?: boolean | 'auto' }) {
   const { api, handlers, commands, tools } = fakePi();
   const notes: string[] = [];
   let reviewCount = 0;
@@ -67,13 +68,13 @@ function makeHost(input: { root: string; agentDir: string; defaultPlaybookId: st
       return { isError: false, result: { details: { items: [{ ref: { runId: `run-${name}`, attemptId: `attempt-${name}` }, outcome: { result: { cleanup: 'confirmed', state: 'succeeded', output: 'DONE' } } }] }, content: [{ type: 'text', text: 'DONE' }] } };
     },
   };
-  createWorkflowHost(api as never, {
+  const host = createWorkflowHost(api as never, {
     agentDir: input.agentDir,
     playbooks: new PlaybookRegistry(builtinPlaybooks()),
     defaultPlaybookId: input.defaultPlaybookId,
     planPlaybookId: 'investigation-standard',
     enforceProductionGates: true,
-    annotate: false,
+    annotate: input.annotate ?? false,
     review: {
       async review({ reviewer, digest, kind }) {
         reviewCount += 1;
@@ -99,7 +100,7 @@ function makeHost(input: { root: string; agentDir: string; defaultPlaybookId: st
       async closeWorkspace() { return { state: 'closed' as const, workspaceId: 'ws-conv', generation: 1 }; },
     },
   });
-  return { handlers, commands, tools, ctx, notes };
+  return { handlers, commands, tools, ctx, notes, host, api };
 }
 
 const textOf = (value: unknown) => (value as { content?: Array<{ text?: string }>; isError?: boolean; details?: unknown });
@@ -202,6 +203,23 @@ test('[Convergence] Simple coding uses reducer stage, real managed checks, fresh
   }
 });
 
+test('[Convergence] untracked file content change alters baseline digest', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'scope-digest-'));
+  try {
+    writeFileSync(path.join(root, 'draft.txt'), 'v1\n');
+    writeFileSync(path.join(root, 'base.txt'), 'base\n');
+    execFileSync('git', ['init', '-q'], { cwd: root });
+    execFileSync('git', ['add', 'base.txt'], { cwd: root });
+    execFileSync('git', ['-c', 'user.email=t@example.test', '-c', 'user.name=t', 'commit', '-qm', 'base'], { cwd: root });
+    const first = captureGitBaseline(root).digest;
+    writeFileSync(path.join(root, 'draft.txt'), 'v2\n');
+    const second = captureGitBaseline(root).digest;
+    assert.notEqual(first, second);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('[Convergence] corrupt finalize receipt stays finalizing for reconciliation', async () => {
   const { root, agentDir } = repoFixture();
   try {
@@ -226,6 +244,57 @@ test('[Convergence] corrupt finalize receipt stays finalizing for reconciliation
     assert.equal(done.run?.status, 'finalizing', JSON.stringify(done));
     assert.equal(done.reconcileRequired, true, JSON.stringify(done));
     assert.equal(readFileSync(path.join(runDir, 'delivery-receipt.json'), 'utf8'), `${JSON.stringify(forged)}\n`);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(agentDir, { recursive: true, force: true });
+  }
+});
+
+test('[Convergence] Complex default annotate auto binds spec/plan approvals and invalidates on spec replacement', async () => {
+  const { root, agentDir } = repoFixture();
+  try {
+    const env = makeHost({ root, agentDir, defaultPlaybookId: 'feature-complex', annotate: 'auto' });
+    await env.handlers.get('session_start')?.({}, env.ctx as never);
+    await runCommand(env, 'start implement feature');
+    await runTool(env, 'scope', { action: 'submit_scope', content: 'scope: solve add and multiply', paths: ['**'] });
+    await runCommand(env, 'approve');
+    await runTool(env, 'adv0', { action: 'advance' });
+    await settle(env);
+    assert.equal((await statusOf(env)).run?.cursor.stageId, 'spec');
+    const specFirst = await runTool(env, 'spec-first', { action: 'submit_artifact', kind: 'spec', content: '# Spec\nAdd and multiply.\n' });
+    assert.equal(JSON.parse(specFirst.content?.[0]?.text ?? '{}').status, 'review_required');
+    await runTool(env, 'spec-p', { action: 'review', reviewer: 'primary' });
+    await runTool(env, 'spec-i', { action: 'review', reviewer: 'independent' });
+    const specOpenResult = await runTool(env, 'spec-open', { action: 'submit_artifact', kind: 'spec', content: '# Spec\nAdd and multiply.\n' });
+    const specOpen = JSON.parse(specOpenResult.content?.[0]?.text ?? '{}') as { status: string; requestId: string; expectedDigest: string; targetDigest: string };
+    assert.equal(specOpen.status, 'review_requested');
+    const specStatus = await env.tools.get('workflow')!.execute('spec-status', { action: 'status' }, undefined, undefined, env.ctx as never) as { details?: { revision: number } };
+    const specRevision = (specStatus.details?.revision ?? 0) as number;
+    env.api.events.emit('pi-annotate:review:v2:ready', { protocolVersion: 2, requestId: specOpen.requestId, generation: '1', displayedDigest: specOpen.expectedDigest });
+    env.api.events.emit('pi-annotate:review:v2:decision', { protocolVersion: 2, requestId: specOpen.requestId, generation: '1', revision: specRevision, stage: 'spec', displayedDigest: specOpen.expectedDigest, action: 'approve' });
+    const specStore = (env.host.state as { approvalStore?: { get(id: string): { status?: string; targetDigest?: string; source?: string } | undefined } }).approvalStore;
+    assert.equal(specStore?.get(specOpen.requestId)?.status, 'approved');
+    assert.equal(specStore?.get(specOpen.requestId)?.source, 'annotate');
+    for (const id of ['adv1', 'adv2', 'adv3']) { await runTool(env, id, { action: 'advance' }); await settle(env); }
+    assert.equal((await statusOf(env)).run?.cursor.stageId, 'plan');
+    const planFirst = await runTool(env, 'plan-first', { action: 'submit_artifact', kind: 'plan', content: '# Plan\n1. add\n2. multiply\n' });
+    assert.equal(JSON.parse(planFirst.content?.[0]?.text ?? '{}').status, 'review_required');
+    await runTool(env, 'plan-p', { action: 'review', reviewer: 'primary' });
+    await runTool(env, 'plan-i', { action: 'review', reviewer: 'independent' });
+    const planOpenResult = await runTool(env, 'plan-open', { action: 'submit_artifact', kind: 'plan', content: '# Plan\n1. add\n2. multiply\n', data: { dependencyDigests: { spec: specOpen.targetDigest } } });
+    const planOpen = JSON.parse(planOpenResult.content?.[0]?.text ?? '{}') as { status: string; requestId: string; expectedDigest: string; targetDigest: string };
+    assert.equal(planOpen.status, 'review_requested');
+    const planStatus = await env.tools.get('workflow')!.execute('plan-status', { action: 'status' }, undefined, undefined, env.ctx as never) as { details?: { revision: number } };
+    const planRevision = (planStatus.details?.revision ?? 0) as number;
+    env.api.events.emit('pi-annotate:review:v2:ready', { protocolVersion: 2, requestId: planOpen.requestId, generation: '1', displayedDigest: planOpen.expectedDigest });
+    env.api.events.emit('pi-annotate:review:v2:decision', { protocolVersion: 2, requestId: planOpen.requestId, generation: '1', revision: planRevision, stage: 'plan', displayedDigest: planOpen.expectedDigest, action: 'approve' });
+    const planStore = (env.host.state as { approvalStore?: { get(id: string): { status?: string; dependencyDigests?: Record<string, string> } | undefined } }).approvalStore;
+    assert.equal(planStore?.get(planOpen.requestId)?.status, 'approved');
+    assert.equal(planStore?.get(planOpen.requestId)?.dependencyDigests?.spec, specOpen.targetDigest);
+    await runTool(env, 'spec-replace', { action: 'submit_artifact', kind: 'spec', content: '# Spec changed after approval\n' });
+    assert.notEqual(planStore?.get(planOpen.requestId)?.status, 'approved');
+    const approvals = (env.host.state as { approvals: Array<{ kind: string; targetDigest: string }> }).approvals;
+    assert.equal(approvals.some((approval) => approval.kind === 'plan' && approval.targetDigest === planOpen.targetDigest), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
     rmSync(agentDir, { recursive: true, force: true });
@@ -276,10 +345,13 @@ test('[Convergence] Complex coding requires G1/G2, two serial tasks, final revie
     const runDirBefore = path.join(agentDir, 'workflows', 'v2', 'runs');
     const firstRunId = readdirSync(runDirBefore)[0] as string;
     assert.equal(existsSync(path.join(runDirBefore, firstRunId, 'check-evidence')), false);
-    await runTool(env, 'restore-tasks', { action: 'submit_tasks', tasks });
-    await runTool(env, 'impl-adv1', { action: 'advance' });
+    await runCommand(env, 'approve');
+    await runTool(env, 'impl-adv-tamper-approved', { action: 'advance' });
     await settle(env);
-    assert.equal((await statusOf(env)).run?.cursor.stageId, 'verify', JSON.stringify({ notes: env.notes }));
+    const reapproved = await statusOf(env);
+    assert.equal(reapproved.run?.status, 'running', JSON.stringify(reapproved));
+    assert.equal(reapproved.run?.cursor.stageId, 'verify', JSON.stringify(reapproved));
+    assert.equal(reapproved.run?.blockReason, undefined, JSON.stringify(reapproved));
     for (const id of ['v-adv1', 'v-adv2']) { await runTool(env, id, { action: 'advance' }); await settle(env); }
     const done = await statusOf(env);
     assert.equal(done.run?.status, 'completed', JSON.stringify({ done, notes: env.notes }));

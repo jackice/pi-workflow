@@ -61,6 +61,9 @@ function fail(message: string): never {
 
 export function validatePlaybook(input: PlaybookDefinition): PlaybookDefinition {
   if (input === null || typeof input !== 'object') fail('definition must be an object');
+  for (const key of Object.keys(input as unknown as Record<string, unknown>)) {
+    if (!['version', 'id', 'mode', 'risk', 'stages'].includes(key)) fail(`unknown field: ${key}`);
+  }
   if (input.version !== 1) fail('version must be 1');
   if (typeof input.id !== 'string' || !ID.test(input.id)) fail('id must be lowercase kebab-case');
   if (!MODES.includes(input.mode)) fail('mode is invalid');
@@ -70,6 +73,9 @@ export function validatePlaybook(input: PlaybookDefinition): PlaybookDefinition 
   const ids = new Set<string>();
   for (const stage of input.stages) {
     if (stage === null || typeof stage !== 'object') fail('stage must be an object');
+    for (const key of Object.keys(stage as unknown as Record<string, unknown>)) {
+      if (!['id', 'kind', 'skill', 'produces', 'target', 'strategy', 'scope'].includes(key)) fail(`stage unknown field: ${key}`);
+    }
     if (typeof stage.id !== 'string' || !ID.test(stage.id)) fail('stage id must be lowercase kebab-case');
     if (ids.has(stage.id)) fail(`duplicate stage id: ${stage.id}`);
     ids.add(stage.id);

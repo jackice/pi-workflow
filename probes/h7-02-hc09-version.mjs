@@ -34,8 +34,8 @@ const workflowBundle = path.join(extractPackage('workflow'), 'bundle/index.js');
 const subagentsBundle = path.join(extractPackage('subagents'), 'bundle/index.js');
  const gateEntry = path.join(extractPackage('gate'), 'index.ts');
  const h0Probe = path.join(repo, 'probes/h0-host-probe.mjs');
-const piBin = '/Users/jackice/.bun/bin/pi';
-const piAi = '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js';
+const piBin = process.env.HC09_PI_BIN ?? '/Users/jackice/.bun/bin/pi';
+const piAi = process.env.HC09_PI_AI ?? '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js';
 const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 const loaded = {
   workflow: { path: workflowBundle, sha256: sha256File(workflowBundle) },

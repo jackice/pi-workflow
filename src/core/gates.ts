@@ -278,9 +278,12 @@ export function evaluateGate(gate: GateId, context: GateContext): GateResult {
       if ((context.tasks ?? []).length === 0) reasons.push('TASKS_MISSING');
       if (context.checks.length === 0 && (context.declaredChecks ?? 0) === 0) reasons.push('CHECKS_MISSING');
       if (context.scope === undefined) reasons.push('SCOPE_MISSING');
-      const manifestApproval = approvalDigest(context.approvals, 'check-manifest');
-      if (manifestApproval === undefined) reasons.push('CHECK_MANIFEST_APPROVAL_MISSING');
-      else if (context.checkManifestDigest === undefined || manifestApproval !== context.checkManifestDigest) reasons.push('CHECK_MANIFEST_DIGEST_MISMATCH');
+      const currentManifestApproved = context.checkManifestDigest !== undefined
+        && (context.approvals ?? []).some((approval) => approval.kind === 'check-manifest' && approval.targetDigest === context.checkManifestDigest);
+      if (!currentManifestApproved) {
+        const anyManifest = approvalDigest(context.approvals, 'check-manifest');
+        reasons.push(anyManifest === undefined ? 'CHECK_MANIFEST_APPROVAL_MISSING' : 'CHECK_MANIFEST_DIGEST_MISMATCH');
+      }
       return reasons.length === 0 ? pass('G2') : failed('G2', ...reasons);
     }
     case 'G3': {
