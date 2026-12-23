@@ -1,19 +1,19 @@
 {
   "binding": {
-    "candidateHead": "64d757fba408101fb391e7d41e79d92023d90e42",
-    "workflowTarballSha256": "5262563674f9db1138310f1479e629881d6b6ca1406ca974871cc798f04d9209",
-    "workflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e",
-    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "candidateHead": "0e0d130e3d11b9a63ee8db5b19617d163f8032a5",
+    "workflowTarballSha256": "bf0ba630515a78215a02532be8deb9b1518f1c02a37c190d02c47b41905a7ac3",
+    "workflowBundleSha256": "54d4e8d54f7e13da4dbe95513047261a62af9562443b9d04147de8c7fa138658",
+    "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true,
-    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-O7XoUs/workflow/package/bundle/index.js",
-    "loadedWorkflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e",
-    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-O7XoUs/subagents/package/bundle/index.js",
-    "loadedSubagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
-    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-O7XoUs/gate/package/index.ts",
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-IxQRvT/workflow/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "54d4e8d54f7e13da4dbe95513047261a62af9562443b9d04147de8c7fa138658",
+    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-IxQRvT/subagents/package/bundle/index.js",
+    "loadedSubagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
+    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-IxQRvT/gate/package/index.ts",
     "loadedGateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
-  "generatedAt": "2026-12-22T06:47:17.988Z",
+  "generatedAt": "2026-12-23T00:47:04.447Z",
   "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
   "steps": [
     {
@@ -37,10 +37,10 @@
       "status": "completed"
     }
   ],
-  "runId": "0007b90b-7324-4441-b683-1cd521682965",
+  "runId": "ee5dce0b-f1be-4870-a404-f9a200931896",
   "state": {
     "version": 1,
-    "id": "0007b90b-7324-4441-b683-1cd521682965",
+    "id": "ee5dce0b-f1be-4870-a404-f9a200931896",
     "sessionId": "h7-managed-writing",
     "revision": 6,
     "status": "completed",
@@ -57,8 +57,8 @@
     "tasks": [],
     "approvals": [],
     "evidenceIds": [
-      "33595739-c4b2-401d-b3f8-a77d68f13cc0",
-      "eff7bf0f6fdfd516580d3cb9d06b799e65446db71cf8581ad792bcb7b26e2dfc"
+      "5ef1f9d7-f922-4a0f-a20a-da902ea1f683",
+      "686e6ef636a971ebeea8e620f6f01154e8924d6cbe95dc5e96c7148677e37ae4"
     ],
     "intents": [],
     "receipts": [],
@@ -69,7 +69,7 @@
     }
   },
   "artifacts": [
-    "1-eff7bf0f6fdfd516580d3cb9d06b799e65446db71cf8581ad792bcb7b26e2dfc.md"
+    "1-686e6ef636a971ebeea8e620f6f01154e8924d6cbe95dc5e96c7148677e37ae4.md"
   ],
   "checks": {
     "runCreated": true,
@@ -80,25 +80,25 @@
     "usageRecorded": true
   },
   "timing": {
-    "startedAt": 1797921710794,
-    "endedAt": 1797922037988,
-    "wallMs": 327194,
-    "checkMs": 305024
+    "startedAt": 1797986502874,
+    "endedAt": 1797986824447,
+    "wallMs": 321573,
+    "checkMs": 305124
   },
   "usage": {
-    "input": 3683,
-    "output": 872,
-    "cacheRead": 11136,
+    "input": 3672,
+    "output": 968,
+    "cacheRead": 11392,
     "cacheWrite": 0,
-    "totalTokens": 15691,
+    "totalTokens": 16032,
     "cost": 0
   },
   "slo": {
     "minCheckMs": 300000,
-    "checkMs": 305024,
+    "checkMs": 305124,
     "checkPassed": true,
-    "wallMs": 327194,
-    "usageTotalTokens": 15691,
+    "wallMs": 321573,
+    "usageTotalTokens": 16032,
     "usageRecorded": true
   },
   "allPassed": true,

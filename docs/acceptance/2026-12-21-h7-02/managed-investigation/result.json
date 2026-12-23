@@ -1,20 +1,20 @@
 {
   "binding": {
-    "candidateHead": "64d757fba408101fb391e7d41e79d92023d90e42",
-    "workflowTarballSha256": "5262563674f9db1138310f1479e629881d6b6ca1406ca974871cc798f04d9209",
-    "workflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e",
-    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "candidateHead": "0e0d130e3d11b9a63ee8db5b19617d163f8032a5",
+    "workflowTarballSha256": "bf0ba630515a78215a02532be8deb9b1518f1c02a37c190d02c47b41905a7ac3",
+    "workflowBundleSha256": "54d4e8d54f7e13da4dbe95513047261a62af9562443b9d04147de8c7fa138658",
+    "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true,
-    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-tqWcy0/workflow/package/bundle/index.js",
-    "loadedWorkflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e",
-    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-tqWcy0/subagents/package/bundle/index.js",
-    "loadedSubagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
-    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-tqWcy0/gate/package/index.ts",
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-o62I6H/workflow/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "54d4e8d54f7e13da4dbe95513047261a62af9562443b9d04147de8c7fa138658",
+    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-o62I6H/subagents/package/bundle/index.js",
+    "loadedSubagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
+    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-o62I6H/gate/package/index.ts",
     "loadedGateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
-  "generatedAt": "2026-12-22T06:24:29.709Z",
-  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+  "generatedAt": "2026-12-23T00:55:58.146Z",
+  "model": "openai-codex/gpt-6-luna",
   "steps": [
     {
       "name": "start",
@@ -45,10 +45,10 @@
       "name": "advance-4"
     }
   ],
-  "runId": "87cfeab9-6c05-4425-b5fc-3a68a1cdb75d",
+  "runId": "3eb4d262-d42a-4215-9b5e-3a68accf0d6a",
   "state": {
     "version": 1,
-    "id": "87cfeab9-6c05-4425-b5fc-3a68a1cdb75d",
+    "id": "3eb4d262-d42a-4215-9b5e-3a68accf0d6a",
     "sessionId": "h7-managed-investigation",
     "revision": 12,
     "status": "completed",
@@ -69,14 +69,14 @@
     ],
     "intents": [
       {
-        "operationId": "host-task-32d92792-214c-45a6-8ce0-599f8313e681",
+        "operationId": "host-task-bb63953b-03f7-4e43-9bee-7518e043d6c3",
         "kind": "delegate",
         "requested": 1,
         "members": 1,
         "disposition": "settled"
       },
       {
-        "operationId": "host-task-5939195c-4a3a-4c4d-baf8-1630928d9418",
+        "operationId": "host-task-16c3898f-02a8-4322-ba57-60d0bde000d3",
         "kind": "delegate",
         "requested": 1,
         "members": 1,
@@ -85,24 +85,24 @@
     ],
     "receipts": [
       {
-        "operationId": "host-task-32d92792-214c-45a6-8ce0-599f8313e681",
-        "requestDigest": "34f36b55169c677da8f9908a5c5529e61581f5746e119f7b6833bfdde7802387",
+        "operationId": "host-task-bb63953b-03f7-4e43-9bee-7518e043d6c3",
+        "requestDigest": "3d314d6086bf6a0095d649bc97687d962b95f529edd7a7eab836314a0041ccbb",
         "members": [
           {
             "index": 0,
-            "runId": "21ac557f-12a7-5f91-bc47-8985a3dc64a0",
-            "attemptId": "1fc3866c-b3b5-5a79-b2ec-13cd742bf2cb"
+            "runId": "f9597c51-eccd-50da-8ae6-9ddac0f788e8",
+            "attemptId": "9da45772-3e45-5135-9464-f1879d82f395"
           }
         ]
       },
       {
-        "operationId": "host-task-5939195c-4a3a-4c4d-baf8-1630928d9418",
-        "requestDigest": "8d414b905c278feed6b21d341554a1c1d91f4665cb813c2021fcd44a38d12a59",
+        "operationId": "host-task-16c3898f-02a8-4322-ba57-60d0bde000d3",
+        "requestDigest": "8acc857c8082fee32147c5d70dcdb6b8b95ca2ff0659484edcde357aca390344",
         "members": [
           {
             "index": 0,
-            "runId": "30c167da-7782-5a71-94c6-3ff7f215346c",
-            "attemptId": "0b8d993d-c3e7-50a4-a0a0-883efd788fdf"
+            "runId": "ac959057-e82c-5541-817c-63310e1c32b6",
+            "attemptId": "fe7c83d2-9b0b-5c84-840e-03f6bd352662"
           }
         ]
       }
@@ -114,9 +114,7 @@
     }
   },
   "artifacts": [
-    "1-9d6d6a2b7bd2f784fb54cfbbc141d7be0548df49e36f84df12597d8171f87a5f.md",
-    "1-c5a36fe0bbd83f2abc3f03bb63fac10c3c178e3486164faf74a2d2b93b2fb760.md",
-    "2-266500299e70f0126840ddd4566522cb7982fcb2a53cf7f54ccc3b41816f69e6.md"
+    "1-266500299e70f0126840ddd4566522cb7982fcb2a53cf7f54ccc3b41816f69e6.md"
   ],
   "checks": {
     "runCreated": true,
@@ -126,5 +124,5 @@
     "synthesizeReviewed": true
   },
   "allPassed": true,
-  "stderr": "Warning: No project session found with id 'h7-managed-investigation'; creating a new session with that id.\n[workflow-block] bash workflow plan phase only allows read-only tools; bash is blocked\n"
+  "stderr": "Warning: No project session found with id 'h7-managed-investigation'; creating a new session with that id.\n"
 }

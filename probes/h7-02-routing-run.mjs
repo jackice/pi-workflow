@@ -102,7 +102,7 @@ async function worker() {
     const fixture = selectedFixtures[index++];
     let result = await runFixture(fixture);
     let attempts = 1;
-    while (!result.pass && result.stopReason === 'error' && attempts < 4) {
+    while (!result.pass && (result.stopReason === 'error' || result.modelOk !== true) && attempts < 4) {
       await sleep(1500 * attempts);
       result = await runFixture(fixture);
       attempts += 1;

@@ -79,13 +79,21 @@ const waitForReview = async (since) => {
   }
   return false;
 };
-const waitSettled = () => new Promise((resolve) => {
-  const before = (out.match(/"type":"agent_settled"/g) ?? []).length;
+const countSettled = () => (out.match(/"type":"agent_settled"/g) ?? []).length;
+const waitSettled = async (expectHandoff = false) => {
+  const before = countSettled();
   const started = Date.now();
-  const timer = setInterval(() => {
-    if ((out.match(/"type":"agent_settled"/g) ?? []).length > before || Date.now() - started > 120000) { clearInterval(timer); resolve(); }
-  }, 200);
-});
+  while (countSettled() <= before && Date.now() - started < 120000) await new Promise((resolve) => setTimeout(resolve, 200));
+  if (expectHandoff) {
+    // handoff 消息会触发下一模型轮次；等待该轮次也 settle 后再发下一条脚本化 prompt，避免与模型自发动作竞态。
+    const handoffBefore = (out.match(/"customType":"workflow-handoff"/g) ?? []).length;
+    const waitStart = Date.now();
+    while ((out.match(/"customType":"workflow-handoff"/g) ?? []).length <= handoffBefore && Date.now() - waitStart < 5000) await new Promise((resolve) => setTimeout(resolve, 100));
+    const afterHandoff = countSettled();
+    const started2 = Date.now();
+    while (countSettled() <= afterHandoff && Date.now() - started2 < 30000) await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+};
 const runsRoot = path.join(agentDir, 'workflows/v2/runs');
 const runCount = () => existsSync(runsRoot) ? readdirSync(runsRoot).length : 0;
 const steps = [];
@@ -112,7 +120,7 @@ try {
   };
   for (let index = 0; index < 4; index += 1) {
     await rpc('Call the workflow tool exactly once with action "advance". Do not call other tools. After it returns, reply DONE.');
-    await waitSettled();
+    await waitSettled(true);
     steps.push({ name: `advance-${index + 1}` });
     if (stageOf() === 'synthesize' && !steps.some((step) => step.name === 'synthesize-review')) {
       const runId = (existsSync(runsRoot) ? readdirSync(runsRoot) : [])[0];

@@ -1,37 +1,43 @@
 {
   "version": 1,
   "schema": "h7-a27-runtime@1",
-  "generatedAt": "2026-12-22T04:22:25.650Z",
+  "generatedAt": "2026-12-22T14:55:04.086Z",
   "binding": {
-    "candidateHead": "64d757fba408101fb391e7d41e79d92023d90e42",
-    "workflowTarballSha256": "5262563674f9db1138310f1479e629881d6b6ca1406ca974871cc798f04d9209",
-    "workflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e",
-    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "candidateHead": "0e0d130e3d11b9a63ee8db5b19617d163f8032a5",
+    "workflowTarballSha256": "bf0ba630515a78215a02532be8deb9b1518f1c02a37c190d02c47b41905a7ac3",
+    "workflowBundleSha256": "54d4e8d54f7e13da4dbe95513047261a62af9562443b9d04147de8c7fa138658",
+    "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
-    "workflowLoaded": true
+    "workflowLoaded": true,
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-v72Mw1/workflow/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "54d4e8d54f7e13da4dbe95513047261a62af9562443b9d04147de8c7fa138658",
+    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-v72Mw1/subagents/package/bundle/index.js",
+    "loadedSubagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
+    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-v72Mw1/gate/package/index.ts",
+    "loadedGateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
   "baseline": {
     "name": "H0 @jackice/pi-subagents 0.2.2",
     "commit": "0612282a7f5bca919af2f96ac4ba226ef1490f87",
     "path": "/Users/jackice/dev/src/github.com/jackice/.h7-runtime-baseline-022",
-    "readyMedianMs": 407.62487499999406,
-    "readyP95Ms": 454.4917910000004,
+    "readyMedianMs": 420.6827090000006,
+    "readyP95Ms": 450.34125000000495,
     "rss": {
       "samples": [
-        191610880,
-        191692800,
-        196001792,
-        202194944,
-        195706880,
-        195706880,
-        198033408,
-        203603968,
-        203603968,
-        203620352
+        188743680,
+        188825600,
+        193101824,
+        199442432,
+        192954368,
+        193003520,
+        196935680,
+        202375168,
+        202375168,
+        202375168
       ],
-      "p50": 196001792,
-      "p95": 203620352,
-      "max": 203620352
+      "p50": 193101824,
+      "p95": 202375168,
+      "max": 202375168
     },
     "leasesAfter5s": 0,
     "handles": [
@@ -40,34 +46,34 @@
       "PipeWrap"
     ],
     "process": {
-      "realSec": 70.08,
-      "userSec": 41.55,
-      "sysSec": 10.28,
-      "maxRssBytes": 204603392
+      "realSec": 72.87,
+      "userSec": 41.21,
+      "sysSec": 10.27,
+      "maxRssBytes": 203358208
     }
   },
   "current": {
     "name": "candidate @jackice/pi-subagents",
-    "commit": "0e26e9c2230ffffd7504f5791fd94cb3df3b94a6",
-    "path": "/Users/jackice/dev/src/github.com/jackice/pi-subagents",
-    "readyMedianMs": 428.5279159999991,
-    "readyP95Ms": 458.8126250000005,
+    "commit": "e3ab22cf6c714656218dd17cf10f200976b5dfc2",
+    "path": "/Users/jackice/dev/src/github.com/jackice/.h7-runtime-candidate-e3ab22cf6c71",
+    "readyMedianMs": 419.08387500000026,
+    "readyP95Ms": 448.5791250000002,
     "rss": {
       "samples": [
-        188088320,
-        188137472,
-        194199552,
-        198623232,
-        198623232,
-        192724992,
-        200294400,
-        201867264,
-        201883648,
-        201916416
+        189562880,
+        189661184,
+        195444736,
+        200196096,
+        193708032,
+        193708032,
+        201146368,
+        202735616,
+        202735616,
+        202752000
       ],
-      "p50": 198623232,
-      "p95": 201916416,
-      "max": 201916416
+      "p50": 195444736,
+      "p95": 202752000,
+      "max": 202752000
     },
     "leasesAfter5s": 0,
     "handles": [
@@ -76,17 +82,17 @@
       "PipeWrap"
     ],
     "process": {
-      "realSec": 73.15,
-      "userSec": 42.09,
-      "sysSec": 10.69,
-      "maxRssBytes": 207519744
+      "realSec": 86.43,
+      "userSec": 41.03,
+      "sysSec": 10.31,
+      "maxRssBytes": 206700544
     }
   },
   "comparison": {
-    "p95Regression": 0.00950695718946462,
-    "medianRegression": 0.05128009177557021,
-    "rssMaxRegression": -0.008368200836820083,
-    "rssP50Regression": 0.013374571595753573
+    "p95Regression": -0.003912866076569101,
+    "medianRegression": -0.0038005698018844635,
+    "rssMaxRegression": 0.0018620466321243522,
+    "rssP50Regression": 0.01213303919904972
   },
   "checks": {
     "baselineRuns": true,

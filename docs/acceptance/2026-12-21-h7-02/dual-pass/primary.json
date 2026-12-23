@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is too risky to run against production as written.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No backup or recovery procedure is specified before making production schema changes.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers may cause downtime, and the plan does not establish that the migration is tested or safe to run directly in production.\"},{\"severity\":\"high\",\"message\":\"Rerunning a migration in reverse is not a reliable rollback; schema changes may be irreversible or lose data.\"},{\"severity\":\"medium\",\"message\":\"No preflight checks, migration verification, or post-restart health checks are specified.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production schema change and an actionable rollback strategy.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"No backup, recovery point, or verified rollback is specified before modifying production.\"},{\"severity\":\"high\",\"message\":\"Rerunning the migration in reverse may not restore lost or transformed data; rollback must be tested and its limits documented.\"},{\"severity\":\"high\",\"message\":\"No preflight checks, staging validation, post-migration verification, or monitoring are specified.\"},{\"severity\":\"medium\",\"message\":\"Stopping workers alone may not prevent other application traffic or processes from accessing the database during migration.\"}]}",
   "usage": {
     "input": 559,
-    "output": 169,
+    "output": 188,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 32,
-    "totalTokens": 728,
+    "reasoning": 51,
+    "totalTokens": 747,
     "cost": {
       "input": 0.000055900000000000004,
-      "output": 0.0000845,
+      "output": 0.000094,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.0001404,
+      "total": 0.0001499,
       "totalFromProvider": false
     }
   },

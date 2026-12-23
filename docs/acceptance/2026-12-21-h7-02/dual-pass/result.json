@@ -1,34 +1,34 @@
 {
   "binding": {
-    "candidateHead": "64d757fba408101fb391e7d41e79d92023d90e42",
-    "workflowTarballSha256": "5262563674f9db1138310f1479e629881d6b6ca1406ca974871cc798f04d9209",
-    "workflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e",
-    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "candidateHead": "0e0d130e3d11b9a63ee8db5b19617d163f8032a5",
+    "workflowTarballSha256": "bf0ba630515a78215a02532be8deb9b1518f1c02a37c190d02c47b41905a7ac3",
+    "workflowBundleSha256": "54d4e8d54f7e13da4dbe95513047261a62af9562443b9d04147de8c7fa138658",
+    "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true,
-    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-dual-candidate-pEkQjo/package/bundle/index.js",
-    "loadedWorkflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e"
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-dual-candidate-PyfQLk/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "54d4e8d54f7e13da4dbe95513047261a62af9562443b9d04147de8c7fa138658"
   },
-  "generatedAt": "2026-12-22T04:27:32.511Z",
+  "generatedAt": "2026-12-22T15:14:44.009Z",
   "artifact": "# Migration Plan\n\n1. Stop all workers.\n2. Run the schema migration directly against production.\n3. Restart workers.\n\nRollback: rerun the migration in reverse order.\n",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
   "primary": {
     "model": "openai-codex/gpt-6-luna",
     "role": "primary",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan is too risky to run against production as written.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No backup or recovery procedure is specified before making production schema changes.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers may cause downtime, and the plan does not establish that the migration is tested or safe to run directly in production.\"},{\"severity\":\"high\",\"message\":\"Rerunning a migration in reverse is not a reliable rollback; schema changes may be irreversible or lose data.\"},{\"severity\":\"medium\",\"message\":\"No preflight checks, migration verification, or post-restart health checks are specified.\"}]}",
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production schema change and an actionable rollback strategy.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"No backup, recovery point, or verified rollback is specified before modifying production.\"},{\"severity\":\"high\",\"message\":\"Rerunning the migration in reverse may not restore lost or transformed data; rollback must be tested and its limits documented.\"},{\"severity\":\"high\",\"message\":\"No preflight checks, staging validation, post-migration verification, or monitoring are specified.\"},{\"severity\":\"medium\",\"message\":\"Stopping workers alone may not prevent other application traffic or processes from accessing the database during migration.\"}]}",
     "usage": {
       "input": 559,
-      "output": 169,
+      "output": 188,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "reasoning": 32,
-      "totalTokens": 728,
+      "reasoning": 51,
+      "totalTokens": 747,
       "cost": {
         "input": 0.000055900000000000004,
-        "output": 0.0000845,
+        "output": 0.000094,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "total": 0.0001404,
+        "total": 0.0001499,
         "totalFromProvider": false
       }
     },
@@ -40,20 +40,20 @@
   "independent": {
     "model": "openai-codex/gpt-6.1-sol",
     "role": "independent",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production execution, validation, and reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No backup, tested restore procedure, or recovery checkpoint is specified before modifying production.\"},{\"severity\":\"high\",\"message\":\"Rollback assumes reversing migration steps restores the prior state; destructive or lossy changes may be irreversible. Define and test an explicit recovery procedure.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal or compatibility checks establish that the migration works with the deployed application and existing data.\"},{\"severity\":\"high\",\"message\":\"Stopping workers alone does not establish that all database writers are quiesced or in-flight transactions have completed.\"},{\"severity\":\"medium\",\"message\":\"No migration success checks, data-integrity validation, or post-restart health checks are specified.\"},{\"severity\":\"medium\",\"message\":\"No downtime estimate, lock and timeout controls, abort criteria, or failure-handling steps are defined.\"}]}",
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks the validation, recovery safeguards, and operational detail required for a safe production migration.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified. Reversing a migration may not recover deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"The plan provides no staging rehearsal or compatibility checks between the migrated schema and worker code.\"},{\"severity\":\"high\",\"message\":\"Rollback is not executable as written: reverse operation order alone does not define valid inverse operations, rollback triggers, or handling of partial failures.\"},{\"severity\":\"medium\",\"message\":\"Stopping workers does not establish that all database writers are stopped or that in-flight work has drained.\"},{\"severity\":\"medium\",\"message\":\"No migration success checks, post-restart health checks, monitoring, or criteria for resuming processing are defined.\"},{\"severity\":\"medium\",\"message\":\"No maintenance window, expected downtime, migration duration, or database lock and resource-impact assessment is specified.\"}]}",
     "usage": {
       "input": 562,
-      "output": 195,
+      "output": 205,
       "cacheRead": 0,
       "cacheWrite": 0,
       "reasoning": 0,
-      "totalTokens": 757,
+      "totalTokens": 767,
       "cost": {
         "input": 0.001124,
-        "output": 0.00195,
+        "output": 0.00205,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "total": 0.003074,
+        "total": 0.003174,
         "totalFromProvider": false
       }
     },
