@@ -2,8 +2,9 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { candidateBinding } from './h7-candidate-binding.mjs';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
+const candidateBundles = resolveCandidateBundles(repo);
 const uiRepo = '/Users/jackice/dev/src/github.com/jackice/pi-ui';
 const evidence = path.resolve(process.env.H5_UI_EVIDENCE ?? path.join(repo, 'docs/acceptance/2026-12-11-h5/ui'));
 const work = `/tmp/h5-ui-${process.pid}-${Date.now()}`;
@@ -50,7 +51,7 @@ for (const [name, palette] of Object.entries(palettes)) {
     for (const value of lines) console.log(value);
   }
 }
-const summary = { generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { workflowLoaded: true }), package: sha(readFileSync(tarball)), renders, allPassed: renders.every((entry) => !entry.overflow && !entry.ansiBackground) };
+const summary = { generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { loaded: candidateBundles.loaded }), package: sha(readFileSync(tarball)), renders, allPassed: renders.every((entry) => !entry.overflow && !entry.ansiBackground) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(summary, null, 2)}\n`);
 rmSync(work, { recursive: true, force: true });
 if (!summary.allPassed) process.exitCode = 1;

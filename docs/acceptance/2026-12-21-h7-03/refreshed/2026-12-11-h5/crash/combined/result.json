@@ -1,24 +1,24 @@
 {
-  "generatedAt": "2026-12-22T06:59:34.720Z",
+  "generatedAt": "2026-12-23T01:13:53.315Z",
   "binding": {
-    "candidateHead": "64d757fba408101fb391e7d41e79d92023d90e42",
-    "workflowTarballSha256": "5262563674f9db1138310f1479e629881d6b6ca1406ca974871cc798f04d9209",
-    "workflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e",
-    "subagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
+    "candidateHead": "0e0d130e3d11b9a63ee8db5b19617d163f8032a5",
+    "workflowTarballSha256": "bf0ba630515a78215a02532be8deb9b1518f1c02a37c190d02c47b41905a7ac3",
+    "workflowBundleSha256": "54d4e8d54f7e13da4dbe95513047261a62af9562443b9d04147de8c7fa138658",
+    "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true,
-    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-Sx0Cjx/workflow/package/bundle/index.js",
-    "loadedWorkflowBundleSha256": "f9fd84017b87c3eac70054a369aa5fc511c8a6dc27d3d304c1a9fd48577ee42e",
-    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-Sx0Cjx/subagents/package/bundle/index.js",
-    "loadedSubagentsBundleSha256": "b634cafbc2a0547ea8a7013b798d9ca2beaca4de3f66febc35d232d059af2a75",
-    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-Sx0Cjx/gate/package/index.ts",
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-RX6bfH/workflow/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "54d4e8d54f7e13da4dbe95513047261a62af9562443b9d04147de8c7fa138658",
+    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-RX6bfH/subagents/package/bundle/index.js",
+    "loadedSubagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
+    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-RX6bfH/gate/package/index.ts",
     "loadedGateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
   "packages": {
     "subagents": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-21-h7-convergence/candidate/packages/jackice-pi-subagents-0.3.15.tgz",
     "workflow": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/docs/acceptance/2026-12-21-h7-convergence/candidate/packages/jackice-pi-workflow-0.2.0.tgz"
   },
-  "runId": "h5-journal-1797922774034",
+  "runId": "h5-journal-1797988432700",
   "checks": {
     "parentCrashLeftState": true,
     "journalTailRepaired": true,
@@ -28,7 +28,7 @@
   },
   "allPassed": true,
   "repairPlan": {
-    "agentDir": "/tmp/h5-02-combined-84814-1797922764858/h1/agent",
+    "agentDir": "/tmp/h5-02-combined-77739-1797988423543/h1/agent",
     "lock": {
       "exists": false,
       "readable": false,
@@ -52,15 +52,15 @@
   },
   "recoverDry": {
     "mode": "dry-run",
-    "runId": "h5-journal-1797922774034",
+    "runId": "h5-journal-1797988432700",
     "doctor": {
-      "runId": "h5-journal-1797922774034",
-      "dir": "/tmp/h5-02-combined-84814-1797922764858/h1/agent/workflows/v2/runs/h5-journal-1797922774034",
+      "runId": "h5-journal-1797988432700",
+      "dir": "/tmp/h5-02-combined-77739-1797988423543/h1/agent/workflows/v2/runs/h5-journal-1797988432700",
       "ok": false,
       "issues": [
         "JOURNAL_CHECKPOINT_MISMATCH: checkpoint does not match the journal tail"
       ],
-      "records": 1035
+      "records": 848
     },
     "lock": {
       "exists": false,
@@ -70,7 +70,7 @@
   },
   "recoverApply": {
     "mode": "apply",
-    "runId": "h5-journal-1797922774034",
+    "runId": "h5-journal-1797988432700",
     "result": {
       "status": "recovered",
       "reasons": [
@@ -87,21 +87,21 @@
         ],
         "receipt": {
           "version": 1,
-          "journalDigest": "c582e41db19067565e6722e2cf014756315c104079972bc09248bdb18cce2619",
-          "recoveredAt": 1797922774528,
-          "runId": "h5-journal-1797922774034",
+          "journalDigest": "fedf7e79b4679b058d6fc775e213a518edfc25a026354902b7e7604ecdbea5bd",
+          "recoveredAt": 1797988433133,
+          "runId": "h5-journal-1797988432700",
           "kind": "checkpoint",
-          "lastSeq": 1035,
-          "checkpointSeq": 1035,
+          "lastSeq": 848,
+          "checkpointSeq": 848,
           "reasons": [
             "CHECKPOINT_REBUILT"
           ]
         },
         "run": {
           "version": 1,
-          "id": "h5-journal-1797922774034",
+          "id": "h5-journal-1797988432700",
           "sessionId": "h5-journal",
-          "revision": 1035,
+          "revision": 848,
           "status": "ready",
           "mode": "coding",
           "risk": "standard",
@@ -129,7 +129,7 @@
   },
   "recoverSecond": {
     "mode": "apply",
-    "runId": "h5-journal-1797922774034",
+    "runId": "h5-journal-1797988432700",
     "result": {
       "status": "clean",
       "reasons": [],
@@ -142,19 +142,19 @@
         "reasons": [],
         "receipt": {
           "version": 1,
-          "journalDigest": "c582e41db19067565e6722e2cf014756315c104079972bc09248bdb18cce2619",
-          "recoveredAt": 1797922774670,
-          "runId": "h5-journal-1797922774034",
+          "journalDigest": "fedf7e79b4679b058d6fc775e213a518edfc25a026354902b7e7604ecdbea5bd",
+          "recoveredAt": 1797988433269,
+          "runId": "h5-journal-1797988432700",
           "kind": "clean",
-          "lastSeq": 1035,
-          "checkpointSeq": 1035,
+          "lastSeq": 848,
+          "checkpointSeq": 848,
           "reasons": []
         },
         "run": {
           "version": 1,
-          "id": "h5-journal-1797922774034",
+          "id": "h5-journal-1797988432700",
           "sessionId": "h5-journal",
-          "revision": 1035,
+          "revision": 848,
           "status": "ready",
           "mode": "coding",
           "risk": "standard",

@@ -1579,6 +1579,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
           const operationId = `fanout-${member.id}-${randomUUID()}`;
           apply({ type: 'DISPATCH', operationId, members: 1, requested: 1 }, ctx);
           let outcome;
+          hostTaskDepth += 1;
           try {
             outcome = await ctx.executeTool('task', {
               action: 'run', goal: member.question, mode: 'foreground',
@@ -1589,6 +1590,7 @@ export function createWorkflowHost(pi: HostPi, deps: WorkflowHostDeps) {
               apply({ type: 'BIND_RECEIPT', operationId, requestDigest: createHash('sha256').update(JSON.stringify({ agent, question: member.question })).digest('hex'), members: [{ index: 0, runId: memberRef.runId, attemptId: memberRef.attemptId }] }, ctx);
             }
           } finally {
+            hostTaskDepth -= 1;
             try { apply({ type: 'SETTLE', operationId }, ctx); } catch { /* 失败后保留可对账 intent */ }
           }
           const details = outcome.result?.details as { items?: Array<{ outcome?: { result?: { state?: string; output?: string; cleanup?: string } } }> } | undefined;

@@ -25,13 +25,13 @@ mkdirSync(evidenceRoot, { recursive: true }); mkdirSync(root, { recursive: true 
 const workflow = pack('workflow', workflowRepo, true);
 const subagents = pack('subagents', subagentsRepo, true);
 const gate = pack('gate', gateRepo);
-const writeSettings = (agentDir) => writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ approvalGate: { activity: true, mode: 'yolo' } }, null, 2));
+const writeSettings = (agentDir, envExtra = {}) => writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({ approvalGate: { activity: true, mode: 'yolo' }, ...(envExtra.PI_WORKFLOW_AUTOINLINE === '1' ? { autoInline: { enabled: true, roots: [envExtra.PI_WORKFLOW_AUTOINLINE_ROOT] } } : {}) }, null, 2));
 async function runCase(name, envExtra, steps) {
   const agentDir = path.join(root, `${name}-agent`); const work = path.join(root, `${name}-work`); const sessions = path.join(root, `${name}-sessions`);
   mkdirSync(agentDir, { recursive: true }); mkdirSync(work, { recursive: true }); mkdirSync(sessions, { recursive: true });
   writeFileSync(path.join(work, 'calc.js'), 'module.exports = 1;\n');
   run('git', ['init', '-q', '-b', 'main'], work); run('git', ['config', 'user.email', 'h2@example.com'], work); run('git', ['config', 'user.name', 'H2'], work); run('git', ['add', '-A'], work); run('git', ['commit', '-qm', 'base'], work);
-  writeSettings(agentDir);
+  writeSettings(agentDir, envExtra);
   const log = path.join(evidenceRoot, `${name}-events.jsonl`);
   const responses = steps.filter((step) => !step.prompt.startsWith('/workflow')).flatMap((step) => [step.response, step.after ?? 'DONE']);
   const child = spawn(pi, ['--agent-dir', agentDir, '--session-id', `h2-${name}`, '--session-dir', sessions, '--no-extensions',
