@@ -1,0 +1,460 @@
+
+> @jackice/pi-workflow@0.2.0 test
+> node --test tests/unit/*.test.ts tests/contracts/*.test.ts
+
+✔ [H2-01] core has no host or subagents imports (0.859292ms)
+✔ [A12] real annotate HTTP UI approves once and rejects duplicate/reload decisions (63.124875ms)
+✔ [A12] real annotate HTTP UI feedback preserves annotations and blocks approval (57.846625ms)
+✔ [H4-03] v2 binds full bytes and only a ready real decision approves (33.603625ms)
+✔ [H4-03] stale window, protocol, stage and dependency changes never approve (46.506ms)
+✔ [H4-03] feedback/edit preserves annotations and blocks approval (56.601875ms)
+✔ [H4-03] no UI never creates a pending approval; close and expire are durable (96.26775ms)
+✔ [H4-03] native confirm uses the same ready + durable decision semantics (69.132708ms)
+✔ [H6-03] window exit maps to closed, not rejected (65.58875ms)
+✔ [H2-04] approval binds full content bytes, revision and generation (46.630167ms)
+✔ [H2-04] approval UI is required and receives the full content (66.554875ms)
+✔ [H2-04] close and feedback never approve; expired windows stay rejected (139.627ms)
+✔ [H4-04] LSP stale diagnostics are not evidence; fresh revision-bound diagnostics are (0.797417ms)
+✔ [H4-04] DAP requires bug/perf authorization and confirmed cleanup; missing DAP falls back (0.433167ms)
+✔ [H4-04] Gate stays independent: workflow approval is not authorization and yolo is not approval (0.094417ms)
+✔ [H4-04] optional capabilities do not block Core; managed Bash requires Gate (0.12525ms)
+✔ [H4-04] all Playbooks have stage-derived Gate applicability without forced task-loop (0.263375ms)
+✔ [H7-05] JUnit report requires unique assertion failure matching expectedFailure (91.845875ms)
+✔ [H7-05] TAP and JSON reports reject error/skip/stale/ambiguous cases (167.113542ms)
+✔ [H7-05] Red without report contract rejects stderr fallback and green report requires matching pass (0.285167ms)
+✔ [H2-03] real Node check runs red then green with process-group cleanup (124.197208ms)
+✔ [H2-03] timeout kills the process group and reports it (215.797917ms)
+✔ [H2-03] env is allowlisted and shell -c is rejected (32.723709ms)
+✔ [H2-03] the same adapter runs Python, Rust and Java fixtures (4496.494417ms)
+✔ [H7-05] active claims block SDD finalization (0.334375ms)
+✔ [H7-02] red prompt forbids implementing production code while green prompt permits it (0.390458ms)
+✔ [H5-03] progressive context keeps recent summary within byte budget (1.198375ms)
+✔ [H5-03] detail expansion is explicit and budget-bound (0.281958ms)
+✔ [H5-03] invalid budget fails closed (0.167084ms)
+✔ [H2-01] controller lock is exclusive and exact-token release (57.830167ms)
+✔ [Convergence] Simple coding uses reducer stage, real managed checks, fresh review, G5 and finalize (4236.24425ms)
+✔ [Convergence] untracked file content change alters baseline digest (268.257459ms)
+[workflow-restore-meta] {"meta":{"version":1,"ownerRef":"session-convergence","operationId":"11bec892-a099-477a-a225-aff493f6d833","nonce":"a3cd885b-dceb-4765-910a-1ed837a87404","workspaceRef":{"workspaceId":"ws-conv","generation":1},"root":"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/convergence-repo-xEfCB9"},"runId":"11bec892-a099-477a-a225-aff493f6d833","sessionId":"session-convergence"}
+[workflow-restore-workspace] {"viewed":{"state":"ready","root":"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/convergence-repo-xEfCB9","claims":[]},"metaRoot":"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/convergence-repo-xEfCB9"}
+✔ [Convergence] corrupt finalize receipt stays finalizing for reconciliation (1975.574ms)
+✔ [Convergence] Complex default annotate auto binds spec/plan approvals and invalidates on spec replacement (1746.360333ms)
+✔ [Convergence] Complex coding requires G1/G2, two serial tasks, final review, G5 and retain/close (3934.741ms)
+✔ [Convergence] Complex tasks submitted before plan approval request current manifest at plan-approval exit (871.942375ms)
+✔ [Convergence] Complex transition out of spec-approval blocks without G1 approval (519.3745ms)
+✔ [H3-04] delivery report binds tasks, checks, review, workspace and snapshot (0.886334ms)
+✔ [H3-04] finalize retains only after report freeze and fails closed on unknown close (0.241ms)
+✔ [H5-02] actual installed extension combinations load cleanly in both orders (1380.391125ms)
+✔ [H4-02] fan-out generates stable IDs, dedupes local IDs and replays idempotently (1.677958ms)
+✔ [H4-02] drift, unknown members, budget and illegal schema fail closed (0.165875ms)
+✔ [H4-02] verifier must be fresh and synthesis stays partial until verified (0.554084ms)
+✔ [H4-02] partial member results are reported and never complete (0.337959ms)
+✔ [H3-04] finalize retains workspace, closes owner and replays without duplicate effects (70.099541ms)
+✔ [H7-07] forged or stale finalize receipt is rejected without side effects (36.489708ms)
+✔ [H3-04] unknown retain does not close owner or persist success receipt (25.194ms)
+✔ [H2-04] fresh reviewer accepts a valid report bound to the exact package (1.150167ms)
+✔ [H2-04] reuse, self-review, wrong schema and cleanup unknown are rejected (0.404542ms)
+✔ [H2-04] package drift before or after execution invalidates the review (0.197459ms)
+✔ [H2-04] invalid JSON or contradictory verdict is rejected; document review allows quality N/A (0.503958ms)
+✔ [H2-02] gate client speaks the public activity protocol (0.742333ms)
+✔ [H2-02] gate client fails explicitly when the gate is absent or times out (21.546375ms)
+✔ [H2-04] transition gate mapping follows playbook stages (0.709459ms)
+✔ [H2-04] orchestration blocks when a required gate is not passing (1.380834ms)
+✔ [H2-04] gate results persist atomically and reject corruption (36.035583ms)
+✔ [H2-04] G0 requires scope, acceptance and a clean coding baseline (1.307917ms)
+✔ [H2-04] G1/G2 apply to Complex only and require review plus approval (0.719583ms)
+✔ [H2-04] G3 requires real Red/Green, valid binding, cleanup, snapshot and handoff (1.117583ms)
+✔ [H2-04] G4 rejects stale, reused, wrong-schema or contradictory reviews (0.257041ms)
+✔ [H7-06] G4 uses review kind instead of run mode (0.1865ms)
+✔ [H7-06] G4/G5 require explicit draft approval for complex writing (0.228834ms)
+✔ [H2-04] task evidence validates every Task and rejects tampering or missing binding (0.957417ms)
+✔ [H7-07] coding G5 requires every integration check evidence (0.216375ms)
+✔ [H2-04] G5 requires done tasks, integration, final review, final snapshot and no pending work (0.267625ms)
+✔ [H2-04] evaluateGates returns every gate result (0.610542ms)
+✔ [H2-05] packed Host SDD requires approvals and executes with nested tasks (3865.536167ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+[workflow-block] write SCOPE_AUTHORIZATION_REQUIRED: submit and approve scope before writing
+[workflow-block] task SCOPE_AUTHORIZATION_REQUIRED: submit and approve scope before writing
+✔ [H2-02] commands create a run and guard managed phase tools (122.28175ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H2-02] advance only queues a handoff; settled consumes it with one wake (225.393042ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+[workflow-block] bash workflow plan phase only allows read-only tools; bash is blocked
+[workflow-block] task workflow plan phase only allows read-only tools; task is blocked
+✔ [H2-02] command plan starts a read-only run with zero main-model wake (199.185ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H2-02] command plan uses the injected read-only delegation and never wakes the main model (266.538875ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H2-04] gates block handoff consumption and persist results (658.2685ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H2-04] passing gates allow the handoff wake (484.811458ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H2-04] failed gates enter the bounded repair loop and expose it in status (600.993125ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H2-04] submit_artifact creates a pending approval and /workflow approve decides it (279.201458ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H2-04] rejecting or missing UI never records approval (379.660791ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H4-01] host auto-selects the escalated variant and enforces entry evidence (127.755208ms)
+✔ [H4-01] host blocks startup when required entry evidence is missing (11.532333ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H4-01] command plan selects the investigation variant read-only (94.334791ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H4-02] host gates complex drafts behind independent review before approval (286.806542ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H7-06] G4 rejects blocked drafts and uses artifact review kind (627.582792ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H4-02] host fan-out collect/verify/synthesize reports complete without touching Git (88.692333ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H4-03] host routes approval through Annotate v2 events and persists the decision (323.958583ms)
+✔ [H5-04] /workflow help lists actions without creating or mutating a run (2.963042ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H5-04] annotate auto uses native for short simple approvals and Annotate for complex/full text (247.792458ms)
+✔ [H5-04] bare /workflow shows help and no-run status points to start/help (3.037417ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H6-03] host holds a controller lock for the active run and releases it on off (99.117709ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H6-03] advance ignores model-supplied stageId and follows the cursor (138.576625ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H7-06] writing complex Annotate approval records draft kind (236.990333ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H6-03] annotate complex artifact still requires independent draft review (124.198542ms)
+[workflow-block] task WORKSPACE_REF_MISMATCH: Task must use the workflow-managed workspace
+✔ [H6-03] host opens owner/workspace before start and closes them on off (511.702834ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H2-02] command plan resume reruns a non-completed plan with the same goal (117.8395ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H2-06] before_agent_start injects Chat and auto-activates Bug Fix (76.680583ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H2-06] pin persists across host reopen, use is single-shot, off disables auto (121.980375ms)
+[workflow-block] edit WORKFLOW_ACTIVATION_PENDING: wait for activation before writing
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+[workflow-block] edit SAME_BATCH_SELECT_WRITE_BLOCKED: select and write cannot run in the same tool batch
+✔ [H2-06] select tool activates managed workflow and same-batch writes are blocked (77.04675ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+[workflow-block] edit SCOPE_AUTHORIZATION_REQUIRED: submit and approve scope before writing
+[workflow-block] edit CODING_NATIVE_WRITE_BLOCKED: coding writes must go through managed Task/SDD
+✔ [H2-06] scope approval is separate from phase writes and survives reopen (205.50975ms)
+[workflow-block] edit SCOPE_AUTHORIZATION_REQUIRED: submit and approve scope before writing
+[workflow-restore-meta] {"meta":{"version":1,"ownerRef":"session-1","operationId":"f09fbe6b-4678-4508-91f4-5d48e01cfb0e","nonce":"df937bf3-95ee-4a7b-9240-c1c41e19b220","workspaceRef":{"workspaceId":"ws-1","generation":1},"root":"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/host-start-scope-5DaPSz/ws"},"runId":"f09fbe6b-4678-4508-91f4-5d48e01cfb0e","sessionId":"session-1"}
+[workflow-restore-workspace] {"viewed":{"state":"ready","root":"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/host-start-scope-5DaPSz/ws","claims":[]},"metaRoot":"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/host-start-scope-5DaPSz/ws"}
+[workflow-block] task SCOPE_AUTHORIZATION_REQUIRED: submit and approve scope before writing
+✔ [H2-06] explicit start requires scope approval and reload restores the requirement (405.716375ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H2-06] auto Bug Fix executes through the fixture port and completes (143.731625ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H2-06] terminal run is cleared before a new auto activation (225.400083ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+[workflow-block] edit SCOPE_AUTHORIZATION_REQUIRED: submit and approve scope before writing
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+[workflow-block] edit SCOPE_AUTHORIZATION_REQUIRED: submit and approve scope before writing
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+[workflow-block] edit SCOPE_AUTHORIZATION_REQUIRED: submit and approve scope before writing
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H2-06] autoInline preauthorization is root-bound and can be disabled (821.342542ms)
+[workflow-block] bash SAME_BATCH_SELECT_WRITE_BLOCKED: select and write cannot run in the same tool batch
+✔ [H2-06] same-batch barrier applies even when no run exists yet (3.567666ms)
+[workflow-block] bash SESSION_PLAN_READ_ONLY: session Plan constraint blocks writes
+✔ [H2-06] session Plan constraint blocks writes without an active run and persists (50.937167ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [V18] non-user provenance never auto-activates and duplicate user requests stay single-run (95.02475ms)
+✔ [V20] Chat keeps a bounded 8-entry catalog without inlining other instructions (6.987291ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [V18] session switch does not carry the previous active run (167.127458ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H2-06] auto Bug Fix completion without evidence is blocked (96.706875ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H2-06] throwing autoBugFix blocks the newly created run (118.966083ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H4-05] explicit writing workflow creates a managed writing run without runtime (125.125667ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H4-05 V08] active run blocks new activation when bound definition changed (130.988041ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+[workflow-block] task workflow plan phase only allows read-only tools; task is blocked
+✔ [H4-02] fan-out dispatch uses real read-only Task delegation (245.918958ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H5-01] live projection:v2 is emitted and read-only (102.76375ms)
+✔ [H5-05/V09] selector pins the chosen workflow without starting a run (42.933708ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H5-05/V21] status and projection show definition source (106.8095ms)
+[workflow-block] bash RECONCILE_REQUIRED: retained check lease/claim must be reconciled before further actions
+✔ [H7-05] reconcile requires user confirmation, claim-before-lease order and fail-closed recovery (542.880291ms)
+✔ [R-SEC-07] task-loop intent retains protection until reconcile proves gate and workspace clean (337.717709ms)
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+✔ [H7-07] production writing complex completes with scope, draft review, check and entry validation (730.977333ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H7-07] internal reviewer task rejects writable reviewer agent definition (107.867625ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+[workflow-block] write SCOPE_AUTHORIZATION_REQUIRED: submit and approve scope before writing
+[workflow-block] edit SCOPE_AUTHORIZATION_REQUIRED: submit and approve scope before writing
+[workflow-block] bash SCOPE_AUTHORIZATION_REQUIRED: submit and approve scope before writing
+[workflow-block] task SCOPE_AUTHORIZATION_REQUIRED: submit and approve scope before writing
+[workflow-block] mcp_write SCOPE_AUTHORIZATION_REQUIRED: submit and approve scope before writing
+✔ [H7-07] pending approval in flight blocks writes and task dispatch (74.573708ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H7-07] old controller token cannot release a reopened controller (63.881125ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H7-07] entry evidence requires explicit approval before it can satisfy entry (141.544792ms)
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+[workflow-block] edit RECONCILE_REQUIRED: retained check lease/claim must be reconciled before further actions
+✔ [H7-07] product check cleanup unknown retains pending evidence and blocks writes (1024.449375ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+[workflow-block] mcp_write workflow coding phase only allows read-only tools; mcp_write is blocked
+[workflow-block] task CODING_TASK_REQUIRES_STAGE_LOOP: coding Task must run inside managed task-loop
+✔ [H7-07] coding write barrier blocks unknown tools and read-only agent overrides (106.246167ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [H7-07] review without exact attempt run is rejected (115.306042ms)
+[workflow-block] write RECONCILE_REQUIRED: retained check lease/claim must be reconciled before further actions
+✔ [Convergence] activation-intent without runtime.json is reconciled and blocks further writes (159.631208ms)
+[workflow-restore-meta] {"meta":{"version":1,"ownerRef":"session-1","operationId":"6ce3fe52-0b1a-42be-ba95-adcdab4e6bc7","nonce":"30772dfb-04a8-454f-9667-2e441d3ec655","workspaceRef":{"workspaceId":"ws-1","generation":1},"root":"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/host-reload-lFUuBs/ws"},"runId":"6ce3fe52-0b1a-42be-ba95-adcdab4e6bc7","sessionId":"session-1"}
+[workflow-restore-workspace] {"viewed":{"state":"ready","root":"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/host-reload-lFUuBs/ws","claims":[]},"metaRoot":"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/host-reload-lFUuBs/ws"}
+[workflow-restore-meta] {"meta":{"version":1,"ownerRef":"session-1","operationId":"6ce3fe52-0b1a-42be-ba95-adcdab4e6bc7","nonce":"30772dfb-04a8-454f-9667-2e441d3ec655","workspaceRef":{"workspaceId":"ws-1","generation":1},"root":"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/host-reload-lFUuBs/ws"},"runId":"6ce3fe52-0b1a-42be-ba95-adcdab4e6bc7","sessionId":"session-1"}
+[workflow-block] task RUNTIME_WORKSPACE_REQUIRED: managed workspace runtime is not attached
+[workflow-restore-workspace] {"viewed":{"state":"closed","claims":[]},"metaRoot":"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/host-reload-lFUuBs/ws"}
+✔ [H7-05] reload restores runtime binding and fails closed when workspace is not ready (334.093ms)
+fatal: cannot change to '/tmp/work': No such file or directory
+fatal: cannot change to '/tmp/work': No such file or directory
+✔ [R-IMPL-01] host review rejects reused and duplicate-attempt staging results (204.84475ms)
+✔ [H2-03] inline coding completes with real red, native fix, green and scope (1021.584792ms)
+✔ [H2-03] weakened test input invalidates the binding before green (1401.286084ms)
+✔ [H2-03] out-of-scope native edits fail the slice (974.228625ms)
+✔ [H2-01] journal appends hash-chained records and replays them (43.784542ms)
+✔ [H2-01] tampered middle records fail closed (41.194209ms)
+✔ [H2-01] a half-written tail is reported separately and not replayed (16.521958ms)
+✔ [H2-01] checkpoints capture state and are rejected when they disagree with the journal (82.053792ms)
+✔ [H5-02] journal rotates segments and keeps a valid hash chain/checkpoint (1468.67525ms)
+✔ [H3-01] managed check orders Gate lease -> claim -> spawn -> release claim -> release lease (1.233833ms)
+✔ [H3-01] claim acquisition failure releases the Gate lease without spawning (0.263334ms)
+✔ [H7-03] spawn failure keeps claim and lease held for reconciliation (0.128709ms)
+✔ [H3-01] recoverRelease only runs with confirmed cleanup and matching owner/request (0.123917ms)
+✔ [H7-05] cleanup unknown retains lease/claim and persists reconciliation metadata (0.4515ms)
+✔ [H7-05] pending intent is persisted before spawn and cleared by binding pendingId (0.173458ms)
+✔ [H7-05] finalizePending records cleanup/release state on spawn and release failures (0.337917ms)
+✔ [H7-05] claim release failure keeps the Gate lease held (0.138208ms)
+✔ [H6-01] inventory is read-only and classifies legacy packages/extensions/agents (137.880916ms)
+✔ [H6-01] explicit archive backs up selected ids and restore returns them (440.14425ms)
+✔ [H6-02] legacy .pi/sdd state is classified read-only (385.97125ms)
+✔ [H6-02] directory archive restores without --agent-dir (546.50175ms)
+✔ [H6-01] archive refuses unsafe backup locations, empty/unknown ids (282.8225ms)
+✔ [H6-01] migration CLI dry-run does not mutate the agent dir (328.052041ms)
+✔ [H6-03] repeated archive batches preserve index and restore verifies content digest (479.619791ms)
+✔ [H5-04] packed workflow loads alone and with real extension combinations (1767.858125ms)
+✔ [H6-03] packed plan is absent without an explicit spec (0.475584ms)
+✔ [H6-03] invalid plan spec fails closed (11.023917ms)
+✔ [H6-03] plan delegation rejects missing or writable agents (113.485958ms)
+✔ [H2-02] packed plan recovers a lost grant ACK by owner/request query (50.3605ms)
+✖ [H5-03] performance budgets pass for 1000 events, 100 tasks/cycles and projection (10863.741542ms)
+✔ [H5-03] long-task harness measures overshoot without leaving timers (508.629875ms)
+✔ [H5-03] A/B comparison flags regressions beyond tolerance (369.201792ms)
+✔ [H2-02] coverage snapshots are deterministic, sorted and exclude patterns (94.700084ms)
+✔ [H2-02] selector escape and symlinks fail closed (105.361125ms)
+✔ [H2-02] drift detects additions, removals, changes and directory set changes (133.672375ms)
+✔ [H2-02] coverage spec validates ids, selectors and required question sources (142.3385ms)
+✔ [H2-02] command plan freezes inputs, delegates once and completes with coverage (48.659375ms)
+✔ [H2-02] input drift forces partial and release failure remains blocked (48.3245ms)
+✔ [H2-02] missing required coverage is partial, not completed (44.589833ms)
+✔ [H2-02] lost grant ACK recovers only after a proven clean finish (28.054625ms)
+✔ [H4-01] trusted playbook YAML parses flow and block stages (1.205833ms)
+✔ [H4-01] YAML unsupported constructs fail closed (0.376875ms)
+✔ [H2-01] legal playbook definitions validate and unknown shapes fail closed (0.503292ms)
+✔ [H2-01] adding a playbook does not change engine behavior; duplicates are rejected (0.111667ms)
+✔ [H4-01] seven playbooks x risk variants are unique and validated (0.806041ms)
+✔ [H4-01] risk can only escalate from real signals (0.338708ms)
+✔ [H4-01] entry gate enforces plan, approvals, bug reproduction, equivalence and performance target (0.121333ms)
+✔ [H4-02] simple drafts are read-only artifacts without Git writes (0.964917ms)
+✔ [H4-02] complex drafts require independent review before approval (0.419625ms)
+✔ [H4-02] failed review blocks and orphan/failed draft states are explicit (0.103875ms)
+✔ [H5-02] workflow recovery CLI dry-run reports stale lock and corrupt journal without writes (307.08975ms)
+✔ [H5-02] workflow recovery CLI apply needs offline confirmation and then recovers run + lock (618.62ms)
+✔ [H5-02] workflow recovery CLI refuses a live lock without touching the journal (306.17075ms)
+✔ [H5-02] half-written journal tail is truncated to the last valid record with a receipt (336.40025ms)
+✔ [H5-02] checkpoint mismatch is rebuilt from the journal without losing the transition (235.945083ms)
+✔ [H5-02] mid-journal corruption blocks recovery and never rewrites the file (194.122125ms)
+✔ [H5-02] stale controller lock is removed only after the owner PID is proven dead (138.072875ms)
+✔ [H5-02] another live or dead session lock is never stolen (115.108459ms)
+✔ [H6-03] rotated journal tail recovery reads all segments (734.624166ms)
+Preparing worktree (detached HEAD 7f94e36)
+✔ [H3-04] predecessor Red is rebuilt in a temp tree without touching current delivery (1948.369459ms)
+✔ [H3-04] rebuild rejects unsafe paths before creating the temp tree (870.059ms)
+✔ [H2-01] start freezes the playbook and enters the first stage (1.572625ms)
+✔ [H2-01] dispatch produces one durable effect, reserves budget and is replay-safe (0.35225ms)
+✔ [H2-01] binding a receipt moves reservation to admitted exactly once (0.267542ms)
+✔ [H2-01] pause, resume, cancel and terminal immutability follow the matrix (0.107959ms)
+✔ [H2-01] unknown transitions and stale revisions are rejected (0.114709ms)
+✔ [H2-01] budget exhaustion blocks dispatch without changing state (0.206208ms)
+✔ [H2-02] handoff requests are durable, idempotent and consumed once (0.152875ms)
+✔ [H6-03] SETTLE preserves paused state and paused runs reject handoff until resumed (0.114291ms)
+✔ [R-SEC-02] paused run cannot consume handoff or complete (0.115667ms)
+✔ [H2-06] COMPLETE advances a non-terminal run to completed (0.18375ms)
+✔ [H2-06] registry v2 keeps direct and managed definitions in one catalog (6.909084ms)
+✔ [H2-06] auto selection is deterministic and chat is the fallback (0.840292ms)
+✔ [H2-06] registry rejects unknown/duplicate and direct overrides are whole replacements (0.222459ms)
+✔ [V09] ordinary questions with fix/error do not auto-activate Bug Fix (0.0605ms)
+✔ [H4-05] auto router selects the six non-chat managed families (0.058459ms)
+✔ [H2-03] regression binding freezes full test bytes and detects weakened assertions (51.744625ms)
+✔ [H2-03] logical identity matches across trees while execution identity does not (52.291167ms)
+✔ [H2-03] missing or symlinked test inputs fail closed (14.453125ms)
+✔ [H7-01] preflight validates only H7-01 and reports later phases (51.980292ms)
+✔ [H7-01] candidate/production fail on NOT_RUN (no fake PASS) (40.644667ms)
+✔ [H7-01] PASS requires evidence and matching hash; unsafe paths rejected (39.944875ms)
+✔ [H7-05] candidate requires environment identity (34.90125ms)
+✔ [H7-05] failing evidence cannot satisfy PASS (52.241708ms)
+✔ [H7-06] enforced evidence must be a bound positive JSON object (146.058875ms)
+✔ [H7-01] missing required phase IDs fail closed (56.669375ms)
+✔ [H7-07] aggregate review evidence cannot satisfy H7-03 (114.306ms)
+✔ [H7-07] nested source evidence requires candidate binding (95.62625ms)
+✔ [H7-07] non-object nested source evidence is rejected (64.977083ms)
+✔ [H7-07] denominator source evidence failure is rejected (70.120375ms)
+✔ [H7-07] H7-02 nested checks false is rejected (55.918792ms)
+✔ [H2-04] repair loop allows three rounds and blocks after two no-progress rounds (0.581833ms)
+✔ [H2-04] improvements reset no-progress; exhaustion blocks at three rounds (0.07075ms)
+✔ [H2-04] explicit user extension adds bounded rounds with a new hypothesis (0.201959ms)
+✔ [H2-04] extension is bounded and snapshot resumes without resetting progress (0.066333ms)
+✔ [H2-04] review package binds diff, files, brief and checks with a verifiable digest (1212.323958ms)
+✔ [H2-04] review package rejects symlinks and scope escapes (726.898ms)
+✔ [H2-04] review report schema is strict and bounded (0.566917ms)
+✔ [H2-04] code review requires both dimensions; document review may mark quality N/A (0.069209ms)
+✔ [H2-04] pass with high or critical findings is a contradiction (0.122ms)
+✔ [H2-04] schema digest is stable and caller-schema bound (0.439416ms)
+✔ [H6-03] runtime ports speak v2 envelope and callId (1.14825ms)
+✔ [H3-03] Complex SDD readiness freezes approvals, manifests and budget lower bound (0.874833ms)
+✔ [H3-03] complete SDD runs with frozen manifests and real checks (1232.153959ms)
+✔ [H3-03] missing approval blocks before any implementer starts (728.73825ms)
+✔ [H7-05] serial SDD fails closed without managed check ports (992.213959ms)
+✔ [H3-03] serial SDD runs task loop in dependency order with real checks (963.767ms)
+✔ [H7-05] serial SDD rejects green that weakens frozen test inputs (488.62275ms)
+✔ [H7-05] serial SDD forwards pending persistence and finalization to managed checks (445.520875ms)
+✔ [H3-03] multiple checkIds and integration checks are all executed and bound (666.797917ms)
+✔ [H3-03] dependency violations and red non-assertions block the run (346.149084ms)
+✔ [H3-03] review fail enters bounded repair then passes or blocks (474.644833ms)
+✔ [H3-04] dependent task rebuilds Red from predecessor artifacts and frozen test inputs (560.584333ms)
+✔ [H6-03] rebuilt successor Red with wrong failure reason is rejected (436.4685ms)
+✔ [H6-03] final scope includes changes committed during implementation (824.558375ms)
+✔ [H2-06] session preferences persist pin and plan independently of run state (78.416875ms)
+✔ [H2-06] corrupt session preferences fail closed (125.402958ms)
+✔ [H2-01] store journals transitions and restores from checkpoint (117.480333ms)
+✔ [H2-01] doctor is read-only and reports corrupt journals (149.410458ms)
+✔ [H2-01] transition matrix covers every status and terminal states are closed (0.516ms)
+✔ [H5-01/A25] manual Todo snapshot is read-only and ordered (0.301541ms)
+✔ [H5-01] projection is strictly read-only and revision-bound (0.707084ms)
+✔ [H5-01] owner mismatch and invalid schema never mutate displayed state (0.129416ms)
+✔ [H5-01] duplicate ids and missing current task fail closed (0.066625ms)
+✔ [H5-01] live workflow projection consumer rejects stale owner/generation/revision (4.070958ms)
+✔ [H5-01] workflow status is one line and Todo is optional (0.98625ms)
+✔ [H5-01] Todo projection becomes a read-only HUD model without duplicate cards (0.232417ms)
+✔ [H5-01/A35] detail pagination is bounded and UI failure never mutates state (0.266709ms)
+✔ [H5-04] workflow status renders safely at 40/64/80/120/240 columns (29.037375ms)
+✔ [H5-04] Todo HUD reuses pi-ui TodoView at multiple widths without duplicate cards (7.002459ms)
+✔ [H5-04] UX information hierarchy is explicit: one status, optional Todo, no fake facts (0.184167ms)
+✔ [V07] Direct definitions cannot opt into writes (0.549125ms)
+✔ [V07] missing Complex variant and downgraded risk are rejected (0.332083ms)
+✔ [V07] deleting review or substituting a report cannot satisfy code Gates (0.61075ms)
+✔ [V07] Main cannot act as the fresh reviewer (0.093834ms)
+✔ [H6-05] v2.4 inventory detects blockers/stale pin/listener without writing (163.771042ms)
+✔ [H6-05] clean v2.4 state is a no-op upgrade (165.419166ms)
+✔ [H4-01] bundled catalog contains eight workflows with explicit variants and evidence (0.758417ms)
+✔ [H4-01] every managed default YAML parses and covers the bundled variants (2.433208ms)
+✔ [H4-05] production managed defaults load feature/refactor/performance/writing/investigation/review (0.636959ms)
+✔ [H4-05] YAML family variant set replaces the whole definition (53.140958ms)
+✔ [H4-05] higher-priority directory replaces the whole family (43.293833ms)
+✔ [H4-05] duplicate variant and malformed YAML fail closed or isolate (70.0585ms)
+✔ [H4-05] registry replace swaps the complete variant set (62.776166ms)
+✔ [H4-05 V06] custom database-migration loads without engine changes (37.749833ms)
+✔ [H4-05 V05/V04] package/global/project precedence and bad override isolation (71.607541ms)
+✔ [H4-05] custom translate Direct YAML replaces the bundled Direct definition (35.955208ms)
+ℹ tests 272
+ℹ suites 0
+ℹ pass 271
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13856.623375
+
+✖ failing tests:
+
+test at tests/unit/performance.test.ts:5:1
+✖ [H5-03] performance budgets pass for 1000 events, 100 tasks/cycles and projection (10863.741542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     budget: 10000,
+  +     name: 'journalAppend1000Ms',
+  +     pass: false,
+  +     unit: 'ms',
+  +     value: 10637.496709
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///Users/jackice/dev/src/github.com/jackice/pi-workflow/tests/unit/performance.test.ts:9:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { name: 'journalAppend1000Ms', value: 10637.496709, budget: 10000, pass: false, unit: 'ms' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,23 @@
+✖ [R0 RED] v3 canonical feature YAML parses into one version-3 definition (0.520083ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52.726583
+
+✖ failing tests:
+
+test at tests/r0/v3-schema-red.test.ts:24:1
+✖ [R0 RED] v3 canonical feature YAML parses into one version-3 definition (0.520083ms)
+  Error [YamlError]: unexpected indentation: simple:
+      at parsePlaybookYaml (file:///Users/jackice/dev/src/github.com/jackice/pi-workflow/src/playbooks/yaml.ts:93:26)
+      at TestContext.<anonymous> (file:///Users/jackice/dev/src/github.com/jackice/pi-workflow/tests/r0/v3-schema-red.test.ts:25:22)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    code: 'INVALID_YAML'
+  }
