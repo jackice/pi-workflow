@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "schema": "h7-annotate-auto-complex@1",
+  "generatedAt": "2026-12-23T05:13:09.162Z",
+  "binding": {
+    "candidateHead": "28e893353009fc8356463fcf3f34919341da4b74",
+    "workflowTarballSha256": "8b292491493984f2230ce11400f779f183e2456eed4c17744ba42ce1de342aac",
+    "workflowBundleSha256": "6e840f8558f722df9bb6195ea534738a4769296ad14367f78d5db1ac291fd3a4",
+    "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
+    "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "workflowLoaded": true,
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-8BeqZ2/workflow/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "6e840f8558f722df9bb6195ea534738a4769296ad14367f78d5db1ac291fd3a4",
+    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-8BeqZ2/subagents/package/bundle/index.js",
+    "loadedSubagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
+    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-8BeqZ2/gate/package/index.ts",
+    "loadedGateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+  },
+  "checks": {
+    "specReviewRequired": true,
+    "specAnnotateOpen": true,
+    "specAnnotateApproved": true,
+    "planStageReached": true,
+    "planReviewRequired": true,
+    "planAnnotateOpen": true,
+    "planDependencyBound": true,
+    "tasksRecorded": true,
+    "manifestApproved": true,
+    "g2PassedToImplement": true,
+    "replacedSpecInvalidates": true
+  },
+  "allPassed": true,
+  "stages": {
+    "spec": "plan",
+    "implement": "implement"
+  },
+  "debug": {
+    "specFirstStatus": "review_required",
+    "specOpenStatus": "review_requested",
+    "specRequestId": "b23d84f3-37d5-4af5-b7f8-df48c2ff76ec",
+    "planOpenStatus": "review_requested",
+    "annotateConfigured": true
+  },
+  "approvals": {
+    "spec": "approved",
+    "plan": "approved",
+    "planDependencySpec": "3255ebfe30634b3f3ff8de2d128cde3313c9e68ea12eac5d93976cff5a369fe2",
+    "manifest": "approved"
+  },
+  "annotatedEvents": [
+    {
+      "name": "pi-annotate:review:v2:open",
+      "stage": "spec"
+    },
+    {
+      "name": "pi-annotate:review:v2:ready",
+      "requestId": "b23d84f3-37d5-4af5-b7f8-df48c2ff76ec"
+    },
+    {
+      "name": "pi-annotate:review:v2:ack",
+      "requestId": "b23d84f3-37d5-4af5-b7f8-df48c2ff76ec"
+    },
+    {
+      "name": "pi-annotate:review:v2:decision",
+      "requestId": "b23d84f3-37d5-4af5-b7f8-df48c2ff76ec"
+    },
+    {
+      "name": "pi-annotate:review:v2:ack",
+      "requestId": "b23d84f3-37d5-4af5-b7f8-df48c2ff76ec"
+    },
+    {
+      "name": "pi-annotate:review:v2:decision-result",
+      "requestId": "b23d84f3-37d5-4af5-b7f8-df48c2ff76ec",
+      "accepted": true
+    },
+    {
+      "name": "pi-annotate:review:v2:open",
+      "stage": "plan"
+    },
+    {
+      "name": "pi-annotate:review:v2:ready",
+      "requestId": "b5b48c5b-3c59-43af-b867-47dbf5afcd64"
+    },
+    {
+      "name": "pi-annotate:review:v2:ack",
+      "requestId": "b5b48c5b-3c59-43af-b867-47dbf5afcd64"
+    },
+    {
+      "name": "pi-annotate:review:v2:decision",
+      "requestId": "b5b48c5b-3c59-43af-b867-47dbf5afcd64"
+    },
+    {
+      "name": "pi-annotate:review:v2:ack",
+      "requestId": "b5b48c5b-3c59-43af-b867-47dbf5afcd64"
+    },
+    {
+      "name": "pi-annotate:review:v2:decision-result",
+      "requestId": "b5b48c5b-3c59-43af-b867-47dbf5afcd64",
+      "accepted": true
+    }
+  ]
+}

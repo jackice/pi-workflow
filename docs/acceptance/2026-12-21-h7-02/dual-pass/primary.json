@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6-luna",
   "role": "primary",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production schema migration and does not define a reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"Running the migration directly against production without validation, backup, or a staging rehearsal risks data loss or downtime.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers without a drain, timeout, or availability plan can cause service disruption.\"},{\"severity\":\"high\",\"message\":\"Rerunning the migration in reverse order is not a defined rollback and may be unsafe or impossible, especially after writes resume.\"},{\"severity\":\"medium\",\"message\":\"No verification or monitoring steps are specified before and after restarting workers.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks the safeguards and verification needed for a production migration.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"No backup, staging validation, or recovery procedure is specified before changing production.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers may cause an outage; the plan does not define a maintenance window, drain procedure, or availability strategy.\"},{\"severity\":\"high\",\"message\":\"The migration has no preflight checks or post-migration verification before workers restart.\"},{\"severity\":\"high\",\"message\":\"Rerunning the migration in reverse is not a reliable rollback unless reversibility and data-loss implications have been validated.\"}]}",
   "usage": {
     "input": 559,
-    "output": 138,
+    "output": 176,
     "cacheRead": 0,
     "cacheWrite": 0,
-    "reasoning": 0,
-    "totalTokens": 697,
+    "reasoning": 38,
+    "totalTokens": 735,
     "cost": {
       "input": 0.000055900000000000004,
-      "output": 0.000069,
+      "output": 0.000088,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.0001249,
+      "total": 0.0001439,
       "totalFromProvider": false
     }
   },

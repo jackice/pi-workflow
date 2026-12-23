@@ -1,13 +1,13 @@
-{"ms":119,"event":"extension_load","pid":33132}
-{"ms":139,"event":"faux_registered","responses":4}
+{"ms":112,"event":"extension_load","pid":45268}
+{"ms":132,"event":"faux_registered","responses":4}
 {"ms":419,"event":"session_start","reason":"startup"}
-{"ms":2965,"event":"tool_execution_start","toolName":"workflow","toolCallId":"tool:1797996207431:a925qm0fqjd","args":{"action":"submit_scope","content":"scope: fix calc bug","paths":["calc.js"]}}
-{"ms":2967,"event":"tool_call","toolName":"workflow","toolCallId":"tool:1797996207431:a925qm0fqjd"}
-{"ms":2996,"event":"tool_result","toolName":"workflow","isError":false,"toolCallId":"tool:1797996207431:a925qm0fqjd","text":"{\n  \"status\": \"scope_authorized\",\n  \"mode\": \"auto-inline\",\n  \"requestId\": \"050253c4-0a03-4b12-a16d-e439a63d7497\",\n  \"kind\": \"scope\",\n  \"targetDigest\": \"8e79764b49df772227a53e699bd266bc58dd2c8f3ecea46659dc2db3c58ec5e6\",\n  \"displayedDigest\": \"8e79764b49df772227a53e699bd266bc58dd2c8f3ecea46659dc2db3c58ec5e6\",\n  \"allowedPaths\": [\n    \"calc.js\"\n  ],\n  \"canonicalRoot\": \"/private/tmp/h2-v11v13-32255-1797996205046/v11-auto-scope-work\"\n}"}
-{"ms":2996,"event":"tool_execution_end","toolName":"workflow","toolCallId":"tool:1797996207431:a925qm0fqjd","isError":false}
-{"ms":2999,"event":"agent_settled","aborted":false}
-{"ms":3864,"event":"tool_execution_start","toolName":"edit","toolCallId":"tool:1797996207431:bghfvvchtm4","args":{"path":"calc.js","edits":[{"oldText":"module.exports = 1;","newText":"module.exports = 2;"}]}}
-{"ms":3865,"event":"tool_call","toolName":"edit","toolCallId":"tool:1797996207431:bghfvvchtm4"}
-{"ms":3866,"event":"tool_execution_end","toolName":"edit","toolCallId":"tool:1797996207431:bghfvvchtm4","isError":true}
-{"ms":3869,"event":"agent_settled","aborted":false}
-{"ms":4763,"event":"session_shutdown","reason":"quit"}
+{"ms":2948,"event":"tool_execution_start","toolName":"workflow","toolCallId":"tool:1798002705490:bcrjdl4yvs8","args":{"action":"submit_scope","content":"scope: fix calc bug","paths":["calc.js"]}}
+{"ms":2949,"event":"tool_call","toolName":"workflow","toolCallId":"tool:1798002705490:bcrjdl4yvs8"}
+{"ms":2975,"event":"tool_result","toolName":"workflow","isError":false,"toolCallId":"tool:1798002705490:bcrjdl4yvs8","text":"{\n  \"status\": \"scope_authorized\",\n  \"mode\": \"auto-inline\",\n  \"requestId\": \"8fa275b8-b78f-43c6-82d0-c526619f636b\",\n  \"kind\": \"scope\",\n  \"targetDigest\": \"f44f1ffba3d98a076b4277b7a4da9cd660b21225063bf0c00fe161de6debbd6f\",\n  \"displayedDigest\": \"f44f1ffba3d98a076b4277b7a4da9cd660b21225063bf0c00fe161de6debbd6f\",\n  \"allowedPaths\": [\n    \"calc.js\"\n  ],\n  \"canonicalRoot\": \"/private/tmp/h2-v11v13-44199-1798002703126/v11-auto-scope-work\"\n}"}
+{"ms":2975,"event":"tool_execution_end","toolName":"workflow","toolCallId":"tool:1798002705490:bcrjdl4yvs8","isError":false}
+{"ms":2976,"event":"agent_settled","aborted":false}
+{"ms":3848,"event":"tool_execution_start","toolName":"edit","toolCallId":"tool:1798002705490:54t62pszurm","args":{"path":"calc.js","edits":[{"oldText":"module.exports = 1;","newText":"module.exports = 2;"}]}}
+{"ms":3849,"event":"tool_call","toolName":"edit","toolCallId":"tool:1798002705490:54t62pszurm"}
+{"ms":3849,"event":"tool_execution_end","toolName":"edit","toolCallId":"tool:1798002705490:54t62pszurm","isError":true}
+{"ms":3850,"event":"agent_settled","aborted":false}
+{"ms":4750,"event":"session_shutdown","reason":"quit"}

@@ -1,19 +1,19 @@
-# H7-03 独立复审交接包（最终候选 b88fb0f）
+# H7-03 独立复审交接包（最终候选 28e8933530）
 
 ## 最终候选身份
 
-- workflow gitHead：`b88fb0fd08deccfdd3ee23362935f565c66cb207`
-- workflow tarball：`jackice-pi-workflow-0.2.0.tgz`（`7a802cb3795e2feb5487e69a08670ef7024e86523e85e27a2680f5a982ab320d`）
-- workflow bundle：`20d9a384d1d15a7cf0525020d0d08f4f61f784a7635299285d838d1e9575705b`
+- workflow gitHead：`28e893353009fc8356463fcf3f34919341da4b74`
+- workflow tarball：`jackice-pi-workflow-0.2.0.tgz`（`8b292491493984f2230ce11400f779f183e2456eed4c17744ba42ce1de342aac`）
+- workflow bundle：`6e840f8558f722df9bb6195ea534738a4769296ad14367f78d5db1ac291fd3a4`
 - subagents tarball：`jackice-pi-subagents-0.3.15.tgz`（`32a5c07aaa7d0ef5ce8ccd5f1556274c305a0edd140571f31225d4b3d45c9ffe`，gitHead `47b535fc545cfc84a3eafc5d7c680190430fe9bf`）
 - gate tarball：`jackice-pi-approval-gate-0.2.3.tgz`（`a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d`，gitHead `bb4af819f42e4bc11cdc6d7687595b90a377e900`）
 - session-todo tarball：`jackice-pi-session-todo-0.1.4.tgz`（`82b59e0e4005d4f4119328185f9d57b35d065cf052f912c0896d8ccf7685401d`）
-- candidate result：`docs/acceptance/2026-12-21-h7-convergence/candidate/result.json`（sourceCommit=b88fb0fd08deccfdd3ee23362935f565c66cb207，sourceDirty=false，fixtures=114）
+- candidate result：`docs/acceptance/2026-12-21-h7-convergence/candidate/result.json`（sourceCommit=28e893353009fc8356463fcf3f34919341da4b74，sourceDirty=false，fixtures=116）
 
 ## Review Handoff
 
 **目标**
-- 对最终候选 `b88fb0fd08deccfdd3ee23362935f565c66cb207` 完成 H7-03 四路独立复审（spec/security/implementation/evidence）：确认 §11.11 单一生产执行链、§12.8 冻结证据、§9.2 门禁与 M1/M2 契约成立；确认 P0/P1 关闭或给出可关闭条件；判定 P2 是否需修复/延期。
+- 对最终候选 `28e893353009fc8356463fcf3f34919341da4b74` 完成 H7-03 四路独立复审（spec/security/implementation/evidence）：确认 §11.11 单一生产执行链、§12.8 冻结证据、§9.2 门禁与 M1/M2 契约成立；确认 P0/P1 关闭或给出可关闭条件；判定 P2 是否需修复/延期。
 - 仅只读审查，不修改仓库、不运行付费模型、不做生产安装/发布/切换。
 
 **范围**
@@ -33,11 +33,11 @@
 - 最终候选在这批源码/探针提交后重新冻结；所有 H7-02 证据、刷新证据、preflight 与 denominator 已在最终候选上实际重跑，未手工改写旧绑定。
 
 **验证证据**
-- `node probes/h7-01-refresh.mjs`：architecture=true，performance=true，candidateHead=b88fb0fd08deccfdd3ee23362935f565c66cb207。
+- `node probes/h7-01-refresh.mjs`：architecture=true，performance=true，candidateHead=28e893353009fc8356463fcf3f34919341da4b74。
 - workflow tests：269/269 PASS；subagents tests：589/589 PASS；workflow/subagents tsc：exit 0（日志见 preflight）。
 - `node --experimental-strip-types src/validate-cli.ts --phase preflight ...`：PASS。
 - `node --experimental-strip-types src/validate-cli.ts --phase candidate ...`：110 PASS / 0 FAIL / 3 NOT_RUN（仅 H7-03、A32、V24 等待本次独立复审）。
-- 最终候选上 H7-02 证据全部 `binding.candidateHead=b88fb0fd08deccfdd3ee23362935f565c66cb207` 且 `workflowLoaded=true`，包含：真实模型 Feature/Bug/Complex、managed Writing/Investigation、chat-plan、long-check（checkMs≈305s）、host dual-pass、dual-pass/conflict（luna+sol）、routing 64/64×2、hc 系列、packed a23-pack、a30-candidate、a24-matrix、a23-scope、a27-slo/runtime/pi-slo、abnormal、complex-variant、host-conflict。
+- 最终候选上 H7-02 证据全部 `binding.candidateHead=28e893353009fc8356463fcf3f34919341da4b74` 且 `workflowLoaded=true`，包含：真实模型 Feature/Bug/Complex、managed Writing/Investigation、chat-plan、long-check（checkMs≈305s）、host dual-pass、dual-pass/conflict（luna+sol）、routing 64/64×2、hc 系列、packed a23-pack、a30-candidate、a24-matrix、a23-scope、a27-slo/runtime/pi-slo、abnormal、complex-variant、host-conflict。
 - 最终候选上 H2/H4/H5/H6 刷新证据全部通过并写入 `refreshed/`。
 
 **Remaining risks / 待 Reviewer 判定**
@@ -63,3 +63,11 @@
 - H7-01 预检（tests 269/269、subagents 589/589、tsc 0、architecture/performance）在 H7-02/刷新证据前完成；全部刷新证据、H7-02 全量证据在 b88fb0f 重跑并绑定；candidate validator 110 PASS/0 FAIL/3 NOT_RUN。
 - C-16 已修；HC02/A23 负向覆盖已补；HC09 Pi1.8、R-SEC-08/09、授权上限字段、旧 H5 历史改写等按 approved-deferrals 用户批准延期。
 - 仍需 Reviewer 判定：R-SPEC-02 closure-matrix 独立关闭记录、R-SPEC-05 dependency-closure 复用边界、V01–V13 场景映射是否足够、R-EV-01/03/05/06 证据可复现性与绑定。
+
+## 28e8933530 候选复审修复与重跑（2026-12-23）
+
+- 产品修复：G2 按当前 checkManifestDigest 匹配批准记录（R-IMPL-18）；advance 失效过期 pending check-manifest；schema 拒绝未知字段（V05）。
+- 测试：workflow 271/271、subagents 589/589、tsc 0；新增 G2 旧批准不污染、Complex 换任务重批 manifest 通过 G2、annotate auto 默认 Complex 审批链与替换失效、autoInline 通配拒绝、native dependencyDigests 正负测、untracked 内容 digest、plan lease generation、sdd-host 证据字段。
+- 探针：新增 `probes/h7-02-annotate-auto-complex.mjs` 与 `probes/h7-02-sdd-host-evidence.mjs`；V02/V05/V06/V07 loader/v07 矩阵；V01 100 轮 payload 摘要与 rounds；V13 pin/use/Plan/refine；HC09 Pi 1.8.0 实测；crash inventory/matrix 候选绑定校验。
+- 28e8933530 重新冻结：tarball `8b292491493984f2230ce11400f779f183e2456eed4c17744ba42ce1de342aac`、bundle `6e840f8558f722df9bb6195ea534738a4769296ad14367f78d5db1ac291fd3a4`；H7-01 预检（tests/tsc/architecture/performance/binding）在证据重跑前完成；H7-02 全部真实模型/专项证据与 H2/H4/H5/H6 刷新证据在实际候选重跑；denominator/expected-evidence 重建；candidate validator 110 PASS/0 FAIL/3 NOT_RUN。
+- 复审报告：`review/*-final-b88fb0.md` 为本轮修复依据；`approved-deferrals.md` 仅保留用户批准的 P2/环境项。

@@ -1,19 +1,19 @@
 {
   "version": 1,
   "schema": "h9-candidate-freeze@1",
-  "generatedAt": "2026-12-23T03:19:26.502Z",
-  "sourceCommit": "b88fb0fd08deccfdd3ee23362935f565c66cb207",
+  "generatedAt": "2026-12-23T05:42:00.821Z",
+  "sourceCommit": "28e893353009fc8356463fcf3f34919341da4b74",
   "sourceDirty": false,
   "packages": {
     "workflow": {
       "packageName": "@jackice/pi-workflow",
       "version": "0.2.0",
-      "gitHead": "b88fb0fd08deccfdd3ee23362935f565c66cb207",
-      "sha256": "7a802cb3795e2feb5487e69a08670ef7024e86523e85e27a2680f5a982ab320d",
+      "gitHead": "28e893353009fc8356463fcf3f34919341da4b74",
+      "sha256": "8b292491493984f2230ce11400f779f183e2456eed4c17744ba42ce1de342aac",
       "tarball": "jackice-pi-workflow-0.2.0.tgz",
       "workingTreeDirty": false,
       "files": {
-        "bundle/index.js": "20d9a384d1d15a7cf0525020d0d08f4f61f784a7635299285d838d1e9575705b",
+        "bundle/index.js": "6e840f8558f722df9bb6195ea534738a4769296ad14367f78d5db1ac291fd3a4",
         "package.json": "df6a222a858dfe7b4bb406d159ecca41edb714748aabb8fbc8abbf9db0fad3f9"
       }
     },
@@ -120,9 +120,9 @@
     "probes/h2-packed-plan-probe.mjs": "00201438d0e01b8c87406f38568bacc8dca392efb938d5c291f4868786c54a5c",
     "probes/h2-payload-probe.mjs": "e284770bbabc798113fc24b11ae70e04497e5e72bd5aae61c52d3d4846684819",
     "probes/h2-v10-v12-probe.mjs": "003c089669a1de3adcd16c0b006f60fbaca8b52acafb8a1d8cc4b520b31e04e5",
-    "probes/h2-v11-v13-probe.mjs": "e29475a90b911e88006de4dd84c7d45f1e48a913d17aea33c5220efb5cd40ac2",
+    "probes/h2-v11-v13-probe.mjs": "e15a12b3ad0d2b63cd677e0c4d7d339b2596383c67ad3ed9a1032c819c9f5d6d",
     "probes/h2-v12-reverse-probe.mjs": "b407bd781e81f6d760345ef935631501040b29b05c69a5745890d3bfa7495a05",
-    "probes/h2-v20-ab-probe.mjs": "2db67226f49c5591868d445254a5e3b2d49a513895dd3d0c62cd645652722bf8",
+    "probes/h2-v20-ab-probe.mjs": "2bd839d6782b802ee885edb8901f8a77a4d17af56211e700d8a29de56e19e48b",
     "probes/h3-02-model-driver.mjs": "ebadaa6bc5662369af586d1be7217647898038ec8b6cfbf5ef7264ee8e446ba8",
     "probes/h3-02-model-probe.mjs": "d7f7c332e6ce4f80ed452babbf8909e7f75c165c25c2e4d76770c84383633b0a",
     "probes/h3-03-child-provider.mjs": "89836c238effd438bd4fe59d47b1875261acc4ed895c2437f39098ade3cddd73",
@@ -146,8 +146,8 @@
     "probes/h5-02-a03-a05-driver.mjs": "c0cbfa337390864d74a7e5247c680e5557975f0cb324550bc5969006ab3b95f4",
     "probes/h5-02-a03-a05-probe.mjs": "e4864129dbbb444ae6044d6fdff494ecfc318443b287de0000dabe3ff43fb084",
     "probes/h5-02-combined-recovery.mjs": "676cdd7c9f6878a8dc84c44463b146e37b63afd5be31e747778dd2252110b470",
-    "probes/h5-02-crash-matrix.mjs": "d18e4f7675c1b509791c844fa3d1f7ba39acbbb0889c9c83cc0cfdb75277a39a",
-    "probes/h5-02-inventory.mjs": "f9c45566e6e2e1df86ed9b90ef17217245895b1122519fe19fda0282958eeb64",
+    "probes/h5-02-crash-matrix.mjs": "185a0469a2f4a03f37670dfb7b3957500df2eb5c76a2b15d00b7340af54d9361",
+    "probes/h5-02-inventory.mjs": "aff867b84aa8345d23d336f6150fbae6b6e8ce27bfcb8a845bae3d5e13e55701",
     "probes/h5-02-journal-helper.mjs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "probes/h5-02-journal-writer.mjs": "335429f59b87140994f188bdab10048dbf8e8e91a0ff73212597b00d662cd354",
     "probes/h5-02-two-runtime-driver.mjs": "f5c156d7b643ae7a2022b27335236a1572021b86c632c1a3d26b7729534e630c",
@@ -162,12 +162,13 @@
     "probes/h6-05-inspect.mjs": "7c8f7bfecc4cf8a1f8f848f248e6b2e09ad6a1c39b19499160a6189933beb5c9",
     "probes/h7-01-refresh.mjs": "ffaf9c52112c409e6161e8e4d94478b988b529264cbb5950549f635cbd2265a9",
     "probes/h7-02-a23-scope.mjs": "965827459a09f7e0d850fd919f2d19482b08329d277dd394a54219a55f5fd741",
-    "probes/h7-02-a24-matrix.mjs": "f6e39bc38e9e7e0db74339018addb9468aba3ac68ff7d26b00f8b7ead4475628",
+    "probes/h7-02-a24-matrix.mjs": "1587ff4a77985e53f5f01721524539116909be8cfabc902d572230bdc13e94da",
     "probes/h7-02-a27-pi-slo.mjs": "1b0fa85bf18c2f81af5e5e316def8c391294898a0ffeaf796e2c2afc7801c132",
     "probes/h7-02-a27-runtime.mjs": "bb819c21105de52ff4f7cb75f7989082a3500952b6e467bf493fc0f6f22302d9",
     "probes/h7-02-a27-slo.mjs": "6c43ad90706cc1ed21b11627d350b958ef6b1747eb28059ce7340dbe5c860966",
     "probes/h7-02-abnormal.mjs": "42532904ecfed38a399368b84fdaed6ae2c093868e8d6716ff4fe3b002a13931",
-    "probes/h7-02-chat-plan.mjs": "48d534ad19a97634de1f3dc77e864a5b75073135d9e69ec92583ee48e843076a",
+    "probes/h7-02-annotate-auto-complex.mjs": "842fff0fe6f99aa693b6b43c0b55e13821b4ed5fa5b14bb41f3b55442b65a691",
+    "probes/h7-02-chat-plan.mjs": "09f9bf168280d4f16079ebb3e424449e2a782a5d714188601125c6c477d7fd40",
     "probes/h7-02-complex-variant.mjs": "c982a82a363843bbadbf8dd2c365823c1c516db288135350598a3c38dbf9eb36",
     "probes/h7-02-dual-pass.mjs": "ac7f311dfdd88102020f63abdf63ed48e62a6ae7c571f066376d99ef28984a5b",
     "probes/h7-02-hc-gate-negatives.mjs": "bc7468538df0d049feb412a446265ba81ebf893fc27b6180477f286147380fe6",
@@ -175,7 +176,7 @@
     "probes/h7-02-hc02-controls.mjs": "e8f137697140057ac039de20864007174a652cae5f1b7334ea048a39feace49a",
     "probes/h7-02-hc03-payload.mjs": "84ac43cb351c65375aadb6313ea4fb08aa1fcf3459d5458d45e798efc1852db2",
     "probes/h7-02-hc05-check-runner.mjs": "dbac84000201bc77e8f74d4861b077dd6220d4caf5159689a47cf12574678ad1",
-    "probes/h7-02-hc09-version.mjs": "e7302a905f2899b655389e2526e1033751dd3d61a7abe56524fb5c7b1404da16",
+    "probes/h7-02-hc09-version.mjs": "06cd4051ea634fbdbcd1312d49b3a6b49434a106ac2a5d28987e0e4a5c084952",
     "probes/h7-02-host-conflict.mjs": "e01439913d5d07a830b5fb0a821d93b3612d1c5f1455434d3b2bf00f2995509c",
     "probes/h7-02-host-dual-pass.mjs": "b713fc4b3dd7671287b36949545b7c8fdc1d5cebeb11a104747a31f67d5477ad",
     "probes/h7-02-investigation.mjs": "9f979781d64e81d0b203f5f73dc0f31448ca514c319f5918dc53352c5b8363a0",
@@ -186,10 +187,11 @@
     "probes/h7-02-packed-sdd-real.mjs": "aea5069a1ba7ad6ff7d0cc398b1979c11387369182a6954c8e36d88fdc747aad",
     "probes/h7-02-production-real.mjs": "2f0ea461eb119be1070a0b742e0ec1961cdbac4426447f5786a6ccc78c48e46e",
     "probes/h7-02-routing-run.mjs": "fdb466a91609e7bd641b9be0fde8484584514a36d3c6129f12945ab2a0f18255",
+    "probes/h7-02-sdd-host-evidence.mjs": "2baaa39159afa88bd1ec5745abeb02ff4e3964fed0f4203c3c72b6dc191e2821",
     "probes/h7-02-smoke.mjs": "d40402859e402982e76199cfd1c8191036bd9364030c553db4260379f063dff6",
     "probes/h7-02-writing.mjs": "e05d6aaa029a4984adae3c46ef1258ea38f8b3c0a72cddfbdfaee460c85a1587",
     "probes/h7-03-candidate.mjs": "77f02ef46b97b0413d4f1c80c48fa02d47f080a7baa18f1a1d16cab2a1917b8f",
-    "probes/h7-05-candidate-denominator.mjs": "c51c903f5ec5b1cedb72997797d884290b971ae6a79948e79d57eddafe328f7c",
+    "probes/h7-05-candidate-denominator.mjs": "4c0f0a1c74b6f9842c6e8674b4ff74bc17b3e4daff22b25347ca159f4ebd799c",
     "probes/h7-candidate-binding.mjs": "3fe1f4f539cfd85072a8b838512acc805af4cc85147b4198856f23eb596a096b",
     "probes/h7-review-driver.mjs": "2230710fd15810de933c65b041e786824a31ddcace8ce88a949cec24b22a5d1b",
     "probes/h7-routing-driver.mjs": "249e4399a050b4f6e039c6046d69cb4ce4b91e6397bdc4f6f43a50a9f71f60af",
@@ -214,7 +216,7 @@
     "scripts/h7-managed-sdd.mjs": "3b1b32d9ab0810d1d876c10d950522b5d4a0e2c7ef8109a16733e2127798e6b4",
     "scripts/h7-packed-sdd.mjs": "88244d2598e106449a7dcdcf0db792ebaf82821a5d7f9c6bb11218b3e65561aa",
     "scripts/h7-real-model.mjs": "ffe7e6708e08932c61259ed0693dcb2b70388d00a13aae53341131db46dab416",
-    "docs/acceptance/2026-12-11-h7/expected-evidence.json": "37eb2f1a065bcce43dab7ade9984c22dbbfb497a075d9e2a726513e8f3c585ae"
+    "docs/acceptance/2026-12-11-h7/expected-evidence.json": "1c1d8943692ff26c9abd3cb44d8455ed7b34d5904f50f725808a39c9c201ef95"
   },
   "environment": {
     "node": "v25.9.0",
@@ -225,6 +227,5 @@
     "piAi": "1.9.1",
     "git": "git version 2.55.0"
   },
-  "allPassed": true,
-  "fixturesSyncedAt": "2026-12-23T04:27:43.961Z"
+  "allPassed": true
 }

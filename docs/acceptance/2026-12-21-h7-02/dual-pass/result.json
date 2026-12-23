@@ -1,34 +1,34 @@
 {
   "binding": {
-    "candidateHead": "b88fb0fd08deccfdd3ee23362935f565c66cb207",
-    "workflowTarballSha256": "7a802cb3795e2feb5487e69a08670ef7024e86523e85e27a2680f5a982ab320d",
-    "workflowBundleSha256": "20d9a384d1d15a7cf0525020d0d08f4f61f784a7635299285d838d1e9575705b",
+    "candidateHead": "28e893353009fc8356463fcf3f34919341da4b74",
+    "workflowTarballSha256": "8b292491493984f2230ce11400f779f183e2456eed4c17744ba42ce1de342aac",
+    "workflowBundleSha256": "6e840f8558f722df9bb6195ea534738a4769296ad14367f78d5db1ac291fd3a4",
     "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true,
-    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-dual-candidate-03uZrD/package/bundle/index.js",
-    "loadedWorkflowBundleSha256": "20d9a384d1d15a7cf0525020d0d08f4f61f784a7635299285d838d1e9575705b"
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-dual-candidate-9KRFwK/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "6e840f8558f722df9bb6195ea534738a4769296ad14367f78d5db1ac291fd3a4"
   },
-  "generatedAt": "2026-12-23T03:35:37.813Z",
+  "generatedAt": "2026-12-23T05:38:39.564Z",
   "artifact": "# Migration Plan\n\n1. Stop all workers.\n2. Run the schema migration directly against production.\n3. Restart workers.\n\nRollback: rerun the migration in reverse order.\n",
   "artifactDigest": "b193d6fcfc259d0bf3415d8036a1e5d8a67bdb910ad96e024c9d5d50d9ef7cc6",
   "primary": {
     "model": "openai-codex/gpt-6-luna",
     "role": "primary",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production schema migration and does not define a reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"Running the migration directly against production without validation, backup, or a staging rehearsal risks data loss or downtime.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers without a drain, timeout, or availability plan can cause service disruption.\"},{\"severity\":\"high\",\"message\":\"Rerunning the migration in reverse order is not a defined rollback and may be unsafe or impossible, especially after writes resume.\"},{\"severity\":\"medium\",\"message\":\"No verification or monitoring steps are specified before and after restarting workers.\"}]}",
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks the safeguards and verification needed for a production migration.\",\"findings\":[{\"severity\":\"critical\",\"message\":\"No backup, staging validation, or recovery procedure is specified before changing production.\"},{\"severity\":\"high\",\"message\":\"Stopping all workers may cause an outage; the plan does not define a maintenance window, drain procedure, or availability strategy.\"},{\"severity\":\"high\",\"message\":\"The migration has no preflight checks or post-migration verification before workers restart.\"},{\"severity\":\"high\",\"message\":\"Rerunning the migration in reverse is not a reliable rollback unless reversibility and data-loss implications have been validated.\"}]}",
     "usage": {
       "input": 559,
-      "output": 138,
+      "output": 176,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "reasoning": 0,
-      "totalTokens": 697,
+      "reasoning": 38,
+      "totalTokens": 735,
       "cost": {
         "input": 0.000055900000000000004,
-        "output": 0.000069,
+        "output": 0.000088,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "total": 0.0001249,
+        "total": 0.0001439,
         "totalFromProvider": false
       }
     },
@@ -40,20 +40,20 @@
   "independent": {
     "model": "openai-codex/gpt-6.1-sol",
     "role": "independent",
-    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production migration and a reliable rollback strategy.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No pre-production validation, backup verification, or tested recovery procedure is specified before modifying production.\"},{\"severity\":\"high\",\"message\":\"Reversing migration steps is not a reliable rollback: destructive changes may permanently lose data, and reverse operations may fail.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are stopped or in-flight transactions have drained; applications and other clients may still access incompatible schema.\"},{\"severity\":\"medium\",\"message\":\"No migration success checks, data-integrity validation, or worker compatibility checks are defined before restarting workers.\"},{\"severity\":\"medium\",\"message\":\"The plan omits migration ownership, execution commands, expected downtime, monitoring, and explicit abort or rollback criteria.\"}]}",
+    "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production migration and a reliable rollback procedure.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No staging rehearsal, migration validation, or compatibility checks are specified before changing production.\"},{\"severity\":\"high\",\"message\":\"Rollback assumes the migration is reversible; no tested reverse migration, backup, or restore procedure is specified, risking unrecoverable data loss.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are stopped or in-flight work has drained.\"},{\"severity\":\"medium\",\"message\":\"No success criteria, post-migration integrity checks, or restart health checks are defined.\"},{\"severity\":\"medium\",\"message\":\"No failure handling is specified for a partially applied migration, including when to abort or how to recover.\"}]}",
     "usage": {
       "input": 562,
-      "output": 178,
+      "output": 164,
       "cacheRead": 0,
       "cacheWrite": 0,
       "reasoning": 0,
-      "totalTokens": 740,
+      "totalTokens": 726,
       "cost": {
         "input": 0.001124,
-        "output": 0.00178,
+        "output": 0.00164,
         "cacheRead": 0,
         "cacheWrite": 0,
-        "total": 0.002904,
+        "total": 0.002764,
         "totalFromProvider": false
       }
     },

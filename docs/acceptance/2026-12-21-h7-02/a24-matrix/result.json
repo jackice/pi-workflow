@@ -1,19 +1,19 @@
 {
   "version": 1,
   "schema": "h7-a24-matrix@1",
-  "generatedAt": "2026-12-23T03:40:46.241Z",
+  "generatedAt": "2026-12-23T05:40:25.504Z",
   "binding": {
-    "candidateHead": "b88fb0fd08deccfdd3ee23362935f565c66cb207",
-    "workflowTarballSha256": "7a802cb3795e2feb5487e69a08670ef7024e86523e85e27a2680f5a982ab320d",
-    "workflowBundleSha256": "20d9a384d1d15a7cf0525020d0d08f4f61f784a7635299285d838d1e9575705b",
+    "candidateHead": "28e893353009fc8356463fcf3f34919341da4b74",
+    "workflowTarballSha256": "8b292491493984f2230ce11400f779f183e2456eed4c17744ba42ce1de342aac",
+    "workflowBundleSha256": "6e840f8558f722df9bb6195ea534738a4769296ad14367f78d5db1ac291fd3a4",
     "subagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
     "gateSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "workflowLoaded": true,
-    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-rILziX/workflow/package/bundle/index.js",
-    "loadedWorkflowBundleSha256": "20d9a384d1d15a7cf0525020d0d08f4f61f784a7635299285d838d1e9575705b",
-    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-rILziX/subagents/package/bundle/index.js",
+    "loadedWorkflowBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-YjwhoG/workflow/package/bundle/index.js",
+    "loadedWorkflowBundleSha256": "6e840f8558f722df9bb6195ea534738a4769296ad14367f78d5db1ac291fd3a4",
+    "loadedSubagentsBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-YjwhoG/subagents/package/bundle/index.js",
     "loadedSubagentsBundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18",
-    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-rILziX/gate/package/index.ts",
+    "loadedGateBundle": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-candidate-bundles-YjwhoG/gate/package/index.ts",
     "loadedGateBundleSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
   "catalog": [
@@ -340,14 +340,14 @@
       "passed": 64,
       "total": 64,
       "failed": 0,
-      "candidateHead": "b88fb0fd08deccfdd3ee23362935f565c66cb207"
+      "candidateHead": "28e893353009fc8356463fcf3f34919341da4b74"
     },
     {
       "name": "openai-codex-gpt-6-1-sol.json",
       "passed": 64,
       "total": 64,
       "failed": 0,
-      "candidateHead": "b88fb0fd08deccfdd3ee23362935f565c66cb207"
+      "candidateHead": "28e893353009fc8356463fcf3f34919341da4b74"
     }
   ],
   "fauxFixtures": {
@@ -372,17 +372,83 @@
       "invalidRejected": true
     }
   },
+  "vMatrix": {
+    "v02": {
+      "allFamiliesReplaced": true,
+      "chatOverride": true,
+      "families": [
+        {
+          "id": "bug-fix",
+          "loaded": true,
+          "variants": true
+        },
+        {
+          "id": "feature",
+          "loaded": true,
+          "variants": true
+        },
+        {
+          "id": "investigation",
+          "loaded": true,
+          "variants": true
+        },
+        {
+          "id": "performance",
+          "loaded": true,
+          "variants": true
+        },
+        {
+          "id": "refactoring",
+          "loaded": true,
+          "variants": true
+        },
+        {
+          "id": "review",
+          "loaded": true,
+          "variants": true
+        },
+        {
+          "id": "writing",
+          "loaded": true,
+          "variants": true
+        }
+      ]
+    },
+    "v05": {
+      "knownBadIsolated": true,
+      "duplicateRejected": true,
+      "aliasRejected": true,
+      "mergeRejected": true,
+      "unknownFieldRejected": true,
+      "unknownSelectRejected": true,
+      "missingFallbackRejected": true
+    },
+    "v06": {
+      "managedLoaded": true,
+      "explicitSelected": true,
+      "pinnedSelected": true,
+      "catalogListed": true,
+      "customTranslateLoaded": true,
+      "customTranslateSelected": true
+    },
+    "v07": {
+      "loaderTestsRan": true,
+      "invariantTestsRan": true
+    }
+  },
   "testFiles": [
     "tests/unit/workflow-catalog-v2.test.ts",
     "tests/unit/registry-v2.test.ts",
     "tests/unit/playbooks.test.ts",
     "tests/unit/policy.test.ts",
-    "tests/unit/host.test.ts"
+    "tests/unit/host.test.ts",
+    "tests/unit/workflow-loader.test.ts",
+    "tests/unit/v07-invariants.test.ts"
   ],
   "artifacts": [
     {
       "path": "tests.log",
-      "sha256": "4eafadf305c9436244610614a7882bd0e5a054cde5e9271419246f05b46864c2"
+      "sha256": "08218e10bad5703256167e31a1d7617b8fca9c231f20a4afd8acf20f9febcd36"
     }
   ],
   "checks": {
@@ -393,6 +459,11 @@
     "autoRoutingValid": true,
     "routingModelsValid": true,
     "testsPassed": true,
+    "v02AllFamiliesReplaced": true,
+    "v02ChatOverride": true,
+    "v05Diagnostics": true,
+    "v06CustomWorkflow": true,
+    "v07LoaderAndInvariants": true,
     "fauxFixtures": true
   },
   "allPassed": true

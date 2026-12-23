@@ -1,20 +1,20 @@
 {
   "model": "openai-codex/gpt-6.1-sol",
   "role": "independent",
-  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for a production migration and a reliable rollback procedure.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified; reversing a migration may not recover lost or transformed data.\"},{\"severity\":\"high\",\"message\":\"The migration is not validated on a production-like environment, and no schema/application compatibility checks are defined.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not ensure all database writers are paused or in-flight transactions are drained.\"},{\"severity\":\"medium\",\"message\":\"No migration failure handling, verification criteria, or restart gates are defined.\"},{\"severity\":\"medium\",\"message\":\"The plan does not assess migration duration, database locking, or the required downtime window.\"}]}",
+  "text": "{\"verdict\":\"fail\",\"summary\":\"The plan lacks safeguards for production execution, validation, and reliable rollback.\",\"findings\":[{\"severity\":\"high\",\"message\":\"No tested backup or restore procedure is specified. Reversing migration steps may not recover deleted or transformed data.\"},{\"severity\":\"high\",\"message\":\"No staging rehearsal, migration review, or checks for locking, runtime, and application compatibility are specified before production execution.\"},{\"severity\":\"high\",\"message\":\"Stopping workers does not establish that all database writers are quiesced or in-flight transactions have drained.\"},{\"severity\":\"medium\",\"message\":\"No post-migration validation, restart health checks, or explicit rollback criteria are defined.\"}]}",
   "usage": {
     "input": 562,
-    "output": 154,
+    "output": 141,
     "cacheRead": 0,
     "cacheWrite": 0,
     "reasoning": 0,
-    "totalTokens": 716,
+    "totalTokens": 703,
     "cost": {
       "input": 0.001124,
-      "output": 0.00154,
+      "output": 0.00141,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0.0026639999999999997,
+      "total": 0.002534,
       "totalFromProvider": false
     }
   },
