@@ -2,24 +2,18 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 const repo = '/Users/jackice/dev/src/github.com/jackice/pi-workflow';
 const subagents = '/Users/jackice/dev/src/github.com/jackice/pi-subagents';
-const evidence = path.join(repo, 'docs/acceptance/2026-12-11-h4/project-trust');
+const candidateBundles = resolveCandidateBundles(repo);
+const evidence = path.resolve(process.env.H4_TRUST_EVIDENCE ?? path.join(repo, 'docs/acceptance/2026-12-21-h7-03/refreshed/2026-12-11-h4/project-trust'));
 const work = `/tmp/h4-trust-${process.pid}-${Date.now()}`;
 const pi = '/Users/jackice/.bun/bin/pi';
 const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 const sha = (v) => createHash('sha256').update(v).digest('hex');
-function pack(name, dir, build = false) {
-  const out = path.join(work, name); mkdirSync(out, { recursive: true });
-  if (build) run('bun', ['run', 'build'], dir);
-  const line = run('npm', ['pack', '--pack-destination', out], dir).trim().split('\n').pop();
-  const tarball = path.join(out, line); const extract = path.join(work, `${name}-extract`); mkdirSync(extract, { recursive: true });
-  run('tar', ['-xzf', tarball, '-C', extract], out);
-  const packageDir = path.join(extract, 'package'); symlinkSync(path.join(dir, 'node_modules'), path.join(packageDir, 'node_modules'), 'dir');
-  return { packageDir, sha256: sha(readFileSync(tarball)) };
-}
 rmSync(evidence, { recursive: true, force: true }); rmSync(work, { recursive: true, force: true }); mkdirSync(evidence, { recursive: true }); mkdirSync(work, { recursive: true });
-const wf = pack('workflow', repo, true); const sa = pack('subagents', subagents, true);
+const wf = { packageDir: candidateBundles.packages.workflow.packageDir, sha256: candidateBundles.packages.workflow.tarballSha };
+const sa = { packageDir: candidateBundles.packages.subagents.packageDir, sha256: candidateBundles.packages.subagents.tarballSha };
 const base = path.join(work, 'project'); mkdirSync(base, { recursive: true }); run('git', ['init', '-q', '-b', 'main'], base); run('git', ['config', 'user.email', 'h4@example.com'], base); run('git', ['config', 'user.name', 'H4'], base); writeFileSync(path.join(base, 'a.txt'), 'a'); run('git', ['add', '-A'], base); run('git', ['commit', '-qm', 'base'], base);
 const globalYaml = `version: 1\nid: custom-simple\nmode: plan\nrisk: simple\nstages:\n  - id: draft\n    kind: artifact\n    skill: writing-plans\n    produces: draft\n  - id: done\n    kind: complete\n`;
 const projectYaml = `version: 1\nid: custom-simple\nmode: writing\nrisk: simple\nstages:\n  - id: draft\n    kind: artifact\n    skill: writing-plans\n    produces: draft\n  - id: done\n    kind: complete\n`;
@@ -65,7 +59,7 @@ const checks = {
   revokedUsesGlobalPlan: revoked.mode === 'plan',
   v08ReloadBlocked: reloadBlocked,
 };
-const result = { generatedAt: new Date().toISOString(), packages: { workflow: wf.sha256, subagents: sa.sha256 }, checks, allPassed: Object.values(checks).every(Boolean) };
+const result = { generatedAt: new Date().toISOString(), binding: candidateBinding(repo, { loaded: candidateBundles.loaded }), packages: { workflow: wf.sha256, subagents: sa.sha256 }, checks, allPassed: Object.values(checks).every(Boolean) };
 writeFileSync(path.join(evidence, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
 console.log(JSON.stringify(result, null, 2));
 rmSync(work, { recursive: true, force: true });

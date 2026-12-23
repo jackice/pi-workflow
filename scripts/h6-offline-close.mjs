@@ -1,10 +1,8 @@
 #!/usr/bin/env bun
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { candidateBinding, resolveCandidateBundles } from '../probes/h7-candidate-binding.mjs';
-import { WorkflowStore } from '../src/storage/store.ts';
-import { OwnerStore } from '../../pi-subagents/src/storage/owner-store.ts';
-import { ManagedWorkspaces } from '../../pi-subagents/src/worktree/managed.ts';
 
 const apply = process.argv.includes('--apply');
 const agentDir = process.env.PI_CODING_AGENT_DIR ?? path.join(process.env.HOME, '.pi', 'agent');
@@ -27,6 +25,9 @@ const activeOwners = owners.filter((owner) => owner.state !== 'closed');
 const activeWorkspaces = workspaces.filter((ws) => ws.state !== 'closed');
 
 const candidateBundles = resolveCandidateBundles(process.cwd());
+const { WorkflowStore } = await import(pathToFileURL(path.join(candidateBundles.packages.workflow.packageDir, 'src/storage/store.ts')).href);
+const { OwnerStore } = await import(pathToFileURL(path.join(candidateBundles.packages.subagents.packageDir, 'src/storage/owner-store.ts')).href);
+const { ManagedWorkspaces } = await import(pathToFileURL(path.join(candidateBundles.packages.subagents.packageDir, 'src/worktree/managed.ts')).href);
 const receipt = { generatedAt: new Date().toISOString(), binding: candidateBinding(process.cwd(), { loaded: candidateBundles.loaded }), apply, agentDir, backupDir, activeRuns, activeOwners, activeWorkspaces, cancelled: [], closedOwners: [], closedWorkspaces: [], errors: [] };
 if (apply) {
   mkdirSync(backupDir, { recursive: true });

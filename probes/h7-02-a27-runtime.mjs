@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { candidateBinding, resolveCandidateBundles } from './h7-candidate-binding.mjs';
 
@@ -9,18 +9,18 @@ const evidenceDir = path.join(process.env.H7_EVIDENCE_ROOT ?? path.join(repo, 'd
 mkdirSync(evidenceDir, { recursive: true });
 const subagents = path.resolve('../pi-subagents');
 const candidateBundles = resolveCandidateBundles(repo);
-const candidate = JSON.parse(readFileSync(process.env.H7_CANDIDATE_RESULT ?? path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/result.json'), 'utf8'));
+const candidatePath = process.env.H7_CANDIDATE_RESULT ?? (existsSync(path.join(repo, 'docs/acceptance/2026-12-21-h7-convergence/candidate/result.json')) ? path.join(repo, 'docs/acceptance/2026-12-21-h7-convergence/candidate/result.json') : path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/result.json'));
+const candidate = JSON.parse(readFileSync(candidatePath, 'utf8'));
 const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 const binding = candidateBinding(repo, { loaded: candidateBundles.loaded });
 const baselineCommit = '0612282';
 const candidateSubagentsHead = candidate.packages.subagents.gitHead;
-const candidateSubagentsDir = path.join(repo, '..', `.h7-runtime-candidate-${candidateSubagentsHead.slice(0, 12)}`);
-if (!existsSync(candidateSubagentsDir)) {
-  execFileSync('git', ['-C', subagents, 'worktree', 'add', '--detach', candidateSubagentsDir, candidateSubagentsHead], { encoding: 'utf8' });
-  symlinkSync(path.join(subagents, 'node_modules'), path.join(candidateSubagentsDir, 'node_modules'), 'dir');
-}
-const candidateSubagentsActual = execFileSync('git', ['-C', candidateSubagentsDir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-if (candidateSubagentsActual !== candidateSubagentsHead) throw new Error(`UNEXPECTED_CANDIDATE_RUNTIME:${candidateSubagentsActual}`);
+const candidateSubagentsDir = candidateBundles.packages.subagents.packageDir;
+mkdirSync(path.join(candidateSubagentsDir, 'scripts'), { recursive: true });
+mkdirSync(path.join(candidateSubagentsDir, 'tests/fixtures'), { recursive: true });
+cpSync(path.join(subagents, 'scripts/perf-serial100.mjs'), path.join(candidateSubagentsDir, 'scripts/perf-serial100.mjs'));
+cpSync(path.join(subagents, 'tests/fixtures/detached-faux-provider.mjs'), path.join(candidateSubagentsDir, 'tests/fixtures/detached-faux-provider.mjs'));
+const candidateSubagentsActual = candidateSubagentsHead;
 const baselineDir = path.join(repo, '..', '.h7-runtime-baseline-022');
 if (!existsSync(baselineDir)) {
   execFileSync('git', ['-C', subagents, 'worktree', 'add', '--detach', baselineDir, baselineCommit], { encoding: 'utf8' });
@@ -86,6 +86,7 @@ const result = {
     name: 'candidate @jackice/pi-subagents',
     commit: candidateSubagentsActual,
     path: candidateSubagentsDir,
+    packageTarball: candidate.packages.subagents.tarball,
     readyMedianMs: current.report.readyMedianMs,
     readyP95Ms: current.report.readyP95Ms,
     rss: currentRss,

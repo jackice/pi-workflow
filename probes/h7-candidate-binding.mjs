@@ -1,10 +1,14 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const sha = (file) => existsSync(file) ? createHash('sha256').update(readFileSync(file)).digest('hex') : undefined;
+const verifyImport = (file) => {
+  execFileSync(process.execPath, ['--input-type=module', '-e', `await import(${JSON.stringify(pathToFileURL(file).href)});`], { stdio: ['ignore', 'pipe', 'pipe'], timeout: 30_000 });
+};
 const candidatePathFor = (repo) => {
   const convergenceCandidate = path.join(repo, 'docs/acceptance/2026-12-21-h7-convergence/candidate/result.json');
   return process.env.H7_CANDIDATE_RESULT ?? (existsSync(convergenceCandidate) ? convergenceCandidate : path.join(repo, 'docs/acceptance/2026-12-11-h7/candidate/result.json'));
@@ -33,6 +37,7 @@ export function resolveCandidateBundles(repo) {
     const bundleSha = createHash('sha256').update(readFileSync(bundlePath)).digest('hex');
     const expected = meta.files?.[file];
     if (expected !== undefined && expected !== bundleSha) throw new Error(`CANDIDATE_BUNDLE_MISMATCH:${name}:${bundleSha}`);
+    verifyImport(bundlePath);
     extracted[name] = { packageDir, bundlePath, bundleSha, tarball, tarballSha: meta.sha256 };
   }
   return {

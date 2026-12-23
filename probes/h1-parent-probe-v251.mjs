@@ -155,6 +155,8 @@ export default async function h1ParentProbe(pi) {
           checks.resumeNewAttempt = bResumeRef !== undefined && bResumeRef.attemptId !== bRef?.attemptId;
           checks.historicalInspect = oldInspect?.ok === true && oldInspect?.result?.attemptId === bRef?.attemptId;
           checks.newInspect = newInspect?.ok === true && newInspect?.result?.attemptId === bResumeRef?.attemptId;
+          const oldAttemptControl = await mutate('cancel', { ...bRef, commandId: 'ctl-old-attempt' });
+          checks.oldAttemptRejected = oldAttemptControl?.ok === false && oldAttemptControl?.error?.code === 'ATTEMPT_MISMATCH';
           if (bResumeRef !== undefined) await request('wait', bResumeRef);
 
           const c = await mutate('spawn', { agent: 'oracle', task: 'H1_TASK_OK', mode: 'foreground' });
