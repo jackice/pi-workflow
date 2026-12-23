@@ -1,4 +1,4 @@
-# H7-03 缺陷关闭矩阵（候选 28e893353009fc8356463fcf3f34919341da4b74）
+# H7-03 缺陷关闭矩阵（候选 b531c85d4b0d1ed1cf4c7be199e69048fbbb2718）
 
 > 本表记录逐项修复、证据、违反合同/验收 ID 与独立复审结果；P0/P1/P2 仅由独立 Reviewer 确认后标 resolved。
 
@@ -34,12 +34,25 @@
 | R-SPEC-12 | P1 | §11.9 H7-02 授权契约 | model-authorization.md 补模型集合/子 Agent/时间窗/证据目录/批准来源/预算上限并纳入 H7-02 expected-evidence | 28e 修复；待本轮独立确认 |
 | R-SPEC-13 | P1 | §12.1 HC09；§12.5 | HC09 在 Pi 1.8.0 实际运行通过（versionRecorded/atLeast180/candidateLoaded）并绑定候选 | 28e 修复；待本轮独立确认 |
 | R-SPEC-14/15/16 | P2 | §12.5/§8.5/§11.11 | 对应已批准 P2 延期：R-EV-08/R-SEC-09/R-SEC-08；approved-deferrals.md 已映射并保留影响分析 | 28e 说明；待本轮确认延期映射 |
-| R-EV-09 | P1 | §12.8 候选不可变冻结 | 修复探针提交纳入新候选；28e8933530 重新冻结、干净树重跑全部证据；fixtures 与 expected-evidence 一致（0 失配） | 28e 修复；待本轮独立确认 |
+| R-EV-09 | P1 | §12.8 候选不可变冻结 | 修复探针提交纳入新候选；b531c85d4b 重新冻结、干净树重跑全部证据；fixtures 与 expected-evidence 一致（0 失配） | 28e 修复；待本轮独立确认 |
 | R-EV-10 | P2 | §12.8 证据可复现 | h5-02-inventory 改为候选/refreshed 输出 + binding；matrix 校验 inventory candidate binding/allClean/哈希；subagents tests 明标 source-tests-non-candidate | 28e 修复；待本轮独立确认 |
-| R-EV-11 | P2 | §12.8 身份一致 | refresh.md 更新为 28e8933530 / subagents 32a5c07a / 47b535fc | 28e 修复；待本轮独立确认 |
+| R-EV-11 | P2 | §12.8 身份一致 | refresh.md 更新为 b531c85d4b / subagents 32a5c07a / 47b535fc | 28e 修复；待本轮独立确认 |
 | R-SPEC-08 | P2 | §12.8 身份/历史 | refresh.md 修正、packed-e2e 由 a23-pack 覆盖、历史 H5 归档延期在 approved-deferrals | 28e 说明；待本轮确认 |
 
 ## 历轮 finding 记录入口
 
-- 前轮 675a641/64d757f/fd1e9ea 的逐项 finding 记录与独立复核结论保存于 `review/*.md`（含 spec/security/implementation/evidence 四路报告与 summary）及 `defects.md`；本轮 28e8933530 四路独立复审将写入 `review/*-final-28e8933530.md` 并据此更新本表状态。
+- 前轮 675a641/64d757f/fd1e9ea 的逐项 finding 记录与独立复核结论保存于 `review/*.md`（含 spec/security/implementation/evidence 四路报告与 summary）及 `defects.md`；本轮 b531c85d4b 四路独立复审将写入 `review/*-final-b531c85d4b.md` 并据此更新本表状态。
 - 未获批的 P0/P1 不以本表自行关闭；P2 延期仅见 `approved-deferrals.md`（用户批准来源与影响分析）。
+
+## b531c85d4b 修复行（待独立复审）
+
+| ID | 严重度 | 违反合同/验收 | 修复/复现证据 | 独立复审结果/状态 |
+|---|---|---|---|---|
+| R-SEC-15 | P1 | §12.8 关闭条件 | native dependencyDigests 正负与 approve stale；Complex reload G1/G2/G5；pre-plan tasks manifest 重批与 G2 阻断；spec/plan 替换 manifest 失效负测 | b531 修复；待独立确认 |
+| R-SEC-16 | P2 | §12.8 | host.test native 依赖负测误标修正 + convergence native 正负与 stale approve 拒绝 | b531 修复；待独立确认 |
+| R-IMPL-20 | P2 | §8.2/§9.2 | host plan-approval→implement 出口失效过期 pending 并请求当前 check-manifest；pre-plan tasks 测试覆盖 | b531 修复；待独立确认 |
+| R-IMPL-21..25 | P2/P3 | §12.8 | native 依赖、reload 审批恢复、host G2 重批、untracked 内容漂移、stage 未知字段测试/探针 | b531 修复；待独立确认 |
+| R-SPEC-05 | P1 | §12.6 V 矩阵 | loader 拒绝 symlink/超限/tag/非法结构；V05 补非法路径/超限/tag/stageUnknown；V01 中文/Feature→Chat；V13 active switch/no-guard/chat-plan 分析 | b531 修复；待独立确认 |
+| R-SPEC-19 | P2 | §6.2/V02 | package.json files 增加 workflows；a24 移除仓库 workflows 注入；候选 tarball 含 22 个 workflows 文件 | b531 修复；待独立确认 |
+| R-SPEC-18/R-EV-12 | P2 | §12.8 冻结不可变 | 采用 P1 产品提交冻结 → 证据/expected 定稿提交 C → 以 H9_WORKFLOW_GIT_HEAD=P1 最终冻结（sourceCommit=C、packages.gitHead=P1、fixtures 与 C 树一致）；待本轮执行 | b531 流程执行中 |
+| R-SPEC-17 | P2 | §12.8 清单时点 | 本 checklist 在 H7-01 预检前提交 | b531 流程执行中 |

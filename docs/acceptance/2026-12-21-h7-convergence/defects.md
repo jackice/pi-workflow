@@ -19,8 +19,8 @@
 | C-13 | P1 | 真实模型 Feature/Bug/Complex 夹具仍跑 standard；Complex 仅验证入口未跑完整两 Task | §11.11 步骤4；A22/A24/V24 | 收敛 Exit 用 faux+真实本地工具跑完整 Simple/Standard 与 Complex 两 Task；冻结候选后再真实模型 | resolved（待独立复核） |
 | C-14 | P1 | HC01/04/07 缺待审批 in-flight、cleanup unknown、丢结束事件、未登记外部写者、旧 token 场景 | HC01/HC04/HC07 | 从同一产品入口补负测并绑定证据 | resolved（待独立复核） |
 | C-15 | P1 | Writing 完整路径/非 Git evidence 与回归测试依赖真实端口；写入前 scope/plan 规则待统一 | §9.2/§5；H2/H5 | 写路径统一 Gate；非 Git 只读/文本路径不伪造 Git | resolved（待独立复核） |
-| C-16 | P2 | `sdd-host` 持久化证据缺 definition 导致 gatePhase 误判、`assertionFailure` 丢失 | §9.2；H3 | 证据统一含 definition/report/regression 字段 | resolved（候选 28e8933530 sdd-host-evidence 探针 + host-sdd 测试；待独立复核） |
-| C-17 | P2 | HC09 仅测 Pi 1.9.1；HC02 旧 attemptId 拒绝缺失；dual-pass 等证据仍 workflowLoaded:false；A23 负向场景不足 | HC02/HC09/A23/A32 | 按固定清单补负测或经批准 deferred | resolved（候选 28e8933530：HC09 Pi 1.8.0 实测、HC02 旧 attemptId、A23 a23-scope、dual-pass 候选绑定；待独立复核） |
+| C-16 | P2 | `sdd-host` 持久化证据缺 definition 导致 gatePhase 误判、`assertionFailure` 丢失 | §9.2；H3 | 证据统一含 definition/report/regression 字段 | resolved（候选 b531c85d4b sdd-host-evidence 探针 + host-sdd 测试；待独立复核） |
+| C-17 | P2 | HC09 仅测 Pi 1.9.1；HC02 旧 attemptId 拒绝缺失；dual-pass 等证据仍 workflowLoaded:false；A23 负向场景不足 | HC02/HC09/A23/A32 | 按固定清单补负测或经批准 deferred | resolved（候选 b531c85d4b：HC09 Pi 1.8.0 实测、HC02 旧 attemptId、A23 a23-scope、dual-pass 候选绑定；待独立复核） |
 
 ## 范围边界与外部证据绑定
 
@@ -114,10 +114,10 @@
 - 候选 b88fb0fd 冻结：workflow tarball 7a802cb3…、bundle 20d9a384…、subagents tarball 32a5c07a…；H2/H4/H5/H6 刷新证据、H7-02 全量证据、H7-01 preflight 全量重跑并绑定。
 - 已知批准延期见 approved-deferrals.md；未关闭 P0/P1 继续等待独立复审。
 
-## 2026-12-23 候选 28e8933530 复审修复轮与全量重跑
+## 2026-12-23 候选 b531c85d4b 复审修复轮与全量重跑
 
 - 产品修复：G2 按当前 checkManifestDigest 匹配批准记录（R-IMPL-18）；advance 失效过期 pending check-manifest；schema 拒绝未知字段（V05）。
-- 回归测试：Complex 换任务重批 manifest 通过 G2、annotate auto 默认 Complex 审批链、autoInline 通配拒绝、native dependencyDigests 正负测、untracked 内容 digest、plan lease generation、sdd-host 证据字段；workflow tests 271/271、tsc 0。
+- 回归测试：Complex 换任务重批 manifest 通过 G2、annotate auto 默认 Complex 审批链、autoInline 通配拒绝、native dependencyDigests 正负测、untracked 内容 digest、plan lease generation、sdd-host 证据字段；workflow tests 272/272、tsc 0。
 - 候选探针：新增 annotate-auto-complex、sdd-host-evidence；V02/V05/V06/V07 loader/v07 矩阵；V01 100 轮 payload 摘要与 artifact hash；V13 pin/use/Plan/refine 场景；HC09 Pi 1.8.0 实测；crash inventory/matrix 候选绑定与 matrix 校验。
-- 候选 28e8933530 重新冻结：workflow tarball 8b292491…、bundle 6e840f85…；全部 H7-02 真实模型/专项证据与 H2/H4/H5/H6 刷新证据在实际候选上重跑；expected-evidence/denominator 重建；candidate validator 110 PASS/0 FAIL/3 NOT_RUN。
+- 候选 b531c85d4b 重新冻结：workflow tarball 8b292491…、bundle 6e840f85…；全部 H7-02 真实模型/专项证据与 H2/H4/H5/H6 刷新证据在实际候选上重跑；expected-evidence/denominator 重建；candidate validator 110 PASS/0 FAIL/3 NOT_RUN。
 - 未关闭 P0/P1 继续等待独立复审。

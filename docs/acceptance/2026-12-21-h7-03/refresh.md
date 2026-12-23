@@ -1,10 +1,10 @@
-# H7-03 旧候选证据绑定刷新记录（最终候选 28e8933530，2026-12-23）
+# H7-03 旧候选证据绑定刷新记录（最终候选 b531c85d4b，2026-12-23）
 
 ## 候选身份
 
-- 候选源码提交：`28e893353009fc8356463fcf3f34919341da4b74`
-- workflow tarball SHA-256：`8b292491493984f2230ce11400f779f183e2456eed4c17744ba42ce1de342aac`
-- workflow bundle SHA-256：`6e840f8558f722df9bb6195ea534738a4769296ad14367f78d5db1ac291fd3a4`
+- 候选源码提交：`b531c85d4b0d1ed1cf4c7be199e69048fbbb2718`
+- workflow tarball SHA-256：`d6e2246831f4bb8559f83f85535ea3a3a0d5654bce982f540a11c83f81e26d5d`
+- workflow bundle SHA-256：`ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d`
 - subagents tarball：`32a5c07aaa7d0ef5ce8ccd5f1556274c305a0edd140571f31225d4b3d45c9ffe`（gitHead `47b535fc545cfc84a3eafc5d7c680190430fe9bf`）
 - gate tarball：`a8b440a1e7a8af2d9958bd771381050c344a14f00076765c433a6dbfe9ca616d`（gitHead `bb4af819f42e4bc11cdc6d7687595b90a377e900`）
 - session-todo tarball：`82b59e0e4005d4f4119328185f9d57b35d065cf052f912c0896d8ccf7685401d`
@@ -25,7 +25,7 @@
 | H6 preflight、h6-02-packed、h6-04 rollback、h6-05 inspect、offline-close | 重跑对应探针；`offline-close` 在临时 agentDir 构造 7 active runs / 3 owners / 3 workspaces 后 `--apply` | 全部通过；未触碰生产目录 |
 | H7-02 全部 surface | 在最终候选上重跑真实模型（deepseek-v4.1-flash / gpt-6-luna / gpt-6.1-sol）、routing 64/64 ×2、Dual-Pass/Host Dual、managed Writing/Investigation、long-check、packed/宿主/专项探针 | 全部通过并按最终候选绑定 |
 | H7-01 preflight | 重跑 `h7-01-refresh.mjs` 并刷新 tests/tsc/performance/architecture 与 binding | `architecture/performance` 通过 |
-| H7-01 candidate tests | workflow 271/271；subagents 589/589；workflow/subagents `tsc --noEmit` exit 0 | 通过 |
+| H7-01 candidate tests | workflow 272/272；subagents 589/589；workflow/subagents `tsc --noEmit` exit 0 | 通过 |
 
 ## 刷新后校验
 
