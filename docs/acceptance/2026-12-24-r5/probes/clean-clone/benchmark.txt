@@ -1,0 +1,59 @@
+
+> @jackice/pi-workflow@0.2.0 benchmark
+> node --experimental-strip-types scripts/benchmark.mjs --out-dir artifacts/perf
+
+{
+  "version": 1,
+  "generatedAt": "2026-12-24T05:39:01.635Z",
+  "environment": {
+    "node": "v25.9.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cwd": "/private/tmp/r5-clean",
+    "baselinePath": "/private/tmp/r5-clean/performance-budget.json",
+    "baselineSha256": "fcccdfd65e8c0a631c8c6519b06776c973120d01d70fef0a026539a20fdb7e5c",
+    "piWorkflowCommit": "57cc9a6b224950b761929919eedf120c7020344d"
+  },
+  "samples": {
+    "cycles": 100,
+    "journalEvents": 1000,
+    "projectionUpdates": 1000,
+    "durableCyclesMs": 2234.039,
+    "durableTransitionP95Ms": 3.825,
+    "contextSummaryBytes": 83,
+    "longTask": {
+      "requested": 0,
+      "ran": false,
+      "overshootMs": 0
+    }
+  },
+  "metrics": {
+    "journalAppend1000Ms": 3347.045,
+    "journalReplay1000Ms": 12.337,
+    "workflowStartLoadMs": 22.117,
+    "durableCycles100Ms": 2234.039,
+    "cycles100Ms": 0.146,
+    "durableTransitionP95Ms": 3.825,
+    "extraHandles": 0,
+    "projection1000Ms": 4.197,
+    "reduce100TasksMs": 0.071,
+    "contextSummary1000Ms": 0.004,
+    "contextSummaryMaxBytes": 83
+  },
+  "evaluation": {
+    "ok": true,
+    "checked": [
+      "journalAppend1000Ms",
+      "journalReplay1000Ms",
+      "durableTransitionP95Ms",
+      "workflowStartLoadMs",
+      "reduce100TasksMs",
+      "projection1000Ms",
+      "cycles100Ms",
+      "contextSummary1000Ms",
+      "contextSummaryMaxBytes",
+      "extraHandles"
+    ],
+    "violations": []
+  }
+}
