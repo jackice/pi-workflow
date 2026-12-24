@@ -14,8 +14,11 @@ mkdirSync(path.join(agentDir, 'workflows'), { recursive: true }); mkdirSync(path
 writeFileSync(path.join(project, 'README.md'), 'r4 investigation fixture\n');
 const git = (...args) => process.getBuiltinModule('node:child_process').execFileSync('git', ['-C', project, ...args], { encoding: 'utf8' });
 git('init', '-q'); git('config', 'user.email', 'r4@example.test'); git('config', 'user.name', 'R4'); git('add', '.'); git('commit', '-q', '-m', 'fixture');
+const baseHead = git('rev-parse', 'HEAD').trim();
+const canonicalProject = process.getBuiltinModule('node:fs').realpathSync(project);
+writeFileSync(path.join(agentDir, 'workflows', 'settings.json'), JSON.stringify({ preauthorizedScopes: [{ root: canonicalProject, allowedPaths: ['README.md'], maxRisk: 'complex' }] }, null, 2));
 writeFileSync(path.join(agentDir, 'settings.json'), JSON.stringify({}, null, 2));
-writeFileSync(path.join(agentDir, 'workflows', 'settings.json'), JSON.stringify({ preauthorizedScopes: [{ root: project, allowedPaths: ['README.md'], maxRisk: 'complex' }] }, null, 2));
+writeFileSync(path.join(agentDir, 'workflows', 'settings.json'), JSON.stringify({ preauthorizedScopes: [{ root: canonicalProject, allowedPaths: ['README.md'], maxRisk: 'complex' }] }, null, 2));
 writeFileSync(path.join(agentDir, 'agents', 'investigator.md'), '---\nname: investigator\ndescription: Investigate evidence\ntools: read\n---\nInvestigate evidence.\n');
 writeFileSync(path.join(agentDir, 'agents', 'evidence-verifier.md'), '---\nname: evidence-verifier\ndescription: Verify evidence\ntools: read\n---\nVerify findings.\n');
 const log = path.join(evidenceDir, 'events.jsonl'); const driverResultFile = path.join(evidenceDir, 'driver-result.json'); const resultPath = path.join(evidenceDir, 'result.json');
@@ -27,6 +30,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 try {
   await sleep(1000);
   child.stdin.write(`${JSON.stringify({ id: 'use', type: 'prompt', message: '/workflow use investigation' })}\n`); await sleep(400);
+  child.stdin.write(`${JSON.stringify({ id: 'risk', type: 'prompt', message: '/workflow risk complex' })}\n`); await sleep(300);
   child.stdin.write(`${JSON.stringify({ id: 'goal', type: 'prompt', message: 'investigate README evidence' })}\n`);
   const deadline = Date.now() + 45000; while (Date.now() < deadline && !lines.some((l) => l.includes('R4_DONE'))) await sleep(100);
   await sleep(500);
@@ -34,7 +38,10 @@ try {
   const stateDir = path.join(agentDir, 'workflows', 'v3', 'runs');
   const states = existsSync(stateDir) ? (await import('node:fs')).readdirSync(stateDir).map((id) => JSON.parse(readFileSync(path.join(stateDir, id, 'state.json'), 'utf8')).state) : [];
   const finalRun = states[0];
-  const result = { version: 1, generatedAt: new Date().toISOString(), checks: { workflowToolCalled: lines.some((l) => l.includes('workflow')), runCompleted: finalRun?.status === 'completed', fanoutRecorded: finalRun?.artifacts?.some((a) => a.type === 'findings'), reportRecorded: finalRun?.artifacts?.some((a) => a.type === 'report'), noWrites: !existsSync(path.join(project, 'README.md.bak')) }, notifications, finalRun: finalRun ? { id: finalRun.id, status: finalRun.status, artifacts: finalRun.artifacts?.map((a) => a.type), reviews: finalRun.reviews?.length } : null, stdoutTail: stdout.slice(-500), stderr };
+  const originStatus = git('status', '--porcelain'); const originHead = git('rev-parse', 'HEAD').trim();
+  const childRuns = existsSync(path.join(agentDir, 'subagents', 'runs')) ? (await import('node:fs')).readdirSync(path.join(agentDir, 'subagents', 'runs')).length : 0;
+  const result = { version: 1, generatedAt: new Date().toISOString(), environment: { workflowBundleSha256: (await import('node:crypto')).createHash('sha256').update(readFileSync(bundle)).digest('hex'), subagentsCommit: (() => { try { return process.getBuiltinModule('node:child_process').execFileSync('git', ['-C', path.resolve(repo, '..', 'pi-subagents'), 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { return 'unknown'; } })(), subagentsBundleSha256: (await import('node:crypto')).createHash('sha256').update(readFileSync(subagentsBundle)).digest('hex') }, checks: { workflowToolCalled: lines.some((l) => l.includes('"toolName":"workflow"') || l.includes('"toolName": "workflow"')), runCompleted: finalRun?.status === 'completed', fanoutRecorded: finalRun?.artifacts?.some((a) => a.type === 'findings'), reportRecorded: finalRun?.artifacts?.some((a) => a.type === 'report'), originUnchanged: originStatus === '' && originHead === baseHead, childRunsAtLeast3: childRuns >= 3 }, notifications, finalRun: finalRun ? { id: finalRun.id, status: finalRun.status, artifacts: finalRun.artifacts?.map((a) => a.type), reviews: finalRun.reviews?.length } : null, stdoutTail: stdout.slice(-500), stderr };
+  if (finalRun) writeFileSync(path.join(evidenceDir, 'state.json'), JSON.stringify(finalRun, null, 2) + '\n');
   result.allPassed = Object.values(result.checks).every(Boolean); writeFileSync(resultPath, JSON.stringify(result, null, 2) + '\n'); console.log(JSON.stringify(result, null, 2)); if (!result.allPassed) process.exitCode = 1;
 } catch (e) { writeFileSync(path.join(evidenceDir, 'error.txt'), `${String(e)}\n${stdout}\n${stderr}`); console.error(String(e)); process.exitCode = 1; }
 finally { try { child.stdin.end(); } catch {} await new Promise((r) => { const t = setTimeout(() => { child.kill('SIGKILL'); r(); }, 2000); child.on('close', () => { clearTimeout(t); r(); }); }); writeFileSync(path.join(evidenceDir, 'stdout.txt'), `${stdout}\n---STDERR---\n${stderr}`); }

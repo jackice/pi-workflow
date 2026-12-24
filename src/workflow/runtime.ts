@@ -171,6 +171,15 @@ export class WorkflowRuntimeClient {
     return parseReceipt(result.receipt, request.operationId, request.tasks.length);
   }
 
+  async workspaceOpen(input: { readonly operationId: string; readonly baseOid: string }): Promise<{ readonly workspaceRef: { readonly workspaceId: string; readonly generation: number }; readonly root: string; readonly created: boolean }> {
+    const reply = await this.transport.request('workspace.open', { operationId: input.operationId, baseOid: input.baseOid });
+    if (!reply.ok) throw new RuntimeContractError(reply.error?.code ?? 'UNAVAILABLE', reply.error?.message ?? 'workspace.open failed');
+    const result = record(reply.result, 'workspace.open');
+    const ref = record(result.workspaceRef, 'workspace.open.workspaceRef');
+    if (typeof ref.workspaceId !== 'string' || !Number.isInteger(ref.generation)) throw new RuntimeContractError('INVALID_RESPONSE', 'workspaceRef is invalid');
+    return { workspaceRef: { workspaceId: ref.workspaceId, generation: ref.generation as number }, root: text(result.root, 'workspace.open.root'), created: result.created === true };
+  }
+
   async wait(ref: { readonly runId: string; readonly attemptId: string }): Promise<unknown> {
     const reply = await this.transport.request('wait', { runId: ref.runId, attemptId: ref.attemptId });
     if (!reply.ok) throw new RuntimeContractError(reply.error?.code ?? 'UNAVAILABLE', reply.error?.message ?? 'wait failed');

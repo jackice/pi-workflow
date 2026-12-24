@@ -1,4 +1,5 @@
-import { existsSync, realpathSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, realpathSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -47,6 +48,7 @@ function settings(agentDir: string): { projectRoots: string[]; defaultDirectId?:
   } catch { return { projectRoots: [], preauthorizedScopes: [] }; }
 }
 function canonical(value: string): string | undefined { try { return realpathSync(value); } catch { return undefined; } }
+function appendDebug(text: string): void { if (process.env.R4_WORKSPACE_DEBUG) { try { appendFileSync(process.env.R4_WORKSPACE_DEBUG, text); } catch { /* ignore */ } } }
 
 function createEventTransport(pi: V3HostPi): RuntimeTransport | undefined {
   if (pi.events?.emit === undefined || pi.events?.on === undefined) return undefined;
@@ -82,6 +84,18 @@ function createEventTransport(pi: V3HostPi): RuntimeTransport | undefined {
   };
 }
 
+function createRuntimeWorkspace(pi: V3HostPi): { open(root: string, baseOid: string): Promise<{ path: string; baseOid: string; workspaceRef: { workspaceId: string; generation: number } }> } | undefined {
+  const transport = createEventTransport(pi);
+  if (transport === undefined) return undefined;
+  const client = new WorkflowRuntimeClient(transport);
+  return {
+    async open(_root, baseOid) {
+      const opened = await client.workspaceOpen({ operationId: randomUUID(), baseOid });
+      return { path: opened.root, baseOid, workspaceRef: opened.workspaceRef };
+    },
+  };
+}
+
 function createRuntimeAgentPort(pi: V3HostPi): AgentPort | undefined {
   const transport = createEventTransport(pi);
   if (transport === undefined) return undefined;
@@ -94,11 +108,13 @@ function createRuntimeAgentPort(pi: V3HostPi): AgentPort | undefined {
       if (input.agent === 'main') throw new RuntimeContractError('INVALID_REQUEST', 'main must not be delegated');
       const operationId = randomUUID();
       const prompt = `${input.task}\nReturn a JSON object for artifact type ${input.output.type}${input.inputs.length === 0 ? '' : ` using inputs: ${JSON.stringify(input.inputs)}`}.`;
+      if (input.access === 'write' && input.run.workspaceRef === undefined) throw new RuntimeContractError('INVALID_REQUEST', 'write delegation requires managed workspaceRef');
       const receipt = await client.delegate({
         operationId,
         goal: `${input.run.workflowId} ${input.stageId}`,
         mode: 'foreground',
-        tasks: [{ agent: input.agent, task: prompt, access: input.agent === 'implementer' ? 'write' : 'read', expectedAgentDigest: binding.agentDigest }],
+        ...(input.run.workspaceRef === undefined ? {} : { workspace: input.run.workspaceRef }),
+        tasks: [{ agent: input.agent, task: prompt, access: input.access, expectedAgentDigest: binding.agentDigest }],
       });
       const member = receipt.members[0];
       if (member === undefined) throw new RuntimeContractError('INVALID_RESPONSE', 'agent delegation receipt missing member');
@@ -122,21 +138,24 @@ function createRuntimeReviewer(pi: V3HostPi): ReviewerPort | undefined {
   const client = new WorkflowRuntimeClient(transport);
   return {
     async review(input) {
-      const agents = await client.listAgents('reviewer');
+      const reviewerId = input.agent;
+      const agents = await client.listAgents(reviewerId);
       const reviewer = agents[0];
-      if (reviewer === undefined) throw new RuntimeContractError('NOT_FOUND', 'reviewer role not available');
+      if (reviewer === undefined) throw new RuntimeContractError('NOT_FOUND', `reviewer role not available: ${reviewerId}`);
       const operationId = randomUUID();
-      const prompt = `Independently review changeset at ${input.run.root}. packageDigest=${input.packageDigest}. changedPaths=${input.changedPaths.join(', ')}. Return the required JSON review report.`;
+      const targetArtifact = input.run.artifacts.find((entry) => entry.id === input.target);
+      const targetBytes = targetArtifact === undefined ? '' : ` targetArtifact=${JSON.stringify({ id: targetArtifact.id, type: targetArtifact.type, digest: targetArtifact.digest, content: targetArtifact.content })}`;
+      const prompt = `Independently review ${input.target} at ${input.run.root}. packageDigest=${input.packageDigest}. changedPaths=${input.changedPaths.join(', ')}.${targetBytes} Return the required JSON review report.`;
       const receipt = await client.delegate({
         operationId,
         goal: `independent review ${input.stageId}`,
         mode: 'foreground',
-        tasks: [{ agent: 'reviewer', task: prompt, access: 'read', expectedAgentDigest: reviewer.agentDigest, outputSchema: REVIEW_SCHEMA as unknown as Record<string, unknown> }],
+        tasks: [{ agent: reviewerId, task: prompt, access: 'read', expectedAgentDigest: reviewer.agentDigest, outputSchema: REVIEW_SCHEMA as unknown as Record<string, unknown> }],
       });
       const member = receipt.members[0];
       if (member === undefined) throw new RuntimeContractError('INVALID_RESPONSE', 'review delegation receipt missing member');
       const run = await client.wait(member.ref) as { runId?: string; attemptId?: string; agentId?: string; state?: string; structured?: unknown; output?: string; agentDigest?: string; error?: string };
-      if (run.runId !== member.ref.runId || run.attemptId !== member.ref.attemptId || run.agentId !== 'reviewer' || run.state !== 'succeeded') {
+      if (run.runId !== member.ref.runId || run.attemptId !== member.ref.attemptId || run.agentId !== reviewerId || run.state !== 'succeeded') {
         throw new RuntimeContractError('INVALID_RESPONSE', `review attempt not exact/succeeded: ${String(run.error ?? run.state)}`);
       }
       if (run.agentDigest !== undefined && run.agentDigest !== reviewer.agentDigest) {
@@ -172,8 +191,11 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   let activeRun: ManagedRun | undefined;
   let stagePrompt: string | undefined;
   let pendingGoal: string | undefined;
+  let selectedRisk: Risk | undefined;
+  let selectedTarget: 'response' | 'project-file' = 'response';
   const reviewer = deps.reviewer ?? createRuntimeReviewer(pi);
   const agentPort = deps.agentPort ?? createRuntimeAgentPort(pi);
+  const workspacePort = createRuntimeWorkspace(pi);
   const engine = deps.engine ?? new WorkflowEngine({ agentDir: deps.agentDir, ...(reviewer === undefined ? {} : { reviewer }), ...(agentPort === undefined ? {} : { agentPort }) });
   const riskAllowed = (preauth: PreauthorizedScope, risk: Risk): boolean => {
     const order: readonly Risk[] = ['simple', 'standard', 'complex'];
@@ -184,11 +206,14 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     const stage = run.stages.find((entry) => entry.id === run.cursor.stageId);
     if (stage === undefined) return 'workflow stage unavailable';
     if (stage.kind === 'task-loop') return `stage ${stage.id}: write failing test, call workflow submit with phase=red; then implement and submit phase=green`;
-    if (stage.kind === 'agent' && stage.agent === 'main') return `stage ${stage.id}: ${stage.task}; submit artifact via workflow submit`;
+    if (stage.kind === 'agent' && stage.agent === 'main') {
+      const inputs = (stage.inputs ?? []).map((id) => ({ id, content: run.artifacts.find((a) => a.id === id)?.content }));
+      return `stage ${stage.id}: ${stage.task}${inputs.length === 0 ? '' : ` INPUTS:${JSON.stringify(inputs)}`}; submit artifact via workflow submit`;
+    }
     if (stage.kind === 'review') return `stage ${stage.id}: independent review`;
     return `stage ${stage.id}: ${stage.kind}`;
   };
-  const canWriteInline = (): boolean => activeRun !== undefined && (activeRun.status === 'running' || activeRun.status === 'repairing') && activeRun.stages.find((stage) => stage.id === activeRun?.cursor.stageId)?.kind === 'task-loop' && executionConstraint !== 'plan';
+  const canWriteInline = (): boolean => activeRun !== undefined && activeRun.strategy === 'inline' && (activeRun.status === 'running' || activeRun.status === 'repairing') && activeRun.stages.find((stage) => stage.id === activeRun?.cursor.stageId)?.kind === 'task-loop' && executionConstraint !== 'plan';
 
   const rebuild = (ctx: V3HostContext): void => {
     const trusted = typeof ctx.isProjectTrusted === 'function' ? ctx.isProjectTrusted() : false;
@@ -268,16 +293,38 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       if (preauth === undefined) {
         return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id}\nManaged workflow requires G0 scope authorization; side-effecting tools remain blocked.` };
       }
-      if (activeRun === undefined || activeRun.status === 'completed' || activeRun.status === 'cancelled' || activeRun.status === 'blocked') {
+      const definition = chosen.loaded.definition as ManagedDefinition;
+      const chosenRisk: Risk = selectedRisk ?? definition.risk.minimum;
+      if (definition.risk && !riskAllowed(preauth, chosenRisk)) {
+        return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id}\nSelected risk ${chosenRisk} exceeds preauthorized ${preauth.maxRisk ?? 'simple'} ceiling; blocked.` };
+      }
+      const createAndPrompt = (worktree?: { path: string; baseOid: string }, workspaceRef?: { workspaceId: string; generation: number }): { systemPrompt: string } => {
         activeRun = engine.create({
           sessionId,
           goal,
-          loaded: { id: chosen.loaded.id, definition: chosen.loaded.definition as ManagedDefinition },
-          risk: preauth.maxRisk ?? 'simple',
+          loaded: { id: chosen.loaded.id, definition },
+          risk: chosenRisk,
           root,
           allowedPaths: preauth.allowedPaths,
+          ...(selectedTarget === 'project-file' ? { target: 'project-file' as const } : {}),
+          ...(worktree === undefined ? {} : { worktree }),
+          ...(workspaceRef === undefined ? {} : { workspaceRef }),
         });
         stagePrompt = stagePromptOf(activeRun);
+        return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id} (${chosen.source})\nrun=${activeRun.id} stage=${activeRun.cursor.stageId} step=${activeRun.cursor.step}\n${stagePrompt ?? ''}` };
+      };
+      if (activeRun === undefined || activeRun.status === 'completed' || activeRun.status === 'cancelled' || activeRun.status === 'blocked') {
+        const needsSerial = chosenRisk !== 'simple';
+        if (needsSerial && workspacePort !== undefined) {
+          try {
+            const head = execFileSync('git', ['-C', root, 'rev-parse', '--verify', 'HEAD'], { encoding: 'utf8' }).trim();
+            if (process.env.R4_WORKSPACE_DEBUG) appendDebug(`${JSON.stringify({ opening: root, head })}\n`);
+            return workspacePort.open(root, head).then((ws) => { if (process.env.R4_WORKSPACE_DEBUG) appendDebug(`${JSON.stringify({ opened: ws })}\n`); return createAndPrompt({ path: ws.path, baseOid: ws.baseOid }, ws.workspaceRef); }).catch((error) => ({ systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id}\nmanaged workspace unavailable: ${error instanceof Error ? error.message : String(error)}` }));
+          } catch (error) {
+            return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id}\nG0 git/workspace error: ${error instanceof Error ? error.message : String(error)}` };
+          }
+        }
+        return createAndPrompt();
       }
       return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id} (${chosen.source})\nrun=${activeRun.id} stage=${activeRun.cursor.stageId} step=${activeRun.cursor.step}\n${stagePrompt ?? ''}` };
     } catch (error) {
@@ -336,9 +383,37 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           if (value === 'on' || value === 'off') { executionConstraint = value === 'on' ? 'plan' : 'default'; notify(ctx, `plan: ${value}`); return; }
           notify(ctx, 'PLAN_UNAVAILABLE: trusted read-only Plan execution is not available in R1; no workflow was started', 'error'); return;
         }
+        if (command === 'risk') {
+          const value = rest[0];
+          if (value !== 'simple' && value !== 'standard' && value !== 'complex') throw new Error('usage: /workflow risk <simple|standard|complex>');
+          selectedRisk = value;
+          notify(ctx, `risk selection: ${value}`);
+          return;
+        }
+        if (command === 'target') {
+          const value = rest[0];
+          if (value !== 'response' && value !== 'project-file') throw new Error('usage: /workflow target <response|project-file>');
+          selectedTarget = value;
+          notify(ctx, `target selection: ${value}`);
+          return;
+        }
+        if (command === 'reject') {
+          if (activeRun === undefined) throw new Error('no active managed workflow run');
+          const stageId = rest[0] ?? activeRun.cursor.stageId;
+          const result = await engine.reject(activeRun, stageId);
+          activeRun = result.run;
+          stagePrompt = result.prompt;
+          notify(ctx, `approval rejected: ${stageId} run=${activeRun.id} status=${activeRun.status}`);
+          return;
+        }
         if (command === 'approve') {
           if (activeRun === undefined) throw new Error('no active managed workflow run');
           const stageId = rest[0] ?? activeRun.cursor.stageId;
+          const stage = activeRun.stages.find((entry) => entry.id === stageId);
+          if (stage?.kind === 'approval') {
+            const artifact = [...activeRun.artifacts].reverse().find((entry) => entry.id === stage.target);
+            notify(ctx, `approval ${stageId} target=${stage.target} digest=${artifact?.digest ?? 'missing'} bytes=${JSON.stringify(artifact?.content ?? null)}`);
+          }
           const result = await engine.approve(activeRun, stageId);
           activeRun = result.run;
           stagePrompt = result.prompt;
@@ -372,7 +447,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       properties: {
         action: { type: 'string', enum: ['catalog', 'select', 'status', 'inspect', 'submit', 'request_handoff'] },
         workflowId: { type: 'string' }, goal: { type: 'string' }, risk: { type: 'string' }, cursor: { type: 'string' },
-        phase: { type: 'string' }, content: { type: 'object' },
+        phase: { type: 'string' }, content: { type: 'object' }, target: { type: 'string' },
       },
       required: ['action'], additionalProperties: false,
     },
@@ -391,6 +466,8 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         if (snapshot.get(workflowId) === undefined) return text(`unknown or unavailable workflow: ${workflowId}`, null, true);
         if (selection.kind !== 'auto') return text(`selection is ${selection.kind}; proposal ignored`, null, true);
         if (currentRequest === undefined || currentRequest.streaming === true || (currentRequest.source !== 'interactive' && currentRequest.source !== 'rpc')) return text('no trusted real user request for workflow.select', null, true);
+        if (typeof params.risk === 'string' && ['simple','standard','complex'].includes(params.risk)) selectedRisk = params.risk as Risk;
+        if (params.target === 'response' || params.target === 'project-file') selectedTarget = params.target;
         pendingProposal = { workflowId, ...(typeof params.goal === 'string' ? { goal: params.goal } : {}), nextRequestId: currentRequest.id + 1 };
         const loaded = snapshot.get(workflowId)!;
         return text(`selected ${workflowId} proposal for next request (${loaded.definition.execution}); no managed execution in R1`, { workflowId, execution: loaded.definition.execution });

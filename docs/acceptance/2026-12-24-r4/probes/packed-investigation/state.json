@@ -1,0 +1,160 @@
+{
+  "version": 3,
+  "id": "5e54e53f-74fd-48f1-9b1a-0a6e80182ac9",
+  "sessionId": "01a2a60a-a505-70a9-a852-56207e14bf6e",
+  "workflowId": "investigation",
+  "definitionDigest": "97b2b660e0876f3efffd4f2bf9e3e76354d9591959d8f4f9f065702ea894e397",
+  "variant": "complex",
+  "risk": "complex",
+  "strategy": "readonly",
+  "delivery": "report",
+  "target": "response",
+  "goal": "investigate README evidence",
+  "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r4-packed-98213-1798082045045/project",
+  "originRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r4-packed-98213-1798082045045/project",
+  "workspaceRef": {
+    "workspaceId": "a1f7259f-51b4-5bde-aec3-0974de706770",
+    "generation": 1
+  },
+  "allowedPaths": [
+    "README.md"
+  ],
+  "stages": [
+    {
+      "id": "collect",
+      "kind": "fanout",
+      "agents": [
+        "investigator",
+        "investigator"
+      ],
+      "tasks": [
+        "审查现有实现和历史",
+        "核对边界条件和证据"
+      ],
+      "verifier": "evidence-verifier",
+      "output": {
+        "id": "findings",
+        "type": "findings"
+      }
+    },
+    {
+      "id": "synthesize",
+      "kind": "agent",
+      "agent": "main",
+      "task": "汇总核实发现并说明覆盖",
+      "output": {
+        "id": "report",
+        "type": "report"
+      },
+      "inputs": [
+        "findings"
+      ]
+    },
+    {
+      "id": "done",
+      "kind": "complete"
+    }
+  ],
+  "checks": {},
+  "base": {
+    "head": "41272ad697b2dc37815f76fa1c2e96b418eef87e",
+    "statusZ": "",
+    "changedPaths": [],
+    "digest": "cb65dd3d7d48a9391beee4ae8e768748c84e104bcbdae978c2b721e9cf9b3a76"
+  },
+  "status": "completed",
+  "cursor": {
+    "stageId": "done",
+    "step": "complete",
+    "round": 0,
+    "taskIndex": 0
+  },
+  "artifacts": [
+    {
+      "id": "findings",
+      "type": "findings",
+      "digest": "4364402dc7d613ac4614c63cc0a093186f25f4afe67cc089507f2decfda85b3a",
+      "content": {
+        "members": [
+          {
+            "content": {
+              "findings": [
+                {
+                  "id": "f1",
+                  "severity": "low",
+                  "message": "evidence finding"
+                }
+              ]
+            },
+            "attempt": {
+              "runId": "e52fb0de-2052-50d1-808e-4014e88bd1e9",
+              "attemptId": "f1287acc-b300-584a-a800-d5385095259d"
+            }
+          },
+          {
+            "content": {
+              "findings": [
+                {
+                  "id": "f1",
+                  "severity": "low",
+                  "message": "evidence finding"
+                }
+              ]
+            },
+            "attempt": {
+              "runId": "65cd41c3-9473-5851-b769-7db03cbd1aab",
+              "attemptId": "904f4165-dca6-5f09-8b52-54c5c7dd3b98"
+            }
+          }
+        ],
+        "verifier": {
+          "results": [
+            {
+              "globalId": "m0:f1",
+              "status": "confirmed"
+            },
+            {
+              "globalId": "m1:f1",
+              "status": "confirmed"
+            }
+          ]
+        },
+        "globalIds": [
+          "m0:f1",
+          "m1:f1"
+        ]
+      },
+      "stageId": "collect"
+    },
+    {
+      "id": "report",
+      "type": "report",
+      "digest": "e82cf453494fde7aa1a98b91e64bb759867f6519bad878e23356984db39fa3fa",
+      "content": {
+        "body": "investigation report m0:f1 m1:f1",
+        "coverage": [
+          "README.md"
+        ],
+        "evidenceRefs": [
+          "README.md"
+        ]
+      },
+      "stageId": "synthesize"
+    }
+  ],
+  "checkRecords": [],
+  "reviews": [],
+  "rejectedReviewAttempts": [],
+  "approvals": [],
+  "repairs": 0,
+  "maxRepairs": 3,
+  "delegations": 3,
+  "maxDelegations": 16,
+  "createdAt": 1798082046885,
+  "updatedAt": 1798082047797,
+  "terminal": {
+    "snapshotDigest": "cb65dd3d7d48a9391beee4ae8e768748c84e104bcbdae978c2b721e9cf9b3a76",
+    "changedPaths": [],
+    "completedAt": 1798082047794
+  }
+}

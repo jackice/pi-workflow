@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-24T03:14:22.882Z",
+  "environment": {
+    "workflowBundleSha256": "5258ec84ff9524c11b4b22420102693b0157c827382642e29a3c8f78bd37475c",
+    "subagentsCommit": "906c45d059940a3b4e9b4f23b46075860a6ac87f",
+    "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624"
+  },
+  "checks": {
+    "runCompleted": true,
+    "approvals": true,
+    "worktreeIsolated": true,
+    "originClean": true,
+    "childWritesInWorktree": true,
+    "checksRecorded": true,
+    "reviewsAtLeast4": true
+  },
+  "allPassed": true,
+  "notifications": [
+    "next request will use feature (single-use)",
+    "risk selection: complex",
+    "approval spec-approve target=spec digest=5e6a665e353f606ed12f83fc7e50e19b6f5a764463fc10b039beb3f70a4962b7 bytes={\"summary\":\"design\",\"design\":\"design body\",\"acceptance\":[\"a\"],\"risks\":[]}",
+    "approval awaiting-approval: spec-approve run=de70d4bf-6a33-4de2-aaa3-02bef1d5ae10 status=running",
+    "approval plan-approve target=plan digest=9353dd27e26c2804944c833a9136cb46ae5c7574a9ade8a44964eefa040792ff bytes={\"tasks\":[{\"id\":\"t1\",\"title\":\"task1\",\"brief\":\"first task\",\"dependencies\":[],\"ownedPaths\":[\"README.md\"],\"acceptance\":[\"a\"],\"checkIds\":[\"task1\"]},{\"id\":\"t2\",\"title\":\"task2\",\"brief\":\"second task\",\"dependencies\":[\"t1\"],\"ownedPaths\":[\"README.md\"],\"acceptance\":[\"b\"],\"checkIds\":[\"task2\"]}]}",
+    "approval completed: plan-approve run=de70d4bf-6a33-4de2-aaa3-02bef1d5ae10 status=completed"
+  ],
+  "finalRun": {
+    "id": "de70d4bf-6a33-4de2-aaa3-02bef1d5ae10",
+    "status": "completed",
+    "cursor": {
+      "stageId": "done",
+      "step": "complete",
+      "round": 0,
+      "taskIndex": 0
+    },
+    "worktree": {
+      "path": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r4c-packed-1029-1798082055400/agent/subagents/runtime-v2/worktrees/0f59526c-4ce3-5c11-befe-f7fe75b26fa4",
+      "baseOid": "9604d1a35b8ee4076e0540990cf390db80c5755b"
+    },
+    "approvals": 2,
+    "checkRecords": [
+      {
+        "checkId": "task1",
+        "phase": "red",
+        "passed": true
+      },
+      {
+        "checkId": "task1",
+        "phase": "green",
+        "passed": true
+      },
+      {
+        "checkId": "task2",
+        "phase": "red",
+        "passed": true
+      },
+      {
+        "checkId": "task2",
+        "phase": "green",
+        "passed": true
+      },
+      {
+        "checkId": "integration",
+        "phase": "integration",
+        "passed": true
+      },
+      {
+        "checkId": "task1",
+        "phase": "green",
+        "passed": true
+      },
+      {
+        "checkId": "task2",
+        "phase": "green",
+        "passed": true
+      }
+    ],
+    "reviews": 5,
+    "artifacts": [
+      "requirements",
+      "spec",
+      "plan"
+    ]
+  },
+  "worktreeFiles": [
+    "integration.mjs",
+    "task1.mjs",
+    "task2.mjs"
+  ],
+  "originStatus": "",
+  "originHead": "9604d1a35b8ee4076e0540990cf390db80c5755b",
+  "baseHead": "9604d1a35b8ee4076e0540990cf390db80c5755b",
+  "stdoutTail": "rove-spec\",\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\n{\"type\":\"extension_ui_request\",\"id\":\"8efccc1e-f104-4116-985d-6db291673943\",\"method\":\"notify\",\"message\":\"approval plan-approve target=plan digest=9353dd27e26c2804944c833a9136cb46ae5c7574a9ade8a44964eefa040792ff bytes={\\\"tasks\\\":[{\\\"id\\\":\\\"t1\\\",\\\"title\\\":\\\"task1\\\",\\\"brief\\\":\\\"first task\\\",\\\"dependencies\\\":[],\\\"ownedPaths\\\":[\\\"README.md\\\"],\\\"acceptance\\\":[\\\"a\\\"],\\\"checkIds\\\":[\\\"task1\\\"]},{\\\"id\\\":\\\"t2\\\",\\\"title\\\":\\\"task2\\\",\\\"brief\\\":\\\"second task\\\",\\\"dependencies\\\":[\\\"t1\\\"],\\\"ownedPaths\\\":[\\\"README.md\\\"],\\\"acceptance\\\":[\\\"b\\\"],\\\"checkIds\\\":[\\\"task2\\\"]}]}\",\"notifyType\":\"info\"}\n{\"type\":\"extension_ui_request\",\"id\":\"f2073518-5702-4066-a950-430e77f391a3\",\"method\":\"notify\",\"message\":\"approval completed: plan-approve run=de70d4bf-6a33-4de2-aaa3-02bef1d5ae10 status=completed\",\"notifyType\":\"info\"}\n{\"id\":\"approve-plan\",\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\n",
+  "stderr": "Preparing worktree (detached HEAD 9604d1a)\n"
+}

@@ -1,18 +1,25 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-24T02:23:17.133Z",
+  "generatedAt": "2026-12-24T03:14:08.417Z",
+  "environment": {
+    "workflowBundleSha256": "5258ec84ff9524c11b4b22420102693b0157c827382642e29a3c8f78bd37475c",
+    "subagentsCommit": "906c45d059940a3b4e9b4f23b46075860a6ac87f",
+    "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624"
+  },
   "checks": {
     "workflowToolCalled": true,
     "runCompleted": true,
     "fanoutRecorded": true,
     "reportRecorded": true,
-    "noWrites": true
+    "originUnchanged": true,
+    "childRunsAtLeast3": true
   },
   "notifications": [
-    "next request will use investigation (single-use)"
+    "next request will use investigation (single-use)",
+    "risk selection: complex"
   ],
   "finalRun": {
-    "id": "e0d96f07-be1c-411c-9a16-0c7c982ce230",
+    "id": "5e54e53f-74fd-48f1-9b1a-0a6e80182ac9",
     "status": "completed",
     "artifacts": [
       "findings",
@@ -20,7 +27,7 @@
     ],
     "reviews": 0
   },
-  "stdoutTail": "\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":81,\"timestamp\":1798078996551},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":1940,\"cacheWrite\":80,\"totalTokens\":2022,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798078994339,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
-  "stderr": "",
+  "stdoutTail": "\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":67,\"timestamp\":1798082047805},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2114,\"cacheWrite\":82,\"totalTokens\":2198,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798082045214,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+  "stderr": "Preparing worktree (detached HEAD 41272ad)\n",
   "allPassed": true
 }

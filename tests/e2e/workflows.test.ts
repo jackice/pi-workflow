@@ -82,8 +82,8 @@ async function drive(engine: WorkflowEngine, run: ManagedRun, contentFor: (stage
 
 function mainContent(stage: any, _run: ManagedRun, planTasks?: unknown): unknown {
   if (stage.output.type === 'requirements') return { goal: 'goal', acceptance: ['acceptance'], scopeProposal: ['README.md'] };
-  if (stage.output.type === 'plan') return { tasks: planTasks ?? [{ id: 't1', title: 'task 1', brief: 'do task 1', checkIds: ['task1'] }] };
-  if (stage.output.type === 'report') return { body: 'report body', coverage: ['covered'], evidenceRefs: [] };
+  if (stage.output.type === 'plan') return { tasks: planTasks ?? [{ id: 't1', title: 'task 1', brief: 'do task 1', dependencies: [], ownedPaths: [], acceptance: ['a'], checkIds: ['task1'] }] };
+  if (stage.output.type === 'report') return { body: 'report body m0:f1 m1:f1', coverage: ['covered'], evidenceRefs: [] };
   if (stage.output.type === 'document') return { body: 'document body', coverage: [], evidenceRefs: [] };
   return {};
 }
@@ -132,7 +132,7 @@ test('[R4] Complex Feature: spec/plan review+approval, two-task serial SDD in ma
       if (stage.output.type === 'plan') return { tasks };
       return mainContent(stage, current, tasks);
     });
-    if (result.status !== 'completed') console.log('COMPLEX_DEBUG', result.status, result.blockReason, result.cursor, result.checkRecords.map(r=>({id:r.checkId,phase:r.phase,passed:r.passed,exit:r.evidence.exitCode,stderr:r.evidence.stderr})));
+    if (result.status !== 'completed') console.log('COMPLEX_DEBUG', result.status, result.blockReason, result.cursor, result.artifacts.map(a=>a.type), result.checks && Object.keys(result.checks));
     assert.equal(result.status, 'completed', result.blockReason);
     assert.equal(result.approvals.length, 2);
     assert.ok(result.reviews.length >= 4);
@@ -150,9 +150,10 @@ test('[R4] Investigation simple/standard/fanout Complex and Review dual-pass rea
       async run(input) {
         if (input.task.startsWith('verify findings')) {
           const ids = input.task.replace('verify findings ', '').split(',').map((item) => item.trim()).filter(Boolean);
-          return { content: { verified: ids } };
+          return { content: { results: ids.map((globalId) => ({ globalId, status: 'confirmed' })) } };
         }
         if (input.output.type === 'findings') return { content: { findings: [{ id: 'f1', severity: 'low', message: 'finding' }] } };
+        if (input.stageId === 'synthesize') return { content: { body: 'investigation body m0:f1 m1:f1', coverage: ['scope'], evidenceRefs: ['README.md'] } };
         if (input.output.type === 'report') return { content: { body: 'investigation body', coverage: ['scope'], evidenceRefs: ['README.md'] } };
         return { content: { body: 'ok' } };
       },
@@ -186,7 +187,7 @@ test('[R4] Writing response variants complete without project-file stages', asyn
 test('[R4] approval blocks progress until explicit approve and reset plan/scope data cannot bypass', async () => {
   const f = projectFixture({ task1: scriptCheck('task1', 'red-green', 'task1 adds') });
   try {
-    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run(input) { return { content: input.output.type === 'spec' ? { summary: 's', design: 'd', acceptance: ['a'], risks: [] } : { tasks: [{ id: 't1', title: 't1', brief: 't1', checkIds: ['task1'] }] } }; } } });
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run(input) { return { content: input.output.type === 'spec' ? { summary: 's', design: 'd', acceptance: ['a'], risks: [] } : { tasks: [{ id: 't1', title: 't1', brief: 't1', dependencies: [], ownedPaths: [], acceptance: ['a'], checkIds: ['task1'] }] } }; } } });
     const run = engine.create({ sessionId: 's1', goal: 'approval', loaded: { id: 'feature', definition: definitionOf('feature') }, risk: 'complex', root: f.project, allowedPaths: ['test/**'] });
     let result = await engine.advance(run);
     result = await engine.submit(result.run, { content: { goal: 'approval', acceptance: ['a'], scopeProposal: [] } });
@@ -208,7 +209,8 @@ test('[R4] bug-fix, refactoring, and performance default variants compile and ru
   try {
     const agentPort: AgentPort = {
       async run(input) {
-        if (input.output.type === 'plan') return { content: { tasks: [{ id: 't1', title: 't1', brief: 't1', checkIds: ['unit'] }] } };
+        if (input.output.type === 'spec') return { content: { summary: 's', design: 'd', acceptance: ['a'], risks: [] } };
+        if (input.output.type === 'plan') return { content: { tasks: [{ id: 't1', title: 't1', brief: 't1', dependencies: [], ownedPaths: [], acceptance: ['a'], checkIds: ['unit'] }] } };
         for (const taskId of ['t1']) {
           if (input.task.includes(`[${taskId}] write failing test`)) {
             mkdirSync(path.join(input.run.root, 'test'), { recursive: true });
@@ -240,7 +242,7 @@ test('[R4] bug-fix, refactoring, and performance default variants compile and ru
             return undefined;
           }
           if (stage.output.type === 'requirements') return { goal: `${id} ${risk}`, acceptance: ['a'], scopeProposal: ['README.md'] };
-          if (stage.output.type === 'plan') return { tasks: [{ id: 't1', title: 't1', brief: 't1', checkIds: ['unit'] }] };
+          if (stage.output.type === 'plan') return { tasks: [{ id: 't1', title: 't1', brief: 't1', dependencies: [], ownedPaths: [], acceptance: ['a'], checkIds: ['unit'] }] };
           if (current.cursor.stageId === 'implement' && current.cursor.step === 'red') {
             mkdirSync(path.join(current.root, 'test'), { recursive: true });
             writeFileSync(path.join(current.root, 'test', 'unit.mjs'), tapScript('unit', 'calc adds', false));
@@ -296,7 +298,7 @@ test('[R4] Writing project-file branch executes inline save, verify and final re
   };
   const f = projectFixture(checks);
   try {
-    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run(input) { if (input.output.type === 'plan') return { content: { tasks: [{ id: 'docs', title: 'docs', brief: 'docs', checkIds: ['integration'] }] } }; return { content: { body: 'draft', coverage: [], evidenceRefs: [] } }; } } });
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run(input) { if (input.output.type === 'plan') return { content: { tasks: [{ id: 'docs', title: 'docs', brief: 'docs', dependencies: [], ownedPaths: [], acceptance: ['a'], checkIds: ['integration'] }] } }; return { content: { body: 'draft', coverage: [], evidenceRefs: [] } }; } } });
     const run = engine.create({ sessionId: 's1', goal: 'save doc', loaded: { id: 'writing', definition: definitionOf('writing') }, risk: 'simple', root: f.project, allowedPaths: ['README.md', 'docs/**', 'test/**'], target: 'project-file' });
     const result = await drive(engine, run, (stage, current) => {
       if (stage?.output?.type === 'document') return { body: 'document body', coverage: ['README.md'], evidenceRefs: ['README.md'] };
@@ -332,12 +334,12 @@ test('[R4] fanout verifier coverage and duplicate/conflict negatives block compl
       const result = await drive(engine, run, (stage, current) => mainContent(stage, current));
       return result;
     };
-    const missingCoverage = await runWith({ verified: ['m0:f1'] }, () => ({ findings: [{ id: 'f1', severity: 'low', message: 'x' }] }));
+    const missingCoverage = await runWith({ results: [{ globalId: 'm0:f1', status: 'confirmed' }] }, () => ({ findings: [{ id: 'f1', severity: 'low', message: 'x' }] }));
     assert.equal(missingCoverage.status, 'blocked');
     assert.match(missingCoverage.blockReason ?? '', /FANOUT_COVERAGE_INVALID|REPAIR_LIMIT/u);
-    const duplicate = await runWith({ verified: [] }, (index) => ({ findings: [{ id: index === 0 ? 'f1' : 'f1', severity: 'low', message: 'x' }] }));
+    const duplicate = await runWith({ results: [] }, () => ({ findings: [{ id: 'f1', severity: 'low', message: 'x' }, { id: 'f1', severity: 'low', message: 'y' }] }));
     assert.notEqual(duplicate.status, 'completed');
-    const invalid = await runWith({ verified: [] }, () => ({ findings: [{ severity: 'low' }] }));
+    const invalid = await runWith({ results: [] }, () => ({ findings: [{ severity: 'low' }] }));
     assert.notEqual(invalid.status, 'completed');
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
@@ -357,5 +359,92 @@ test('[R4] approval target and plan task negatives are durable', async () => {
     // Plan agent returns tasks: [] -> storeArtifact parsePlanTasks rejects and durably blocks.
     const next = await engine.approve(approved.run, 'plan-approve');
     assert.notEqual(next.action, 'completed');
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[R4] review FAIL report delivers truthfully, document not_applicable accepted, malformed artifacts and dependency errors block', async () => {
+  const f = projectFixture({ unit: scriptCheck('unit', 'red-green', 'unit adds'), integration: scriptCheck('integration', 'integration', 'integration adds') });
+  try {
+    const failReviewer: ReviewerPort = {
+      async review(input) {
+        return { raw: { version: 1, verdict: 'fail', dimensions: { spec: 'fail', quality: 'fail' }, summary: 'fail', findings: [{ severity: 'high', message: 'bad' }], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `fail-${Date.now()}-${Math.random()}` }, fresh: true };
+      },
+    };
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: failReviewer, agentPort: { async run() { return { content: { body: 'primary', coverage: [], evidenceRefs: [] } }; } } });
+    const run = engine.create({ sessionId: 's1', goal: 'review fail', loaded: { id: 'review', definition: definitionOf('review') }, risk: 'standard', root: f.project, allowedPaths: ['README.md'] });
+    const result = await drive(engine, run, (stage, current) => mainContent(stage, current));
+    assert.equal(result.status, 'completed', result.blockReason);
+    assert.ok(result.reviews.some((entry) => entry.report.verdict === 'fail'));
+
+    const docReviewer: ReviewerPort = {
+      async review(input) {
+        return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'not_applicable' }, summary: 'doc ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'd', attemptId: `doc-${Date.now()}-${Math.random()}` }, fresh: true };
+      },
+    };
+    const docEngine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: docReviewer, agentPort: { async run() { return { content: { body: 'draft', coverage: [], evidenceRefs: [] } }; } } });
+    const docRun = docEngine.create({ sessionId: 's1', goal: 'doc', loaded: { id: 'writing', definition: definitionOf('writing') }, risk: 'complex', root: f.project, allowedPaths: ['README.md'], target: 'response' });
+    const docResult = await drive(docEngine, docRun, (stage, current) => mainContent(stage, current));
+    assert.equal(docResult.status, 'completed', docResult.blockReason);
+
+    const badEngine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run() { return { content: { summary: 'only-summary' } }; } } });
+    const badRun = badEngine.create({ sessionId: 's1', goal: 'bad', loaded: { id: 'feature', definition: definitionOf('feature') }, risk: 'complex', root: f.project, allowedPaths: ['README.md', 'test/**'] });
+    let res = await badEngine.advance(badRun);
+    res = await badEngine.submit(res.run, { content: { goal: 'bad', acceptance: ['a'], scopeProposal: [] } });
+    assert.equal(res.action, 'blocked', JSON.stringify(res));
+    assert.match(res.run.blockReason ?? '', /INVALID_ARTIFACT:spec shape/u);
+
+    const depEngine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run(input) { return { content: input.output.type === 'spec' ? { summary: 's', design: 'd', acceptance: ['a'], risks: [] } : { tasks: [{ id: 't1', title: 't1', brief: 't1', dependencies: ['missing'], ownedPaths: [], acceptance: [], checkIds: ['integration'] }] } }; } } });
+    const depRun = depEngine.create({ sessionId: 's1', goal: 'dep', loaded: { id: 'feature', definition: definitionOf('feature') }, risk: 'complex', root: f.project, allowedPaths: ['README.md', 'test/**'] });
+    let depRes = await depEngine.advance(depRun);
+    depRes = await depEngine.submit(depRes.run, { content: { goal: 'dep', acceptance: ['a'], scopeProposal: [] } });
+    assert.equal(depRes.action, 'awaiting-approval');
+    depRes = await depEngine.approve(depRes.run, 'spec-approve');
+    assert.equal(depRes.action, 'blocked', JSON.stringify(depRes));
+    assert.match(depRes.run.blockReason ?? '', /TASK_DEPENDENCY_INVALID/u);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[R4] review output artifacts and stage inputs are persisted and available; approval reject returns to producer', async () => {
+  const f = projectFixture({ unit: scriptCheck('unit', 'red-green', 'unit adds'), integration: scriptCheck('integration', 'integration', 'integration adds') });
+  try {
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run() { return { content: { body: 'draft', coverage: [], evidenceRefs: [] } }; } } });
+    const run = engine.create({ sessionId: 's1', goal: 'review artifacts', loaded: { id: 'review', definition: definitionOf('review') }, risk: 'simple', root: f.project, allowedPaths: ['README.md'] });
+    const first = await engine.advance(run);
+    assert.equal(first.action, 'awaiting-submit');
+    const reportStage = first.run.stages.find((entry) => entry.kind === 'agent' && entry.agent === 'main');
+    assert.ok(reportStage && reportStage.kind === 'agent' && reportStage.agent === 'main');
+    assert.match(first.prompt ?? '', /INPUTS:/u);
+    const result = await engine.submit(first.run, { content: { body: 'report body', coverage: ['c'], evidenceRefs: [] } });
+    assert.equal(result.action, 'completed', result.reason);
+    assert.ok(result.run.artifacts.some((artifact) => artifact.type === 'review'));
+
+    const approval = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run(input) { return { content: input.output.type === 'spec' ? { summary: 's', design: 'd', acceptance: ['a'], risks: [] } : { tasks: [{ id: 't1', title: 't1', brief: 't1', dependencies: [], ownedPaths: [], acceptance: ['a'], checkIds: ['unit'] }] } }; } } });
+    const arun = approval.create({ sessionId: 's1', goal: 'reject', loaded: { id: 'feature', definition: definitionOf('feature') }, risk: 'complex', root: f.project, allowedPaths: ['README.md', 'test/**'] });
+    let step = await approval.advance(arun);
+    step = await approval.submit(step.run, { content: { goal: 'reject', acceptance: ['a'], scopeProposal: [] } });
+    assert.equal(step.action, 'awaiting-approval');
+    const rejected = await approval.reject(step.run, 'spec-approve');
+    assert.equal(rejected.action, 'awaiting-submit');
+    assert.equal(rejected.run.cursor.stageId, 'spec');
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[R4] fanout report must retain confirmed finding IDs', async () => {
+  const f = projectFixture({ integration: scriptCheck('integration', 'integration', 'integration adds') });
+  try {
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: {
+      async run(input) {
+        if (input.task.startsWith('verify findings')) {
+          const ids = input.task.replace('verify findings ', '').split(',').map((item) => item.trim()).filter(Boolean);
+          return { content: { results: ids.map((globalId) => ({ globalId, status: 'confirmed' })) } };
+        }
+        return { content: { findings: [{ id: 'f1', severity: 'low', message: 'finding' }] } };
+      },
+    } });
+    const run = engine.create({ sessionId: 's1', goal: 'retain', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'complex', root: f.project, allowedPaths: ['README.md'] });
+    let res = await engine.advance(run);
+    res = await engine.submit(res.run, { content: { body: 'report without ids', coverage: [], evidenceRefs: [] } });
+    assert.equal(res.action, 'blocked');
+    assert.match(res.run.blockReason ?? '', /FINDING_RETENTION_MISSING/u);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });

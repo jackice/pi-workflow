@@ -6,32 +6,38 @@
   "stage": "R4",
   "checks": {
     "workflowTests": {
-      "total": 47,
-      "pass": 47,
+      "total": 50,
+      "pass": 50,
       "fail": 0
     },
     "typecheck": "pass",
     "build": "pass",
-    "packedInvestigation": "5/5"
+    "packedInvestigation": "6/6",
+    "packedComplex": "7/7",
+    "piSubagentsTests": {
+      "total": 595,
+      "pass": 595,
+      "fail": 0
+    }
   },
   "gaps": [
-    "packed R4 provider matrix",
-    "serial-sdd runtime managed workspace write delegation",
-    "approval drift invalidation",
+    "packed matrix remaining workflows/risk variants",
+    "approval mutation negative test",
+    "host custom write-role/project-file packed",
     "real model R6"
   ],
   "evidence": [
     {
       "path": "README.md",
-      "sha256": "52b0cb3303657ce4df90bcd39315eeeadefc8fc27461b7e8eca46b9795ffd10e"
+      "sha256": "47b5fe809456dec62b09eaf3c483e0347d5f9c42951f3ed328fece2efed20f92"
     },
     {
       "path": "review-handoff.md",
-      "sha256": "ff0612badd49cd7724ad6cd52869a149224a48c359f030bc3ee5e343fd24c3d6"
+      "sha256": "53fe3eff8ca7491767e7ffb5657343ae09b43c76e9e19e95d4d01ea69a2dba57"
     },
     {
       "path": "workflow-tests.txt",
-      "sha256": "4a273e07000ef4a694e85894736ae4bfcfdb4516a5a1c87968b8f757dd830821"
+      "sha256": "a1b98228903e83c96a4028f86d4d653ebd472050e2a9e3084737121529ba1f08"
     },
     {
       "path": "workflow-tests.exit",
@@ -47,15 +53,23 @@
     },
     {
       "path": "build.txt",
-      "sha256": "9f4677a83cad6de6b2d160b3091ab299794e03fb5eed16c93ed5124c310ce203"
+      "sha256": "9ec98d9c1149065d88fc9e5dcf156ee62a7821465ed42ed34218c1725abde0d3"
     },
     {
       "path": "build.exit",
       "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
     },
     {
+      "path": "pi-subagents-full-tests.txt",
+      "sha256": "9757185efe5fcfac180ec824cf86b9a5a8726425b7fa4c5eb54559f08a97ba74"
+    },
+    {
+      "path": "pi-subagents-full-tests.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
       "path": "packed-investigation-run.txt",
-      "sha256": "e03e4e5acd4dc75f3d991450448eb13ea59311151c96e6d3cb9c5559d9ed9354"
+      "sha256": "a43bbdc0b6981147d98cd2217809e1fe7ac822f2472058e696f61fa9e0831df1"
     },
     {
       "path": "packed-investigation.exit",
@@ -63,24 +77,64 @@
     },
     {
       "path": "packed-investigation-result.json",
-      "sha256": "e03e4e5acd4dc75f3d991450448eb13ea59311151c96e6d3cb9c5559d9ed9354"
+      "sha256": "a43bbdc0b6981147d98cd2217809e1fe7ac822f2472058e696f61fa9e0831df1"
     },
     {
       "path": "probes/packed-investigation/result.json",
-      "sha256": "e03e4e5acd4dc75f3d991450448eb13ea59311151c96e6d3cb9c5559d9ed9354"
+      "sha256": "a43bbdc0b6981147d98cd2217809e1fe7ac822f2472058e696f61fa9e0831df1"
     },
     {
       "path": "probes/packed-investigation/stdout.txt",
-      "sha256": "992e725718d88bc7b673492e34ddb0927b2dac35ee868a0ebbdbb228a4b9da3b"
+      "sha256": "eaff48b0b58f29e5a9915d297fbea2f4b8750a9796ab93006d191c26e33f8d1d"
     },
     {
       "path": "probes/packed-investigation/events.jsonl",
-      "sha256": "5a11b0637c0372949b9731f090f689ebc361c772124e9abb4d67f0c848bdd00a"
+      "sha256": "7405b7e84d31b605d541d3eb7e16be23d5d74f646b4b805c59260ca62ea4a2eb"
     },
     {
       "path": "probes/packed-investigation/driver-result.json",
       "sha256": "733548f4f4c7d90ae7a99bcd5de060dca76c498195555784851565d4cade14c5"
+    },
+    {
+      "path": "packed-complex-run.txt",
+      "sha256": "f365aaf27054831617801e0486505f168a1149ad40f82b8c5ac73e58a7d90127"
+    },
+    {
+      "path": "packed-complex.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "packed-complex-result.json",
+      "sha256": "f365aaf27054831617801e0486505f168a1149ad40f82b8c5ac73e58a7d90127"
+    },
+    {
+      "path": "probes/packed-complex/result.json",
+      "sha256": "f365aaf27054831617801e0486505f168a1149ad40f82b8c5ac73e58a7d90127"
+    },
+    {
+      "path": "probes/packed-complex/driver-result.json",
+      "sha256": "c90f3579b1c30a7682ce8a8bacb0a90efb084e1cf8b114c2881d4f3e426e33c7"
+    },
+    {
+      "path": "probes/packed-complex/events.jsonl",
+      "sha256": "15900dd32a9e615002c9e4ec3fa32e371540e4767023b019ee7f1b4154d246a4"
+    },
+    {
+      "path": "probes/packed-complex/stdout.txt",
+      "sha256": "9f9b152ec34cd3515413c8cf48dad1513d90c1b38c560015929c9c2bf98f524f"
+    },
+    {
+      "path": "probes/packed-complex/state.json",
+      "sha256": "a768e7f66e1d2825829cba8d9418bfc102b0d1e4976bf2bac513af74cf759343"
+    },
+    {
+      "path": "probes/packed-complex/workspace-debug.jsonl",
+      "sha256": "6eadfcb621c63cfe0c00bc98ae2bf1de7b7bf91da3dbdb1a4ae0b6b240214f29"
     }
   ],
-  "commit": "33ec59997cbccc396dde7e09501fb61e820c50e4"
+  "commit": "33ec59997cbccc396dde7e09501fb61e820c50e4",
+  "commits": {
+    "piWorkflow": "pending",
+    "piSubagents": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d"
+  }
 }

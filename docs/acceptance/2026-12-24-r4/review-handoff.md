@@ -4,5 +4,5 @@
 **Scope**: `src/workflow/engine.ts`, `src/workflow/host.ts`, `tests/e2e/workflows.test.ts`, `tests/e2e/simple.test.ts`, R4 evidence.
 **Plan**: dotfiles/docs/pi-workflow/pi-workflow-v3.0-design-implementation-plan.md §12 R4.
 **Implementation summary**: generic stage dispatcher (agent/approval/task-loop/verify/review/fanout/complete), serial-sdd with plan tasks + per-task checks + git worktree, approvals, readonly/writing/review/investigation matrix, custom workflow test; host approve command.
-**Evidence**: workflow-tests.txt 47/47, typecheck/build + .exit, packed-investigation-run.txt + result (5/5), raw probes artifact hashes in summary.
-**Explicit gaps**: serial-sdd runtime managed workspace write delegation not wired; packed provider matrix for all variants/Complex not built (only Simple + Investigation Complex packed); approval drift invalidation limited; real model R6.
+**Evidence**: workflow-tests.txt 50/50, typecheck/build + .exit, packed-investigation (6/6), packed-complex (7/7), raw probe results/states/logs hashed.
+**Explicit gaps**: packed provider matrix for remaining workflows/risk variants not built (Feature Simple/Complex + Investigation Complex packed); approval-mutation dedicated test pending; host custom write-role/project-file packed pending; real model R6.
