@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 import { Journal } from './journal.ts';
 import { readCheckDefinitions, type CheckDefinition } from './check.ts';
 import { runCheck, type CheckRunEvidence } from './check-runner.ts';
 import { greenPassed, redAssertionObserved } from './check-report.ts';
-import { captureGitBaseline, validateScope, type GitBaseline } from './scope.ts';
+import { captureGitBaseline, committedChangedPaths, validateScope, type GitBaseline } from './scope.ts';
 import { parseReviewReport, type ReviewReport } from './review-schema.ts';
 import { compileVariant, digestWorkflowDefinition, type ManagedDefinition, type Risk, type WorkflowStage } from './schema.ts';
 
@@ -26,6 +26,7 @@ export interface CheckRecord {
   readonly phase: 'red' | 'green' | 'integration';
   readonly stageId: string;
   readonly evidence: CheckRunEvidence;
+  readonly passed: boolean;
 }
 
 export interface ReviewRecord {
@@ -58,6 +59,8 @@ export interface ManagedRun {
   reviews: ReviewRecord[];
   repairs: number;
   maxRepairs: number;
+  delegations: number;
+  maxDelegations: number;
   blockReason?: string;
   createdAt: number;
   updatedAt: number;
@@ -161,7 +164,9 @@ export class WorkflowEngine {
       checkRecords: [],
       reviews: [],
       repairs: 0,
-      maxRepairs: input.maxRepairs ?? 3,
+      maxRepairs: Math.min(input.maxRepairs ?? compiled.variant.budget?.maxRepairRounds ?? 3, 10),
+      delegations: 0,
+      maxDelegations: Math.min(compiled.variant.budget?.maxDelegations ?? 16, 64),
       createdAt: now,
       updatedAt: now,
     };
@@ -196,6 +201,13 @@ export class WorkflowEngine {
     return Object.values(run.checks).flatMap((check) => check.report === undefined ? [] : [check.report.path]);
   }
 
+  private currentChangedPaths(run: ManagedRun): string[] {
+    const after = captureGitBaseline(run.root);
+    const reportFiles = this.reportPaths(run);
+    const committed = run.base.head === null ? [] : committedChangedPaths(run.root, run.base.head);
+    return [...new Set([...run.base.changedPaths, ...after.changedPaths, ...committed])].filter((entry) => !reportFiles.includes(entry)).sort();
+  }
+
   private async runChecks(run: ManagedRun, phase: 'red' | 'green' | 'integration', stageId: string): Promise<{ ok: boolean; reason?: string }> {
     const checks = phase === 'red'
       ? this.checkOf(run, 'red-green')
@@ -204,54 +216,67 @@ export class WorkflowEngine {
         : this.checkOf(run, 'integration');
     if (checks.length === 0) return { ok: false, reason: `CHECK_MISSING:${phase}` };
     for (const check of checks) {
-      const evidence = await runCheck({ definition: check, root: run.root });
-      const record: CheckRecord = { id: randomUUID(), checkId: check.id, phase, stageId, evidence };
+      let evidence: CheckRunEvidence;
+      try {
+        evidence = await runCheck({ definition: check, root: run.root });
+      } catch (error) {
+        return { ok: false, reason: `CHECK_EXECUTION_ERROR:${error instanceof Error ? error.message : String(error)}` };
+      }
+      const passed = phase === 'red' ? redAssertionObserved(evidence, check) : greenPassed(evidence, check);
+      const record: CheckRecord = { id: randomUUID(), checkId: check.id, phase, stageId, evidence, passed };
       run.checkRecords.push(record);
       run.updatedAt = Date.now();
-      this.persist(run, { type: 'CHECK_RECORDED', runId: run.id, checkId: check.id, phase, evidenceId: record.id, exitCode: evidence.exitCode, cleanup: evidence.cleanup, timedOut: evidence.timedOut });
-      if (phase === 'red') {
-        if (!redAssertionObserved(evidence, check)) return { ok: false, reason: 'RED_ASSERTION_NOT_OBSERVED' };
-      } else if (!greenPassed(evidence, check)) {
-        return { ok: false, reason: `GREEN_NOT_PASSED:${check.id}` };
-      }
+      this.persist(run, { type: 'CHECK_RECORDED', runId: run.id, checkId: check.id, phase, evidenceId: record.id, exitCode: evidence.exitCode, cleanup: evidence.cleanup, timedOut: evidence.timedOut, passed });
+      if (!passed) return { ok: false, reason: phase === 'red' ? 'RED_ASSERTION_NOT_OBSERVED' : `GREEN_NOT_PASSED:${check.id}` };
     }
     return { ok: true };
   }
 
   private async runReview(run: ManagedRun, stageId: string, target: string): Promise<{ ok: boolean; reason?: string }> {
     if (this.reviewer === undefined) return { ok: false, reason: 'REVIEWER_UNAVAILABLE' };
+    if (run.delegations >= run.maxDelegations) return { ok: false, reason: 'DELEGATION_BUDGET_EXHAUSTED' };
+    run.delegations += 1;
     const after = captureGitBaseline(run.root);
-    const reportFiles = this.reportPaths(run);
-    const changedPaths = [...new Set([...run.base.changedPaths, ...after.changedPaths])].filter((entry) => !reportFiles.includes(entry)).sort();
+    const changedPaths = this.currentChangedPaths(run);
     const scope = validateScope({ allowedPaths: run.allowedPaths, changedPaths });
     if (!scope.ok) return { ok: false, reason: `SCOPE_VIOLATION:${scope.outOfScope.join(',')}` };
     const packageDigest = after.digest;
-    const result = await this.reviewer.review({ run, stageId, target, packageDigest, changedPaths });
+    let result: ReviewerResult;
+    try {
+      result = await this.reviewer.review({ run, stageId, target, packageDigest, changedPaths });
+    } catch (error) {
+      return { ok: false, reason: `REVIEWER_ERROR:${error instanceof Error ? error.message : String(error)}` };
+    }
     let report: ReviewReport;
     try {
       report = parseReviewReport(result.raw, { kind: 'code' });
     } catch (error) {
       return { ok: false, reason: `REVIEW_SCHEMA_INVALID:${error instanceof Error ? error.message : String(error)}` };
     }
+    if (run.reviews.some((entry) => entry.attempt.runId === result.attempt.runId && entry.attempt.attemptId === result.attempt.attemptId)) {
+      return { ok: false, reason: 'REVIEW_ATTEMPT_REUSED' };
+    }
+    if (report.reviewedPackageDigest !== packageDigest) return { ok: false, reason: 'REVIEW_PACKAGE_DIGEST_MISMATCH' };
+    const afterReview = captureGitBaseline(run.root);
+    if (afterReview.digest !== packageDigest) return { ok: false, reason: 'REVIEW_SNAPSHOT_DRIFT' };
     const record: ReviewRecord = {
       id: randomUUID(), stageId,
       attempt: result.attempt,
       fresh: result.fresh,
-      packageDigest: result.packageDigest ?? packageDigest,
+      packageDigest,
       report,
     };
     run.reviews.push(record);
     run.updatedAt = Date.now();
-    this.persist(run, { type: 'REVIEW_RECORDED', runId: run.id, stageId, reviewId: record.id, verdict: report.verdict, attempt: result.attempt, fresh: result.fresh, packageDigest: record.packageDigest });
+    this.persist(run, { type: 'REVIEW_RECORDED', runId: run.id, stageId, reviewId: record.id, verdict: report.verdict, attempt: result.attempt, fresh: result.fresh, packageDigest });
     if (!result.fresh) return { ok: false, reason: 'REVIEW_NOT_FRESH' };
-    if (result.packageDigest !== undefined && result.packageDigest !== packageDigest) return { ok: false, reason: 'REVIEW_PACKAGE_DRIFT' };
     if (report.verdict !== 'pass') return { ok: false, reason: `REVIEW_${report.verdict.toUpperCase()}` };
     if (report.dimensions.spec !== 'pass' || report.dimensions.quality !== 'pass') return { ok: false, reason: 'REVIEW_DIMENSIONS_FAILED' };
     if (report.findings.some((finding) => finding.severity === 'critical' || finding.severity === 'high')) return { ok: false, reason: 'REVIEW_HIGH_FINDING' };
     return { ok: true };
   }
 
-  private repairOrBlock(run: ManagedRun, reason: string): EngineResult {
+  private repairOrBlock(run: ManagedRun, reason: string, step: 'red' | 'green' = 'green'): EngineResult {
     run.repairs += 1;
     if (run.repairs > run.maxRepairs) {
       run.status = 'blocked';
@@ -261,7 +286,7 @@ export class WorkflowEngine {
     }
     run.status = 'repairing';
     const taskLoop = run.stages.find((stage) => stage.kind === 'task-loop');
-    if (taskLoop !== undefined) run.cursor = { stageId: taskLoop.id, step: 'green', round: run.cursor.round + 1 };
+    if (taskLoop !== undefined) run.cursor = { stageId: taskLoop.id, step, round: run.cursor.round + 1 };
     this.persist(run, { type: 'REPAIRING', runId: run.id, reason, step: run.cursor.step, round: run.cursor.round });
     return { run, action: 'awaiting-submit', reason, prompt: `repair required: ${reason}` };
   }
@@ -303,21 +328,37 @@ export class WorkflowEngine {
           continue;
         }
         if (stage.kind === 'complete') {
-          const after = captureGitBaseline(run.root);
-          const reportFiles = this.reportPaths(run);
-          const changedPaths = [...new Set([...run.base.changedPaths, ...after.changedPaths])].filter((entry) => !reportFiles.includes(entry)).sort();
-          const scope = validateScope({ allowedPaths: run.allowedPaths, changedPaths });
-          if (!scope.ok) return this.repairOrBlock(run, `SCOPE_VIOLATION:${scope.outOfScope.join(',')}`);
-          if (run.checkRecords.filter((record) => record.phase === 'green').length === 0) return this.repairOrBlock(run, 'GREEN_CHECK_MISSING');
-          if (run.checkRecords.filter((record) => record.phase === 'integration').length === 0) return this.repairOrBlock(run, 'INTEGRATION_CHECK_MISSING');
-          if (run.reviews.length === 0) return this.repairOrBlock(run, 'REVIEW_MISSING');
-          run.status = 'finalizing';
-          run.cursor = { ...run.cursor, step: 'complete' };
-          this.persist(run, { type: 'BEGIN_FINALIZE', runId: run.id, snapshotDigest: after.digest });
-          run.status = 'completed';
-          run.terminal = { snapshotDigest: after.digest, changedPaths, completedAt: Date.now() };
-          this.persist(run, { type: 'FINALIZE_RECEIPT', runId: run.id, snapshotDigest: after.digest, changedPaths });
-          return { run, action: 'completed' };
+          const lockPath = path.join(this.runDir(run.id), 'finalize.lock');
+          mkdirSync(this.runDir(run.id), { recursive: true, mode: 0o700 });
+          let lockFd: number;
+          try {
+            lockFd = openSync(lockPath, 'wx', 0o600);
+          } catch {
+            run.status = 'blocked';
+            run.blockReason = 'FINALIZE_LEASE_BUSY';
+            this.persist(run, { type: 'BLOCKED', runId: run.id, reason: run.blockReason });
+            return { run, action: 'blocked', reason: run.blockReason };
+          }
+          try {
+            const after = captureGitBaseline(run.root);
+            const changedPaths = this.currentChangedPaths(run);
+            const scope = validateScope({ allowedPaths: run.allowedPaths, changedPaths });
+            if (!scope.ok) return this.repairOrBlock(run, `SCOPE_VIOLATION:${scope.outOfScope.join(',')}`);
+            if (!run.checkRecords.some((record) => record.phase === 'red' && record.passed)) return this.repairOrBlock(run, 'RED_CHECK_MISSING');
+            if (!run.checkRecords.some((record) => record.phase === 'green' && record.passed)) return this.repairOrBlock(run, 'GREEN_CHECK_MISSING');
+            if (!run.checkRecords.some((record) => record.phase === 'integration' && record.passed)) return this.repairOrBlock(run, 'INTEGRATION_CHECK_MISSING');
+            if (!run.reviews.some((entry) => entry.report.verdict === 'pass' && entry.fresh)) return this.repairOrBlock(run, 'REVIEW_MISSING');
+            run.status = 'finalizing';
+            run.cursor = { ...run.cursor, step: 'complete' };
+            this.persist(run, { type: 'BEGIN_FINALIZE', runId: run.id, snapshotDigest: after.digest });
+            run.status = 'completed';
+            run.terminal = { snapshotDigest: after.digest, changedPaths, completedAt: Date.now() };
+            this.persist(run, { type: 'FINALIZE_RECEIPT', runId: run.id, snapshotDigest: after.digest, changedPaths });
+            return { run, action: 'completed' };
+          } finally {
+            try { closeSync(lockFd); } catch { /* ignore */ }
+            try { unlinkSync(lockPath); } catch { /* ignore */ }
+          }
         }
         return { run, action: 'blocked', reason: `UNKNOWN_STAGE:${stage.kind}` };
       }
@@ -330,9 +371,9 @@ export class WorkflowEngine {
     if (run.status === 'blocked' || run.status === 'completed') return { run, action: run.status === 'completed' ? 'completed' : 'blocked', ...(run.blockReason === undefined ? {} : { reason: run.blockReason }) };
     if (stage.kind === 'agent' && stage.agent === 'main') {
       const content = payload.content;
-      if (content === null || typeof content !== 'object' || Array.isArray(content)) return { run, action: 'blocked', reason: 'INVALID_ARTIFACT:object required' };
+      if (content === null || typeof content !== 'object' || Array.isArray(content)) { run.status = 'blocked'; run.blockReason = 'INVALID_ARTIFACT:object required'; this.persist(run, { type: 'BLOCKED', runId: run.id, reason: run.blockReason }); return { run, action: 'blocked', reason: run.blockReason }; }
       const value = content as Record<string, unknown>;
-      if (stage.output.type === 'requirements' && (!Array.isArray(value.acceptance) || value.acceptance.length === 0)) return { run, action: 'blocked', reason: 'INVALID_ARTIFACT:acceptance required' };
+      if (stage.output.type === 'requirements' && (!Array.isArray(value.acceptance) || value.acceptance.length === 0)) { run.status = 'blocked'; run.blockReason = 'INVALID_ARTIFACT:acceptance required'; this.persist(run, { type: 'BLOCKED', runId: run.id, reason: run.blockReason }); return { run, action: 'blocked', reason: run.blockReason }; }
       const digest = captureGitBaseline(run.root).digest;
       run.artifacts.push({ id: stage.output.id, type: stage.output.type, digest, content, stageId: stage.id });
       this.persist(run, { type: 'ARTIFACT', runId: run.id, stageId: stage.id, artifactId: stage.output.id, artifactType: stage.output.type, digest });
@@ -344,7 +385,7 @@ export class WorkflowEngine {
       if (run.cursor.step === 'red') {
         if (payload.phase !== 'red' && payload.phase !== undefined) return { run, action: 'awaiting-submit', reason: 'expected phase=red', prompt: 'write a failing test and submit phase=red' };
         const result = await this.runChecks(run, 'red', stage.id);
-        if (!result.ok) return this.repairOrBlock(run, result.reason ?? 'RED_FAILED');
+        if (!result.ok) return this.repairOrBlock(run, result.reason ?? 'RED_FAILED', 'red');
         run.cursor = { ...run.cursor, step: 'green' };
         this.persist(run, { type: 'STEP', runId: run.id, stageId: stage.id, step: 'green' });
         return { run, action: 'awaiting-submit', prompt: 'implement the fix and submit phase=green' };

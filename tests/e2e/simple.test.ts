@@ -42,11 +42,11 @@ function fixture(options: { reviewer?: 'pass' | 'fail-once' | 'none'; checks?: b
   assert.equal(definition.execution, 'managed');
   let calls = 0;
   const reviewer: ReviewerPort = {
-    async review() {
+    async review(input) {
       calls += 1;
       const fail = options.reviewer === 'fail-once' && calls === 1;
       return {
-        raw: { version: 1, verdict: fail ? 'fail' : 'pass', dimensions: { spec: fail ? 'fail' : 'pass', quality: fail ? 'fail' : 'pass' }, summary: fail ? 'needs repair' : 'ok', findings: fail ? [{ severity: 'high', message: 'broken calc' }] : [] },
+        raw: { version: 1, verdict: fail ? 'fail' : 'pass', dimensions: { spec: fail ? 'fail' : 'pass', quality: fail ? 'fail' : 'pass' }, summary: fail ? 'needs repair' : 'ok', findings: fail ? [{ severity: 'high', message: 'broken calc' }] : [], reviewedPackageDigest: input.packageDigest },
         attempt: { runId: 'review-run', attemptId: `review-${calls}` },
         fresh: true,
       };
@@ -101,22 +101,52 @@ test('[T07] review failure triggers bounded repair then fresh review completes',
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
 
-test('[T07] missing check manifest, missing reviewer, and scope violation cannot complete', async () => {
+test('[T07] Red not observed, missing reviewer, scope commit violation and repair limit cannot complete', async () => {
   const noChecks = fixture({ checks: false });
   try {
     assert.throws(() => noChecks.engine.create({ sessionId: 's1', goal: 'fix', loaded: { id: 'feature', definition: noChecks.definition as never }, risk: 'simple', root: noChecks.project, allowedPaths: ['calc.js'] }), /CHECK_MANIFEST_REQUIRED/u);
   } finally { rmSync(noChecks.root, { recursive: true, force: true }); }
+
+  const redNotObserved = fixture();
+  try {
+    const run = redNotObserved.engine.create({ sessionId: 's1', goal: 'fix', loaded: { id: 'feature', definition: redNotObserved.definition as never }, risk: 'simple', root: redNotObserved.project, allowedPaths: ['calc.js', 'test/**'], maxRepairs: 1 });
+    await redNotObserved.engine.advance(run);
+    await redNotObserved.engine.submit(run, { content: { goal: 'fix', acceptance: ['a'], scopeProposal: ['calc.js'] } });
+    writeFileSync(path.join(redNotObserved.project, 'calc.js'), 'export function add(a, b) { return a + b; }\n');
+    const firstRed = await redNotObserved.engine.submit(run, { phase: 'red' });
+    assert.notEqual(firstRed.action, 'completed');
+    assert.equal(firstRed.run.cursor.step, 'red');
+    const secondRed = await redNotObserved.engine.submit(firstRed.run, { phase: 'red' });
+    assert.equal(secondRed.action, 'blocked');
+    assert.match(secondRed.run.blockReason ?? '', /RED_ASSERTION_NOT_OBSERVED/u);
+  } finally { rmSync(redNotObserved.root, { recursive: true, force: true }); }
+
   const noReviewer = fixture({ reviewer: 'none' });
   try {
-    const run = noReviewer.engine.create({ sessionId: 's1', goal: 'fix', loaded: { id: 'feature', definition: noReviewer.definition as never }, risk: 'simple', root: noReviewer.project, allowedPaths: ['calc.js', 'test/**'] });
+    const run = noReviewer.engine.create({ sessionId: 's1', goal: 'fix', loaded: { id: 'feature', definition: noReviewer.definition as never }, risk: 'simple', root: noReviewer.project, allowedPaths: ['calc.js', 'test/**'], maxRepairs: 0 });
     await noReviewer.engine.advance(run);
     await noReviewer.engine.submit(run, { content: { goal: 'fix', acceptance: ['a'], scopeProposal: ['calc.js'] } });
     await noReviewer.engine.submit(run, { phase: 'red' });
     writeFileSync(path.join(noReviewer.project, 'calc.js'), 'export function add(a, b) { return a + b; }\n');
     const result = await noReviewer.engine.submit(run, { phase: 'green' });
-    assert.notEqual(result.action, 'completed');
-    assert.equal(result.run.status, 'repairing');
+    assert.equal(result.action, 'blocked');
+    assert.match(result.run.blockReason ?? '', /REVIEWER_UNAVAILABLE/u);
   } finally { rmSync(noReviewer.root, { recursive: true, force: true }); }
+
+  const scope = fixture();
+  try {
+    const run = scope.engine.create({ sessionId: 's1', goal: 'fix', loaded: { id: 'feature', definition: scope.definition as never }, risk: 'simple', root: scope.project, allowedPaths: ['calc.js', 'test/**'], maxRepairs: 0 });
+    await scope.engine.advance(run);
+    await scope.engine.submit(run, { content: { goal: 'fix', acceptance: ['a'], scopeProposal: ['calc.js'] } });
+    await scope.engine.submit(run, { phase: 'red' });
+    writeFileSync(path.join(scope.project, 'calc.js'), 'export function add(a, b) { return a + b; }\n');
+    writeFileSync(path.join(scope.project, 'outside.txt'), 'out of scope\n');
+    const git = (...args: string[]) => execFileSync('git', ['-C', scope.project, ...args], { encoding: 'utf8' });
+    git('add', 'outside.txt'); git('commit', '-q', '-m', 'out of scope');
+    const result = await scope.engine.submit(run, { phase: 'green' });
+    assert.equal(result.action, 'blocked');
+    assert.match(result.run.blockReason ?? '', /SCOPE_VIOLATION/u);
+  } finally { rmSync(scope.root, { recursive: true, force: true }); }
 });
 
 test('[T07/R3] host managed Simple flow: preauth G0, guarded writes, submit Red/Green, finalize', async () => {
@@ -124,8 +154,8 @@ test('[T07/R3] host managed Simple flow: preauth G0, guarded writes, submit Red/
   const h = makeTestHost({
     deps: {
       reviewer: {
-        async review() {
-          return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [] }, attempt: { runId: 'review-run', attemptId: `review-${Date.now()}` }, fresh: true };
+        async review(input) {
+          return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'review-run', attemptId: `review-${Date.now()}` }, fresh: true };
         },
       },
     },
@@ -162,4 +192,140 @@ test('[T07/R3] host managed Simple flow: preauth G0, guarded writes, submit Red/
   } finally {
     rmSync(path.dirname(agentDir), { recursive: true, force: true });
   }
+});
+
+test('[T07] review digest mismatch, snapshot mutation during review and attempt reuse block completion', async () => {
+  const base = fixture();
+  try {
+    let mode: 'mismatch' | 'mutate' | 'reuse' = 'mismatch';
+    let sameAttempt = 0;
+    const reviewer: ReviewerPort = {
+      async review(input) {
+        if (mode === 'mismatch') {
+          return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: 'f'.repeat(64) }, attempt: { runId: 'r', attemptId: `a-${++sameAttempt}` }, fresh: true };
+        }
+        if (mode === 'mutate') {
+          writeFileSync(path.join(base.project, 'calc.js'), 'export function add(a, b) { return a + b; }\n// mutated during review\n');
+          return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `a-${++sameAttempt}` }, fresh: true };
+        }
+        return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: 'same-attempt' }, fresh: true };
+      },
+    };
+    const engine = new WorkflowEngine({ agentDir: base.agentDir, reviewer });
+    const run = engine.create({ sessionId: 's1', goal: 'fix', loaded: { id: 'feature', definition: base.definition as never }, risk: 'simple', root: base.project, allowedPaths: ['calc.js', 'test/**'], maxRepairs: 0 });
+    await engine.advance(run);
+    await engine.submit(run, { content: { goal: 'fix', acceptance: ['a'], scopeProposal: ['calc.js'] } });
+    await engine.submit(run, { phase: 'red' });
+    writeFileSync(path.join(base.project, 'calc.js'), 'export function add(a, b) { return a + b; }\n');
+    const mismatch = await engine.submit(run, { phase: 'green' });
+    assert.equal(mismatch.action, 'blocked');
+    assert.match(mismatch.run.blockReason ?? '', /REVIEW_PACKAGE_DIGEST_MISMATCH/u);
+  } finally { rmSync(base.root, { recursive: true, force: true }); }
+
+  const mutation = fixture();
+  try {
+    let calls = 0;
+    const reviewer: ReviewerPort = {
+      async review(input) {
+        calls += 1;
+        writeFileSync(path.join(mutation.project, 'calc.js'), 'export function add(a, b) { return a + b; }\n// drift\n');
+        return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `m-${calls}` }, fresh: true };
+      },
+    };
+    const engine = new WorkflowEngine({ agentDir: mutation.agentDir, reviewer });
+    const run = engine.create({ sessionId: 's1', goal: 'fix', loaded: { id: 'feature', definition: mutation.definition as never }, risk: 'simple', root: mutation.project, allowedPaths: ['calc.js', 'test/**'], maxRepairs: 0 });
+    await engine.advance(run);
+    await engine.submit(run, { content: { goal: 'fix', acceptance: ['a'], scopeProposal: ['calc.js'] } });
+    await engine.submit(run, { phase: 'red' });
+    writeFileSync(path.join(mutation.project, 'calc.js'), 'export function add(a, b) { return a + b; }\n');
+    const result = await engine.submit(run, { phase: 'green' });
+    assert.equal(result.action, 'blocked');
+    assert.match(result.run.blockReason ?? '', /REVIEW_SNAPSHOT_DRIFT/u);
+  } finally { rmSync(mutation.root, { recursive: true, force: true }); }
+
+  const reuse = fixture();
+  try {
+    let calls = 0;
+    const reviewer: ReviewerPort = {
+      async review(input) {
+        calls += 1;
+        return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: 'same-attempt' }, fresh: true };
+      },
+    };
+    const engine = new WorkflowEngine({ agentDir: reuse.agentDir, reviewer });
+    const run = engine.create({ sessionId: 's1', goal: 'fix', loaded: { id: 'feature', definition: reuse.definition as never }, risk: 'simple', root: reuse.project, allowedPaths: ['calc.js', 'test/**'], maxRepairs: 0 });
+    await engine.advance(run);
+    await engine.submit(run, { content: { goal: 'fix', acceptance: ['a'], scopeProposal: ['calc.js'] } });
+    await engine.submit(run, { phase: 'red' });
+    writeFileSync(path.join(reuse.project, 'calc.js'), 'export function add(a, b) { return a + b; }\n');
+    const result = await engine.submit(run, { phase: 'green' });
+    assert.equal(result.action, 'blocked');
+    assert.match(result.run.blockReason ?? '', /REVIEW_ATTEMPT_REUSED/u);
+  } finally { rmSync(reuse.root, { recursive: true, force: true }); }
+});
+
+test('[T04/R3] Plan and off block workflow submit during active managed run', async () => {
+  const { makeTestHost } = await import('./host-helpers.ts');
+  const h = makeTestHost({ deps: { reviewer: { async review(input) { return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `p-${Date.now()}` }, fresh: true }; } } } });
+  try {
+    const project = h.project; const agentDir = h.agentDir;
+    const git = (...args: string[]) => execFileSync('git', ['-C', project, ...args], { encoding: 'utf8' });
+    git('init', '-q'); git('config', 'user.email', 'r3@example.test'); git('config', 'user.name', 'R3');
+    mkdirSync(path.join(project, 'test'), { recursive: true });
+    writeFileSync(path.join(project, 'calc.js'), 'export function add(a, b) { return a + b - 1; }\n');
+    writeFileSync(path.join(project, 'test', 'calc.mjs'), 'process.exit(1);\n');
+    git('add', '.'); git('commit', '-q', '-m', 'fixture');
+    writeFileSync(path.join(agentDir, 'workflows', 'checks.json'), JSON.stringify({
+      unit: { id: 'unit', argv: ['node', 'test/calc.mjs'], cwd: '.', timeoutMs: 10000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: ['test/calc.mjs'], report: { format: 'tap', path: '.test-output/unit.tap', expectedCase: 'calc adds' }, regression: { id: 'calc-add', expectedFailure: 'calc broken', testInputs: ['test/calc.mjs'] } },
+      integration: { id: 'integration', argv: ['node', 'test/calc.mjs'], cwd: '.', timeoutMs: 10000, expectedExitCodes: [0], purpose: 'local-test', phase: 'integration', dispatchInputs: ['test/calc.mjs'], report: { format: 'tap', path: '.test-output/unit.tap', expectedCase: 'calc adds' } },
+    }));
+    writeFileSync(path.join(agentDir, 'workflows', 'settings.json'), JSON.stringify({ preauthorizedScopes: [{ root: project, allowedPaths: ['calc.js', 'test/**'], maxRisk: 'simple' }] }));
+    h.start(true); await h.command('use', 'feature'); h.input('rpc', 'fix add'); h.before();
+    await h.command('plan', 'on');
+    const blocked = await h.tool({ action: 'submit', content: { goal: 'fix', acceptance: ['a'], scopeProposal: ['calc.js'] } });
+    assert.equal(blocked.isError, true);
+    assert.match(blocked.content[0].text, /plan mode/u);
+    await h.command('plan', 'off');
+    const off = await h.command('off', '');
+    void off;
+    const offBlocked = await h.tool({ action: 'submit', content: { goal: 'fix', acceptance: ['a'], scopeProposal: ['calc.js'] } });
+    assert.equal(offBlocked.isError, true);
+    assert.match(offBlocked.content[0].text, /workflow is off/u);
+  } finally { rmSync(path.dirname(h.agentDir), { recursive: true, force: true }); }
+});
+
+test('[T07/R3] variant budget maxRepairRounds and finalize lease contention block completion', async () => {
+  const budgeted = fixture();
+  try {
+    const baseDefinition = JSON.parse(JSON.stringify(budgeted.definition)) as typeof budgeted.definition;
+    const definition = baseDefinition.execution === 'managed' && baseDefinition.variants.simple !== undefined
+      ? { ...baseDefinition, variants: { ...baseDefinition.variants, simple: { ...baseDefinition.variants.simple, budget: { maxDelegations: 16, maxRepairRounds: 0, maxParallel: 1 } } } }
+      : baseDefinition;
+    const engine = new WorkflowEngine({ agentDir: budgeted.agentDir, reviewer: { async review(input) { return { raw: { version: 1, verdict: 'fail', dimensions: { spec: 'fail', quality: 'fail' }, summary: 'fail', findings: [{ severity: 'high', message: 'nope' }], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `b-${Date.now()}` }, fresh: true }; } } });
+    const run = engine.create({ sessionId: 's1', goal: 'fix', loaded: { id: 'feature', definition: definition as never }, risk: 'simple', root: budgeted.project, allowedPaths: ['calc.js', 'test/**'] });
+    assert.equal(run.maxRepairs, 0);
+    await engine.advance(run);
+    await engine.submit(run, { content: { goal: 'fix', acceptance: ['a'], scopeProposal: ['calc.js'] } });
+    await engine.submit(run, { phase: 'red' });
+    writeFileSync(path.join(budgeted.project, 'calc.js'), 'export function add(a, b) { return a + b; }\n');
+    const result = await engine.submit(run, { phase: 'green' });
+    assert.equal(result.action, 'blocked');
+    assert.match(result.run.blockReason ?? '', /REPAIR_LIMIT/u);
+  } finally { rmSync(budgeted.root, { recursive: true, force: true }); }
+
+  const locked = fixture();
+  try {
+    const engine = new WorkflowEngine({ agentDir: locked.agentDir, reviewer: { async review(input) { return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `l-${Date.now()}` }, fresh: true }; } } });
+    const run = engine.create({ sessionId: 's1', goal: 'fix', loaded: { id: 'feature', definition: locked.definition as never }, risk: 'simple', root: locked.project, allowedPaths: ['calc.js', 'test/**'] });
+    await engine.advance(run);
+    await engine.submit(run, { content: { goal: 'fix', acceptance: ['a'], scopeProposal: ['calc.js'] } });
+    await engine.submit(run, { phase: 'red' });
+    writeFileSync(path.join(locked.project, 'calc.js'), 'export function add(a, b) { return a + b; }\n');
+    const lockDir = path.join(locked.agentDir, 'workflows', 'v3', 'runs', run.id);
+    mkdirSync(lockDir, { recursive: true });
+    writeFileSync(path.join(lockDir, 'finalize.lock'), 'busy\n');
+    const result = await engine.submit(run, { phase: 'green' });
+    assert.equal(result.action, 'blocked');
+    assert.match(result.run.blockReason ?? '', /FINALIZE_LEASE_BUSY/u);
+  } finally { rmSync(locked.root, { recursive: true, force: true }); }
 });

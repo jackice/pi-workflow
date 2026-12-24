@@ -8,10 +8,12 @@ const repo = path.resolve(here, '..');
 const evidenceDir = path.join(repo, 'docs/acceptance/2026-12-24-r3/probes/packed-simple');
 const bundle = path.join(repo, 'bundle/index.js');
 const subagentsBundle = path.resolve(repo, '..', 'pi-subagents', 'bundle', 'index.js');
-const protocolBundle = path.resolve(repo, '..', 'pi-subagents', 'bundle', 'protocol-v2.js');
 const driver = path.join(repo, 'probes/r3-packed-driver.mjs');
 const providerModule = path.join(repo, 'tests/fixtures/r3-review-provider.mjs');
-const piBin = process.env.PI_BIN ?? '/Users/jackice/.bun/bin/pi';
+const piBin = process.env.PI_BIN ?? 'pi';
+const piAi = process.env.PI_AI_MODULE ?? path.join(process.env.HOME ?? '', '.bun', 'install', 'global', 'node_modules', '@earendil-works', 'pi-ai', 'dist', 'index.js');
+const subagentsCommit = (() => { try { return process.getBuiltinModule('node:child_process').execFileSync('git', ['-C', path.resolve(repo, '..', 'pi-subagents'), 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { return 'unknown'; } })();
+const sha256 = (file) => process.getBuiltinModule('node:crypto').createHash('sha256').update(readFileSync(file)).digest('hex');
 rmSync(evidenceDir, { recursive: true, force: true });
 mkdirSync(evidenceDir, { recursive: true });
 const root = path.join(tmpdir(), `r3-packed-${process.pid}-${Date.now()}`);
@@ -38,7 +40,7 @@ const child = spawn(piBin, [
   '--offline', '--no-extensions', '-e', driver, '-e', subagentsBundle, '-e', bundle,
   '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files',
   '--model', 'r3-faux/r3-1',
-], { cwd: project, env: { ...process.env, R3_LOG: log, R3_RESULT: driverResultFile, R3_PROJECT: project, R3_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js', PI_CODING_AGENT_DIR: agentDir, PI_SUBAGENTS_TEST_HOOKS: '1', PI_SUBAGENTS_TEST_PROVIDER_MODULE: providerModule, R3_REVIEW_LOG: path.join(evidenceDir, 'review-provider.jsonl'), R3_PI_AI: '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js' }, stdio: ['pipe', 'pipe', 'pipe'] });
+], { cwd: project, env: { ...process.env, R3_LOG: log, R3_RESULT: driverResultFile, R3_PROJECT: project, R3_PI_AI: piAi, PI_CODING_AGENT_DIR: agentDir, PI_SUBAGENTS_TEST_HOOKS: '1', PI_SUBAGENTS_TEST_PROVIDER_MODULE: providerModule, R3_REVIEW_LOG: path.join(evidenceDir, 'review-provider.jsonl'), R3_PI_AI: piAi }, stdio: ['pipe', 'pipe', 'pipe'] });
 let stdout = ''; let stderr = ''; let buffer = ''; const lines = [];
 child.stdout.on('data', (chunk) => { stdout += chunk; buffer += chunk; let i; while ((i = buffer.indexOf('\n')) >= 0) { lines.push(buffer.slice(0, i)); buffer = buffer.slice(i + 1); } });
 child.stderr.on('data', (chunk) => { stderr += chunk; });
@@ -70,7 +72,7 @@ try {
     integrationEvidence: finalRun?.checkRecords?.some((c) => c.phase === 'integration'),
     reviewsRecorded: (finalRun?.reviews?.length ?? 0) >= 2,
   };
-  const result = { version: 1, generatedAt: new Date().toISOString(), checks: results, notifications, stdoutTail: stdout.slice(-1000), stderr, finalRun: finalRun ? { id: finalRun.id, status: finalRun.status, cursor: finalRun.cursor, checkRecords: finalRun.checkRecords?.map((c) => ({ checkId: c.checkId, phase: c.phase, exitCode: c.evidence.exitCode })), reviews: finalRun.reviews?.length } : null, driver: { calls: driver.calls, started: driver.started, ended: driver.ended, providerContexts: driver.providerContexts } };
+  const result = { version: 1, generatedAt: new Date().toISOString(), environment: { workflowBundleSha256: sha256(bundle), subagentsCommit, subagentsBundleSha256: sha256(subagentsBundle), piBin }, checks: results, notifications, stdoutTail: stdout.slice(-1000), stderr, finalRun: finalRun ? { id: finalRun.id, status: finalRun.status, cursor: finalRun.cursor, checkRecords: finalRun.checkRecords?.map((c) => ({ checkId: c.checkId, phase: c.phase, exitCode: c.evidence.exitCode })), reviews: finalRun.reviews?.length } : null, driver: { calls: driver.calls, started: driver.started, ended: driver.ended, providerContexts: driver.providerContexts } };
   const allPassed = Object.values(results).every(Boolean);
   result.allPassed = allPassed;
   writeFileSync(resultPath, JSON.stringify(result, null, 2) + '\n');

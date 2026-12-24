@@ -101,7 +101,13 @@ function createRuntimeReviewer(pi: V3HostPi): ReviewerPort | undefined {
       });
       const member = receipt.members[0];
       if (member === undefined) throw new RuntimeContractError('INVALID_RESPONSE', 'review delegation receipt missing member');
-      const run = await client.wait(member.ref) as { structured?: unknown; output?: string; agentDigest?: string; error?: string; state?: string };
+      const run = await client.wait(member.ref) as { runId?: string; attemptId?: string; agentId?: string; state?: string; structured?: unknown; output?: string; agentDigest?: string; error?: string };
+      if (run.runId !== member.ref.runId || run.attemptId !== member.ref.attemptId || run.agentId !== 'reviewer' || run.state !== 'succeeded') {
+        throw new RuntimeContractError('INVALID_RESPONSE', `review attempt not exact/succeeded: ${String(run.error ?? run.state)}`);
+      }
+      if (run.agentDigest !== undefined && run.agentDigest !== reviewer.agentDigest) {
+        throw new RuntimeContractError('CONFLICT', 'reviewer agent digest drifted');
+      }
       let raw: unknown = run.structured;
       if (raw === undefined && typeof run.output === 'string') {
         try { raw = JSON.parse(run.output); } catch { raw = undefined; }
@@ -346,6 +352,8 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         return text(`selected ${workflowId} proposal for next request (${loaded.definition.execution}); no managed execution in R1`, { workflowId, execution: loaded.definition.execution });
       }
       if (action === 'submit') {
+        if (!enabled) return text('workflow is off; submit is blocked', null, true);
+        if (executionConstraint === 'plan') return text('workflow plan mode is read-only; submit is blocked', null, true);
         if (activeRun === undefined) return text('no active managed workflow run', null, true);
         const result = await engine.submit(activeRun, {
           ...(typeof params.phase === 'string' ? { phase: params.phase } : {}),

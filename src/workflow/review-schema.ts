@@ -17,12 +17,13 @@ export interface ReviewReport {
   readonly dimensions: { readonly spec: Dimension; readonly quality: Dimension };
   readonly summary: string;
   readonly findings: readonly ReviewFinding[];
+  readonly reviewedPackageDigest: string;
 }
 
 export const REVIEW_SCHEMA = Object.freeze({
   type: 'object',
   additionalProperties: false,
-  required: ['version', 'verdict', 'dimensions', 'summary', 'findings'],
+  required: ['version', 'verdict', 'dimensions', 'summary', 'findings', 'reviewedPackageDigest'],
   properties: {
     version: { const: 1 },
     verdict: { enum: ['pass', 'fail', 'blocked'] },
@@ -36,6 +37,7 @@ export const REVIEW_SCHEMA = Object.freeze({
       },
     },
     summary: { type: 'string', minLength: 1, maxLength: 4000 },
+    reviewedPackageDigest: { type: 'string', pattern: '^[0-9a-f]{64}$' },
     findings: {
       type: 'array',
       maxItems: 200,
@@ -70,7 +72,7 @@ export class ReviewReportError extends Error {
   }
 }
 
-const REPORT_KEYS = new Set(['version', 'verdict', 'dimensions', 'summary', 'findings']);
+const REPORT_KEYS = new Set(['version', 'verdict', 'dimensions', 'summary', 'findings', 'reviewedPackageDigest']);
 const DIMENSION_KEYS = new Set(['spec', 'quality']);
 const FINDING_KEYS = new Set(['severity', 'message', 'file', 'line']);
 const DIMENSIONS: readonly string[] = ['pass', 'fail', 'not_applicable'];
@@ -96,6 +98,7 @@ export function parseReviewReport(input: unknown, options: { kind?: 'code' | 'do
     throw new ReviewReportError('DIMENSION_REQUIRED', 'code review requires both spec and quality dimensions');
   }
   if (typeof value.summary !== 'string' || value.summary.length === 0 || value.summary.length > 4000) fail('summary is invalid');
+  if (typeof value.reviewedPackageDigest !== 'string' || !/^[0-9a-f]{64}$/u.test(value.reviewedPackageDigest)) fail('reviewedPackageDigest must be a sha256 hex digest');
   if (!Array.isArray(value.findings) || value.findings.length > 200) fail('findings must be an array of at most 200');
   const findings: ReviewFinding[] = value.findings.map((item) => {
     if (item === null || typeof item !== 'object') fail('finding must be an object');
@@ -127,5 +130,6 @@ export function parseReviewReport(input: unknown, options: { kind?: 'code' | 'do
     dimensions: { spec: dimensions.spec as Dimension, quality: dimensions.quality as Dimension },
     summary: value.summary,
     findings,
+    reviewedPackageDigest: value.reviewedPackageDigest,
   };
 }

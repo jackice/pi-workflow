@@ -5,6 +5,11 @@ export async function register(runtime, manifest) {
   if (log) appendFileSync(log, `${JSON.stringify({ event: 'register', manifest })}\n`);
   const faux = fauxProvider({ provider: manifest.model.provider, api: 'faux', models: [{ id: manifest.model.id, reasoning: false }] });
   runtime.registerNativeProvider(faux.provider);
-  const report = JSON.stringify({ version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'independent review passed', findings: [] });
-  faux.setResponses([(context) => { if (log) appendFileSync(log, `${JSON.stringify({ event: 'response', hasPrompt: JSON.stringify(context).includes('Independently review') })}\n`); return fauxAssistantMessage(report); }]);
+  faux.setResponses([(context) => {
+    const serialized = JSON.stringify(context ?? {});
+    const digest = /packageDigest=([0-9a-f]{64})/u.exec(serialized)?.[1] ?? '0'.repeat(64);
+    const report = JSON.stringify({ version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'independent review passed', findings: [], reviewedPackageDigest: digest });
+    if (log) appendFileSync(log, `${JSON.stringify({ event: 'response', hasPrompt: serialized.includes('Independently review'), digest })}\n`);
+    return fauxAssistantMessage(report);
+  }]);
 }
