@@ -21,11 +21,15 @@
   "evidence": [
     {
       "path": "README.md",
-      "sha256": "75340c571c7944e049c7e337f3483f6aa8294a8171bd463fcf7006f88c8cecef"
+      "sha256": "1933b157f9994a67bd51da95b2e3773db7d5af9ff5f568de58b930fe7545e350"
     },
     {
       "path": "review-handoff.md",
       "sha256": "53ed8768edc54d16013fe83c4583735edf0a56dd2ca074ab1250faccadc5609f"
+    },
+    {
+      "path": "review/r3-review.md",
+      "sha256": "7cdda6d5b315c41158b2398f308cbbab1a7025151c6ee24620cbb40da6d23f5c"
     },
     {
       "path": "workflow-tests.txt",
@@ -83,5 +87,12 @@
       "path": "probes/packed-simple/review-provider.jsonl",
       "sha256": "785122ee896b8a27daaa9fde0425de2acd2d33cbe02aff4b80792f57dbff16e8"
     }
+  ],
+  "reviewVerdict": "READY",
+  "nonBlockingResiduals": [
+    "P3 negative tests exact branches (R4)",
+    "P3 single final baseline capture (R4)",
+    "finalize local lock -> Gate lease R5",
+    "event listener cleanup/crash repair R5"
   ]
 }
