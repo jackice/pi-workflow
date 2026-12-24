@@ -187,7 +187,7 @@ async function runScenario(scenario) {
     ? { task1: checkDef('task1', 'red-green', 'task1 adds', 'task1 broken'), task2: checkDef('task2', 'red-green', 'task2 adds', 'task2 broken'), integration: integrationDef('integration', 'integration', 'integration adds') }
     : { unit: checkDef('unit', 'red-green', 'calc adds', 'calc broken'), integration: integrationDef('integration', 'integration', 'integration adds') };
   if (scenario.direct) prepareWorkflowSettings(agentDir, project, checks, 'complex');
-  else prepareWorkflowSettings(agentDir, project, checks, scenario.risk === 'complex' ? 'complex' : 'simple');
+  else prepareWorkflowSettings(agentDir, project, checks, scenario.risk === 'complex' ? 'complex' : scenario.risk === 'standard' ? 'standard' : 'simple');
   if (scenario.direct) writeFileSync(path.join(project, 'README.md'), 'direct fixture\n');
   const logFile = path.join(agentDir, 'r6-real-events.jsonl');
   const driverResult = path.join(agentDir, 'r6-real-driver.json');
@@ -210,6 +210,7 @@ async function runScenario(scenario) {
     const initial = scenario.direct ? scenario.prompt : scenarioPrompt(scenario, { stageId: 'discover', step: 'enter', risk: scenario.risk });
     await rpc.prompt(initial, 300000);
     let finalRun;
+    if (!scenario.direct && readRuns(agentDir).length === 0) throw new Error('NO_WORKFLOW_RUN_CREATED');
     for (let step = 0; step < 8; step += 1) {
       await sleep(350);
       if (scenario.direct) break;

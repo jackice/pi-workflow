@@ -7,7 +7,6 @@ import { buildRegistrySnapshot, type RegistrySnapshot, type SelectionPolicy } fr
 import { randomUUID } from 'node:crypto';
 import { WorkflowEngine, type AgentPort, type AgentResult, type GateLeasePort, type ManagedRun, type ReviewerPort, type ReviewerResult } from './engine.ts';
 import { WorkflowRuntimeClient, RuntimeContractError, type RuntimeTransport } from './runtime.ts';
-import { REVIEW_SCHEMA } from './review-schema.ts';
 import { compileVariant, type ManagedDefinition, type Risk } from './schema.ts';
 import { projectRun, renderProjectionLines } from './projection.ts';
 
@@ -191,7 +190,7 @@ function createRuntimeReviewer(pi: V3HostPi): ReviewerPort | undefined {
         operationId,
         goal: `independent review ${input.stageId}`,
         mode: 'foreground',
-        tasks: [{ agent: reviewerId, task: prompt, access: 'read', expectedAgentDigest: reviewer.agentDigest, outputSchema: REVIEW_SCHEMA as unknown as Record<string, unknown> }],
+        tasks: [{ agent: reviewerId, task: prompt, access: 'read', expectedAgentDigest: reviewer.agentDigest }],
       });
       const member = receipt.members[0];
       if (member === undefined) throw new RuntimeContractError('INVALID_RESPONSE', 'review delegation receipt missing member');
