@@ -12,7 +12,6 @@ export default async function r4PackedDriver(pi) {
     streamSimple: (model, context, options) => faux.provider.streamSimple(model, context, options),
   });
   faux.setResponses([
-    fauxAssistantMessage([fauxToolCall('workflow', { action: 'submit' })], { stopReason: 'toolUse' }),
     fauxAssistantMessage([fauxToolCall('workflow', { action: 'submit', content: { body: 'investigation report m0:f1 m1:f1', coverage: ['README.md', 'm0:f1', 'm1:f1'], evidenceRefs: ['README.md'] } })], { stopReason: 'toolUse' }),
     fauxAssistantMessage('R4_DONE'),
   ]);

@@ -1,0 +1,200 @@
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const repo = path.resolve(here, '..');
+const args = process.argv.slice(2);
+const value = (flag, fallback) => { const index = args.indexOf(flag); return index >= 0 && index + 1 < args.length ? args[index + 1] : fallback; };
+const outFile = path.resolve(value('--out', path.join(repo, 'docs/acceptance/2026-12-24-r6/probes/t17-validator.json')));
+const root = mkdtempSync(path.join(tmpdir(), 'r6-t17-'));
+const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+const hex = (char) => char.repeat(64);
+const writeJson = (file, value) => writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
+const requiredScenarios = ['chat-zh', 'chat-en', 'custom-dynamic-selection', 'feature-simple', 'feature-complex', 'bug-fix', 'writing', 'investigation', 'review'];
+
+try {
+  writeFileSync(path.join(root, 'bundle.js'), '// candidate bundle\n');
+  writeFileSync(path.join(root, 'candidate.tgz'), 'candidate tarball\n');
+  writeFileSync(path.join(root, 'package.json'), '{"name":"@jackice/pi-workflow","version":"3.0.0"}\n');
+  const baseFiles = {};
+  for (let index = 1; index <= 16; index += 1) {
+    const id = `T${String(index).padStart(2, '0')}`;
+    const file = `${id}.txt`;
+    writeFileSync(path.join(root, file), `PASS ${id}\n`);
+    baseFiles[id] = file;
+  }
+  writeJson(path.join(root, 'T17.json'), { ok: true, allPassed: true });
+  writeJson(path.join(root, 'T18.json'), { ok: true, allPassed: true });
+  writeJson(path.join(root, 'T19.json'), { providerMode: 'real', authorized: true, allPassed: true, models: ['model-a'], cases: requiredScenarios.map((name) => ({ name, passed: true })) });
+  writeJson(path.join(root, 'T20-review.json'), { verdict: 'READY', p0: 0, p1: 0 });
+  const baseEvidence = Object.entries(baseFiles).map(([id, file]) => ({ id, path: file, sha256: sha256(path.join(root, file)), result: 'PASS' }));
+  const base = {
+    version: 1,
+    generatedAt: '2026-12-24T00:00:00.000Z',
+    source: {
+      commit: 'a'.repeat(40),
+      dependencies: [
+        { name: 'pi-subagents', commit: 'b'.repeat(40), hash: hex('c') },
+        { name: 'pi-approval-gate', commit: 'd'.repeat(40), hash: hex('e') },
+      ],
+    },
+    environment: {
+      configDigest: hex('1'),
+      agentBindings: [{ agentId: 'reviewer', agentDigest: hex('2'), source: 'builtin' }],
+      workflows: Array.from({ length: 8 }, (_, index) => ({ name: `w${index}.yaml`, sha256: hex('3') })),
+    },
+    pack: {
+      bundle: { path: 'bundle.js', sha256: sha256(path.join(root, 'bundle.js')) },
+      tarball: { path: 'candidate.tgz', sha256: sha256(path.join(root, 'candidate.tgz')) },
+      packageJsonSha256: sha256(path.join(root, 'package.json')),
+    },
+  };
+  const evidence = [
+    ...baseEvidence,
+    { id: 'T17', path: 'T17.json', sha256: sha256(path.join(root, 'T17.json')), result: 'PASS' },
+    { id: 'T18', path: 'T18.json', sha256: sha256(path.join(root, 'T18.json')), result: 'PASS' },
+    { id: 'T19', path: 'T19.json', sha256: sha256(path.join(root, 'T19.json')), result: 'PASS' },
+    { id: 'T20', path: 'T20-review.json', sha256: sha256(path.join(root, 'T20-review.json')), result: 'PASS' },
+  ];
+  const preflight = { ...base, phase: 'preflight', evidence: baseEvidence };
+  const preflightPath = path.join(root, 'preflight.json');
+  writeJson(preflightPath, preflight);
+  const candidate = {
+    ...base,
+    phase: 'candidate',
+    preflight: { manifest: 'preflight.json', sha256: sha256(preflightPath) },
+    evidence,
+    independentReview: {
+      verdict: 'READY', p0: 0, p1: 0, reviewer: 'R6Reviewer',
+      reviewArtifact: { path: 'T20-review.json', sha256: sha256(path.join(root, 'T20-review.json')) },
+    },
+    realModelAuthorization: { authorized: true, by: 'user', models: ['model-a'], scenarios: requiredScenarios, evidenceDir: root },
+  };
+  const candidatePath = path.join(root, 'candidate.json');
+  writeJson(candidatePath, candidate);
+  const production = {
+    ...base,
+    phase: 'production',
+    evidence,
+    production: {
+      authorized: true, by: 'user', installedPackageSha256: hex('a'), loadedPackageSha256: hex('a'),
+      installedPath: '/tmp/isolated-install', configDigest: hex('1'),
+      smoke: { passed: true, ownershipClosed: true }, rollback: { verified: true },
+    },
+    candidate: { ok: true, manifestSha256: sha256(candidatePath) },
+  };
+  const productionPath = path.join(root, 'production.json');
+  writeJson(productionPath, production);
+
+  const runValidator = (phase, manifestPath) => {
+    const result = spawnSync(process.execPath, [path.join(repo, 'scripts/validate.mjs'), '--phase', phase, '--manifest', manifestPath], { cwd: repo, encoding: 'utf8' });
+    let report;
+    try { report = JSON.parse(result.stdout); } catch { report = undefined; }
+    return { exitCode: result.status ?? 1, blockers: report?.blockers ?? [String(result.stderr ?? '').trim()], ok: report?.ok === true };
+  };
+  const writeFixture = (name, manifest) => {
+    const file = path.join(root, `${name}.json`);
+    writeJson(file, manifest);
+    return file;
+  };
+  const clone = (value) => JSON.parse(JSON.stringify(value));
+  const cases = [];
+  const check = (name, phase, manifestPath, expectedOk, blockerPattern) => {
+    const result = runValidator(phase, manifestPath);
+    const passed = result.ok === expectedOk && (blockerPattern === undefined || result.blockers.some((blocker) => blockerPattern.test(blocker)));
+    cases.push({ name, phase, expectedOk, passed, exitCode: result.exitCode, blockers: result.blockers });
+  };
+
+  check('positive-preflight', 'preflight', preflightPath, true);
+  check('positive-candidate', 'candidate', candidatePath, true);
+  check('positive-production', 'production', productionPath, true);
+
+  const preflightMissing = clone(preflight);
+  preflightMissing.evidence = preflightMissing.evidence.filter((entry) => entry.id !== 'T16');
+  check('preflight-missing-id', 'preflight', writeFixture('preflight-missing-id', preflightMissing), false, /missing required evidence id T16/u);
+
+  const preflightDigest = clone(preflight);
+  preflightDigest.evidence[0].sha256 = hex('f');
+  check('preflight-hash-mismatch', 'preflight', writeFixture('preflight-hash-mismatch', preflightDigest), false, /hash mismatch/u);
+
+  const preflightDeferred = clone(preflight);
+  preflightDeferred.evidence[15].result = 'NOT_RUN';
+  preflightDeferred.evidence[15].deferral = { approved: true };
+  check('preflight-not-run-cannot-pass', 'preflight', writeFixture('preflight-not-run-cannot-pass', preflightDeferred), false, /is NOT_RUN/u);
+
+  const preflightPackDigest = clone(preflight);
+  preflightPackDigest.pack.bundle.sha256 = hex('0');
+  check('preflight-pack-hash-mismatch', 'preflight', writeFixture('preflight-pack-hash-mismatch', preflightPackDigest), false, /pack\.bundle: hash mismatch/u);
+
+  const candidateUnauthorized = clone(candidate);
+  candidateUnauthorized.realModelAuthorization.authorized = false;
+  check('candidate-unauthorized', 'candidate', writeFixture('candidate-unauthorized', candidateUnauthorized), false, /real model authorization/u);
+
+  const candidateNoReview = clone(candidate);
+  candidateNoReview.independentReview = { verdict: 'PENDING', p0: null, p1: null };
+  check('candidate-no-review', 'candidate', writeFixture('candidate-no-review', candidateNoReview), false, /independent READY review/u);
+
+  const candidateProduction = clone(candidate);
+  candidateProduction.production = { authorized: true };
+  check('candidate-production-dependency', 'candidate', writeFixture('candidate-production-dependency', candidateProduction), false, /must not depend on production/u);
+
+  const candidateSelf = clone(candidate);
+  candidateSelf.aggregate = { ok: true };
+  check('candidate-self-aggregate', 'candidate', writeFixture('candidate-self-aggregate', candidateSelf), false, /must not depend on its own aggregate/u);
+
+  const candidateFakeT19 = clone(candidate);
+  const t19Path = path.join(root, 'T19-faux.json');
+  writeJson(t19Path, { providerMode: 'faux', authorized: true, allPassed: true, models: ['model-a'], cases: requiredScenarios.map((name) => ({ name, passed: true })) });
+  candidateFakeT19.evidence = candidateFakeT19.evidence.map((entry) => entry.id === 'T19' ? { ...entry, path: 'T19-faux.json', sha256: sha256(t19Path) } : entry);
+  check('candidate-faux-t19', 'candidate', writeFixture('candidate-faux-t19', candidateFakeT19), false, /authorized real-model PASS/u);
+
+  const candidateMissingPreflight = clone(candidate);
+  delete candidateMissingPreflight.preflight;
+  check('candidate-missing-preflight', 'candidate', writeFixture('candidate-missing-preflight', candidateMissingPreflight), false, /preflight manifest reference/u);
+
+  const candidateWrongPreflight = clone(candidate);
+  candidateWrongPreflight.preflight.sha256 = hex('0');
+  check('candidate-preflight-hash-mismatch', 'candidate', writeFixture('candidate-preflight-hash-mismatch', candidateWrongPreflight), false, /preflight manifest hash mismatch/u);
+
+  const candidateUnauthorizedModel = clone(candidate);
+  const t19UnauthorizedPath = path.join(root, 'T19-unauthorized-model.json');
+  writeJson(t19UnauthorizedPath, { providerMode: 'real', authorized: true, allPassed: true, models: ['model-b'], cases: requiredScenarios.map((name) => ({ name, passed: true })) });
+  candidateUnauthorizedModel.evidence = candidateUnauthorizedModel.evidence.map((entry) => entry.id === 'T19' ? { ...entry, path: 'T19-unauthorized-model.json', sha256: sha256(t19UnauthorizedPath) } : entry);
+  check('candidate-unauthorized-model', 'candidate', writeFixture('candidate-unauthorized-model', candidateUnauthorizedModel), false, /unauthorized model/u);
+
+  const productionUnauthorized = clone(production);
+  productionUnauthorized.production.authorized = false;
+  check('production-unauthorized', 'production', writeFixture('production-unauthorized', productionUnauthorized), false, /explicit authorization/u);
+
+  const productionNoInstall = clone(production);
+  delete productionNoInstall.production.loadedPackageSha256;
+  check('production-missing-install-hash', 'production', writeFixture('production-missing-install-hash', productionNoInstall), false, /loaded package hash/u);
+
+  const productionNoCandidate = clone(production);
+  productionNoCandidate.candidate = { ok: false, manifestSha256: hex('0') };
+  check('production-no-candidate', 'production', writeFixture('production-no-candidate', productionNoCandidate), false, /candidate ok=true/u);
+
+  const productionNoRollback = clone(production);
+  productionNoRollback.production.rollback.verified = false;
+  check('production-no-rollback', 'production', writeFixture('production-no-rollback', productionNoRollback), false, /rollback evidence/u);
+
+  const report = {
+    version: 1,
+    testId: 'T17',
+    generatedAt: new Date().toISOString(),
+    sourceCommit: (() => { try { return spawnSync('git', ['-C', repo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim(); } catch { return 'unknown'; } })(),
+    ok: cases.every((entry) => entry.passed),
+    allPassed: cases.every((entry) => entry.passed),
+    cases,
+  };
+  mkdirSync(path.dirname(outFile), { recursive: true });
+  writeJson(outFile, report);
+  console.log(JSON.stringify({ ok: report.ok, cases: cases.map((entry) => ({ name: entry.name, passed: entry.passed })) }, null, 2));
+  if (!report.ok) process.exitCode = 1;
+} finally {
+  rmSync(root, { recursive: true, force: true });
+}

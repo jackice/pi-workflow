@@ -8,14 +8,150 @@ function arg(name, fallback) {
   return index >= 0 && index + 1 < args.length ? args[index + 1] : fallback;
 }
 const phase = arg('--phase', 'preflight');
-const manifestPath = path.resolve(arg('--manifest', path.join('docs', 'acceptance', '2026-12-24-r5', 'manifest.json')));
+const manifestPath = path.resolve(arg('--manifest', path.join('docs', 'acceptance', '2026-12-24-r6', 'preflight.json')));
 const requiredByPhase = {
   preflight: ['T01', 'T02', 'T03', 'T04', 'T05', 'T06', 'T07', 'T08', 'T09', 'T10', 'T11', 'T12', 'T13', 'T14', 'T15', 'T16'],
   candidate: ['T01', 'T02', 'T03', 'T04', 'T05', 'T06', 'T07', 'T08', 'T09', 'T10', 'T11', 'T12', 'T13', 'T14', 'T15', 'T16', 'T17', 'T18', 'T19', 'T20'],
   production: ['T01', 'T02', 'T03', 'T04', 'T05', 'T06', 'T07', 'T08', 'T09', 'T10', 'T11', 'T12', 'T13', 'T14', 'T15', 'T16', 'T17', 'T18', 'T19', 'T20'],
 };
-const blockers = [];
 const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+const isHex = (value, length = 64) => typeof value === 'string' && new RegExp(`^[0-9a-f]{${length}}$`, 'u').test(value);
+
+function verifyHashedFile(baseDir, ref) {
+  if (ref === null || typeof ref !== 'object') return 'missing file reference';
+  if (typeof ref.path !== 'string' || typeof ref.sha256 !== 'string') return 'malformed file reference';
+  const full = path.resolve(baseDir, ref.path);
+  if (!existsSync(full)) return `artifact missing: ${ref.path}`;
+  const actual = sha256(full);
+  if (actual !== ref.sha256) return `hash mismatch for ${ref.path}: ${actual}`;
+  return undefined;
+}
+
+function validateCommon(manifest, manifestPath, requestedPhase, blockers) {
+  if (manifest.phase !== requestedPhase) blockers.push(`manifest phase ${String(manifest.phase)} !== requested ${requestedPhase}`);
+  const source = manifest.source;
+  if (source === null || typeof source !== 'object') blockers.push('source is missing');
+  else {
+    if (!/^[0-9a-f]{40}$/u.test(String(source.commit ?? ''))) blockers.push('source.commit must be a 40-hex commit');
+    if (!Array.isArray(source.dependencies) || source.dependencies.length === 0) blockers.push('source.dependencies missing');
+    else for (const dependency of source.dependencies) {
+      if (typeof dependency?.name !== 'string' || dependency.name.length === 0) blockers.push('source.dependencies entry missing name');
+      if (!/^[0-9a-f]{40}$/u.test(String(dependency?.commit ?? ''))) blockers.push(`dependency ${String(dependency?.name)} commit invalid`);
+      if (!isHex(dependency?.hash)) blockers.push(`dependency ${String(dependency?.name)} hash invalid`);
+    }
+  }
+  const environment = manifest.environment;
+  if (environment === null || typeof environment !== 'object') blockers.push('environment is missing');
+  else {
+    if (!isHex(environment.configDigest)) blockers.push('environment.configDigest invalid');
+    if (!Array.isArray(environment.agentBindings) || environment.agentBindings.length === 0) blockers.push('environment.agentBindings missing');
+    else for (const binding of environment.agentBindings) {
+      if (typeof binding?.agentId !== 'string' || binding.agentId.length === 0 || !isHex(binding?.agentDigest)) blockers.push('environment.agentBindings malformed entry');
+    }
+    if (!Array.isArray(environment.workflows) || environment.workflows.length !== 8) blockers.push('environment.workflows must freeze 8 definitions');
+    else for (const workflow of environment.workflows) if (typeof workflow?.name !== 'string' || !isHex(workflow?.sha256)) blockers.push('environment.workflows malformed entry');
+  }
+  const pack = manifest.pack;
+  if (pack === null || typeof pack !== 'object') blockers.push('pack is missing');
+  else {
+    for (const key of ['bundle', 'tarball']) {
+      const result = verifyHashedFile(path.dirname(manifestPath), pack[key]);
+      if (result !== undefined) blockers.push(`pack.${key}: ${result}`);
+    }
+    if (!isHex(pack.packageJsonSha256)) blockers.push('pack.packageJsonSha256 invalid');
+  }
+  const evidence = Array.isArray(manifest.evidence) ? manifest.evidence : [];
+  if (!Array.isArray(manifest.evidence)) blockers.push('evidence must be an array');
+  for (const id of requiredByPhase[requestedPhase]) if (!evidence.some((entry) => entry.id === id)) blockers.push(`missing required evidence id ${id}`);
+  for (const entry of evidence) {
+    if (typeof entry.path !== 'string' || typeof entry.sha256 !== 'string') { blockers.push(`evidence entry malformed: ${JSON.stringify(entry)}`); continue; }
+    if (entry.result !== undefined && entry.result !== 'PASS') blockers.push(`${entry.id ?? entry.path} is ${String(entry.result)}`);
+    if (entry.result === 'PASS' && (entry.deferral !== undefined || entry.deferred === true)) blockers.push(`${entry.id ?? entry.path} deferred evidence cannot count as PASS`);
+    const full = path.resolve(path.dirname(manifestPath), entry.path);
+    if (!existsSync(full)) { blockers.push(`${entry.id ?? entry.path} artifact missing: ${entry.path}`); continue; }
+    const actual = sha256(full);
+    if (actual !== entry.sha256) blockers.push(`${entry.id ?? entry.path} hash mismatch: ${actual}`);
+  }
+  return evidence;
+}
+
+function validatePhase(manifest, manifestPath, requestedPhase, blockers, depth) {
+  if (depth > 3) { blockers.push('validation recursion depth exceeded'); return; }
+  const evidence = validateCommon(manifest, manifestPath, requestedPhase, blockers);
+  if (requestedPhase === 'preflight') {
+    if (manifest.production !== undefined) blockers.push('preflight must not contain production evidence');
+    if (manifest.candidate !== undefined || manifest.aggregate !== undefined || manifest.self !== undefined) blockers.push('preflight must not contain aggregate/candidate self evidence');
+    if (manifest.independentReview !== undefined) blockers.push('preflight must not claim independent review');
+    if (manifest.realModelAuthorization?.authorized === true) blockers.push('preflight must not claim real model authorization');
+  }
+  if (requestedPhase === 'candidate') {
+    if (manifest.production !== undefined) blockers.push('candidate must not depend on production evidence');
+    if (manifest.candidate !== undefined || manifest.aggregate !== undefined || manifest.self !== undefined) blockers.push('candidate must not depend on its own aggregate');
+    if (manifest.preflight === null || typeof manifest.preflight !== 'object') blockers.push('candidate requires preflight manifest reference');
+    else {
+      const preflightRef = manifest.preflight;
+      const preflightFull = path.resolve(path.dirname(manifestPath), String(preflightRef.manifest ?? ''));
+      if (typeof preflightRef.manifest !== 'string' || !existsSync(preflightFull)) blockers.push('candidate preflight manifest missing');
+      else {
+        if (sha256(preflightFull) !== preflightRef.sha256) blockers.push('candidate preflight manifest hash mismatch');
+        try {
+          const preflightManifest = JSON.parse(readFileSync(preflightFull, 'utf8'));
+          validatePhase(preflightManifest, preflightFull, 'preflight', blockers, depth + 1);
+        } catch (error) { blockers.push(`candidate preflight manifest invalid: ${error.message}`); }
+      }
+    }
+    if (evidence.some((entry) => typeof entry.path === 'string' && (entry.path === path.basename(manifestPath) || entry.path.includes('h7-04') || entry.path.includes('2026-12-21-h7-04')))) blockers.push('candidate evidence must not reference self aggregate or H7-04 production evidence');
+    const review = manifest.independentReview;
+    if (review === null || typeof review !== 'object' || review.verdict !== 'READY' || review.p0 !== 0 || review.p1 !== 0) blockers.push('candidate requires independent READY review with P0/P1=0');
+    else {
+      if (typeof review.reviewer !== 'string' || review.reviewer.length === 0) blockers.push('candidate independentReview.reviewer missing');
+      const artifactResult = verifyHashedFile(path.dirname(manifestPath), review.reviewArtifact);
+      if (artifactResult !== undefined) blockers.push(`candidate independentReview.reviewArtifact: ${artifactResult}`);
+      const t20 = evidence.find((entry) => entry.id === 'T20');
+      if (t20 === undefined) blockers.push('candidate missing T20 independent review evidence');
+      else if (review.reviewArtifact !== undefined && path.resolve(path.dirname(manifestPath), t20.path) !== path.resolve(path.dirname(manifestPath), review.reviewArtifact.path)) blockers.push('T20 evidence must be the independent review artifact');
+    }
+    const auth = manifest.realModelAuthorization;
+    if (auth === null || typeof auth !== 'object' || auth.authorized !== true || typeof auth.by !== 'string' || auth.by.length === 0) blockers.push('candidate requires real model authorization evidence');
+    else if (!Array.isArray(auth.models) || auth.models.length === 0) blockers.push('candidate realModelAuthorization.models missing');
+    const t19 = evidence.find((entry) => entry.id === 'T19');
+    if (t19 !== undefined) {
+      try {
+        const full = path.resolve(path.dirname(manifestPath), t19.path);
+        const report = JSON.parse(readFileSync(full, 'utf8'));
+        if (report.providerMode !== 'real' || report.authorized !== true || report.allPassed !== true) blockers.push('T19 evidence must be authorized real-model PASS');
+        if (Array.isArray(auth?.models)) for (const model of report.models ?? []) if (!auth.models.includes(model)) blockers.push(`T19 used unauthorized model: ${String(model)}`);
+        const requiredScenarios = ['chat-zh', 'chat-en', 'custom-dynamic-selection', 'feature-simple', 'feature-complex', 'bug-fix', 'writing', 'investigation', 'review'];
+        for (const scenario of requiredScenarios) if (!Array.isArray(report.cases) || !report.cases.some((entry) => entry.name === scenario && entry.passed === true)) blockers.push(`T19 missing passed scenario: ${scenario}`);
+      } catch (error) { blockers.push(`T19 evidence invalid: ${error.message}`); }
+    }
+    for (const id of ['T17', 'T18']) {
+      const entry = evidence.find((item) => item.id === id);
+      if (entry === undefined) continue;
+      try {
+        const report = JSON.parse(readFileSync(path.resolve(path.dirname(manifestPath), entry.path), 'utf8'));
+        if (report.allPassed !== true && report.ok !== true) blockers.push(`${id} evidence report not passed`);
+      } catch { /* non-JSON evidence is allowed if hash/result already verified */ }
+    }
+  }
+  if (requestedPhase === 'production') {
+    const production = manifest.production;
+    if (production === null || typeof production !== 'object' || production.authorized !== true || typeof production.by !== 'string' || production.by.length === 0) blockers.push('production requires explicit authorization');
+    else {
+      if (!isHex(production.installedPackageSha256)) blockers.push('production installedPackageSha256 invalid');
+      if (!isHex(production.loadedPackageSha256) || production.loadedPackageSha256 !== production.installedPackageSha256) blockers.push('production loaded package hash must equal installed package hash');
+      if (typeof production.installedPath !== 'string' || production.installedPath.length === 0) blockers.push('production installedPath missing');
+      if (!isHex(production.configDigest)) blockers.push('production configDigest invalid');
+      if (production.smoke?.passed !== true || production.smoke?.ownershipClosed !== true) blockers.push('production requires passed smoke and closed ownership');
+      if (production.rollback?.verified !== true) blockers.push('production requires verified rollback evidence');
+    }
+    const candidate = manifest.candidate;
+    if (candidate === null || typeof candidate !== 'object' || candidate.ok !== true) blockers.push('production requires candidate ok=true');
+    else if (!isHex(candidate.manifestSha256)) blockers.push('production candidate.manifestSha256 invalid');
+  }
+}
+
+let manifest;
 if (!requiredByPhase[phase]) {
   console.error(JSON.stringify({ ok: false, phase, blockers: [`unknown phase: ${phase}`] }, null, 2));
   process.exit(2);
@@ -24,41 +160,18 @@ if (!existsSync(manifestPath)) {
   console.error(JSON.stringify({ ok: false, phase, blockers: [`manifest missing: ${manifestPath}`] }, null, 2));
   process.exit(2);
 }
-let manifest;
 try { manifest = JSON.parse(readFileSync(manifestPath, 'utf8')); }
 catch (error) { console.error(JSON.stringify({ ok: false, phase, blockers: [`manifest invalid JSON: ${error.message}`] }, null, 2)); process.exit(2); }
-if (manifest.phase !== phase) blockers.push(`manifest phase ${String(manifest.phase)} !== requested ${phase}`);
+const blockers = [];
+validatePhase(manifest, manifestPath, phase, blockers, 0);
 const evidence = Array.isArray(manifest.evidence) ? manifest.evidence : [];
-const ids = new Set(evidence.map((entry) => entry.id));
-for (const id of requiredByPhase[phase]) if (!ids.has(id)) blockers.push(`missing required evidence id ${id}`);
-for (const entry of evidence) {
-  if (typeof entry.path !== 'string' || typeof entry.sha256 !== 'string') { blockers.push(`evidence entry malformed: ${JSON.stringify(entry)}`); continue; }
-  if (entry.result !== undefined && entry.result !== 'PASS') blockers.push(`${entry.id ?? entry.path} is ${String(entry.result)}`);
-  const full = path.resolve(path.dirname(manifestPath), entry.path);
-  if (!existsSync(full)) { blockers.push(`${entry.id ?? entry.path} artifact missing: ${entry.path}`); continue; }
-  const actual = sha256(full);
-  if (actual !== entry.sha256) blockers.push(`${entry.id ?? entry.path} hash mismatch: ${actual}`);
-}
-if (phase === 'preflight') {
-  if (manifest.phase !== undefined && manifest.phase !== 'preflight' && manifest.phase !== 'r5') blockers.push(`preflight manifest phase invalid: ${String(manifest.phase)}`);
-  if (manifest.production !== undefined && manifest.production.authorized === true) blockers.push('preflight must not claim production authorization');
-  if (manifest.source && typeof manifest.source.commit !== 'string') blockers.push('preflight manifest source.commit missing');
-  if (!Array.isArray(manifest.source?.dependencies)) blockers.push('preflight manifest source.dependencies missing');
-  if (manifest.source?.dependencies?.some((dep) => dep.hash === undefined)) blockers.push('preflight dependency hash missing');
-}
-if (phase === 'candidate') {
-  const review = manifest.independentReview;
-  if (!review || review.verdict !== 'READY' || review.p0 !== 0 || review.p1 !== 0) blockers.push('candidate requires independent READY review with P0/P1=0');
-  const auth = manifest.realModelAuthorization;
-  if (!auth || auth.authorized !== true || auth.by === undefined) blockers.push('candidate requires real model authorization evidence');
-  if (manifest.production !== undefined) blockers.push('candidate must not depend on production evidence');
-}
-if (phase === 'production') {
-  const auth = manifest.production;
-  if (!auth || auth.authorized !== true || auth.installedPackageSha256 === undefined) blockers.push('production requires explicit authorization and installed package hash');
-  const candidate = manifest.candidate;
-  if (!candidate || candidate.ok !== true) blockers.push('production requires candidate ok=true');
-}
-const report = { version: 1, phase, manifest: manifestPath, ok: blockers.length === 0, blockers, evidenceChecked: evidence.length, validatedAt: new Date().toISOString() };
+const requiredIds = requiredByPhase[phase];
+const aggregate = {
+  requiredIds,
+  passedIds: requiredIds.filter((id) => evidence.some((entry) => entry.id === id && (entry.result === undefined || entry.result === 'PASS'))),
+  evidenceChecked: evidence.length,
+  derivedBy: 'scripts/validate.mjs',
+};
+const report = { version: 1, phase, manifest: manifestPath, ok: blockers.length === 0, blockers, aggregate, validatedAt: new Date().toISOString() };
 console.log(JSON.stringify(report, null, 2));
 if (!report.ok) process.exit(1);

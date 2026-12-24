@@ -122,7 +122,7 @@ test('[T09] host gates workspace by compiled strategy, clamps below-minimum risk
     await ro.host.command('use', 'investigation');
     await ro.host.command('risk', 'complex');
     ro.host.input('rpc', 'investigate');
-    const injected = ro.host.before();
+    const injected = await ro.host.before();
     assert.equal(ro.openCalls(), 0);
     assert.match(String(injected.systemPrompt), /stage=collect/u);
   } finally { rmSync(path.dirname(ro.agentDir), { recursive: true, force: true }); }

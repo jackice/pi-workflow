@@ -147,7 +147,8 @@ function createRuntimeAgentPort(pi: V3HostPi): AgentPort | undefined {
       if (binding === undefined) throw new RuntimeContractError('NOT_FOUND', `agent role not available: ${input.agent}`);
       if (input.agent === 'main') throw new RuntimeContractError('INVALID_REQUEST', 'main must not be delegated');
       const operationId = randomUUID();
-      const prompt = `${input.task}\nReturn a JSON object for artifact type ${input.output.type}${input.inputs.length === 0 ? '' : ` using inputs: ${JSON.stringify(input.inputs)}`}.`;
+      const availableChecks = Object.keys(input.run.checks).join(', ');
+      const prompt = `${input.task}\nReturn only a JSON object for artifact type ${input.output.type} with shape ${artifactShape(input.output.type)}${availableChecks.length === 0 ? '' : `. Available checkIds: ${availableChecks}`}${input.inputs.length === 0 ? '' : `. Inputs: ${JSON.stringify(input.inputs)}`}. Do not add markdown fences.`;
       if (input.access === 'write' && input.run.workspaceRef === undefined) throw new RuntimeContractError('INVALID_REQUEST', 'write delegation requires managed workspaceRef');
       const receipt = await client.delegate({
         operationId,
@@ -185,7 +186,7 @@ function createRuntimeReviewer(pi: V3HostPi): ReviewerPort | undefined {
       const operationId = randomUUID();
       const targetArtifact = input.run.artifacts.find((entry) => entry.id === input.target);
       const targetBytes = targetArtifact === undefined ? '' : ` targetArtifact=${JSON.stringify({ id: targetArtifact.id, type: targetArtifact.type, digest: targetArtifact.digest, content: targetArtifact.content })}`;
-      const prompt = `Independently review ${input.target} at ${input.run.root}. packageDigest=${input.packageDigest}. changedPaths=${input.changedPaths.join(', ')}.${targetBytes} Return the required JSON review report.`;
+      const prompt = `Independently review ${input.target} at ${input.run.root}. packageDigest=${input.packageDigest}. changedPaths=${input.changedPaths.join(', ')}.${targetBytes} Return only JSON: {"version":1,"verdict":"pass|fail|blocked","dimensions":{"spec":"pass|fail|not_applicable","quality":"pass|fail|not_applicable"},"summary":"...","findings":[],"coverage":[${input.changedPaths.map((entry) => JSON.stringify(entry)).join(',')}${input.changedPaths.length === 0 ? '' : ','}"${input.target.split('@')[0]}"],"reviewedPackageDigest":"${input.packageDigest}"}. coverage must contain the target id and every changed path; if there are no problems use verdict pass, both dimensions pass (quality may be not_applicable only for document review), findings empty.`;
       const receipt = await client.delegate({
         operationId,
         goal: `independent review ${input.stageId}`,
@@ -210,6 +211,15 @@ function createRuntimeReviewer(pi: V3HostPi): ReviewerPort | undefined {
   };
 }
 function text(value: string, details: unknown = null, isError = false) { return { content: [{ type: 'text' as const, text: value }], details, isError }; }
+
+function artifactShape(type: string): string {
+  if (type === 'requirements') return '{"goal":"string","acceptance":["string"],"scopeProposal":["path"]}';
+  if (type === 'spec') return '{"summary":"string","design":"string","acceptance":["string"],"risks":["string"]}';
+  if (type === 'plan') return '{"tasks":[{"id":"string","title":"string","brief":"string","dependencies":["taskId"],"ownedPaths":["path"],"acceptance":["string"],"checkIds":["checkId"]}]}';
+  if (type === 'report' || type === 'document') return '{"body":"string","coverage":["string"],"evidenceRefs":["string"]}';
+  if (type === 'findings') return '{"findings":[{"id":"string","severity":"low|medium|high|critical","message":"string","evidenceRefs":["string"]}]}';
+  return 'JSON object';
+}
 
 export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   const moduleDir = path.dirname(fileURLToPath(import.meta.url));
@@ -246,12 +256,13 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   const stagePromptOf = (run: ManagedRun): string => {
     const stage = run.stages.find((entry) => entry.id === run.cursor.stageId);
     if (stage === undefined) return 'workflow stage unavailable';
-    if (stage.kind === 'task-loop') return `stage ${stage.id}: write failing test, call workflow submit with phase=red; then implement and submit phase=green`;
+    if (stage.kind === 'task-loop') return `stage ${stage.id}: task-loop ${stage.strategy}. Inline main must use edit/write tools as needed, then call workflow submit with phase=red when the failing test exists, and phase=green after implementation; non-main stages run automatically.`;
     if (stage.kind === 'agent' && stage.agent === 'main') {
       const inputs = (stage.inputs ?? []).map((id) => ({ id, content: run.artifacts.find((a) => a.id === id)?.content }));
-      return `stage ${stage.id}: ${stage.task}${inputs.length === 0 ? '' : ` INPUTS:${JSON.stringify(inputs)}`}; submit artifact via workflow submit`;
+      return `stage ${stage.id}: ${stage.task}${inputs.length === 0 ? '' : ` INPUTS:${JSON.stringify(inputs)}`}. Call workflow tool action=submit with content matching ${artifactShape(stage.output.type)}.`;
     }
-    if (stage.kind === 'review') return `stage ${stage.id}: independent review`;
+    if (stage.kind === 'review') return `stage ${stage.id}: independent review (runs automatically)`;
+    if (stage.kind === 'approval') return `stage ${stage.id}: approval required for ${stage.target}; wait for /workflow approve ${stage.id}`;
     return `stage ${stage.id}: ${stage.kind}`;
   };
   const canWriteInline = (): boolean => activeRun !== undefined && activeRun.strategy === 'inline' && (activeRun.status === 'running' || activeRun.status === 'repairing') && activeRun.stages.find((stage) => stage.id === activeRun?.cursor.stageId)?.kind === 'task-loop' && executionConstraint !== 'plan';
@@ -369,7 +380,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id}\nSelected risk ${chosenRisk} exceeds preauthorized ${preauth.maxRisk ?? 'simple'} ceiling; blocked.` };
       }
       const compiledPreview = compileVariant(definition, chosenRisk, selectedTarget);
-      const createAndPrompt = (worktree?: { path: string; baseOid: string }, workspaceRef?: { workspaceId: string; generation: number }): { systemPrompt: string } => {
+      const createAndPrompt = (worktree?: { path: string; baseOid: string }, workspaceRef?: { workspaceId: string; generation: number }): { systemPrompt: string } | Promise<{ systemPrompt: string }> => {
         activeRun = engine.create({
           sessionId,
           goal,
@@ -381,9 +392,21 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           ...(worktree === undefined ? {} : { worktree }),
           ...(workspaceRef === undefined ? {} : { workspaceRef }),
         });
-        stagePrompt = stagePromptOf(activeRun);
-        emitProjection(ctx);
-        return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id} (${chosen.source})\nrun=${activeRun.id} stage=${activeRun.cursor.stageId} step=${activeRun.cursor.step}\n${stagePrompt ?? ''}` };
+        const firstStage = activeRun.stages.find((entry) => entry.id === activeRun?.cursor.stageId);
+        const requiresAdvance = firstStage !== undefined && !(firstStage.kind === 'agent' && firstStage.agent === 'main') && !(firstStage.kind === 'task-loop' && firstStage.strategy === 'inline');
+        const finish = (): { systemPrompt: string } => {
+          emitProjection(ctx);
+          return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id} (${chosen.source})\nrun=${activeRun!.id} stage=${activeRun!.cursor.stageId} step=${activeRun!.cursor.step}\n${stagePrompt ?? ''}` };
+        };
+        if (!requiresAdvance) {
+          stagePrompt = stagePromptOf(activeRun);
+          return finish();
+        }
+        return engine.advance(activeRun).then((advanced) => {
+          activeRun = advanced.run;
+          stagePrompt = advanced.prompt ?? stagePromptOf(activeRun);
+          return finish();
+        });
       };
       if (activeRun === undefined || activeRun.status === 'completed' || activeRun.status === 'cancelled' || activeRun.status === 'blocked') {
         const needsWorkspace = compiledPreview.effectiveStrategy === 'serial-sdd';
@@ -394,14 +417,14 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
             const intent: Record<string, unknown> & { operationId: string } = { operationId, root, head, state: 'opening', createdAt: new Date().toISOString() };
             writeWorkspaceIntent(deps.agentDir, intent);
             if (process.env.R4_WORKSPACE_DEBUG) appendDebug(`${JSON.stringify({ opening: root, head, operationId })}\n`);
-            return workspacePort.open(root, head).then((ws) => {
+            return workspacePort.open(root, head).then(async (ws) => {
               intent.state = 'opened';
               intent.path = ws.path;
               intent.workspaceRef = ws.workspaceRef;
               writeWorkspaceIntent(deps.agentDir, intent);
               if (process.env.R4_WORKSPACE_DEBUG) appendDebug(`${JSON.stringify({ opened: ws })}\n`);
               try {
-                const created = createAndPrompt({ path: ws.path, baseOid: ws.baseOid }, ws.workspaceRef);
+                const created = await createAndPrompt({ path: ws.path, baseOid: ws.baseOid }, ws.workspaceRef);
                 intent.state = 'active';
                 intent.runId = activeRun?.id;
                 writeWorkspaceIntent(deps.agentDir, intent);

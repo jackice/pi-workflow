@@ -1,6 +1,6 @@
 {
   "name": "@jackice/pi-workflow",
-  "version": "0.2.0",
+  "version": "3.0.0",
   "type": "module",
   "description": "Pi engineering workflow: host probes, acceptance harness, and implementation",
   "scripts": {
@@ -14,7 +14,10 @@
     "test:architecture": "node --test tests/contracts/architecture.test.ts",
     "test:packed": "node scripts/test-packed.mjs",
     "benchmark": "node --experimental-strip-types scripts/benchmark.mjs",
-    "validate": "node scripts/validate.mjs"
+    "validate": "node scripts/validate.mjs",
+    "t17": "node scripts/t17-validator-probe.mjs",
+    "t18": "node --experimental-strip-types scripts/t18-install-drill.mjs",
+    "t19": "node --experimental-strip-types scripts/r6-real-model.mjs"
   },
   "license": "MIT",
   "main": "./index.ts",

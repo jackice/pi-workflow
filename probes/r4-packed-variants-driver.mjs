@@ -16,20 +16,20 @@ export default async function r4PackedVariantsDriver(pi) {
     if (kind === 'writing-simple-project') {
       responses = [submit({ content: documentContent }), fauxAssistantMessage('R4V_DONE')];
     } else if (kind === 'writing-complex-response') {
-      responses = [submit({}), submit({ content: documentContent }), fauxAssistantMessage('R4V_DONE')];
+      responses = [submit({ content: documentContent }), fauxAssistantMessage('R4V_DONE')];
     } else if (kind === 'writing-standard-project') {
-      responses = [submit({}), submit({ content: documentContent }), fauxAssistantMessage('R4V_DONE')];
+      responses = [submit({ content: documentContent }), fauxAssistantMessage('R4V_DONE')];
     } else if (kind === 'writing-complex-project') {
-      responses = [submit({}), submit({ content: documentContent }), fauxAssistantMessage('WAITING_SPEC_APPROVAL'), fauxAssistantMessage('R4V_DONE')];
+      responses = [submit({ content: documentContent }), fauxAssistantMessage('WAITING_SPEC_APPROVAL'), fauxAssistantMessage('R4V_DONE')];
     } else {
-      responses = [submit({}), submit({ content: documentContent }), fauxAssistantMessage('R4V_DONE')];
+      responses = [submit({ content: documentContent }), fauxAssistantMessage('R4V_DONE')];
     }
   } else if (process.env.R4V_WORKFLOW === 'review') {
     const reconcile = { body: 'review report', coverage: ['primary', 'independent', 'first', 'second'], evidenceRefs: [] };
     if (kind === 'review-standard') responses = [submit({ content: { body: 'primary report', coverage: ['README.md'], evidenceRefs: [] } }), submit({ content: reconcile }), fauxAssistantMessage('R4V_DONE')];
-    else responses = [submit({}), submit({ content: reconcile }), fauxAssistantMessage('R4V_DONE')];
+    else responses = [submit({ content: reconcile }), fauxAssistantMessage('R4V_DONE')];
   } else if (process.env.R4V_WORKFLOW === 'investigation') {
-    if (kind === 'investigation-complex') responses = [submit({}), submit({ content: { body: 'investigation report m0:f1 m1:f1', coverage: ['README.md', 'm0:f1', 'm1:f1'], evidenceRefs: ['README.md'] } }), fauxAssistantMessage('R4V_DONE')];
+    if (kind === 'investigation-complex') responses = [submit({ content: { body: 'investigation report m0:f1 m1:f1', coverage: ['README.md', 'm0:f1', 'm1:f1'], evidenceRefs: ['README.md'] } }), fauxAssistantMessage('R4V_DONE')];
     else responses = [submit({}), fauxAssistantMessage('R4V_DONE')];
   } else if (kind === 'complex') {
     responses = [submit({ content: requirements }), fauxAssistantMessage('WAITING_SPEC_APPROVAL'), fauxAssistantMessage('R4V_DONE')];

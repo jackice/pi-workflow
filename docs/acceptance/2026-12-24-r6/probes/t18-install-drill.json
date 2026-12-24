@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "testId": "T18",
+  "generatedAt": "2026-12-24T06:18:31.405Z",
+  "ok": true,
+  "allPassed": true,
+  "sourceCommit": "de6f52a84dee9777547b2e949f21e8d097f34308",
+  "package": {
+    "tarballSha256": "1b0a552b25b4ad717fea5116b40b26ac3e488e51f5e32c1020a5d524e2e37f5c",
+    "installedPackageRoot": "work/agent/npm/node_modules/@jackice/pi-workflow",
+    "installedBundleSha256": "8850eab851700c1c1a2d6d73c73a73188785464563bad57a88d4864a6773f405",
+    "configDigest": "e782ac18f971a860c12ba91df9ec0f9d60ef7a5e9956178b19a2284bde9e2da0",
+    "installedFiles": [
+      {
+        "path": "package.json",
+        "installedSha256": "c3f8c193ccb8eff1acbc53914e4388f09f70f67198cc3f3ae6be726605a5c32a",
+        "tarballConsistent": true
+      },
+      {
+        "path": "bundle/index.js",
+        "installedSha256": "8850eab851700c1c1a2d6d73c73a73188785464563bad57a88d4864a6773f405",
+        "tarballConsistent": true
+      },
+      {
+        "path": "README.md",
+        "installedSha256": "cacb8aa1567a382b939817bf1e5e71fe10fdea453c0843062ac33c03b8fec52b",
+        "tarballConsistent": true
+      },
+      {
+        "path": "workflows/bug-fix.yaml",
+        "installedSha256": "585b676a0ac0b7dcef185f48b2593f13e563cccdf866624044f604808f7f1563",
+        "tarballConsistent": true
+      },
+      {
+        "path": "workflows/chat.yaml",
+        "installedSha256": "d068d25739068062d6da3cd71d2dda9bf1e079b0a663bfefe8ee35c1f6a3b8a4",
+        "tarballConsistent": true
+      },
+      {
+        "path": "workflows/feature.yaml",
+        "installedSha256": "69e7843c659f699d6cef8437f8f3fdc9a85a77405603818030508368c15d2ab6",
+        "tarballConsistent": true
+      },
+      {
+        "path": "workflows/investigation.yaml",
+        "installedSha256": "70eea787620805123a5b006ffa91b666c3f7747af630823a83daad73b536a935",
+        "tarballConsistent": true
+      },
+      {
+        "path": "workflows/performance.yaml",
+        "installedSha256": "4b7f1bd1e52ed8934f41cd6a5ec4d3c966ecdb4a10d8dd37dc3184aa8b3f5aa0",
+        "tarballConsistent": true
+      },
+      {
+        "path": "workflows/refactoring.yaml",
+        "installedSha256": "e89dff0190e43e3918e83b02ba2fe2e0633f78af529e708a113d8722282c2875",
+        "tarballConsistent": true
+      },
+      {
+        "path": "workflows/review.yaml",
+        "installedSha256": "d1d180f02446e3bc23ae93f2b094313230de4c130f44c056b1d04d1e25984a47",
+        "tarballConsistent": true
+      },
+      {
+        "path": "workflows/writing.yaml",
+        "installedSha256": "0c25cd4281e19cff116457a22ebcb60b9530b40463291524c9618529d86fd306",
+        "tarballConsistent": true
+      }
+    ]
+  },
+  "roleBindings": [
+    {
+      "agentId": "architect",
+      "present": true,
+      "source": "<builtin>",
+      "agentDigest": "491045e40c7ac4d64755608c31bab35c8ddd6581475227f3ed36890af688c690"
+    },
+    {
+      "agentId": "planner",
+      "present": true,
+      "source": "<builtin>",
+      "agentDigest": "f6d585efebfa6c5ee1b8b1791dc15b618f65e368e7e7c979cc9a95aa08c975ca"
+    },
+    {
+      "agentId": "implementer",
+      "present": true,
+      "source": "<builtin>",
+      "agentDigest": "cdf9ca2eca474aeb4b982323eee1adc81d0de6d4d2b92c8a8fe0e117cf868495"
+    },
+    {
+      "agentId": "reviewer",
+      "present": true,
+      "source": "<builtin>",
+      "agentDigest": "076e97aa00ac5a6f5545af4b7608d32646b513e925fa3c2240db95f2ea23b7c4"
+    },
+    {
+      "agentId": "design-reviewer",
+      "present": true,
+      "source": "<builtin>",
+      "agentDigest": "bf8ae5a3fceca2f8748764a885b41a2954a51a800b6cad76c49fa8f25209f918"
+    },
+    {
+      "agentId": "investigator",
+      "present": true,
+      "source": "<builtin>",
+      "agentDigest": "aff08d9e804954a0ccc094fe37928ebbc3cdab94ef0d1bcdc41dea88e6aa47f0"
+    },
+    {
+      "agentId": "evidence-verifier",
+      "present": true,
+      "source": "<builtin>",
+      "agentDigest": "2a07bdfd443baa0a9ce463330108686f45b35e1b57d320df85405c5991162ae5"
+    },
+    {
+      "agentId": "writer",
+      "present": true,
+      "source": "<builtin>",
+      "agentDigest": "5094751010a9be83a27e6a9603cd87b2c7cb654b333a7b190a9200fed1b6366b"
+    },
+    {
+      "agentId": "editorial-reviewer",
+      "present": true,
+      "source": "<builtin>",
+      "agentDigest": "543c37af04cd2cfb1b9be799857ca4fff0e6a1e282797c0d71e245e22c7263cf"
+    }
+  ],
+  "drift": {
+    "before": "076e97aa00ac5a6f5545af4b7608d32646b513e925fa3c2240db95f2ea23b7c4",
+    "after": "d55ff9ee537e43a339ac500ae812e227b46f6319262eddf7313ffa8a696587bf",
+    "detected": true
+  },
+  "smoke": {
+    "runId": "0f8a8057-723c-46f5-accc-b125f2c83525",
+    "v3StateRoot": "work/agent/workflows/v3/runs/0f8a8057-723c-46f5-accc-b125f2c83525/state.json",
+    "legacyUntouched": true,
+    "oldNotReplayed": true
+  },
+  "rollback": {
+    "backupVerified": true,
+    "oldPackageRestored": true,
+    "oldSettingsRestored": true,
+    "legacyStateIntact": true,
+    "newStatePreserved": true,
+    "userCodePreserved": true,
+    "worktreePreserved": true,
+    "oldProductionSmoke": true
+  },
+  "checks": {
+    "isolatedRoot": true,
+    "offlineQuiescent": true,
+    "activeWriterBlocked": true,
+    "backupIntegrity": true,
+    "candidateTarballHash": true,
+    "installedFilesMatchTarball": true,
+    "loadedBundleHashRecorded": true,
+    "configDigestRecorded": true,
+    "allDefaultRolesResolvable": true,
+    "roleDigestDriftDetected": true,
+    "v3RunCreatedInNewStateRoot": true,
+    "legacyDataUntouched": true,
+    "legacyNotReplayed": true,
+    "newStatePreserved": true,
+    "rollbackBackupVerified": true,
+    "rollbackOldPackageRestored": true,
+    "rollbackOldSettingsRestored": true,
+    "rollbackLegacyStateIntact": true,
+    "rollbackUserCodePreserved": true,
+    "rollbackWorktreePreserved": true,
+    "rollbackOldProductionSmoke": true,
+    "quiescentAtRollback": true
+  }
+}

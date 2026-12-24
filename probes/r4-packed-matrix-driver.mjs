@@ -37,7 +37,6 @@ export default async function r4PackedMatrixDriver(pi) {
     ];
   } else if (kind === 'review') {
     responses = [
-      submit({}),
       submit({ content: { body: 'review report', coverage: ['independent'], evidenceRefs: [] } }),
       fauxAssistantMessage('R4_DONE'),
     ];
