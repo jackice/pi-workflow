@@ -1,0 +1,290 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { WorkflowEngine, type AgentPort, type ReviewerPort, type ManagedRun } from '../../src/workflow/engine.ts';
+import { parseWorkflowYaml } from '../../src/workflow/yaml.ts';
+import { validateWorkflowDefinition, type ManagedDefinition, type Risk } from '../../src/workflow/schema.ts';
+
+function definitionOf(id: string): ManagedDefinition {
+  const def = validateWorkflowDefinition(parseWorkflowYaml(readFileSync(path.resolve('workflows', `${id}.yaml`), 'utf8')));
+  assert.equal(def.execution, 'managed');
+  return def as ManagedDefinition;
+}
+
+function projectFixture(checks: Record<string, unknown>) {
+  const root = mkdtempSync(path.join(tmpdir(), 'r4-wf-'));
+  const project = path.join(root, 'project');
+  const agentDir = path.join(root, 'agent');
+  mkdirSync(path.join(project, 'test'), { recursive: true });
+  mkdirSync(path.join(agentDir, 'workflows'), { recursive: true });
+  const git = (...args: string[]) => execFileSync('git', ['-C', project, ...args], { encoding: 'utf8' });
+  git('init', '-q'); git('config', 'user.email', 'r4@example.test'); git('config', 'user.name', 'R4');
+  writeFileSync(path.join(project, 'README.md'), 'r4 fixture\n');
+  git('add', '.'); git('commit', '-q', '-m', 'fixture');
+  writeFileSync(path.join(agentDir, 'workflows', 'checks.json'), JSON.stringify(checks, null, 2));
+  return { root, project, agentDir };
+}
+
+function scriptCheck(id: string, phase: 'red-green' | 'integration', expectedCase: string, expectedFailure?: string) {
+  return {
+    id, argv: ['node', `test/${id}.mjs`], cwd: '.', timeoutMs: 10000,
+    expectedExitCodes: [0],
+    ...(phase === 'red-green' ? { redExpectedExitCodes: [1], regression: { id, expectedFailure: expectedFailure ?? `${expectedCase} broken`, testInputs: [`test/${id}.mjs`] } } : {}),
+    purpose: 'local-test', phase, dispatchInputs: [`test/${id}.mjs`],
+    report: { format: 'tap', path: `.test-output/${id}.tap`, expectedCase },
+  };
+}
+
+function tapScript(id: string, caseName: string, ok: boolean): string {
+  return `import { mkdirSync, writeFileSync } from 'node:fs';\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/${id}.tap', 'TAP version 13\\n' + (${ok ? 'true' : 'false'} ? 'ok 1 - ${caseName}' : 'not ok 1 - ${caseName}\\n# ${caseName} broken') + '\\n1..1\\n');\nprocess.exit(${ok ? '0' : '1'});\n`;
+}
+
+function passReviewer(): ReviewerPort {
+  let calls = 0;
+  return {
+    async review(input) {
+      calls += 1;
+      return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'review-run', attemptId: `review-${calls}` }, fresh: true };
+    },
+  };
+}
+
+async function drive(engine: WorkflowEngine, run: ManagedRun, contentFor: (stage: any, run: ManagedRun) => unknown): Promise<ManagedRun> {
+  let result = await engine.advance(run);
+  for (let step = 0; step < 80 && result.action !== 'completed' && result.action !== 'blocked'; step += 1) {
+    const stage = result.run.stages.find((entry) => entry.id === result.run.cursor.stageId)!;
+    if (result.action === 'awaiting-approval') {
+      result = await engine.approve(result.run, stage.id);
+      continue;
+    }
+    if (result.action === 'awaiting-submit') {
+      if (stage.kind === 'agent' && stage.agent === 'main') {
+        result = await engine.submit(result.run, { content: contentFor(stage, result.run) });
+        continue;
+      }
+      if (stage.kind === 'task-loop' && stage.strategy === 'inline') {
+        contentFor(stage, result.run);
+        result = await engine.submit(result.run, { phase: result.run.cursor.step === 'red' ? 'red' : 'green' });
+        continue;
+      }
+      if (stage.kind === 'task-loop' && stage.strategy === 'serial-sdd') {
+        result = await engine.advance(result.run);
+        continue;
+      }
+    }
+    throw new Error(`unexpected engine state ${result.action} at ${stage.id}/${result.run.cursor.step}`);
+  }
+  return result.run;
+}
+
+function mainContent(stage: any, _run: ManagedRun, planTasks?: unknown): unknown {
+  if (stage.output.type === 'requirements') return { goal: 'goal', acceptance: ['acceptance'], scopeProposal: ['README.md'] };
+  if (stage.output.type === 'plan') return { tasks: planTasks ?? [{ id: 't1', title: 'task 1', brief: 'do task 1', checkIds: ['task1'] }] };
+  if (stage.output.type === 'report') return { body: 'report body', coverage: ['covered'], evidenceRefs: [] };
+  if (stage.output.type === 'document') return { body: 'document body', coverage: [], evidenceRefs: [] };
+  return {};
+}
+
+test('[R4] Complex Feature: spec/plan review+approval, two-task serial SDD in managed worktree, integration and final review', async () => {
+  const checks = {
+    task1: scriptCheck('task1', 'red-green', 'task1 adds'),
+    task2: scriptCheck('task2', 'red-green', 'task2 adds'),
+    integration: scriptCheck('integration', 'integration', 'integration adds'),
+  };
+  const f = projectFixture(checks);
+  try {
+    const tasks = [
+      { id: 't1', title: 'task1', brief: 'first task', checkIds: ['task1'], dependencies: [], ownedPaths: ['README.md'], acceptance: ['a'] },
+      { id: 't2', title: 'task2', brief: 'second task', checkIds: ['task2'], dependencies: ['t1'], ownedPaths: ['README.md'], acceptance: ['b'] },
+    ];
+    let agentCalls = 0;
+    const agentPort: AgentPort = {
+      async run(input) {
+        agentCalls += 1;
+        if (input.task.includes('spec:') || input.output.type === 'spec') return { content: { summary: 'design', design: 'design body', acceptance: ['a'], risks: [] } };
+        if (input.task.includes('plan') || input.output.type === 'plan') return { content: { tasks } };
+        for (const taskId of ['t1', 't2']) {
+          const checkId = `task${taskId.slice(1)}`;
+          if (input.task.includes(`[${taskId}] write failing test`)) {
+            mkdirSync(path.join(input.run.root, 'test'), { recursive: true });
+            writeFileSync(path.join(input.run.root, 'test', `${checkId}.mjs`), tapScript(checkId, `${checkId} adds`, false));
+            return { content: { body: 'red ready' } };
+          }
+          if (input.task.includes(`[${taskId}] implement green`)) {
+            writeFileSync(path.join(input.run.root, 'test', `${checkId}.mjs`), tapScript(checkId, `${checkId} adds`, true));
+            if (taskId === 't2') writeFileSync(path.join(input.run.root, 'test', 'integration.mjs'), tapScript('integration', 'integration adds', true));
+            return { content: { body: 'green ready' } };
+          }
+        }
+        return { content: { body: 'agent ok' } };
+      },
+    };
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort });
+    const run = engine.create({ sessionId: 's1', goal: 'complex feature', loaded: { id: 'feature', definition: definitionOf('feature') }, risk: 'complex', root: f.project, allowedPaths: ['README.md', 'test/**'] });
+    assert.equal(run.strategy, 'serial-sdd');
+    assert.ok(run.worktree?.path.includes('worktrees'));
+    assert.notEqual(run.root, f.project);
+    const result = await drive(engine, run, (stage, current) => {
+      if (stage.output.type === 'requirements') return { goal: 'complex feature', acceptance: ['a'], scopeProposal: ['README.md'] };
+      if (stage.output.type === 'plan') return { tasks };
+      return mainContent(stage, current, tasks);
+    });
+    if (result.status !== 'completed') console.log('COMPLEX_DEBUG', result.status, result.blockReason, result.cursor, result.checkRecords.map(r=>({id:r.checkId,phase:r.phase,passed:r.passed,exit:r.evidence.exitCode,stderr:r.evidence.stderr})));
+    assert.equal(result.status, 'completed', result.blockReason);
+    assert.equal(result.approvals.length, 2);
+    assert.ok(result.reviews.length >= 4);
+    assert.ok(result.checkRecords.filter((r) => r.phase === 'red' && r.passed).length >= 2);
+    assert.equal(readFileSync(path.join(f.project, 'README.md'), 'utf8'), 'r4 fixture\n');
+    assert.equal(existsSync(path.join(f.project, 'test', 't1.mjs')), false);
+    assert.equal(agentCalls >= 6, true);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[R4] Investigation simple/standard/fanout Complex and Review dual-pass readonly workflows', async () => {
+  const f = projectFixture({ integration: scriptCheck('integration', 'integration', 'integration adds') });
+  try {
+    const makeAgent = (): AgentPort => ({
+      async run(input) {
+        if (input.task.startsWith('verify findings')) {
+          const ids = input.task.replace('verify findings ', '').split(',').map((item) => item.trim()).filter(Boolean);
+          return { content: { verified: ids } };
+        }
+        if (input.output.type === 'findings') return { content: { findings: [{ id: 'f1', severity: 'low', message: 'finding' }] } };
+        if (input.output.type === 'report') return { content: { body: 'investigation body', coverage: ['scope'], evidenceRefs: ['README.md'] } };
+        return { content: { body: 'ok' } };
+      },
+    });
+    const content = (stage: any, run: ManagedRun) => {
+      if (stage.output.type === 'requirements') return { goal: 'investigate', acceptance: ['a'], scopeProposal: [] };
+      return mainContent(stage, run);
+    };
+    for (const [id, risk] of [['investigation', 'simple'], ['investigation', 'standard'], ['investigation', 'complex'], ['review', 'simple'], ['review', 'standard'], ['review', 'complex']] as [string, Risk][]) {
+      const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: makeAgent() });
+      const run = engine.create({ sessionId: 's1', goal: `${id} ${risk}`, loaded: { id, definition: definitionOf(id) }, risk, root: f.project, allowedPaths: ['README.md'] });
+      const result = await drive(engine, run, content);
+      assert.equal(result.status, 'completed', `${id}/${risk}: ${result.blockReason}`);
+    }
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[R4] Writing response variants complete without project-file stages', async () => {
+  const f = projectFixture({ integration: scriptCheck('integration', 'integration', 'integration adds') });
+  try {
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run() { return { content: { body: 'draft', coverage: [], evidenceRefs: [] } }; } } });
+    for (const risk of ['simple', 'standard', 'complex'] as Risk[]) {
+      const run = engine.create({ sessionId: 's1', goal: 'write doc', loaded: { id: 'writing', definition: definitionOf('writing') }, risk, root: f.project, allowedPaths: ['README.md'], target: 'response' });
+      const result = await drive(engine, run, (stage, current) => stage.output.type === 'document' ? { body: 'final doc', coverage: ['src'], evidenceRefs: ['README.md'] } : mainContent(stage, current));
+      assert.equal(result.status, 'completed', `${risk}: ${result.blockReason}`);
+      assert.equal(result.checkRecords.length, 0);
+    }
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[R4] approval blocks progress until explicit approve and reset plan/scope data cannot bypass', async () => {
+  const f = projectFixture({ task1: scriptCheck('task1', 'red-green', 'task1 adds') });
+  try {
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run(input) { return { content: input.output.type === 'spec' ? { summary: 's', design: 'd', acceptance: ['a'], risks: [] } : { tasks: [{ id: 't1', title: 't1', brief: 't1', checkIds: ['task1'] }] } }; } } });
+    const run = engine.create({ sessionId: 's1', goal: 'approval', loaded: { id: 'feature', definition: definitionOf('feature') }, risk: 'complex', root: f.project, allowedPaths: ['test/**'] });
+    let result = await engine.advance(run);
+    result = await engine.submit(result.run, { content: { goal: 'approval', acceptance: ['a'], scopeProposal: [] } });
+    assert.equal(result.action, 'awaiting-approval');
+    const wrong = await engine.approve(result.run, 'plan-approve');
+    assert.equal(wrong.action, 'blocked');
+    const approved = await engine.approve(result.run, 'spec-approve');
+    assert.equal(approved.action, 'awaiting-approval');
+    assert.equal(approved.run.approvals.length, 1);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[R4] bug-fix, refactoring, and performance default variants compile and run', async () => {
+  const checks = {
+    unit: scriptCheck('unit', 'red-green', 'calc adds'),
+    integration: scriptCheck('integration', 'integration', 'integration adds'),
+  };
+  const f = projectFixture(checks);
+  try {
+    const agentPort: AgentPort = {
+      async run(input) {
+        if (input.output.type === 'plan') return { content: { tasks: [{ id: 't1', title: 't1', brief: 't1', checkIds: ['unit'] }] } };
+        for (const taskId of ['t1']) {
+          if (input.task.includes(`[${taskId}] write failing test`)) {
+            mkdirSync(path.join(input.run.root, 'test'), { recursive: true });
+            writeFileSync(path.join(input.run.root, 'test', 'unit.mjs'), tapScript('unit', 'calc adds', false));
+            writeFileSync(path.join(input.run.root, 'test', 'integration.mjs'), tapScript('integration', 'integration adds', true));
+            return { content: { body: 'red' } };
+          }
+          if (input.task.includes(`[${taskId}] implement green`)) {
+            writeFileSync(path.join(input.run.root, 'test', 'unit.mjs'), tapScript('unit', 'calc adds', true));
+            return { content: { body: 'green' } };
+          }
+        }
+        return { content: { body: 'ok' } };
+      },
+    };
+    for (const id of ['bug-fix', 'refactoring', 'performance']) {
+      for (const risk of ['simple', 'standard', 'complex'] as Risk[]) {
+        const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort });
+        const run = engine.create({ sessionId: 's1', goal: `${id} ${risk}`, loaded: { id, definition: definitionOf(id) }, risk, root: f.project, allowedPaths: ['README.md', 'test/**'] });
+        const result = await drive(engine, run, (stage, current) => {
+          if (stage.output === undefined) {
+            if (current.cursor.step === 'red') {
+              mkdirSync(path.join(current.root, 'test'), { recursive: true });
+              writeFileSync(path.join(current.root, 'test', 'unit.mjs'), tapScript('unit', 'calc adds', false));
+              writeFileSync(path.join(current.root, 'test', 'integration.mjs'), tapScript('integration', 'integration adds', true));
+            } else if (current.cursor.step === 'green') {
+              writeFileSync(path.join(current.root, 'test', 'unit.mjs'), tapScript('unit', 'calc adds', true));
+            }
+            return undefined;
+          }
+          if (stage.output.type === 'requirements') return { goal: `${id} ${risk}`, acceptance: ['a'], scopeProposal: ['README.md'] };
+          if (stage.output.type === 'plan') return { tasks: [{ id: 't1', title: 't1', brief: 't1', checkIds: ['unit'] }] };
+          if (current.cursor.stageId === 'implement' && current.cursor.step === 'red') {
+            mkdirSync(path.join(current.root, 'test'), { recursive: true });
+            writeFileSync(path.join(current.root, 'test', 'unit.mjs'), tapScript('unit', 'calc adds', false));
+            writeFileSync(path.join(current.root, 'test', 'integration.mjs'), tapScript('integration', 'integration adds', true));
+            return mainContent(stage, current);
+          }
+          if (current.cursor.stageId === 'implement' && current.cursor.step === 'green') {
+            writeFileSync(path.join(current.root, 'test', 'unit.mjs'), tapScript('unit', 'calc adds', true));
+            return mainContent(stage, current);
+          }
+          return mainContent(stage, current);
+        });
+        assert.equal(result.status, 'completed', `${id}/${risk}: ${result.blockReason}`);
+      }
+    }
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[R4] custom workflow and role switch changes actual executor/order without engine changes', async () => {
+  const f = projectFixture({ integration: scriptCheck('integration', 'integration', 'integration adds') });
+  try {
+    const yaml = `version: 3
+id: custom-check
+name: Custom Check
+description: custom readonly workflow
+execution: managed
+access: read-only
+delivery: report
+risk: { minimum: complex }
+variants:
+  complex:
+    strategy: readonly
+    requires: []
+    stages:
+      - { id: gather, kind: agent, agent: custom-reader, task: gather custom evidence, output: { id: report, type: report } }
+      - { id: done, kind: complete }
+`;
+    writeFileSync(path.join(f.agentDir, 'workflows', 'custom-check.yaml'), yaml);
+    let seenAgent = '';
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run(input) { seenAgent = input.agent; return { content: { body: 'custom result', coverage: [], evidenceRefs: [] } }; } } });
+    const def = validateWorkflowDefinition(parseWorkflowYaml(yaml)) as ManagedDefinition;
+    const run = engine.create({ sessionId: 's1', goal: 'custom', loaded: { id: 'custom-check', definition: def }, risk: 'complex', root: f.project, allowedPaths: ['README.md'] });
+    const result = await engine.advance(run);
+    assert.equal(result.action, 'completed', result.reason);
+    assert.equal(seenAgent, 'custom-reader');
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});

@@ -301,6 +301,15 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           if (value === 'on' || value === 'off') { executionConstraint = value === 'on' ? 'plan' : 'default'; notify(ctx, `plan: ${value}`); return; }
           notify(ctx, 'PLAN_UNAVAILABLE: trusted read-only Plan execution is not available in R1; no workflow was started', 'error'); return;
         }
+        if (command === 'approve') {
+          if (activeRun === undefined) throw new Error('no active managed workflow run');
+          const stageId = rest[0] ?? activeRun.cursor.stageId;
+          const result = await engine.approve(activeRun, stageId);
+          activeRun = result.run;
+          stagePrompt = result.prompt;
+          notify(ctx, `approval ${result.action}: ${stageId} run=${activeRun.id} status=${activeRun.status}`);
+          return;
+        }
         if (command === 'off') { enabled = false; pendingUse = undefined; pendingProposal = undefined; notify(ctx, 'workflow off: native Pi/Gate/Task restored'); return; }
         if (command === 'on') { enabled = true; rebuild(ctx); notify(ctx, 'workflow on'); return; }
         if (command === 'reload') { rebuild(ctx); notify(ctx, `registry reloaded: revision ${snapshot.revision} digest ${snapshot.digest.slice(0, 12)}`); return; }
@@ -315,7 +324,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           notify(ctx, JSON.stringify({ revision: snapshot.revision, digest: snapshot.digest, definitions: snapshot.catalog().map((entry) => entry.id), diagnostics: snapshot.diagnostics, blocked: [...snapshot.blockedIds] }));
           return;
         }
-        notify(ctx, 'usage: /workflow [status|selector|use <id> [goal]|pin <id>|unpin|auto|plan on|off|off|on|reload|inspect <id>|doctor]', 'error');
+        notify(ctx, 'usage: /workflow [status|selector|use <id> [goal]|pin <id>|unpin|auto|plan on|off|approve <stageId>|off|on|reload|inspect <id>|doctor]', 'error');
       } catch (error) { notify(ctx, error instanceof Error ? error.message : String(error), 'error'); }
     },
   });
