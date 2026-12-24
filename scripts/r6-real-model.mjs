@@ -292,7 +292,7 @@ async function runScenario(scenario) {
         id: finalRun.id, workflowId: finalRun.workflowId, status: finalRun.status, risk: finalRun.risk, strategy: finalRun.strategy,
         blockReason: finalRun.blockReason ?? null, cursor: finalRun.cursor, approvals: finalRun.approvals?.length ?? 0,
         reviews: finalRun.reviews?.length ?? 0, checkRecords: finalRun.checkRecords?.length ?? 0, taskBindings: finalRun.taskBindings?.length ?? 0,
-        artifacts: (finalRun.artifacts ?? []).map((artifact) => ({ id: artifact.id, type: artifact.type, stageId: artifact.stageId })), worktree: finalRun.worktree !== undefined,
+        artifacts: (finalRun.artifacts ?? []).map((artifact) => ({ id: artifact.id, type: artifact.type, stageId: artifact.stageId })), worktree: finalRun.worktree !== undefined, taskBindingsDetail: finalRun.taskBindings ?? [],
       },
       providerRequests: flags.slice(0, 20),
       toolCalls: (driverState.calls ?? []).map((call) => call.toolName),
