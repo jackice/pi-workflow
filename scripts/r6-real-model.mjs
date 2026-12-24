@@ -28,6 +28,29 @@ const writeJson = (file, value) => { mkdirSync(path.dirname(file), { recursive: 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const git = (cwd, ...argv) => execFileSync('git', ['-C', cwd, ...argv], { encoding: 'utf8' }).trim();
 const failures = [];
+let totalAssistantMessages = 0;
+
+function countAssistantMessages(agentDir) {
+  let count = 0;
+  const walk = (dir) => {
+    if (!existsSync(dir)) return;
+    for (const name of readdirSync(dir)) {
+      const full = path.join(dir, name);
+      const info = statSync(full);
+      if (info.isDirectory()) { walk(full); continue; }
+      if (!name.endsWith('.jsonl')) continue;
+      for (const line of readFileSync(full, 'utf8').split('\n')) {
+        try {
+          const record = JSON.parse(line);
+          if (record?.type === 'message' && record?.message?.role === 'assistant') count += 1;
+        } catch { /* partial line while session is being written */ }
+      }
+    }
+  };
+  walk(path.join(agentDir, 'sessions'));
+  walk(path.join(agentDir, 'subagents', 'sessions'));
+  return count;
+}
 
 if (!authorized) {
   console.error('MODEL_AUTHORIZATION_REQUIRED: pass --model-authorized after explicit user approval for paid real model calls');
@@ -148,7 +171,8 @@ class Rpc {
       this.write({ id, type, ...payload });
     });
   }
-  async prompt(message, timeout = 300000, expectAgent = true, runDir = undefined) {
+  async prompt(message, timeout = 300000, expectAgent = true, runDir = undefined, budgetCheck = undefined) {
+    if (budgetCheck !== undefined) budgetCheck();
     const before = this.events.filter((event) => event.type === 'agent_settled').length;
     const response = await this.command('prompt', { message }, timeout);
     if (response?.success !== true) throw new Error(`proMPT_FAILED:${JSON.stringify(response)}`);
@@ -168,11 +192,35 @@ class Rpc {
             }
           } catch { /* state may be mid-write */ }
         }
-        await sleep(150);
+        if (budgetCheck !== undefined) {
+          try { budgetCheck(); } catch (error) {
+            await this.command('abort', {}, 30000).catch(() => undefined);
+            throw error;
+          }
+        }
+        await sleep(50);
       }
       if (this.events.filter((event) => event.type === 'agent_settled').length === before) throw new Error('AGENT_SETTLE_TIMEOUT');
     }
     return response;
+  }
+  commandWithBudget(type, payload = {}, timeout = 120000, budgetCheck = undefined) {
+    if (budgetCheck !== undefined) budgetCheck();
+    let timer;
+    let rejectBudget;
+    const budgetPromise = new Promise((_, reject) => { rejectBudget = reject; });
+    if (budgetCheck !== undefined) {
+      timer = setInterval(() => {
+        try { budgetCheck(); } catch (error) {
+          if (timer !== undefined) { clearInterval(timer); timer = undefined; }
+          this.command('abort', {}, 30000).catch(() => undefined);
+          rejectBudget(error);
+        }
+      }, 50);
+    }
+    return Promise.race([this.command(type, payload, timeout), budgetPromise]).finally(() => {
+      clearInterval(timer);
+    });
   }
 }
 
@@ -194,9 +242,14 @@ function scenarioDefinitions() {
 const scenarios = scenarioDefinitions().filter((entry) => only === undefined || only.split(',').includes(entry.name));
 
 async function runScenario(scenario) {
+  if (totalAssistantMessages >= maxRequests) throw new Error(`MODEL_REQUEST_BUDGET_EXHAUSTED:${totalAssistantMessages}/${maxRequests}`);
   const kind = scenario.kind ?? 'direct';
   const project = scenario.direct ? mkdtempSync(path.join(tmpdir(), `r6-real-direct-`)) : setupRepo(kind === 'complex' ? 'complex' : 'simple');
   const agentDir = prepareAgentDir(scenario.name);
+  const budgetCheck = () => {
+    const observed = totalAssistantMessages + countAssistantMessages(agentDir);
+    if (observed >= maxRequests) throw new Error(`MODEL_REQUEST_BUDGET_EXHAUSTED:${observed}/${maxRequests}`);
+  };
   const checks = kind === 'complex'
     ? { task1: checkDef('task1', 'red-green', 'task1 adds', 'task1 broken'), task2: checkDef('task2', 'red-green', 'task2 adds', 'task2 broken'), integration: integrationDef('integration', 'integration', 'integration adds') }
     : { unit: checkDef('unit', 'red-green', 'calc adds', 'calc broken'), integration: integrationDef('integration', 'integration', 'integration adds') };
@@ -223,7 +276,7 @@ async function runScenario(scenario) {
     }
     const initial = scenario.direct ? scenario.prompt : scenarioPrompt(scenario, { stageId: 'discover', step: 'enter', risk: scenario.risk });
     const runsDir = path.join(agentDir, 'workflows', 'v3', 'runs');
-    await rpc.prompt(initial, promptTimeout, !scenario.direct, runsDir);
+    await rpc.prompt(initial, promptTimeout, !scenario.direct, runsDir, budgetCheck);
     let finalRun;
     if (!scenario.direct && readRuns(agentDir).length === 0) throw new Error('NO_WORKFLOW_RUN_CREATED');
     for (let step = 0; step < 8; step += 1) {
@@ -231,18 +284,19 @@ async function runScenario(scenario) {
       if (scenario.direct) break;
       const runs = readRuns(agentDir);
       finalRun = runs[0];
-      if (finalRun === undefined) { await rpc.prompt('Continue the workflow. Call the workflow tool with the required action and JSON content.', promptTimeout); continue; }
+      if (finalRun === undefined) { await rpc.prompt('Continue the workflow. Call the workflow tool with the required action and JSON content.', promptTimeout, true, runsDir, budgetCheck); continue; }
       if (finalRun.status === 'completed') break;
       if (finalRun.status === 'blocked' || finalRun.status === 'cancelled') break;
       const stage = finalRun.stages.find((entry) => entry.id === finalRun.cursor.stageId);
       if (stage?.kind === 'approval' || finalRun.cursor.step === 'await-approval') {
-        const response = await rpc.command('prompt', { message: `/workflow approve ${finalRun.cursor.stageId}` }, 600000);
+        const response = await rpc.commandWithBudget('prompt', { message: `/workflow approve ${finalRun.cursor.stageId}` }, 600000, budgetCheck);
         if (response?.success !== true) throw new Error(`APPROVE_FAILED:${JSON.stringify(response)}`);
         await sleep(400);
+        budgetCheck();
         continue;
       }
       const prompt = scenarioPrompt(scenario, { stageId: finalRun.cursor.stageId, step: finalRun.cursor.step, stageKind: stage?.kind, risk: finalRun.risk }, finalRun);
-      await rpc.prompt(prompt, promptTimeout, true, runsDir);
+      await rpc.prompt(prompt, promptTimeout, true, runsDir, budgetCheck);
     }
     const runs = readRuns(agentDir);
     finalRun = runs[0];
@@ -285,21 +339,7 @@ async function runScenario(scenario) {
         ...(scenario.kind === 'review' ? { reviewerChildRun: childRuns.some((run) => run.agentId === 'reviewer') && (finalRun?.reviews ?? []).length >= 1 } : {}),
       };
     const passed = Object.values(checksResult).every(Boolean);
-    let assistantMessages = 0;
-    const countSessions = (dir) => {
-      if (!existsSync(dir)) return;
-      for (const name of readdirSync(dir)) {
-        const full = path.join(dir, name);
-        const info = statSync(full);
-        if (info.isDirectory()) { countSessions(full); continue; }
-        if (!name.endsWith('.jsonl')) continue;
-        for (const line of readFileSync(full, 'utf8').split('\n')) {
-          try { const record = JSON.parse(line); if (record?.type === 'message' && record?.message?.role === 'assistant') assistantMessages += 1; } catch { /* ignore */ }
-        }
-      }
-    };
-    countSessions(path.join(agentDir, 'sessions'));
-    countSessions(path.join(agentDir, 'subagents', 'sessions'));
+    const assistantMessages = countAssistantMessages(agentDir);
     const result = {
       name: scenario.name, passed, startedAt: started, durationMs: Date.now() - started, assistantMessages,
       model, projectKind: kind, checks: checksResult,
@@ -316,6 +356,12 @@ async function runScenario(scenario) {
       stderrTail: rpc.stderr.slice(-1000),
     };
     return result;
+  } catch (error) {
+    try {
+      const counted = countAssistantMessages(agentDir);
+      if (error instanceof Error) error.assistantMessages = counted;
+    } catch { /* best effort count for failed case */ }
+    throw error;
   } finally {
     try { child.stdin.end(); } catch { /* ignore */ }
     await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 1500); child.on('close', () => { clearTimeout(timer); resolve(); }); });
@@ -331,7 +377,7 @@ function scenarioPrompt(scenario, state, finalRun) {
   }
   if (scenario.kind === 'complex') {
     if (state.stageId === 'discover') {
-      return `Fix calc.js: add(a,b) must return a+b and multiply(a,b) must be added returning a*b. The tests test/task1.mjs, test/task2.mjs and test/integration.mjs already exist. Call workflow tool action=submit with content {"goal":"Fix add and add multiply","acceptance":["task t1 fixes add (checkIds task1)","task t2 adds multiply (checkIds task2)","integration passes"],"scopeProposal":["calc.js"]}. The plan must contain exactly two tasks t1 and t2 with ownedPaths ["calc.js"], checkIds ["task1"] and ["task2"], and t2 dependency t1.`;
+      return `Fix calc.js: add(a,b) must return a+b and multiply(a,b) must be added returning a*b. The tests test/task1.mjs, test/task2.mjs and test/integration.mjs already exist. Call workflow tool action=submit with content {"goal":"Fix add and add multiply in calc.js using exactly two tasks t1 and t2; no separate integration task","acceptance":["t1 fixes add in calc.js with checkIds [\\"task1\\"]","t2 adds multiply in calc.js with checkIds [\\"task2\\",\\"integration\\"], depends on t1; integration is verified by the verify stage"],"scopeProposal":["calc.js"]}. The plan must contain exactly two tasks t1 and t2 with ownedPaths ["calc.js"], t1 checkIds ["task1"], t2 checkIds ["task2","integration"], and t2 dependency t1. Do not create a separate integration task.`;
     }
     return 'Continue the current workflow stage. Follow the system prompt and call the workflow tool if submission is required.';
   }
@@ -354,7 +400,6 @@ function scenarioPrompt(scenario, state, finalRun) {
 }
 
 const cases = [];
-let totalAssistantMessages = 0;
 for (const scenario of scenarios) {
   if (totalAssistantMessages >= maxRequests) {
     cases.push({ name: scenario.name, passed: false, skipped: true, error: `MODEL_REQUEST_BUDGET_EXHAUSTED:${totalAssistantMessages}/${maxRequests}`, checks: {} });
@@ -364,10 +409,16 @@ for (const scenario of scenarios) {
   try {
     const result = await runScenario(scenario);
     totalAssistantMessages += result.assistantMessages ?? 0;
+    if (totalAssistantMessages > maxRequests) {
+      result.passed = false;
+      result.error = `MODEL_REQUEST_BUDGET_EXHAUSTED:${totalAssistantMessages}/${maxRequests}`;
+    }
     cases.push(result);
     console.log(`${scenario.name}: ${result.passed ? 'PASS' : 'FAIL'} ${JSON.stringify(result.checks)}`);
   } catch (error) {
-    const failed = { name: scenario.name, passed: false, error: error instanceof Error ? error.message : String(error), checks: {} };
+    const counted = error instanceof Error && typeof error.assistantMessages === 'number' ? error.assistantMessages : 0;
+    totalAssistantMessages += counted;
+    const failed = { name: scenario.name, passed: false, error: error instanceof Error ? error.message : String(error), checks: {}, ...(counted === 0 ? {} : { assistantMessages: counted }) };
     cases.push(failed);
     console.log(`${scenario.name}: FAIL ${failed.error}`);
   }
@@ -393,7 +444,7 @@ const report = {
   },
   cases: mergedCases,
   mergedPriorReport: mergeFile ?? null,
-  requestBudget: { maxRequests, assistantMessagesObserved: totalAssistantMessages, priorEvidenceAssistantMessages: priorBudget },
+  requestBudget: { maxRequests, hardCapEnforced: true, assistantMessagesObserved: totalAssistantMessages, priorEvidenceAssistantMessages: priorBudget },
   allPassed: mergedCases.length === 9 && mergedCases.every((entry) => entry.passed),
 };
 writeJson(outFile, report);
