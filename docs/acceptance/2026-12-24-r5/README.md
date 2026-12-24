@@ -15,7 +15,7 @@
 - **Projection/UI**: `src/workflow/projection.ts` read-only projection v2 (selection/executionConstraint/definitionSource/gate/goal/tasks) + width-safe renderer/context summary; host emits `workflow:projection:v2` and status lines via public `ctx.ui.setStatus`; unit tests. Real Pi TUI tmux probe `probes/r5-ui-tmux.sh` at 40/64/80/120/240 (`probes/ui/result.json`).
 - **Performance**: `src/workflow/performance.ts` deterministic SLO comparator + unit test; `scripts/benchmark.mjs` measures 1000 durable journal events/replay, 20 durable transition P95, legacy-definition 100 in-memory projection cycles plus separately reported `durableCycles100Ms`, 1000 projections, bounded context summary, 100-task projection, handle delta, and a real check-runner >=300s long task with cleanup confirmation.
 - **Architecture/pack**: `tests/contracts/architecture.test.ts` (T15) checks no legacy Playbook/old registry/private subagents/pi-tui/global tools paths, product registration and package workflow/8 YAML inventory; `scripts/test-packed.mjs` bundle check; `scripts/validate.mjs` preflight/candidate/production validator with negative checks; `package.json` adds `test:integration`, `test:architecture`, `test:packed`, `benchmark`, `validate`; CI runs tests/architecture/integration/typecheck/build/packed/benchmark.
-- **Clean clone**: fresh clone at code commit `57cc9a6b22` ran `npm ci --prefer-offline`, `npm run typecheck`, `npm test` (82/82), `npm run build`, `npm pack --json` (27 entries, no tests/probes/docs), `npm run test:packed`, and `npm run benchmark` successfully.
+- **Clean clone**: fresh clone at code commit `44b1de9fb9` ran `npm ci --prefer-offline`, `npm run typecheck`, `npm test` (82/82), `npm run build`, `npm pack --json` (27 entries, no tests/probes/docs), `npm run test:packed`, and `npm run benchmark` successfully.
 - **Build determinism**: silenced `bun build` stdout so `npm pack --json` is valid JSON; package tarball contains only `README.md`, `bundle/index.js`, `package.json`, `src/workflow/*` (runtime sources), and 8 canonical YAML workflows.
 
 ## Verification
@@ -33,7 +33,7 @@
 | T14 real TUI tmux | 5 widths captured, 0 overflow, 0 crash | `probes/ui/result.json` |
 | T14 benchmark | budget ok, handles delta 0, durable transition P95 4.021ms, 300s real check-runner overshoot 35.885ms cleanup confirmed | `probes/benchmark-result.json` + `probes/long-task-result.json` |
 | T15 architecture | 3/3 | `probes/t15-architecture.txt` |
-| T16 clean clone pack | npm ci/tsc/test(82/82)/build/pack/packed/benchmark all exit 0; benchmark records `piWorkflowCommit=57cc9a6b22` | `probes/clean-clone/*` |
+| T16 clean clone pack | npm ci/tsc/test(82/82)/build/pack/packed/benchmark all exit 0; benchmark records `piWorkflowCommit=44b1de9fb9` | `probes/clean-clone/*` |
 
 ## Explicit non-claims / remaining R5 gaps
 
