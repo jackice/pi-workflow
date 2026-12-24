@@ -93,6 +93,13 @@ function validateCommon(manifest, manifestPath, requestedPhase, blockers) {
         const actual = (manifest.environment?.agentBindings ?? []).map((entry) => `${entry.agentId}:${entry.agentDigest}`).sort();
         if (JSON.stringify(expected) !== JSON.stringify(actual)) blockers.push('environment.agentBindings mismatch with T18 roleBindings');
       }
+      if (report.package?.configDigest !== undefined && report.package.configDigest !== manifest.environment?.configDigest) blockers.push('environment.configDigest mismatch with T18 package.configDigest');
+      const t18Workflows = Array.isArray(report.package?.installedFiles) ? report.package.installedFiles.filter((file) => String(file?.path ?? '').startsWith('workflows/')) : [];
+      if (t18Workflows.length > 0) {
+        const expected = t18Workflows.map((file) => `${String(file.path).slice('workflows/'.length)}:${file.installedSha256}`).sort();
+        const actual = (manifest.environment?.workflows ?? []).map((workflow) => `${workflow.name}:${workflow.sha256}`).sort();
+        if (JSON.stringify(expected) !== JSON.stringify(actual)) blockers.push('environment.workflows mismatch with T18 installed workflow hashes');
+      }
     } catch { blockers.push('T18 roleBindings unreadable'); }
   }
   return evidence;
@@ -173,7 +180,7 @@ function validatePhase(manifest, manifestPath, requestedPhase, blockers, depth) 
     if (production === null || typeof production !== 'object' || production.authorized !== true || typeof production.by !== 'string' || production.by.length === 0) blockers.push('production requires explicit authorization');
     else {
       if (!isHex(production.installedPackageSha256)) blockers.push('production installedPackageSha256 invalid');
-      if (!isHex(production.loadedPackageSha256) || production.loadedPackageSha256 !== production.installedPackageSha256) blockers.push('production loaded package hash must equal installed package hash');
+      if (!isHex(production.loadedPackageSha256)) blockers.push('production loadedPackageSha256 invalid');
       if (typeof production.installedPath !== 'string' || production.installedPath.length === 0) blockers.push('production installedPath missing');
       if (!isHex(production.configDigest)) blockers.push('production configDigest invalid');
       if (production.smoke?.passed !== true || production.smoke?.ownershipClosed !== true) blockers.push('production requires passed smoke and closed ownership');
@@ -183,6 +190,14 @@ function validatePhase(manifest, manifestPath, requestedPhase, blockers, depth) 
     if (candidate === null || typeof candidate !== 'object' || candidate.ok !== true) blockers.push('production requires candidate ok=true');
     else if (!isHex(candidate.manifestSha256)) blockers.push('production candidate.manifestSha256 invalid');
     else if (typeof candidate.manifest !== 'string' || !existsSync(path.resolve(path.dirname(manifestPath), candidate.manifest)) || sha256(path.resolve(path.dirname(manifestPath), candidate.manifest)) !== candidate.manifestSha256) blockers.push('production candidate manifest hash mismatch');
+    else {
+      try {
+        const candidateManifest = JSON.parse(readFileSync(path.resolve(path.dirname(manifestPath), candidate.manifest), 'utf8'));
+        if (production?.installedPackageSha256 !== candidateManifest.pack?.tarball?.sha256) blockers.push('production installedPackageSha256 must equal candidate pack tarball sha256');
+        if (production?.loadedPackageSha256 !== candidateManifest.pack?.bundle?.sha256) blockers.push('production loadedPackageSha256 must equal candidate bundle sha256');
+        if (production?.configDigest !== candidateManifest.environment?.configDigest) blockers.push('production configDigest must equal candidate configDigest');
+      } catch { blockers.push('production candidate manifest JSON unreadable'); }
+    }
   }
 }
 

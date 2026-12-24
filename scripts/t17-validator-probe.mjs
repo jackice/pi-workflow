@@ -30,12 +30,13 @@ try {
   }
   const bundleSha = sha256(path.join(root, 'bundle.js'));
   writeJson(path.join(root, 'T17.json'), { ok: true, allPassed: true });
-  writeJson(path.join(root, 'T18.json'), { ok: true, allPassed: true, roleBindings: [{ agentId: 'reviewer', agentDigest: hex('2'), present: true }] });
+  writeJson(path.join(root, 'T18.json'), { ok: true, allPassed: true, package: { configDigest: undefined, installedFiles: undefined }, roleBindings: [{ agentId: 'reviewer', agentDigest: hex('2'), present: true }] });
   writeJson(path.join(root, 'T19.json'), { providerMode: 'real', authorized: true, allPassed: true, models: ['model-a'], environment: { workflowBundleSha256: bundleSha }, cases: requiredScenarios.map((name) => ({ name, passed: true })) });
   writeJson(path.join(root, 'T20-review.json'), { verdict: 'READY', p0: 0, p1: 0 });
   const baseEvidence = Object.entries(baseFiles).map(([id, file]) => ({ id, path: file, sha256: sha256(path.join(root, file)), result: 'PASS' }));
   const workflowsFixture = Array.from({ length: 8 }, (_, index) => ({ name: `w${index}.yaml`, sha256: hex('3') })).sort((left, right) => left.name.localeCompare(right.name));
   const configDigest = sha256Text(workflowsFixture.map((workflow) => `${workflow.name}:${workflow.sha256}`).join('\n'));
+  writeJson(path.join(root, 'T18.json'), { ok: true, allPassed: true, package: { configDigest, installedFiles: workflowsFixture.map((workflow) => ({ path: `workflows/${workflow.name}`, installedSha256: workflow.sha256 })) }, roleBindings: [{ agentId: 'reviewer', agentDigest: hex('2'), present: true }] });
   const base = {
     version: 1,
     generatedAt: '2026-12-24T00:00:00.000Z',
@@ -64,7 +65,7 @@ try {
     { id: 'T19', path: 'T19.json', sha256: sha256(path.join(root, 'T19.json')), result: 'PASS' },
     { id: 'T20', path: 'T20-review.json', sha256: sha256(path.join(root, 'T20-review.json')), result: 'PASS' },
   ];
-  const preflight = { ...base, phase: 'preflight', evidence: baseEvidence };
+  const preflight = { ...base, phase: 'preflight', evidence };
   const preflightPath = path.join(root, 'preflight.json');
   writeJson(preflightPath, preflight);
   const candidate = {
@@ -85,8 +86,8 @@ try {
     phase: 'production',
     evidence,
     production: {
-      authorized: true, by: 'user', installedPackageSha256: hex('a'), loadedPackageSha256: hex('a'),
-      installedPath: '/tmp/isolated-install', configDigest: hex('1'),
+      authorized: true, by: 'user', installedPackageSha256: sha256(path.join(root, 'candidate.tgz')), loadedPackageSha256: bundleSha,
+      installedPath: '/tmp/isolated-install', configDigest,
       smoke: { passed: true, ownershipClosed: true }, rollback: { verified: true },
     },
     candidate: { ok: true, manifest: 'candidate.json', manifestSha256: sha256(candidatePath) },
@@ -176,7 +177,7 @@ try {
 
   const productionNoInstall = clone(production);
   delete productionNoInstall.production.loadedPackageSha256;
-  check('production-missing-install-hash', 'production', writeFixture('production-missing-install-hash', productionNoInstall), false, /loaded package hash/u);
+  check('production-missing-install-hash', 'production', writeFixture('production-missing-install-hash', productionNoInstall), false, /loadedPackageSha256 invalid/u);
 
   const productionNoCandidate = clone(production);
   productionNoCandidate.candidate = { ok: false, manifestSha256: hex('0') };
@@ -216,6 +217,20 @@ try {
   const preflightSkipped = clone(preflight);
   preflightSkipped.evidence = [...preflightSkipped.evidence, { id: 'T14-LONG', path: 'T14-long-skipped.json', sha256: sha256(skippedPath), result: 'PASS' }];
   check('preflight-skipped-evidence-as-pass', 'preflight', writeFixture('preflight-skipped-evidence-as-pass', preflightSkipped), false, /skipped evidence cannot count as PASS/u);
+
+  const productionWrongPackage = clone(production);
+  productionWrongPackage.production.installedPackageSha256 = hex('f');
+  productionWrongPackage.production.loadedPackageSha256 = hex('f');
+  check('production-package-hash-mismatch', 'production', writeFixture('production-package-hash-mismatch', productionWrongPackage), false, /installedPackageSha256 must equal candidate/u);
+
+  const productionWrongConfig = clone(production);
+  productionWrongConfig.production.configDigest = hex('f');
+  check('production-config-mismatch', 'production', writeFixture('production-config-mismatch', productionWrongConfig), false, /configDigest must equal candidate/u);
+
+  const forgedWorkflows = clone(preflight);
+  forgedWorkflows.environment.workflows = forgedWorkflows.environment.workflows.map((workflow) => ({ ...workflow, sha256: hex('9') }));
+  forgedWorkflows.environment.configDigest = sha256Text([...forgedWorkflows.environment.workflows].sort((a,b)=>a.name.localeCompare(b.name)).map((workflow) => `${workflow.name}:${workflow.sha256}`).join('\n'));
+  check('preflight-forged-workflow-digests', 'preflight', writeFixture('preflight-forged-workflow-digests', forgedWorkflows), false, /workflows mismatch with T18/u);
 
   const report = {
     version: 1,
