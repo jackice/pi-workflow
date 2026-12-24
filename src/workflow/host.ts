@@ -5,7 +5,7 @@ import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { buildRegistrySnapshot, type RegistrySnapshot, type SelectionPolicy } from './registry.ts';
 import { randomUUID } from 'node:crypto';
-import { WorkflowEngine, type AgentPort, type AgentResult, type ManagedRun, type ReviewerPort, type ReviewerResult } from './engine.ts';
+import { WorkflowEngine, type AgentPort, type AgentResult, type GateLeasePort, type ManagedRun, type ReviewerPort, type ReviewerResult } from './engine.ts';
 import { WorkflowRuntimeClient, RuntimeContractError, type RuntimeTransport } from './runtime.ts';
 import { REVIEW_SCHEMA } from './review-schema.ts';
 import { compileVariant, type ManagedDefinition, type Risk } from './schema.ts';
@@ -30,7 +30,7 @@ export interface V3HostPi {
   sendMessage?(message: { customType: string; content: string; display: boolean }, options?: { triggerTurn?: boolean }): void;
 }
 export interface PreauthorizedScope { readonly root: string; readonly allowedPaths: readonly string[]; readonly maxRisk?: Risk }
-export interface V3HostDeps { agentDir: string; packageWorkflows?: string; defaultDirectId?: string; projectRoots?: readonly string[]; engine?: WorkflowEngine; reviewer?: ReviewerPort; agentPort?: AgentPort; workspacePort?: { open(root: string, baseOid: string): Promise<{ path: string; baseOid: string; workspaceRef: { workspaceId: string; generation: number } }> }; preauthorizedScopes?: readonly PreauthorizedScope[] }
+export interface V3HostDeps { agentDir: string; packageWorkflows?: string; defaultDirectId?: string; projectRoots?: readonly string[]; engine?: WorkflowEngine; reviewer?: ReviewerPort; agentPort?: AgentPort; gateLease?: GateLeasePort; workspacePort?: { open(root: string, baseOid: string): Promise<{ path: string; baseOid: string; workspaceRef: { workspaceId: string; generation: number } }> }; preauthorizedScopes?: readonly PreauthorizedScope[] }
 
 function settings(agentDir: string): { projectRoots: string[]; defaultDirectId?: string; preauthorizedScopes: PreauthorizedScope[] } {
   try {
@@ -86,6 +86,39 @@ function createEventTransport(pi: V3HostPi): RuntimeTransport | undefined {
         };
         try { pi.events!.emit!(`jackice:subagents:v2:request`, envelope); } catch (error) { finish({ ok: false, error: { code: 'UNAVAILABLE', message: String(error) } }); }
       });
+    },
+  };
+}
+
+function createGateLeasePort(pi: V3HostPi): GateLeasePort | undefined {
+  if (pi.events?.emit === undefined || pi.events?.on === undefined) return undefined;
+  const request = (method: string, params: Record<string, unknown>): Promise<any> => new Promise((resolve, reject) => {
+    const id = randomUUID();
+    let settled = false;
+    const finish = (done: () => void) => { if (settled) return; settled = true; done(); };
+    pi.events!.on!(`jackice:approval-gate:activity:v1:reply:${id}`, (data: unknown) => {
+      finish(() => {
+        const reply = data as { ok?: boolean; result?: unknown; error?: { code?: string; message?: string } };
+        if (reply.ok === true) resolve(reply.result);
+        else reject(new Error(`${reply.error?.code ?? 'GATE_LEASE_ERROR'}: ${reply.error?.message ?? method}`));
+      });
+    });
+    const timer = setTimeout(() => finish(() => reject(new Error('GATE_LEASE_TIMEOUT'))), 10000);
+    timer.unref?.();
+    try { pi.events!.emit!('jackice:approval-gate:activity:v1:request', { v: 1, id, method, params }); } catch (error) { finish(() => reject(error instanceof Error ? error : new Error(String(error)))); }
+  });
+  return {
+    async tryAcquire(input) {
+      const result = await request('tryAcquire', { ownerRef: input.ownerRef, requestId: input.requestId }) as { granted?: boolean; leaseId?: string; token?: string; reason?: string };
+      return { granted: result.granted === true, ...(result.leaseId === undefined ? {} : { leaseId: result.leaseId }), ...(result.token === undefined ? {} : { token: result.token }), ...(result.reason === undefined ? {} : { reason: result.reason }) };
+    },
+    async release(input) {
+      const result = await request('release', { leaseId: input.leaseId, token: input.token }) as { released?: boolean };
+      return { released: result.released === true };
+    },
+    async recoverRelease(input) {
+      const result = await request('recoverRelease', { leaseId: input.leaseId, requestId: input.requestId }) as { state?: string };
+      return { ...(result.state === undefined ? {} : { state: result.state }) };
     },
   };
 }
@@ -202,7 +235,8 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   const reviewer = deps.reviewer ?? createRuntimeReviewer(pi);
   const agentPort = deps.agentPort ?? createRuntimeAgentPort(pi);
   const workspacePort = deps.workspacePort ?? createRuntimeWorkspace(pi);
-  const engine = deps.engine ?? new WorkflowEngine({ agentDir: deps.agentDir, ...(reviewer === undefined ? {} : { reviewer }), ...(agentPort === undefined ? {} : { agentPort }) });
+  const gateLease = deps.gateLease ?? createGateLeasePort(pi);
+  const engine = deps.engine ?? new WorkflowEngine({ agentDir: deps.agentDir, ...(reviewer === undefined ? {} : { reviewer }), ...(agentPort === undefined ? {} : { agentPort }), ...(gateLease === undefined ? {} : { gateLease }) });
   const riskAllowed = (preauth: PreauthorizedScope, risk: Risk): boolean => {
     const order: readonly Risk[] = ['simple', 'standard', 'complex'];
     const max = preauth.maxRisk ?? 'simple';
@@ -254,6 +288,18 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   pi.on('session_start', (_event, ctx) => {
     sessionId = ctx.sessionManager?.getSessionId?.() ?? sessionId;
     rebuild(ctx);
+    if (activeRun === undefined) {
+      const candidateId = engine.latestRunId(sessionId, true);
+      if (candidateId !== undefined) {
+        try {
+          const candidate = engine.load(candidateId);
+          if (candidate !== undefined && candidate.inflight === undefined && candidate.status !== 'finalizing') {
+            activeRun = candidate;
+            stagePrompt = stagePromptOf(candidate);
+          }
+        } catch { /* corrupt active run requires explicit recovery */ }
+      }
+    }
     ctx.ui?.setStatus?.('workflow', statusLine(ctx));
     return undefined;
   });
@@ -434,6 +480,37 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           notify(ctx, `target selection: ${value}`);
           return;
         }
+        if (command === 'cancel') {
+          if (activeRun === undefined) throw new Error('no active managed workflow run');
+          const reason = rest.length > 0 ? rest.join(' ') : 'user_cancelled';
+          const result = engine.cancel(activeRun, reason);
+          activeRun = result.run;
+          stagePrompt = undefined;
+          if (activeRun.workspaceRef !== undefined) {
+            const dir = path.join(deps.agentDir, 'workflows', 'v3', 'workspace-dispositions');
+            mkdirSync(dir, { recursive: true, mode: 0o700 });
+            writeFileSync(path.join(dir, `${activeRun.id}.json`), JSON.stringify({ runId: activeRun.id, workspaceRef: activeRun.workspaceRef, root: activeRun.root, disposition: 'retain', reason, recordedAt: new Date().toISOString() }, null, 2));
+          }
+          notify(ctx, `cancelled run=${activeRun.id} reason=${reason}`);
+          return;
+        }
+        if (command === 'recover' || command === 'resume') {
+          const requested = rest[0];
+          const runId = requested ?? engine.latestRunId(sessionId, true) ?? (activeRun === undefined ? undefined : activeRun.id);
+          if (runId === undefined) throw new Error('no run to recover');
+          const recovered = await engine.recover(runId, { repairTail: true });
+          activeRun = recovered.run;
+          let finalResult = recovered;
+          if (command === 'resume' && (activeRun.status === 'running' || activeRun.status === 'repairing')) {
+            const stage = activeRun.stages.find((entry) => entry.id === activeRun?.cursor.stageId);
+            const needsAdvance = stage !== undefined && !(stage.kind === 'agent' && stage.agent === 'main') && !(stage.kind === 'task-loop' && stage.strategy === 'inline') && !(stage.kind === 'approval');
+            if (needsAdvance) finalResult = await engine.advance(activeRun);
+          }
+          activeRun = finalResult.run;
+          stagePrompt = finalResult.prompt ?? stagePromptOf(activeRun);
+          notify(ctx, `recovered run=${activeRun.id} action=${finalResult.action} status=${activeRun.status} stage=${activeRun.cursor.stageId} step=${activeRun.cursor.step}`);
+          return;
+        }
         if (command === 'reject') {
           if (activeRun === undefined) throw new Error('no active managed workflow run');
           const stageId = rest[0] ?? activeRun.cursor.stageId;
@@ -471,7 +548,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           notify(ctx, JSON.stringify({ revision: snapshot.revision, digest: snapshot.digest, definitions: snapshot.catalog().map((entry) => entry.id), diagnostics: snapshot.diagnostics, blocked: [...snapshot.blockedIds] }));
           return;
         }
-        notify(ctx, 'usage: /workflow [status|selector|use <id> [goal]|pin <id>|unpin|auto|plan on|off|approve <stageId>|off|on|reload|inspect <id>|doctor]', 'error');
+        notify(ctx, 'usage: /workflow [status|selector|use <id> [goal]|pin <id>|unpin|auto|plan on|off|approve <stageId>|reject [stageId]|cancel [reason]|recover [runId]|resume [runId]|off|on|reload|inspect <id>|doctor]', 'error');
       } catch (error) { notify(ctx, error instanceof Error ? error.message : String(error), 'error'); }
     },
   });
@@ -482,7 +559,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     parameters: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['catalog', 'select', 'status', 'inspect', 'submit', 'request_handoff'] },
+        action: { type: 'string', enum: ['catalog', 'select', 'status', 'inspect', 'submit', 'cancel', 'recover', 'resume', 'request_handoff'] },
         workflowId: { type: 'string' }, goal: { type: 'string' }, risk: { type: 'string' }, cursor: { type: 'string' },
         phase: { type: 'string' }, content: { type: 'object' }, target: { type: 'string' },
       },
@@ -520,6 +597,32 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         activeRun = result.run;
         stagePrompt = result.prompt;
         return text(JSON.stringify({ runId: activeRun.id, status: activeRun.status, action: result.action, cursor: activeRun.cursor, ...(result.reason === undefined ? {} : { reason: result.reason }), ...(result.prompt === undefined ? {} : { prompt: result.prompt }) }), { runId: activeRun.id, status: activeRun.status, action: result.action }, result.action === 'blocked');
+      }
+      if (action === 'cancel') {
+        if (activeRun === undefined) return text('no active managed workflow run', null, true);
+        const reason = typeof params.goal === 'string' ? params.goal : 'user_cancelled';
+        const result = engine.cancel(activeRun, reason);
+        activeRun = result.run;
+        stagePrompt = undefined;
+        if (activeRun.workspaceRef !== undefined) {
+          const dir = path.join(deps.agentDir, 'workflows', 'v3', 'workspace-dispositions');
+          mkdirSync(dir, { recursive: true, mode: 0o700 });
+          writeFileSync(path.join(dir, `${activeRun.id}.json`), JSON.stringify({ runId: activeRun.id, workspaceRef: activeRun.workspaceRef, root: activeRun.root, disposition: 'retain', reason, recordedAt: new Date().toISOString() }, null, 2));
+        }
+        return text(JSON.stringify({ runId: activeRun.id, status: activeRun.status, action: 'cancelled', reason }), { runId: activeRun.id, status: activeRun.status });
+      }
+      if (action === 'recover' || action === 'resume') {
+        const runId = typeof params.goal === 'string' ? params.goal : engine.latestRunId(sessionId, true) ?? (activeRun === undefined ? undefined : activeRun.id);
+        if (runId === undefined) return text('no run to recover', null, true);
+        let result = await engine.recover(runId, { repairTail: true });
+        if (action === 'resume' && (result.run.status === 'running' || result.run.status === 'repairing')) {
+          const stage = result.run.stages.find((entry) => entry.id === result.run.cursor.stageId);
+          const needsAdvance = stage !== undefined && !(stage.kind === 'agent' && stage.agent === 'main') && !(stage.kind === 'task-loop' && stage.strategy === 'inline') && !(stage.kind === 'approval');
+          if (needsAdvance) result = await engine.advance(result.run);
+        }
+        activeRun = result.run;
+        stagePrompt = result.prompt ?? stagePromptOf(activeRun);
+        return text(JSON.stringify({ runId: activeRun.id, status: activeRun.status, action: result.action, cursor: activeRun.cursor, ...(result.reason === undefined ? {} : { reason: result.reason }) }), { runId: activeRun.id, status: activeRun.status, action: result.action }, result.action === 'blocked');
       }
       if (action === 'request_handoff') return text('request_handoff is handled by the stage handoff controller', null, true);
       void ctx;

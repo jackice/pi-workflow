@@ -1,0 +1,130 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { makeTestHost } from './host-helpers.ts';
+
+const customComplex = `version: 3
+id: custom-approval
+name: Custom Approval
+description: complex read-only approval workflow
+execution: managed
+access: read-only
+delivery: report
+risk: { minimum: complex }
+variants:
+  complex:
+    strategy: readonly
+    requires: []
+    stages:
+      - { id: draft, kind: agent, agent: main, task: draft report, output: { id: report, type: report } }
+      - { id: approve-report, kind: approval, target: report }
+      - { id: done, kind: complete }
+`;
+
+function gitInit(project: string): void {
+  const git = (...args: string[]) => execFileSync('git', ['-C', project, ...args], { encoding: 'utf8' });
+  git('init', '-q'); git('config', 'user.email', 'r5@example.test'); git('config', 'user.name', 'R5');
+  writeFileSync(path.join(project, 'README.md'), 'r5\n');
+  git('add', '.'); git('commit', '-q', '-m', 'fixture');
+}
+
+test('[T13] approval without UI never auto-approves and requires explicit command', async () => {
+  const projectRoot = mkdtempSync(path.join(tmpdir(), 'r5-integration-'));
+  const project = path.join(projectRoot, 'project');
+  mkdirSync(project, { recursive: true });
+  gitInit(project);
+  const host = makeTestHost({
+    noUI: true,
+    settings: { preauthorizedScopes: [{ root: project, allowedPaths: ['README.md'], maxRisk: 'complex' }] },
+    workflows: { 'custom-approval.yaml': customComplex },
+  });
+  try {
+    host.start(true, project);
+    await host.command('use', 'custom-approval');
+    host.input('rpc', 'draft report');
+    const injected = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    assert.match(String(injected.systemPrompt), /stage=draft/u);
+    assert.equal(host.ctx.ui, undefined);
+    const submitted = await host.tool({ action: 'submit', content: { body: 'report body', coverage: ['README.md'], evidenceRefs: ['README.md'] } }, host.ctx);
+    assert.equal(submitted.isError, false);
+    const payload = JSON.parse(submitted.content[0].text);
+    assert.equal(payload.action, 'awaiting-approval');
+    const runId = payload.runId as string;
+    const runFile = path.join(host.agentDir, 'workflows', 'v3', 'runs', runId, 'state.json');
+    const pendingState = JSON.parse(readFileSync(runFile, 'utf8')).state;
+    assert.equal(pendingState.cursor.step, 'await-approval');
+    assert.notEqual(pendingState.status, 'completed');
+    // No UI and no explicit approve: advancing/submitting again cannot complete.
+    const again = await host.tool({ action: 'submit', content: {} }, host.ctx);
+    assert.equal(again.isError, false);
+    assert.equal(JSON.parse(again.content[0].text).action, 'awaiting-approval');
+    await host.command('approve', 'approve-report');
+    const after = JSON.parse(readFileSync(runFile, 'utf8')).state;
+    assert.equal(after.status, 'completed');
+  } finally { rmSync(projectRoot, { recursive: true, force: true }); }
+});
+
+test('[T13] reload restores active run from durable journal and continues same cursor without new run', async () => {
+  const projectRoot = mkdtempSync(path.join(tmpdir(), 'r5-integration-reload-'));
+  const project = path.join(projectRoot, 'project');
+  mkdirSync(project, { recursive: true });
+  gitInit(project);
+  const workflows = { 'custom-approval.yaml': customComplex };
+  const first = makeTestHost({ noUI: true, settings: { preauthorizedScopes: [{ root: project, allowedPaths: ['README.md'], maxRisk: 'complex' }] }, workflows });
+  let runId = '';
+  try {
+    first.start(true, project);
+    await first.command('use', 'custom-approval');
+    first.input('rpc', 'draft report');
+    await first.before({ messageType: 'user', systemPrompt: 'BASE' });
+    const submitted = await first.tool({ action: 'submit', content: { body: 'report body', coverage: ['README.md'], evidenceRefs: ['README.md'] } }, first.ctx);
+    const payload = JSON.parse(submitted.content[0].text);
+    runId = payload.runId;
+    assert.equal(payload.action, 'awaiting-approval');
+
+    // Simulate extension reload / compaction: new host instance over same agentDir.
+    const second = makeTestHost({ noUI: true, settings: { preauthorizedScopes: [{ root: project, allowedPaths: ['README.md'], maxRisk: 'complex' }] }, workflows, deps: { agentDir: first.agentDir } });
+    second.start(true, project);
+    const status = await second.tool({ action: 'status' }, second.ctx);
+    assert.equal(JSON.parse(status.content[0].text).enabled, true);
+    const recovered = await second.tool({ action: 'recover' }, second.ctx);
+    const recoveredPayload = JSON.parse(recovered.content[0].text);
+    assert.equal(recoveredPayload.runId, runId);
+    assert.equal(recoveredPayload.action, 'awaiting-submit');
+    assert.equal(recoveredPayload.cursor.stageId, 'approve-report');
+    assert.equal(recoveredPayload.cursor.step, 'await-approval');
+    const approve = await second.command('approve', 'approve-report');
+    void approve;
+    const finalState = JSON.parse(readFileSync(path.join(first.agentDir, 'workflows', 'v3', 'runs', runId, 'state.json'), 'utf8')).state;
+    assert.equal(finalState.status, 'completed');
+  } finally { rmSync(first.agentDir, { recursive: true, force: true }); rmSync(projectRoot, { recursive: true, force: true }); }
+});
+
+test('[T13] missing optional runtime/gate capabilities do not fabricate approvals or duplicate workflow tools', async () => {
+  const projectRoot = mkdtempSync(path.join(tmpdir(), 'r5-integration-cap-'));
+  const project = path.join(projectRoot, 'project');
+  mkdirSync(project, { recursive: true });
+  gitInit(project);
+  const host = makeTestHost({
+    noUI: true,
+    settings: { preauthorizedScopes: [{ root: project, allowedPaths: ['README.md'], maxRisk: 'complex' }] },
+    workflows: { 'custom-approval.yaml': customComplex },
+  });
+  try {
+    host.start(true, project);
+    await host.command('use', 'custom-approval');
+    host.input('rpc', 'draft report');
+    const injected = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    assert.match(String(injected.systemPrompt), /stage=draft/u);
+    // Direct/read-only idle tools remain guarded; unknown tools fail closed.
+    assert.equal(host.toolCall('write')?.block, true);
+    assert.equal(host.toolCall('totally_unknown_tool')?.block, true);
+    // No UI: tool submit still works but approval remains pending until command.
+    const submitted = await host.tool({ action: 'submit', content: { body: 'report body', coverage: ['README.md'], evidenceRefs: ['README.md'] } }, host.ctx);
+    assert.equal(JSON.parse(submitted.content[0].text).action, 'awaiting-approval');
+    assert.equal(host.toolCall('workflow'), undefined);
+  } finally { rmSync(host.agentDir, { recursive: true, force: true }); rmSync(projectRoot, { recursive: true, force: true }); }
+});

@@ -19,7 +19,7 @@ export interface TestHost {
   toolCall(toolName: string): any;
 }
 
-export function makeTestHost(options: { settings?: Record<string, unknown>; workflows?: Record<string, string>; deps?: Partial<V3HostDeps> } = {}): TestHost {
+export function makeTestHost(options: { settings?: Record<string, unknown>; workflows?: Record<string, string>; deps?: Partial<V3HostDeps>; noUI?: boolean } = {}): TestHost {
   const root = mkdtempSync(path.join(tmpdir(), 'v3-host-test-'));
   const agentDir = path.join(root, 'agent');
   const project = path.join(root, 'project');
@@ -45,7 +45,7 @@ export function makeTestHost(options: { settings?: Record<string, unknown>; work
     get cwd() { return cwd; },
     isProjectTrusted: () => trusted,
     sessionManager: { getSessionId: () => 'session-test', getLeafId: () => leafId },
-    ui: { notify(message) { notifications.push(message); }, setStatus() {} },
+    ...(options.noUI === true ? {} : { ui: { notify(message) { notifications.push(message); }, setStatus() {} } }),
   };
   createV3WorkflowHost(pi, { agentDir, ...options.deps });
   return {

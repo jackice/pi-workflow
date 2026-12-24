@@ -1,4 +1,4 @@
-import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, statSync, unlinkSync, writeSync } from 'node:fs';
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, statSync, ftruncateSync, unlinkSync, writeSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { canonicalJson } from './digest.ts';
@@ -20,6 +20,7 @@ export interface JournalRecord {
   readonly seq: number;
   readonly prevHash: string;
   readonly event: unknown;
+  readonly state?: unknown;
   readonly hash: string;
 }
 
@@ -39,8 +40,31 @@ function fsyncDir(dir: string): void {
   }
 }
 
-function hashRecord(record: Omit<JournalRecord, 'hash'>): string {
+function hashRecord(record: { v: 1; seq: number; prevHash: string; event: unknown; state?: unknown }): string {
   return createHash('sha256').update(canonicalJson(record)).digest('hex');
+}
+
+function parseRecord(line: string): JournalRecord {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(line);
+  } catch {
+    throw new JournalError('JOURNAL_CORRUPT', 'invalid JSON record');
+  }
+  if (parsed === null || typeof parsed !== 'object') throw new JournalError('JOURNAL_CORRUPT', 'journal record is not an object');
+  const record = parsed as Partial<JournalRecord>;
+  if (record.v !== 1 || typeof record.hash !== 'string' || !('event' in record) || !Number.isInteger(record.seq) || (record.seq as number) < 1 || typeof record.prevHash !== 'string' || !/^[0-9a-f]{64}$/u.test(record.prevHash)) {
+    throw new JournalError('JOURNAL_CORRUPT', 'journal record is malformed');
+  }
+  const body: { v: 1; seq: number; prevHash: string; event: unknown; state?: unknown } = {
+    v: 1,
+    seq: record.seq as number,
+    prevHash: record.prevHash,
+    event: record.event,
+    ...('state' in record ? { state: record.state } : {}),
+  };
+  if (hashRecord(body) !== record.hash) throw new JournalError('JOURNAL_CORRUPT', `journal hash mismatch at seq ${record.seq}`);
+  return { ...body, hash: record.hash };
 }
 
 export class Journal {
@@ -73,15 +97,22 @@ export class Journal {
     return files;
   }
 
-  append(event: unknown): JournalRecord {
+  append(event: unknown, state?: unknown): JournalRecord {
     mkdirSync(this.dir, { recursive: true, mode: 0o700 });
     if (this.last === undefined) {
       const records = this.replay();
       this.last = records.at(-1) === undefined ? { seq: 0, hash: '0'.repeat(64) } : { seq: records.at(-1)?.seq as number, hash: records.at(-1)?.hash as string };
     }
-    const body: Omit<JournalRecord, 'hash'> = { v: 1, seq: this.last.seq + 1, prevHash: this.last.hash, event };
+    const body: { v: 1; seq: number; prevHash: string; event: unknown; state?: unknown } = {
+      v: 1,
+      seq: this.last.seq + 1,
+      prevHash: this.last.hash,
+      event,
+      ...(state === undefined ? {} : { state }),
+    };
     const record: JournalRecord = { ...body, hash: hashRecord(body) };
     if (existsSync(this.file) && statSync(this.file).size + Buffer.byteLength(JSON.stringify(record)) + 1 > this.maxBytes) this.rotate();
+    const created = !existsSync(this.file);
     const fd = openSync(this.file, 'a', 0o600);
     try {
       writeSync(fd, `${JSON.stringify(record)}\n`);
@@ -89,7 +120,7 @@ export class Journal {
     } finally {
       closeSync(fd);
     }
-    fsyncDir(this.dir);
+    if (created) fsyncDir(this.dir);
     this.last = { seq: record.seq, hash: record.hash };
     return record;
   }
@@ -107,31 +138,73 @@ export class Journal {
       if (trailingNewline) lines.pop();
       for (let index = 0; index < lines.length; index += 1) {
         const line = lines[index] as string;
-        let parsed: unknown;
+        let record: JournalRecord;
         try {
-          parsed = JSON.parse(line);
-        } catch {
-          if (file === this.file && !trailingNewline && index === lines.length - 1) throw new JournalError('JOURNAL_TAIL_CORRUPT', `half-written journal tail at seq ${previous === undefined ? 1 : previous.seq + 1}`);
-          throw new JournalError('JOURNAL_CORRUPT', `invalid JSON at seq ${previous === undefined ? 1 : previous.seq + 1}`);
-        }
-        if (parsed === null || typeof parsed !== 'object') throw new JournalError('JOURNAL_CORRUPT', 'journal record is not an object');
-        const record = parsed as Partial<JournalRecord>;
-        if (record.v !== 1 || typeof record.hash !== 'string' || !('event' in record) || !Number.isInteger(record.seq) || (record.seq as number) < 1 || typeof record.prevHash !== 'string' || !/^[0-9a-f]{64}$/u.test(record.prevHash)) {
-          throw new JournalError('JOURNAL_CORRUPT', 'journal record is malformed');
-        }
-        const expected = hashRecord({ v: 1, seq: record.seq as number, prevHash: record.prevHash as string, event: record.event });
-        if (expected !== record.hash) throw new JournalError('JOURNAL_CORRUPT', `journal hash mismatch at seq ${record.seq}`);
-        const complete: JournalRecord = { v: 1, seq: record.seq as number, prevHash: record.prevHash as string, event: record.event, hash: record.hash as string };
-        if (previous !== undefined) {
-          if (record.seq !== previous.seq + 1 || record.prevHash !== previous.hash) {
-            throw new JournalError('JOURNAL_CORRUPT', `journal record ${record.seq} is malformed or out of order`);
+          record = parseRecord(line);
+        } catch (error) {
+          if (file === this.file && !trailingNewline && index === lines.length - 1) {
+            throw new JournalError('JOURNAL_TAIL_CORRUPT', `half-written journal tail at seq ${previous === undefined ? 1 : previous.seq + 1}`);
           }
+          if (error instanceof JournalError) throw error;
+          throw new JournalError('JOURNAL_CORRUPT', String(error));
         }
-        records.push(complete);
-        previous = complete;
+        if (previous !== undefined && (record.seq !== previous.seq + 1 || record.prevHash !== previous.hash)) {
+          throw new JournalError('JOURNAL_CORRUPT', `journal record ${record.seq} is malformed or out of order`);
+        }
+        records.push(record);
+        previous = record;
       }
     }
     this.last = records.length === 0 ? undefined : { seq: records.at(-1)?.seq as number, hash: records.at(-1)?.hash as string };
+    return records;
+  }
+
+  repairTail(): { removed: string; auditPath: string } {
+    if (!existsSync(this.file)) throw new JournalError('JOURNAL_CORRUPT', 'journal file is missing');
+    const text = readFileSync(this.file, 'utf8');
+    if (text.endsWith('\n')) throw new JournalError('JOURNAL_CORRUPT', 'journal has no partial tail to repair');
+    const boundary = text.lastIndexOf('\n');
+    const prefix = boundary < 0 ? '' : text.slice(0, boundary + 1);
+    const removed = boundary < 0 ? text : text.slice(boundary + 1);
+    if (removed.length === 0) throw new JournalError('JOURNAL_CORRUPT', 'journal has no partial tail to repair');
+    this.replayAllExceptActiveTail(prefix);
+    const auditPath = path.join(this.dir, `events.jsonl.tail-corrupt.${Date.now()}.audit`);
+    const auditFd = openSync(auditPath, 'wx', 0o600);
+    try {
+      writeSync(auditFd, removed);
+      fsyncSync(auditFd);
+    } finally {
+      closeSync(auditFd);
+    }
+    const fd = openSync(this.file, 'r+');
+    try {
+      ftruncateSync(fd, Buffer.byteLength(prefix));
+      fsyncSync(fd);
+    } finally {
+      closeSync(fd);
+    }
+    fsyncDir(this.dir);
+    return { removed, auditPath };
+  }
+
+  private replayAllExceptActiveTail(activePrefix: string): JournalRecord[] {
+    const records: JournalRecord[] = [];
+    let previous: JournalRecord | undefined;
+    for (const file of this.segmentFiles()) {
+      const text = file === this.file ? activePrefix : readFileSync(file, 'utf8');
+      if (text.length === 0) continue;
+      const lines = text.split('\n');
+      if (text.endsWith('\n')) lines.pop();
+      for (const line of lines) {
+        if (line.length === 0) continue;
+        const record = parseRecord(line);
+        if (previous !== undefined && (record.seq !== previous.seq + 1 || record.prevHash !== previous.hash)) {
+          throw new JournalError('JOURNAL_CORRUPT', `journal record ${record.seq} is malformed or out of order`);
+        }
+        records.push(record);
+        previous = record;
+      }
+    }
     return records;
   }
 
@@ -146,7 +219,7 @@ export class Journal {
     fsyncDir(this.dir);
   }
 
-  checkpoint(state: unknown): CheckpointRecord {
+  checkpoint(state: unknown, options: { durable?: boolean } = {}): CheckpointRecord {
     const records = this.replay();
     const last = records.at(-1);
     if (last === undefined) throw new JournalError('JOURNAL_CORRUPT', 'cannot checkpoint an empty journal');
@@ -157,12 +230,12 @@ export class Journal {
       const fd = openSync(temp, 'wx', 0o600);
       try {
         writeSync(fd, `${JSON.stringify(record)}\n`);
-        fsyncSync(fd);
+        if (options.durable !== false) fsyncSync(fd);
       } finally {
         closeSync(fd);
       }
       renameSync(temp, this.checkpointFile);
-      fsyncDir(this.dir);
+      if (options.durable !== false) fsyncDir(this.dir);
     } catch (error) {
       try { unlinkSync(temp); } catch { /* best effort */ }
       throw error;
@@ -172,7 +245,11 @@ export class Journal {
 
   restore(): { records: JournalRecord[]; state?: unknown } {
     const records = this.replay();
-    if (!existsSync(this.checkpointFile)) return { records };
+    const last = records.at(-1);
+    const lastState = last?.state;
+    if (!existsSync(this.checkpointFile)) {
+      return { records, ...(lastState === undefined ? {} : { state: lastState }) };
+    }
     let parsed: unknown;
     try {
       parsed = JSON.parse(readFileSync(this.checkpointFile, 'utf8'));
@@ -180,13 +257,15 @@ export class Journal {
       throw new JournalError('JOURNAL_CHECKPOINT_MISMATCH', 'checkpoint is not valid JSON');
     }
     const checkpoint = parsed as Partial<CheckpointRecord>;
-    if (checkpoint.v !== 1 || typeof checkpoint.lastSeq !== 'number' || typeof checkpoint.lastHash !== 'string') {
+    if (checkpoint.v !== 1 || typeof checkpoint.lastSeq !== 'number' || typeof checkpoint.lastHash !== 'string' || !('state' in checkpoint)) {
       throw new JournalError('JOURNAL_CHECKPOINT_MISMATCH', 'checkpoint shape is invalid');
     }
-    const last = records.at(-1);
-    if (last === undefined || last.seq !== checkpoint.lastSeq || last.hash !== checkpoint.lastHash) {
-      throw new JournalError('JOURNAL_CHECKPOINT_MISMATCH', 'checkpoint does not match the journal tail');
-    }
-    return { records, state: checkpoint.state };
+    const checkpointSeq = checkpoint.lastSeq;
+    if (last === undefined || checkpointSeq > last.seq) throw new JournalError('JOURNAL_CHECKPOINT_MISMATCH', 'checkpoint is ahead of journal tail');
+    const atCheckpoint = records.find((record) => record.seq === checkpointSeq);
+    if (atCheckpoint === undefined || atCheckpoint.hash !== checkpoint.lastHash) throw new JournalError('JOURNAL_CHECKPOINT_MISMATCH', 'checkpoint does not match the journal');
+    const after = records.filter((record) => record.seq > checkpointSeq);
+    const state = after.length > 0 ? lastState ?? checkpoint.state : checkpoint.state;
+    return { records, state };
   }
 }

@@ -30,11 +30,15 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: bun run build
       - run: npm test
+      - run: npm run test:architecture
+      - run: npm run test:integration
       - run: npx tsc -p tsconfig.json --noEmit
-      - run: node --experimental-strip-types scripts/h5-performance.mjs --out performance-result.json
+      - run: npm run test:packed
+      - run: npm run benchmark -- --out-dir artifacts/perf
+      - run: node scripts/validate.mjs --phase preflight --manifest docs/acceptance/2026-12-24-r5/manifest.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: performance-${{ matrix.os }}
-          path: pi-workflow/performance-result.json
+          path: pi-workflow/artifacts/perf/benchmark-result.json
           if-no-files-found: ignore

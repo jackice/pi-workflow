@@ -4,12 +4,17 @@
   "type": "module",
   "description": "Pi engineering workflow: host probes, acceptance harness, and implementation",
   "scripts": {
-    "test": "node --test tests/contracts/*.test.ts tests/e2e/*.test.ts tests/unit/*.test.ts",
+    "test": "node --test tests/contracts/*.test.ts tests/unit/*.test.ts tests/e2e/*.test.ts tests/integration/*.test.ts",
     "test:contracts": "node --test tests/contracts/*.test.ts",
     "test:e2e": "node --test tests/e2e/*.test.ts",
     "typecheck": "tsc --noEmit",
     "build": "bun build index.ts --outdir bundle --target node --format esm --entry-naming \"[name].js\" --external @earendil-works/pi-coding-agent",
-    "prepack": "bun run build"
+    "prepack": "bun run build",
+    "test:integration": "node --test tests/integration/*.test.ts",
+    "test:architecture": "node --test tests/contracts/architecture.test.ts",
+    "test:packed": "node scripts/test-packed.mjs",
+    "benchmark": "node --experimental-strip-types scripts/benchmark.mjs",
+    "validate": "node scripts/validate.mjs"
   },
   "license": "MIT",
   "main": "./index.ts",

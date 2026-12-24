@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, unlinkSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { Journal } from './journal.ts';
 import { readCheckDefinitions, type CheckDefinition } from './check.ts';
@@ -100,6 +100,11 @@ export interface ManagedRun {
   delegations: number;
   maxDelegations: number;
   blockReason?: string;
+  cancelReason?: string;
+  taskPhase?: 'red-agent' | 'red-check' | 'green-agent' | 'green-check' | 'review';
+  inflight?: { readonly kind: 'agent' | 'review' | 'check' | 'fanout'; readonly operationId: string; readonly stageId: string; readonly taskId?: string; readonly startedAt: number };
+  pendingLease?: { readonly leaseId: string; readonly requestId: string };
+  finalize?: { readonly snapshotDigest: string; readonly changedPaths: readonly string[]; readonly beganAt: number };
   createdAt: number;
   updatedAt: number;
   terminal?: { readonly snapshotDigest: string; readonly changedPaths: readonly string[]; readonly completedAt: number };
@@ -140,15 +145,22 @@ export interface AgentPort {
   }): Promise<AgentResult>;
 }
 
+export interface GateLeasePort {
+  tryAcquire(input: { readonly ownerRef: string; readonly requestId: string }): Promise<{ readonly granted: boolean; readonly leaseId?: string; readonly token?: string; readonly reason?: string }>;
+  release(input: { readonly leaseId: string; readonly token: string }): Promise<{ readonly released: boolean }>;
+  recoverRelease(input: { readonly leaseId: string; readonly requestId: string }): Promise<{ readonly state?: string }>;
+}
+
 export interface EngineDeps {
   readonly agentDir: string;
   readonly reviewer?: ReviewerPort;
   readonly agentPort?: AgentPort;
+  readonly gateLease?: GateLeasePort;
 }
 
 export interface EngineResult {
   readonly run: ManagedRun;
-  readonly action: 'awaiting-submit' | 'awaiting-review' | 'awaiting-approval' | 'advanced' | 'completed' | 'blocked';
+  readonly action: 'awaiting-submit' | 'awaiting-review' | 'awaiting-approval' | 'advanced' | 'completed' | 'cancelled' | 'blocked';
   readonly reason?: string;
   readonly prompt?: string;
 }
@@ -201,11 +213,13 @@ export class WorkflowEngine {
   private readonly agentDir: string;
   private readonly reviewer: ReviewerPort | undefined;
   private readonly agentPort: AgentPort | undefined;
+  private readonly gateLease: GateLeasePort | undefined;
 
   constructor(deps: EngineDeps) {
     this.agentDir = deps.agentDir;
     this.reviewer = deps.reviewer;
     this.agentPort = deps.agentPort;
+    this.gateLease = deps.gateLease;
   }
 
   private runDir(runId: string): string { return path.join(this.agentDir, 'workflows', 'v3', 'runs', runId); }
@@ -214,16 +228,52 @@ export class WorkflowEngine {
     const dir = this.runDir(run.id);
     mkdirSync(dir, { recursive: true, mode: 0o700 });
     const journal = new Journal(dir);
-    journal.append(event);
+    journal.append(event, run);
     run.updatedAt = Date.now();
-    journal.checkpoint(run);
+    journal.checkpoint(run, { durable: false });
   }
 
   load(runId: string): ManagedRun | undefined {
     const dir = this.runDir(runId);
-    if (!existsSync(path.join(dir, 'state.json'))) return undefined;
+    if (!existsSync(path.join(dir, 'state.json')) && !existsSync(path.join(dir, 'events.jsonl'))) return undefined;
     const restored = new Journal(dir).restore();
     return restored.state as ManagedRun | undefined;
+  }
+
+  runIds(): string[] {
+    const runsDir = path.join(this.agentDir, 'workflows', 'v3', 'runs');
+    if (!existsSync(runsDir)) return [];
+    return readdirSync(runsDir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+  }
+
+  latestRunId(sessionId?: string, activeOnly = false): string | undefined {
+    let latest: { id: string; updatedAt: number } | undefined;
+    for (const id of this.runIds()) {
+      try {
+        const run = this.load(id);
+        if (run === undefined) continue;
+        if (sessionId !== undefined && run.sessionId !== sessionId) continue;
+        if (activeOnly && (run.status === 'completed' || run.status === 'cancelled' || run.status === 'blocked')) continue;
+        if (latest === undefined || run.updatedAt > latest.updatedAt) latest = { id, updatedAt: run.updatedAt };
+      } catch { /* corrupt/incomplete run directories stay isolated for explicit recovery */ }
+    }
+    return latest?.id;
+  }
+
+  private async withEffect<T>(run: ManagedRun, effect: { kind: 'agent' | 'review' | 'check' | 'fanout'; stageId: string; taskId?: string }, action: () => Promise<T>): Promise<T> {
+    const operationId = randomUUID();
+    run.inflight = { ...effect, operationId, ...(effect.taskId === undefined ? {} : { taskId: effect.taskId }), startedAt: Date.now() };
+    this.persist(run, { type: 'EFFECT_INTENT', runId: run.id, effectKind: effect.kind, operationId, stageId: effect.stageId });
+    try {
+      const value = await action();
+      delete run.inflight;
+      this.persist(run, { type: 'EFFECT_RECEIPT', runId: run.id, effectKind: effect.kind, operationId, stageId: effect.stageId, outcome: 'completed' });
+      return value;
+    } catch (error) {
+      delete run.inflight;
+      this.persist(run, { type: 'EFFECT_RECEIPT', runId: run.id, effectKind: effect.kind, operationId, stageId: effect.stageId, outcome: 'failed', error: error instanceof Error ? error.message : String(error) });
+      throw error;
+    }
   }
 
   create(input: {
@@ -349,17 +399,46 @@ export class WorkflowEngine {
         : this.checkOf(run, 'integration');
     if (checks.length === 0) return { ok: false, reason: `CHECK_MISSING:${phase}` };
     for (const check of checks) {
+      let leaseId: string | undefined;
+      let leaseToken: string | undefined;
+      if (this.gateLease !== undefined) {
+        const requestId = `${run.id}:${stageId}:${phase}:${check.id}:${run.checkRecords.length + 1}`;
+        let grant: { readonly granted: boolean; readonly leaseId?: string; readonly token?: string; readonly reason?: string };
+        try {
+          grant = await this.gateLease.tryAcquire({ ownerRef: run.id, requestId });
+        } catch (error) {
+          return { ok: false, reason: `GATE_LEASE_UNAVAILABLE:${error instanceof Error ? error.message : String(error)}` };
+        }
+        if (!grant.granted || grant.leaseId === undefined || grant.token === undefined) return { ok: false, reason: `GATE_LEASE_BUSY:${grant.reason ?? 'busy'}` };
+        leaseId = grant.leaseId;
+        leaseToken = grant.token;
+        run.pendingLease = { leaseId, requestId };
+        this.persist(run, { type: 'CHECK_LEASE_ACQUIRED', runId: run.id, stageId, checkId: check.id, requestId });
+      }
       let evidence: CheckRunEvidence;
       try {
-        evidence = await runCheck({ definition: check, root: run.root });
+        evidence = await this.withEffect(run, { kind: 'check', stageId, ...(check.id === undefined ? {} : { taskId: check.id }) }, () => runCheck({ definition: check, root: run.root }));
       } catch (error) {
+        if (leaseId !== undefined && leaseToken !== undefined && this.gateLease !== undefined) {
+          try { await this.gateLease.release({ leaseId, token: leaseToken }); delete run.pendingLease; } catch { /* preserved for reconcile */ }
+        }
         return { ok: false, reason: `CHECK_EXECUTION_ERROR:${error instanceof Error ? error.message : String(error)}` };
       }
       const passed = phase === 'red' ? redAssertionObserved(evidence, check) : greenPassed(evidence, check);
       const record: CheckRecord = { id: randomUUID(), checkId: check.id, phase, stageId, evidence, passed };
       run.checkRecords.push(record);
-      run.updatedAt = Date.now();
       this.persist(run, { type: 'CHECK_RECORDED', runId: run.id, checkId: check.id, phase, evidenceId: record.id, exitCode: evidence.exitCode, cleanup: evidence.cleanup, timedOut: evidence.timedOut, passed });
+      if (leaseId !== undefined && leaseToken !== undefined && this.gateLease !== undefined) {
+        try {
+          const released = await this.gateLease.release({ leaseId, token: leaseToken });
+          if (!released.released) return { ok: false, reason: 'GATE_LEASE_RELEASE_UNKNOWN' };
+          delete run.pendingLease;
+          this.persist(run, { type: 'CHECK_LEASE_RELEASED', runId: run.id, stageId, checkId: check.id });
+        } catch (error) {
+          this.persist(run, { type: 'CHECK_LEASE_RELEASE_UNKNOWN', runId: run.id, stageId, checkId: check.id, reason: error instanceof Error ? error.message : String(error) });
+          return { ok: false, reason: 'GATE_LEASE_RELEASE_UNKNOWN' };
+        }
+      }
       if (!passed) return { ok: false, reason: phase === 'red' ? 'RED_ASSERTION_NOT_OBSERVED' : `GREEN_NOT_PASSED:${check.id}` };
     }
     return { ok: true };
@@ -379,7 +458,7 @@ export class WorkflowEngine {
     const effectiveTarget = options.taskId === undefined ? target : `${target}@${options.taskId}`;
     let result: ReviewerResult;
     try {
-      result = await this.reviewer.review({ run, stageId, agent, target: effectiveTarget, packageDigest, changedPaths });
+      result = await this.withEffect(run, { kind: 'review', stageId }, () => this.reviewer!.review({ run, stageId, agent, target: effectiveTarget, packageDigest, changedPaths }));
     } catch (error) {
       return { ok: false, reason: `REVIEWER_ERROR:${error instanceof Error ? error.message : String(error)}` };
     }
@@ -530,7 +609,7 @@ export class WorkflowEngine {
       const task = stage.tasks[index]!;
       let result: AgentResult;
       try {
-        result = await this.agentPort.run({ run, stageId: stage.id, agent, task, output: { id: `member-${index}`, type: 'findings' }, inputs: [], access: 'read' });
+        result = await this.withEffect(run, { kind: 'fanout', stageId: stage.id, taskId: `member-${index}` }, () => this.agentPort!.run({ run, stageId: stage.id, agent, task, output: { id: `member-${index}`, type: 'findings' }, inputs: [], access: 'read' }));
       } catch (error) {
         return { ok: false, reason: `AGENT_ERROR:${error instanceof Error ? error.message : String(error)}` };
       }
@@ -547,7 +626,7 @@ export class WorkflowEngine {
     }
     let verifier: AgentResult;
     try {
-      verifier = await this.agentPort.run({ run, stageId: stage.id, agent: stage.verifier, task: `verify findings ${findingIds.join(', ')}`, output: { id: stage.output.id, type: 'findings' }, inputs: members.map((member) => member.content), access: 'read' });
+      verifier = await this.withEffect(run, { kind: 'fanout', stageId: stage.id, taskId: 'verifier' }, () => this.agentPort!.run({ run, stageId: stage.id, agent: stage.verifier, task: `verify findings ${findingIds.join(', ')}`, output: { id: stage.output.id, type: 'findings' }, inputs: members.map((member) => member.content), access: 'read' }));
     } catch (error) {
       return { ok: false, reason: `VERIFIER_ERROR:${error instanceof Error ? error.message : String(error)}` };
     }
@@ -674,23 +753,46 @@ export class WorkflowEngine {
       const task = tasks[taskIndex]!;
       if (step === 'red') {
         run.cursor = { ...run.cursor, stageId: stage.id, step: 'red', taskIndex };
-        this.persist(run, { type: 'TASK_ENTER', runId: run.id, stageId: stage.id, taskId: task.id, round: run.cursor.round });
-        try {
-          await this.agentPort.run({ run, stageId: stage.id, agent: stage.agent, task: `[${task.id}] write failing test and report red: ${task.brief}`, output: { id: `task-${task.id}`, type: 'report' }, inputs: [], access: 'write' });
-        } catch (error) { return this.repairOrBlock(run, `AGENT_ERROR:${error instanceof Error ? error.message : String(error)}`, 'red'); }
+        if (run.taskPhase === undefined || run.taskPhase === 'red-agent') {
+          run.taskPhase = 'red-agent';
+          this.persist(run, { type: 'TASK_ENTER', runId: run.id, stageId: stage.id, taskId: task.id, round: run.cursor.round, phase: 'red-agent' });
+          try {
+            await this.withEffect(run, { kind: 'agent', stageId: stage.id, taskId: task.id }, () => this.agentPort!.run({ run, stageId: stage.id, agent: stage.agent, task: `[${task.id}] write failing test and report red: ${task.brief}`, output: { id: `task-${task.id}`, type: 'report' }, inputs: [], access: 'write' }));
+          } catch (error) { return this.repairOrBlock(run, `AGENT_ERROR:${error instanceof Error ? error.message : String(error)}`, 'red'); }
+          run.taskPhase = 'red-check';
+          this.persist(run, { type: 'TASK_PHASE', runId: run.id, phase: 'red-check', taskIndex });
+        }
         const red = await this.runChecks(run, 'red', stage.id, task.checkIds);
         if (!red.ok) return this.repairOrBlock(run, red.reason ?? 'RED_FAILED', 'red');
         step = 'green';
+        delete run.taskPhase;
         run.cursor = { ...run.cursor, step: 'green' };
         this.persist(run, { type: 'STEP', runId: run.id, stageId: stage.id, step: 'green', taskIndex });
       }
-      try {
-        await this.agentPort.run({ run, stageId: stage.id, agent: stage.agent, task: `[${task.id}] implement green: ${task.brief}`, output: { id: `task-${task.id}`, type: 'report' }, inputs: [], access: 'write' });
-      } catch (error) { return this.repairOrBlock(run, `AGENT_ERROR:${error instanceof Error ? error.message : String(error)}`, 'green'); }
-      const green = await this.runChecks(run, 'green', stage.id, task.checkIds);
-      if (!green.ok) return this.repairOrBlock(run, green.reason ?? 'GREEN_FAILED', 'green');
-      const review = await this.runReview(run, stage.id, 'changeset', stage.reviewer ?? 'reviewer', { changeset: true, taskId: task.id });
-      if (!review.ok) return this.repairOrBlock(run, review.reason ?? 'REVIEW_FAILED', 'green');
+      if (run.taskPhase === undefined || run.taskPhase === 'green-agent') {
+        run.taskPhase = 'green-agent';
+        this.persist(run, { type: 'TASK_PHASE', runId: run.id, phase: 'green-agent', taskIndex });
+        try {
+          await this.withEffect(run, { kind: 'agent', stageId: stage.id, taskId: task.id }, () => this.agentPort!.run({ run, stageId: stage.id, agent: stage.agent, task: `[${task.id}] implement green: ${task.brief}`, output: { id: `task-${task.id}`, type: 'report' }, inputs: [], access: 'write' }));
+        } catch (error) { return this.repairOrBlock(run, `AGENT_ERROR:${error instanceof Error ? error.message : String(error)}`, 'green'); }
+        run.taskPhase = 'green-check';
+        this.persist(run, { type: 'TASK_PHASE', runId: run.id, phase: 'green-check', taskIndex });
+      }
+      if (run.taskPhase === 'green-check') {
+        const green = await this.runChecks(run, 'green', stage.id, task.checkIds);
+        if (!green.ok) return this.repairOrBlock(run, green.reason ?? 'GREEN_FAILED', 'green');
+        run.taskPhase = 'review';
+        this.persist(run, { type: 'TASK_PHASE', runId: run.id, phase: 'review', taskIndex });
+      }
+      if (run.taskPhase === 'review') {
+        const currentDigest = captureGitBaseline(run.root).digest;
+        const existing = [...run.reviews].reverse().find((entry) => entry.stageId === stage.id && entry.target === `changeset@${task.id}` && entry.fresh && entry.report.verdict === 'pass' && entry.packageDigest === currentDigest);
+        if (existing === undefined) {
+          const review = await this.runReview(run, stage.id, 'changeset', stage.reviewer ?? 'reviewer', { changeset: true, taskId: task.id });
+          if (!review.ok) return this.repairOrBlock(run, review.reason ?? 'REVIEW_FAILED', 'green');
+        }
+      }
+      delete run.taskPhase;
       this.recordTaskBinding(run, stage.id, task);
       const regression = this.earliestRegression(run, tasks);
       if (regression !== undefined) {
@@ -705,6 +807,8 @@ export class WorkflowEngine {
       }
       taskIndex += 1;
       step = 'red';
+      run.cursor = { ...run.cursor, taskIndex, step: 'red' };
+      this.persist(run, { type: 'TASK_COMPLETED', runId: run.id, stageId: stage.id, taskId: task.id, nextTaskIndex: taskIndex });
     }
     this.nextStage(run);
     this.persist(run, { type: 'ADVANCE', runId: run.id, stageId: run.cursor.stageId });
@@ -728,9 +832,83 @@ export class WorkflowEngine {
     return { run, action: 'blocked', reason };
   }
 
+  cancel(run: ManagedRun, reason = 'user_cancelled'): EngineResult {
+    if (run.status === 'completed' || run.status === 'cancelled') return { run, action: 'cancelled', reason };
+    run.status = 'cancelled';
+    run.cancelReason = reason;
+    delete run.inflight;
+    const lockPath = path.join(this.runDir(run.id), 'finalize.lock');
+    if (existsSync(lockPath)) { try { unlinkSync(lockPath); } catch { /* best effort */ } }
+    this.persist(run, { type: 'CANCELLED', runId: run.id, reason });
+    return { run, action: 'cancelled', reason };
+  }
+
+  async recover(runId: string, options: { repairTail?: boolean } = {}): Promise<EngineResult> {
+    const dir = this.runDir(runId);
+    const journal = new Journal(dir);
+    let restored: ReturnType<Journal['restore']>;
+    try {
+      restored = journal.restore();
+    } catch (error) {
+      const code = error instanceof Error && 'code' in error ? String((error as { code?: unknown }).code) : '';
+      if (code === 'JOURNAL_TAIL_CORRUPT' && options.repairTail === true) {
+        journal.repairTail();
+        restored = journal.restore();
+      } else {
+        throw error;
+      }
+    }
+    const run = restored.state as ManagedRun | undefined;
+    if (run === undefined) throw new Error('RUN_STATE_MISSING');
+    if (run.status === 'completed' || run.status === 'cancelled' || run.status === 'blocked') return { run, action: run.status === 'completed' ? 'completed' : run.status === 'cancelled' ? 'cancelled' : 'blocked', ...(run.blockReason === undefined ? {} : { reason: run.blockReason }) };
+    if (run.inflight !== undefined) return this.block(run, `RECONCILE_REQUIRED:${run.inflight.kind}:${run.inflight.operationId}`);
+    if (run.pendingLease !== undefined) {
+      if (this.gateLease === undefined) return this.block(run, `LEASE_RECONCILE_REQUIRED:${run.pendingLease.leaseId}`);
+      try {
+        const recoveredLeaseId = run.pendingLease.leaseId;
+        await this.gateLease.recoverRelease({ leaseId: run.pendingLease.leaseId, requestId: run.pendingLease.requestId });
+        delete run.pendingLease;
+        this.persist(run, { type: 'LEASE_RECOVERED', runId: run.id, leaseId: recoveredLeaseId });
+      } catch (error) {
+        return this.block(run, `LEASE_RECONCILE_REQUIRED:${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+    if (run.status === 'finalizing') {
+      if (run.finalize === undefined) return this.block(run, 'FINALIZE_RECONCILE_REQUIRED:missing_intent');
+      const after = captureGitBaseline(run.root);
+      if (after.digest !== run.finalize.snapshotDigest) return this.block(run, 'FINALIZE_RECONCILE_REQUIRED:snapshot_drift');
+      const lockPath = path.join(dir, 'finalize.lock');
+      if (existsSync(lockPath)) {
+        let stale = false;
+        try {
+          const owner = JSON.parse(readFileSync(lockPath, 'utf8')) as { pid?: number };
+          if (typeof owner.pid === 'number' && owner.pid !== process.pid) {
+            try { process.kill(owner.pid, 0); } catch { stale = true; }
+          }
+          if (owner.pid === process.pid) stale = true;
+        } catch { stale = false; }
+        if (!stale) return this.block(run, 'FINALIZE_LEASE_BUSY');
+        try { unlinkSync(lockPath); } catch { /* best effort */ }
+      }
+      run.status = 'completed';
+      run.terminal = { snapshotDigest: run.finalize.snapshotDigest, changedPaths: run.finalize.changedPaths, completedAt: Date.now() };
+      delete run.finalize;
+      this.persist(run, { type: 'FINALIZE_RECEIPT', runId: run.id, snapshotDigest: run.terminal.snapshotDigest, changedPaths: run.terminal.changedPaths, recovered: true });
+      return { run, action: 'completed' };
+    }
+    this.persist(run, { type: 'RECOVERED', runId: run.id, cursor: run.cursor, status: run.status });
+    return { run, action: 'awaiting-submit', prompt: `recovered run=${run.id} stage=${run.cursor.stageId} step=${run.cursor.step}` };
+  }
+
   async advance(run: ManagedRun): Promise<EngineResult> {
-    if (run.status === 'completed' || run.status === 'cancelled') return { run, action: 'completed' };
+    if (run.status === 'completed') return { run, action: 'completed' };
+    if (run.status === 'cancelled') return { run, action: 'cancelled', ...(run.cancelReason === undefined ? {} : { reason: run.cancelReason }) };
     if (run.status === 'blocked') return { run, action: 'blocked', ...(run.blockReason === undefined ? {} : { reason: run.blockReason }) };
+    if (run.status === 'finalizing') return this.recover(run.id);
+    if (run.cursor.step === 'await-approval') {
+      const pendingStage = this.currentStage(run);
+      if (pendingStage.kind === 'approval') return { run, action: 'awaiting-approval', prompt: `approval required for ${pendingStage.target}` };
+    }
     run.status = 'running';
     this.persist(run, { type: 'STAGE_ENTER', runId: run.id, stageId: run.cursor.stageId, step: run.cursor.step });
     for (;;) {
@@ -748,7 +926,7 @@ export class WorkflowEngine {
           const inputs = (stage.inputs ?? []).map((id) => this.findArtifact(run, id)?.content).filter((value) => value !== undefined);
           let result: AgentResult;
           try {
-            result = await this.agentPort.run({ run, stageId: stage.id, agent: stage.agent, task: stage.task, output: stage.output, inputs, access: 'read' });
+            result = await this.withEffect(run, { kind: 'agent', stageId: stage.id }, () => this.agentPort!.run({ run, stageId: stage.id, agent: stage.agent, task: stage.task, output: stage.output, inputs, access: 'read' }));
           } catch (error) {
             return this.repairOrBlock(run, `AGENT_ERROR:${error instanceof Error ? error.message : String(error)}`);
           }
@@ -820,6 +998,7 @@ export class WorkflowEngine {
           let lockFd: number;
           try {
             lockFd = openSync(lockPath, 'wx', 0o600);
+            writeFileSync(lockFd, JSON.stringify({ pid: process.pid, runId: run.id, startedAt: Date.now() }));
           } catch {
             return this.block(run, 'FINALIZE_LEASE_BUSY');
           }
@@ -856,9 +1035,11 @@ export class WorkflowEngine {
             }
             run.status = 'finalizing';
             run.cursor = { ...run.cursor, step: 'complete' };
+            run.finalize = { snapshotDigest: after.digest, changedPaths, beganAt: Date.now() };
             this.persist(run, { type: 'BEGIN_FINALIZE', runId: run.id, snapshotDigest: after.digest });
             run.status = 'completed';
             run.terminal = { snapshotDigest: after.digest, changedPaths, completedAt: Date.now() };
+            delete run.finalize;
             this.persist(run, { type: 'FINALIZE_RECEIPT', runId: run.id, snapshotDigest: after.digest, changedPaths });
             return { run, action: 'completed' };
           } finally {
