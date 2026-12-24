@@ -12,3 +12,7 @@
 
 - Initial 60-request run was exceeded during T19 harness debugging (~94 observed assistant messages across exploratory runs); user explicitly authorized an additional 200 `openai-codex/gpt-6-luna` requests for the remaining T19 scenarios and necessary retries.
 - Extended cap: 200 additional requests; no production/publish changes.
+
+## Budget extension 2 (2026-12-24)
+
+- Observed cumulative assistant requests ~264 (initial ~94 + extension run 170); extended by user with an additional 150 `openai-codex/gpt-6-luna` requests to rerun the nine T19 scenarios on the frozen reviewer-fix source. Total authorized cap: 410.
