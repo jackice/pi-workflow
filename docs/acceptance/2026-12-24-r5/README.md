@@ -2,7 +2,7 @@
 
 - Date: 2026-12-24
 - Stage: R5
-- Status: IMPLEMENTED — pending independent R5 Exit review
+- Status: READY (independent R5 Exit review READY; see `review/r5-review.md`)
 - Handoff: `review-handoff.md`
 
 ## Implemented
