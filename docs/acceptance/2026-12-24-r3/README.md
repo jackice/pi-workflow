@@ -2,8 +2,9 @@
 
 - Date: 2026-12-24
 - Stage: R3
-- Commit: `9851c1886bcc1ae9072f65877f89cdf0ac71146c`
-- Status: REVIEW_PENDING
+- Commit: `8376c1afc1af84bb7bc6b46d87efa9e11b21e413` (fixes; original R3 `9851c1886b`)
+- Status: READY (delta review pending)
+- Status: FIXES_APPLIED — delta review pending
 - Handoff: `review-handoff.md`
 
 ## Implemented
@@ -15,10 +16,10 @@
 
 ## Verification
 
-- pi-workflow full suite: 34/34 pass.
+- pi-workflow full suite: 37/37 pass.
 - pi-workflow typecheck: exit 0.
 - pi-workflow build: pass.
-- packed R3 simple probe: 9/9 checks true (workflowToolCalled, nativeWriteCalled, calcFixed, testWritten, runCompleted, redEvidence, greenEvidence, integrationEvidence, reviewsRecorded).
+- packed R3 simple probe: 9/9 checks true (recorded environment: workflow bundle sha256, subagents commit 906c45d059, subagents bundle sha256) (workflowToolCalled, nativeWriteCalled, calcFixed, testWritten, runCompleted, redEvidence, greenEvidence, integrationEvidence, reviewsRecorded).
 
 ## Remaining R3 boundaries
 

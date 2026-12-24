@@ -1,6 +1,12 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-24T01:47:34.410Z",
+  "generatedAt": "2026-12-24T02:01:22.414Z",
+  "environment": {
+    "workflowBundleSha256": "32ceb2572f23976101b68d5d3d3ce0828a59adb0d5a51327f5e95f655a79609a",
+    "subagentsCommit": "906c45d059940a3b4e9b4f23b46075860a6ac87f",
+    "subagentsBundleSha256": "396a3bcdbe9e808dcc87c8996a8e08ee74b199bb6ec5d80b46e286ecd9762406",
+    "piBin": "pi"
+  },
   "checks": {
     "workflowToolCalled": true,
     "nativeWriteCalled": true,
@@ -17,10 +23,10 @@
     "{\"disposition\":\"handled\"}",
     "{\"disposition\":\"started\"}"
   ],
-  "stdoutTail": "206,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"toolUse\",\"timestamp\":1798076851704,\"thinkingLevel\":\"off\"},{\"role\":\"toolResult\",\"toolCallId\":\"tool:1798076851704:rh236ftw34k\",\"toolName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"b00f29fb-bf6b-466e-a20d-f5748c25178a\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0}}\"}],\"details\":{\"runId\":\"b00f29fb-bf6b-466e-a20d-f5748c25178a\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":699,\"timestamp\":1798076853890},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R3_DONE\"}],\"api\":\"faux\",\"provider\":\"r3-faux\",\"model\":\"r3-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2195,\"cacheWrite\":56,\"totalTokens\":2253,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798076851704,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+  "stdoutTail": "2206,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"toolUse\",\"timestamp\":1798077679618,\"thinkingLevel\":\"off\"},{\"role\":\"toolResult\",\"toolCallId\":\"tool:1798077679618:upvzidbx01\",\"toolName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"082d645b-eb1a-4e65-9533-5e43682f439a\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0}}\"}],\"details\":{\"runId\":\"082d645b-eb1a-4e65-9533-5e43682f439a\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":794,\"timestamp\":1798077681901},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R3_DONE\"}],\"api\":\"faux\",\"provider\":\"r3-faux\",\"model\":\"r3-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2195,\"cacheWrite\":56,\"totalTokens\":2253,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798077679618,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
   "stderr": "",
   "finalRun": {
-    "id": "b00f29fb-bf6b-466e-a20d-f5748c25178a",
+    "id": "082d645b-eb1a-4e65-9533-5e43682f439a",
     "status": "completed",
     "cursor": {
       "stageId": "done",

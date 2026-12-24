@@ -1,14 +1,17 @@
 {
   "version": 1,
   "schema": "r3-summary@1",
-  "generatedAt": "2026-12-24T01:48:50.754Z",
-  "status": "REVIEW_PENDING",
+  "generatedAt": "2026-12-24T02:02:44.755Z",
+  "status": "READY",
   "stage": "R3",
-  "commit": "9851c1886bcc1ae9072f65877f89cdf0ac71146c",
+  "commit": "8376c1afc1af84bb7bc6b46d87efa9e11b21e413",
+  "environment": {
+    "piSubagentsCommit": "906c45d059940a3b4e9b4f23b46075860a6ac87f"
+  },
   "checks": {
     "workflowTests": {
-      "total": 34,
-      "pass": 34,
+      "total": 37,
+      "pass": 37,
       "fail": 0
     },
     "typecheck": "pass",
@@ -18,31 +21,67 @@
   "evidence": [
     {
       "path": "README.md",
-      "sha256": "e47fd72efb5497e80ae38f3dfd57263cbbbecacf6f507ebde8eed244de301af5"
+      "sha256": "efd7ab1439db2e3662e7c25bc2345e99cf7f52d850e55c3f804ea5689b62f5de"
     },
     {
       "path": "review-handoff.md",
-      "sha256": "44cc10c23f8d770b6c538f83a8102bc7bcf65e603964570bc314476cdfecb292"
+      "sha256": "7c22cf6176845fd9a8cf103ca0de32a6840d21c3b8bf8e95df775ec88c578d6d"
     },
     {
       "path": "workflow-tests.txt",
-      "sha256": "ffa9ea77755ce288ed6ca4810767165675ad546532230f6a4f7cb42cd77ff9aa"
+      "sha256": "472a6364116f200142570b34671a9b6d424861c796b8bed6b93bc5c7e97f6d48"
     },
     {
-      "path": "packed-simple-probe.txt",
-      "sha256": "f4f0a1eb8a8e473d43dd05251a56182587db6935199172ce74d2ef17454f5aa8"
+      "path": "workflow-tests.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "packed-simple-run.txt",
+      "sha256": "3ca79549b8fcdee65dde7466ecc4279b777b91af1c6c05a76d27106c27e254dc"
+    },
+    {
+      "path": "packed-simple.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
     },
     {
       "path": "build.txt",
-      "sha256": "282c44094483bf2591ad34279b1527717f5a115497a478113a7c5cc9d6310ec5"
+      "sha256": "70b1b1b23b6690fed79dc030f4ebab6076c4363bb1e837361d897ab75fa14a32"
+    },
+    {
+      "path": "build.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
     },
     {
       "path": "typecheck.txt",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
+      "path": "typecheck.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
       "path": "packed-simple-result.json",
-      "sha256": "f4f0a1eb8a8e473d43dd05251a56182587db6935199172ce74d2ef17454f5aa8"
+      "sha256": "3ca79549b8fcdee65dde7466ecc4279b777b91af1c6c05a76d27106c27e254dc"
+    },
+    {
+      "path": "probes/packed-simple/result.json",
+      "sha256": "3ca79549b8fcdee65dde7466ecc4279b777b91af1c6c05a76d27106c27e254dc"
+    },
+    {
+      "path": "probes/packed-simple/driver-result.json",
+      "sha256": "afc6f36f87e144851ed50242dee7a645cc8a67c623d5f18631dbc8ae903d9241"
+    },
+    {
+      "path": "probes/packed-simple/events.jsonl",
+      "sha256": "8911f409d83695b262ae65cefcd272a86a9191fa1b2d87fe4456a02f72eecfec"
+    },
+    {
+      "path": "probes/packed-simple/stdout.txt",
+      "sha256": "f26e9ae142535979cb9075558f187680c3a7e409818a7c51cce31e7125fd7285"
+    },
+    {
+      "path": "probes/packed-simple/review-provider.jsonl",
+      "sha256": "bd606434227d9d39d0083c2b0cf5e860d2ff664d240dc8fd6b401089913e6672"
     }
   ]
 }
