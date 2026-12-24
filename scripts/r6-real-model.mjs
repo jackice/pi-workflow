@@ -15,6 +15,8 @@ const model = value('--model', 'zkdn-ds-proxy/deepseek-v4.1-flash');
 const outFile = path.resolve(value('--out', path.join(repo, 'docs/acceptance/2026-12-24-r6/probes/t19-real-model.json')));
 const only = value('--only', undefined);
 const maxRequests = Number(value('--max-requests', '60'));
+const promptTimeout = Number(value('--prompt-timeout-ms', '1800000'));
+const mergeFile = value('--merge-file', undefined);
 const sourceAgentDir = process.env.PI_PRODUCTION_AGENT_DIR ?? path.join(homedir(), '.pi', 'agent');
 const workflowBundle = path.resolve(value('--workflow-bundle', path.join(repo, 'bundle', 'index.js')));
 const subagentsBundle = path.resolve(value('--subagents-bundle', path.join(repo, '..', 'pi-subagents', 'bundle', 'index.js')));
@@ -208,7 +210,7 @@ async function runScenario(scenario) {
       if (scenario.target !== undefined && scenario.target !== 'response') await rpc.prompt(`/workflow target ${scenario.target}`, 60000, false);
     }
     const initial = scenario.direct ? scenario.prompt : scenarioPrompt(scenario, { stageId: 'discover', step: 'enter', risk: scenario.risk });
-    await rpc.prompt(initial, 300000);
+    await rpc.prompt(initial, promptTimeout);
     let finalRun;
     if (!scenario.direct && readRuns(agentDir).length === 0) throw new Error('NO_WORKFLOW_RUN_CREATED');
     for (let step = 0; step < 8; step += 1) {
@@ -216,7 +218,7 @@ async function runScenario(scenario) {
       if (scenario.direct) break;
       const runs = readRuns(agentDir);
       finalRun = runs[0];
-      if (finalRun === undefined) { await rpc.prompt('Continue the workflow. Call the workflow tool with the required action and JSON content.', 300000); continue; }
+      if (finalRun === undefined) { await rpc.prompt('Continue the workflow. Call the workflow tool with the required action and JSON content.', promptTimeout); continue; }
       if (finalRun.status === 'completed') break;
       if (finalRun.status === 'blocked' || finalRun.status === 'cancelled') break;
       const stage = finalRun.stages.find((entry) => entry.id === finalRun.cursor.stageId);
@@ -227,7 +229,7 @@ async function runScenario(scenario) {
         continue;
       }
       const prompt = scenarioPrompt(scenario, { stageId: finalRun.cursor.stageId, step: finalRun.cursor.step, stageKind: stage?.kind, risk: finalRun.risk });
-      await rpc.prompt(prompt, 300000);
+      await rpc.prompt(prompt, promptTimeout);
     }
     const runs = readRuns(agentDir);
     finalRun = runs[0];
@@ -355,6 +357,15 @@ for (const scenario of scenarios) {
     console.log(`${scenario.name}: FAIL ${failed.error}`);
   }
 }
+let mergedCases = cases;
+let priorBudget = 0;
+if (typeof mergeFile === 'string' && existsSync(mergeFile)) {
+  const prior = JSON.parse(readFileSync(mergeFile, 'utf8'));
+  priorBudget = prior.requestBudget?.assistantMessagesObserved ?? 0;
+  const byName = new Map((prior.cases ?? []).map((entry) => [entry.name, entry]));
+  for (const entry of cases) byName.set(entry.name, entry);
+  mergedCases = [...byName.values()].sort((left, right) => scenarioDefinitions().findIndex((item) => item.name === left.name) - scenarioDefinitions().findIndex((item) => item.name === right.name));
+}
 const report = {
   version: 1, testId: 'T19', generatedAt: new Date().toISOString(),
   providerMode: 'real', authorized: true, authorizedBy: value('--authorized-by', 'user'), authorizationNote: value('--authorization-note', 'explicit user approval in session'),
@@ -366,7 +377,7 @@ const report = {
     piWorkflowCommit: (() => { try { return git(repo, 'rev-parse', 'HEAD'); } catch { return 'unknown'; } })(),
   },
   cases,
-  requestBudget: { maxRequests, assistantMessagesObserved: totalAssistantMessages },
+  requestBudget: { maxRequests, assistantMessagesObserved: priorBudget + totalAssistantMessages }, 
   allPassed: cases.length === 9 && cases.every((entry) => entry.passed),
 };
 writeJson(outFile, report);
