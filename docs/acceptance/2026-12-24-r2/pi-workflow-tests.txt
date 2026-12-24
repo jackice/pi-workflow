@@ -1,0 +1,38 @@
+✔ [T05] AgentBinding exposes required/optional skill manifests and resource digest (0.90425ms)
+✔ [T05] AgentBinding rejects mixed optional/required manifests and malformed digests (0.2685ms)
+✔ [T05] Main role is not delegated and agent digest binds role identity (0.078084ms)
+✔ [T15] production entry graph does not import legacy Playbook/old registry modules (0.725708ms)
+✔ [T06] delegate returns exact receipt and replay returns original refs (0.978667ms)
+✔ [T06] delegate enforces writer exclusivity and workspace requirement before transport (0.284708ms)
+✔ [T06] getByOperation distinguishes found, proven_absent and unknown (0.144959ms)
+✔ [T06] duplicate operation conflict and malformed receipt are rejected (0.144875ms)
+✔ [T06] delegate rejects receipt with mismatched operationId or member count (0.154375ms)
+✔ [T01] eight canonical v3 YAML files parse and validate with full applicable variants (5.309333ms)
+✔ [T01] strict schema rejects version 999, unknown keys, missing variants, and malicious stage fields (0.580791ms)
+✔ [T02] registry layers: project overrides by ID, bad high layer isolates known ID, trust ignored (18.466041ms)
+✔ [T01] loader rejects oversize, invalid encoding, and symlink sources (0.988459ms)
+✔ [T01/T02] unknown-identity bad YAML in highest layer blocks lower selectable definitions (2.261833ms)
+✔ [T01] budget whitelist, write-document targets, filtered references, and final-review target rules (0.905333ms)
+✔ [T01] built-in published requirements cannot be dropped by full-ID override (0.521ms)
+✔ [T01] block scalar preserves blank lines, # lines, tabs and anchor-like text (0.096333ms)
+✔ [T01] block scalar chomping exact: | clip, |- strip, > fold (0.077917ms)
+✔ [T01] direct override of published managed ID is rejected; invalid chat direct shape rejected (0.166208ms)
+✔ [T04] Direct/idle guard blocks side effects, off restores native, custom message does not inject (19.2965ms)
+✔ [T04] Plan command goal path is explicitly unavailable without starting a run (3.31525ms)
+✔ [T04] same-batch workflow select barrier blocks both sibling orders via message_end preflight (7.233917ms)
+✔ [T02/T04] project workflow override requires trust + opt-in and reload re-reads settings (30.170458ms)
+✔ [T03] custom direct use/pin/defaultDirectId and Auto select proposal are one-request scoped (17.199708ms)
+✔ [T03] defaultDirectId settings selects custom direct by default (3.887791ms)
+✔ [T03/T18] extension input clears stale request; steer/followUp do not create/inject new requests (4.011791ms)
+✔ [T03] duplicate/queued same request is deduped; system-like extension/steer cannot authorize (3.820167ms)
+✔ [T03/V18] duplicate input does not clear active valid request (before first start and old duplicate while newer active) (3.420375ms)
+✔ [T01] bundled catalog contains eight v3 workflows with all variants (8.317833ms)
+✔ [T01] canonical v3 workflows parse through the strict loader (1.825625ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 113.260917

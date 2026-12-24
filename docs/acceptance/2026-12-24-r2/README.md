@@ -23,7 +23,7 @@
 - pi-subagents full suite: 595/595 pass (including 6 R2 tests).
 - pi-workflow full suite: 30/30 pass.
 - pi-subagents build: pass; typecheck: pass; pi-workflow typecheck: pass.
-- packed R2 probe: 7/7 true (`pi-subagents-packed-r2.log`).
+- packed R2 probe: 7/7 true (`pi-subagents-packed-r2.txt`).
 - `summary.json` records SHA-256 for all logs and documents.
 
 ## Remaining boundaries
