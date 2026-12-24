@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "schema": "r2-summary@1",
+  "generatedAt": "2026-12-24T01:10:47.074Z",
+  "status": "READY",
+  "stage": "R2",
+  "commits": {
+    "piSubagents": "906c45d059940a3b4e9b4f23b46075860a6ac87f",
+    "piWorkflow": "ccaafbdfd14b8c2792b7b0efa704cada2199c5b8"
+  },
+  "checks": {
+    "piSubagentsTests": {
+      "total": 595,
+      "pass": 595,
+      "fail": 0
+    },
+    "piWorkflowTests": {
+      "total": 30,
+      "pass": 30,
+      "fail": 0
+    },
+    "piSubagentsTypecheck": "pass",
+    "piWorkflowTypecheck": "pass",
+    "piSubagentsBuild": "pass",
+    "packedR2": "7/7"
+  },
+  "evidence": [
+    {
+      "path": "README.md",
+      "sha256": "19f81b957db3b4b7bfecca8be1a0c13c699b9049c94deeb9b5297105ec0d7ce3"
+    },
+    {
+      "path": "review-handoff.md",
+      "sha256": "1702dd5dce7fef3969ff2aa7b471746739cb0a6a502b38ffcfa75296b8eab080"
+    },
+    {
+      "path": "pi-subagents-full-tests.log",
+      "sha256": "1571e5f8e74030b06edc06e2c07e13e7b15240c1bc91ff4eb1bcaeba06cba7c5"
+    },
+    {
+      "path": "pi-workflow-tests.log",
+      "sha256": "82adfbe275264552a7c04544c4ab11cbbe357a09ab5c9df98b6ebb73b7276d52"
+    },
+    {
+      "path": "pi-subagents-build.log",
+      "sha256": "f535e26bb4f54065b10f1e22b94ae033dedea642a3a6f6de7fd5c37641dfd150"
+    },
+    {
+      "path": "pi-subagents-packed-r2.log",
+      "sha256": "9c78dfb899b310db8937e671027dc3cbe1e763431039af2e6037414503f2d670"
+    },
+    {
+      "path": "pi-subagents-r2-tests.log",
+      "sha256": "08a3054ad4430a95993932881bafc2427ef994d034126dea205b73aadd2d05af"
+    },
+    {
+      "path": "pi-subagents-typecheck.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pi-workflow-typecheck.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}
