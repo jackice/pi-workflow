@@ -189,6 +189,7 @@ function createRuntimeReviewer(pi: V3HostPi): ReviewerPort | undefined {
         operationId,
         goal: `independent review ${input.stageId}`,
         mode: 'foreground',
+        ...(input.run.workspaceRef === undefined ? {} : { workspace: input.run.workspaceRef }),
         tasks: [{ agent: reviewerId, task: prompt, access: 'read', expectedAgentDigest: reviewer.agentDigest }],
       });
       const member = receipt.members[0];
