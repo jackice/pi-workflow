@@ -147,7 +147,7 @@ function createRuntimeAgentPort(pi: V3HostPi): AgentPort | undefined {
       if (input.agent === 'main') throw new RuntimeContractError('INVALID_REQUEST', 'main must not be delegated');
       const operationId = randomUUID();
       const availableChecks = Object.keys(input.run.checks).join(', ');
-      const editRequirement = input.task.includes('implement green') ? '\nYou MUST modify the scoped source files in the current workspace directory using the edit or write tool so the named checks pass before returning the report. Do not return the report without making the required edit.' : '';
+      const editRequirement = input.task.includes('implement green') ? '\nYou MUST modify the scoped source files in the current workspace directory using the edit or write tool so the named checks pass before returning the report. Do not return the report without making the required edit.' : input.task.includes('write failing test') ? '\nThis is the RED phase: do NOT modify implementation source files. Only ensure a failing test exists (or confirm the existing test fails) and report red. If the test already exists and fails, make no file edits.' : '';
       const prompt = `${input.task}${editRequirement}\nReturn only a JSON object for artifact type ${input.output.type} with shape ${artifactShape(input.output.type)}${availableChecks.length === 0 ? '' : `. Available checkIds: ${availableChecks}`}${input.inputs.length === 0 ? '' : `. Inputs: ${JSON.stringify(input.inputs)}`}. Do not add markdown fences.`;
       if (input.access === 'write' && input.run.workspaceRef === undefined) throw new RuntimeContractError('INVALID_REQUEST', 'write delegation requires managed workspaceRef');
       const receipt = await client.delegate({
