@@ -16,3 +16,10 @@
 ## Budget extension 2 (2026-12-24)
 
 - Observed cumulative assistant requests ~264 (initial ~94 + extension run 170); extended by user with an additional 150 `openai-codex/gpt-6-luna` requests to rerun the nine T19 scenarios on the frozen reviewer-fix source. Total authorized cap: 410.
+
+## Final rerun record (2026-12-24)
+
+- User authorized 120 deepseek requests to rerun `review` and `feature-complex` on source `a09c9b9362` and finish T20/candidate.
+- Actual rerun used 105 assistant requests (review 25, feature-complex 80), below the 120 cap.
+- Final T19 report merges the 7 previously passed deepseek cases (97 requests from source `ae8f6c221c`) with the rerun cases; product delta since ae8 is additive wrapped-JSON extraction, red-phase prompt, and reviewer workspace scope.
+- Earlier exploratory runs exceeded prior caps; those overruns were disclosed and separately authorized before this final rerun.

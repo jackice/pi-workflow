@@ -1,21 +1,21 @@
 {
   "version": 1,
   "testId": "T19",
-  "generatedAt": "2026-12-24T07:59:45.015Z",
+  "generatedAt": "2026-12-24T09:12:10.169Z",
   "providerMode": "real",
   "authorized": true,
-  "authorizedBy": "user (switch to zero-cost deepseek, cap 200)",
-  "authorizationNote": "T19 nine scenarios on frozen source ae8f6c221c",
+  "authorizedBy": "user (deepseek cap 120 for review+complex rerun)",
+  "authorizationNote": "7 prior deepseek cases merged from source ae8f6c221c; review+complex rerun at source a09c9b9362; product delta only wrapped-JSON extraction, red-phase prompt, reviewer workspace fix",
   "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
   "models": [
     "zkdn-ds-proxy/deepseek-v4.1-flash"
   ],
   "environment": {
-    "workflowBundleSha256": "fc93e0b8d2db4af60b703cfd5326d5c6c3431220f3e5c90d9c09947119c02ece",
+    "workflowBundleSha256": "d9ca49924f5686d814a4e35eb330fb2fc5f76002b5a638b030d901b0e0f483bf",
     "subagentsBundleSha256": "c880f52f97dafb2bffcc8a096de7f6e04fbcd008e59b37bcfc35ad2e6e4c6a07",
     "subagentsCommit": "cfe387674145e2aa672d41c00363796e35475a12",
     "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-    "piWorkflowCommit": "ae8f6c221ce51d3ff28ba22a554732a295dcc965"
+    "piWorkflowCommit": "a09c9b9362f9addea26d32eb3972674680a73fc9"
   },
   "cases": [
     {
@@ -949,20 +949,739 @@
     },
     {
       "name": "review",
-      "passed": false,
-      "error": "AGENT_SETTLE_TIMEOUT",
-      "checks": {}
+      "passed": true,
+      "startedAt": 1798103146363,
+      "durationMs": 70755,
+      "assistantMessages": 25,
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "projectKind": "review",
+      "checks": {
+        "realProviderRequest": true,
+        "workflowInstructionInjected": true,
+        "runCompleted": true,
+        "originClean": true,
+        "workflowToolCalled": true,
+        "reviewerChildRun": true
+      },
+      "finalRun": {
+        "id": "6260efb9-975b-48fe-9f05-5af1654b7641",
+        "workflowId": "review",
+        "status": "completed",
+        "risk": "complex",
+        "strategy": "readonly",
+        "blockReason": null,
+        "cursor": {
+          "stageId": "done",
+          "step": "complete",
+          "round": 0,
+          "taskIndex": 0
+        },
+        "approvals": 0,
+        "reviews": 2,
+        "checkRecords": 0,
+        "taskBindings": 0,
+        "artifacts": [
+          {
+            "id": "first",
+            "type": "review",
+            "stageId": "first",
+            "content": "{\"version\":1,\"verdict\":\"fail\",\"dimensions\":{\"spec\":\"fail\",\"quality\":\"fail\"},\"summary\":\"The only source module, calc.js, implements add(a, b) as `a + b - 1`, so add(1, 2) yields 2 instead of 3. Both test files assert add(1, 2) === 3 (calc.mjs and integration.mjs) and exit non-zero on failure, so the package's own unit and integration checks both fail; the implementation does not satisfy the addition behavior the tests and naming require, and the review package contains no evidence of a passing verification run.\",\"findings\":[{\"id\":\"F-ADD-OFF-BY-ONE\",\"severity\":\"high\",\"message\":\"calc.js:1 returns `a + b - 1` from add(), producing 2 for add(1, 2); the unit test test/calc.mjs and integration test test/integration.mjs both assert add(1, 2) === 3 and will emit 'not ok 1' and process.exit(1), so the required addition semantics are not met.\",\"evidenceRefs\":[\"calc.js:1\",\"test/calc.mjs:3\",\"test/calc.mjs:6\",\"test/integration.mjs:3\",\"test/integration.mjs:6\"]}],\"coverage\":[\"review-input\",\"calc.js\",\"README.md\",\"test/calc.mjs\",\"test/integration.mjs\"],\"reviewedPackageDigest\":\"3312e351f88905780d803aa790a08c307975129a2c4e7a6d240cb9a2257db188\"}"
+          },
+          {
+            "id": "second",
+            "type": "review",
+            "stageId": "second",
+            "content": "{\"version\":1,\"verdict\":\"fail\",\"dimensions\":{\"spec\":\"fail\",\"quality\":\"pass\"},\"summary\":\"The package under review-input is a four-file repository (README.md, calc.js, test/calc.mjs, test/integration.mjs) with no declared changedPaths. calc.js exports add(a, b) returning a + b - 1, an unconditional off-by-one error; both test suites assert add(1, 2) === 3, so the unit and integration checks both report 'not ok' and exit non-zero. The implementation therefore does not satisfy the behavior asserted by its own tests. Apart from the correctness defect, the code is small, readable, and covered by two deterministic test scripts, so the quality dimension is not independently failed.\",\"findings\":[{\"id\":\"F1\",\"severity\":\"high\",\"message\":\"add() is off by one: calc.js returns a + b - 1, so add(1, 2) evaluates to 2 and never equals 3. Both test/calc.mjs and test/integration.mjs assert add(1, 2) === 3, so both suites emit 'not ok' and process.exit(1). Every caller of add() receives an incorrect sum.\",\"evidenceRefs\":[\"calc.js:1\",\"test/calc.mjs:3\",\"test/integration.mjs:3\"]}],\"coverage\":[\"review-input\"],\"reviewedPackageDigest\":\"3312e351f88905780d803aa790a08c307975129a2c4e7a6d240cb9a2257db188\"}"
+          },
+          {
+            "id": "report",
+            "type": "report",
+            "stageId": "reconcile",
+            "content": "{\"body\":\"对两份独立审查逐项核实结果：\\n\\n1. 第一份审查的 F-ADD-OFF-BY-ONE（high）：已核实成立。calc.js:1 的 add(a, b) 实现为 `a + b - 1`，因此 add(1, 2) 返回 2；test/calc.mjs:3-6 与 test/integration.mjs:3-6 均断言 add(1, 2) === 3，并在失败时写入 'not ok 1' 且 process.exit(1)。实现不满足自身测试和加法语义。\\n2. 第二份审查的 F1（high）：已核实成立，且与 F-ADD-OFF-BY-ONE 为同一根因（重复发现）。calc.js:1 的 a + b - 1 与两套测试断言 3 直接冲突，两套测试都会失败并退出非零。\\n3. 两份审查的 verdict=fail 与 spec=fail 一致，均获确认。\\n4. quality 维度存在分歧：第一份判 fail，第二份判 pass。核实认为核心缺陷是加法正确性（spec）问题；除该 off-by-one 外，代码规模小、可读、有两套确定性测试脚本，因此质量维度本身不因结构问题而失败，但该正确性缺陷足以维持整体 fail。\\n5. 第一份审查 summary 中关于 'no evidence of a passing verification run' 的陈述与包内事实一致；未发现可通过的验证记录。\\n\\n结论：独立审查发现成立，包不应通过；需要将 add 修正为 `a + b` 并重新运行两套测试。\",\"coverage\":[\"first\",\"second\",\"F-ADD-OFF-BY-ONE\",\"F1\",\"calc.js\",\"README.md\",\"test/calc.mjs\",\"test/integration.mjs\"],\"evidenceRefs\":[\"calc.js:1\",\"test/calc.mjs:3\",\"test/calc.mjs:6\",\"test/integration.mjs:3\",\"test/integration.mjs:6\"],\"dispositions\":[{\"id\":\"first\",\"status\":\"confirmed\",\"note\":\"审查输入已完整核实\"},{\"id\":\"second\",\"status\":\"confirmed\",\"note\":\"审查输入已完整核实\"},{\"id\":\"F-ADD-OFF-BY-ONE\",\"status\":\"confirmed\",\"note\":\"calc.js:1 返回 a + b - 1；两套测试断言 3 并会 fail/exit(1)，高严重度成立。\"},{\"id\":\"F1\",\"status\":\"confirmed\",\"note\":\"与 F-ADD-OFF-BY-ONE 同根因的重复发现，确认成立。\"}]}"
+          }
+        ],
+        "worktree": false,
+        "taskBindingsDetail": []
+      },
+      "providerRequests": [
+        {
+          "at": "2026-12-24T09:06:18.192Z",
+          "bytes": 10569,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: review (explicit)\\nrun=6260efb9-975b-48fe-9f05-5af1654b7641 stage=reconcile step=enter\\n逐项核实两个独立审查的发现\\nINPUTS:[{\\\"id\\\":\\\"first\\\",\\\"content\\\":{\\\"version\\\":1,\\\"verdict\\\":\\\"fail\\\",\\\"dimensions\\\":{\\\"spec\\\":\\\"fail\\\",\\\"quality\\\":\\\"fail\\\"},\\\"summary\\\":\\\"The only source module, calc.js, implements add(a, b) as `a + b - 1`, so add(1, 2) yields 2 instead of 3. Both test files assert add(1, 2) === 3 (calc.mjs and integration.mjs) and exit non-zero on failure, so the package's own unit and inte"
+        },
+        {
+          "at": "2026-12-24T09:06:21.407Z",
+          "bytes": 11564,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: review (explicit)\\nrun=6260efb9-975b-48fe-9f05-5af1654b7641 stage=reconcile step=enter\\n逐项核实两个独立审查的发现\\nINPUTS:[{\\\"id\\\":\\\"first\\\",\\\"content\\\":{\\\"version\\\":1,\\\"verdict\\\":\\\"fail\\\",\\\"dimensions\\\":{\\\"spec\\\":\\\"fail\\\",\\\"quality\\\":\\\"fail\\\"},\\\"summary\\\":\\\"The only source module, calc.js, implements add(a, b) as `a + b - 1`, so add(1, 2) yields 2 instead of 3. Both test files assert add(1, 2) === 3 (calc.mjs and integration.mjs) and exit non-zero on failure, so the package's own unit and inte"
+        },
+        {
+          "at": "2026-12-24T09:06:25.538Z",
+          "bytes": 13713,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: review (explicit)\\nrun=6260efb9-975b-48fe-9f05-5af1654b7641 stage=reconcile step=enter\\n逐项核实两个独立审查的发现\\nINPUTS:[{\\\"id\\\":\\\"first\\\",\\\"content\\\":{\\\"version\\\":1,\\\"verdict\\\":\\\"fail\\\",\\\"dimensions\\\":{\\\"spec\\\":\\\"fail\\\",\\\"quality\\\":\\\"fail\\\"},\\\"summary\\\":\\\"The only source module, calc.js, implements add(a, b) as `a + b - 1`, so add(1, 2) yields 2 instead of 3. Both test files assert add(1, 2) === 3 (calc.mjs and integration.mjs) and exit non-zero on failure, so the package's own unit and inte"
+        },
+        {
+          "at": "2026-12-24T09:06:27.958Z",
+          "bytes": 15756,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: review (explicit)\\nrun=6260efb9-975b-48fe-9f05-5af1654b7641 stage=reconcile step=enter\\n逐项核实两个独立审查的发现\\nINPUTS:[{\\\"id\\\":\\\"first\\\",\\\"content\\\":{\\\"version\\\":1,\\\"verdict\\\":\\\"fail\\\",\\\"dimensions\\\":{\\\"spec\\\":\\\"fail\\\",\\\"quality\\\":\\\"fail\\\"},\\\"summary\\\":\\\"The only source module, calc.js, implements add(a, b) as `a + b - 1`, so add(1, 2) yields 2 instead of 3. Both test files assert add(1, 2) === 3 (calc.mjs and integration.mjs) and exit non-zero on failure, so the package's own unit and inte"
+        },
+        {
+          "at": "2026-12-24T09:06:31.319Z",
+          "bytes": 16898,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: review (explicit)\\nrun=6260efb9-975b-48fe-9f05-5af1654b7641 stage=reconcile step=enter\\n逐项核实两个独立审查的发现\\nINPUTS:[{\\\"id\\\":\\\"first\\\",\\\"content\\\":{\\\"version\\\":1,\\\"verdict\\\":\\\"fail\\\",\\\"dimensions\\\":{\\\"spec\\\":\\\"fail\\\",\\\"quality\\\":\\\"fail\\\"},\\\"summary\\\":\\\"The only source module, calc.js, implements add(a, b) as `a + b - 1`, so add(1, 2) yields 2 instead of 3. Both test files assert add(1, 2) === 3 (calc.mjs and integration.mjs) and exit non-zero on failure, so the package's own unit and inte"
+        },
+        {
+          "at": "2026-12-24T09:06:32.250Z",
+          "bytes": 18786,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: review (explicit)\\nrun=6260efb9-975b-48fe-9f05-5af1654b7641 stage=reconcile step=enter\\n逐项核实两个独立审查的发现\\nINPUTS:[{\\\"id\\\":\\\"first\\\",\\\"content\\\":{\\\"version\\\":1,\\\"verdict\\\":\\\"fail\\\",\\\"dimensions\\\":{\\\"spec\\\":\\\"fail\\\",\\\"quality\\\":\\\"fail\\\"},\\\"summary\\\":\\\"The only source module, calc.js, implements add(a, b) as `a + b - 1`, so add(1, 2) yields 2 instead of 3. Both test files assert add(1, 2) === 3 (calc.mjs and integration.mjs) and exit non-zero on failure, so the package's own unit and inte"
+        },
+        {
+          "at": "2026-12-24T09:06:36.039Z",
+          "bytes": 20259,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: review (explicit)\\nrun=6260efb9-975b-48fe-9f05-5af1654b7641 stage=reconcile step=enter\\n逐项核实两个独立审查的发现\\nINPUTS:[{\\\"id\\\":\\\"first\\\",\\\"content\\\":{\\\"version\\\":1,\\\"verdict\\\":\\\"fail\\\",\\\"dimensions\\\":{\\\"spec\\\":\\\"fail\\\",\\\"quality\\\":\\\"fail\\\"},\\\"summary\\\":\\\"The only source module, calc.js, implements add(a, b) as `a + b - 1`, so add(1, 2) yields 2 instead of 3. Both test files assert add(1, 2) === 3 (calc.mjs and integration.mjs) and exit non-zero on failure, so the package's own unit and inte"
+        },
+        {
+          "at": "2026-12-24T09:06:39.573Z",
+          "bytes": 33006,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: review (explicit)\\nrun=6260efb9-975b-48fe-9f05-5af1654b7641 stage=reconcile step=enter\\n逐项核实两个独立审查的发现\\nINPUTS:[{\\\"id\\\":\\\"first\\\",\\\"content\\\":{\\\"version\\\":1,\\\"verdict\\\":\\\"fail\\\",\\\"dimensions\\\":{\\\"spec\\\":\\\"fail\\\",\\\"quality\\\":\\\"fail\\\"},\\\"summary\\\":\\\"The only source module, calc.js, implements add(a, b) as `a + b - 1`, so add(1, 2) yields 2 instead of 3. Both test files assert add(1, 2) === 3 (calc.mjs and integration.mjs) and exit non-zero on failure, so the package's own unit and inte"
+        },
+        {
+          "at": "2026-12-24T09:06:41.670Z",
+          "bytes": 41929,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: review (explicit)\\nrun=6260efb9-975b-48fe-9f05-5af1654b7641 stage=reconcile step=enter\\n逐项核实两个独立审查的发现\\nINPUTS:[{\\\"id\\\":\\\"first\\\",\\\"content\\\":{\\\"version\\\":1,\\\"verdict\\\":\\\"fail\\\",\\\"dimensions\\\":{\\\"spec\\\":\\\"fail\\\",\\\"quality\\\":\\\"fail\\\"},\\\"summary\\\":\\\"The only source module, calc.js, implements add(a, b) as `a + b - 1`, so add(1, 2) yields 2 instead of 3. Both test files assert add(1, 2) === 3 (calc.mjs and integration.mjs) and exit non-zero on failure, so the package's own unit and inte"
+        },
+        {
+          "at": "2026-12-24T09:06:44.771Z",
+          "bytes": 50565,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: review (explicit)\\nrun=6260efb9-975b-48fe-9f05-5af1654b7641 stage=reconcile step=enter\\n逐项核实两个独立审查的发现\\nINPUTS:[{\\\"id\\\":\\\"first\\\",\\\"content\\\":{\\\"version\\\":1,\\\"verdict\\\":\\\"fail\\\",\\\"dimensions\\\":{\\\"spec\\\":\\\"fail\\\",\\\"quality\\\":\\\"fail\\\"},\\\"summary\\\":\\\"The only source module, calc.js, implements add(a, b) as `a + b - 1`, so add(1, 2) yields 2 instead of 3. Both test files assert add(1, 2) === 3 (calc.mjs and integration.mjs) and exit non-zero on failure, so the package's own unit and inte"
+        },
+        {
+          "at": "2026-12-24T09:06:47.166Z",
+          "bytes": 54330,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: review (explicit)\\nrun=6260efb9-975b-48fe-9f05-5af1654b7641 stage=reconcile step=enter\\n逐项核实两个独立审查的发现\\nINPUTS:[{\\\"id\\\":\\\"first\\\",\\\"content\\\":{\\\"version\\\":1,\\\"verdict\\\":\\\"fail\\\",\\\"dimensions\\\":{\\\"spec\\\":\\\"fail\\\",\\\"quality\\\":\\\"fail\\\"},\\\"summary\\\":\\\"The only source module, calc.js, implements add(a, b) as `a + b - 1`, so add(1, 2) yields 2 instead of 3. Both test files assert add(1, 2) === 3 (calc.mjs and integration.mjs) and exit non-zero on failure, so the package's own unit and inte"
+        },
+        {
+          "at": "2026-12-24T09:06:49.310Z",
+          "bytes": 57121,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: review (explicit)\\nrun=6260efb9-975b-48fe-9f05-5af1654b7641 stage=reconcile step=enter\\n逐项核实两个独立审查的发现\\nINPUTS:[{\\\"id\\\":\\\"first\\\",\\\"content\\\":{\\\"version\\\":1,\\\"verdict\\\":\\\"fail\\\",\\\"dimensions\\\":{\\\"spec\\\":\\\"fail\\\",\\\"quality\\\":\\\"fail\\\"},\\\"summary\\\":\\\"The only source module, calc.js, implements add(a, b) as `a + b - 1`, so add(1, 2) yields 2 instead of 3. Both test files assert add(1, 2) === 3 (calc.mjs and integration.mjs) and exit non-zero on failure, so the package's own unit and inte"
+        },
+        {
+          "at": "2026-12-24T09:06:50.412Z",
+          "bytes": 62196,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: review (explicit)\\nrun=6260efb9-975b-48fe-9f05-5af1654b7641 stage=reconcile step=enter\\n逐项核实两个独立审查的发现\\nINPUTS:[{\\\"id\\\":\\\"first\\\",\\\"content\\\":{\\\"version\\\":1,\\\"verdict\\\":\\\"fail\\\",\\\"dimensions\\\":{\\\"spec\\\":\\\"fail\\\",\\\"quality\\\":\\\"fail\\\"},\\\"summary\\\":\\\"The only source module, calc.js, implements add(a, b) as `a + b - 1`, so add(1, 2) yields 2 instead of 3. Both test files assert add(1, 2) === 3 (calc.mjs and integration.mjs) and exit non-zero on failure, so the package's own unit and inte"
+        },
+        {
+          "at": "2026-12-24T09:06:56.727Z",
+          "bytes": 66067,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: review (explicit)\\nrun=6260efb9-975b-48fe-9f05-5af1654b7641 stage=reconcile step=enter\\n逐项核实两个独立审查的发现\\nINPUTS:[{\\\"id\\\":\\\"first\\\",\\\"content\\\":{\\\"version\\\":1,\\\"verdict\\\":\\\"fail\\\",\\\"dimensions\\\":{\\\"spec\\\":\\\"fail\\\",\\\"quality\\\":\\\"fail\\\"},\\\"summary\\\":\\\"The only source module, calc.js, implements add(a, b) as `a + b - 1`, so add(1, 2) yields 2 instead of 3. Both test files assert add(1, 2) === 3 (calc.mjs and integration.mjs) and exit non-zero on failure, so the package's own unit and inte"
+        }
+      ],
+      "toolCalls": [
+        "ls",
+        "workflow",
+        "read",
+        "read",
+        "read",
+        "read",
+        "workflow",
+        "workflow",
+        "workflow",
+        "workflow",
+        "workflow",
+        "read",
+        "ls",
+        "ls",
+        "grep",
+        "grep",
+        "find",
+        "grep",
+        "read",
+        "read",
+        "read",
+        "read",
+        "grep",
+        "read",
+        "workflow"
+      ],
+      "childRuns": [
+        {
+          "agentId": "reviewer",
+          "state": "succeeded",
+          "agentDigest": "ce3d09fb7f676307db3402914866220b0831d1a6b47f09a6dbc51f0460969756",
+          "runId": "72cbd5d7-277b-50af-978d-bc4dfedd4ff7",
+          "attemptId": "3ee96bff-e2a3-5a8b-b548-e56f893b856a"
+        },
+        {
+          "agentId": "reviewer",
+          "state": "succeeded",
+          "agentDigest": "ce3d09fb7f676307db3402914866220b0831d1a6b47f09a6dbc51f0460969756",
+          "runId": "751bf116-1c8a-5f07-9907-499ed646a8c9",
+          "attemptId": "d8a6906f-944d-5f2f-8eaf-ecbbce4045d5"
+        }
+      ],
+      "notifications": [],
+      "stderrTail": ""
     },
     {
       "name": "feature-complex",
-      "passed": false,
-      "error": "AGENT_SETTLE_TIMEOUT",
-      "checks": {}
+      "passed": true,
+      "startedAt": 1798103218393,
+      "durationMs": 311725,
+      "assistantMessages": 80,
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "projectKind": "complex",
+      "checks": {
+        "realProviderRequest": true,
+        "workflowInstructionInjected": true,
+        "runCompleted": true,
+        "originClean": true,
+        "workflowToolCalled": true,
+        "approvalsRecorded": true,
+        "twoTasksBound": true,
+        "redChecksRecorded": true,
+        "greenChecksRecorded": true,
+        "worktreeUsed": true
+      },
+      "finalRun": {
+        "id": "3a18b321-8c6d-40b1-8b01-1fd3976ba50c",
+        "workflowId": "feature",
+        "status": "completed",
+        "risk": "complex",
+        "strategy": "serial-sdd",
+        "blockReason": null,
+        "cursor": {
+          "stageId": "done",
+          "step": "complete",
+          "round": 1,
+          "taskIndex": 0
+        },
+        "approvals": 2,
+        "reviews": 6,
+        "checkRecords": 8,
+        "taskBindings": 2,
+        "artifacts": [
+          {
+            "id": "req",
+            "type": "requirements",
+            "stageId": "discover",
+            "content": "{\"goal\":\"Fix add and add multiply\",\"acceptance\":[\"task t1 fixes add (checkIds task1)\",\"task t2 adds multiply (checkIds task2)\",\"integration passes\"],\"scopeProposal\":[\"calc.js\"],\"plan\":[{\"id\":\"t1\",\"title\":\"Fix add in calc.js\",\"ownedPaths\":[\"calc.js\"],\"checkIds\":[\"task1\"],\"dependencies\":[]},{\"id\":\"t2\",\"title\":\"Add multiply in calc.js\",\"ownedPaths\":[\"calc.js\"],\"checkIds\":[\"task2\"],\"dependencies\":[\"t1\"]}]}"
+          },
+          {
+            "id": "spec",
+            "type": "spec",
+            "stageId": "spec",
+            "content": "{\"summary\":\"Design for fixing add and adding multiply in calc.js, split into dependent tasks t1 and t2, with integration verification.\",\"design\":\"Keep the change confined to the owned path calc.js. Task t1 (checkId: task1, dependencies: []) fixes the existing add behavior in calc.js and validates it with the task1 check. Task t2 (checkId: task2, dependencies: [t1]) adds multiply to calc.js, builds on the corrected add implementation where relevant, and validates it with the task2 check. Because both tasks own calc.js, execute t2 only after t1 is complete to avoid conflicting edits. After both tasks are complete, run the integration check to confirm add and multiply work together and existing consumers still load calc.js successfully.\",\"acceptance\":[\"Task t1 fixes add in calc.js and passes checkId task1.\",\"Task t2 adds multiply in calc.js, depends on t1, and passes checkId task2.\",\"Both tasks remain within the owned path calc.js.\",\"The integration check passes with the combined add and multiply behavior.\"],\"risks\":[\"Both t1 and t2 modify calc.js, so parallel work could cause merge conflicts; respect the t1-to-t2 dependency.\",\"The integration check may uncover incompatible expectations between the fixed add behavior and the new multiply behavior.\",\"Adding multiply without preserving existing exports or call signatures could break consumers.\"]}"
+          },
+          {
+            "id": "plan",
+            "type": "plan",
+            "stageId": "plan",
+            "content": "{\"tasks\":[{\"id\":\"t1\",\"title\":\"Fix add in calc.js\",\"brief\":\"Correct the existing add implementation in calc.js without changing its call signature or breaking existing consumers, and validate the fix with the task1 check.\",\"dependencies\":[],\"ownedPaths\":[\"calc.js\"],\"acceptance\":[\"add in calc.js returns correct results for the intended inputs and passes checkId task1.\",\"Existing exports and call signatures in calc.js remain compatible.\",\"All edits remain within calc.js.\"],\"checkIds\":[\"task1\"]},{\"id\":\"t2\",\"title\":\"Add multiply to calc.js and run integration verification\",\"brief\":\"After t1 is complete, add multiply to calc.js while preserving existing exports and compatibility, validate with the task2 check, then run the integration check to confirm add and multiply work together and existing consumers still load calc.js.\",\"dependencies\":[\"t1\"],\"ownedPaths\":[\"calc.js\"],\"acceptance\":[\"multiply is implemented in calc.js and passes checkId task2.\",\"add continues to pass after multiply is added.\",\"The integration check passes with combined add and multiply behavior, and existing consumers still load calc.js successfully.\",\"All edits remain within calc.js.\"],\"checkIds\":[\"task2\",\"integration\"]}]}"
+          }
+        ],
+        "worktree": true,
+        "taskBindingsDetail": [
+          {
+            "taskId": "t1",
+            "stageId": "implement",
+            "checkDigests": {
+              "task1": "c581df443a39546f7e6553814637ef688f3a3b38114f7fc1c34802a658cbd8c2"
+            },
+            "inputDigests": {
+              "test/task1.mjs": "d40226ff914d0e194e23fb8ccc66b17bb29e4280149ba212ac5ac1c0b6ef0147"
+            },
+            "manifestDigest": "2a9cb6cfd2b686e70d4bf077f2484ac1ca8417eb35c37a1a3babe9b5bbca945c"
+          },
+          {
+            "taskId": "t2",
+            "stageId": "implement",
+            "checkDigests": {
+              "task2": "d45e8c555925eeb5d550e2d0575dd59482ee3fbde4c4e1227ada1597faa465df"
+            },
+            "inputDigests": {
+              "test/task2.mjs": "4bc7a6cf88cf841f98ec7a3d39e3ce6ab85a1b740f8db9c7dcaa7aedbfb05a50"
+            },
+            "manifestDigest": "2a9cb6cfd2b686e70d4bf077f2484ac1ca8417eb35c37a1a3babe9b5bbca945c"
+          }
+        ]
+      },
+      "providerRequests": [
+        {
+          "at": "2026-12-24T09:06:58.504Z",
+          "bytes": 8629,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: feature (explicit)\\nrun=3a18b321-8c6d-40b1-8b01-1fd3976ba50c stage=discover step=enter\\nstage discover: 澄清需求并冻结验收. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix calc.js: add(a,b) must return a+b and multiply(a,b) must be added returning a*b. The tests test/task1.mjs, test/task2.mjs and test/integration.mjs already exist. Call workflow tool a"
+        },
+        {
+          "at": "2026-12-24T09:07:01.770Z",
+          "bytes": 9621,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: feature (explicit)\\nrun=3a18b321-8c6d-40b1-8b01-1fd3976ba50c stage=discover step=enter\\nstage discover: 澄清需求并冻结验收. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix calc.js: add(a,b) must return a+b and multiply(a,b) must be added returning a*b. The tests test/task1.mjs, test/task2.mjs and test/integration.mjs already exist. Call workflow tool a"
+        },
+        {
+          "at": "2026-12-24T09:07:08.521Z",
+          "bytes": 12682,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: feature (explicit)\\nrun=3a18b321-8c6d-40b1-8b01-1fd3976ba50c stage=discover step=enter\\nstage discover: 澄清需求并冻结验收. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix calc.js: add(a,b) must return a+b and multiply(a,b) must be added returning a*b. The tests test/task1.mjs, test/task2.mjs and test/integration.mjs already exist. Call workflow tool a"
+        },
+        {
+          "at": "2026-12-24T09:07:36.369Z",
+          "bytes": 13789,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: feature (explicit)\\nrun=3a18b321-8c6d-40b1-8b01-1fd3976ba50c stage=discover step=enter\\nstage discover: 澄清需求并冻结验收. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix calc.js: add(a,b) must return a+b and multiply(a,b) must be added returning a*b. The tests test/task1.mjs, test/task2.mjs and test/integration.mjs already exist. Call workflow tool a"
+        },
+        {
+          "at": "2026-12-24T09:09:56.366Z",
+          "bytes": 14243,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": true,
+            "hasStage": false,
+            "hasChatInstructions": true,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, translate:direct:read-only:Translate:direct translation fixture"
+        },
+        {
+          "at": "2026-12-24T09:09:58.001Z",
+          "bytes": 16693,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": true,
+            "hasStage": false,
+            "hasChatInstructions": true,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, translate:direct:read-only:Translate:direct translation fixture"
+        },
+        {
+          "at": "2026-12-24T09:10:01.595Z",
+          "bytes": 18135,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": true,
+            "hasStage": false,
+            "hasChatInstructions": true,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, translate:direct:read-only:Translate:direct translation fixture"
+        },
+        {
+          "at": "2026-12-24T09:10:03.338Z",
+          "bytes": 19892,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": true,
+            "hasStage": false,
+            "hasChatInstructions": true,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, translate:direct:read-only:Translate:direct translation fixture"
+        },
+        {
+          "at": "2026-12-24T09:10:04.759Z",
+          "bytes": 25212,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": true,
+            "hasStage": false,
+            "hasChatInstructions": true,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, translate:direct:read-only:Translate:direct translation fixture"
+        },
+        {
+          "at": "2026-12-24T09:10:09.928Z",
+          "bytes": 26682,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": true,
+            "hasStage": false,
+            "hasChatInstructions": true,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, translate:direct:read-only:Translate:direct translation fixture"
+        },
+        {
+          "at": "2026-12-24T09:10:11.505Z",
+          "bytes": 36154,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": true,
+            "hasStage": false,
+            "hasChatInstructions": true,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, translate:direct:read-only:Translate:direct translation fixture"
+        },
+        {
+          "at": "2026-12-24T09:10:15.497Z",
+          "bytes": 48624,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": true,
+            "hasStage": false,
+            "hasChatInstructions": true,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, translate:direct:read-only:Translate:direct translation fixture"
+        },
+        {
+          "at": "2026-12-24T09:10:20.026Z",
+          "bytes": 50929,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": true,
+            "hasStage": false,
+            "hasChatInstructions": true,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, translate:direct:read-only:Translate:direct translation fixture"
+        },
+        {
+          "at": "2026-12-24T09:10:21.614Z",
+          "bytes": 55611,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": true,
+            "hasStage": false,
+            "hasChatInstructions": true,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, translate:direct:read-only:Translate:direct translation fixture"
+        },
+        {
+          "at": "2026-12-24T09:10:26.890Z",
+          "bytes": 67505,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": true,
+            "hasStage": false,
+            "hasChatInstructions": true,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, translate:direct:read-only:Translate:direct translation fixture"
+        },
+        {
+          "at": "2026-12-24T09:10:32.791Z",
+          "bytes": 70883,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": true,
+            "hasStage": false,
+            "hasChatInstructions": true,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, translate:direct:read-only:Translate:direct translation fixture"
+        },
+        {
+          "at": "2026-12-24T09:10:36.672Z",
+          "bytes": 104257,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": true,
+            "hasStage": false,
+            "hasChatInstructions": true,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, translate:direct:read-only:Translate:direct translation fixture"
+        },
+        {
+          "at": "2026-12-24T09:12:09.745Z",
+          "bytes": 109379,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": true,
+            "hasStage": false,
+            "hasChatInstructions": true,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, translate:direct:read-only:Translate:direct translation fixture"
+        }
+      ],
+      "toolCalls": [
+        "ls",
+        "workflow",
+        "read",
+        "read",
+        "read",
+        "read",
+        "workflow",
+        "workflow",
+        "workflow",
+        "workflow",
+        "workflow",
+        "workflow",
+        "workflow",
+        "workflow",
+        "read",
+        "read",
+        "ls",
+        "grep",
+        "grep",
+        "read",
+        "read",
+        "read",
+        "grep",
+        "grep",
+        "workflow"
+      ],
+      "childRuns": [
+        {
+          "agentId": "implementer",
+          "state": "succeeded",
+          "agentDigest": "cbce8e352246844f41fd137e1b8120afb238cbbf44a4a7787e5af17f557e9173",
+          "runId": "12d337cd-f6e4-5b12-8772-1d1819cce592",
+          "attemptId": "78ddb2f3-2668-5f7e-8651-82943858a12d"
+        },
+        {
+          "agentId": "design-reviewer",
+          "state": "succeeded",
+          "agentDigest": "5d8950d3bb101469e41e028f3c2f0459bcc87cd808d1774bba1d6ef74c8bb425",
+          "runId": "143eaaee-4a39-5ea2-87f1-c43494367102",
+          "attemptId": "817d8139-1962-5585-b821-a5b7ff4f274e"
+        },
+        {
+          "agentId": "reviewer",
+          "state": "succeeded",
+          "agentDigest": "ce3d09fb7f676307db3402914866220b0831d1a6b47f09a6dbc51f0460969756",
+          "runId": "481ccd76-e6cf-5140-a8b4-6cf318a0c70c",
+          "attemptId": "3b513363-d69d-526d-a00e-3308f262a4ca"
+        },
+        {
+          "agentId": "design-reviewer",
+          "state": "succeeded",
+          "agentDigest": "5d8950d3bb101469e41e028f3c2f0459bcc87cd808d1774bba1d6ef74c8bb425",
+          "runId": "4b75346a-7755-5a60-a870-080d28d03fa3",
+          "attemptId": "998c21ae-fe9b-5478-89c3-10e02a0b5246"
+        },
+        {
+          "agentId": "implementer",
+          "state": "succeeded",
+          "agentDigest": "cbce8e352246844f41fd137e1b8120afb238cbbf44a4a7787e5af17f557e9173",
+          "runId": "6a99bc53-12f2-5321-990b-3cf6bc2bdc46",
+          "attemptId": "71b1e3fd-61bc-5c0f-90ab-855891fdb70a"
+        },
+        {
+          "agentId": "planner",
+          "state": "succeeded",
+          "agentDigest": "1d4581caa48728350b2e5865b3c3b5d8635488376992d71a2c1481cef006fe7b",
+          "runId": "70237aa4-5f94-5a5c-b960-b59a6d6d6a6e",
+          "attemptId": "aa0de4d5-31c1-59c9-930e-9add86e048fc"
+        },
+        {
+          "agentId": "reviewer",
+          "state": "succeeded",
+          "agentDigest": "ce3d09fb7f676307db3402914866220b0831d1a6b47f09a6dbc51f0460969756",
+          "runId": "a5cb00b0-b210-52fa-ba64-4f995684ccdc",
+          "attemptId": "a8e3c860-8c8b-588c-9ac6-948f879515b4"
+        },
+        {
+          "agentId": "architect",
+          "state": "succeeded",
+          "agentDigest": "3e02b7f08b9cca4d3551c172a3795020b7b3e3c6fb1052e5a93a36813f9899a3",
+          "runId": "a78b73c0-64ea-5b06-96ab-00d86abfc241",
+          "attemptId": "67192050-fb80-5b81-a2ee-c3bad598955d"
+        },
+        {
+          "agentId": "implementer",
+          "state": "succeeded",
+          "agentDigest": "cbce8e352246844f41fd137e1b8120afb238cbbf44a4a7787e5af17f557e9173",
+          "runId": "c83bde97-4c51-5a07-8c97-54ff4bec700a",
+          "attemptId": "e70cabe7-d325-5070-a0ef-295d71b43207"
+        },
+        {
+          "agentId": "implementer",
+          "state": "succeeded",
+          "agentDigest": "cbce8e352246844f41fd137e1b8120afb238cbbf44a4a7787e5af17f557e9173",
+          "runId": "d129b97e-da1f-53ca-833a-a01196722411",
+          "attemptId": "12269d3c-19f4-55c7-9858-524f03675ff0"
+        },
+        {
+          "agentId": "reviewer",
+          "state": "succeeded",
+          "agentDigest": "ce3d09fb7f676307db3402914866220b0831d1a6b47f09a6dbc51f0460969756",
+          "runId": "d1a5eb35-47b4-5d99-b7c1-3c4cd17a8804",
+          "attemptId": "bdf2a370-a51c-5f0b-848b-ae2c10da0ea7"
+        },
+        {
+          "agentId": "implementer",
+          "state": "succeeded",
+          "agentDigest": "cbce8e352246844f41fd137e1b8120afb238cbbf44a4a7787e5af17f557e9173",
+          "runId": "dc2b6732-9382-53d0-8b76-758dc308fc42",
+          "attemptId": "3686922a-4c3c-5925-8b58-8e7687cd4b7a"
+        },
+        {
+          "agentId": "reviewer",
+          "state": "succeeded",
+          "agentDigest": "ce3d09fb7f676307db3402914866220b0831d1a6b47f09a6dbc51f0460969756",
+          "runId": "eb08308a-2457-5ed2-af71-8dd22fd8928e",
+          "attemptId": "097fdcbe-4949-5a4f-9747-5e62ebebe217"
+        }
+      ],
+      "notifications": [],
+      "stderrTail": "Preparing worktree (detached HEAD 44bee07)\n"
     }
   ],
   "requestBudget": {
-    "maxRequests": 200,
-    "assistantMessagesObserved": 97
+    "maxRequests": 120,
+    "assistantMessagesObserved": 105,
+    "priorEvidenceAssistantMessages": 97,
+    "note": "authorized rerun review+complex used 105; 7 passed cases merged from prior deepseek run (97 observed) at source ae8f6c221c"
   },
-  "allPassed": false
+  "allPassed": true,
+  "mergedPriorReport": "prior deepseek run (7 passed cases, source ae8f6c221c)"
 }

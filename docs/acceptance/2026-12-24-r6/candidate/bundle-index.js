@@ -3552,7 +3552,8 @@ function createRuntimeAgentPort(pi) {
       const operationId = randomUUID3();
       const availableChecks = Object.keys(input.run.checks).join(", ");
       const editRequirement = input.task.includes("implement green") ? `
-You MUST modify the scoped source files in the current workspace directory using the edit or write tool so the named checks pass before returning the report. Do not return the report without making the required edit.` : "";
+You MUST modify the scoped source files in the current workspace directory using the edit or write tool so the named checks pass before returning the report. Do not return the report without making the required edit.` : input.task.includes("write failing test") ? `
+This is the RED phase: do NOT modify implementation source files. Only ensure a failing test exists (or confirm the existing test fails) and report red. If the test already exists and fails, make no file edits.` : "";
       const prompt = `${input.task}${editRequirement}
 Return only a JSON object for artifact type ${input.output.type} with shape ${artifactShape(input.output.type)}${availableChecks.length === 0 ? "" : `. Available checkIds: ${availableChecks}`}${input.inputs.length === 0 ? "" : `. Inputs: ${JSON.stringify(input.inputs)}`}. Do not add markdown fences.`;
       if (input.access === "write" && input.run.workspaceRef === undefined)
@@ -3574,13 +3575,8 @@ Return only a JSON object for artifact type ${input.output.type} with shape ${ar
       if (run.agentDigest !== undefined && run.agentDigest !== binding.agentDigest)
         throw new RuntimeContractError("CONFLICT", "agent digest drifted");
       let content = run.structured;
-      if (content === undefined && typeof run.output === "string") {
-        try {
-          content = JSON.parse(run.output);
-        } catch {
-          content = undefined;
-        }
-      }
+      if (content === undefined && typeof run.output === "string")
+        content = parseJsonOutput(run.output);
       return { content, attempt: member.ref };
     }
   };
@@ -3605,6 +3601,7 @@ function createRuntimeReviewer(pi) {
         operationId,
         goal: `independent review ${input.stageId}`,
         mode: "foreground",
+        ...input.run.workspaceRef === undefined ? {} : { workspace: input.run.workspaceRef },
         tasks: [{ agent: reviewerId, task: prompt, access: "read", expectedAgentDigest: reviewer.agentDigest }]
       });
       const member = receipt.members[0];
@@ -3618,19 +3615,34 @@ function createRuntimeReviewer(pi) {
         throw new RuntimeContractError("CONFLICT", "reviewer agent digest drifted");
       }
       let raw = run.structured;
-      if (raw === undefined && typeof run.output === "string") {
-        try {
-          raw = JSON.parse(run.output);
-        } catch {
-          raw = undefined;
-        }
-      }
+      if (raw === undefined && typeof run.output === "string")
+        raw = parseJsonOutput(run.output);
       return { raw, attempt: member.ref, fresh: true };
     }
   };
 }
 function text3(value, details = null, isError = false) {
   return { content: [{ type: "text", text: value }], details, isError };
+}
+function parseJsonOutput(value) {
+  const text4 = value.trim();
+  const candidates = [text4];
+  const withoutThinking = text4.replace(/<thinking>[\s\S]*?<\/thinking>/giu, "").trim();
+  if (withoutThinking !== text4)
+    candidates.push(withoutThinking);
+  const fenced = /```(?:json)?\s*([\s\S]*?)```/iu.exec(withoutThinking);
+  if (fenced?.[1] !== undefined)
+    candidates.push(fenced[1].trim());
+  const start = withoutThinking.indexOf("{");
+  const end = withoutThinking.lastIndexOf("}");
+  if (start >= 0 && end > start)
+    candidates.push(withoutThinking.slice(start, end + 1));
+  for (const candidate of candidates) {
+    try {
+      return JSON.parse(candidate);
+    } catch {}
+  }
+  return;
 }
 function artifactShape(type) {
   if (type === "requirements")
