@@ -171,6 +171,12 @@ export class WorkflowRuntimeClient {
     return parseReceipt(result.receipt, request.operationId, request.tasks.length);
   }
 
+  async wait(ref: { readonly runId: string; readonly attemptId: string }): Promise<unknown> {
+    const reply = await this.transport.request('wait', { runId: ref.runId, attemptId: ref.attemptId });
+    if (!reply.ok) throw new RuntimeContractError(reply.error?.code ?? 'UNAVAILABLE', reply.error?.message ?? 'wait failed');
+    return reply.result;
+  }
+
   async getByOperation(operationId: string, ownerRef?: string): Promise<RuntimeOperationStatus> {
     const reply = await this.transport.request('getByOperation', { operationId, ...(ownerRef === undefined ? {} : { ownerRef }) });
     if (!reply.ok) throw new RuntimeContractError(reply.error?.code ?? 'UNAVAILABLE', reply.error?.message ?? 'getByOperation failed');

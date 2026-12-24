@@ -1,7 +1,7 @@
 import { mkdtempSync, cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { createV3WorkflowHost, type V3HostContext, type V3HostPi } from '../../src/workflow/host.ts';
+import { createV3WorkflowHost, type V3HostContext, type V3HostPi, type V3HostDeps } from '../../src/workflow/host.ts';
 
 export interface TestHost {
   agentDir: string;
@@ -19,7 +19,7 @@ export interface TestHost {
   toolCall(toolName: string): any;
 }
 
-export function makeTestHost(options: { settings?: Record<string, unknown>; workflows?: Record<string, string> } = {}): TestHost {
+export function makeTestHost(options: { settings?: Record<string, unknown>; workflows?: Record<string, string>; deps?: Partial<V3HostDeps> } = {}): TestHost {
   const root = mkdtempSync(path.join(tmpdir(), 'v3-host-test-'));
   const agentDir = path.join(root, 'agent');
   const project = path.join(root, 'project');
@@ -47,7 +47,7 @@ export function makeTestHost(options: { settings?: Record<string, unknown>; work
     sessionManager: { getSessionId: () => 'session-test', getLeafId: () => leafId },
     ui: { notify(message) { notifications.push(message); }, setStatus() {} },
   };
-  createV3WorkflowHost(pi, { agentDir });
+  createV3WorkflowHost(pi, { agentDir, ...options.deps });
   return {
     agentDir, project, pi, ctx, handlers, notifications,
     async command(name, args) { if (commandHandler === undefined) throw new Error('no command'); await commandHandler(`${name} ${args}`.trim(), ctx); },

@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-24T01:47:34.410Z",
+  "checks": {
+    "workflowToolCalled": true,
+    "nativeWriteCalled": true,
+    "calcFixed": true,
+    "testWritten": true,
+    "runCompleted": true,
+    "redEvidence": true,
+    "greenEvidence": true,
+    "integrationEvidence": true,
+    "reviewsRecorded": true
+  },
+  "notifications": [
+    "next request will use feature (single-use)",
+    "{\"disposition\":\"handled\"}",
+    "{\"disposition\":\"started\"}"
+  ],
+  "stdoutTail": "206,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"toolUse\",\"timestamp\":1798076851704,\"thinkingLevel\":\"off\"},{\"role\":\"toolResult\",\"toolCallId\":\"tool:1798076851704:rh236ftw34k\",\"toolName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"b00f29fb-bf6b-466e-a20d-f5748c25178a\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0}}\"}],\"details\":{\"runId\":\"b00f29fb-bf6b-466e-a20d-f5748c25178a\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":699,\"timestamp\":1798076853890},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R3_DONE\"}],\"api\":\"faux\",\"provider\":\"r3-faux\",\"model\":\"r3-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2195,\"cacheWrite\":56,\"totalTokens\":2253,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798076851704,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+  "stderr": "",
+  "finalRun": {
+    "id": "b00f29fb-bf6b-466e-a20d-f5748c25178a",
+    "status": "completed",
+    "cursor": {
+      "stageId": "done",
+      "step": "complete",
+      "round": 0
+    },
+    "checkRecords": [
+      {
+        "checkId": "unit",
+        "phase": "red",
+        "exitCode": 1
+      },
+      {
+        "checkId": "unit",
+        "phase": "green",
+        "exitCode": 0
+      },
+      {
+        "checkId": "integration",
+        "phase": "integration",
+        "exitCode": 0
+      }
+    ],
+    "reviews": 2
+  },
+  "driver": {
+    "calls": [
+      {
+        "toolName": "workflow"
+      },
+      {
+        "toolName": "write"
+      },
+      {
+        "toolName": "workflow"
+      },
+      {
+        "toolName": "write"
+      },
+      {
+        "toolName": "workflow"
+      }
+    ],
+    "started": [
+      "workflow",
+      "write",
+      "workflow",
+      "write",
+      "workflow"
+    ],
+    "ended": [
+      {
+        "toolName": "workflow",
+        "isError": false
+      },
+      {
+        "toolName": "write",
+        "isError": false
+      },
+      {
+        "toolName": "workflow",
+        "isError": false
+      },
+      {
+        "toolName": "write",
+        "isError": false
+      },
+      {
+        "toolName": "workflow",
+        "isError": false
+      }
+    ],
+    "providerContexts": [
+      {
+        "hasStage": true
+      },
+      {
+        "hasStage": true
+      },
+      {
+        "hasStage": true
+      },
+      {
+        "hasStage": true
+      },
+      {
+        "hasStage": true
+      },
+      {
+        "hasStage": true
+      }
+    ]
+  },
+  "allPassed": true
+}

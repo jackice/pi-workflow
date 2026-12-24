@@ -3,6 +3,11 @@ import path from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { buildRegistrySnapshot, type RegistrySnapshot, type SelectionPolicy } from './registry.ts';
+import { randomUUID } from 'node:crypto';
+import { WorkflowEngine, type ManagedRun, type ReviewerPort, type ReviewerResult } from './engine.ts';
+import { WorkflowRuntimeClient, RuntimeContractError, type RuntimeTransport } from './runtime.ts';
+import { REVIEW_SCHEMA } from './review-schema.ts';
+import type { ManagedDefinition, Risk } from './schema.ts';
 
 const READ_ONLY_TOOLS = new Set(['read', 'grep', 'find', 'glob', 'ls', 'web_search']);
 const WORKFLOW_TOOLS = new Set(['workflow']);
@@ -20,20 +25,91 @@ export interface V3HostPi {
   on(event: string, handler: (event: any, ctx: V3HostContext) => unknown): unknown;
   registerCommand(name: string, options: { description: string; handler: (args: string, ctx: V3HostContext) => unknown }): void;
   registerTool(tool: { name: string; label: string; description: string; parameters: Record<string, unknown>; execute: (id: string, params: Record<string, unknown>, signal: unknown, onUpdate: unknown, ctx: V3HostContext) => Promise<unknown> }): void;
-  events?: { emit?(name: string, data: unknown): unknown };
+  events?: { emit?(name: string, data: unknown): unknown; on?(name: string, handler: (data: unknown) => unknown): unknown };
   sendMessage?(message: { customType: string; content: string; display: boolean }, options?: { triggerTurn?: boolean }): void;
 }
-export interface V3HostDeps { agentDir: string; packageWorkflows?: string; defaultDirectId?: string; projectRoots?: readonly string[] }
+export interface PreauthorizedScope { readonly root: string; readonly allowedPaths: readonly string[]; readonly maxRisk?: Risk }
+export interface V3HostDeps { agentDir: string; packageWorkflows?: string; defaultDirectId?: string; projectRoots?: readonly string[]; engine?: WorkflowEngine; reviewer?: ReviewerPort; preauthorizedScopes?: readonly PreauthorizedScope[] }
 
-function settings(agentDir: string): { projectRoots: string[]; defaultDirectId?: string } {
+function settings(agentDir: string): { projectRoots: string[]; defaultDirectId?: string; preauthorizedScopes: PreauthorizedScope[] } {
   try {
     const raw = JSON.parse(readFileSync(path.join(agentDir, 'workflows', 'settings.json'), 'utf8')) as Record<string, unknown>;
     const projectRoots = Array.isArray(raw.projectRoots) ? raw.projectRoots.filter((root): root is string => typeof root === 'string') : [];
     const defaultDirectId = typeof raw.defaultDirectId === 'string' ? raw.defaultDirectId : undefined;
-    return { projectRoots, ...(defaultDirectId === undefined ? {} : { defaultDirectId }) };
-  } catch { return { projectRoots: [] }; }
+    const preauthorizedScopes = Array.isArray(raw.preauthorizedScopes) ? raw.preauthorizedScopes.flatMap((entry) => {
+      if (entry === null || typeof entry !== 'object') return [];
+      const value = entry as Record<string, unknown>;
+      if (typeof value.root !== 'string' || !Array.isArray(value.allowedPaths) || value.allowedPaths.some((item) => typeof item !== 'string')) return [];
+      const maxRisk: Risk | undefined = value.maxRisk === 'simple' || value.maxRisk === 'standard' || value.maxRisk === 'complex' ? value.maxRisk : undefined;
+      return [{ root: value.root, allowedPaths: value.allowedPaths as string[], ...(maxRisk === undefined ? {} : { maxRisk }) }];
+    }) : [];
+    return { projectRoots, preauthorizedScopes, ...(defaultDirectId === undefined ? {} : { defaultDirectId }) };
+  } catch { return { projectRoots: [], preauthorizedScopes: [] }; }
 }
 function canonical(value: string): string | undefined { try { return realpathSync(value); } catch { return undefined; } }
+
+function createEventTransport(pi: V3HostPi): RuntimeTransport | undefined {
+  if (pi.events?.emit === undefined || pi.events?.on === undefined) return undefined;
+  let epoch = '';
+  return {
+    request(method, params) {
+      return new Promise((resolve) => {
+        const callId = randomUUID();
+        const topic = `jackice:subagents:v2:reply:${callId}`;
+        let settled = false;
+        const finish = (reply: unknown) => {
+          if (settled) return;
+          settled = true;
+          const value = reply as { v?: number; callId?: string; epoch?: string; ok?: boolean; result?: unknown; error?: { code?: string; message?: string } };
+          if (typeof value.epoch === 'string' && value.epoch.length > 0) epoch = value.epoch;
+          resolve({
+            ok: value.ok === true,
+            ...(value.result === undefined ? {} : { result: value.result }),
+            ...(value.error === undefined ? {} : { error: { code: value.error.code ?? 'UNKNOWN', message: value.error.message ?? 'runtime error' } }),
+          });
+        };
+        pi.events!.on!(topic, (data: unknown) => finish(data));
+        const timer = setTimeout(() => finish({ ok: false, error: { code: 'UNAVAILABLE', message: `runtime timeout: ${method}` } }), 120000);
+        timer.unref?.();
+        const envelope = {
+          v: 2, callId,
+          ...(epoch === '' || method === 'hello' ? {} : { epoch }),
+          method, params,
+        };
+        try { pi.events!.emit!(`jackice:subagents:v2:request`, envelope); } catch (error) { finish({ ok: false, error: { code: 'UNAVAILABLE', message: String(error) } }); }
+      });
+    },
+  };
+}
+
+function createRuntimeReviewer(pi: V3HostPi): ReviewerPort | undefined {
+  const transport = createEventTransport(pi);
+  if (transport === undefined) return undefined;
+  const client = new WorkflowRuntimeClient(transport);
+  return {
+    async review(input) {
+      const agents = await client.listAgents('reviewer');
+      const reviewer = agents[0];
+      if (reviewer === undefined) throw new RuntimeContractError('NOT_FOUND', 'reviewer role not available');
+      const operationId = randomUUID();
+      const prompt = `Independently review changeset at ${input.run.root}. packageDigest=${input.packageDigest}. changedPaths=${input.changedPaths.join(', ')}. Return the required JSON review report.`;
+      const receipt = await client.delegate({
+        operationId,
+        goal: `independent review ${input.stageId}`,
+        mode: 'foreground',
+        tasks: [{ agent: 'reviewer', task: prompt, access: 'read', expectedAgentDigest: reviewer.agentDigest, outputSchema: REVIEW_SCHEMA as unknown as Record<string, unknown> }],
+      });
+      const member = receipt.members[0];
+      if (member === undefined) throw new RuntimeContractError('INVALID_RESPONSE', 'review delegation receipt missing member');
+      const run = await client.wait(member.ref) as { structured?: unknown; output?: string; agentDigest?: string; error?: string; state?: string };
+      let raw: unknown = run.structured;
+      if (raw === undefined && typeof run.output === 'string') {
+        try { raw = JSON.parse(run.output); } catch { raw = undefined; }
+      }
+      return { raw, attempt: member.ref, fresh: true };
+    },
+  };
+}
 function text(value: string, details: unknown = null, isError = false) { return { content: [{ type: 'text' as const, text: value }], details, isError }; }
 
 export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
@@ -47,12 +123,31 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   let selection: SelectionPolicy = { kind: 'auto' };
   let pendingUse: { workflowId: string; goal?: string } | undefined;
   let pendingProposal: { workflowId: string; goal?: string; nextRequestId: number } | undefined;
-  let currentRequest: { id: number; source: string; streaming?: boolean; key?: string; consumed?: boolean } | undefined;
+  let currentRequest: { id: number; source: string; streaming?: boolean; key?: string; consumed?: boolean; text?: string } | undefined;
   let requestSequence = 0;
   const seenRequestKeys = new Set<string>();
   let batchHasSelect = false;
   let sessionSettings = settings(deps.agentDir);
   let sessionId = 'unknown-session';
+  let activeRun: ManagedRun | undefined;
+  let stagePrompt: string | undefined;
+  let pendingGoal: string | undefined;
+  const reviewer = deps.reviewer ?? createRuntimeReviewer(pi);
+  const engine = deps.engine ?? new WorkflowEngine({ agentDir: deps.agentDir, ...(reviewer === undefined ? {} : { reviewer }) });
+  const riskAllowed = (preauth: PreauthorizedScope, risk: Risk): boolean => {
+    const order: readonly Risk[] = ['simple', 'standard', 'complex'];
+    const max = preauth.maxRisk ?? 'simple';
+    return order.indexOf(risk) <= order.indexOf(max);
+  };
+  const stagePromptOf = (run: ManagedRun): string => {
+    const stage = run.stages.find((entry) => entry.id === run.cursor.stageId);
+    if (stage === undefined) return 'workflow stage unavailable';
+    if (stage.kind === 'task-loop') return `stage ${stage.id}: write failing test, call workflow submit with phase=red; then implement and submit phase=green`;
+    if (stage.kind === 'agent' && stage.agent === 'main') return `stage ${stage.id}: ${stage.task}; submit artifact via workflow submit`;
+    if (stage.kind === 'review') return `stage ${stage.id}: independent review`;
+    return `stage ${stage.id}: ${stage.kind}`;
+  };
+  const canWriteInline = (): boolean => activeRun !== undefined && (activeRun.status === 'running' || activeRun.status === 'repairing') && activeRun.stages.find((stage) => stage.id === activeRun?.cursor.stageId)?.kind === 'task-loop' && executionConstraint !== 'plan';
 
   const rebuild = (ctx: V3HostContext): void => {
     const trusted = typeof ctx.isProjectTrusted === 'function' ? ctx.isProjectTrusted() : false;
@@ -104,7 +199,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     seenRequestKeys.add(key);
     if (seenRequestKeys.size > 256) { const first = seenRequestKeys.values().next().value; if (first !== undefined) seenRequestKeys.delete(first); }
     requestSequence += 1;
-    currentRequest = { id: requestSequence, source, key, consumed: false };
+    currentRequest = { id: requestSequence, source, key, consumed: false, text: typeof event?.text === 'string' ? event.text : undefined };
     return undefined;
   });
   pi.on('before_agent_start', (event: any, ctx: V3HostContext) => {
@@ -112,6 +207,8 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     if (event?.messageType !== 'user') return undefined;
     if (currentRequest === undefined || currentRequest.consumed === true || currentRequest.streaming === true || (currentRequest.source !== 'interactive' && currentRequest.source !== 'rpc')) return undefined;
     currentRequest.consumed = true;
+    if (pendingUse?.goal !== undefined) pendingGoal = pendingUse.goal;
+    else if (currentRequest.text !== undefined && !currentRequest.text.startsWith('/')) pendingGoal = currentRequest.text;
     const base = typeof event?.systemPrompt === 'string' ? event.systemPrompt : '';
     try {
       const chosen = activeSelection();
@@ -119,7 +216,29 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         const catalog = snapshot.catalog().map((entry) => `${entry.id}:${entry.execution}:${entry.access}:${entry.name}:${entry.description}`).join(', ').slice(0, 2000);
         return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id} (${chosen.source})\n${chosen.definition.instructions}\n\nAvailable workflows: ${catalog}` };
       }
-      return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id} (${chosen.source})\nManaged workflow selected; execution is not available in this R1 build. Do not write files.` };
+      if (executionConstraint === 'plan') {
+        return { systemPrompt: `${base}\n\n## Workflow Plan (read-only)\nOnly read-only inspection is allowed; writes and side effects are blocked.` };
+      }
+      const goal = pendingGoal ?? String((event as { prompt?: string }).prompt ?? 'workflow goal');
+      pendingGoal = undefined;
+      const root = canonical(ctx.cwd) ?? ctx.cwd;
+      const scopes = deps.preauthorizedScopes ?? sessionSettings.preauthorizedScopes;
+      const preauth = scopes.find((scope) => canonical(scope.root) === root && riskAllowed(scope, 'simple'));
+      if (preauth === undefined) {
+        return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id}\nManaged workflow requires G0 scope authorization; side-effecting tools remain blocked.` };
+      }
+      if (activeRun === undefined || activeRun.status === 'completed' || activeRun.status === 'cancelled' || activeRun.status === 'blocked') {
+        activeRun = engine.create({
+          sessionId,
+          goal,
+          loaded: { id: chosen.loaded.id, definition: chosen.loaded.definition as ManagedDefinition },
+          risk: 'simple',
+          root,
+          allowedPaths: preauth.allowedPaths,
+        });
+        stagePrompt = stagePromptOf(activeRun);
+      }
+      return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id} (${chosen.source})\nrun=${activeRun.id} stage=${activeRun.cursor.stageId} step=${activeRun.cursor.step}\n${stagePrompt ?? ''}` };
     } catch (error) {
       return { systemPrompt: `${base}\n\n## Workflow: degraded native read-only\n${error instanceof Error ? error.message : String(error)}` };
     }
@@ -137,8 +256,10 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     if (!enabled) return undefined;
     const name = String(event?.toolName ?? '');
     if (WORKFLOW_TOOLS.has(name) || READ_ONLY_TOOLS.has(name)) return undefined;
+    if (batchHasSelect) return { block: true, reason: `v3 workflow guard: same-batch workflow select barrier blocks ${name}` };
+    if (canWriteInline() && (name === 'write' || name === 'edit' || name === 'hashline' || name === 'apply_edit' || name === 'bash')) return undefined;
     if (SIDE_EFFECT_TOOLS.has(name) || !READ_ONLY_TOOLS.has(name)) {
-      return { block: true, reason: batchHasSelect ? `v3 workflow guard: same-batch workflow select barrier blocks ${name}` : `v3 workflow guard: tool ${name} is not allowed in idle/Direct state` };
+      return { block: true, reason: `v3 workflow guard: tool ${name} is not allowed in idle/Direct state` };
     }
     return undefined;
   });
@@ -201,6 +322,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       properties: {
         action: { type: 'string', enum: ['catalog', 'select', 'status', 'inspect', 'submit', 'request_handoff'] },
         workflowId: { type: 'string' }, goal: { type: 'string' }, risk: { type: 'string' }, cursor: { type: 'string' },
+        phase: { type: 'string' }, content: { type: 'object' },
       },
       required: ['action'], additionalProperties: false,
     },
@@ -223,7 +345,17 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         const loaded = snapshot.get(workflowId)!;
         return text(`selected ${workflowId} proposal for next request (${loaded.definition.execution}); no managed execution in R1`, { workflowId, execution: loaded.definition.execution });
       }
-      if (action === 'submit' || action === 'request_handoff') return text('managed workflow execution is not available in this R1 build', null, true);
+      if (action === 'submit') {
+        if (activeRun === undefined) return text('no active managed workflow run', null, true);
+        const result = await engine.submit(activeRun, {
+          ...(typeof params.phase === 'string' ? { phase: params.phase } : {}),
+          ...(params.content !== undefined ? { content: params.content } : {}),
+        });
+        activeRun = result.run;
+        stagePrompt = result.prompt;
+        return text(JSON.stringify({ runId: activeRun.id, status: activeRun.status, action: result.action, cursor: activeRun.cursor, ...(result.reason === undefined ? {} : { reason: result.reason }), ...(result.prompt === undefined ? {} : { prompt: result.prompt }) }), { runId: activeRun.id, status: activeRun.status, action: result.action }, result.action === 'blocked');
+      }
+      if (action === 'request_handoff') return text('request_handoff is handled by the stage handoff controller', null, true);
       void ctx;
       return text(`unsupported action: ${action}`, null, true);
     },
