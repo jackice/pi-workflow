@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-24T05:14:11.392Z",
+  "environment": {
+    "node": "v25.9.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cwd": "/Users/jackice/dev/src/github.com/jackice/pi-workflow",
+    "baselinePath": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/performance-budget.json",
+    "baselineSha256": "f623cdbdb2e0d67858ee8dfe7d221149a8982ee017bb12bf5b08ea54217a57e8",
+    "piWorkflowCommit": "9bd412bb54b00caaf516a64cba8ceb281c77d1e8"
+  },
+  "samples": {
+    "cycles": 100,
+    "journalEvents": 1000,
+    "projectionUpdates": 1000,
+    "longTask": {
+      "requested": 0,
+      "ran": false,
+      "overshootMs": 0
+    }
+  },
+  "metrics": {
+    "journalAppend1000Ms": 3536.13,
+    "journalReplay1000Ms": 5.783,
+    "cycles100Ms": 511.492,
+    "workflowStartLoadMs": 22.637,
+    "extraHandles": 0,
+    "projection1000Ms": 3.944,
+    "reduce100TasksMs": 0.004,
+    "contextSummary1000Ms": 3.944,
+    "contextSummaryMaxBytes": 0
+  },
+  "evaluation": {
+    "ok": true,
+    "checked": [
+      "journalAppend1000Ms",
+      "journalReplay1000Ms",
+      "workflowStartLoadMs",
+      "reduce100TasksMs",
+      "projection1000Ms",
+      "cycles100Ms",
+      "contextSummary1000Ms",
+      "contextSummaryMaxBytes",
+      "extraHandles"
+    ],
+    "violations": []
+  }
+}

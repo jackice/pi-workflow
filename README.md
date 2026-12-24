@@ -6,7 +6,7 @@ This branch is implementing the v3.0 workflow architecture described in:
 
 ## Status
 
-- Current phase: **R1 READY** (independent R1 Exit review READY at `0374b65f00`; see `docs/acceptance/2026-12-23-r1/review/r1-review.md`). Next: R2 Runtime and Agent.
+- Current phase: **R5 implemented** (independent R5 Exit review pending; see `docs/acceptance/2026-12-24-r5/README.md`). Next: R5 review closure, then R6 candidate/real-model acceptance.
 - Branch: `v3-refactor`
 - Production is frozen; no production install or npm publish is authorized by this branch work.
 - Legacy v2 source/tests are stored outside the repository at `../pi-workflow-backups/v3-legacy-v2-2026-12-23`; working tree, package files, typecheck and tests contain only v3 workflow code and v3 tests. Old H7 evidence is historical only and is not v3 candidate evidence.

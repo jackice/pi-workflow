@@ -1,0 +1,13 @@
+✔ [T12] journal tail repair is audited and only half-written active tail is repaired (90.649709ms)
+✔ [T12] mid-file corruption is rejected, while checkpoint-behind journal uses durable state snapshot (66.176834ms)
+✔ [T12] inflight effect blocks for reconcile without duplicate dispatch; clean cursor restores exactly (67.116708ms)
+✔ [T12] killed finalizing run reconciles snapshot: exact match completes, drift blocks (142.554584ms)
+✔ [T12] cancel is durable and pending Gate lease recovers through recoverRelease (68.909875ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 498.244625
