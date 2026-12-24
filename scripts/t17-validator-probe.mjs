@@ -12,6 +12,7 @@ const value = (flag, fallback) => { const index = args.indexOf(flag); return ind
 const outFile = path.resolve(value('--out', path.join(repo, 'docs/acceptance/2026-12-24-r6/probes/t17-validator.json')));
 const root = mkdtempSync(path.join(tmpdir(), 'r6-t17-'));
 const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+const sha256Text = (value) => createHash('sha256').update(value).digest('hex');
 const hex = (char) => char.repeat(64);
 const writeJson = (file, value) => writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
 const requiredScenarios = ['chat-zh', 'chat-en', 'custom-dynamic-selection', 'feature-simple', 'feature-complex', 'bug-fix', 'writing', 'investigation', 'review'];
@@ -27,11 +28,14 @@ try {
     writeFileSync(path.join(root, file), `PASS ${id}\n`);
     baseFiles[id] = file;
   }
+  const bundleSha = sha256(path.join(root, 'bundle.js'));
   writeJson(path.join(root, 'T17.json'), { ok: true, allPassed: true });
-  writeJson(path.join(root, 'T18.json'), { ok: true, allPassed: true });
-  writeJson(path.join(root, 'T19.json'), { providerMode: 'real', authorized: true, allPassed: true, models: ['model-a'], cases: requiredScenarios.map((name) => ({ name, passed: true })) });
+  writeJson(path.join(root, 'T18.json'), { ok: true, allPassed: true, roleBindings: [{ agentId: 'reviewer', agentDigest: hex('2'), present: true }] });
+  writeJson(path.join(root, 'T19.json'), { providerMode: 'real', authorized: true, allPassed: true, models: ['model-a'], environment: { workflowBundleSha256: bundleSha }, cases: requiredScenarios.map((name) => ({ name, passed: true })) });
   writeJson(path.join(root, 'T20-review.json'), { verdict: 'READY', p0: 0, p1: 0 });
   const baseEvidence = Object.entries(baseFiles).map(([id, file]) => ({ id, path: file, sha256: sha256(path.join(root, file)), result: 'PASS' }));
+  const workflowsFixture = Array.from({ length: 8 }, (_, index) => ({ name: `w${index}.yaml`, sha256: hex('3') })).sort((left, right) => left.name.localeCompare(right.name));
+  const configDigest = sha256Text(workflowsFixture.map((workflow) => `${workflow.name}:${workflow.sha256}`).join('\n'));
   const base = {
     version: 1,
     generatedAt: '2026-12-24T00:00:00.000Z',
@@ -43,9 +47,9 @@ try {
       ],
     },
     environment: {
-      configDigest: hex('1'),
+      configDigest,
       agentBindings: [{ agentId: 'reviewer', agentDigest: hex('2'), source: 'builtin' }],
-      workflows: Array.from({ length: 8 }, (_, index) => ({ name: `w${index}.yaml`, sha256: hex('3') })),
+      workflows: workflowsFixture,
     },
     pack: {
       bundle: { path: 'bundle.js', sha256: sha256(path.join(root, 'bundle.js')) },
@@ -85,7 +89,7 @@ try {
       installedPath: '/tmp/isolated-install', configDigest: hex('1'),
       smoke: { passed: true, ownershipClosed: true }, rollback: { verified: true },
     },
-    candidate: { ok: true, manifestSha256: sha256(candidatePath) },
+    candidate: { ok: true, manifest: 'candidate.json', manifestSha256: sha256(candidatePath) },
   };
   const productionPath = path.join(root, 'production.json');
   writeJson(productionPath, production);
@@ -181,6 +185,37 @@ try {
   const productionNoRollback = clone(production);
   productionNoRollback.production.rollback.verified = false;
   check('production-no-rollback', 'production', writeFixture('production-no-rollback', productionNoRollback), false, /rollback evidence/u);
+
+  const preflightConfig = clone(preflight);
+  preflightConfig.environment.configDigest = hex('f');
+  check('preflight-config-digest-mismatch', 'preflight', writeFixture('preflight-config-digest-mismatch', preflightConfig), false, /configDigest mismatch/u);
+
+  const candidateRoleMismatch = clone(candidate);
+  candidateRoleMismatch.environment.agentBindings[0].agentDigest = hex('9');
+  check('candidate-role-digest-mismatch', 'candidate', writeFixture('candidate-role-digest-mismatch', candidateRoleMismatch), false, /agentBindings mismatch/u);
+
+  const badReviewPath = path.join(root, 'T20-not-ready.json');
+  writeJson(badReviewPath, { verdict: 'NOT_READY', p0: 1, p1: 0 });
+  const candidateBadReview = clone(candidate);
+  candidateBadReview.independentReview.reviewArtifact = { path: 'T20-not-ready.json', sha256: sha256(badReviewPath) };
+  candidateBadReview.evidence = candidateBadReview.evidence.map((entry) => entry.id === 'T20' ? { ...entry, path: 'T20-not-ready.json', sha256: sha256(badReviewPath) } : entry);
+  check('candidate-review-artifact-not-ready', 'candidate', writeFixture('candidate-review-artifact-not-ready', candidateBadReview), false, /artifact content is not READY/u);
+
+  const candidateT19Env = clone(candidate);
+  const t19EnvPath = path.join(root, 'T19-bad-env.json');
+  writeJson(t19EnvPath, { providerMode: 'real', authorized: true, allPassed: true, models: ['model-a'], environment: { workflowBundleSha256: hex('0') }, cases: requiredScenarios.map((name) => ({ name, passed: true })) });
+  candidateT19Env.evidence = candidateT19Env.evidence.map((entry) => entry.id === 'T19' ? { ...entry, path: 'T19-bad-env.json', sha256: sha256(t19EnvPath) } : entry);
+  check('candidate-t19-environment-mismatch', 'candidate', writeFixture('candidate-t19-environment-mismatch', candidateT19Env), false, /workflowBundleSha256 must match/u);
+
+  const productionBadCandidate = clone(production);
+  productionBadCandidate.candidate.manifestSha256 = hex('0');
+  check('production-candidate-manifest-hash-mismatch', 'production', writeFixture('production-candidate-manifest-hash-mismatch', productionBadCandidate), false, /candidate manifest hash mismatch/u);
+
+  const skippedPath = path.join(root, 'T14-long-skipped.json');
+  writeJson(skippedPath, { requested: 0, ran: false });
+  const preflightSkipped = clone(preflight);
+  preflightSkipped.evidence = [...preflightSkipped.evidence, { id: 'T14-LONG', path: 'T14-long-skipped.json', sha256: sha256(skippedPath), result: 'PASS' }];
+  check('preflight-skipped-evidence-as-pass', 'preflight', writeFixture('preflight-skipped-evidence-as-pass', preflightSkipped), false, /skipped evidence cannot count as PASS/u);
 
   const report = {
     version: 1,

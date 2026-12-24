@@ -15,6 +15,7 @@ const requiredByPhase = {
   production: ['T01', 'T02', 'T03', 'T04', 'T05', 'T06', 'T07', 'T08', 'T09', 'T10', 'T11', 'T12', 'T13', 'T14', 'T15', 'T16', 'T17', 'T18', 'T19', 'T20'],
 };
 const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+const sha256Text = (value) => createHash('sha256').update(value).digest('hex');
 const isHex = (value, length = 64) => typeof value === 'string' && new RegExp(`^[0-9a-f]{${length}}$`, 'u').test(value);
 
 function verifyHashedFile(baseDir, ref) {
@@ -49,7 +50,12 @@ function validateCommon(manifest, manifestPath, requestedPhase, blockers) {
       if (typeof binding?.agentId !== 'string' || binding.agentId.length === 0 || !isHex(binding?.agentDigest)) blockers.push('environment.agentBindings malformed entry');
     }
     if (!Array.isArray(environment.workflows) || environment.workflows.length !== 8) blockers.push('environment.workflows must freeze 8 definitions');
-    else for (const workflow of environment.workflows) if (typeof workflow?.name !== 'string' || !isHex(workflow?.sha256)) blockers.push('environment.workflows malformed entry');
+    else {
+      for (const workflow of environment.workflows) if (typeof workflow?.name !== 'string' || !isHex(workflow?.sha256)) blockers.push('environment.workflows malformed entry');
+      const sorted = [...environment.workflows].sort((left, right) => String(left?.name).localeCompare(String(right?.name)));
+      const recomputed = sha256Text(sorted.map((workflow) => `${workflow.name}:${workflow.sha256}`).join('\n'));
+      if (isHex(environment.configDigest) && recomputed !== environment.configDigest) blockers.push(`environment.configDigest mismatch: ${environment.configDigest}`);
+    }
   }
   const pack = manifest.pack;
   if (pack === null || typeof pack !== 'object') blockers.push('pack is missing');
@@ -71,6 +77,23 @@ function validateCommon(manifest, manifestPath, requestedPhase, blockers) {
     if (!existsSync(full)) { blockers.push(`${entry.id ?? entry.path} artifact missing: ${entry.path}`); continue; }
     const actual = sha256(full);
     if (actual !== entry.sha256) blockers.push(`${entry.id ?? entry.path} hash mismatch: ${actual}`);
+    if (entry.result === 'PASS' && entry.path.endsWith('.json')) {
+      try {
+        const parsed = JSON.parse(readFileSync(full, 'utf8'));
+        if (parsed?.ran === false || parsed?.skipped === true) blockers.push(`${entry.id ?? entry.path} skipped evidence cannot count as PASS`);
+      } catch { /* non-evidence JSON is validated by phase-specific rules */ }
+    }
+  }
+  const t18 = evidence.find((entry) => entry.id === 'T18');
+  if (t18 !== undefined) {
+    try {
+      const report = JSON.parse(readFileSync(path.resolve(path.dirname(manifestPath), t18.path), 'utf8'));
+      if (Array.isArray(report.roleBindings)) {
+        const expected = report.roleBindings.filter((entry) => entry?.present !== false).map((entry) => `${entry.agentId}:${entry.agentDigest}`).sort();
+        const actual = (manifest.environment?.agentBindings ?? []).map((entry) => `${entry.agentId}:${entry.agentDigest}`).sort();
+        if (JSON.stringify(expected) !== JSON.stringify(actual)) blockers.push('environment.agentBindings mismatch with T18 roleBindings');
+      }
+    } catch { blockers.push('T18 roleBindings unreadable'); }
   }
   return evidence;
 }
@@ -107,6 +130,12 @@ function validatePhase(manifest, manifestPath, requestedPhase, blockers, depth) 
       if (typeof review.reviewer !== 'string' || review.reviewer.length === 0) blockers.push('candidate independentReview.reviewer missing');
       const artifactResult = verifyHashedFile(path.dirname(manifestPath), review.reviewArtifact);
       if (artifactResult !== undefined) blockers.push(`candidate independentReview.reviewArtifact: ${artifactResult}`);
+      else if (review.reviewArtifact !== undefined) {
+        try {
+          const artifact = JSON.parse(readFileSync(path.resolve(path.dirname(manifestPath), review.reviewArtifact.path), 'utf8'));
+          if (artifact.verdict !== 'READY' || artifact.p0 !== 0 || artifact.p1 !== 0) blockers.push('independentReview artifact content is not READY with P0/P1=0');
+        } catch { blockers.push('independentReview artifact is not valid JSON'); }
+      }
       const t20 = evidence.find((entry) => entry.id === 'T20');
       if (t20 === undefined) blockers.push('candidate missing T20 independent review evidence');
       else if (review.reviewArtifact !== undefined && path.resolve(path.dirname(manifestPath), t20.path) !== path.resolve(path.dirname(manifestPath), review.reviewArtifact.path)) blockers.push('T20 evidence must be the independent review artifact');
@@ -120,6 +149,11 @@ function validatePhase(manifest, manifestPath, requestedPhase, blockers, depth) 
         const full = path.resolve(path.dirname(manifestPath), t19.path);
         const report = JSON.parse(readFileSync(full, 'utf8'));
         if (report.providerMode !== 'real' || report.authorized !== true || report.allPassed !== true) blockers.push('T19 evidence must be authorized real-model PASS');
+        if (report.environment?.workflowBundleSha256 !== manifest.pack?.bundle?.sha256) blockers.push('T19 environment workflowBundleSha256 must match manifest.pack.bundle.sha256');
+        if (report.priorReport !== undefined) {
+          const priorResult = verifyHashedFile(path.dirname(manifestPath), report.priorReport);
+          if (priorResult !== undefined) blockers.push(`T19 priorReport: ${priorResult}`);
+        }
         if (Array.isArray(auth?.models)) for (const model of report.models ?? []) if (!auth.models.includes(model)) blockers.push(`T19 used unauthorized model: ${String(model)}`);
         const requiredScenarios = ['chat-zh', 'chat-en', 'custom-dynamic-selection', 'feature-simple', 'feature-complex', 'bug-fix', 'writing', 'investigation', 'review'];
         for (const scenario of requiredScenarios) if (!Array.isArray(report.cases) || !report.cases.some((entry) => entry.name === scenario && entry.passed === true)) blockers.push(`T19 missing passed scenario: ${scenario}`);
@@ -148,6 +182,7 @@ function validatePhase(manifest, manifestPath, requestedPhase, blockers, depth) 
     const candidate = manifest.candidate;
     if (candidate === null || typeof candidate !== 'object' || candidate.ok !== true) blockers.push('production requires candidate ok=true');
     else if (!isHex(candidate.manifestSha256)) blockers.push('production candidate.manifestSha256 invalid');
+    else if (typeof candidate.manifest !== 'string' || !existsSync(path.resolve(path.dirname(manifestPath), candidate.manifest)) || sha256(path.resolve(path.dirname(manifestPath), candidate.manifest)) !== candidate.manifestSha256) blockers.push('production candidate manifest hash mismatch');
   }
 }
 
