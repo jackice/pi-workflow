@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "case": "writing-standard-project-file",
+  "workflow": "writing",
+  "kind": "writing-standard-project",
+  "risk": "standard",
+  "target": "project-file",
+  "generatedAt": "2026-12-24T04:30:49.370Z",
+  "environment": {
+    "workflowBundleSha256": "dc26f3f909d01bd0ed6b6f31650ef5983e748aacfd83aff4339ab59fe68b0a14",
+    "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
+    "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624",
+    "piWorkflowCommit": "116c12d2f34cf180e9591e159cf8154f89d5bbd7",
+    "piBin": "pi"
+  },
+  "checks": {
+    "runCompleted": true,
+    "workflowToolCalled": true,
+    "reviewsRecorded": true,
+    "artifactsRecorded": true,
+    "originClean": true,
+    "artifactWritten": true
+  },
+  "notifications": [
+    "next request will use writing (single-use)",
+    "risk selection: standard",
+    "target selection: project-file"
+  ],
+  "finalRun": {
+    "id": "bdaff448-3beb-4ca5-8359-78b1ec197b85",
+    "status": "completed",
+    "strategy": "serial-sdd",
+    "risk": "standard",
+    "target": "project-file",
+    "worktree": true,
+    "approvals": 0,
+    "reviews": 2,
+    "checkCount": 7,
+    "artifacts": [
+      "document",
+      "document",
+      "plan"
+    ]
+  },
+  "stdoutTail": "me\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"bdaff448-3beb-4ca5-8359-78b1ec197b85\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0,\\\"taskIndex\\\":0}}\"}],\"details\":{\"runId\":\"bdaff448-3beb-4ca5-8359-78b1ec197b85\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":2339,\"timestamp\":1798086648823},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4V_DONE\"}],\"api\":\"faux\",\"provider\":\"r4v-faux\",\"model\":\"r4v-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":1982,\"cacheWrite\":79,\"totalTokens\":2063,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798086644439,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+  "stderr": "Preparing worktree (detached HEAD b22243b)\n",
+  "allPassed": true
+}

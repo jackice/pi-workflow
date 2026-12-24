@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "case": "writing-complex-project-file",
+  "workflow": "writing",
+  "kind": "writing-complex-project",
+  "risk": "complex",
+  "target": "project-file",
+  "generatedAt": "2026-12-24T04:30:57.718Z",
+  "environment": {
+    "workflowBundleSha256": "dc26f3f909d01bd0ed6b6f31650ef5983e748aacfd83aff4339ab59fe68b0a14",
+    "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
+    "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624",
+    "piWorkflowCommit": "116c12d2f34cf180e9591e159cf8154f89d5bbd7",
+    "piBin": "pi"
+  },
+  "checks": {
+    "runCompleted": true,
+    "workflowToolCalled": true,
+    "reviewsRecorded": true,
+    "artifactsRecorded": true,
+    "originClean": true,
+    "artifactWritten": true
+  },
+  "notifications": [
+    "next request will use writing (single-use)",
+    "risk selection: complex",
+    "target selection: project-file",
+    "approval spec-approve target=spec digest=5e6a665e353f606ed12f83fc7e50e19b6f5a764463fc10b039beb3f70a4962b7 bytes={\"summary\":\"design\",\"design\":\"design body\",\"acceptance\":[\"a\"],\"risks\":[]}",
+    "approval awaiting-approval: spec-approve run=f21b0b5e-ed24-4365-aa1d-2d77b71da24b status=running",
+    "approval plan-approve target=plan digest=9353dd27e26c2804944c833a9136cb46ae5c7574a9ade8a44964eefa040792ff bytes={\"tasks\":[{\"id\":\"t1\",\"title\":\"task1\",\"brief\":\"first task\",\"dependencies\":[],\"ownedPaths\":[\"README.md\"],\"acceptance\":[\"a\"],\"checkIds\":[\"task1\"]},{\"id\":\"t2\",\"title\":\"task2\",\"brief\":\"second task\",\"dependencies\":[\"t1\"],\"ownedPaths\":[\"README.md\"],\"acceptance\":[\"b\"],\"checkIds\":[\"task2\"]}]}",
+    "approval completed: plan-approve run=f21b0b5e-ed24-4365-aa1d-2d77b71da24b status=completed"
+  ],
+  "finalRun": {
+    "id": "f21b0b5e-ed24-4365-aa1d-2d77b71da24b",
+    "status": "completed",
+    "strategy": "serial-sdd",
+    "risk": "complex",
+    "target": "project-file",
+    "worktree": true,
+    "approvals": 2,
+    "reviews": 6,
+    "checkCount": 7,
+    "artifacts": [
+      "document",
+      "document",
+      "spec",
+      "plan"
+    ]
+  },
+  "stdoutTail": "\"approval plan-approve target=plan digest=9353dd27e26c2804944c833a9136cb46ae5c7574a9ade8a44964eefa040792ff bytes={\\\"tasks\\\":[{\\\"id\\\":\\\"t1\\\",\\\"title\\\":\\\"task1\\\",\\\"brief\\\":\\\"first task\\\",\\\"dependencies\\\":[],\\\"ownedPaths\\\":[\\\"README.md\\\"],\\\"acceptance\\\":[\\\"a\\\"],\\\"checkIds\\\":[\\\"task1\\\"]},{\\\"id\\\":\\\"t2\\\",\\\"title\\\":\\\"task2\\\",\\\"brief\\\":\\\"second task\\\",\\\"dependencies\\\":[\\\"t1\\\"],\\\"ownedPaths\\\":[\\\"README.md\\\"],\\\"acceptance\\\":[\\\"b\\\"],\\\"checkIds\\\":[\\\"task2\\\"]}]}\",\"notifyType\":\"info\"}\n{\"type\":\"extension_ui_request\",\"id\":\"becfb978-f42c-43b1-81d8-49e18659c075\",\"method\":\"notify\",\"message\":\"approval completed: plan-approve run=f21b0b5e-ed24-4365-aa1d-2d77b71da24b status=completed\",\"notifyType\":\"info\"}\n{\"id\":\"approve-plan\",\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\n",
+  "stderr": "Preparing worktree (detached HEAD 546e4f2)\n",
+  "allPassed": true
+}

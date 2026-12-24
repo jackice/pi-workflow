@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-24T03:38:24.419Z",
+  "generatedAt": "2026-12-24T04:31:19.313Z",
   "environment": {
-    "workflowBundleSha256": "615a6a6e9d16a50e723a009508d0566e936b2d1e1df10932264dc0ce979a6831",
+    "workflowBundleSha256": "dc26f3f909d01bd0ed6b6f31650ef5983e748aacfd83aff4339ab59fe68b0a14",
     "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
-    "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624"
+    "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624",
+    "piWorkflowCommit": "116c12d2f34cf180e9591e159cf8154f89d5bbd7"
   },
   "checks": {
     "workflowToolCalled": true,
@@ -20,7 +21,7 @@
     "risk selection: complex"
   ],
   "finalRun": {
-    "id": "4f6e7373-e4b2-4cbb-9c43-dac27864cdcb",
+    "id": "5b25bf9a-86b1-4b59-a925-3724f9f99d76",
     "status": "completed",
     "artifacts": [
       "findings",
@@ -28,7 +29,7 @@
     ],
     "reviews": 0
   },
-  "stdoutTail": "\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":79,\"timestamp\":1798083503885},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2153,\"cacheWrite\":87,\"totalTokens\":2242,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798083501405,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+  "stdoutTail": "\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":78,\"timestamp\":1798086678748},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2153,\"cacheWrite\":87,\"totalTokens\":2242,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798086676291,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
   "stderr": "",
   "allPassed": true
 }

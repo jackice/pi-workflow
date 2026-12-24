@@ -4,11 +4,12 @@
   "workflow": "bug-fix",
   "kind": "code",
   "target": null,
-  "generatedAt": "2026-12-24T03:39:02.750Z",
+  "generatedAt": "2026-12-24T04:29:26.109Z",
   "environment": {
-    "workflowBundleSha256": "615a6a6e9d16a50e723a009508d0566e936b2d1e1df10932264dc0ce979a6831",
+    "workflowBundleSha256": "dc26f3f909d01bd0ed6b6f31650ef5983e748aacfd83aff4339ab59fe68b0a14",
     "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
     "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624",
+    "piWorkflowCommit": "116c12d2f34cf180e9591e159cf8154f89d5bbd7",
     "piBin": "pi"
   },
   "checks": {
@@ -27,17 +28,19 @@
     "reviewsRecorded": true,
     "reportsRecorded": false,
     "originClean": false,
-    "artifactWritten": false
+    "artifactWritten": false,
+    "directPromptInjected": false,
+    "noWorkflowRun": false
   },
   "notifications": [
     "next request will use bug-fix (single-use)",
     "{\"disposition\":\"handled\"}",
     "{\"disposition\":\"started\"}"
   ],
-  "stdoutTail": "olName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"3c7a65f2-b0a3-475a-87c0-31614509bb58\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0,\\\"taskIndex\\\":0}}\"}],\"details\":{\"runId\":\"3c7a65f2-b0a3-475a-87c0-31614509bb58\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":757,\"timestamp\":1798083542316},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2207,\"cacheWrite\":60,\"totalTokens\":2269,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798083540294,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+  "stdoutTail": "olName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"9817e17e-7c1b-40c8-b45a-3e43be7903d1\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0,\\\"taskIndex\\\":0}}\"}],\"details\":{\"runId\":\"9817e17e-7c1b-40c8-b45a-3e43be7903d1\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":724,\"timestamp\":1798086565637},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2207,\"cacheWrite\":60,\"totalTokens\":2269,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798086563645,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
   "stderr": "",
   "finalRun": {
-    "id": "3c7a65f2-b0a3-475a-87c0-31614509bb58",
+    "id": "9817e17e-7c1b-40c8-b45a-3e43be7903d1",
     "status": "completed",
     "strategy": "inline",
     "worktree": false,

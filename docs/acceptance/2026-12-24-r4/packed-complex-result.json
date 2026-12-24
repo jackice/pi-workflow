@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-24T03:38:04.796Z",
+  "generatedAt": "2026-12-24T04:31:16.077Z",
   "environment": {
-    "workflowBundleSha256": "615a6a6e9d16a50e723a009508d0566e936b2d1e1df10932264dc0ce979a6831",
+    "workflowBundleSha256": "dc26f3f909d01bd0ed6b6f31650ef5983e748aacfd83aff4339ab59fe68b0a14",
     "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
-    "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624"
+    "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624",
+    "piWorkflowCommit": "116c12d2f34cf180e9591e159cf8154f89d5bbd7"
   },
   "checks": {
     "runCompleted": true,
@@ -20,12 +21,12 @@
     "next request will use feature (single-use)",
     "risk selection: complex",
     "approval spec-approve target=spec digest=5e6a665e353f606ed12f83fc7e50e19b6f5a764463fc10b039beb3f70a4962b7 bytes={\"summary\":\"design\",\"design\":\"design body\",\"acceptance\":[\"a\"],\"risks\":[]}",
-    "approval awaiting-approval: spec-approve run=64d39f15-3953-4b0e-9807-6ee03cd7c8e3 status=running",
+    "approval awaiting-approval: spec-approve run=27713c24-a124-45f3-b934-a2d20ae163de status=running",
     "approval plan-approve target=plan digest=9353dd27e26c2804944c833a9136cb46ae5c7574a9ade8a44964eefa040792ff bytes={\"tasks\":[{\"id\":\"t1\",\"title\":\"task1\",\"brief\":\"first task\",\"dependencies\":[],\"ownedPaths\":[\"README.md\"],\"acceptance\":[\"a\"],\"checkIds\":[\"task1\"]},{\"id\":\"t2\",\"title\":\"task2\",\"brief\":\"second task\",\"dependencies\":[\"t1\"],\"ownedPaths\":[\"README.md\"],\"acceptance\":[\"b\"],\"checkIds\":[\"task2\"]}]}",
-    "approval completed: plan-approve run=64d39f15-3953-4b0e-9807-6ee03cd7c8e3 status=completed"
+    "approval completed: plan-approve run=27713c24-a124-45f3-b934-a2d20ae163de status=completed"
   ],
   "finalRun": {
-    "id": "64d39f15-3953-4b0e-9807-6ee03cd7c8e3",
+    "id": "27713c24-a124-45f3-b934-a2d20ae163de",
     "status": "completed",
     "cursor": {
       "stageId": "done",
@@ -34,8 +35,8 @@
       "taskIndex": 0
     },
     "worktree": {
-      "path": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r4c-packed-4304-1798083477285/agent/subagents/runtime-v2/worktrees/dd2e8d34-23ed-52db-8acd-5f13cc3991f8",
-      "baseOid": "e403b34cdecab1d3fafb2897b4f053827b8dc718"
+      "path": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r4c-packed-29899-1798086668590/agent/subagents/runtime-v2/worktrees/e4110860-e953-5116-b922-69641af312d3",
+      "baseOid": "3bc202ca9178f74510812267ad70c3f73eb92a9a"
     },
     "approvals": 2,
     "checkRecords": [
@@ -88,8 +89,8 @@
     "task2.mjs"
   ],
   "originStatus": "",
-  "originHead": "e403b34cdecab1d3fafb2897b4f053827b8dc718",
-  "baseHead": "e403b34cdecab1d3fafb2897b4f053827b8dc718",
-  "stdoutTail": "rove-spec\",\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\n{\"type\":\"extension_ui_request\",\"id\":\"3eb53722-4682-4047-9f09-815cbecfc2d1\",\"method\":\"notify\",\"message\":\"approval plan-approve target=plan digest=9353dd27e26c2804944c833a9136cb46ae5c7574a9ade8a44964eefa040792ff bytes={\\\"tasks\\\":[{\\\"id\\\":\\\"t1\\\",\\\"title\\\":\\\"task1\\\",\\\"brief\\\":\\\"first task\\\",\\\"dependencies\\\":[],\\\"ownedPaths\\\":[\\\"README.md\\\"],\\\"acceptance\\\":[\\\"a\\\"],\\\"checkIds\\\":[\\\"task1\\\"]},{\\\"id\\\":\\\"t2\\\",\\\"title\\\":\\\"task2\\\",\\\"brief\\\":\\\"second task\\\",\\\"dependencies\\\":[\\\"t1\\\"],\\\"ownedPaths\\\":[\\\"README.md\\\"],\\\"acceptance\\\":[\\\"b\\\"],\\\"checkIds\\\":[\\\"task2\\\"]}]}\",\"notifyType\":\"info\"}\n{\"type\":\"extension_ui_request\",\"id\":\"cb51c3fa-5e25-48f9-8c96-512efcd68bcb\",\"method\":\"notify\",\"message\":\"approval completed: plan-approve run=64d39f15-3953-4b0e-9807-6ee03cd7c8e3 status=completed\",\"notifyType\":\"info\"}\n{\"id\":\"approve-plan\",\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\n",
-  "stderr": "Preparing worktree (detached HEAD e403b34)\n"
+  "originHead": "3bc202ca9178f74510812267ad70c3f73eb92a9a",
+  "baseHead": "3bc202ca9178f74510812267ad70c3f73eb92a9a",
+  "stdoutTail": "rove-spec\",\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\n{\"type\":\"extension_ui_request\",\"id\":\"67185941-7e37-4fff-85f7-85dcf80864aa\",\"method\":\"notify\",\"message\":\"approval plan-approve target=plan digest=9353dd27e26c2804944c833a9136cb46ae5c7574a9ade8a44964eefa040792ff bytes={\\\"tasks\\\":[{\\\"id\\\":\\\"t1\\\",\\\"title\\\":\\\"task1\\\",\\\"brief\\\":\\\"first task\\\",\\\"dependencies\\\":[],\\\"ownedPaths\\\":[\\\"README.md\\\"],\\\"acceptance\\\":[\\\"a\\\"],\\\"checkIds\\\":[\\\"task1\\\"]},{\\\"id\\\":\\\"t2\\\",\\\"title\\\":\\\"task2\\\",\\\"brief\\\":\\\"second task\\\",\\\"dependencies\\\":[\\\"t1\\\"],\\\"ownedPaths\\\":[\\\"README.md\\\"],\\\"acceptance\\\":[\\\"b\\\"],\\\"checkIds\\\":[\\\"task2\\\"]}]}\",\"notifyType\":\"info\"}\n{\"type\":\"extension_ui_request\",\"id\":\"260f7fae-f549-4293-a607-17c0fc263e2d\",\"method\":\"notify\",\"message\":\"approval completed: plan-approve run=27713c24-a124-45f3-b934-a2d20ae163de status=completed\",\"notifyType\":\"info\"}\n{\"id\":\"approve-plan\",\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\n",
+  "stderr": "Preparing worktree (detached HEAD 3bc202c)\n"
 }

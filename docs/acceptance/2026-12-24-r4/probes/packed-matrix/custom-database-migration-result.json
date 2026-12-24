@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "case": "custom-database-migration",
+  "workflow": "database-migration",
+  "kind": "code",
+  "target": null,
+  "generatedAt": "2026-12-24T04:29:36.607Z",
+  "environment": {
+    "workflowBundleSha256": "dc26f3f909d01bd0ed6b6f31650ef5983e748aacfd83aff4339ab59fe68b0a14",
+    "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
+    "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624",
+    "piWorkflowCommit": "116c12d2f34cf180e9591e159cf8154f89d5bbd7",
+    "piBin": "pi"
+  },
+  "checks": {
+    "workflowToolCalled": true,
+    "nativeWriteCalled": true,
+    "runCompleted": true,
+    "reviewsRecorded": true
+  },
+  "allChecks": {
+    "workflowToolCalled": true,
+    "nativeWriteCalled": true,
+    "runCompleted": true,
+    "redEvidence": true,
+    "greenEvidence": true,
+    "integrationEvidence": true,
+    "reviewsRecorded": true,
+    "reportsRecorded": false,
+    "originClean": false,
+    "artifactWritten": false,
+    "directPromptInjected": false,
+    "noWorkflowRun": false
+  },
+  "notifications": [
+    "next request will use database-migration (single-use)",
+    "{\"disposition\":\"handled\"}",
+    "{\"disposition\":\"started\"}"
+  ],
+  "stdoutTail": "olName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"d09baf3b-02d6-426d-bca8-5095422c272d\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0,\\\"taskIndex\\\":0}}\"}],\"details\":{\"runId\":\"d09baf3b-02d6-426d-bca8-5095422c272d\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":725,\"timestamp\":1798086576162},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2214,\"cacheWrite\":59,\"totalTokens\":2275,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798086574148,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+  "stderr": "",
+  "finalRun": {
+    "id": "d09baf3b-02d6-426d-bca8-5095422c272d",
+    "status": "completed",
+    "strategy": "inline",
+    "worktree": false,
+    "checkCount": 3,
+    "reviews": 2,
+    "artifacts": [
+      "requirements"
+    ]
+  },
+  "allPassed": true
+}

@@ -5,4 +5,4 @@
 **Plan**: dotfiles/docs/pi-workflow/pi-workflow-v3.0-design-implementation-plan.md §12 R4.
 **Implementation summary**: generic stage dispatcher (agent/approval/task-loop/verify/review/fanout/complete), serial-sdd with plan tasks + per-task checks + git worktree, approvals, readonly/writing/review/investigation matrix, custom workflow test; host approve command.
 **Evidence**: workflow-tests.txt 50/50, typecheck/build + .exit, packed-investigation (6/6), packed-complex (7/7), raw probe results/states/logs hashed.
-**Explicit gaps**: packed matrix covers all defaults Simple + Feature/Investigation Complex; standard/complex packed for remaining workflows pending; real model R6; independent delta artifact pending.
+**Explicit gaps**: real model R6; R5 workspace close/retain receipts; independent delta artifact pending.

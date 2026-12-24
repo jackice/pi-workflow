@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "case": "custom-translate-direct",
+  "workflow": "translate",
+  "kind": "direct",
+  "target": null,
+  "generatedAt": "2026-12-24T04:29:40.393Z",
+  "environment": {
+    "workflowBundleSha256": "dc26f3f909d01bd0ed6b6f31650ef5983e748aacfd83aff4339ab59fe68b0a14",
+    "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
+    "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624",
+    "piWorkflowCommit": "116c12d2f34cf180e9591e159cf8154f89d5bbd7",
+    "piBin": "pi"
+  },
+  "checks": {
+    "directPromptInjected": true,
+    "noWorkflowRun": true,
+    "originClean": true
+  },
+  "allChecks": {
+    "workflowToolCalled": false,
+    "nativeWriteCalled": false,
+    "runCompleted": false,
+    "redEvidence": false,
+    "greenEvidence": false,
+    "integrationEvidence": false,
+    "reviewsRecorded": false,
+    "reportsRecorded": false,
+    "originClean": true,
+    "artifactWritten": false,
+    "directPromptInjected": true,
+    "noWorkflowRun": true
+  },
+  "notifications": [
+    "next request will use translate (single-use)",
+    "{\"disposition\":\"handled\"}",
+    "{\"disposition\":\"started\"}"
+  ],
+  "stdoutTail": "select\",\"status\",\"inspect\",\"submit\",\"request_handoff\"]},\"workflowId\":{\"type\":\"string\"},\"goal\":{\"type\":\"string\"},\"risk\":{\"type\":\"string\"},\"cursor\":{\"type\":\"string\"},\"phase\":{\"type\":\"string\"},\"content\":{\"type\":\"object\"},\"target\":{\"type\":\"string\"}},\"required\":[\"action\"],\"additionalProperties\":false}}]},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"translate hello world\"}],\"timestamp\":1798086579878},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4D_DONE\"}],\"api\":\"faux\",\"provider\":\"r4d-faux\",\"model\":\"r4d-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":0,\"cacheWrite\":1997,\"totalTokens\":1999,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798086578760,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+  "stderr": "",
+  "finalRun": null,
+  "allPassed": true
+}

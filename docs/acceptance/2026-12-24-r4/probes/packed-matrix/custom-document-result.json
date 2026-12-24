@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "case": "custom-document",
+  "workflow": "custom-document",
+  "kind": "writing-response",
+  "target": null,
+  "generatedAt": "2026-12-24T04:29:38.559Z",
+  "environment": {
+    "workflowBundleSha256": "dc26f3f909d01bd0ed6b6f31650ef5983e748aacfd83aff4339ab59fe68b0a14",
+    "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
+    "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624",
+    "piWorkflowCommit": "116c12d2f34cf180e9591e159cf8154f89d5bbd7",
+    "piBin": "pi"
+  },
+  "checks": {
+    "workflowToolCalled": true,
+    "runCompleted": true,
+    "originClean": true
+  },
+  "allChecks": {
+    "workflowToolCalled": true,
+    "nativeWriteCalled": false,
+    "runCompleted": true,
+    "redEvidence": false,
+    "greenEvidence": false,
+    "integrationEvidence": false,
+    "reviewsRecorded": false,
+    "reportsRecorded": true,
+    "originClean": true,
+    "artifactWritten": false,
+    "directPromptInjected": false,
+    "noWorkflowRun": false
+  },
+  "notifications": [
+    "next request will use custom-document (single-use)",
+    "{\"disposition\":\"handled\"}",
+    "{\"disposition\":\"started\"}"
+  ],
+  "stdoutTail": "oolName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"ca2b4859-abc8-4239-8962-fae21b21502b\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0,\\\"taskIndex\\\":0}}\"}],\"details\":{\"runId\":\"ca2b4859-abc8-4239-8962-fae21b21502b\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":71,\"timestamp\":1798086578086},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":1893,\"cacheWrite\":79,\"totalTokens\":1974,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798086576812,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+  "stderr": "",
+  "finalRun": {
+    "id": "ca2b4859-abc8-4239-8962-fae21b21502b",
+    "status": "completed",
+    "strategy": "readonly",
+    "worktree": false,
+    "checkCount": 0,
+    "reviews": 0,
+    "artifacts": [
+      "document"
+    ]
+  },
+  "allPassed": true
+}

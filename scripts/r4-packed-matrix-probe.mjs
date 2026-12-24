@@ -118,7 +118,7 @@ async function runCase(testCase) {
       noWorkflowRun: stateFiles.length === 0,
     };
     const selected = Object.fromEntries(testCase.checks.map((key) => [key, checks[key] === true]));
-    const result = { version: 1, case: testCase.name, workflow: testCase.workflow, kind: testCase.kind, target: testCase.target ?? null, generatedAt: new Date().toISOString(), environment: { workflowBundleSha256: sha256(bundle), subagentsCommit, subagentsBundleSha256: sha256(subagentsBundle), piBin }, checks: selected, allChecks: checks, notifications, stdoutTail: stdout.slice(-800), stderr, finalRun: finalRun ? { id: finalRun.id, status: finalRun.status, strategy: finalRun.strategy, worktree: finalRun.worktree !== undefined, checkCount: finalRun.checkRecords?.length ?? 0, reviews: finalRun.reviews?.length ?? 0, artifacts: (finalRun.artifacts ?? []).map((artifact) => artifact.type) } : null };
+    const result = { version: 1, case: testCase.name, workflow: testCase.workflow, kind: testCase.kind, target: testCase.target ?? null, generatedAt: new Date().toISOString(), environment: { workflowBundleSha256: sha256(bundle), subagentsCommit, subagentsBundleSha256: sha256(subagentsBundle), piWorkflowCommit: (() => { try { return execFileSync('git', ['-C', repo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { return 'unknown'; } })(), piBin }, checks: selected, allChecks: checks, notifications, stdoutTail: stdout.slice(-800), stderr, finalRun: finalRun ? { id: finalRun.id, status: finalRun.status, strategy: finalRun.strategy, worktree: finalRun.worktree !== undefined, checkCount: finalRun.checkRecords?.length ?? 0, reviews: finalRun.reviews?.length ?? 0, artifacts: (finalRun.artifacts ?? []).map((artifact) => artifact.type) } : null };
     result.allPassed = Object.values(selected).every(Boolean);
     writeFileSync(path.join(evidenceDir, `${testCase.name}-result.json`), JSON.stringify(result, null, 2) + '\n');
     writeFileSync(path.join(evidenceDir, `${testCase.name}-stdout.txt`), `${stdout}\n---STDERR---\n${stderr}`);
@@ -137,6 +137,6 @@ for (const testCase of cases) {
   results.push(result);
   console.log(`${testCase.name}: ${result.allPassed ? 'PASS' : 'FAIL'}${result.error !== undefined ? ` ${result.error}` : ''}`);
 }
-const suite = { version: 1, generatedAt: new Date().toISOString(), environment: { workflowBundleSha256: sha256(bundle), subagentsCommit, subagentsBundleSha256: sha256(subagentsBundle) }, cases: results, allPassed: results.every((entry) => entry.allPassed) };
+const suite = { version: 1, generatedAt: new Date().toISOString(), environment: { workflowBundleSha256: sha256(bundle), subagentsCommit, subagentsBundleSha256: sha256(subagentsBundle), piWorkflowCommit: (() => { try { return execFileSync('git', ['-C', repo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { return 'unknown'; } })() }, cases: results, allPassed: results.every((entry) => entry.allPassed) };
 writeFileSync(path.join(evidenceDir, 'result.json'), JSON.stringify(suite, null, 2) + '\n');
 if (!suite.allPassed) process.exitCode = 1;
