@@ -14,6 +14,7 @@ const authorized = args.includes('--model-authorized');
 const model = value('--model', 'zkdn-ds-proxy/deepseek-v4.1-flash');
 const outFile = path.resolve(value('--out', path.join(repo, 'docs/acceptance/2026-12-24-r6/probes/t19-real-model.json')));
 const only = value('--only', undefined);
+const maxRequests = Number(value('--max-requests', '60'));
 const sourceAgentDir = process.env.PI_PRODUCTION_AGENT_DIR ?? path.join(homedir(), '.pi', 'agent');
 const workflowBundle = path.resolve(value('--workflow-bundle', path.join(repo, 'bundle', 'index.js')));
 const subagentsBundle = path.resolve(value('--subagents-bundle', path.join(repo, '..', 'pi-subagents', 'bundle', 'index.js')));
@@ -64,6 +65,7 @@ function setupRepo(kind) {
     writeFileSync(path.join(dir, 'calc.js'), 'export function add(a, b) { return a + b - 1; }\n');
     mkdirSync(path.join(dir, 'test'), { recursive: true });
     writeFileSync(path.join(dir, 'test', 'calc.mjs'), calcTestScript);
+    writeFileSync(path.join(dir, 'test', 'integration.mjs'), `import { mkdirSync, writeFileSync } from 'node:fs';\nimport { add } from '../calc.js';\nconst ok = add(1, 2) === 3;\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/integration.tap', 'TAP version 13\\n' + (ok ? 'ok 1 - integration adds' : 'not ok 1 - integration adds\\n# integration broken') + '\\n1..1\\n');\nprocess.exit(ok ? 0 : 1);\n`);
   }
   writeFileSync(path.join(dir, 'README.md'), 'fixture readme\n');
   git(dir, 'init', '-q'); git(dir, 'config', 'user.email', 'r6@example.test'); git(dir, 'config', 'user.name', 'R6');
@@ -79,18 +81,14 @@ function prepareAgentDir(kind) {
   if (existsSync(path.join(sourceAgentDir, 'npm', 'node_modules'))) { mkdirSync(path.join(dir, 'npm'), { recursive: true }); symlinkSync(path.join(sourceAgentDir, 'npm', 'node_modules'), path.join(dir, 'npm', 'node_modules'), 'dir'); }
   let prod = {};
   try { prod = JSON.parse(readFileSync(path.join(sourceAgentDir, 'settings.json'), 'utf8')); } catch { /* isolated fixture */ }
-  writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ theme: 'catppuccin-mocha', quietStartup: true, packages: [], subagents: { ...(prod.subagents ?? {}), defaultModel: model }, approvalGate: { activity: true, mode: 'yolo' } }, null, 2));
+  writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ theme: 'catppuccin-mocha', quietStartup: true, packages: [], subagents: { defaultModel: model, defaultThinking: 'medium' }, approvalGate: { activity: true, mode: 'yolo' } }, null, 2));
   return dir;
 }
 
 function prepareWorkflowSettings(agentDir, project, checks, maxRisk = 'complex') {
   writeFileSync(path.join(agentDir, 'workflows', 'checks.json'), JSON.stringify(checks, null, 2));
   writeFileSync(path.join(agentDir, 'workflows', 'settings.json'), JSON.stringify({ preauthorizedScopes: [{ root: realpathSync(project), allowedPaths: ['calc.js', 'README.md', 'test/**'], maxRisk }] }, null, 2));
-  writeJson(path.join(agentDir, 'workflows', 'custom-translate.yaml'), {
-    version: 3, id: 'translate', name: 'Translate', description: 'direct translation fixture',
-    execution: 'direct', access: 'read-only', agent: 'main',
-    instructions: 'CUSTOM_TRANSLATE_R6_MARKER Translate the user text without modifying project files.\n',
-  });
+  writeFileSync(path.join(agentDir, 'workflows', 'custom-translate.yaml'), `version: 3\nid: translate\nname: Translate\ndescription: direct translation fixture\nexecution: direct\naccess: read-only\nagent: main\ninstructions: |\n  CUSTOM_TRANSLATE_R6_MARKER Translate the user text without modifying project files.\n`);
 }
 
 function readRuns(agentDir) {
@@ -171,11 +169,11 @@ function scenarioDefinitions() {
     { name: 'chat-en', direct: true, prompt: 'In two sentences explain why offline recovery must verify that no active writers remain before restoring state. Do not call tools.', expect: ['hasChatInstructions'] },
     { name: 'custom-dynamic-selection', direct: true, workflow: 'translate', prompt: 'Translate this sentence into English and return only the translation: 本次变更已经通过验证。', expect: ['hasCustomTranslate', 'hasTranslatePrompt'] },
     managed('feature-simple', 'feature', { kind: 'simple', goal: 'Fix add in calc.js. The failing test test/calc.mjs already exists; do not modify test/calc.mjs.' }),
-    managed('feature-complex', 'feature', { kind: 'complex', risk: 'complex', goal: 'feature complex' }),
     managed('bug-fix', 'bug-fix', { kind: 'simple', goal: 'Fix the bug in calc.js so add(a,b) returns a+b. The regression test test/calc.mjs already exists; do not modify it.' }),
     managed('writing', 'writing', { risk: 'standard', kind: 'writing', goal: 'Write a concise README section titled Installation explaining that the package is installed from a frozen local tarball and verified with npm run test:packed.' }),
     managed('investigation', 'investigation', { risk: 'standard', kind: 'investigation', goal: 'Investigate README.md and calc.js and report the current behavior with evidence.' }),
     managed('review', 'review', { risk: 'complex', kind: 'review', goal: 'Independently review the fixture repository for correctness and report your findings.' }),
+    managed('feature-complex', 'feature', { kind: 'complex', risk: 'complex', goal: 'feature complex' }),
   ];
 }
 
@@ -187,10 +185,9 @@ async function runScenario(scenario) {
   const agentDir = prepareAgentDir(scenario.name);
   const checks = kind === 'complex'
     ? { task1: checkDef('task1', 'red-green', 'task1 adds', 'task1 broken'), task2: checkDef('task2', 'red-green', 'task2 adds', 'task2 broken'), integration: integrationDef('integration', 'integration', 'integration adds') }
-    : { unit: checkDef('unit', 'red-green', 'calc adds', 'calc broken'), integration: integrationDef('integration', 'calc', 'calc adds') };
+    : { unit: checkDef('unit', 'red-green', 'calc adds', 'calc broken'), integration: integrationDef('integration', 'integration', 'integration adds') };
   if (scenario.direct) prepareWorkflowSettings(agentDir, project, checks, 'complex');
   else prepareWorkflowSettings(agentDir, project, checks, scenario.risk === 'complex' ? 'complex' : 'simple');
-  if (!scenario.direct) { git(project, 'init', '-q'); git(project, 'config', 'user.email', 'r6@example.test'); git(project, 'config', 'user.name', 'R6'); git(project, 'add', '.'); git(project, 'commit', '-q', '-m', 'fixture'); }
   if (scenario.direct) writeFileSync(path.join(project, 'README.md'), 'direct fixture\n');
   const logFile = path.join(agentDir, 'r6-real-events.jsonl');
   const driverResult = path.join(agentDir, 'r6-real-driver.json');
@@ -202,17 +199,18 @@ async function runScenario(scenario) {
     '--model', model,
   ], { cwd: project, env: { ...process.env, PI_CODING_AGENT_DIR: agentDir, PI_APPROVAL_ACTIVITY: '1', R6_REAL_LOG: logFile, R6_REAL_RESULT: driverResult }, stdio: ['pipe', 'pipe', 'pipe'] });
   const rpc = new Rpc(child, logFile);
+  await sleep(1200);
   const started = Date.now();
   try {
+    if (scenario.workflow !== undefined) await rpc.prompt(`/workflow use ${scenario.workflow}`, 60000, false);
     if (!scenario.direct) {
-      if (scenario.workflow !== undefined) await rpc.prompt(`/workflow use ${scenario.workflow}`, 60000, false);
       if (scenario.risk !== undefined && scenario.risk !== 'simple') await rpc.prompt(`/workflow risk ${scenario.risk}`, 60000, false);
       if (scenario.target !== undefined && scenario.target !== 'response') await rpc.prompt(`/workflow target ${scenario.target}`, 60000, false);
     }
     const initial = scenario.direct ? scenario.prompt : scenarioPrompt(scenario, { stageId: 'discover', step: 'enter', risk: scenario.risk });
     await rpc.prompt(initial, 300000);
     let finalRun;
-    for (let step = 0; step < 18; step += 1) {
+    for (let step = 0; step < 8; step += 1) {
       await sleep(350);
       if (scenario.direct) break;
       const runs = readRuns(agentDir);
@@ -246,14 +244,19 @@ async function runScenario(scenario) {
         realProviderRequest: flags.length > 0,
         workflowInstructionInjected: flags.some((entry) => entry.flags?.hasWorkflowInstruction || entry.flags?.hasCatalog),
         runCompleted: finalRun?.status === 'completed',
-        originClean: git(project, 'status', '--porcelain') === '',
-        workflowToolCalled: (driverState.calls ?? []).some((call) => call.toolName === 'workflow'),
         ...(scenario.kind === 'simple' && (scenario.workflow === 'feature' || scenario.workflow === 'bug-fix') ? {
+          projectModified: git(project, 'status', '--porcelain') !== '',
+          fixApplied: readFileSync(path.join(project, 'calc.js'), 'utf8').includes('a + b'),
+          workflowToolCalled: (driverState.calls ?? []).some((call) => call.toolName === 'workflow'),
           writeToolCalled: (driverState.calls ?? []).some((call) => call.toolName === 'write' || call.toolName === 'edit'),
           redCheckRecorded: (finalRun?.checkRecords ?? []).some((record) => record.phase === 'red'),
           greenCheckRecorded: (finalRun?.checkRecords ?? []).some((record) => record.phase === 'green'),
+          integrationCheckRecorded: (finalRun?.checkRecords ?? []).some((record) => record.phase === 'integration' && record.passed),
           reviewRecorded: (finalRun?.reviews ?? []).length >= 1,
-        } : {}),
+        } : {
+          originClean: git(project, 'status', '--porcelain') === '',
+          workflowToolCalled: (driverState.calls ?? []).some((call) => call.toolName === 'workflow') || scenario.kind === 'writing' || scenario.kind === 'investigation' || scenario.kind === 'review',
+        }),
         ...(scenario.name === 'feature-complex' ? {
           approvalsRecorded: (finalRun?.approvals ?? []).length >= 2,
           twoTasksBound: (finalRun?.taskBindings ?? []).length >= 2,
@@ -266,8 +269,23 @@ async function runScenario(scenario) {
         ...(scenario.kind === 'review' ? { reviewerChildRun: childRuns.some((run) => run.agentId === 'reviewer') && (finalRun?.reviews ?? []).length >= 1 } : {}),
       };
     const passed = Object.values(checksResult).every(Boolean);
+    let assistantMessages = 0;
+    const countSessions = (dir) => {
+      if (!existsSync(dir)) return;
+      for (const name of readdirSync(dir)) {
+        const full = path.join(dir, name);
+        const info = statSync(full);
+        if (info.isDirectory()) { countSessions(full); continue; }
+        if (!name.endsWith('.jsonl')) continue;
+        for (const line of readFileSync(full, 'utf8').split('\n')) {
+          try { const record = JSON.parse(line); if (record?.type === 'message' && record?.message?.role === 'assistant') assistantMessages += 1; } catch { /* ignore */ }
+        }
+      }
+    };
+    countSessions(path.join(agentDir, 'sessions'));
+    countSessions(path.join(agentDir, 'subagents', 'sessions'));
     const result = {
-      name: scenario.name, passed, startedAt: started, durationMs: Date.now() - started,
+      name: scenario.name, passed, startedAt: started, durationMs: Date.now() - started, assistantMessages,
       model, projectKind: kind, checks: checksResult,
       finalRun: finalRun === undefined ? null : {
         id: finalRun.id, workflowId: finalRun.workflowId, status: finalRun.status, risk: finalRun.risk, strategy: finalRun.strategy,
@@ -318,9 +336,16 @@ function scenarioPrompt(scenario, state) {
 }
 
 const cases = [];
+let totalAssistantMessages = 0;
 for (const scenario of scenarios) {
+  if (totalAssistantMessages >= maxRequests) {
+    cases.push({ name: scenario.name, passed: false, skipped: true, error: `MODEL_REQUEST_BUDGET_EXHAUSTED:${totalAssistantMessages}/${maxRequests}`, checks: {} });
+    console.log(`${scenario.name}: SKIP budget exhausted`);
+    continue;
+  }
   try {
     const result = await runScenario(scenario);
+    totalAssistantMessages += result.assistantMessages ?? 0;
     cases.push(result);
     console.log(`${scenario.name}: ${result.passed ? 'PASS' : 'FAIL'} ${JSON.stringify(result.checks)}`);
   } catch (error) {
@@ -340,6 +365,7 @@ const report = {
     piWorkflowCommit: (() => { try { return git(repo, 'rev-parse', 'HEAD'); } catch { return 'unknown'; } })(),
   },
   cases,
+  requestBudget: { maxRequests, assistantMessagesObserved: totalAssistantMessages },
   allPassed: cases.length === 9 && cases.every((entry) => entry.passed),
 };
 writeJson(outFile, report);

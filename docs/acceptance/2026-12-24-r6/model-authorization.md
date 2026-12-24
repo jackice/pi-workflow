@@ -1,0 +1,9 @@
+# R6 T19 Real-Model Authorization
+
+- Candidate source commit: `2f8bcc1df5f7e8e4cb29158fe392663cff5e1662` (pi-workflow v3-refactor); frozen code, docs/evidence-only changes may follow.
+- Authorized model: `openai-codex/gpt-6-luna`.
+- Scenarios: T19 nine scenarios — `chat-zh`, `chat-en`, `custom-dynamic-selection`, `feature-simple`, `feature-complex`, `bug-fix`, `writing`, `investigation`, `review`.
+- Request budget: maximum 60 model requests total for this T19 run; stop on budget exhaustion, provider/auth error, or unauthorized model. No retry loop beyond scenario driving.
+- Evidence directory: `docs/acceptance/2026-12-24-r6/`.
+- Approved by: user in session on 2026-12-24 (form selection: `openai-codex/gpt-6-luna`, `60-requests`).
+- Boundary: no production install, no publish/push, no modification of production agentDir; harness uses isolated temp agentDir copied auth/models only.
