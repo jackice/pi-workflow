@@ -148,7 +148,7 @@ class Rpc {
       this.write({ id, type, ...payload });
     });
   }
-  async prompt(message, timeout = 300000, expectAgent = true) {
+  async prompt(message, timeout = 300000, expectAgent = true, runDir = undefined) {
     const before = this.events.filter((event) => event.type === 'agent_settled').length;
     const response = await this.command('prompt', { message }, timeout);
     if (response?.success !== true) throw new Error(`proMPT_FAILED:${JSON.stringify(response)}`);
@@ -156,6 +156,18 @@ class Rpc {
       const deadline = Date.now() + timeout;
       while (Date.now() < deadline) {
         if (this.events.filter((event) => event.type === 'agent_settled').length > before) break;
+        if (runDir !== undefined && existsSync(runDir)) {
+          try {
+            const ids = readdirSync(runDir);
+            for (const id of ids) {
+              const state = JSON.parse(readFileSync(path.join(runDir, id, 'state.json'), 'utf8')).state;
+              if (state?.status === 'completed' || state?.status === 'blocked' || state?.status === 'cancelled' || state?.cursor?.step === 'await-approval') {
+                await this.command('abort', {}, 30000).catch(() => undefined);
+                return response;
+              }
+            }
+          } catch { /* state may be mid-write */ }
+        }
         await sleep(150);
       }
       if (this.events.filter((event) => event.type === 'agent_settled').length === before) throw new Error('AGENT_SETTLE_TIMEOUT');
@@ -210,7 +222,8 @@ async function runScenario(scenario) {
       if (scenario.target !== undefined && scenario.target !== 'response') await rpc.prompt(`/workflow target ${scenario.target}`, 60000, false);
     }
     const initial = scenario.direct ? scenario.prompt : scenarioPrompt(scenario, { stageId: 'discover', step: 'enter', risk: scenario.risk });
-    await rpc.prompt(initial, promptTimeout);
+    const runsDir = path.join(agentDir, 'workflows', 'v3', 'runs');
+    await rpc.prompt(initial, promptTimeout, !scenario.direct, runsDir);
     let finalRun;
     if (!scenario.direct && readRuns(agentDir).length === 0) throw new Error('NO_WORKFLOW_RUN_CREATED');
     for (let step = 0; step < 8; step += 1) {
@@ -229,7 +242,7 @@ async function runScenario(scenario) {
         continue;
       }
       const prompt = scenarioPrompt(scenario, { stageId: finalRun.cursor.stageId, step: finalRun.cursor.step, stageKind: stage?.kind, risk: finalRun.risk }, finalRun);
-      await rpc.prompt(prompt, promptTimeout);
+      await rpc.prompt(prompt, promptTimeout, true, runsDir);
     }
     const runs = readRuns(agentDir);
     finalRun = runs[0];
@@ -378,9 +391,10 @@ const report = {
     gateCommit: (() => { try { return git(path.join(repo, '..', 'pi-approval-gate'), 'rev-parse', 'HEAD'); } catch { return 'unknown'; } })(),
     piWorkflowCommit: (() => { try { return git(repo, 'rev-parse', 'HEAD'); } catch { return 'unknown'; } })(),
   },
-  cases,
-  requestBudget: { maxRequests, assistantMessagesObserved: priorBudget + totalAssistantMessages }, 
-  allPassed: cases.length === 9 && cases.every((entry) => entry.passed),
+  cases: mergedCases,
+  mergedPriorReport: mergeFile ?? null,
+  requestBudget: { maxRequests, assistantMessagesObserved: totalAssistantMessages, priorEvidenceAssistantMessages: priorBudget },
+  allPassed: mergedCases.length === 9 && mergedCases.every((entry) => entry.passed),
 };
 writeJson(outFile, report);
 if (!report.allPassed) process.exitCode = 1;
