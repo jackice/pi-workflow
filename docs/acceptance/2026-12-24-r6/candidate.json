@@ -1,0 +1,331 @@
+{
+  "version": 1,
+  "phase": "candidate",
+  "stage": "R6",
+  "generatedAt": "2026-12-24T09:36:16.412Z",
+  "source": {
+    "commit": "0ce85a9186504d7c0e394ed110714d4d31c7a4b9",
+    "branch": "v3-refactor",
+    "piWorkflowCommit": "0ce85a9186504d7c0e394ed110714d4d31c7a4b9",
+    "dependencies": [
+      {
+        "name": "pi-subagents",
+        "repo": "../pi-subagents",
+        "commit": "cfe387674145e2aa672d41c00363796e35475a12",
+        "hash": "c880f52f97dafb2bffcc8a096de7f6e04fbcd008e59b37bcfc35ad2e6e4c6a07"
+      },
+      {
+        "name": "pi-approval-gate",
+        "repo": "../pi-approval-gate",
+        "commit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
+        "hash": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+      }
+    ]
+  },
+  "environment": {
+    "node": "v25.9.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "packageJsonSha256": "c3f8c193ccb8eff1acbc53914e4388f09f70f67198cc3f3ae6be726605a5c32a",
+    "bundleSha256": "d9ca49924f5686d814a4e35eb330fb2fc5f76002b5a638b030d901b0e0f483bf",
+    "configDigest": "e782ac18f971a860c12ba91df9ec0f9d60ef7a5e9956178b19a2284bde9e2da0",
+    "workflows": [
+      {
+        "name": "bug-fix.yaml",
+        "sha256": "585b676a0ac0b7dcef185f48b2593f13e563cccdf866624044f604808f7f1563"
+      },
+      {
+        "name": "chat.yaml",
+        "sha256": "d068d25739068062d6da3cd71d2dda9bf1e079b0a663bfefe8ee35c1f6a3b8a4"
+      },
+      {
+        "name": "feature.yaml",
+        "sha256": "69e7843c659f699d6cef8437f8f3fdc9a85a77405603818030508368c15d2ab6"
+      },
+      {
+        "name": "investigation.yaml",
+        "sha256": "70eea787620805123a5b006ffa91b666c3f7747af630823a83daad73b536a935"
+      },
+      {
+        "name": "performance.yaml",
+        "sha256": "4b7f1bd1e52ed8934f41cd6a5ec4d3c966ecdb4a10d8dd37dc3184aa8b3f5aa0"
+      },
+      {
+        "name": "refactoring.yaml",
+        "sha256": "e89dff0190e43e3918e83b02ba2fe2e0633f78af529e708a113d8722282c2875"
+      },
+      {
+        "name": "review.yaml",
+        "sha256": "d1d180f02446e3bc23ae93f2b094313230de4c130f44c056b1d04d1e25984a47"
+      },
+      {
+        "name": "writing.yaml",
+        "sha256": "0c25cd4281e19cff116457a22ebcb60b9530b40463291524c9618529d86fd306"
+      }
+    ],
+    "agentBindings": [
+      {
+        "agentId": "architect",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "491045e40c7ac4d64755608c31bab35c8ddd6581475227f3ed36890af688c690"
+      },
+      {
+        "agentId": "planner",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "f6d585efebfa6c5ee1b8b1791dc15b618f65e368e7e7c979cc9a95aa08c975ca"
+      },
+      {
+        "agentId": "implementer",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "cdf9ca2eca474aeb4b982323eee1adc81d0de6d4d2b92c8a8fe0e117cf868495"
+      },
+      {
+        "agentId": "reviewer",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "076e97aa00ac5a6f5545af4b7608d32646b513e925fa3c2240db95f2ea23b7c4"
+      },
+      {
+        "agentId": "design-reviewer",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "bf8ae5a3fceca2f8748764a885b41a2954a51a800b6cad76c49fa8f25209f918"
+      },
+      {
+        "agentId": "investigator",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "aff08d9e804954a0ccc094fe37928ebbc3cdab94ef0d1bcdc41dea88e6aa47f0"
+      },
+      {
+        "agentId": "evidence-verifier",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "2a07bdfd443baa0a9ce463330108686f45b35e1b57d320df85405c5991162ae5"
+      },
+      {
+        "agentId": "writer",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "5094751010a9be83a27e6a9603cd87b2c7cb654b333a7b190a9200fed1b6366b"
+      },
+      {
+        "agentId": "editorial-reviewer",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "543c37af04cd2cfb1b9be799857ca4fff0e6a1e282797c0d71e245e22c7263cf"
+      }
+    ]
+  },
+  "pack": {
+    "bundle": {
+      "path": "candidate/bundle-index.js",
+      "sha256": "d9ca49924f5686d814a4e35eb330fb2fc5f76002b5a638b030d901b0e0f483bf"
+    },
+    "tarball": {
+      "path": "candidate/jackice-pi-workflow-3.0.0.tgz",
+      "sha256": "b9c8beeb0d799258ee98ea3dcabcf6dc44f6f58661dd14be1ec67590621ff2ab"
+    },
+    "packageJsonSha256": "c3f8c193ccb8eff1acbc53914e4388f09f70f67198cc3f3ae6be726605a5c32a"
+  },
+  "evidence": [
+    {
+      "id": "T01",
+      "path": "probes/T01.txt",
+      "sha256": "7550d5506c318b9a3376356914b84958985d887b08242624f3d618b8b7c94ad8",
+      "result": "PASS"
+    },
+    {
+      "id": "T02",
+      "path": "probes/T02.txt",
+      "sha256": "7638ecc6b8f03b69ff54dd358f19f39f82f45a93aada117f53b3fdf631633460",
+      "result": "PASS"
+    },
+    {
+      "id": "T03",
+      "path": "probes/T03.txt",
+      "sha256": "b76906e9a9fcc16be791049bcb4e7876bac4a75d07176acf88619bbb98cdbf60",
+      "result": "PASS"
+    },
+    {
+      "id": "T04",
+      "path": "probes/T04.txt",
+      "sha256": "b57eba1db8d05efb77474314ec2982eb27e3d3dc4e39f14e80d7910d4c6d43e3",
+      "result": "PASS"
+    },
+    {
+      "id": "T05",
+      "path": "probes/T05.txt",
+      "sha256": "1f1a0f3b30ca8d21d44e7944cf65217c7a318d4f0a5afad09bdc9fcee5ee3884",
+      "result": "PASS"
+    },
+    {
+      "id": "T06",
+      "path": "probes/T06.txt",
+      "sha256": "bd226fa8af6d8d334cc42dc67bbe5e769f673d5874a123ab372b144a0527848a",
+      "result": "PASS"
+    },
+    {
+      "id": "T07",
+      "path": "probes/T07.txt",
+      "sha256": "196fd05e137b965fbc49ccc37a21cadfaef85e2356b2476f1e35b8194cba8865",
+      "result": "PASS"
+    },
+    {
+      "id": "T08",
+      "path": "probes/T08.txt",
+      "sha256": "ea6ca3816d21b7c1e59a0f1f4904cd1afc4ae281e352ac2d3064da019f9e4253",
+      "result": "PASS"
+    },
+    {
+      "id": "T09",
+      "path": "probes/T09.txt",
+      "sha256": "7f1bb65e405ee5cafc6e8c50d512bd61ea9231787680c57db78e9418633d3b57",
+      "result": "PASS"
+    },
+    {
+      "id": "T10",
+      "path": "probes/T10.txt",
+      "sha256": "8de63c583193c961a47a94d40161a7cdfb4a99b8927153fd36377d9316b9c5a0",
+      "result": "PASS"
+    },
+    {
+      "id": "T11",
+      "path": "probes/T11.txt",
+      "sha256": "e2f7b182d3a69a7387fdb66f6b9b2b908c91205996a234a39b22edafeba90e62",
+      "result": "PASS"
+    },
+    {
+      "id": "T12",
+      "path": "probes/T12.txt",
+      "sha256": "1da53050234cf29fa99c1edaa4b500e2394f67f86ddd3ae3c0553519f7184433",
+      "result": "PASS"
+    },
+    {
+      "id": "T13",
+      "path": "probes/T13.txt",
+      "sha256": "e15cec1fb4404d5d12b0fd9c84903b5e175ca91b886263baaeadd0ca5a419a32",
+      "result": "PASS"
+    },
+    {
+      "id": "T14",
+      "path": "probes/T14.txt",
+      "sha256": "eab5dd50f6cb8749ced58d1d5014a4faf3655da8a34195bf68fe68dc614d4517",
+      "result": "PASS"
+    },
+    {
+      "id": "T15",
+      "path": "probes/T15.txt",
+      "sha256": "1e0d6950d8adf29aab405e449680a281bbedc589b24d82fb3bd41b78d2ff6f57",
+      "result": "PASS"
+    },
+    {
+      "id": "T16",
+      "path": "probes/t16-clean-clone.json",
+      "sha256": "05159c81553135b5e3a724a8b47064929764410cc45a625a36442ed28c3d4f1e",
+      "result": "PASS"
+    },
+    {
+      "id": "T14-UI",
+      "path": "probes/ui/result.json",
+      "sha256": "5262f928fe26a5ebda6773d2dcde1f2a9c4dc6a9175d38efb72698adaa2ea326",
+      "result": "PASS"
+    },
+    {
+      "id": "T14-PERF",
+      "path": "probes/benchmark-result.json",
+      "sha256": "7cd2bf6f66f3fcf01a77fa78233f81732bfdc1987c8f62e056d32e651a04a5df",
+      "result": "PASS"
+    },
+    {
+      "id": "T14-LONG",
+      "path": "probes/long-task-result.json",
+      "sha256": "cc4640113447befa5b84dd3fcd49b20d6d71acf2c1b2c3ff42e177d2a5e0f174",
+      "result": "PASS"
+    },
+    {
+      "id": "T17",
+      "path": "probes/t17-validator.json",
+      "sha256": "f647e1b4d93af98a9932a42fa9bd6e09c34de831f2093d9b207ab30b1ce09b5a",
+      "result": "PASS"
+    },
+    {
+      "id": "T18",
+      "path": "probes/t18-install-drill.json",
+      "sha256": "a4f7f94ab6d6fa4f27e231c02ad8e23a6e58fad648a305a651656d333d8787f4",
+      "result": "PASS"
+    },
+    {
+      "id": "PREFLIGHT-NPM-TEST",
+      "path": "probes/npm-test.txt",
+      "sha256": "9a68d985206ae1bcaee2d445ad200fa6359a58da24876471fb97335143214c1d",
+      "result": "PASS"
+    },
+    {
+      "id": "PREFLIGHT-TYPECHECK",
+      "path": "probes/typecheck.txt",
+      "sha256": "8163e674a43afe62563d4e502c3bd0292dc3de4d0d32c1d33d4327b9f10df6a9",
+      "result": "PASS"
+    },
+    {
+      "id": "PREFLIGHT-BUILD",
+      "path": "probes/build.txt",
+      "sha256": "464bda375028ba140a889dfc71bd16f0dc9b997a7b3cfe8789dbc76ab7c617b9",
+      "result": "PASS"
+    },
+    {
+      "id": "PREFLIGHT-PACKED",
+      "path": "probes/packed-check.json",
+      "sha256": "1ec00f2a1706e2291a84eff7f4f5bb84715732f854d3b049ed82073c9468455e",
+      "result": "PASS"
+    },
+    {
+      "id": "T19",
+      "path": "probes/t19-real-model.json",
+      "sha256": "a7b542ed78941557db18e22387e5a368be642d06e3d818ab11b2710a7d79279f",
+      "result": "PASS"
+    },
+    {
+      "id": "T20",
+      "path": "review/r6-review.json",
+      "sha256": "610cb625bfee2ebac29f6119a6e23372d6435c38369f185d5576610569abbd46",
+      "result": "PASS"
+    }
+  ],
+  "preflight": {
+    "manifest": "preflight.json",
+    "sha256": "cdc3434664d04d4703232b0380881584bdd61ab046790735e152b28b0d007822"
+  },
+  "independentReview": {
+    "verdict": "READY",
+    "p0": 0,
+    "p1": 0,
+    "reviewer": "R6Reviewer",
+    "reviewArtifact": {
+      "path": "review/r6-review.json",
+      "sha256": "610cb625bfee2ebac29f6119a6e23372d6435c38369f185d5576610569abbd46"
+    }
+  },
+  "realModelAuthorization": {
+    "authorized": true,
+    "by": "user",
+    "models": [
+      "zkdn-ds-proxy/deepseek-v4.1-flash"
+    ],
+    "scenarios": [
+      "chat-zh",
+      "chat-en",
+      "custom-dynamic-selection",
+      "feature-simple",
+      "feature-complex",
+      "bug-fix",
+      "writing",
+      "investigation",
+      "review"
+    ],
+    "evidenceDir": "docs/acceptance/2026-12-24-r6"
+  }
+}

@@ -4,7 +4,7 @@
 - Product source commit for T19 evidence: `a09c9b9362` (T19 harness-only abort/merge delta after it; bundle SHA matches).
 - Dependencies: pi-subagents `cfe387674145e2aa672d41c00363796e35475a12`, pi-approval-gate `bb4af819f42e4bc11cdc6d7687595b90a377e900`.
 - Package: `candidate/jackice-pi-workflow-3.0.0.tgz` (27 entries), bundle `d9ca49924f5686d814a4e35eb330fb2fc5f76002b5a638b030d901b0e0f483bf`.
-- Status: preflight validator `ok=true` (26 evidence entries); T01–T18 pass; T19 9/9 real-model cases pass (merged with documented prior-run provenance); T20 independent review pending.
+- Status: candidate validator `ok=true`; independent T20 review READY (P0/P1=0); T01–T19 evidence complete (T19 9/9 real-model with documented provenance); production NOT_RUN / not authorized.
 - Handoff: `review-handoff.md`.
 - Authorization record: `model-authorization.md` (including disclosed exploratory overruns and final 120-request rerun cap).
 
