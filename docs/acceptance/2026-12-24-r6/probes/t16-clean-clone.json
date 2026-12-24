@@ -14,7 +14,9 @@
       "validJson": true
     },
     "packedCheck": true,
-    "benchmark": true
+    "benchmark": true,
+    "validate": true,
+    "validator": "probes/clean-clone/validator.json"
   },
   "logs": [
     "clean-clone/npm-ci.txt",
@@ -23,6 +25,7 @@
     "clean-clone/build.txt",
     "clean-clone/pack.json",
     "clean-clone/packed.txt",
-    "clean-clone/benchmark.txt"
+    "clean-clone/benchmark.txt",
+    "clean-clone/validator.json"
   ]
 }
