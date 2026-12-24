@@ -165,9 +165,7 @@ function createRuntimeAgentPort(pi: V3HostPi): AgentPort | undefined {
       }
       if (run.agentDigest !== undefined && run.agentDigest !== binding.agentDigest) throw new RuntimeContractError('CONFLICT', 'agent digest drifted');
       let content: unknown = run.structured;
-      if (content === undefined && typeof run.output === 'string') {
-        try { content = JSON.parse(run.output); } catch { content = undefined; }
-      }
+      if (content === undefined && typeof run.output === 'string') content = parseJsonOutput(run.output);
       return { content, attempt: member.ref };
     },
   };
@@ -203,14 +201,28 @@ function createRuntimeReviewer(pi: V3HostPi): ReviewerPort | undefined {
         throw new RuntimeContractError('CONFLICT', 'reviewer agent digest drifted');
       }
       let raw: unknown = run.structured;
-      if (raw === undefined && typeof run.output === 'string') {
-        try { raw = JSON.parse(run.output); } catch { raw = undefined; }
-      }
+      if (raw === undefined && typeof run.output === 'string') raw = parseJsonOutput(run.output);
       return { raw, attempt: member.ref, fresh: true };
     },
   };
 }
 function text(value: string, details: unknown = null, isError = false) { return { content: [{ type: 'text' as const, text: value }], details, isError }; }
+
+function parseJsonOutput(value: string): unknown {
+  const text = value.trim();
+  const candidates = [text];
+  const withoutThinking = text.replace(/<thinking>[\s\S]*?<\/thinking>/giu, '').trim();
+  if (withoutThinking !== text) candidates.push(withoutThinking);
+  const fenced = /```(?:json)?\s*([\s\S]*?)```/iu.exec(withoutThinking);
+  if (fenced?.[1] !== undefined) candidates.push(fenced[1].trim());
+  const start = withoutThinking.indexOf('{');
+  const end = withoutThinking.lastIndexOf('}');
+  if (start >= 0 && end > start) candidates.push(withoutThinking.slice(start, end + 1));
+  for (const candidate of candidates) {
+    try { return JSON.parse(candidate); } catch { /* try next extraction */ }
+  }
+  return undefined;
+}
 
 function artifactShape(type: string): string {
   if (type === 'requirements') return '{"goal":"string","acceptance":["string"],"scopeProposal":["path"]}';

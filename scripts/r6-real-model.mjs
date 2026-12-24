@@ -60,7 +60,7 @@ function setupRepo(kind) {
   if (kind === 'complex') {
     writeFileSync(path.join(dir, 'calc.js'), 'export function add(a, b) { return a + b - 1; }\n');
     mkdirSync(path.join(dir, 'test'), { recursive: true });
-    writeFileSync(path.join(dir, 'test', 'task1.mjs'), tapScript('task1', "typeof add === 'function' && (await import('../calc.js')).add(1, 2) === 3", 'task1 broken'));
+    writeFileSync(path.join(dir, 'test', 'task1.mjs'), `import { mkdirSync, writeFileSync } from 'node:fs';\nimport * as calc from '../calc.js';\nconst ok = typeof calc.add === 'function' && calc.add(1, 2) === 3;\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/task1.tap', 'TAP version 13\\n' + (ok ? 'ok 1 - task1 adds' : 'not ok 1 - task1 adds\\n# task1 broken') + '\\n1..1\\n');\nprocess.exit(ok ? 0 : 1);\n`);
     writeFileSync(path.join(dir, 'test', 'task2.mjs'), `import { mkdirSync, writeFileSync } from 'node:fs';\nimport * as calc from '../calc.js';\nconst ok = calc.add(1, 2) === 3 && typeof calc.multiply === 'function' && calc.multiply(2, 3) === 6;\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/task2.tap', 'TAP version 13\\n' + (ok ? 'ok 1 - task2 adds' : 'not ok 1 - task2 adds\\n# task2 broken') + '\\n1..1\\n');\nprocess.exit(ok ? 0 : 1);\n`);
     writeFileSync(path.join(dir, 'test', 'integration.mjs'), `import { mkdirSync, writeFileSync } from 'node:fs';\nimport * as calc from '../calc.js';\nconst ok = calc.add(1, 2) === 3 && calc.multiply(2, 3) === 6;\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/integration.tap', 'TAP version 13\\n' + (ok ? 'ok 1 - integration adds' : 'not ok 1 - integration adds\\n# integration broken') + '\\n1..1\\n');\nprocess.exit(ok ? 0 : 1);\n`);
   } else {
@@ -228,7 +228,7 @@ async function runScenario(scenario) {
         await sleep(400);
         continue;
       }
-      const prompt = scenarioPrompt(scenario, { stageId: finalRun.cursor.stageId, step: finalRun.cursor.step, stageKind: stage?.kind, risk: finalRun.risk });
+      const prompt = scenarioPrompt(scenario, { stageId: finalRun.cursor.stageId, step: finalRun.cursor.step, stageKind: stage?.kind, risk: finalRun.risk }, finalRun);
       await rpc.prompt(prompt, promptTimeout);
     }
     const runs = readRuns(agentDir);
@@ -294,7 +294,7 @@ async function runScenario(scenario) {
         id: finalRun.id, workflowId: finalRun.workflowId, status: finalRun.status, risk: finalRun.risk, strategy: finalRun.strategy,
         blockReason: finalRun.blockReason ?? null, cursor: finalRun.cursor, approvals: finalRun.approvals?.length ?? 0,
         reviews: finalRun.reviews?.length ?? 0, checkRecords: finalRun.checkRecords?.length ?? 0, taskBindings: finalRun.taskBindings?.length ?? 0,
-        artifacts: (finalRun.artifacts ?? []).map((artifact) => ({ id: artifact.id, type: artifact.type, stageId: artifact.stageId })), worktree: finalRun.worktree !== undefined, taskBindingsDetail: finalRun.taskBindings ?? [],
+        artifacts: (finalRun.artifacts ?? []).map((artifact) => ({ id: artifact.id, type: artifact.type, stageId: artifact.stageId, content: JSON.stringify(artifact.content ?? null).slice(0, 3000) })), worktree: finalRun.worktree !== undefined, taskBindingsDetail: finalRun.taskBindings ?? [],
       },
       providerRequests: flags.slice(0, 20),
       toolCalls: (driverState.calls ?? []).map((call) => call.toolName),
@@ -311,7 +311,7 @@ async function runScenario(scenario) {
   }
 }
 
-function scenarioPrompt(scenario, state) {
+function scenarioPrompt(scenario, state, finalRun) {
   const base = scenario.goal ?? 'Continue the workflow.';
   if (scenario.kind === 'simple' && state.stageId === 'discover') {
     return `${base} Call workflow tool action=submit with content {"goal":${JSON.stringify(base)},"acceptance":["test/calc.mjs passes"],"scopeProposal":["calc.js"]}.`;
@@ -332,7 +332,9 @@ function scenarioPrompt(scenario, state) {
     return 'Call workflow tool action=submit with content {"body":"# Installation\\n\\nInstall the package from a frozen local tarball and verify it with npm run test:packed.","coverage":["README.md"],"evidenceRefs":["README.md"]}.';
   }
   if (scenario.kind === 'review' && state.stageId === 'reconcile') {
-    return 'Call workflow tool action=submit with content {"body":"Dual-pass review completed with no blocking findings.","coverage":["first","second"],"evidenceRefs":[]}.';
+    const reviews = (finalRun?.artifacts ?? []).filter((artifact) => artifact.type === 'review');
+    const coverage = [...new Set([...reviews.map((artifact) => artifact.id), ...reviews.flatMap((artifact) => (Array.isArray(artifact.content?.findings) ? artifact.content.findings.map((finding) => finding?.id).filter((id) => typeof id === 'string') : []))])];
+    return `Call workflow tool action=submit with content {"body":"Dual-pass review completed; all findings retained.","coverage":${JSON.stringify(coverage.length > 0 ? coverage : ['first', 'second'])},"evidenceRefs":[]}. Coverage must contain every review input id and every finding id.`;
   }
   if (scenario.kind === 'investigation') return 'Continue and report the project facts.';
   return 'Continue the current workflow stage. Follow the system prompt and call the workflow tool if submission is required.';
