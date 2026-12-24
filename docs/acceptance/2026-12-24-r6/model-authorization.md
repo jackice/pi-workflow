@@ -7,3 +7,8 @@
 - Evidence directory: `docs/acceptance/2026-12-24-r6/`.
 - Approved by: user in session on 2026-12-24 (form selection: `openai-codex/gpt-6-luna`, `60-requests`).
 - Boundary: no production install, no publish/push, no modification of production agentDir; harness uses isolated temp agentDir copied auth/models only.
+
+## Budget extension (2026-12-24)
+
+- Initial 60-request run was exceeded during T19 harness debugging (~94 observed assistant messages across exploratory runs); user explicitly authorized an additional 200 `openai-codex/gpt-6-luna` requests for the remaining T19 scenarios and necessary retries.
+- Extended cap: 200 additional requests; no production/publish changes.
