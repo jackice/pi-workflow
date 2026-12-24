@@ -8,7 +8,7 @@
     "test:contracts": "node --test tests/contracts/*.test.ts",
     "test:e2e": "node --test tests/e2e/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "build": "bun build index.ts --outdir bundle --target node --format esm --entry-naming \"[name].js\" --external @earendil-works/pi-coding-agent",
+    "build": "bun build index.ts --outdir bundle --target node --format esm --entry-naming \"[name].js\" --external @earendil-works/pi-coding-agent >/dev/null",
     "prepack": "bun run build",
     "test:integration": "node --test tests/integration/*.test.ts",
     "test:architecture": "node --test tests/contracts/architecture.test.ts",
