@@ -4,9 +4,9 @@
   "stage": "R5",
   "generatedAt": "2026-12-24T05:23:14.613Z",
   "source": {
-    "commit": "9bd412bb54b00caaf516a64cba8ceb281c77d1e8",
+    "commit": "57cc9a6b224950b761929919eedf120c7020344d",
     "branch": "v3-refactor",
-    "piWorkflowCommit": "9bd412bb54b00caaf516a64cba8ceb281c77d1e8",
+    "piWorkflowCommit": "57cc9a6b224950b761929919eedf120c7020344d",
     "dependencies": [
       {
         "name": "pi-subagents",
@@ -27,7 +27,7 @@
     "platform": "darwin",
     "arch": "arm64",
     "packageJsonSha256": "089ad5d3e6134649545a9ff7653ae99893deba5db32a58eddce76704e35669b3",
-    "bundleSha256": "2830d0b5435cd6ecfb751588772d86e89a71501f6dd9e4a855c59342c5014789",
+    "bundleSha256": "1d93a8f52daca528feaec78ab094b26923434573c13aae2c2b25d1748ca8b0bc",
     "workflows": [
       {
         "name": "bug-fix.yaml",
@@ -127,49 +127,49 @@
     {
       "id": "T11",
       "path": "probes/t11-lease.txt",
-      "sha256": "0c4d2d790686e75a9acd3832717d215c96e9ab1ed7038f5979df6f4f3dfdef66",
+      "sha256": "22d8febd045ff2a06d20c627ac333327245cd930df284d3f6bf4888f53b11d94",
       "result": "PASS"
     },
     {
       "id": "T12",
       "path": "probes/t12-recovery.txt",
-      "sha256": "481f43af816fbf0e7033642ab0588695d9da6bc53b7da12bef6c7ab31844491a",
+      "sha256": "0a1b7a64724d2d5e3a1aa7f0728dd640c9a28c70131d50dffc8b20b738b8f802",
       "result": "PASS"
     },
     {
       "id": "T13",
       "path": "probes/t13-integrations.txt",
-      "sha256": "85b05f32a10ddeaa392a117b33d5400ab62a5a713fa3607a28d300ddf807cf39",
+      "sha256": "d685f593bffcce2731c5af2221b8d3adbd82ace7a499752b7145eb33989cc623",
       "result": "PASS"
     },
     {
       "id": "T14",
       "path": "probes/benchmark-result.json",
-      "sha256": "077aeb627b21706ac23416c368b0b64b31b46c029eedf246c1d75c685e8bb587",
+      "sha256": "9a45e89568390bb61033b9927667d2cf318aeac847cd23fe8da3fcdd021a6fc8",
       "result": "PASS"
     },
     {
       "id": "T14-UI",
       "path": "probes/ui/result.json",
-      "sha256": "22b6ce59e7c74d269c31412621c806fe5167e4f78c9ff5fa1deb0314bb5c4d4b",
+      "sha256": "ddf4828fdd33f71c9bc8b18a942bd1f4aade406a30655197329284f727ed4c74",
       "result": "PASS"
     },
     {
       "id": "T15",
       "path": "probes/t15-architecture.txt",
-      "sha256": "e45930140ed6a8007e2f0a22b692651264f7f90adbbf856834dab6b37a50fe39",
+      "sha256": "637d26a1bd31dc73cdc41eaa851d542e8a363d2661a9208bec38b8c67ece3ac8",
       "result": "PASS"
     },
     {
       "id": "T16",
       "path": "probes/clean-clone/tests.log",
-      "sha256": "3dac46a45347dfe05e9dd2378a16f55e3e3f0d5b6126a41939cbe1a48e139c48",
+      "sha256": "75458f169c904d6a8ec94ad62519e2407d5b2a574a2650cef5bd0ea02fe5d278",
       "result": "PASS"
     },
     {
       "id": "T16-PACK",
       "path": "probes/clean-clone/pack.json",
-      "sha256": "a7e2e4f59ae4bfbab2db400b4d2f34476b156c446929f5a2c469c8b57d471826",
+      "sha256": "58c44a147e7129fb1d8ccef54bc170a6830cbe3780bc5ff7dd19341fe1b623e8",
       "result": "PASS"
     },
     {
@@ -187,37 +187,37 @@
     {
       "id": "T16-PACKED",
       "path": "probes/clean-clone/packed.log",
-      "sha256": "00843f5bfe508298b2611a8df2f7133923ded3055af1fc56cb7f2c6a3d1d39cc",
+      "sha256": "dc5b6825044b042355529388d751321f3974a87ac1ac612d79e19ef2b689ac26",
       "result": "PASS"
     },
     {
       "id": "T16-BENCH",
       "path": "probes/clean-clone/benchmark.log",
-      "sha256": "fc620d6bf7ead05e88228744d4e9e84b87ba3afea190af28b7b2268d024ec349",
+      "sha256": "f482d95b80a5fd47a74c170c96a89c83563b7fea37f79dbc2ca9bbd319893051",
       "result": "PASS"
     },
     {
       "id": "R5-TESTS",
       "path": "tests.txt",
-      "sha256": "531c2634bc8138193200645a4e7609321f7e6fe8356086cb760fd9de771da2b5",
+      "sha256": "72d7323078811f118e1e9371a4be3920bcf15099f38a9fb7fcc1963742d1688b",
       "result": "PASS"
     },
     {
       "id": "R5-PROJECTION",
       "path": "probes/t14-ui-perf-unit.txt",
-      "sha256": "94a441e019e9cfc10d84afdd0fe6c592aaa725e0761604308ad1c22821278a8c",
+      "sha256": "08266fc3b25389ff1bdab7a91922463ead0d13caa74f694a50fc94657ae740fd",
       "result": "PASS"
     },
     {
       "id": "R5-PACKED-CHECK",
       "path": "packed-check.json",
-      "sha256": "28e8779a3b23caaf87689a6f96603c35e644af3686a78ca3117b7dc2dd78f8cd",
+      "sha256": "dc5b6825044b042355529388d751321f3974a87ac1ac612d79e19ef2b689ac26",
       "result": "PASS"
     },
     {
       "id": "R5-LONG-TASK",
       "path": "probes/long-task-result.json",
-      "sha256": "187f518003df04cf043d9549305b8fa31544c99f434e4b741a4945be717c445f",
+      "sha256": "f93e18646e1d6dc6fc93ff848b0296d2073d3aefabe2e296e722e00a5c65096c",
       "result": "PASS"
     },
     {
