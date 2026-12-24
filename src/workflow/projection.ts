@@ -5,6 +5,12 @@ export interface WorkflowProjection {
   readonly sessionId: string;
   readonly runId: string;
   readonly workflowId: string;
+  readonly selection?: string;
+  readonly executionConstraint?: string;
+  readonly definitionSource?: string;
+  readonly gate?: string;
+  readonly goal: string;
+  readonly tasks: { readonly completed: number; readonly current: number };
   readonly generation: number;
   readonly revision: number;
   readonly risk: string;
@@ -19,7 +25,7 @@ export interface WorkflowProjection {
   readonly terminal?: { readonly snapshotDigest: string; readonly completedAt: number };
 }
 
-export function projectRun(run: ManagedRun, revision = 0): WorkflowProjection {
+export function projectRun(run: ManagedRun, revision = 0, context: { readonly selection?: string; readonly executionConstraint?: string; readonly definitionSource?: string } = {}): WorkflowProjection {
   const stage = run.stages.find((entry) => entry.id === run.cursor.stageId);
   const approvalStage = stage?.kind === 'approval' ? stage : undefined;
   const approvalArtifact = approvalStage === undefined ? undefined : [...run.artifacts].reverse().find((entry) => entry.id === approvalStage.target);
@@ -28,6 +34,11 @@ export function projectRun(run: ManagedRun, revision = 0): WorkflowProjection {
     sessionId: run.sessionId,
     runId: run.id,
     workflowId: run.workflowId,
+    ...(context.selection === undefined ? {} : { selection: context.selection }),
+    ...(context.executionConstraint === undefined ? {} : { executionConstraint: context.executionConstraint }),
+    ...(context.definitionSource === undefined ? {} : { definitionSource: context.definitionSource }),
+    goal: run.goal,
+    tasks: { completed: run.taskBindings.length, current: run.cursor.taskIndex },
     generation: 1,
     revision,
     risk: run.risk,
@@ -38,6 +49,7 @@ export function projectRun(run: ManagedRun, revision = 0): WorkflowProjection {
     taskIndex: run.cursor.taskIndex,
     round: run.cursor.round,
     ...(approvalStage === undefined ? {} : { approval: { stageId: approvalStage.id, target: approvalStage.target, ...(approvalArtifact === undefined ? {} : { digest: approvalArtifact.digest }) } }),
+    ...(run.cancelReason !== undefined ? { gate: `cancelled:${run.cancelReason}` } : run.blockReason !== undefined ? { gate: `blocked:${run.blockReason}` } : run.inflight !== undefined ? { gate: `inflight:${run.inflight.kind}` } : approvalStage !== undefined ? { gate: `approval:${approvalStage.id}` } : {}),
     ...(run.blockReason === undefined ? {} : { blockReason: run.blockReason }),
     ...(run.terminal === undefined ? {} : { terminal: { snapshotDigest: run.terminal.snapshotDigest, completedAt: run.terminal.completedAt } }),
   };
@@ -88,7 +100,7 @@ export function wrapLine(text: string, width: number): string[] {
 export function renderProjectionLines(projection: WorkflowProjection | undefined, width: number): string[] {
   if (projection === undefined) return [];
   const lines = [
-    `Workflow ${projection.workflowId} (${projection.status}) risk=${projection.risk}`,
+    `Workflow ${projection.workflowId} (${projection.status}) risk=${projection.risk}${projection.selection === undefined ? '' : ` selection=${projection.selection}`}${projection.executionConstraint === undefined ? '' : ` plan=${projection.executionConstraint}`}`,
     `stage=${projection.stageId} step=${projection.step} task=${projection.taskIndex} round=${projection.round}`,
   ];
   if (projection.approval !== undefined) lines.push(`approval required: ${projection.approval.stageId} target=${projection.approval.target}${projection.approval.digest === undefined ? '' : ` digest=${projection.approval.digest}`}`);
@@ -109,4 +121,21 @@ export class ProjectionState {
   }
   clear(): void { this.current = undefined; }
   snapshot(): WorkflowProjection | undefined { return this.current; }
+}
+
+export function buildContextSummary(run: ManagedRun, maxBytes = 8192, width = 120): { readonly text: string; readonly bytes: number; readonly lines: readonly string[] } {
+  const projection = projectRun(run);
+  const lines = renderProjectionLines(projection, width);
+  let text = '';
+  for (const line of lines) {
+    const candidate = text.length === 0 ? line : `${text}\n${line}`;
+    if (Buffer.byteLength(candidate, 'utf8') > maxBytes) break;
+    text = candidate;
+  }
+  if (Buffer.byteLength(text, 'utf8') > maxBytes) {
+    let truncated = text;
+    while (Buffer.byteLength(truncated, 'utf8') > maxBytes) truncated = truncated.slice(0, -1);
+    text = truncated;
+  }
+  return { text, bytes: Buffer.byteLength(text, 'utf8'), lines: text.split('\n') };
 }

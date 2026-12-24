@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { displayWidth, projectRun, ProjectionState, renderProjectionLines, wrapLine } from '../../src/workflow/projection.ts';
+import { buildContextSummary, displayWidth, projectRun, ProjectionState, renderProjectionLines, wrapLine } from '../../src/workflow/projection.ts';
 import type { ManagedRun } from '../../src/workflow/engine.ts';
 
 function runFixture(): ManagedRun {
@@ -48,4 +48,18 @@ test('[T14/UI] width-safe renderer covers 40/64/80/120/240 with CJK/emoji and no
   }
   const wrapped = wrapLine('中文ab🚀cd'.repeat(20), 12);
   assert.ok(wrapped.every((line) => displayWidth(line) <= 12));
+});
+
+test('[T14/UI] projection includes goal/tasks/gate fields and context summary is byte bounded', () => {
+  const run = runFixture();
+  const projection = projectRun(run, 2, { selection: 'auto', executionConstraint: 'default', definitionSource: 'feature' });
+  assert.equal(projection.goal, 'go');
+  assert.equal(projection.selection, 'auto');
+  assert.equal(projection.executionConstraint, 'default');
+  assert.equal(projection.definitionSource, 'feature');
+  assert.equal(projection.gate, 'approval:approve-spec');
+  assert.deepEqual(projection.tasks, { completed: 0, current: 2 });
+  const summary = buildContextSummary(run, 64, 40);
+  assert.ok(summary.bytes <= 64);
+  assert.ok(summary.lines.every((line) => displayWidth(line) <= 40));
 });

@@ -9,6 +9,7 @@ import { WorkflowEngine, type AgentPort, type AgentResult, type GateLeasePort, t
 import { WorkflowRuntimeClient, RuntimeContractError, type RuntimeTransport } from './runtime.ts';
 import { REVIEW_SCHEMA } from './review-schema.ts';
 import { compileVariant, type ManagedDefinition, type Risk } from './schema.ts';
+import { projectRun, renderProjectionLines } from './projection.ts';
 
 const READ_ONLY_TOOLS = new Set(['read', 'grep', 'find', 'glob', 'ls', 'web_search']);
 const WORKFLOW_TOOLS = new Set(['workflow']);
@@ -283,7 +284,22 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     }
     return snapshot.select({ selection, defaultDirectId: sessionSettings.defaultDirectId ?? deps.defaultDirectId ?? 'chat' });
   };
-  const statusLine = (ctx: V3HostContext): string => `workflow: enabled=${enabled} selection=${selection.kind}${selection.kind === 'pinned' ? `(${selection.workflowId})` : ''} plan=${executionConstraint} revision=${snapshot.revision}`;
+  const emitProjection = (ctx: V3HostContext): void => {
+    if (activeRun === undefined) return;
+    const projection = projectRun(activeRun, snapshot.revision, {
+      selection: selection.kind === 'pinned' ? `pinned:${selection.workflowId}` : selection.kind,
+      executionConstraint,
+      definitionSource: activeRun.workflowId,
+    });
+    pi.events?.emit?.('workflow:projection:v2', projection);
+    ctx.ui?.setStatus?.('workflow', renderProjectionLines(projection, 120).join(' | '));
+  };
+  const statusLine = (ctx: V3HostContext): string => {
+    const base = `workflow: enabled=${enabled} selection=${selection.kind}${selection.kind === 'pinned' ? `(${selection.workflowId})` : ''} plan=${executionConstraint} revision=${snapshot.revision}`;
+    if (activeRun === undefined) return base;
+    const projection = projectRun(activeRun, snapshot.revision, { selection: selection.kind, executionConstraint });
+    return `${base} ${renderProjectionLines(projection, 120)[0] ?? ''}`;
+  };
 
   pi.on('session_start', (_event, ctx) => {
     sessionId = ctx.sessionManager?.getSessionId?.() ?? sessionId;
@@ -366,6 +382,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           ...(workspaceRef === undefined ? {} : { workspaceRef }),
         });
         stagePrompt = stagePromptOf(activeRun);
+        emitProjection(ctx);
         return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id} (${chosen.source})\nrun=${activeRun.id} stage=${activeRun.cursor.stageId} step=${activeRun.cursor.step}\n${stagePrompt ?? ''}` };
       };
       if (activeRun === undefined || activeRun.status === 'completed' || activeRun.status === 'cancelled' || activeRun.status === 'blocked') {
@@ -486,6 +503,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           const result = engine.cancel(activeRun, reason);
           activeRun = result.run;
           stagePrompt = undefined;
+          emitProjection(ctx);
           if (activeRun.workspaceRef !== undefined) {
             const dir = path.join(deps.agentDir, 'workflows', 'v3', 'workspace-dispositions');
             mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -508,6 +526,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           }
           activeRun = finalResult.run;
           stagePrompt = finalResult.prompt ?? stagePromptOf(activeRun);
+          emitProjection(ctx);
           notify(ctx, `recovered run=${activeRun.id} action=${finalResult.action} status=${activeRun.status} stage=${activeRun.cursor.stageId} step=${activeRun.cursor.step}`);
           return;
         }
@@ -517,6 +536,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           const result = await engine.reject(activeRun, stageId);
           activeRun = result.run;
           stagePrompt = result.prompt;
+          emitProjection(ctx);
           notify(ctx, `approval rejected: ${stageId} run=${activeRun.id} status=${activeRun.status}`);
           return;
         }
@@ -531,6 +551,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           const result = await engine.approve(activeRun, stageId);
           activeRun = result.run;
           stagePrompt = result.prompt;
+          emitProjection(ctx);
           notify(ctx, `approval ${result.action}: ${stageId} run=${activeRun.id} status=${activeRun.status}`);
           return;
         }
@@ -596,6 +617,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         });
         activeRun = result.run;
         stagePrompt = result.prompt;
+        emitProjection(ctx);
         return text(JSON.stringify({ runId: activeRun.id, status: activeRun.status, action: result.action, cursor: activeRun.cursor, ...(result.reason === undefined ? {} : { reason: result.reason }), ...(result.prompt === undefined ? {} : { prompt: result.prompt }) }), { runId: activeRun.id, status: activeRun.status, action: result.action }, result.action === 'blocked');
       }
       if (action === 'cancel') {
@@ -604,6 +626,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         const result = engine.cancel(activeRun, reason);
         activeRun = result.run;
         stagePrompt = undefined;
+        emitProjection(ctx);
         if (activeRun.workspaceRef !== undefined) {
           const dir = path.join(deps.agentDir, 'workflows', 'v3', 'workspace-dispositions');
           mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -622,6 +645,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         }
         activeRun = result.run;
         stagePrompt = result.prompt ?? stagePromptOf(activeRun);
+        emitProjection(ctx);
         return text(JSON.stringify({ runId: activeRun.id, status: activeRun.status, action: result.action, cursor: activeRun.cursor, ...(result.reason === undefined ? {} : { reason: result.reason }) }), { runId: activeRun.id, status: activeRun.status, action: result.action }, result.action === 'blocked');
       }
       if (action === 'request_handoff') return text('request_handoff is handled by the stage handoff controller', null, true);

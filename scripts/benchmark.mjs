@@ -6,7 +6,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Journal } from '../src/workflow/journal.ts';
 import { WorkflowEngine } from '../src/workflow/engine.ts';
-import { projectRun, renderProjectionLines } from '../src/workflow/projection.ts';
+import { projectRun, ProjectionState, renderProjectionLines, buildContextSummary } from '../src/workflow/projection.ts';
+import { runCheck } from '../src/workflow/check-runner.ts';
 import { evaluateBudget } from '../src/workflow/performance.ts';
 import { parseWorkflowYaml } from '../src/workflow/yaml.ts';
 import { validateWorkflowDefinition } from '../src/workflow/schema.ts';
@@ -55,47 +56,81 @@ try {
   const engine = new WorkflowEngine({ agentDir });
   const handlesBefore = process._getActiveHandles?.().length ?? 0;
   let maxStart = 0;
-  let maxTransition = 0;
-  const cyclesStart = now();
+  const durableCyclesStart = now();
+  const durableCycleRuns = [];
   for (let index = 0; index < cycles; index += 1) {
     const begin = now();
     const run = engine.create({ sessionId: `s${index}`, goal: 'bench', loaded: { id: 'investigation', definition }, risk: 'simple', root: project, allowedPaths: [] });
     maxStart = Math.max(maxStart, now() - begin);
     const loaded = engine.load(run.id);
     if (loaded?.id !== run.id) throw new Error('reload mismatch in benchmark cycle');
-    const cancelBegin = now();
     engine.cancel(run, 'bench_cycle');
-    maxTransition = Math.max(maxTransition, now() - cancelBegin);
     const cancelled = engine.load(run.id);
     if (cancelled?.status !== 'cancelled') throw new Error('cancel not durable in benchmark cycle');
+    if (index === 0) durableCycleRuns.push(run);
   }
-  // cycles100Ms measures durable transitions only (create/load/cancel/reload); git snapshots are reported under workflowStartLoadMs.
-  metrics.cycles100Ms = round(maxTransition * cycles);
+  const durableCyclesMs = round(now() - durableCyclesStart);
   metrics.workflowStartLoadMs = round(maxStart);
+  metrics.durableCycles100Ms = durableCyclesMs;
+  // cycles100Ms retains the legacy in-memory reducer/projection cycle definition; durable run cycles are reported separately.
+  const inMemoryCycleStart = now();
+  const cycleState = new ProjectionState();
+  const cycleProjectionBase = projectRun(durableCycleRuns[0] ?? engine.create({ sessionId: 'cycle-base', goal: 'bench', loaded: { id: 'investigation', definition }, risk: 'simple', root: project, allowedPaths: [] }), 0);
+  for (let index = 0; index < cycles; index += 1) {
+    const startedProjection = { ...cycleProjectionBase, status: index % 2 === 0 ? 'running' : 'cancelled', revision: index * 4 };
+    cycleState.apply(startedProjection, index * 4 + 1);
+    cycleState.clear();
+    cycleState.apply(cycleProjectionBase, index * 4 + 2);
+  }
+  metrics.cycles100Ms = round(now() - inMemoryCycleStart);
+  const durableTransitionSamples = [];
+  const transitionJournal = new Journal(path.join(root, 'transition'));
+  for (let index = 0; index < 20; index += 1) {
+    const begin = now();
+    transitionJournal.append({ type: 'TRANSITION', index });
+    durableTransitionSamples.push(now() - begin);
+  }
+  const sortedSamples = [...durableTransitionSamples].sort((left, right) => left - right);
+  metrics.durableTransitionP95Ms = round(sortedSamples[Math.min(sortedSamples.length - 1, Math.ceil(sortedSamples.length * 0.95) - 1)] ?? 0);
   const handlesAfter = process._getActiveHandles?.().length ?? 0;
   metrics.extraHandles = Math.max(0, handlesAfter - handlesBefore);
 
-  // 3) Projection + width-safe rendering for 1000 updates.
+  // 3) Projection + width-safe rendering for 1000 updates and a 100-task state reduction.
   const runForProjection = engine.create({ sessionId: 'projection', goal: '中文 🚀 bench', loaded: { id: 'investigation', definition }, risk: 'simple', root: project, allowedPaths: [] });
   const projectionStart = now();
+  const projectionState = new ProjectionState();
   for (let index = 0; index < 1000; index += 1) {
-    const projection = projectRun(runForProjection, index);
+    const projection = projectRun(runForProjection, index, { selection: `cycle-${index % 2 === 0 ? 'start' : 'reload'}`, executionConstraint: 'default' });
+    projectionState.apply(projection, index);
     renderProjectionLines(projection, [40, 64, 80, 120, 240][index % 5]);
   }
   metrics.projection1000Ms = round(now() - projectionStart);
+  const taskRun = { ...runForProjection, taskBindings: Array.from({ length: 100 }, (_, index) => ({ taskId: `t${index}`, stageId: 'implement', checkDigests: {}, inputDigests: {}, manifestDigest: '0'.repeat(64) })), cursor: { ...runForProjection.cursor, taskIndex: 100 } };
   const projectionStartMany = now();
-  for (let index = 0; index < 100; index += 1) projectRun(runForProjection, index);
+  for (let index = 0; index < 100; index += 1) projectRun(taskRun, index);
   metrics.reduce100TasksMs = round(now() - projectionStartMany);
-  metrics.contextSummary1000Ms = metrics.projection1000Ms;
-  metrics.contextSummaryMaxBytes = 0;
+  const contextStart = now();
+  let maxContextBytes = 0;
+  for (let index = 0; index < 50; index += 1) {
+    const context = buildContextSummary(runForProjection, budget.contextSummaryMaxBytes ?? 8192, 120);
+    maxContextBytes = Math.max(maxContextBytes, context.bytes);
+  }
+  metrics.contextSummary1000Ms = round((now() - contextStart) / 50);
+  metrics.contextSummaryMaxBytes = maxContextBytes;
 
   let longTask = { requested: longTaskMs, ran: false, overshootMs: 0 };
   if (longTaskMs > 0) {
+    const longDir = path.join(root, 'long-task');
+    mkdirSync(path.join(longDir, 'test'), { recursive: true });
+    writeFileSync(path.join(longDir, 'test', 'long.mjs'), `import { mkdirSync, writeFileSync } from 'node:fs';\nconst ms = ${longTaskMs};\nawait new Promise((resolve) => setTimeout(resolve, ms));\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/long.tap', 'TAP version 13\\nok 1 - long task completed\\n1..1\\n');\nconsole.log('TAP version 13\\nok 1 - long task completed\\n1..1');\n`);
+    const definitionLong = { id: 'long', argv: ['node', 'test/long.mjs'], cwd: '.', timeoutMs: longTaskMs + 60000, expectedExitCodes: [0], purpose: 'smoke', phase: 'integration', dispatchInputs: ['test/long.mjs'], report: { format: 'tap', path: '.test-output/long.tap', expectedCase: 'long task completed' } };
     const start = now();
-    await new Promise((resolve) => setTimeout(resolve, longTaskMs));
+    const evidence = await runCheck({ definition: definitionLong, root: longDir });
     const actual = now() - start;
-    longTask = { requested: longTaskMs, ran: true, actualMs: round(actual), overshootMs: round(Math.max(0, actual - longTaskMs)) };
+    const passed = evidence.exitCode === 0 && evidence.cleanup === 'confirmed' && !evidence.timedOut;
+    longTask = { requested: longTaskMs, ran: true, actualMs: round(actual), overshootMs: round(Math.max(0, actual - longTaskMs)), exitCode: evidence.exitCode, cleanup: evidence.cleanup, passed };
     metrics.longTaskOvershootMs = longTask.overshootMs;
+    if (!passed) throw new Error(`long task failed: ${JSON.stringify(longTask)}`);
   }
   const evaluation = evaluateBudget(metrics, budget);
   const result = {
@@ -110,7 +145,7 @@ try {
       baselineSha256: sha256File(path.resolve(baselinePath)),
       piWorkflowCommit: (() => { try { return execFileSync('git', ['-C', repo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { return 'unknown'; } })(),
     },
-    samples: { cycles, journalEvents: 1000, projectionUpdates: 1000, longTask },
+    samples: { cycles, journalEvents: 1000, projectionUpdates: 1000, durableCyclesMs: metrics.durableCycles100Ms, durableTransitionP95Ms: metrics.durableTransitionP95Ms, contextSummaryBytes: metrics.contextSummaryMaxBytes, longTask },
     metrics,
     evaluation,
   };

@@ -158,6 +158,45 @@ test('[T12] cancel is durable and pending Gate lease recovers through recoverRel
     assert.equal(cancelled.action, 'cancelled');
     assert.equal(engine.load(run.id)?.status, 'cancelled');
     assert.equal((await engine.advance(engine.load(run.id)!)).action, 'cancelled');
+    assert.equal((await engine.submit(engine.load(run.id)!, { content: { body: 'x', coverage: [], evidenceRefs: [] } })).action, 'cancelled');
+    assert.equal((await engine.approve(engine.load(run.id)!, 'approve-x')).action, 'cancelled');
+    assert.equal((await engine.reject(engine.load(run.id)!, 'approve-x')).action, 'cancelled');
     assert.equal(existsSync(path.join(f.agentDir, 'workflows', 'v3', 'runs', run.id, 'finalize.lock')), false);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[T12] cancelled terminal preserves foreign finalize lock and ambiguous stage receipts block reconcile', async () => {
+  const f = fixture();
+  try {
+    const run = f.engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
+    const dir = path.join(f.agentDir, 'workflows', 'v3', 'runs', run.id);
+    const lock = path.join(dir, 'finalize.lock');
+    writeFileSync(lock, JSON.stringify({ pid: 999998, runId: 'other-run' }));
+    f.engine.cancel(run, 'cancel_test');
+    assert.equal(existsSync(lock), true);
+    const snapshot = f.engine.create({ sessionId: 's2', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'standard', root: f.project, allowedPaths: [] });
+    const state = f.engine.load(snapshot.id)!;
+    state.status = 'running';
+    state.cursor = { ...state.cursor, stageId: 'analysis', step: 'integration' };
+    appendStateSnapshot(f.engine, state, { type: 'CRASH_AFTER_RECEIPT' });
+    const recovered = await f.engine.recover(snapshot.id);
+    assert.equal(recovered.action, 'blocked');
+    assert.match(recovered.run.blockReason ?? '', /RECONCILE_REQUIRED:phase_integration/u);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[T12] stage advance is committed before effect receipt, so post-receipt crash cannot duplicate agent', async () => {
+  const f = fixture();
+  try {
+    let calls = 0;
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, agentPort: { async run() { calls += 1; return { content: { body: 'report', coverage: [], evidenceRefs: [] } }; } } });
+    const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'standard', root: f.project, allowedPaths: [] });
+    const completed = await engine.advance(run);
+    assert.equal(completed.action, 'completed', completed.reason);
+    assert.equal(calls, 1);
+    const events = new Journal(path.join(f.agentDir, 'workflows', 'v3', 'runs', run.id)).replay().map((record) => record.event as { type?: string });
+    const advanceIndex = events.findIndex((event) => event.type === 'ADVANCE');
+    const receiptIndex = events.findIndex((event) => event.type === 'EFFECT_RECEIPT');
+    assert.ok(advanceIndex >= 0 && receiptIndex > advanceIndex, JSON.stringify({ advanceIndex, receiptIndex }));
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });

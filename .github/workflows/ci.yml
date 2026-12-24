@@ -35,7 +35,7 @@ jobs:
       - run: npx tsc -p tsconfig.json --noEmit
       - run: npm run test:packed
       - run: npm run benchmark -- --out-dir artifacts/perf
-      - run: node scripts/validate.mjs --phase preflight --manifest docs/acceptance/2026-12-24-r5/manifest.json || true
+      - run: node scripts/validate.mjs --phase preflight --manifest docs/acceptance/2026-12-24-r5/manifest.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
