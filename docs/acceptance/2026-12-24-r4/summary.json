@@ -1,7 +1,7 @@
 {
   "version": 1,
   "schema": "r4-summary@1",
-  "generatedAt": "2026-12-24T04:32:18.394Z",
+  "generatedAt": "2026-12-24T04:33:31.984Z",
   "status": "READY",
   "stage": "R4",
   "checks": {
@@ -31,12 +31,12 @@
   "gaps": [
     "paid real model R6",
     "R5 workspace close/retain cleanup receipts",
-    "independent delta review artifact pending"
+    "packed probes use deterministic faux providers"
   ],
   "evidence": [
     {
       "path": "README.md",
-      "sha256": "171e726f8ec6f422dbf192f773bbfb8ad35546d4975f954e6c2cc2dea35200f1"
+      "sha256": "e5096b132a96f066b9ca86e08a40befd135e10be7e1a407411d6d3667803b15a"
     },
     {
       "path": "build.exit",
@@ -400,7 +400,11 @@
     },
     {
       "path": "review-handoff.md",
-      "sha256": "f4ceed4ec9f97d23277ae6583f40dadfe1efc7eb242227449da2e034616a40a8"
+      "sha256": "527e1a5a58f78364aa8c970186abf2eb93e6fdb942cc69d41939f1c85f36f36a"
+    },
+    {
+      "path": "review/r4-delta-review.md",
+      "sha256": "5061b3ab8d77cbfd2a85a3b1ce23d5fae074ef0ba0fc906e1eef4f589e0c0157"
     },
     {
       "path": "typecheck.exit",
@@ -428,5 +432,10 @@
     "workflowBundleSha256": "dc26f3f909d01bd0ed6b6f31650ef5983e748aacfd83aff4339ab59fe68b0a14",
     "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
     "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624"
+  },
+  "review": {
+    "verdict": "READY",
+    "artifact": "review/r4-delta-review.md",
+    "targetCommit": "116c12d2f34cf180e9591e159cf8154f89d5bbd7"
   }
 }

@@ -2,7 +2,7 @@
 
 - Date: 2026-12-24
 - Stage: R4
-- Status: READY (R4 P1/P2 findings closure; full applicable variants packed matrix complete)
+- Status: READY (independent R4 delta re-review READY; no P0/P1/P2 findings)
 - Commits: pi-workflow `116c12d2f3`; pi-subagents `36b68afc82`
 - Handoff: `review-handoff.md`
 
@@ -48,4 +48,4 @@
 
 - Paid real model remains R6.
 - R5 workspace close/retain cleanup receipts remain open (R4 records pending cleanup intent on failed create).
-- Independent delta review artifact still pending.
+- Independent delta review artifact recorded at `review/r4-delta-review.md`.
