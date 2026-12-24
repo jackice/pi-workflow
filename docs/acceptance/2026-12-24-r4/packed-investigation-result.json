@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-24T03:14:08.417Z",
+  "generatedAt": "2026-12-24T03:38:24.419Z",
   "environment": {
-    "workflowBundleSha256": "5258ec84ff9524c11b4b22420102693b0157c827382642e29a3c8f78bd37475c",
-    "subagentsCommit": "906c45d059940a3b4e9b4f23b46075860a6ac87f",
+    "workflowBundleSha256": "615a6a6e9d16a50e723a009508d0566e936b2d1e1df10932264dc0ce979a6831",
+    "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
     "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624"
   },
   "checks": {
@@ -12,14 +12,15 @@
     "fanoutRecorded": true,
     "reportRecorded": true,
     "originUnchanged": true,
-    "childRunsAtLeast3": true
+    "childRunsAtLeast3": true,
+    "readonlyNoWorkspace": true
   },
   "notifications": [
     "next request will use investigation (single-use)",
     "risk selection: complex"
   ],
   "finalRun": {
-    "id": "5e54e53f-74fd-48f1-9b1a-0a6e80182ac9",
+    "id": "4f6e7373-e4b2-4cbb-9c43-dac27864cdcb",
     "status": "completed",
     "artifacts": [
       "findings",
@@ -27,7 +28,7 @@
     ],
     "reviews": 0
   },
-  "stdoutTail": "\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":67,\"timestamp\":1798082047805},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2114,\"cacheWrite\":82,\"totalTokens\":2198,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798082045214,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
-  "stderr": "Preparing worktree (detached HEAD 41272ad)\n",
+  "stdoutTail": "\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":79,\"timestamp\":1798083503885},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2153,\"cacheWrite\":87,\"totalTokens\":2242,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798083501405,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+  "stderr": "",
   "allPassed": true
 }

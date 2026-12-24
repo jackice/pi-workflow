@@ -5,8 +5,10 @@ export type Dimension = 'pass' | 'fail' | 'not_applicable';
 export type Verdict = 'pass' | 'fail' | 'blocked';
 
 export interface ReviewFinding {
+  readonly id: string;
   readonly severity: 'critical' | 'high' | 'medium' | 'low';
   readonly message: string;
+  readonly evidenceRefs: readonly string[];
   readonly file?: string;
   readonly line?: number;
 }
@@ -17,13 +19,14 @@ export interface ReviewReport {
   readonly dimensions: { readonly spec: Dimension; readonly quality: Dimension };
   readonly summary: string;
   readonly findings: readonly ReviewFinding[];
+  readonly coverage: readonly string[];
   readonly reviewedPackageDigest: string;
 }
 
 export const REVIEW_SCHEMA = Object.freeze({
   type: 'object',
   additionalProperties: false,
-  required: ['version', 'verdict', 'dimensions', 'summary', 'findings', 'reviewedPackageDigest'],
+  required: ['version', 'verdict', 'dimensions', 'summary', 'findings', 'coverage', 'reviewedPackageDigest'],
   properties: {
     version: { const: 1 },
     verdict: { enum: ['pass', 'fail', 'blocked'] },
@@ -38,16 +41,19 @@ export const REVIEW_SCHEMA = Object.freeze({
     },
     summary: { type: 'string', minLength: 1, maxLength: 4000 },
     reviewedPackageDigest: { type: 'string', pattern: '^[0-9a-f]{64}$' },
+    coverage: { type: 'array', maxItems: 1000, items: { type: 'string', minLength: 1, maxLength: 1024 } },
     findings: {
       type: 'array',
       maxItems: 200,
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['severity', 'message'],
+        required: ['id', 'severity', 'message', 'evidenceRefs'],
         properties: {
+          id: { type: 'string', minLength: 1, maxLength: 128 },
           severity: { enum: ['critical', 'high', 'medium', 'low'] },
           message: { type: 'string', minLength: 1, maxLength: 4000 },
+          evidenceRefs: { type: 'array', maxItems: 100, items: { type: 'string', minLength: 1, maxLength: 1024 } },
           file: { type: 'string', maxLength: 1024 },
           line: { type: 'integer', minimum: 0 },
         },
@@ -72,9 +78,9 @@ export class ReviewReportError extends Error {
   }
 }
 
-const REPORT_KEYS = new Set(['version', 'verdict', 'dimensions', 'summary', 'findings', 'reviewedPackageDigest']);
+const REPORT_KEYS = new Set(['version', 'verdict', 'dimensions', 'summary', 'findings', 'coverage', 'reviewedPackageDigest']);
 const DIMENSION_KEYS = new Set(['spec', 'quality']);
-const FINDING_KEYS = new Set(['severity', 'message', 'file', 'line']);
+const FINDING_KEYS = new Set(['id', 'severity', 'message', 'evidenceRefs', 'file', 'line']);
 const DIMENSIONS: readonly string[] = ['pass', 'fail', 'not_applicable'];
 const SEVERITIES: readonly string[] = ['critical', 'high', 'medium', 'low'];
 
@@ -99,18 +105,26 @@ export function parseReviewReport(input: unknown, options: { kind?: 'code' | 'do
   }
   if (typeof value.summary !== 'string' || value.summary.length === 0 || value.summary.length > 4000) fail('summary is invalid');
   if (typeof value.reviewedPackageDigest !== 'string' || !/^[0-9a-f]{64}$/u.test(value.reviewedPackageDigest)) fail('reviewedPackageDigest must be a sha256 hex digest');
+  if (!Array.isArray(value.coverage) || value.coverage.length > 1000 || value.coverage.some((entry) => typeof entry !== 'string' || entry.length === 0 || entry.length > 1024)) fail('coverage must be an array of path strings');
   if (!Array.isArray(value.findings) || value.findings.length > 200) fail('findings must be an array of at most 200');
+  const findingIds = new Set<string>();
   const findings: ReviewFinding[] = value.findings.map((item) => {
     if (item === null || typeof item !== 'object') fail('finding must be an object');
     const finding = item as Record<string, unknown>;
     for (const key of Object.keys(finding)) if (!FINDING_KEYS.has(key)) fail(`unexpected finding field ${key}`);
+    if (typeof finding.id !== 'string' || finding.id.length === 0 || finding.id.length > 128) fail('finding id is invalid');
+    if (findingIds.has(finding.id)) fail(`duplicate finding id ${finding.id}`);
+    findingIds.add(finding.id);
     if (typeof finding.severity !== 'string' || !SEVERITIES.includes(finding.severity)) fail('finding severity is invalid');
     if (typeof finding.message !== 'string' || finding.message.length === 0 || finding.message.length > 4000) fail('finding message is invalid');
+    if (!Array.isArray(finding.evidenceRefs) || finding.evidenceRefs.length > 100 || finding.evidenceRefs.some((entry) => typeof entry !== 'string' || entry.length === 0 || entry.length > 1024)) fail('finding evidenceRefs is invalid');
     if (finding.file !== undefined && (typeof finding.file !== 'string' || finding.file.length > 1024)) fail('finding file is invalid');
     if (finding.line !== undefined && (!Number.isSafeInteger(finding.line) || (finding.line as number) < 0)) fail('finding line is invalid');
     return {
+      id: finding.id,
       severity: finding.severity as ReviewFinding['severity'],
       message: finding.message,
+      evidenceRefs: finding.evidenceRefs as string[],
       ...(typeof finding.file === 'string' ? { file: finding.file } : {}),
       ...(typeof finding.line === 'number' ? { line: finding.line } : {}),
     };
@@ -130,6 +144,7 @@ export function parseReviewReport(input: unknown, options: { kind?: 'code' | 'do
     dimensions: { spec: dimensions.spec as Dimension, quality: dimensions.quality as Dimension },
     summary: value.summary,
     findings,
+    coverage: value.coverage as string[],
     reviewedPackageDigest: value.reviewedPackageDigest,
   };
 }

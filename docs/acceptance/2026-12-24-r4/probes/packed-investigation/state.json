@@ -1,7 +1,7 @@
 {
   "version": 3,
-  "id": "5e54e53f-74fd-48f1-9b1a-0a6e80182ac9",
-  "sessionId": "01a2a60a-a505-70a9-a852-56207e14bf6e",
+  "id": "4f6e7373-e4b2-4cbb-9c43-dac27864cdcb",
+  "sessionId": "01a2a620-dd45-70ce-9107-8a18f00b128e",
   "workflowId": "investigation",
   "definitionDigest": "97b2b660e0876f3efffd4f2bf9e3e76354d9591959d8f4f9f065702ea894e397",
   "variant": "complex",
@@ -10,12 +10,8 @@
   "delivery": "report",
   "target": "response",
   "goal": "investigate README evidence",
-  "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r4-packed-98213-1798082045045/project",
-  "originRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r4-packed-98213-1798082045045/project",
-  "workspaceRef": {
-    "workspaceId": "a1f7259f-51b4-5bde-aec3-0974de706770",
-    "generation": 1
-  },
+  "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r4-packed-13461-1798083501240/project",
+  "originRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r4-packed-13461-1798083501240/project",
   "allowedPaths": [
     "README.md"
   ],
@@ -57,10 +53,10 @@
   ],
   "checks": {},
   "base": {
-    "head": "41272ad697b2dc37815f76fa1c2e96b418eef87e",
+    "head": "8be4647f0bd498a97b1155c06788c1269965d9b6",
     "statusZ": "",
     "changedPaths": [],
-    "digest": "cb65dd3d7d48a9391beee4ae8e768748c84e104bcbdae978c2b721e9cf9b3a76"
+    "digest": "05b2ed84f54044d559c39f85130e3c58f51d09d27139cb2984fb154bab80d88d"
   },
   "status": "completed",
   "cursor": {
@@ -73,7 +69,7 @@
     {
       "id": "findings",
       "type": "findings",
-      "digest": "4364402dc7d613ac4614c63cc0a093186f25f4afe67cc089507f2decfda85b3a",
+      "digest": "8a248bf218be3624d543746e44ac4bd2c323d1a259660fbbc6037917172888c1",
       "content": {
         "members": [
           {
@@ -87,8 +83,8 @@
               ]
             },
             "attempt": {
-              "runId": "e52fb0de-2052-50d1-808e-4014e88bd1e9",
-              "attemptId": "f1287acc-b300-584a-a800-d5385095259d"
+              "runId": "d1c01d57-9425-5200-99e9-c71f38cb8785",
+              "attemptId": "f05e4c9b-bcbd-5707-86ae-8af3b04fd3f9"
             }
           },
           {
@@ -102,8 +98,8 @@
               ]
             },
             "attempt": {
-              "runId": "65cd41c3-9473-5851-b769-7db03cbd1aab",
-              "attemptId": "904f4165-dca6-5f09-8b52-54c5c7dd3b98"
+              "runId": "1f6d74be-7681-59d6-93e6-224fa1072582",
+              "attemptId": "e6a66619-ef75-5b82-860f-bdfbfb0aab5a"
             }
           }
         ],
@@ -122,6 +118,20 @@
         "globalIds": [
           "m0:f1",
           "m1:f1"
+        ],
+        "confirmedIds": [
+          "m0:f1",
+          "m1:f1"
+        ],
+        "dispositions": [
+          {
+            "globalId": "m0:f1",
+            "status": "confirmed"
+          },
+          {
+            "globalId": "m1:f1",
+            "status": "confirmed"
+          }
         ]
       },
       "stageId": "collect"
@@ -129,11 +139,13 @@
     {
       "id": "report",
       "type": "report",
-      "digest": "e82cf453494fde7aa1a98b91e64bb759867f6519bad878e23356984db39fa3fa",
+      "digest": "3d6518424906d929e4f152d6671fad7d79dd91114f14b269126f6be95c75a663",
       "content": {
         "body": "investigation report m0:f1 m1:f1",
         "coverage": [
-          "README.md"
+          "README.md",
+          "m0:f1",
+          "m1:f1"
         ],
         "evidenceRefs": [
           "README.md"
@@ -146,15 +158,16 @@
   "reviews": [],
   "rejectedReviewAttempts": [],
   "approvals": [],
+  "taskBindings": [],
   "repairs": 0,
   "maxRepairs": 3,
   "delegations": 3,
   "maxDelegations": 16,
-  "createdAt": 1798082046885,
-  "updatedAt": 1798082047797,
+  "createdAt": 1798083503033,
+  "updatedAt": 1798083503876,
   "terminal": {
-    "snapshotDigest": "cb65dd3d7d48a9391beee4ae8e768748c84e104bcbdae978c2b721e9cf9b3a76",
+    "snapshotDigest": "05b2ed84f54044d559c39f85130e3c58f51d09d27139cb2984fb154bab80d88d",
     "changedPaths": [],
-    "completedAt": 1798082047794
+    "completedAt": 1798083503872
   }
 }

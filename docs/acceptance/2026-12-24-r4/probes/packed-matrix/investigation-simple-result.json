@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "case": "investigation-simple",
+  "workflow": "investigation",
+  "kind": "investigation",
+  "target": null,
+  "generatedAt": "2026-12-24T03:39:20.152Z",
+  "environment": {
+    "workflowBundleSha256": "615a6a6e9d16a50e723a009508d0566e936b2d1e1df10932264dc0ce979a6831",
+    "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
+    "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624",
+    "piBin": "pi"
+  },
+  "checks": {
+    "workflowToolCalled": true,
+    "runCompleted": true,
+    "reportsRecorded": true,
+    "originClean": true
+  },
+  "allChecks": {
+    "workflowToolCalled": true,
+    "nativeWriteCalled": false,
+    "runCompleted": true,
+    "redEvidence": false,
+    "greenEvidence": false,
+    "integrationEvidence": false,
+    "reviewsRecorded": false,
+    "reportsRecorded": true,
+    "originClean": true,
+    "artifactWritten": false
+  },
+  "notifications": [
+    "next request will use investigation (single-use)",
+    "{\"disposition\":\"handled\"}",
+    "{\"disposition\":\"started\"}"
+  ],
+  "stdoutTail": "oolName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"56f832e3-0c76-475b-8648-b43c52ab1002\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0,\\\"taskIndex\\\":0}}\"}],\"details\":{\"runId\":\"56f832e3-0c76-475b-8648-b43c52ab1002\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":72,\"timestamp\":1798083559684},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":1898,\"cacheWrite\":79,\"totalTokens\":1979,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798083558414,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+  "stderr": "",
+  "finalRun": {
+    "id": "56f832e3-0c76-475b-8648-b43c52ab1002",
+    "status": "completed",
+    "strategy": "readonly",
+    "worktree": false,
+    "checkCount": 0,
+    "reviews": 0,
+    "artifacts": [
+      "report"
+    ]
+  },
+  "allPassed": true
+}

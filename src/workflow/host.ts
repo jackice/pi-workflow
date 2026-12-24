@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { WorkflowEngine, type AgentPort, type AgentResult, type ManagedRun, type ReviewerPort, type ReviewerResult } from './engine.ts';
 import { WorkflowRuntimeClient, RuntimeContractError, type RuntimeTransport } from './runtime.ts';
 import { REVIEW_SCHEMA } from './review-schema.ts';
-import type { ManagedDefinition, Risk } from './schema.ts';
+import { compileVariant, type ManagedDefinition, type Risk } from './schema.ts';
 
 const READ_ONLY_TOOLS = new Set(['read', 'grep', 'find', 'glob', 'ls', 'web_search']);
 const WORKFLOW_TOOLS = new Set(['workflow']);
@@ -30,7 +30,7 @@ export interface V3HostPi {
   sendMessage?(message: { customType: string; content: string; display: boolean }, options?: { triggerTurn?: boolean }): void;
 }
 export interface PreauthorizedScope { readonly root: string; readonly allowedPaths: readonly string[]; readonly maxRisk?: Risk }
-export interface V3HostDeps { agentDir: string; packageWorkflows?: string; defaultDirectId?: string; projectRoots?: readonly string[]; engine?: WorkflowEngine; reviewer?: ReviewerPort; agentPort?: AgentPort; preauthorizedScopes?: readonly PreauthorizedScope[] }
+export interface V3HostDeps { agentDir: string; packageWorkflows?: string; defaultDirectId?: string; projectRoots?: readonly string[]; engine?: WorkflowEngine; reviewer?: ReviewerPort; agentPort?: AgentPort; workspacePort?: { open(root: string, baseOid: string): Promise<{ path: string; baseOid: string; workspaceRef: { workspaceId: string; generation: number } }> }; preauthorizedScopes?: readonly PreauthorizedScope[] }
 
 function settings(agentDir: string): { projectRoots: string[]; defaultDirectId?: string; preauthorizedScopes: PreauthorizedScope[] } {
   try {
@@ -195,7 +195,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   let selectedTarget: 'response' | 'project-file' = 'response';
   const reviewer = deps.reviewer ?? createRuntimeReviewer(pi);
   const agentPort = deps.agentPort ?? createRuntimeAgentPort(pi);
-  const workspacePort = createRuntimeWorkspace(pi);
+  const workspacePort = deps.workspacePort ?? createRuntimeWorkspace(pi);
   const engine = deps.engine ?? new WorkflowEngine({ agentDir: deps.agentDir, ...(reviewer === undefined ? {} : { reviewer }), ...(agentPort === undefined ? {} : { agentPort }) });
   const riskAllowed = (preauth: PreauthorizedScope, risk: Risk): boolean => {
     const order: readonly Risk[] = ['simple', 'standard', 'complex'];
@@ -294,10 +294,13 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id}\nManaged workflow requires G0 scope authorization; side-effecting tools remain blocked.` };
       }
       const definition = chosen.loaded.definition as ManagedDefinition;
-      const chosenRisk: Risk = selectedRisk ?? definition.risk.minimum;
+      const riskOrder: readonly Risk[] = ['simple', 'standard', 'complex'];
+      const requestedRisk = selectedRisk ?? definition.risk.minimum;
+      const chosenRisk: Risk = riskOrder.indexOf(requestedRisk) < riskOrder.indexOf(definition.risk.minimum) ? definition.risk.minimum : requestedRisk;
       if (definition.risk && !riskAllowed(preauth, chosenRisk)) {
         return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id}\nSelected risk ${chosenRisk} exceeds preauthorized ${preauth.maxRisk ?? 'simple'} ceiling; blocked.` };
       }
+      const compiledPreview = compileVariant(definition, chosenRisk, selectedTarget);
       const createAndPrompt = (worktree?: { path: string; baseOid: string }, workspaceRef?: { workspaceId: string; generation: number }): { systemPrompt: string } => {
         activeRun = engine.create({
           sessionId,
@@ -314,8 +317,8 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id} (${chosen.source})\nrun=${activeRun.id} stage=${activeRun.cursor.stageId} step=${activeRun.cursor.step}\n${stagePrompt ?? ''}` };
       };
       if (activeRun === undefined || activeRun.status === 'completed' || activeRun.status === 'cancelled' || activeRun.status === 'blocked') {
-        const needsSerial = chosenRisk !== 'simple';
-        if (needsSerial && workspacePort !== undefined) {
+        const needsWorkspace = compiledPreview.effectiveStrategy === 'serial-sdd';
+        if (needsWorkspace && workspacePort !== undefined) {
           try {
             const head = execFileSync('git', ['-C', root, 'rev-parse', '--verify', 'HEAD'], { encoding: 'utf8' }).trim();
             if (process.env.R4_WORKSPACE_DEBUG) appendDebug(`${JSON.stringify({ opening: root, head })}\n`);

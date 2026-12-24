@@ -35,6 +35,7 @@ export interface CheckRecord {
 export interface ReviewRecord {
   readonly id: string;
   readonly stageId: string;
+  readonly target: string;
   readonly attempt: { readonly runId: string; readonly attemptId: string };
   readonly fresh: boolean;
   readonly packageDigest: string;
@@ -46,6 +47,14 @@ export interface ApprovalRecord {
   readonly target: string;
   readonly digest: string;
   readonly approvedAt: number;
+}
+
+export interface TaskBinding {
+  readonly taskId: string;
+  readonly stageId: string;
+  readonly checkDigests: Readonly<Record<string, string>>;
+  readonly inputDigests: Readonly<Record<string, string>>;
+  readonly manifestDigest: string;
 }
 
 export interface TaskPlanItem {
@@ -85,6 +94,7 @@ export interface ManagedRun {
   reviews: ReviewRecord[];
   rejectedReviewAttempts: { readonly runId: string; readonly attemptId: string }[];
   approvals: ApprovalRecord[];
+  taskBindings: TaskBinding[];
   repairs: number;
   maxRepairs: number;
   delegations: number;
@@ -282,6 +292,7 @@ export class WorkflowEngine {
       reviews: [],
       rejectedReviewAttempts: [],
       approvals: [],
+      taskBindings: [],
       repairs: 0,
       maxRepairs: Math.min(input.maxRepairs ?? compiled.variant.budget?.maxRepairRounds ?? 3, 10),
       delegations: 0,
@@ -365,9 +376,10 @@ export class WorkflowEngine {
     const targetArtifact = this.findArtifact(run, target);
     const packageDigest = targetArtifact === undefined ? after.digest : contentDigest({ snapshot: after.digest, target: { id: targetArtifact.id, digest: targetArtifact.digest, content: targetArtifact.content } });
     const reviewTargetKind = options.changeset === true ? 'changeset' : (targetArtifact === undefined ? 'external' : targetArtifact.type);
+    const effectiveTarget = options.taskId === undefined ? target : `${target}@${options.taskId}`;
     let result: ReviewerResult;
     try {
-      result = await this.reviewer.review({ run, stageId, agent, target: options.taskId === undefined ? target : `${target}@${options.taskId}`, packageDigest, changedPaths });
+      result = await this.reviewer.review({ run, stageId, agent, target: effectiveTarget, packageDigest, changedPaths });
     } catch (error) {
       return { ok: false, reason: `REVIEWER_ERROR:${error instanceof Error ? error.message : String(error)}` };
     }
@@ -382,14 +394,17 @@ export class WorkflowEngine {
       || run.rejectedReviewAttempts.some((entry) => entry.runId === result.attempt.runId && entry.attemptId === result.attempt.attemptId);
     if (attemptUsed) return this.recordRejectedReview(run, stageId, result.attempt, 'REVIEW_ATTEMPT_REUSED');
     if (report.reviewedPackageDigest !== packageDigest) return this.recordRejectedReview(run, stageId, result.attempt, 'REVIEW_PACKAGE_DIGEST_MISMATCH');
+    const priorSameTarget = [...run.reviews].reverse().find((entry) => entry.target === effectiveTarget && entry.stageId !== stageId);
+    if (priorSameTarget !== undefined && priorSameTarget.packageDigest !== packageDigest) return this.recordRejectedReview(run, stageId, result.attempt, 'DUAL_PASS_SNAPSHOT_MISMATCH');
+    if (!this.reviewCoverageValid(report, effectiveTarget, targetArtifact, changedPaths)) return this.recordRejectedReview(run, stageId, result.attempt, 'REVIEW_COVERAGE_MISSING');
     const afterReview = captureGitBaseline(run.root);
     if (afterReview.digest !== after.digest) return this.recordRejectedReview(run, stageId, result.attempt, 'REVIEW_SNAPSHOT_DRIFT');
-    const record: ReviewRecord = { id: randomUUID(), stageId, attempt: result.attempt, fresh: result.fresh, packageDigest, report };
+    const record: ReviewRecord = { id: randomUUID(), stageId, target: effectiveTarget, attempt: result.attempt, fresh: result.fresh, packageDigest, report };
     run.reviews.push(record);
     run.updatedAt = Date.now();
     this.persist(run, { type: 'REVIEW_RECORDED', runId: run.id, stageId, reviewId: record.id, verdict: report.verdict, attempt: result.attempt, fresh: result.fresh, packageDigest });
     if (!result.fresh) return { ok: false, reason: 'REVIEW_NOT_FRESH' };
-    const allowFailedReport = run.strategy === 'readonly' && (run.delivery === 'report' || run.delivery === 'document');
+    const allowFailedReport = run.strategy === 'readonly' && run.delivery === 'report';
     if (report.verdict !== 'pass') {
       if (allowFailedReport) return { ok: true, failed: true };
       return { ok: false, reason: `REVIEW_${report.verdict.toUpperCase()}` };
@@ -399,10 +414,58 @@ export class WorkflowEngine {
     return { ok: true };
   }
 
+  private reviewCoverageValid(report: ReviewReport, target: string, targetArtifact: ArtifactRecord | undefined, changedPaths: readonly string[]): boolean {
+    const covered = new Set(report.coverage);
+    const baseTarget = target.split('@')[0] ?? target;
+    if (changedPaths.some((entry) => !covered.has(entry))) return false;
+    if (targetArtifact !== undefined && !covered.has(targetArtifact.id)) return false;
+    if (targetArtifact === undefined && changedPaths.length === 0 && !covered.has(baseTarget)) return false;
+    return report.coverage.length > 0;
+  }
+
   private recordRejectedReview(run: ManagedRun, stageId: string, attempt: { runId: string; attemptId: string }, reason: string): { ok: boolean; reason: string } {
     run.rejectedReviewAttempts.push({ ...attempt });
     this.persist(run, { type: 'REVIEW_REJECTED', runId: run.id, stageId, attempt, reason });
     return { ok: false, reason };
+  }
+
+  private stageIndex(run: ManagedRun, stageId: string): number {
+    return run.stages.findIndex((entry) => entry.id === stageId);
+  }
+
+  private invalidateFromStage(run: ManagedRun, stageId: string): void {
+    const index = this.stageIndex(run, stageId);
+    if (index < 0) return;
+    const stageIndexById = new Map(run.stages.map((stage, position) => [stage.id, position]));
+    run.artifacts = run.artifacts.filter((artifact) => (stageIndexById.get(artifact.stageId) ?? -1) < index);
+    run.approvals = run.approvals.filter((approval) => (stageIndexById.get(approval.stageId) ?? -1) < index);
+    run.reviews = run.reviews.filter((review) => (stageIndexById.get(review.stageId) ?? -1) < index);
+  }
+
+  private returnToStage(run: ManagedRun, stageId: string, reason: string): EngineResult {
+    this.invalidateFromStage(run, stageId);
+    run.status = 'running';
+    run.cursor = { ...run.cursor, stageId, step: 'enter', taskIndex: 0 };
+    this.persist(run, { type: 'RETURN_STAGE', runId: run.id, stageId, reason });
+    this.persist(run, { type: 'STEP', runId: run.id, stageId, step: 'enter' });
+    return { run, action: 'awaiting-submit', reason, prompt: `return to ${stageId}: ${reason}` };
+  }
+
+  private handleReviewFailure(run: ManagedRun, stage: Extract<WorkflowStage, { kind: 'review' }>, target: string, reason: string): EngineResult {
+    const targetArtifact = this.findArtifact(run, target);
+    if (targetArtifact !== undefined) {
+      const producer = run.stages.find((entry) => entry.id === targetArtifact.stageId);
+      if (producer !== undefined && producer.kind !== 'complete' && producer.kind !== 'approval') {
+        return this.returnToStage(run, producer.id, reason);
+      }
+    }
+    return this.repairOrBlock(run, reason);
+  }
+
+  private restoreTaskCursor(run: ManagedRun, taskLoopId: string, taskIndex: number, reason: string): void {
+    run.status = 'repairing';
+    run.cursor = { ...run.cursor, stageId: taskLoopId, step: 'red', taskIndex, round: run.cursor.round + 1 };
+    this.persist(run, { type: 'EVIDENCE_INVALIDATED', runId: run.id, reason, taskIndex });
   }
 
   private repairOrBlock(run: ManagedRun, reason: string, step: 'red' | 'green' = 'green'): EngineResult {
@@ -430,7 +493,7 @@ export class WorkflowEngine {
     return [...run.artifacts].reverse().find((entry) => entry.id === id);
   }
 
-  private validateArtifact(output: { readonly id: string; readonly type: string }, content: unknown): unknown {
+  private validateArtifact(output: { readonly id: string; readonly type: string }, content: unknown, options: { reviewKind?: 'code' | 'document' } = {}): unknown {
     if (!isRecord(content)) throw new Error('INVALID_ARTIFACT:object required');
     if (output.type === 'requirements') {
       if (!Array.isArray(content.acceptance) || content.acceptance.length === 0 || content.acceptance.some((entry) => typeof entry !== 'string')) throw new Error('INVALID_ARTIFACT:acceptance required');
@@ -442,15 +505,15 @@ export class WorkflowEngine {
     } else if (output.type === 'report' || output.type === 'document') {
       if (typeof content.body !== 'string' || content.body.trim().length === 0 || !Array.isArray(content.coverage) || !Array.isArray(content.evidenceRefs)) throw new Error(`INVALID_ARTIFACT:${output.type} shape`);
     } else if (output.type === 'review') {
-      parseReviewReport(content, { kind: 'code' });
+      parseReviewReport(content, { kind: options.reviewKind ?? 'code' });
     } else if (output.type === 'findings') {
       if (!Array.isArray(content.findings) && !(Array.isArray(content.globalIds) && Array.isArray(content.members) && isRecord(content.verifier))) throw new Error('INVALID_ARTIFACT:findings shape');
     }
     return content;
   }
 
-  private storeArtifact(run: ManagedRun, stageId: string, output: { readonly id: string; readonly type: string }, content: unknown): void {
-    const validated = this.validateArtifact(output, content);
+  private storeArtifact(run: ManagedRun, stageId: string, output: { readonly id: string; readonly type: string }, content: unknown, options: { reviewKind?: 'code' | 'document' } = {}): void {
+    const validated = this.validateArtifact(output, content, options);
     const digest = contentDigest(validated);
     run.artifacts.push({ id: output.id, type: output.type, digest, content: validated, stageId });
     this.persist(run, { type: 'ARTIFACT', runId: run.id, stageId, artifactId: output.id, artifactType: output.type, digest });
@@ -499,7 +562,10 @@ export class WorkflowEngine {
       results.push({ globalId: item.globalId, status: item.status as 'confirmed' | 'refuted' | 'unresolved' });
     }
     for (const id of findingIds) if (!seen.has(id)) return { ok: false, reason: `FANOUT_COVERAGE_INVALID:${id}` };
-    this.storeArtifact(run, stage.id, stage.output, { members, verifier: { results }, globalIds: findingIds });
+    const confirmedIds = results.filter((item) => item.status === 'confirmed').map((item) => item.globalId);
+    const unresolved = results.filter((item) => item.status === 'unresolved').map((item) => item.globalId);
+    this.storeArtifact(run, stage.id, stage.output, { members, verifier: { results }, globalIds: findingIds, confirmedIds, dispositions: results });
+    if (unresolved.length > 0) return { ok: false, reason: `FANOUT_UNRESOLVED:${unresolved.join(',')}` };
     return { ok: true };
   }
 
@@ -526,15 +592,74 @@ export class WorkflowEngine {
     const stage = this.currentStage(run);
     if (run.cursor.stageId !== stageId || stage.kind !== 'approval') return { run, action: 'blocked', reason: `NOT_APPROVAL_STAGE:${stageId}` };
     this.persist(run, { type: 'REJECTED', runId: run.id, stageId, target: stage.target });
-    const producerIndex = run.stages.findIndex((entry) => entry.id === stage.id) - 2;
-    const producer = producerIndex >= 0 ? run.stages[producerIndex] : undefined;
+    const artifact = this.findArtifact(run, stage.target);
+    const producer = artifact === undefined ? undefined : run.stages.find((entry) => entry.id === artifact.stageId);
     if (producer !== undefined) {
-      run.cursor = { ...run.cursor, stageId: producer.id, step: 'enter', taskIndex: 0 };
-      run.status = 'running';
-      this.persist(run, { type: 'STEP', runId: run.id, stageId: producer.id, step: 'enter' });
-      return { run, action: 'awaiting-submit', prompt: `approval rejected; return to ${producer.id}` };
+      return this.returnToStage(run, producer.id, 'APPROVAL_REJECTED');
     }
     return this.block(run, 'APPROVAL_REJECTED');
+  }
+
+  private taskCheckDigests(run: ManagedRun, task: TaskPlanItem): Record<string, string> {
+    const digests: Record<string, string> = {};
+    const checks = this.checkOf(run, 'green', task.checkIds);
+    for (const check of checks) digests[check.id] = contentDigest(check);
+    return digests;
+  }
+
+  private taskInputFiles(run: ManagedRun, task: TaskPlanItem): string[] {
+    const files = new Set<string>();
+    for (const check of this.checkOf(run, 'green', task.checkIds)) {
+      for (const file of check.dispatchInputs) files.add(file);
+      for (const file of check.regression?.testInputs ?? []) files.add(file);
+    }
+    return [...files].sort();
+  }
+
+  private taskInputDigests(run: ManagedRun, task: TaskPlanItem): Record<string, string> {
+    const digests: Record<string, string> = {};
+    for (const file of this.taskInputFiles(run, task)) {
+      const full = path.join(run.root, file);
+      digests[file] = existsSync(full) ? contentDigest(readFileSync(full, 'utf8')) : 'MISSING';
+    }
+    return digests;
+  }
+
+  private manifestDigest(): string {
+    return contentDigest(readCheckDefinitions(this.agentDir));
+  }
+
+  private taskInputsChanged(binding: TaskBinding, current: Readonly<Record<string, string>>): boolean {
+    const keys = new Set([...Object.keys(binding.inputDigests), ...Object.keys(current)]);
+    for (const key of keys) if (binding.inputDigests[key] !== current[key]) return true;
+    return false;
+  }
+
+  private recordTaskBinding(run: ManagedRun, stageId: string, task: TaskPlanItem): void {
+    const binding: TaskBinding = {
+      taskId: task.id,
+      stageId,
+      checkDigests: this.taskCheckDigests(run, task),
+      inputDigests: this.taskInputDigests(run, task),
+      manifestDigest: this.manifestDigest(),
+    };
+    run.taskBindings = [...run.taskBindings.filter((entry) => entry.taskId !== task.id), binding];
+    this.persist(run, { type: 'TASK_BINDING', runId: run.id, taskId: task.id, checkDigests: binding.checkDigests, inputDigests: binding.inputDigests, manifestDigest: binding.manifestDigest });
+  }
+
+  private earliestRegression(run: ManagedRun, tasks: readonly TaskPlanItem[]): { taskId: string; index: number; reason: string } | undefined {
+    const currentManifest = this.manifestDigest();
+    let earliest: { taskId: string; index: number; reason: string } | undefined;
+    for (const binding of run.taskBindings) {
+      const task = tasks.find((entry) => entry.id === binding.taskId);
+      const index = tasks.findIndex((entry) => entry.id === binding.taskId);
+      if (task === undefined || index < 0) continue;
+      let reason: string | undefined;
+      if (binding.manifestDigest !== currentManifest || contentDigest(this.taskCheckDigests(run, task)) !== contentDigest(binding.checkDigests)) reason = `CHECK_MANIFEST_CHANGED:${task.id}`;
+      else if (this.taskInputsChanged(binding, this.taskInputDigests(run, task))) reason = `REGRESSION_INPUT_CHANGED:${task.id}`;
+      if (reason !== undefined && (earliest === undefined || index < earliest.index)) earliest = { taskId: task.id, index, reason };
+    }
+    return earliest;
   }
 
   private async serialTaskLoop(run: ManagedRun, stage: Extract<WorkflowStage, { kind: 'task-loop' }>): Promise<EngineResult> {
@@ -543,12 +668,10 @@ export class WorkflowEngine {
     if (stale !== undefined) return this.block(run, stale);
     let tasks: TaskPlanItem[];
     try { tasks = this.taskItems(run); } catch (error) { return this.block(run, error instanceof Error ? error.message : String(error)); }
-    const startIndex = run.cursor.taskIndex;
-    const resumeStep = run.cursor.step === 'green' ? 'green' : 'red';
-    let step: 'red' | 'green' = resumeStep;
-    for (let taskIndex = startIndex; taskIndex < tasks.length; taskIndex += 1) {
+    let taskIndex = run.cursor.taskIndex;
+    let step: 'red' | 'green' = run.cursor.step === 'green' ? 'green' : 'red';
+    while (taskIndex < tasks.length) {
       const task = tasks[taskIndex]!;
-      if (taskIndex > startIndex) step = 'red';
       if (step === 'red') {
         run.cursor = { ...run.cursor, stageId: stage.id, step: 'red', taskIndex };
         this.persist(run, { type: 'TASK_ENTER', runId: run.id, stageId: stage.id, taskId: task.id, round: run.cursor.round });
@@ -568,6 +691,20 @@ export class WorkflowEngine {
       if (!green.ok) return this.repairOrBlock(run, green.reason ?? 'GREEN_FAILED', 'green');
       const review = await this.runReview(run, stage.id, 'changeset', stage.reviewer ?? 'reviewer', { changeset: true, taskId: task.id });
       if (!review.ok) return this.repairOrBlock(run, review.reason ?? 'REVIEW_FAILED', 'green');
+      this.recordTaskBinding(run, stage.id, task);
+      const regression = this.earliestRegression(run, tasks);
+      if (regression !== undefined) {
+        run.taskBindings = run.taskBindings.filter((entry) => {
+          const index = tasks.findIndex((candidate) => candidate.id === entry.taskId);
+          return index < regression.index;
+        });
+        this.restoreTaskCursor(run, stage.id, regression.index, regression.reason);
+        taskIndex = regression.index;
+        step = 'red';
+        continue;
+      }
+      taskIndex += 1;
+      step = 'red';
     }
     this.nextStage(run);
     this.persist(run, { type: 'ADVANCE', runId: run.id, stageId: run.cursor.stageId });
@@ -578,7 +715,8 @@ export class WorkflowEngine {
     for (const approval of run.approvals) {
       const artifact = this.findArtifact(run, approval.target);
       if (artifact === undefined) return `APPROVAL_TARGET_MISSING:${approval.target}`;
-      if (artifact.digest !== approval.digest) return `APPROVAL_STALE:${approval.target}`;
+      const actual = contentDigest(artifact.content);
+      if (actual !== artifact.digest || artifact.digest !== approval.digest) return `APPROVAL_ARTIFACT_TAMPERED:${approval.target}`;
     }
     return undefined;
   }
@@ -650,16 +788,33 @@ export class WorkflowEngine {
           run.cursor = { ...run.cursor, step: 'review' };
           this.persist(run, { type: 'STEP', runId: run.id, stageId: stage.id, step: 'review' });
           const result = await this.runReview(run, stage.id, stage.target, stage.agent);
-          if (!result.ok) return this.repairOrBlock(run, result.reason ?? 'REVIEW_FAILED');
+          if (!result.ok) return this.handleReviewFailure(run, stage, stage.target, result.reason ?? 'REVIEW_FAILED');
           if (stage.output !== undefined && run.reviews.length > 0) {
             const last = run.reviews.at(-1)!;
-            try { this.storeArtifact(run, stage.id, stage.output, last.report); } catch (error) { return this.block(run, error instanceof Error ? error.message : String(error)); }
+            const targetArtifact = this.findArtifact(run, stage.target);
+            const reviewKind = targetArtifact?.type === 'document' ? 'document' : 'code';
+            try { this.storeArtifact(run, stage.id, stage.output, last.report, { reviewKind }); } catch (error) { return this.block(run, error instanceof Error ? error.message : String(error)); }
           }
           this.nextStage(run);
           this.persist(run, { type: 'ADVANCE', runId: run.id, stageId: run.cursor.stageId });
           continue;
         }
         if (stage.kind === 'complete') {
+          if (run.strategy === 'serial-sdd' && run.taskBindings.length > 0) {
+            const tasks = this.taskItems(run);
+            const regression = this.earliestRegression(run, tasks);
+            if (regression !== undefined) {
+              const taskLoop = run.stages.find((entry) => entry.kind === 'task-loop') as Extract<WorkflowStage, { kind: 'task-loop' }> | undefined;
+              if (taskLoop !== undefined) {
+                run.taskBindings = run.taskBindings.filter((entry) => {
+                  const index = tasks.findIndex((candidate) => candidate.id === entry.taskId);
+                  return index < regression.index;
+                });
+                this.restoreTaskCursor(run, taskLoop.id, regression.index, regression.reason);
+                return this.serialTaskLoop(run, taskLoop);
+              }
+            }
+          }
           const lockPath = path.join(this.runDir(run.id), 'finalize.lock');
           mkdirSync(this.runDir(run.id), { recursive: true, mode: 0o700 });
           let lockFd: number;
@@ -691,11 +846,12 @@ export class WorkflowEngine {
             if (staleApproval !== undefined) return this.repairOrBlock(run, staleApproval);
             const hasReview = run.stages.some((entry) => entry.kind === 'review');
             if (hasReview) {
-              if (run.strategy === 'readonly' && (run.delivery === 'report' || run.delivery === 'document')) {
+              if (run.strategy === 'readonly' && run.delivery === 'report') {
                 if (!run.reviews.some((entry) => entry.fresh)) return this.repairOrBlock(run, 'REVIEW_MISSING');
               } else {
                 if (!run.reviews.some((entry) => entry.report.verdict === 'pass' && entry.fresh)) return this.repairOrBlock(run, 'REVIEW_MISSING');
-                if (!run.reviews.some((entry) => entry.report.verdict === 'pass' && entry.fresh && entry.packageDigest === after.digest)) return this.repairOrBlock(run, 'FINAL_REVIEW_SNAPSHOT_DRIFT');
+                const changesetReview = run.stages.some((entry) => entry.kind === 'review' && entry.target === 'changeset');
+                if (changesetReview && !run.reviews.some((entry) => entry.report.verdict === 'pass' && entry.fresh && entry.packageDigest === after.digest)) return this.repairOrBlock(run, 'FINAL_REVIEW_SNAPSHOT_DRIFT');
               }
             }
             run.status = 'finalizing';
@@ -716,18 +872,39 @@ export class WorkflowEngine {
     }
   }
 
+  private structuredRetention(content: unknown): Set<string> {
+    const result = new Set<string>();
+    if (!isRecord(content)) return result;
+    if (Array.isArray(content.coverage)) for (const entry of content.coverage) if (typeof entry === 'string') result.add(entry);
+    if (Array.isArray(content.dispositions)) {
+      for (const entry of content.dispositions) if (isRecord(entry) && typeof entry.id === 'string') result.add(entry.id);
+    }
+    return result;
+  }
+
   async submit(run: ManagedRun, payload: { readonly phase?: string; readonly content?: unknown }): Promise<EngineResult> {
     const stage = this.currentStage(run);
     if (run.status === 'blocked' || run.status === 'completed') return { run, action: run.status === 'completed' ? 'completed' : 'blocked', ...(run.blockReason === undefined ? {} : { reason: run.blockReason }) };
     if (stage.kind === 'agent' && stage.agent === 'main') {
       try {
         const inputs = (stage.inputs ?? []).map((id) => this.findArtifact(run, id)).filter((entry): entry is ArtifactRecord => entry !== undefined);
+        const retained = this.structuredRetention(payload.content);
         for (const input of inputs) {
-          if (input.type !== 'findings' || !isRecord(input.content) || !Array.isArray(input.content.globalIds)) continue;
-          const serialized = JSON.stringify(payload.content ?? {});
-          for (const globalId of input.content.globalIds) {
-            if (typeof globalId === 'string' && !serialized.includes(globalId)) throw new Error(`FINDING_RETENTION_MISSING:${globalId}`);
+          if (input.type === 'findings' && isRecord(input.content)) {
+            const confirmed = Array.isArray(input.content.confirmedIds) ? input.content.confirmedIds : (Array.isArray(input.content.globalIds) ? input.content.globalIds : []);
+            for (const globalId of confirmed) {
+              if (typeof globalId === 'string' && !retained.has(globalId)) throw new Error(`FINDING_RETENTION_MISSING:${globalId}`);
+            }
           }
+          if (input.type === 'review' && isRecord(input.content) && Array.isArray(input.content.findings)) {
+            for (const finding of input.content.findings) {
+              if (isRecord(finding) && typeof finding.id === 'string' && !retained.has(finding.id)) throw new Error(`REVIEW_FINDING_RETENTION_MISSING:${finding.id}`);
+            }
+          }
+        }
+        const reviewInputs = inputs.filter((input) => input.type === 'review');
+        if (reviewInputs.length > 1) {
+          for (const input of reviewInputs) if (!retained.has(input.id)) throw new Error(`REVIEW_RECONCILIATION_MISSING:${input.id}`);
         }
         this.storeArtifact(run, stage.id, stage.output, payload.content);
       } catch (error) {

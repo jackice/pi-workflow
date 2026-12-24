@@ -2,7 +2,7 @@
 
 - Date: 2026-12-24
 - Stage: R4
-- Status: READY (delta review pending after R4 findings fixes)
+- Status: READY (R4 P1/P2 findings closure; delta re-review pending)
 - Commits: pi-workflow `c6d45fc0f6`; pi-subagents `36b68afc82`
 - Handoff: `review-handoff.md`
 
@@ -25,23 +25,26 @@
 
 ## Verification
 
-- pi-workflow full suite: 50/50 pass.
-- packed R4 Investigation Complex: 6/6 checks true (`packed-investigation-result.json`, fanout + main report + origin unchanged + 3 child runs).
+- pi-workflow full suite: 58/58 pass (includes T08 complex, T09 variants, T10 readonly).
+- packed R4 Investigation Complex: 7/7 checks true (`packed-investigation-result.json`, fanout + main report + origin unchanged + 3 child runs + readonly no workspace).
 - packed R4 Feature Complex: 7/7 checks true (`packed-complex-result.json`): spec/plan approvals with bytes/digests, managed runtime workspace, two-task serial SDD Red/Green/review, integration, 5 reviews, origin clean, worktree child writes.
+- packed R4 matrix: 9/9 cases pass (`probes/packed-matrix/result.json`): Feature/BugFix/Refactoring/Performance/Custom simple inline, Writing simple response + project-file, Review simple, Investigation simple.
 - typecheck: exit 0; build: exit 0.
 - pi-subagents full suite: 595/595 pass; tsc exit 0 (R4 workspace cwd fix 36b68afc82).
 
 ## Implemented in R4 findings closure delta
 
-- Engine: serial-sdd repair resume (red/green cursor), review agent roles carried to ReviewerPort, review output artifacts persisted, Main inputs included in prompt, report-type review FAIL recorded and delivered while code gates stay pass-required, artifact content digests + approval binding/reject, strict task plan schema/dependency validation, exact fanout results schema/coverage/budget/global IDs, retained confirmed finding IDs in report, prior task green revalidation at G5, document review not_applicable support.
-- Host: runtime AgentPort explicit access, reviewer role/target artifact bytes, `/workflow risk`, `/workflow target`, `/workflow reject`, approve displays target bytes/digest, managed runtime workspace open + workspaceRef for serial-sdd write delegation, inline write guard restricted to inline strategy, preauth risk ceiling separated from selected risk.
-- pi-subagents: delegated workspaceRef now sets child cwd to workspace canonical root.
-- Packed: Feature Complex two-task serial-SDD with real runtime workspace + child agent writes + approvals + 5 reviews completed; Investigation Complex fanout with 3 child runs completed.
-- Tests: 50/50 workflow tests; covered review FAIL delivery, document not_applicable, malformed artifacts, dependency errors, report retention, approval reject, fanout negatives, writing project-file, all 8 default variants (engine + deterministic ports), custom role/workflow.
+- Review/approval routing: spec/plan/document review failures return to their artifact producer, invalidate downstream artifacts/approvals/reviews, and never invoke writers before approvals; reject producer derived from artifact stageId/stage topology.
+- Review contract: required coverage array, finding id/evidenceRefs, target-derived document/code validation, coverage validation, dual-pass same-target snapshot/attempt checks, structured report coverage/disposition retention instead of substring matching.
+- Approval safety: approve/revalidate recompute content digest (post-approval mutation blocks APPROVAL_ARTIFACT_TAMPERED); reject/approved downstream invalidation.
+- Fanout/partial: unresolved verifier items mark partial non-complete and block; refuted items excluded from confirmed retention; structured retention required.
+- Regression binding: per-task check definition + input/test file digests + manifest snapshot; later-task changes to prior inputs invalidate and rerun Red/Green from earliest affected task.
+- Host gating: workspace opens only for compiled effectiveStrategy serial-sdd (readonly Investigation opens none; custom simple serial opens one), selected risk clamped to max(definition minimum, selected), below-minimum risk reaches complex instead of degraded.
+- Packed: 9-case matrix (Feature/BugFix/Refactoring/Performance/Custom simple inline, Writing response+project-file, Review simple, Investigation simple), Feature Complex 7/7, Investigation Complex 7/7 with readonly-no-workspace; environment metadata binds pi-subagents 36b68afc82 and current bundle hashes.
+- Tests: 58/58; added T08 `tests/e2e/complex.test.ts`, T09 `tests/e2e/variants.test.ts`, T10 `tests/e2e/readonly.test.ts`.
 
 ## Current R4 gaps (explicit non-claims)
 
-- Packed provider matrix for Bug Fix/Refactoring/Performance/Writing/Review and all risk variants is not yet built; packed evidence covers Feature Simple (R3), Feature Complex two-task serial SDD, Investigation Complex fanout.
-- Approval artifact mutation after approval is revalidated by digest but no dedicated negative test yet.
-- Host custom write-role and project-file target packed tests remain R5 coverage.
+- Packed matrix covers all default workflows Simple, plus Feature Complex and Investigation Complex; standard/complex packed for Bug Fix/Refactoring/Performance/Writing project-file and Review complex dual-pass remain engine/host-tested rather than separately packed.
 - Paid real model remains R6.
+- Independent delta review artifact still pending.

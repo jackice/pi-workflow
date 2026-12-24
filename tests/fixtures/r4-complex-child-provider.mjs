@@ -20,7 +20,11 @@ export async function register(runtime, manifest) {
     if (manifest.agent.id === 'architect') return fauxAssistantMessage(JSON.stringify({ summary: 'design', design: 'design body', acceptance: ['a'], risks: [] }));
     if (manifest.agent.id === 'planner') return fauxAssistantMessage(JSON.stringify({ tasks }));
     if (manifest.agent.id === 'design-reviewer' || manifest.agent.id === 'reviewer') {
-      return fauxAssistantMessage(JSON.stringify({ version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: digest }));
+      const changedRaw = /changedPaths=(.*?)\.(?: Return| targetArtifact)/u.exec(text)?.[1] ?? '';
+      const changed = changedRaw.split(',').map((item) => item.trim()).filter(Boolean);
+      const target = /Independently review ([^ ]+)/u.exec(text)?.[1]?.split('@')[0] ?? 'review';
+      const coverage = [...new Set([...changed, target, 'spec', 'plan'])];
+      return fauxAssistantMessage(JSON.stringify({ version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], coverage, reviewedPackageDigest: digest }));
     }
     if (manifest.agent.id === 'implementer') {
       if (calls === 1) {

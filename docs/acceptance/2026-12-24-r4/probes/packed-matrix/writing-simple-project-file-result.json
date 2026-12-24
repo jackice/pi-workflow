@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "case": "writing-simple-project-file",
+  "workflow": "writing",
+  "kind": "writing-project",
+  "target": "project-file",
+  "generatedAt": "2026-12-24T03:39:15.991Z",
+  "environment": {
+    "workflowBundleSha256": "615a6a6e9d16a50e723a009508d0566e936b2d1e1df10932264dc0ce979a6831",
+    "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
+    "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624",
+    "piBin": "pi"
+  },
+  "checks": {
+    "workflowToolCalled": true,
+    "nativeWriteCalled": true,
+    "runCompleted": true,
+    "artifactWritten": true
+  },
+  "allChecks": {
+    "workflowToolCalled": true,
+    "nativeWriteCalled": true,
+    "runCompleted": true,
+    "redEvidence": true,
+    "greenEvidence": true,
+    "integrationEvidence": true,
+    "reviewsRecorded": true,
+    "reportsRecorded": true,
+    "originClean": false,
+    "artifactWritten": true
+  },
+  "notifications": [
+    "next request will use writing (single-use)",
+    "{\"disposition\":\"handled\"}",
+    "target selection: project-file",
+    "{\"disposition\":\"handled\"}",
+    "{\"disposition\":\"started\"}"
+  ],
+  "stdoutTail": "olName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"02154616-fed2-4724-b1c9-e88d42939a89\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0,\\\"taskIndex\\\":0}}\"}],\"details\":{\"runId\":\"02154616-fed2-4724-b1c9-e88d42939a89\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":460,\"timestamp\":1798083555494},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2238,\"cacheWrite\":59,\"totalTokens\":2299,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798083553431,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+  "stderr": "",
+  "finalRun": {
+    "id": "02154616-fed2-4724-b1c9-e88d42939a89",
+    "status": "completed",
+    "strategy": "inline",
+    "worktree": false,
+    "checkCount": 3,
+    "reviews": 1,
+    "artifacts": [
+      "document"
+    ]
+  },
+  "allPassed": true
+}

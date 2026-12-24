@@ -9,6 +9,11 @@ import { parseWorkflowYaml } from '../../src/workflow/yaml.ts';
 import { validateWorkflowDefinition } from '../../src/workflow/schema.ts';
 import { readFileSync } from 'node:fs';
 
+
+function reviewCoverage(input: { target: string; changedPaths: readonly string[] }): string[] {
+  return [...new Set([...input.changedPaths, input.target.split('@')[0] ?? input.target])];
+}
+
 function fixture(options: { reviewer?: 'pass' | 'fail-once' | 'none'; checks?: boolean } = {}) {
   const root = mkdtempSync(path.join(tmpdir(), 'r3-simple-'));
   const project = path.join(root, 'project');
@@ -46,7 +51,7 @@ function fixture(options: { reviewer?: 'pass' | 'fail-once' | 'none'; checks?: b
       calls += 1;
       const fail = options.reviewer === 'fail-once' && calls === 1;
       return {
-        raw: { version: 1, verdict: fail ? 'fail' : 'pass', dimensions: { spec: fail ? 'fail' : 'pass', quality: fail ? 'fail' : 'pass' }, summary: fail ? 'needs repair' : 'ok', findings: fail ? [{ severity: 'high', message: 'broken calc' }] : [], reviewedPackageDigest: input.packageDigest },
+        raw: { version: 1, verdict: fail ? 'fail' : 'pass', dimensions: { spec: fail ? 'fail' : 'pass', quality: fail ? 'fail' : 'pass' }, summary: fail ? 'needs repair' : 'ok', findings: fail ? [{ id: 'f1', severity: 'high', message: 'broken calc', evidenceRefs: ['calc.js'] }] : [], coverage: reviewCoverage(input), reviewedPackageDigest: input.packageDigest },
         attempt: { runId: 'review-run', attemptId: `review-${calls}` },
         fresh: true,
       };
@@ -155,7 +160,7 @@ test('[T07/R3] host managed Simple flow: preauth G0, guarded writes, submit Red/
     deps: {
       reviewer: {
         async review(input) {
-          return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'review-run', attemptId: `review-${Date.now()}` }, fresh: true };
+          return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], coverage: reviewCoverage(input), reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'review-run', attemptId: `review-${Date.now()}` }, fresh: true };
         },
       },
     },
@@ -202,13 +207,13 @@ test('[T07] review digest mismatch, snapshot mutation during review and attempt 
     const reviewer: ReviewerPort = {
       async review(input) {
         if (mode === 'mismatch') {
-          return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: 'f'.repeat(64) }, attempt: { runId: 'r', attemptId: `a-${++sameAttempt}` }, fresh: true };
+          return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], coverage: reviewCoverage(input), reviewedPackageDigest: 'f'.repeat(64) }, attempt: { runId: 'r', attemptId: `a-${++sameAttempt}` }, fresh: true };
         }
         if (mode === 'mutate') {
           writeFileSync(path.join(base.project, 'calc.js'), 'export function add(a, b) { return a + b; }\n// mutated during review\n');
-          return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `a-${++sameAttempt}` }, fresh: true };
+          return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], coverage: reviewCoverage(input), reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `a-${++sameAttempt}` }, fresh: true };
         }
-        return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: 'same-attempt' }, fresh: true };
+        return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], coverage: reviewCoverage(input), reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: 'same-attempt' }, fresh: true };
       },
     };
     const engine = new WorkflowEngine({ agentDir: base.agentDir, reviewer });
@@ -229,7 +234,7 @@ test('[T07] review digest mismatch, snapshot mutation during review and attempt 
       async review(input) {
         calls += 1;
         writeFileSync(path.join(mutation.project, 'calc.js'), 'export function add(a, b) { return a + b; }\n// drift\n');
-        return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `m-${calls}` }, fresh: true };
+        return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], coverage: reviewCoverage(input), reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `m-${calls}` }, fresh: true };
       },
     };
     const engine = new WorkflowEngine({ agentDir: mutation.agentDir, reviewer });
@@ -249,7 +254,7 @@ test('[T07] review digest mismatch, snapshot mutation during review and attempt 
     const reviewer: ReviewerPort = {
       async review(input) {
         calls += 1;
-        return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: 'same-attempt' }, fresh: true };
+        return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], coverage: reviewCoverage(input), reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: 'same-attempt' }, fresh: true };
       },
     };
     const engine = new WorkflowEngine({ agentDir: reuse.agentDir, reviewer });
@@ -266,7 +271,7 @@ test('[T07] review digest mismatch, snapshot mutation during review and attempt 
 
 test('[T04/R3] Plan and off block workflow submit during active managed run', async () => {
   const { makeTestHost } = await import('./host-helpers.ts');
-  const h = makeTestHost({ deps: { reviewer: { async review(input) { return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `p-${Date.now()}` }, fresh: true }; } } } });
+  const h = makeTestHost({ deps: { reviewer: { async review(input) { return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], coverage: reviewCoverage(input), reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `p-${Date.now()}` }, fresh: true }; } } } });
   try {
     const project = h.project; const agentDir = h.agentDir;
     const git = (...args: string[]) => execFileSync('git', ['-C', project, ...args], { encoding: 'utf8' });
@@ -301,7 +306,7 @@ test('[T07/R3] variant budget maxRepairRounds and finalize lease contention bloc
     const definition = baseDefinition.execution === 'managed' && baseDefinition.variants.simple !== undefined
       ? { ...baseDefinition, variants: { ...baseDefinition.variants, simple: { ...baseDefinition.variants.simple, budget: { maxDelegations: 16, maxRepairRounds: 0, maxParallel: 1 } } } }
       : baseDefinition;
-    const engine = new WorkflowEngine({ agentDir: budgeted.agentDir, reviewer: { async review(input) { return { raw: { version: 1, verdict: 'fail', dimensions: { spec: 'fail', quality: 'fail' }, summary: 'fail', findings: [{ severity: 'high', message: 'nope' }], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `b-${Date.now()}` }, fresh: true }; } } });
+    const engine = new WorkflowEngine({ agentDir: budgeted.agentDir, reviewer: { async review(input) { return { raw: { version: 1, verdict: 'fail', dimensions: { spec: 'fail', quality: 'fail' }, summary: 'fail', findings: [{ id: 'f1', severity: 'high', message: 'nope', evidenceRefs: [] }], coverage: reviewCoverage(input), reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `b-${Date.now()}` }, fresh: true }; } } });
     const run = engine.create({ sessionId: 's1', goal: 'fix', loaded: { id: 'feature', definition: definition as never }, risk: 'simple', root: budgeted.project, allowedPaths: ['calc.js', 'test/**'] });
     assert.equal(run.maxRepairs, 0);
     await engine.advance(run);
@@ -315,7 +320,7 @@ test('[T07/R3] variant budget maxRepairRounds and finalize lease contention bloc
 
   const locked = fixture();
   try {
-    const engine = new WorkflowEngine({ agentDir: locked.agentDir, reviewer: { async review(input) { return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `l-${Date.now()}` }, fresh: true }; } } });
+    const engine = new WorkflowEngine({ agentDir: locked.agentDir, reviewer: { async review(input) { return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], coverage: reviewCoverage(input), reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `l-${Date.now()}` }, fresh: true }; } } });
     const run = engine.create({ sessionId: 's1', goal: 'fix', loaded: { id: 'feature', definition: locked.definition as never }, risk: 'simple', root: locked.project, allowedPaths: ['calc.js', 'test/**'] });
     await engine.advance(run);
     await engine.submit(run, { content: { goal: 'fix', acceptance: ['a'], scopeProposal: ['calc.js'] } });
@@ -337,7 +342,7 @@ test('[R3] G5 snapshot mutation after final review and rejected-attempt reuse ar
     const reviewer: ReviewerPort = {
       async review(input) {
         calls += 1;
-        const result = { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `g5-${calls}` }, fresh: true };
+        const result = { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], coverage: reviewCoverage(input), reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `g5-${calls}` }, fresh: true };
         if (calls === 2) writeFileSync(path.join(f.project, 'calc.js'), 'export function add(a, b) { return a + b; }\n// mutated after review\n');
         return result;
       },
@@ -363,9 +368,9 @@ test('[R3] G5 snapshot mutation after final review and rejected-attempt reuse ar
         calls += 1;
         if (firstMismatch) {
           firstMismatch = false;
-          return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: 'f'.repeat(64) }, attempt: { runId: 'r', attemptId: 'reject-1' }, fresh: true };
+          return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], coverage: reviewCoverage(input), reviewedPackageDigest: 'f'.repeat(64) }, attempt: { runId: 'r', attemptId: 'reject-1' }, fresh: true };
         }
-        return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: 'reject-1' }, fresh: true };
+        return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], coverage: reviewCoverage(input), reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: 'reject-1' }, fresh: true };
       },
     };
     const engine = new WorkflowEngine({ agentDir: reuse.agentDir, reviewer });

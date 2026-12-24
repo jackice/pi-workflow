@@ -13,7 +13,7 @@ export default async function r4PackedDriver(pi) {
   });
   faux.setResponses([
     fauxAssistantMessage([fauxToolCall('workflow', { action: 'submit' })], { stopReason: 'toolUse' }),
-    fauxAssistantMessage([fauxToolCall('workflow', { action: 'submit', content: { body: 'investigation report m0:f1 m1:f1', coverage: ['README.md'], evidenceRefs: ['README.md'] } })], { stopReason: 'toolUse' }),
+    fauxAssistantMessage([fauxToolCall('workflow', { action: 'submit', content: { body: 'investigation report m0:f1 m1:f1', coverage: ['README.md', 'm0:f1', 'm1:f1'], evidenceRefs: ['README.md'] } })], { stopReason: 'toolUse' }),
     fauxAssistantMessage('R4_DONE'),
   ]);
   pi.on('tool_call', (event) => { result.calls.push({ toolName: event?.toolName }); log('tool_call', { toolName: event?.toolName }); maybe(); return undefined; });

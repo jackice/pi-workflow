@@ -1,0 +1,476 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-24T03:39:20.168Z",
+  "environment": {
+    "workflowBundleSha256": "615a6a6e9d16a50e723a009508d0566e936b2d1e1df10932264dc0ce979a6831",
+    "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
+    "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624"
+  },
+  "cases": [
+    {
+      "version": 1,
+      "case": "feature-simple",
+      "workflow": "feature",
+      "kind": "code",
+      "target": null,
+      "generatedAt": "2026-12-24T03:39:00.081Z",
+      "environment": {
+        "workflowBundleSha256": "615a6a6e9d16a50e723a009508d0566e936b2d1e1df10932264dc0ce979a6831",
+        "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
+        "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624",
+        "piBin": "pi"
+      },
+      "checks": {
+        "workflowToolCalled": true,
+        "nativeWriteCalled": true,
+        "runCompleted": true,
+        "reviewsRecorded": true
+      },
+      "allChecks": {
+        "workflowToolCalled": true,
+        "nativeWriteCalled": true,
+        "runCompleted": true,
+        "redEvidence": true,
+        "greenEvidence": true,
+        "integrationEvidence": true,
+        "reviewsRecorded": true,
+        "reportsRecorded": false,
+        "originClean": false,
+        "artifactWritten": false
+      },
+      "notifications": [
+        "next request will use feature (single-use)",
+        "{\"disposition\":\"handled\"}",
+        "{\"disposition\":\"started\"}"
+      ],
+      "stdoutTail": "olName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"4ef24276-e3de-4497-a788-64f706faacad\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0,\\\"taskIndex\\\":0}}\"}],\"details\":{\"runId\":\"4ef24276-e3de-4497-a788-64f706faacad\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":731,\"timestamp\":1798083539579},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2205,\"cacheWrite\":60,\"totalTokens\":2267,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798083537519,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+      "stderr": "",
+      "finalRun": {
+        "id": "4ef24276-e3de-4497-a788-64f706faacad",
+        "status": "completed",
+        "strategy": "inline",
+        "worktree": false,
+        "checkCount": 3,
+        "reviews": 2,
+        "artifacts": [
+          "requirements"
+        ]
+      },
+      "allPassed": true
+    },
+    {
+      "version": 1,
+      "case": "bug-fix-simple",
+      "workflow": "bug-fix",
+      "kind": "code",
+      "target": null,
+      "generatedAt": "2026-12-24T03:39:02.750Z",
+      "environment": {
+        "workflowBundleSha256": "615a6a6e9d16a50e723a009508d0566e936b2d1e1df10932264dc0ce979a6831",
+        "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
+        "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624",
+        "piBin": "pi"
+      },
+      "checks": {
+        "workflowToolCalled": true,
+        "nativeWriteCalled": true,
+        "runCompleted": true,
+        "reviewsRecorded": true
+      },
+      "allChecks": {
+        "workflowToolCalled": true,
+        "nativeWriteCalled": true,
+        "runCompleted": true,
+        "redEvidence": true,
+        "greenEvidence": true,
+        "integrationEvidence": true,
+        "reviewsRecorded": true,
+        "reportsRecorded": false,
+        "originClean": false,
+        "artifactWritten": false
+      },
+      "notifications": [
+        "next request will use bug-fix (single-use)",
+        "{\"disposition\":\"handled\"}",
+        "{\"disposition\":\"started\"}"
+      ],
+      "stdoutTail": "olName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"3c7a65f2-b0a3-475a-87c0-31614509bb58\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0,\\\"taskIndex\\\":0}}\"}],\"details\":{\"runId\":\"3c7a65f2-b0a3-475a-87c0-31614509bb58\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":757,\"timestamp\":1798083542316},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2207,\"cacheWrite\":60,\"totalTokens\":2269,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798083540294,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+      "stderr": "",
+      "finalRun": {
+        "id": "3c7a65f2-b0a3-475a-87c0-31614509bb58",
+        "status": "completed",
+        "strategy": "inline",
+        "worktree": false,
+        "checkCount": 3,
+        "reviews": 2,
+        "artifacts": [
+          "requirements"
+        ]
+      },
+      "allPassed": true
+    },
+    {
+      "version": 1,
+      "case": "refactoring-simple",
+      "workflow": "refactoring",
+      "kind": "code",
+      "target": null,
+      "generatedAt": "2026-12-24T03:39:05.511Z",
+      "environment": {
+        "workflowBundleSha256": "615a6a6e9d16a50e723a009508d0566e936b2d1e1df10932264dc0ce979a6831",
+        "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
+        "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624",
+        "piBin": "pi"
+      },
+      "checks": {
+        "workflowToolCalled": true,
+        "nativeWriteCalled": true,
+        "runCompleted": true,
+        "reviewsRecorded": true
+      },
+      "allChecks": {
+        "workflowToolCalled": true,
+        "nativeWriteCalled": true,
+        "runCompleted": true,
+        "redEvidence": true,
+        "greenEvidence": true,
+        "integrationEvidence": true,
+        "reviewsRecorded": true,
+        "reportsRecorded": false,
+        "originClean": false,
+        "artifactWritten": false
+      },
+      "notifications": [
+        "next request will use refactoring (single-use)",
+        "{\"disposition\":\"handled\"}",
+        "{\"disposition\":\"started\"}"
+      ],
+      "stdoutTail": "olName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"3da4b215-e511-4099-b1ab-3ba35cd2dfd0\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0,\\\"taskIndex\\\":0}}\"}],\"details\":{\"runId\":\"3da4b215-e511-4099-b1ab-3ba35cd2dfd0\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":767,\"timestamp\":1798083544996},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2210,\"cacheWrite\":60,\"totalTokens\":2272,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798083542952,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+      "stderr": "",
+      "finalRun": {
+        "id": "3da4b215-e511-4099-b1ab-3ba35cd2dfd0",
+        "status": "completed",
+        "strategy": "inline",
+        "worktree": false,
+        "checkCount": 3,
+        "reviews": 2,
+        "artifacts": [
+          "requirements"
+        ]
+      },
+      "allPassed": true
+    },
+    {
+      "version": 1,
+      "case": "performance-simple",
+      "workflow": "performance",
+      "kind": "code",
+      "target": null,
+      "generatedAt": "2026-12-24T03:39:08.255Z",
+      "environment": {
+        "workflowBundleSha256": "615a6a6e9d16a50e723a009508d0566e936b2d1e1df10932264dc0ce979a6831",
+        "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
+        "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624",
+        "piBin": "pi"
+      },
+      "checks": {
+        "workflowToolCalled": true,
+        "nativeWriteCalled": true,
+        "runCompleted": true,
+        "reviewsRecorded": true
+      },
+      "allChecks": {
+        "workflowToolCalled": true,
+        "nativeWriteCalled": true,
+        "runCompleted": true,
+        "redEvidence": true,
+        "greenEvidence": true,
+        "integrationEvidence": true,
+        "reviewsRecorded": true,
+        "reportsRecorded": false,
+        "originClean": false,
+        "artifactWritten": false
+      },
+      "notifications": [
+        "next request will use performance (single-use)",
+        "{\"disposition\":\"handled\"}",
+        "{\"disposition\":\"started\"}"
+      ],
+      "stdoutTail": "olName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"4ef958c6-3c3b-4fc2-911a-d19493f20e5f\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0,\\\"taskIndex\\\":0}}\"}],\"details\":{\"runId\":\"4ef958c6-3c3b-4fc2-911a-d19493f20e5f\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":748,\"timestamp\":1798083547769},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2211,\"cacheWrite\":59,\"totalTokens\":2272,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798083545705,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+      "stderr": "",
+      "finalRun": {
+        "id": "4ef958c6-3c3b-4fc2-911a-d19493f20e5f",
+        "status": "completed",
+        "strategy": "inline",
+        "worktree": false,
+        "checkCount": 3,
+        "reviews": 2,
+        "artifacts": [
+          "requirements"
+        ]
+      },
+      "allPassed": true
+    },
+    {
+      "version": 1,
+      "case": "custom-simple",
+      "workflow": "custom-simple",
+      "kind": "code",
+      "target": null,
+      "generatedAt": "2026-12-24T03:39:10.994Z",
+      "environment": {
+        "workflowBundleSha256": "615a6a6e9d16a50e723a009508d0566e936b2d1e1df10932264dc0ce979a6831",
+        "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
+        "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624",
+        "piBin": "pi"
+      },
+      "checks": {
+        "workflowToolCalled": true,
+        "nativeWriteCalled": true,
+        "runCompleted": true,
+        "reviewsRecorded": true
+      },
+      "allChecks": {
+        "workflowToolCalled": true,
+        "nativeWriteCalled": true,
+        "runCompleted": true,
+        "redEvidence": true,
+        "greenEvidence": true,
+        "integrationEvidence": true,
+        "reviewsRecorded": true,
+        "reportsRecorded": false,
+        "originClean": false,
+        "artifactWritten": false
+      },
+      "notifications": [
+        "next request will use custom-simple (single-use)",
+        "{\"disposition\":\"handled\"}",
+        "{\"disposition\":\"started\"}"
+      ],
+      "stdoutTail": "olName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"b5bad0d8-b250-4689-8ed1-bf6adaff935e\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0,\\\"taskIndex\\\":0}}\"}],\"details\":{\"runId\":\"b5bad0d8-b250-4689-8ed1-bf6adaff935e\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":742,\"timestamp\":1798083550493},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2207,\"cacheWrite\":59,\"totalTokens\":2268,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798083548432,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+      "stderr": "",
+      "finalRun": {
+        "id": "b5bad0d8-b250-4689-8ed1-bf6adaff935e",
+        "status": "completed",
+        "strategy": "inline",
+        "worktree": false,
+        "checkCount": 3,
+        "reviews": 2,
+        "artifacts": [
+          "requirements"
+        ]
+      },
+      "allPassed": true
+    },
+    {
+      "version": 1,
+      "case": "writing-simple-response",
+      "workflow": "writing",
+      "kind": "writing-response",
+      "target": "response",
+      "generatedAt": "2026-12-24T03:39:13.251Z",
+      "environment": {
+        "workflowBundleSha256": "615a6a6e9d16a50e723a009508d0566e936b2d1e1df10932264dc0ce979a6831",
+        "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
+        "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624",
+        "piBin": "pi"
+      },
+      "checks": {
+        "workflowToolCalled": true,
+        "runCompleted": true,
+        "originClean": true
+      },
+      "allChecks": {
+        "workflowToolCalled": true,
+        "nativeWriteCalled": false,
+        "runCompleted": true,
+        "redEvidence": false,
+        "greenEvidence": false,
+        "integrationEvidence": false,
+        "reviewsRecorded": false,
+        "reportsRecorded": true,
+        "originClean": true,
+        "artifactWritten": false
+      },
+      "notifications": [
+        "next request will use writing (single-use)",
+        "{\"disposition\":\"handled\"}",
+        "target selection: response",
+        "{\"disposition\":\"handled\"}",
+        "{\"disposition\":\"started\"}"
+      ],
+      "stdoutTail": "oolName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"6e706663-1d74-42af-bbeb-a116deef1d43\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0,\\\"taskIndex\\\":0}}\"}],\"details\":{\"runId\":\"6e706663-1d74-42af-bbeb-a116deef1d43\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":79,\"timestamp\":1798083552774},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":1896,\"cacheWrite\":78,\"totalTokens\":1976,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798083551215,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+      "stderr": "",
+      "finalRun": {
+        "id": "6e706663-1d74-42af-bbeb-a116deef1d43",
+        "status": "completed",
+        "strategy": "readonly",
+        "worktree": false,
+        "checkCount": 0,
+        "reviews": 0,
+        "artifacts": [
+          "document"
+        ]
+      },
+      "allPassed": true
+    },
+    {
+      "version": 1,
+      "case": "writing-simple-project-file",
+      "workflow": "writing",
+      "kind": "writing-project",
+      "target": "project-file",
+      "generatedAt": "2026-12-24T03:39:15.991Z",
+      "environment": {
+        "workflowBundleSha256": "615a6a6e9d16a50e723a009508d0566e936b2d1e1df10932264dc0ce979a6831",
+        "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
+        "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624",
+        "piBin": "pi"
+      },
+      "checks": {
+        "workflowToolCalled": true,
+        "nativeWriteCalled": true,
+        "runCompleted": true,
+        "artifactWritten": true
+      },
+      "allChecks": {
+        "workflowToolCalled": true,
+        "nativeWriteCalled": true,
+        "runCompleted": true,
+        "redEvidence": true,
+        "greenEvidence": true,
+        "integrationEvidence": true,
+        "reviewsRecorded": true,
+        "reportsRecorded": true,
+        "originClean": false,
+        "artifactWritten": true
+      },
+      "notifications": [
+        "next request will use writing (single-use)",
+        "{\"disposition\":\"handled\"}",
+        "target selection: project-file",
+        "{\"disposition\":\"handled\"}",
+        "{\"disposition\":\"started\"}"
+      ],
+      "stdoutTail": "olName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"02154616-fed2-4724-b1c9-e88d42939a89\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0,\\\"taskIndex\\\":0}}\"}],\"details\":{\"runId\":\"02154616-fed2-4724-b1c9-e88d42939a89\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":460,\"timestamp\":1798083555494},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2238,\"cacheWrite\":59,\"totalTokens\":2299,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798083553431,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+      "stderr": "",
+      "finalRun": {
+        "id": "02154616-fed2-4724-b1c9-e88d42939a89",
+        "status": "completed",
+        "strategy": "inline",
+        "worktree": false,
+        "checkCount": 3,
+        "reviews": 1,
+        "artifacts": [
+          "document"
+        ]
+      },
+      "allPassed": true
+    },
+    {
+      "version": 1,
+      "case": "review-simple",
+      "workflow": "review",
+      "kind": "review",
+      "target": null,
+      "generatedAt": "2026-12-24T03:39:18.239Z",
+      "environment": {
+        "workflowBundleSha256": "615a6a6e9d16a50e723a009508d0566e936b2d1e1df10932264dc0ce979a6831",
+        "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
+        "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624",
+        "piBin": "pi"
+      },
+      "checks": {
+        "workflowToolCalled": true,
+        "runCompleted": true,
+        "reviewsRecorded": true,
+        "reportsRecorded": true,
+        "originClean": true
+      },
+      "allChecks": {
+        "workflowToolCalled": true,
+        "nativeWriteCalled": false,
+        "runCompleted": true,
+        "redEvidence": false,
+        "greenEvidence": false,
+        "integrationEvidence": false,
+        "reviewsRecorded": true,
+        "reportsRecorded": true,
+        "originClean": true,
+        "artifactWritten": false
+      },
+      "notifications": [
+        "next request will use review (single-use)",
+        "{\"disposition\":\"handled\"}",
+        "{\"disposition\":\"started\"}"
+      ],
+      "stdoutTail": "oolName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"4a6c277e-e1a2-4451-bad0-c01f84148888\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0,\\\"taskIndex\\\":0}}\"}],\"details\":{\"runId\":\"4a6c277e-e1a2-4451-bad0-c01f84148888\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":74,\"timestamp\":1798083557785},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2030,\"cacheWrite\":75,\"totalTokens\":2107,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798083556211,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+      "stderr": "",
+      "finalRun": {
+        "id": "4a6c277e-e1a2-4451-bad0-c01f84148888",
+        "status": "completed",
+        "strategy": "readonly",
+        "worktree": false,
+        "checkCount": 0,
+        "reviews": 1,
+        "artifacts": [
+          "review",
+          "report"
+        ]
+      },
+      "allPassed": true
+    },
+    {
+      "version": 1,
+      "case": "investigation-simple",
+      "workflow": "investigation",
+      "kind": "investigation",
+      "target": null,
+      "generatedAt": "2026-12-24T03:39:20.152Z",
+      "environment": {
+        "workflowBundleSha256": "615a6a6e9d16a50e723a009508d0566e936b2d1e1df10932264dc0ce979a6831",
+        "subagentsCommit": "36b68afc820fe2e10d28b7f8a7f0cef4deccce4d",
+        "subagentsBundleSha256": "8e2e98afb2533f9720eaef7e41285227d0b5bf9f4f2f6d78a34b9446ea79f624",
+        "piBin": "pi"
+      },
+      "checks": {
+        "workflowToolCalled": true,
+        "runCompleted": true,
+        "reportsRecorded": true,
+        "originClean": true
+      },
+      "allChecks": {
+        "workflowToolCalled": true,
+        "nativeWriteCalled": false,
+        "runCompleted": true,
+        "redEvidence": false,
+        "greenEvidence": false,
+        "integrationEvidence": false,
+        "reviewsRecorded": false,
+        "reportsRecorded": true,
+        "originClean": true,
+        "artifactWritten": false
+      },
+      "notifications": [
+        "next request will use investigation (single-use)",
+        "{\"disposition\":\"handled\"}",
+        "{\"disposition\":\"started\"}"
+      ],
+      "stdoutTail": "oolName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"56f832e3-0c76-475b-8648-b43c52ab1002\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0,\\\"taskIndex\\\":0}}\"}],\"details\":{\"runId\":\"56f832e3-0c76-475b-8648-b43c52ab1002\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":72,\"timestamp\":1798083559684},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":1898,\"cacheWrite\":79,\"totalTokens\":1979,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798083558414,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+      "stderr": "",
+      "finalRun": {
+        "id": "56f832e3-0c76-475b-8648-b43c52ab1002",
+        "status": "completed",
+        "strategy": "readonly",
+        "worktree": false,
+        "checkCount": 0,
+        "reviews": 0,
+        "artifacts": [
+          "report"
+        ]
+      },
+      "allPassed": true
+    }
+  ],
+  "allPassed": true
+}

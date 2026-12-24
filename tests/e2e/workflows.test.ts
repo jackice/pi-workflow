@@ -42,12 +42,17 @@ function tapScript(id: string, caseName: string, ok: boolean): string {
   return `import { mkdirSync, writeFileSync } from 'node:fs';\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/${id}.tap', 'TAP version 13\\n' + (${ok ? 'true' : 'false'} ? 'ok 1 - ${caseName}' : 'not ok 1 - ${caseName}\\n# ${caseName} broken') + '\\n1..1\\n');\nprocess.exit(${ok ? '0' : '1'});\n`;
 }
 
+
+function reviewCoverage(input: { target: string; changedPaths: readonly string[] }): string[] {
+  return [...new Set([...input.changedPaths, input.target.split('@')[0] ?? input.target])];
+}
+
 function passReviewer(): ReviewerPort {
   let calls = 0;
   return {
     async review(input) {
       calls += 1;
-      return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'review-run', attemptId: `review-${calls}` }, fresh: true };
+      return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], coverage: reviewCoverage(input), reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'review-run', attemptId: `review-${calls}` }, fresh: true };
     },
   };
 }
@@ -83,7 +88,22 @@ async function drive(engine: WorkflowEngine, run: ManagedRun, contentFor: (stage
 function mainContent(stage: any, _run: ManagedRun, planTasks?: unknown): unknown {
   if (stage.output.type === 'requirements') return { goal: 'goal', acceptance: ['acceptance'], scopeProposal: ['README.md'] };
   if (stage.output.type === 'plan') return { tasks: planTasks ?? [{ id: 't1', title: 'task 1', brief: 'do task 1', dependencies: [], ownedPaths: [], acceptance: ['a'], checkIds: ['task1'] }] };
-  if (stage.output.type === 'report') return { body: 'report body m0:f1 m1:f1', coverage: ['covered'], evidenceRefs: [] };
+  if (stage.output.type === 'report') {
+    const ids = _run.artifacts.flatMap((artifact) => {
+      if (artifact.type === 'findings' && artifact.content !== null && typeof artifact.content === 'object') {
+        const content = artifact.content as { confirmedIds?: unknown; globalIds?: unknown };
+        const values = Array.isArray(content.confirmedIds) ? content.confirmedIds : (Array.isArray(content.globalIds) ? content.globalIds : []);
+        return values.filter((value): value is string => typeof value === 'string');
+      }
+      if (artifact.type === 'review' && artifact.content !== null && typeof artifact.content === 'object') {
+        const content = artifact.content as { findings?: unknown };
+        const findingIds = Array.isArray(content.findings) ? content.findings.flatMap((item) => item !== null && typeof item === 'object' && typeof (item as { id?: unknown }).id === 'string' ? [(item as { id: string }).id] : []) : [];
+        return [artifact.id, ...findingIds];
+      }
+      return [];
+    });
+    return { body: 'report body m0:f1 m1:f1', coverage: ['covered', ...ids], evidenceRefs: [] };
+  }
   if (stage.output.type === 'document') return { body: 'document body', coverage: [], evidenceRefs: [] };
   return {};
 }
@@ -153,7 +173,7 @@ test('[R4] Investigation simple/standard/fanout Complex and Review dual-pass rea
           return { content: { results: ids.map((globalId) => ({ globalId, status: 'confirmed' })) } };
         }
         if (input.output.type === 'findings') return { content: { findings: [{ id: 'f1', severity: 'low', message: 'finding' }] } };
-        if (input.stageId === 'synthesize') return { content: { body: 'investigation body m0:f1 m1:f1', coverage: ['scope'], evidenceRefs: ['README.md'] } };
+        if (input.stageId === 'synthesize') return { content: { body: 'investigation body m0:f1 m1:f1', coverage: ['scope', 'm0:f1', 'm1:f1'], evidenceRefs: ['README.md'] } };
         if (input.output.type === 'report') return { content: { body: 'investigation body', coverage: ['scope'], evidenceRefs: ['README.md'] } };
         return { content: { body: 'ok' } };
       },
@@ -367,7 +387,7 @@ test('[R4] review FAIL report delivers truthfully, document not_applicable accep
   try {
     const failReviewer: ReviewerPort = {
       async review(input) {
-        return { raw: { version: 1, verdict: 'fail', dimensions: { spec: 'fail', quality: 'fail' }, summary: 'fail', findings: [{ severity: 'high', message: 'bad' }], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `fail-${Date.now()}-${Math.random()}` }, fresh: true };
+        return { raw: { version: 1, verdict: 'fail', dimensions: { spec: 'fail', quality: 'fail' }, summary: 'fail', findings: [{ id: 'f1', severity: 'high', message: 'bad', evidenceRefs: [] }], coverage: reviewCoverage(input), reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `fail-${Date.now()}-${Math.random()}` }, fresh: true };
       },
     };
     const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: failReviewer, agentPort: { async run() { return { content: { body: 'primary', coverage: [], evidenceRefs: [] } }; } } });
@@ -378,7 +398,7 @@ test('[R4] review FAIL report delivers truthfully, document not_applicable accep
 
     const docReviewer: ReviewerPort = {
       async review(input) {
-        return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'not_applicable' }, summary: 'doc ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'd', attemptId: `doc-${Date.now()}-${Math.random()}` }, fresh: true };
+        return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'not_applicable' }, summary: 'doc ok', findings: [], coverage: reviewCoverage(input), reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'd', attemptId: `doc-${Date.now()}-${Math.random()}` }, fresh: true };
       },
     };
     const docEngine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: docReviewer, agentPort: { async run() { return { content: { body: 'draft', coverage: [], evidenceRefs: [] } }; } } });

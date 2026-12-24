@@ -8,7 +8,10 @@ export async function register(runtime, manifest) {
   faux.setResponses([(context) => {
     const serialized = JSON.stringify(context ?? {});
     const digest = /packageDigest=([0-9a-f]{64})/u.exec(serialized)?.[1] ?? '0'.repeat(64);
-    const report = JSON.stringify({ version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'independent review passed', findings: [], reviewedPackageDigest: digest });
+    const changed = /changedPaths=(.*?)\.(?: Return| targetArtifact)/u.exec(serialized)?.[1]?.split(',').map((item) => item.trim()).filter(Boolean) ?? [];
+    const target = /Independently review ([^ ]+)/u.exec(serialized)?.[1]?.split('@')[0] ?? 'review';
+    const coverage = [...new Set([...changed, target])];
+    const report = JSON.stringify({ version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'independent review passed', findings: [], coverage, reviewedPackageDigest: digest });
     if (log) appendFileSync(log, `${JSON.stringify({ event: 'response', hasPrompt: serialized.includes('Independently review'), digest })}\n`);
     return fauxAssistantMessage(report);
   }]);
