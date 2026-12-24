@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { WorkflowEngine, type AgentPort, type ManagedRun, type ReviewerPort } from '../../src/workflow/engine.ts';
@@ -157,4 +157,48 @@ test('[T09] host gates workspace by compiled strategy, clamps below-minimum risk
     assert.match(String(injected?.systemPrompt), /Workflow: custom-min-complex/u);
     assert.doesNotMatch(String(injected?.systemPrompt), /degraded/u);
   } finally { rmSync(path.dirname(minComplex.agentDir), { recursive: true, force: true }); }
+});
+
+test('[T09] host persists opening intent and records cleanup_pending when run creation fails after workspace open', async () => {
+  const h = await import('./host-helpers.ts');
+  const openStates: string[] = [];
+  const host = h.makeTestHost({
+    settings: { preauthorizedScopes: [] },
+    deps: {
+      workspacePort: {
+        async open(_root, baseOid) {
+          const dir = path.join(host.agentDir, 'workflows', 'v3', 'workspace-intents');
+          const files = existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith('.json')) : [];
+          if (files.length > 0) openStates.push(JSON.parse(readFileSync(path.join(dir, files[0]!), 'utf8')).state);
+          return { path: host.project, baseOid, workspaceRef: { workspaceId: 'ws-fail', generation: 1 } };
+        },
+      },
+    },
+  });
+  try {
+    const project = host.project; const agentDir = host.agentDir;
+    const git = (...args: string[]) => execFileSync('git', ['-C', project, ...args], { encoding: 'utf8' });
+    git('init', '-q'); git('config', 'user.email', 't09@example.test'); git('config', 'user.name', 'T09');
+    writeFileSync(path.join(project, 'README.md'), 't09\n');
+    git('add', '.'); git('commit', '-q', '-m', 'fixture');
+    writeFileSync(path.join(agentDir, 'workflows', 'settings.json'), JSON.stringify({ preauthorizedScopes: [{ root: project, allowedPaths: ['README.md', 'test/**'], maxRisk: 'simple' }] }, null, 2));
+    const simpleStages = `      - { id: discover, kind: agent, agent: main, task: discover, output: { id: req, type: requirements } }\n      - { id: planning, kind: agent, agent: planner, task: plan, inputs: [req], output: { id: short-plan, type: plan } }\n      - { id: implement, kind: task-loop, agent: implementer, reviewer: reviewer, strategy: serial-sdd }\n      - { id: verify, kind: verify, scope: integration }\n      - { id: final-review, kind: review, agent: reviewer, target: changeset }\n      - { id: done, kind: complete }\n`;
+    const complexStages = `      - { id: discover, kind: agent, agent: main, task: discover, output: { id: req, type: requirements } }\n      - { id: spec, kind: agent, agent: architect, task: spec, output: { id: spec, type: spec }, inputs: [req] }\n      - { id: spec-review, kind: review, agent: reviewer, target: spec }\n      - { id: approve-spec, kind: approval, target: spec }\n      - { id: plan, kind: agent, agent: planner, task: plan, output: { id: plan, type: plan }, inputs: [spec] }\n      - { id: plan-review, kind: review, agent: reviewer, target: plan }\n      - { id: approve-plan, kind: approval, target: plan }\n      - { id: implement, kind: task-loop, agent: implementer, reviewer: reviewer, strategy: serial-sdd }\n      - { id: verify, kind: verify, scope: integration }\n      - { id: final-review, kind: review, agent: reviewer, target: changeset }\n      - { id: done, kind: complete }\n`;
+    const custom = `version: 3\nid: custom-no-checks\nname: Custom No Checks\ndescription: custom no checks\nexecution: managed\naccess: write\ndelivery: code\nrisk: { minimum: simple }\nvariants:\n  simple:\n    strategy: serial-sdd\n    requires: [independent-review]\n    stages:\n${simpleStages}  standard:\n    strategy: serial-sdd\n    requires: [independent-review]\n    stages:\n${simpleStages}  complex:\n    strategy: serial-sdd\n    requires: [independent-review]\n    stages:\n${complexStages}`;
+    writeFileSync(path.join(agentDir, 'workflows', 'custom-no-checks.yaml'), custom);
+    await host.command('reload', '');
+    host.start(true);
+    await host.command('use', 'custom-no-checks');
+    host.input('rpc', 'create fails');
+    const injected = await host.before();
+    assert.match(String(injected?.systemPrompt), /managed workspace unavailable/u);
+    assert.deepEqual(openStates, ['opening']);
+    const dir = path.join(agentDir, 'workflows', 'v3', 'workspace-intents');
+    const files = readdirSync(dir).filter((name) => name.endsWith('.json'));
+    assert.equal(files.length, 1);
+    const intent = JSON.parse(readFileSync(path.join(dir, files[0]!), 'utf8'));
+    assert.equal(intent.state, 'cleanup_pending');
+    assert.match(String(intent.reason), /CHECK_MANIFEST_REQUIRED/u);
+    assert.equal(existsSync(path.join(agentDir, 'workflows', 'v3', 'runs')), false);
+  } finally { rmSync(path.dirname(host.agentDir), { recursive: true, force: true }); }
 });

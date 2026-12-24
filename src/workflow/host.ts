@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, realpathSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, realpathSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { homedir } from 'node:os';
@@ -49,6 +49,12 @@ function settings(agentDir: string): { projectRoots: string[]; defaultDirectId?:
 }
 function canonical(value: string): string | undefined { try { return realpathSync(value); } catch { return undefined; } }
 function appendDebug(text: string): void { if (process.env.R4_WORKSPACE_DEBUG) { try { appendFileSync(process.env.R4_WORKSPACE_DEBUG, text); } catch { /* ignore */ } } }
+
+function writeWorkspaceIntent(agentDir: string, intent: Record<string, unknown> & { operationId: string }): void {
+  const dir = path.join(agentDir, 'workflows', 'v3', 'workspace-intents');
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  writeFileSync(path.join(dir, `${intent.operationId}.json`), `${JSON.stringify(intent, null, 2)}\n`, { mode: 0o600 });
+}
 
 function createEventTransport(pi: V3HostPi): RuntimeTransport | undefined {
   if (pi.events?.emit === undefined || pi.events?.on === undefined) return undefined;
@@ -321,8 +327,36 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         if (needsWorkspace && workspacePort !== undefined) {
           try {
             const head = execFileSync('git', ['-C', root, 'rev-parse', '--verify', 'HEAD'], { encoding: 'utf8' }).trim();
-            if (process.env.R4_WORKSPACE_DEBUG) appendDebug(`${JSON.stringify({ opening: root, head })}\n`);
-            return workspacePort.open(root, head).then((ws) => { if (process.env.R4_WORKSPACE_DEBUG) appendDebug(`${JSON.stringify({ opened: ws })}\n`); return createAndPrompt({ path: ws.path, baseOid: ws.baseOid }, ws.workspaceRef); }).catch((error) => ({ systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id}\nmanaged workspace unavailable: ${error instanceof Error ? error.message : String(error)}` }));
+            const operationId = randomUUID();
+            const intent: Record<string, unknown> & { operationId: string } = { operationId, root, head, state: 'opening', createdAt: new Date().toISOString() };
+            writeWorkspaceIntent(deps.agentDir, intent);
+            if (process.env.R4_WORKSPACE_DEBUG) appendDebug(`${JSON.stringify({ opening: root, head, operationId })}\n`);
+            return workspacePort.open(root, head).then((ws) => {
+              intent.state = 'opened';
+              intent.path = ws.path;
+              intent.workspaceRef = ws.workspaceRef;
+              writeWorkspaceIntent(deps.agentDir, intent);
+              if (process.env.R4_WORKSPACE_DEBUG) appendDebug(`${JSON.stringify({ opened: ws })}\n`);
+              try {
+                const created = createAndPrompt({ path: ws.path, baseOid: ws.baseOid }, ws.workspaceRef);
+                intent.state = 'active';
+                intent.runId = activeRun?.id;
+                writeWorkspaceIntent(deps.agentDir, intent);
+                return created;
+              } catch (error) {
+                intent.state = 'cleanup_pending';
+                intent.reason = error instanceof Error ? error.message : String(error);
+                writeWorkspaceIntent(deps.agentDir, intent);
+                throw error;
+              }
+            }).catch((error) => {
+              if (intent.state !== 'cleanup_pending') {
+                intent.state = 'cleanup_pending';
+                intent.reason = error instanceof Error ? error.message : String(error);
+                writeWorkspaceIntent(deps.agentDir, intent);
+              }
+              return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id}\nmanaged workspace unavailable: ${error instanceof Error ? error.message : String(error)}` };
+            });
           } catch (error) {
             return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id}\nG0 git/workspace error: ${error instanceof Error ? error.message : String(error)}` };
           }
