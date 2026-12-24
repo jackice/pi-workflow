@@ -131,6 +131,36 @@ test('[T03/V10] active managed run continues after single-use explicit selection
   } finally { rmSync(projectRoot, { recursive: true, force: true }); }
 });
 
+test('[T03/V10] active run consumes single-use use instead of leaking after completion', async () => {
+  const projectRoot = mkdtempSync(path.join(tmpdir(), 'r7-active-use-consume-'));
+  const project = path.join(projectRoot, 'project');
+  mkdirSync(project, { recursive: true });
+  gitInit(project);
+  const host = makeTestHost({
+    noUI: true,
+    settings: { preauthorizedScopes: [{ root: project, allowedPaths: ['README.md'], maxRisk: 'complex' }] },
+    workflows: { 'custom-approval.yaml': customComplex },
+  });
+  try {
+    host.start(true, project);
+    await host.command('use', 'custom-approval');
+    host.input('rpc', 'draft report');
+    await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    await host.command('use', 'chat');
+    host.input('rpc', 'continue the active run');
+    const active = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    assert.match(String(active.systemPrompt), /Workflow: custom-approval \(active\)/u);
+    const submitted = await host.tool({ action: 'submit', content: { body: 'report body', coverage: ['README.md'], evidenceRefs: ['README.md'] } }, host.ctx);
+    assert.equal(submitted.isError, false);
+    await host.command('approve', 'approve-report');
+    host.input('rpc', 'normal chat after completion');
+    const next = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    const nextPrompt = String(next.systemPrompt);
+    assert.match(nextPrompt, /Workflow: chat \(auto\)/u);
+    assert.doesNotMatch(nextPrompt, /Workflow: chat \(explicit\)/u);
+  } finally { rmSync(projectRoot, { recursive: true, force: true }); }
+});
+
 test('[T13] missing optional runtime/gate capabilities do not fabricate approvals or duplicate workflow tools', async () => {
   const projectRoot = mkdtempSync(path.join(tmpdir(), 'r5-integration-cap-'));
   const project = path.join(projectRoot, 'project');

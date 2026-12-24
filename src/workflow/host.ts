@@ -368,9 +368,11 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     const base = typeof event?.systemPrompt === 'string' ? event.systemPrompt : '';
     try {
       if (executionConstraint === 'plan') {
+        pendingUse = undefined;
         return { systemPrompt: `${base}\n\n## Workflow Plan (read-only)\nOnly read-only inspection is allowed; writes and side effects are blocked.` };
       }
       if (activeRun !== undefined && activeRun.status !== 'completed' && activeRun.status !== 'cancelled' && activeRun.status !== 'blocked') {
+        pendingUse = undefined;
         return { systemPrompt: `${base}\n\n## Workflow: ${activeRun.workflowId} (active)\nrun=${activeRun.id} stage=${activeRun.cursor.stageId} step=${activeRun.cursor.step}\n${stagePrompt ?? ''}` };
       }
       if (pendingUse?.goal !== undefined) pendingGoal = pendingUse.goal;

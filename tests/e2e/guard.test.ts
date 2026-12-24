@@ -38,6 +38,22 @@ test('[T04] Plan command goal path is explicitly unavailable without starting a 
   assert.ok(host.notifications.some((message) => message.includes('plan: on')));
 });
 
+test('[T04] Plan prompt consumes single-use workflow use instead of leaking to next request', async () => {
+  const host = makeTestHost();
+  host.start(true);
+  await host.command('plan', 'on');
+  await host.command('use', 'feature');
+  host.input('rpc', 'inspect only');
+  const plan = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+  assert.match(String(plan.systemPrompt), /Workflow Plan \(read-only\)/u);
+  await host.command('plan', 'off');
+  host.input('rpc', 'normal chat');
+  const next = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+  const nextPrompt = String(next.systemPrompt);
+  assert.match(nextPrompt, /Workflow: chat \(auto\)/u);
+  assert.doesNotMatch(nextPrompt, /Workflow: feature/u);
+});
+
 test('[T04] same-batch workflow select barrier blocks both sibling orders via message_end preflight', async () => {
   for (const calls of [
     [{ name: 'workflow', arguments: { action: 'select', workflowId: 'feature' } }, { name: 'write' }],
