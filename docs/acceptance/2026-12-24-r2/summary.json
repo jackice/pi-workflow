@@ -1,12 +1,14 @@
 {
   "version": 1,
   "schema": "r2-summary@1",
-  "generatedAt": "2026-12-24T01:11:32.051Z",
+  "generatedAt": "2026-12-24T01:17:00.407Z",
   "status": "READY",
+  "reviewVerdict": "READY",
   "stage": "R2",
   "commits": {
     "piSubagents": "906c45d059940a3b4e9b4f23b46075860a6ac87f",
-    "piWorkflow": "ccaafbdfd14b8c2792b7b0efa704cada2199c5b8"
+    "piWorkflow": "ccaafbdfd14b8c2792b7b0efa704cada2199c5b8",
+    "evidence": "9db5d5e0f48804bb851c5a3ca57ab7286f9b5b86"
   },
   "checks": {
     "piSubagentsTests": {
@@ -24,14 +26,24 @@
     "piSubagentsBuild": "pass",
     "packedR2": "7/7"
   },
+  "nonBlockingResiduals": [
+    "followUp/resume read-filter persistence (R3)",
+    "workflow protocol duplication (T15/R5)",
+    "reserved main explicit guard (R3)",
+    "workspace test/exit artifacts polish"
+  ],
   "evidence": [
     {
       "path": "README.md",
-      "sha256": "4d7043cafdcc0a13ff530badddd6e82c7f090cc35a055b7d5d40f7e1ab06fc56"
+      "sha256": "09395edb8311fe856e16f71714d60e87a13d0f499bbcc17ca780ff1bc0f4aae1"
     },
     {
       "path": "review-handoff.md",
       "sha256": "1702dd5dce7fef3969ff2aa7b471746739cb0a6a502b38ffcfa75296b8eab080"
+    },
+    {
+      "path": "review/r2-review.md",
+      "sha256": "9100b5b24aa7e45e5354f40ba7154f18b777256abd0d2a3ddfae8f49182ffcdb"
     },
     {
       "path": "pi-subagents-full-tests.txt",
