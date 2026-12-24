@@ -57,6 +57,7 @@ export interface ManagedRun {
   artifacts: ArtifactRecord[];
   checkRecords: CheckRecord[];
   reviews: ReviewRecord[];
+  rejectedReviewAttempts: { readonly runId: string; readonly attemptId: string }[];
   repairs: number;
   maxRepairs: number;
   delegations: number;
@@ -163,6 +164,7 @@ export class WorkflowEngine {
       artifacts: [],
       checkRecords: [],
       reviews: [],
+      rejectedReviewAttempts: [],
       repairs: 0,
       maxRepairs: Math.min(input.maxRepairs ?? compiled.variant.budget?.maxRepairRounds ?? 3, 10),
       delegations: 0,
@@ -251,14 +253,16 @@ export class WorkflowEngine {
     try {
       report = parseReviewReport(result.raw, { kind: 'code' });
     } catch (error) {
-      return { ok: false, reason: `REVIEW_SCHEMA_INVALID:${error instanceof Error ? error.message : String(error)}` };
+      return this.recordRejectedReview(run, stageId, result.attempt, `REVIEW_SCHEMA_INVALID:${error instanceof Error ? error.message : String(error)}`);
     }
-    if (run.reviews.some((entry) => entry.attempt.runId === result.attempt.runId && entry.attempt.attemptId === result.attempt.attemptId)) {
-      return { ok: false, reason: 'REVIEW_ATTEMPT_REUSED' };
+    const attemptUsed = run.reviews.some((entry) => entry.attempt.runId === result.attempt.runId && entry.attempt.attemptId === result.attempt.attemptId)
+      || run.rejectedReviewAttempts.some((entry) => entry.runId === result.attempt.runId && entry.attemptId === result.attempt.attemptId);
+    if (attemptUsed) {
+      return this.recordRejectedReview(run, stageId, result.attempt, 'REVIEW_ATTEMPT_REUSED');
     }
-    if (report.reviewedPackageDigest !== packageDigest) return { ok: false, reason: 'REVIEW_PACKAGE_DIGEST_MISMATCH' };
+    if (report.reviewedPackageDigest !== packageDigest) return this.recordRejectedReview(run, stageId, result.attempt, 'REVIEW_PACKAGE_DIGEST_MISMATCH');
     const afterReview = captureGitBaseline(run.root);
-    if (afterReview.digest !== packageDigest) return { ok: false, reason: 'REVIEW_SNAPSHOT_DRIFT' };
+    if (afterReview.digest !== packageDigest) return this.recordRejectedReview(run, stageId, result.attempt, 'REVIEW_SNAPSHOT_DRIFT');
     const record: ReviewRecord = {
       id: randomUUID(), stageId,
       attempt: result.attempt,
@@ -274,6 +278,12 @@ export class WorkflowEngine {
     if (report.dimensions.spec !== 'pass' || report.dimensions.quality !== 'pass') return { ok: false, reason: 'REVIEW_DIMENSIONS_FAILED' };
     if (report.findings.some((finding) => finding.severity === 'critical' || finding.severity === 'high')) return { ok: false, reason: 'REVIEW_HIGH_FINDING' };
     return { ok: true };
+  }
+
+  private recordRejectedReview(run: ManagedRun, stageId: string, attempt: { runId: string; attemptId: string }, reason: string): { ok: boolean; reason: string } {
+    run.rejectedReviewAttempts.push({ ...attempt });
+    this.persist(run, { type: 'REVIEW_REJECTED', runId: run.id, stageId, attempt, reason });
+    return { ok: false, reason };
   }
 
   private repairOrBlock(run: ManagedRun, reason: string, step: 'red' | 'green' = 'green'): EngineResult {
@@ -348,6 +358,7 @@ export class WorkflowEngine {
             if (!run.checkRecords.some((record) => record.phase === 'green' && record.passed)) return this.repairOrBlock(run, 'GREEN_CHECK_MISSING');
             if (!run.checkRecords.some((record) => record.phase === 'integration' && record.passed)) return this.repairOrBlock(run, 'INTEGRATION_CHECK_MISSING');
             if (!run.reviews.some((entry) => entry.report.verdict === 'pass' && entry.fresh)) return this.repairOrBlock(run, 'REVIEW_MISSING');
+            if (!run.reviews.some((entry) => entry.report.verdict === 'pass' && entry.fresh && entry.packageDigest === after.digest)) return this.repairOrBlock(run, 'FINAL_REVIEW_SNAPSHOT_DRIFT');
             run.status = 'finalizing';
             run.cursor = { ...run.cursor, step: 'complete' };
             this.persist(run, { type: 'BEGIN_FINALIZE', runId: run.id, snapshotDigest: after.digest });

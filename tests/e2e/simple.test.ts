@@ -329,3 +329,54 @@ test('[T07/R3] variant budget maxRepairRounds and finalize lease contention bloc
     assert.match(result.run.blockReason ?? '', /FINALIZE_LEASE_BUSY/u);
   } finally { rmSync(locked.root, { recursive: true, force: true }); }
 });
+
+test('[R3] G5 snapshot mutation after final review and rejected-attempt reuse are blocked', async () => {
+  const f = fixture();
+  try {
+    let calls = 0;
+    const reviewer: ReviewerPort = {
+      async review(input) {
+        calls += 1;
+        const result = { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: `g5-${calls}` }, fresh: true };
+        if (calls === 2) writeFileSync(path.join(f.project, 'calc.js'), 'export function add(a, b) { return a + b; }\n// mutated after review\n');
+        return result;
+      },
+    };
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer });
+    const run = engine.create({ sessionId: 's1', goal: 'fix', loaded: { id: 'feature', definition: f.definition as never }, risk: 'simple', root: f.project, allowedPaths: ['calc.js', 'test/**'], maxRepairs: 0 });
+    await engine.advance(run);
+    await engine.submit(run, { content: { goal: 'fix', acceptance: ['a'], scopeProposal: ['calc.js'] } });
+    await engine.submit(run, { phase: 'red' });
+    writeFileSync(path.join(f.project, 'calc.js'), 'export function add(a, b) { return a + b; }\n');
+    const result = await engine.submit(run, { phase: 'green' });
+    assert.equal(result.action, 'blocked');
+    assert.match(result.run.blockReason ?? '', /REVIEW_SNAPSHOT_DRIFT/u);
+    assert.ok(result.run.rejectedReviewAttempts.length >= 1);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+
+  const reuse = fixture();
+  try {
+    let calls = 0;
+    let firstMismatch = true;
+    const reviewer: ReviewerPort = {
+      async review(input) {
+        calls += 1;
+        if (firstMismatch) {
+          firstMismatch = false;
+          return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: 'f'.repeat(64) }, attempt: { runId: 'r', attemptId: 'reject-1' }, fresh: true };
+        }
+        return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: 'reject-1' }, fresh: true };
+      },
+    };
+    const engine = new WorkflowEngine({ agentDir: reuse.agentDir, reviewer });
+    const run = engine.create({ sessionId: 's1', goal: 'fix', loaded: { id: 'feature', definition: reuse.definition as never }, risk: 'simple', root: reuse.project, allowedPaths: ['calc.js', 'test/**'], maxRepairs: 0 });
+    await engine.advance(run);
+    await engine.submit(run, { content: { goal: 'fix', acceptance: ['a'], scopeProposal: ['calc.js'] } });
+    await engine.submit(run, { phase: 'red' });
+    writeFileSync(path.join(reuse.project, 'calc.js'), 'export function add(a, b) { return a + b; }\n');
+    const result = await engine.submit(run, { phase: 'green' });
+    assert.equal(result.action, 'blocked');
+    assert.match(result.run.blockReason ?? '', /REVIEW_PACKAGE_DIGEST_MISMATCH/u);
+    assert.equal(calls, 1);
+  } finally { rmSync(reuse.root, { recursive: true, force: true }); }
+});
