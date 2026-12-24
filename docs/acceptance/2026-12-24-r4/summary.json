@@ -6,31 +6,31 @@
   "stage": "R4",
   "checks": {
     "workflowTests": {
-      "total": 44,
-      "pass": 44,
+      "total": 47,
+      "pass": 47,
       "fail": 0
     },
     "typecheck": "pass",
     "build": "pass"
   },
   "gaps": [
-    "host/runtime AgentPort and managed workspace delegation",
     "packed R4 provider matrix",
-    "writing project-file execution",
-    "approval drift/fanout conflict negatives"
+    "serial-sdd runtime managed workspace write delegation",
+    "approval drift invalidation",
+    "real model R6"
   ],
   "evidence": [
     {
       "path": "README.md",
-      "sha256": "f276c57091bc5ebd4d98d280daa06d717a471d2ccc82cfd33e6af0681099dd3f"
+      "sha256": "91a73ff40c7111cd8dd7d87b88451b0ba490a9546e389dbb2a30bec1146d7623"
     },
     {
       "path": "review-handoff.md",
-      "sha256": "9d7e940c917fc1c3ce0658ba50d593a737d3e278e74aeb38771570f6cb07b36c"
+      "sha256": "15e1a050ba6b7f447ddd0df524dd98cd58912e09b19683a5e21dc7cdbbba8f40"
     },
     {
       "path": "workflow-tests.txt",
-      "sha256": "6b33960436a67cc9cde75ac888492ef9f51784400700327bcb30d696e60d8331"
+      "sha256": "4a273e07000ef4a694e85894736ae4bfcfdb4516a5a1c87968b8f757dd830821"
     },
     {
       "path": "workflow-tests.exit",
@@ -46,7 +46,7 @@
     },
     {
       "path": "build.txt",
-      "sha256": "e5122be88a3e48ce5590bf159ac1b8957bd75d0407178a1cebd6e4d2e5847c65"
+      "sha256": "9f4677a83cad6de6b2d160b3091ab299794e03fb5eed16c93ed5124c310ce203"
     },
     {
       "path": "build.exit",

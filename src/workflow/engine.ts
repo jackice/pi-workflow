@@ -358,9 +358,15 @@ export class WorkflowEngine {
       this.persist(run, { type: 'BLOCKED', runId: run.id, reason: run.blockReason });
       return { run, action: 'blocked', ...(run.blockReason === undefined ? {} : { reason: run.blockReason }) };
     }
-    run.status = 'repairing';
     const taskLoop = run.stages.find((stage) => stage.kind === 'task-loop');
-    if (taskLoop !== undefined) run.cursor = { ...run.cursor, stageId: taskLoop.id, step, round: run.cursor.round + 1 };
+    if (taskLoop === undefined) {
+      run.status = 'blocked';
+      run.blockReason = `BLOCKED:${reason}`;
+      this.persist(run, { type: 'BLOCKED', runId: run.id, reason: run.blockReason });
+      return { run, action: 'blocked', reason: run.blockReason };
+    }
+    run.status = 'repairing';
+    run.cursor = { ...run.cursor, stageId: taskLoop.id, step, round: run.cursor.round + 1 };
     this.persist(run, { type: 'REPAIRING', runId: run.id, reason, step: run.cursor.step, round: run.cursor.round });
     return { run, action: 'awaiting-submit', ...(reason === undefined ? {} : { reason }), prompt: `repair required: ${reason}` };
   }

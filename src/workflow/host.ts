@@ -4,7 +4,7 @@ import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { buildRegistrySnapshot, type RegistrySnapshot, type SelectionPolicy } from './registry.ts';
 import { randomUUID } from 'node:crypto';
-import { WorkflowEngine, type ManagedRun, type ReviewerPort, type ReviewerResult } from './engine.ts';
+import { WorkflowEngine, type AgentPort, type AgentResult, type ManagedRun, type ReviewerPort, type ReviewerResult } from './engine.ts';
 import { WorkflowRuntimeClient, RuntimeContractError, type RuntimeTransport } from './runtime.ts';
 import { REVIEW_SCHEMA } from './review-schema.ts';
 import type { ManagedDefinition, Risk } from './schema.ts';
@@ -29,7 +29,7 @@ export interface V3HostPi {
   sendMessage?(message: { customType: string; content: string; display: boolean }, options?: { triggerTurn?: boolean }): void;
 }
 export interface PreauthorizedScope { readonly root: string; readonly allowedPaths: readonly string[]; readonly maxRisk?: Risk }
-export interface V3HostDeps { agentDir: string; packageWorkflows?: string; defaultDirectId?: string; projectRoots?: readonly string[]; engine?: WorkflowEngine; reviewer?: ReviewerPort; preauthorizedScopes?: readonly PreauthorizedScope[] }
+export interface V3HostDeps { agentDir: string; packageWorkflows?: string; defaultDirectId?: string; projectRoots?: readonly string[]; engine?: WorkflowEngine; reviewer?: ReviewerPort; agentPort?: AgentPort; preauthorizedScopes?: readonly PreauthorizedScope[] }
 
 function settings(agentDir: string): { projectRoots: string[]; defaultDirectId?: string; preauthorizedScopes: PreauthorizedScope[] } {
   try {
@@ -78,6 +78,40 @@ function createEventTransport(pi: V3HostPi): RuntimeTransport | undefined {
         };
         try { pi.events!.emit!(`jackice:subagents:v2:request`, envelope); } catch (error) { finish({ ok: false, error: { code: 'UNAVAILABLE', message: String(error) } }); }
       });
+    },
+  };
+}
+
+function createRuntimeAgentPort(pi: V3HostPi): AgentPort | undefined {
+  const transport = createEventTransport(pi);
+  if (transport === undefined) return undefined;
+  const client = new WorkflowRuntimeClient(transport);
+  return {
+    async run(input): Promise<AgentResult> {
+      const agents = await client.listAgents(input.agent);
+      const binding = agents[0];
+      if (binding === undefined) throw new RuntimeContractError('NOT_FOUND', `agent role not available: ${input.agent}`);
+      if (input.agent === 'main') throw new RuntimeContractError('INVALID_REQUEST', 'main must not be delegated');
+      const operationId = randomUUID();
+      const prompt = `${input.task}\nReturn a JSON object for artifact type ${input.output.type}${input.inputs.length === 0 ? '' : ` using inputs: ${JSON.stringify(input.inputs)}`}.`;
+      const receipt = await client.delegate({
+        operationId,
+        goal: `${input.run.workflowId} ${input.stageId}`,
+        mode: 'foreground',
+        tasks: [{ agent: input.agent, task: prompt, access: input.agent === 'implementer' ? 'write' : 'read', expectedAgentDigest: binding.agentDigest }],
+      });
+      const member = receipt.members[0];
+      if (member === undefined) throw new RuntimeContractError('INVALID_RESPONSE', 'agent delegation receipt missing member');
+      const run = await client.wait(member.ref) as { runId?: string; attemptId?: string; agentId?: string; state?: string; structured?: unknown; output?: string; agentDigest?: string; error?: string };
+      if (run.runId !== member.ref.runId || run.attemptId !== member.ref.attemptId || run.agentId !== input.agent || run.state !== 'succeeded') {
+        throw new RuntimeContractError('INVALID_RESPONSE', `agent attempt not exact/succeeded: ${String(run.error ?? run.state)}`);
+      }
+      if (run.agentDigest !== undefined && run.agentDigest !== binding.agentDigest) throw new RuntimeContractError('CONFLICT', 'agent digest drifted');
+      let content: unknown = run.structured;
+      if (content === undefined && typeof run.output === 'string') {
+        try { content = JSON.parse(run.output); } catch { content = undefined; }
+      }
+      return { content, attempt: member.ref };
     },
   };
 }
@@ -139,7 +173,8 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   let stagePrompt: string | undefined;
   let pendingGoal: string | undefined;
   const reviewer = deps.reviewer ?? createRuntimeReviewer(pi);
-  const engine = deps.engine ?? new WorkflowEngine({ agentDir: deps.agentDir, ...(reviewer === undefined ? {} : { reviewer }) });
+  const agentPort = deps.agentPort ?? createRuntimeAgentPort(pi);
+  const engine = deps.engine ?? new WorkflowEngine({ agentDir: deps.agentDir, ...(reviewer === undefined ? {} : { reviewer }), ...(agentPort === undefined ? {} : { agentPort }) });
   const riskAllowed = (preauth: PreauthorizedScope, risk: Risk): boolean => {
     const order: readonly Risk[] = ['simple', 'standard', 'complex'];
     const max = preauth.maxRisk ?? 'simple';
@@ -238,7 +273,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           sessionId,
           goal,
           loaded: { id: chosen.loaded.id, definition: chosen.loaded.definition as ManagedDefinition },
-          risk: 'simple',
+          risk: preauth.maxRisk ?? 'simple',
           root,
           allowedPaths: preauth.allowedPaths,
         });

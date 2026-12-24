@@ -288,3 +288,74 @@ variants:
     assert.equal(seenAgent, 'custom-reader');
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
+
+test('[R4] Writing project-file branch executes inline save, verify and final review', async () => {
+  const checks = {
+    unit: scriptCheck('unit', 'red-green', 'unit adds'),
+    integration: scriptCheck('integration', 'integration', 'integration adds'),
+  };
+  const f = projectFixture(checks);
+  try {
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run(input) { if (input.output.type === 'plan') return { content: { tasks: [{ id: 'docs', title: 'docs', brief: 'docs', checkIds: ['integration'] }] } }; return { content: { body: 'draft', coverage: [], evidenceRefs: [] } }; } } });
+    const run = engine.create({ sessionId: 's1', goal: 'save doc', loaded: { id: 'writing', definition: definitionOf('writing') }, risk: 'simple', root: f.project, allowedPaths: ['README.md', 'docs/**', 'test/**'], target: 'project-file' });
+    const result = await drive(engine, run, (stage, current) => {
+      if (stage?.output?.type === 'document') return { body: 'document body', coverage: ['README.md'], evidenceRefs: ['README.md'] };
+      if (current.cursor.stageId === 'save' && current.cursor.step === 'red') {
+        mkdirSync(path.join(current.root, 'test'), { recursive: true });
+        writeFileSync(path.join(current.root, 'test', 'unit.mjs'), tapScript('unit', 'unit adds', false));
+        writeFileSync(path.join(current.root, 'test', 'integration.mjs'), tapScript('integration', 'integration adds', true));
+      }
+      if (current.cursor.stageId === 'save' && current.cursor.step === 'green') {
+        writeFileSync(path.join(current.root, 'test', 'unit.mjs'), tapScript('unit', 'unit adds', true));
+      }
+      return undefined;
+    });
+    assert.equal(result.status, 'completed', result.blockReason);
+    assert.ok(result.stages.some((stage) => stage.kind === 'task-loop'));
+    assert.ok(result.checkRecords.some((record) => record.phase === 'integration' && record.passed));
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[R4] fanout verifier coverage and duplicate/conflict negatives block completion', async () => {
+  const f = projectFixture({ integration: scriptCheck('integration', 'integration', 'integration adds') });
+  try {
+    const runWith = async (verifierContent: unknown, memberContent: (index: number) => unknown) => {
+      const agentPort: AgentPort = {
+        async run(input) {
+          if (input.task.startsWith('verify findings')) return { content: verifierContent };
+          const index = Number(input.output.id.replace('member-', ''));
+          return { content: memberContent(index) };
+        },
+      };
+      const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort });
+      const run = engine.create({ sessionId: 's1', goal: 'fanout', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'complex', root: f.project, allowedPaths: ['README.md'] });
+      const result = await drive(engine, run, (stage, current) => mainContent(stage, current));
+      return result;
+    };
+    const missingCoverage = await runWith({ verified: ['m0:f1'] }, () => ({ findings: [{ id: 'f1', severity: 'low', message: 'x' }] }));
+    assert.equal(missingCoverage.status, 'blocked');
+    assert.match(missingCoverage.blockReason ?? '', /FANOUT_COVERAGE_INVALID|REPAIR_LIMIT/u);
+    const duplicate = await runWith({ verified: [] }, (index) => ({ findings: [{ id: index === 0 ? 'f1' : 'f1', severity: 'low', message: 'x' }] }));
+    assert.notEqual(duplicate.status, 'completed');
+    const invalid = await runWith({ verified: [] }, () => ({ findings: [{ severity: 'low' }] }));
+    assert.notEqual(invalid.status, 'completed');
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[R4] approval target and plan task negatives are durable', async () => {
+  const f = projectFixture({ task1: scriptCheck('task1', 'red-green', 'task1 adds') });
+  try {
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run(input) { return { content: input.output.type === 'spec' ? { summary: 's', design: 'd', acceptance: ['a'], risks: [] } : { tasks: [] } }; } } });
+    const run = engine.create({ sessionId: 's1', goal: 'neg', loaded: { id: 'feature', definition: definitionOf('feature') }, risk: 'complex', root: f.project, allowedPaths: ['test/**'] });
+    let result = await engine.advance(run);
+    result = await engine.submit(result.run, { content: { goal: 'neg', acceptance: ['a'], scopeProposal: [] } });
+    assert.equal(result.action, 'awaiting-approval');
+    const wrong = await engine.approve(result.run, 'plan-approve');
+    assert.equal(wrong.action, 'blocked');
+    const approved = await engine.approve(result.run, 'spec-approve');
+    assert.equal(approved.run.approvals.length, 1);
+    // Plan agent returns tasks: [] -> storeArtifact parsePlanTasks rejects and durably blocks.
+    const next = await engine.approve(approved.run, 'plan-approve');
+    assert.notEqual(next.action, 'completed');
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});

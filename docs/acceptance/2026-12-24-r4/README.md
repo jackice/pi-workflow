@@ -2,7 +2,7 @@
 
 - Date: 2026-12-24
 - Stage: R4
-- Status: REVIEW_PENDING (engine matrix implemented; packed Complex/project-file boundary pending)
+- Status: REVIEW_PENDING (engine matrix + runtime AgentPort + project-file/fanout negatives implemented; packed R4 matrix pending)
 - Handoff: `review-handoff.md`
 
 ## Implemented
@@ -24,13 +24,20 @@
 
 ## Verification
 
-- pi-workflow full suite: 44/44 pass.
+- pi-workflow full suite: 47/47 pass.
 - typecheck: exit 0; build: exit 0.
+
+## Implemented in this delta
+
+- Host runtime `AgentPort` via public pi-subagents event contract for non-main agent stages (spec/plan/serial implementer/fanout, read/write access, exact attempt and agentDigest checks); host risk selection uses preauth maxRisk.
+- Writing project-file execution test (inline save, integration verify, final review).
+- Fanout duplicate/missing/invalid verifier coverage negatives with durable blocked state.
+- Approval target/plan-task negatives and custom workflow/role tests.
+- Engine repairOrBlock now blocks durably when no task-loop exists (fanout failure).
 
 ## Current R4 gaps (explicit)
 
-- Runtime/host AgentPort wiring for real child stages (spec/plan/serial implementer/fanout) and managed workspace delegation is not yet connected in packed Pi.
-- Packed R4 provider/fixture matrix for all 8 defaults and Complex two-task does not yet exist; current R4 evidence is engine/unit/e2e with deterministic ports.
-- Writing project-file branch (`when: project-output`) is compiled/tested in R1 but not yet executed in R4 engine/host tests.
-- Approval rejection/drift invalidation and fanout conflict/missing coverage negatives need expansion.
+- Packed R4 provider matrix for all 8 default workflows and Complex two-task serial SDD is still not built; current evidence is engine e2e with deterministic ports + R3 packed Simple.
+- Real runtime managed workspace delegation for serial-sdd child implementer writes is not wired (engine creates worktree; host AgentPort write delegation lacks workspaceRef).
+- Approval rejection/drift invalidation across mutated artifacts remains limited.
 - Paid real model remains R6.
