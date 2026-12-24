@@ -3,7 +3,7 @@
 - Date: 2026-12-24
 - Stage: R4
 - Status: READY (R4 P1/P2 findings closure; delta re-review pending)
-- Commits: pi-workflow `c6d45fc0f6`; pi-subagents `36b68afc82`
+- Commits: pi-workflow `b6de48051f`; pi-subagents `36b68afc82`
 - Handoff: `review-handoff.md`
 
 ## Implemented
