@@ -3,6 +3,7 @@
 - Date: 2026-12-24
 - Stage: R4
 - Status: READY (delta review pending after R4 findings fixes)
+- Commits: pi-workflow `c6d45fc0f6`; pi-subagents `36b68afc82`
 - Handoff: `review-handoff.md`
 
 ## Implemented
