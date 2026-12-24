@@ -1,8 +1,8 @@
 {
   "version": 1,
   "testId": "T17",
-  "generatedAt": "2026-12-24T09:35:14.805Z",
-  "sourceCommit": "bd7d6a9bbfa9f3e1533e336fcaec8c88bc326119",
+  "generatedAt": "2026-12-24T09:43:12.208Z",
+  "sourceCommit": "1f86292c66b1c614d97375eebc17b7173a7bedb6",
   "ok": true,
   "allPassed": true,
   "cases": [
@@ -169,7 +169,8 @@
       "passed": true,
       "exitCode": 1,
       "blockers": [
-        "production loaded package hash must equal installed package hash"
+        "production loadedPackageSha256 invalid",
+        "production loadedPackageSha256 must equal candidate bundle sha256"
       ]
     },
     {
@@ -199,7 +200,8 @@
       "passed": true,
       "exitCode": 1,
       "blockers": [
-        "environment.configDigest mismatch: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        "environment.configDigest mismatch: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "environment.configDigest mismatch with T18 package.configDigest"
       ]
     },
     {
@@ -250,6 +252,38 @@
       "exitCode": 1,
       "blockers": [
         "T14-LONG skipped evidence cannot count as PASS"
+      ]
+    },
+    {
+      "name": "production-package-hash-mismatch",
+      "phase": "production",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "production installedPackageSha256 must equal candidate pack tarball sha256",
+        "production loadedPackageSha256 must equal candidate bundle sha256"
+      ]
+    },
+    {
+      "name": "production-config-mismatch",
+      "phase": "production",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "production configDigest must equal candidate configDigest"
+      ]
+    },
+    {
+      "name": "preflight-forged-workflow-digests",
+      "phase": "preflight",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "environment.configDigest mismatch with T18 package.configDigest",
+        "environment.workflows mismatch with T18 installed workflow hashes"
       ]
     }
   ]
