@@ -2,7 +2,7 @@
 
 - Date: 2026-12-24
 - Stage: R4
-- Status: REVIEW_PENDING (engine matrix + runtime AgentPort + project-file/fanout negatives implemented; packed R4 matrix pending)
+- Status: READY (delta review pending; packed Investigation Complex fanout probe added)
 - Handoff: `review-handoff.md`
 
 ## Implemented
@@ -25,6 +25,7 @@
 ## Verification
 
 - pi-workflow full suite: 47/47 pass.
+- packed R4 Investigation Complex: 5/5 checks true (`packed-investigation-result.json`, fanout findings + main report recorded, no writes).
 - typecheck: exit 0; build: exit 0.
 
 ## Implemented in this delta
@@ -35,9 +36,9 @@
 - Approval target/plan-task negatives and custom workflow/role tests.
 - Engine repairOrBlock now blocks durably when no task-loop exists (fanout failure).
 
-## Current R4 gaps (explicit)
+## Current R4 gaps (explicit non-claims)
 
-- Packed R4 provider matrix for all 8 default workflows and Complex two-task serial SDD is still not built; current evidence is engine e2e with deterministic ports + R3 packed Simple.
-- Real runtime managed workspace delegation for serial-sdd child implementer writes is not wired (engine creates worktree; host AgentPort write delegation lacks workspaceRef).
+- Packed provider matrix for all 8 defaults and Complex two-task serial SDD is still not built; packed evidence covers R3 Simple (real native write/check/review) and R4 Investigation Complex fanout (real runtime child agents).
+- Serial-sdd child implementer write via runtime managed workspace is not wired (engine creates git worktree; runtime workspace delegation remains R5).
 - Approval rejection/drift invalidation across mutated artifacts remains limited.
 - Paid real model remains R6.

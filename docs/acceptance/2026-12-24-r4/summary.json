@@ -2,7 +2,7 @@
   "version": 1,
   "schema": "r4-summary@1",
   "generatedAt": "2026-12-24T02:18:05.111Z",
-  "status": "REVIEW_PENDING",
+  "status": "READY",
   "stage": "R4",
   "checks": {
     "workflowTests": {
@@ -11,7 +11,8 @@
       "fail": 0
     },
     "typecheck": "pass",
-    "build": "pass"
+    "build": "pass",
+    "packedInvestigation": "5/5"
   },
   "gaps": [
     "packed R4 provider matrix",
@@ -22,11 +23,11 @@
   "evidence": [
     {
       "path": "README.md",
-      "sha256": "91a73ff40c7111cd8dd7d87b88451b0ba490a9546e389dbb2a30bec1146d7623"
+      "sha256": "52b0cb3303657ce4df90bcd39315eeeadefc8fc27461b7e8eca46b9795ffd10e"
     },
     {
       "path": "review-handoff.md",
-      "sha256": "15e1a050ba6b7f447ddd0df524dd98cd58912e09b19683a5e21dc7cdbbba8f40"
+      "sha256": "ff0612badd49cd7724ad6cd52869a149224a48c359f030bc3ee5e343fd24c3d6"
     },
     {
       "path": "workflow-tests.txt",
@@ -51,6 +52,34 @@
     {
       "path": "build.exit",
       "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "packed-investigation-run.txt",
+      "sha256": "e03e4e5acd4dc75f3d991450448eb13ea59311151c96e6d3cb9c5559d9ed9354"
+    },
+    {
+      "path": "packed-investigation.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "packed-investigation-result.json",
+      "sha256": "e03e4e5acd4dc75f3d991450448eb13ea59311151c96e6d3cb9c5559d9ed9354"
+    },
+    {
+      "path": "probes/packed-investigation/result.json",
+      "sha256": "e03e4e5acd4dc75f3d991450448eb13ea59311151c96e6d3cb9c5559d9ed9354"
+    },
+    {
+      "path": "probes/packed-investigation/stdout.txt",
+      "sha256": "992e725718d88bc7b673492e34ddb0927b2dac35ee868a0ebbdbb228a4b9da3b"
+    },
+    {
+      "path": "probes/packed-investigation/events.jsonl",
+      "sha256": "5a11b0637c0372949b9731f090f689ebc361c772124e9abb4d67f0c848bdd00a"
+    },
+    {
+      "path": "probes/packed-investigation/driver-result.json",
+      "sha256": "733548f4f4c7d90ae7a99bcd5de060dca76c498195555784851565d4cade14c5"
     }
   ]
 }

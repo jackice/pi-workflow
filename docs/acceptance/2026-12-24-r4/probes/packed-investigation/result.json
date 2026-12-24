@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-24T02:23:17.133Z",
+  "checks": {
+    "workflowToolCalled": true,
+    "runCompleted": true,
+    "fanoutRecorded": true,
+    "reportRecorded": true,
+    "noWrites": true
+  },
+  "notifications": [
+    "next request will use investigation (single-use)"
+  ],
+  "finalRun": {
+    "id": "e0d96f07-be1c-411c-9a16-0c7c982ce230",
+    "status": "completed",
+    "artifacts": [
+      "findings",
+      "report"
+    ],
+    "reviews": 0
+  },
+  "stdoutTail": "\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":81,\"timestamp\":1798078996551},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R4_DONE\"}],\"api\":\"faux\",\"provider\":\"r4-faux\",\"model\":\"r4-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":1940,\"cacheWrite\":80,\"totalTokens\":2022,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798078994339,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+  "stderr": "",
+  "allPassed": true
+}
