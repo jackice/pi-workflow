@@ -1,8 +1,8 @@
 {
   "version": 1,
   "testId": "T17",
-  "generatedAt": "2026-12-24T09:14:14.380Z",
-  "sourceCommit": "3a01b6b9880d8e72ddcf61b9d0ae172e93efabeb",
+  "generatedAt": "2026-12-24T09:35:14.805Z",
+  "sourceCommit": "bd7d6a9bbfa9f3e1533e336fcaec8c88bc326119",
   "ok": true,
   "allPassed": true,
   "cases": [
@@ -117,7 +117,8 @@
       "passed": true,
       "exitCode": 1,
       "blockers": [
-        "T19 evidence must be authorized real-model PASS"
+        "T19 evidence must be authorized real-model PASS",
+        "T19 environment workflowBundleSha256 must match manifest.pack.bundle.sha256"
       ]
     },
     {
@@ -147,6 +148,7 @@
       "passed": true,
       "exitCode": 1,
       "blockers": [
+        "T19 environment workflowBundleSha256 must match manifest.pack.bundle.sha256",
         "T19 used unauthorized model: model-b"
       ]
     },
@@ -188,6 +190,66 @@
       "exitCode": 1,
       "blockers": [
         "production requires verified rollback evidence"
+      ]
+    },
+    {
+      "name": "preflight-config-digest-mismatch",
+      "phase": "preflight",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "environment.configDigest mismatch: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      ]
+    },
+    {
+      "name": "candidate-role-digest-mismatch",
+      "phase": "candidate",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "environment.agentBindings mismatch with T18 roleBindings"
+      ]
+    },
+    {
+      "name": "candidate-review-artifact-not-ready",
+      "phase": "candidate",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "independentReview artifact content is not READY with P0/P1=0"
+      ]
+    },
+    {
+      "name": "candidate-t19-environment-mismatch",
+      "phase": "candidate",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "T19 environment workflowBundleSha256 must match manifest.pack.bundle.sha256"
+      ]
+    },
+    {
+      "name": "production-candidate-manifest-hash-mismatch",
+      "phase": "production",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "production candidate manifest hash mismatch"
+      ]
+    },
+    {
+      "name": "preflight-skipped-evidence-as-pass",
+      "phase": "preflight",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "T14-LONG skipped evidence cannot count as PASS"
       ]
     }
   ]

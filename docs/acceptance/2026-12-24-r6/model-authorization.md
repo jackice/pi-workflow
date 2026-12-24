@@ -23,3 +23,9 @@
 - Actual rerun used 105 assistant requests (review 25, feature-complex 80), below the 120 cap.
 - Final T19 report merges the 7 previously passed deepseek cases (97 requests from source `ae8f6c221c`) with the rerun cases; product delta since ae8 is additive wrapped-JSON extraction, red-phase prompt, and reviewer workspace scope.
 - Earlier exploratory runs exceeded prior caps; those overruns were disclosed and separately authorized before this final rerun.
+
+## Deepseek authorizations (merged T19 evidence)
+
+- Prior 7 passed cases ran under user authorization: “改用 zkdn-ds-proxy/deepseek-v4.1-flash，最多 200 请求重跑 T19 剩余两项” (2026-12-24); observed 97 assistant requests for the full initial deepseek run.
+- `review` + `feature-complex` rerun ran under user authorization: “授权 deepseek 最多 120 次，重跑 review 和 feature-complex，然后完成 T20 复审和 candidate 收口” (2026-12-24); observed 105 assistant requests.
+- Merged prior report archived at `probes/t19-real-model-prior-7.json` with SHA-256 recorded in `probes/t19-real-model.json.priorReport`; per-case provenance records source commit and bundle hash for each case.

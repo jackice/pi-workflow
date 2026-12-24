@@ -1,11 +1,11 @@
-✔ [T12] journal tail repair is audited and only half-written active tail is repaired (89.229417ms)
-✔ [T12] mid-file corruption is rejected, while checkpoint-behind journal uses durable state snapshot (67.242959ms)
-✔ [T12] inflight effect blocks for reconcile without duplicate dispatch; clean cursor restores exactly (64.055208ms)
-✔ [T12] killed finalizing run reconciles snapshot: exact match completes, drift blocks (134.750417ms)
-✔ [T12] cancel is durable and pending Gate lease recovers through recoverRelease (67.908875ms)
-✔ [T12] cancelled terminal preserves foreign finalize lock and ambiguous stage receipts block reconcile (79.444291ms)
-✔ [T12] stage advance is committed before effect receipt, so post-receipt crash cannot duplicate agent (100.075042ms)
-✔ [T12] repair clears taskPhase; cancelled run reconciles pending lease; binding boundary keeps review phase (80.056959ms)
+✔ [T12] journal tail repair is audited and only half-written active tail is repaired (89.759791ms)
+✔ [T12] mid-file corruption is rejected, while checkpoint-behind journal uses durable state snapshot (65.649916ms)
+✔ [T12] inflight effect blocks for reconcile without duplicate dispatch; clean cursor restores exactly (64.027458ms)
+✔ [T12] killed finalizing run reconciles snapshot: exact match completes, drift blocks (136.0375ms)
+✔ [T12] cancel is durable and pending Gate lease recovers through recoverRelease (67.7635ms)
+✔ [T12] cancelled terminal preserves foreign finalize lock and ambiguous stage receipts block reconcile (82.265125ms)
+✔ [T12] stage advance is committed before effect receipt, so post-receipt crash cannot duplicate agent (98.866917ms)
+✔ [T12] repair clears taskPhase; cancelled run reconciles pending lease; binding boundary keeps review phase (79.03375ms)
 ℹ tests 8
 ℹ suites 0
 ℹ pass 8
@@ -13,4 +13,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 744.395625
+ℹ duration_ms 756.895083

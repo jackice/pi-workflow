@@ -4,22 +4,22 @@
 
 {
   "version": 1,
-  "generatedAt": "2026-12-24T09:14:46.399Z",
+  "generatedAt": "2026-12-24T09:36:05.651Z",
   "environment": {
     "node": "v25.9.0",
     "platform": "darwin",
     "arch": "arm64",
-    "cwd": "/private/tmp/r6-clean4",
-    "baselinePath": "/private/tmp/r6-clean4/performance-budget.json",
+    "cwd": "/private/tmp/r6-clean5",
+    "baselinePath": "/private/tmp/r6-clean5/performance-budget.json",
     "baselineSha256": "fcccdfd65e8c0a631c8c6519b06776c973120d01d70fef0a026539a20fdb7e5c",
-    "piWorkflowCommit": "3a01b6b9880d8e72ddcf61b9d0ae172e93efabeb"
+    "piWorkflowCommit": "bd7d6a9bbfa9f3e1533e336fcaec8c88bc326119"
   },
   "samples": {
     "cycles": 100,
     "journalEvents": 1000,
     "projectionUpdates": 1000,
-    "durableCyclesMs": 2205.954,
-    "durableTransitionP95Ms": 3.977,
+    "durableCyclesMs": 2166.3,
+    "durableTransitionP95Ms": 3.886,
     "contextSummaryBytes": 83,
     "longTask": {
       "requested": 0,
@@ -28,16 +28,16 @@
     }
   },
   "metrics": {
-    "journalAppend1000Ms": 3383.518,
-    "journalReplay1000Ms": 8.761,
-    "workflowStartLoadMs": 22.096,
-    "durableCycles100Ms": 2205.954,
-    "cycles100Ms": 0.15,
-    "durableTransitionP95Ms": 3.977,
+    "journalAppend1000Ms": 3087.762,
+    "journalReplay1000Ms": 7.25,
+    "workflowStartLoadMs": 22.794,
+    "durableCycles100Ms": 2166.3,
+    "cycles100Ms": 0.153,
+    "durableTransitionP95Ms": 3.886,
     "extraHandles": 0,
-    "projection1000Ms": 4.751,
+    "projection1000Ms": 5.087,
     "reduce100TasksMs": 0.074,
-    "contextSummary1000Ms": 0.004,
+    "contextSummary1000Ms": 0.006,
     "contextSummaryMaxBytes": 83
   },
   "evaluation": {

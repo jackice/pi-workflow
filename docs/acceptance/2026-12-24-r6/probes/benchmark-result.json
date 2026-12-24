@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-24T09:14:19.968Z",
+  "generatedAt": "2026-12-24T09:33:56.668Z",
   "environment": {
     "node": "v25.9.0",
     "platform": "darwin",
@@ -8,33 +8,38 @@
     "cwd": "/Users/jackice/dev/src/github.com/jackice/pi-workflow",
     "baselinePath": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/performance-budget.json",
     "baselineSha256": "fcccdfd65e8c0a631c8c6519b06776c973120d01d70fef0a026539a20fdb7e5c",
-    "piWorkflowCommit": "3a01b6b9880d8e72ddcf61b9d0ae172e93efabeb"
+    "piWorkflowCommit": "a005459d5f7635aa325e7633f573044ff5433896"
   },
   "samples": {
     "cycles": 100,
     "journalEvents": 1000,
     "projectionUpdates": 1000,
-    "durableCyclesMs": 2092.097,
-    "durableTransitionP95Ms": 3.986,
+    "durableCyclesMs": 2131.673,
+    "durableTransitionP95Ms": 4.028,
     "contextSummaryBytes": 83,
     "longTask": {
-      "requested": 0,
-      "ran": false,
-      "overshootMs": 0
+      "requested": 300000,
+      "ran": true,
+      "actualMs": 300030.059,
+      "overshootMs": 30.059,
+      "exitCode": 0,
+      "cleanup": "confirmed",
+      "passed": true
     }
   },
   "metrics": {
-    "journalAppend1000Ms": 2856.563,
-    "journalReplay1000Ms": 9.187,
-    "workflowStartLoadMs": 23.861,
-    "durableCycles100Ms": 2092.097,
-    "cycles100Ms": 0.145,
-    "durableTransitionP95Ms": 3.986,
+    "journalAppend1000Ms": 3304.611,
+    "journalReplay1000Ms": 6.889,
+    "workflowStartLoadMs": 26.298,
+    "durableCycles100Ms": 2131.673,
+    "cycles100Ms": 0.158,
+    "durableTransitionP95Ms": 4.028,
     "extraHandles": 0,
-    "projection1000Ms": 4.492,
-    "reduce100TasksMs": 0.081,
-    "contextSummary1000Ms": 0.004,
-    "contextSummaryMaxBytes": 83
+    "projection1000Ms": 3.955,
+    "reduce100TasksMs": 0.071,
+    "contextSummary1000Ms": 0.003,
+    "contextSummaryMaxBytes": 83,
+    "longTaskOvershootMs": 30.059
   },
   "evaluation": {
     "ok": true,
@@ -46,6 +51,7 @@
       "reduce100TasksMs",
       "projection1000Ms",
       "cycles100Ms",
+      "longTaskOvershootMs",
       "contextSummary1000Ms",
       "contextSummaryMaxBytes",
       "extraHandles"

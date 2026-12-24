@@ -1,0 +1,968 @@
+{
+  "version": 1,
+  "testId": "T19",
+  "generatedAt": "2026-12-24T07:59:45.015Z",
+  "providerMode": "real",
+  "authorized": true,
+  "authorizedBy": "user (switch to zero-cost deepseek, cap 200)",
+  "authorizationNote": "T19 nine scenarios on frozen source ae8f6c221c",
+  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+  "models": [
+    "zkdn-ds-proxy/deepseek-v4.1-flash"
+  ],
+  "environment": {
+    "workflowBundleSha256": "fc93e0b8d2db4af60b703cfd5326d5c6c3431220f3e5c90d9c09947119c02ece",
+    "subagentsBundleSha256": "c880f52f97dafb2bffcc8a096de7f6e04fbcd008e59b37bcfc35ad2e6e4c6a07",
+    "subagentsCommit": "cfe387674145e2aa672d41c00363796e35475a12",
+    "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
+    "piWorkflowCommit": "ae8f6c221ce51d3ff28ba22a554732a295dcc965"
+  },
+  "cases": [
+    {
+      "name": "chat-zh",
+      "passed": true,
+      "startedAt": 1798098043186,
+      "durationMs": 12284,
+      "assistantMessages": 1,
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "projectKind": "direct",
+      "checks": {
+        "realProviderRequest": true,
+        "expectedInjection": true,
+        "noWorkflowRun": true,
+        "noWriteCalls": true
+      },
+      "finalRun": null,
+      "providerRequests": [
+        {
+          "at": "2026-12-24T07:40:43.203Z",
+          "bytes": 8412,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": true,
+            "hasStage": false,
+            "hasChatInstructions": true,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, translate:direct:read-only:Translate:direct translation fixture"
+        }
+      ],
+      "toolCalls": [],
+      "childRuns": [],
+      "notifications": [],
+      "stderrTail": "fatal: not a git repository (or any of the parent directories): .git\n"
+    },
+    {
+      "name": "chat-en",
+      "passed": true,
+      "startedAt": 1798098056689,
+      "durationMs": 4732,
+      "assistantMessages": 1,
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "projectKind": "direct",
+      "checks": {
+        "realProviderRequest": true,
+        "expectedInjection": true,
+        "noWorkflowRun": true,
+        "noWriteCalls": true
+      },
+      "finalRun": null,
+      "providerRequests": [
+        {
+          "at": "2026-12-24T07:40:56.707Z",
+          "bytes": 8496,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": true,
+            "hasStage": false,
+            "hasChatInstructions": true,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, translate:direct:read-only:Translate:direct translation fixture"
+        }
+      ],
+      "toolCalls": [],
+      "childRuns": [],
+      "notifications": [],
+      "stderrTail": "fatal: not a git repository (or any of the parent directories): .git\n"
+    },
+    {
+      "name": "custom-dynamic-selection",
+      "passed": true,
+      "startedAt": 1798098062638,
+      "durationMs": 3676,
+      "assistantMessages": 1,
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "projectKind": "direct",
+      "checks": {
+        "realProviderRequest": true,
+        "expectedInjection": true,
+        "noWorkflowRun": true,
+        "noWriteCalls": true
+      },
+      "finalRun": null,
+      "providerRequests": [
+        {
+          "at": "2026-12-24T07:41:02.651Z",
+          "bytes": 8503,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": true,
+            "hasStage": false,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": true,
+            "hasTranslatePrompt": true
+          },
+          "snippet": "## Workflow: translate (explicit)\\nCUSTOM_TRANSLATE_R6_MARKER Translate the user text without modifying project files.\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, transla"
+        }
+      ],
+      "toolCalls": [],
+      "childRuns": [],
+      "notifications": [],
+      "stderrTail": "fatal: not a git repository (or any of the parent directories): .git\n"
+    },
+    {
+      "name": "feature-simple",
+      "passed": true,
+      "startedAt": 1798098067578,
+      "durationMs": 143507,
+      "assistantMessages": 35,
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "projectKind": "simple",
+      "checks": {
+        "realProviderRequest": true,
+        "workflowInstructionInjected": true,
+        "runCompleted": true,
+        "projectModified": true,
+        "fixApplied": true,
+        "workflowToolCalled": true,
+        "writeToolCalled": true,
+        "redCheckRecorded": true,
+        "greenCheckRecorded": true,
+        "integrationCheckRecorded": true,
+        "reviewRecorded": true
+      },
+      "finalRun": {
+        "id": "3e1b3e3e-4da5-4a48-8357-3929d3901d27",
+        "workflowId": "feature",
+        "status": "completed",
+        "risk": "simple",
+        "strategy": "inline",
+        "blockReason": null,
+        "cursor": {
+          "stageId": "done",
+          "step": "complete",
+          "round": 1,
+          "taskIndex": 0
+        },
+        "approvals": 0,
+        "reviews": 3,
+        "checkRecords": 5,
+        "taskBindings": 0,
+        "artifacts": [
+          {
+            "id": "req",
+            "type": "requirements",
+            "stageId": "discover"
+          }
+        ],
+        "worktree": false,
+        "taskBindingsDetail": []
+      },
+      "providerRequests": [
+        {
+          "at": "2026-12-24T07:41:07.631Z",
+          "bytes": 8406,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: feature (explicit)\\nrun=3e1b3e3e-4da5-4a48-8357-3929d3901d27 stage=discover step=enter\\nstage discover: 澄清目标与影响. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix add in calc.js. The failing test test/calc.mjs already exists; do not modify test/calc.mjs. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix add in calc.js. The failing te"
+        },
+        {
+          "at": "2026-12-24T07:41:21.942Z",
+          "bytes": 9362,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: feature (explicit)\\nrun=3e1b3e3e-4da5-4a48-8357-3929d3901d27 stage=discover step=enter\\nstage discover: 澄清目标与影响. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix add in calc.js. The failing test test/calc.mjs already exists; do not modify test/calc.mjs. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix add in calc.js. The failing te"
+        },
+        {
+          "at": "2026-12-24T07:41:25.523Z",
+          "bytes": 11481,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: feature (explicit)\\nrun=3e1b3e3e-4da5-4a48-8357-3929d3901d27 stage=discover step=enter\\nstage discover: 澄清目标与影响. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix add in calc.js. The failing test test/calc.mjs already exists; do not modify test/calc.mjs. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix add in calc.js. The failing te"
+        },
+        {
+          "at": "2026-12-24T07:41:29.513Z",
+          "bytes": 14505,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: feature (explicit)\\nrun=3e1b3e3e-4da5-4a48-8357-3929d3901d27 stage=discover step=enter\\nstage discover: 澄清目标与影响. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix add in calc.js. The failing test test/calc.mjs already exists; do not modify test/calc.mjs. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix add in calc.js. The failing te"
+        },
+        {
+          "at": "2026-12-24T07:41:32.451Z",
+          "bytes": 15999,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: feature (explicit)\\nrun=3e1b3e3e-4da5-4a48-8357-3929d3901d27 stage=discover step=enter\\nstage discover: 澄清目标与影响. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix add in calc.js. The failing test test/calc.mjs already exists; do not modify test/calc.mjs. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix add in calc.js. The failing te"
+        },
+        {
+          "at": "2026-12-24T07:41:34.919Z",
+          "bytes": 16668,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: feature (explicit)\\nrun=3e1b3e3e-4da5-4a48-8357-3929d3901d27 stage=discover step=enter\\nstage discover: 澄清目标与影响. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix add in calc.js. The failing test test/calc.mjs already exists; do not modify test/calc.mjs. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix add in calc.js. The failing te"
+        },
+        {
+          "at": "2026-12-24T07:42:21.888Z",
+          "bytes": 17557,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: feature (explicit)\\nrun=3e1b3e3e-4da5-4a48-8357-3929d3901d27 stage=discover step=enter\\nstage discover: 澄清目标与影响. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix add in calc.js. The failing test test/calc.mjs already exists; do not modify test/calc.mjs. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix add in calc.js. The failing te"
+        },
+        {
+          "at": "2026-12-24T07:42:25.270Z",
+          "bytes": 20493,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: feature (explicit)\\nrun=3e1b3e3e-4da5-4a48-8357-3929d3901d27 stage=discover step=enter\\nstage discover: 澄清目标与影响. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix add in calc.js. The failing test test/calc.mjs already exists; do not modify test/calc.mjs. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix add in calc.js. The failing te"
+        },
+        {
+          "at": "2026-12-24T07:42:28.552Z",
+          "bytes": 21477,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: feature (explicit)\\nrun=3e1b3e3e-4da5-4a48-8357-3929d3901d27 stage=discover step=enter\\nstage discover: 澄清目标与影响. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix add in calc.js. The failing test test/calc.mjs already exists; do not modify test/calc.mjs. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix add in calc.js. The failing te"
+        },
+        {
+          "at": "2026-12-24T07:43:27.618Z",
+          "bytes": 28305,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: feature (explicit)\\nrun=3e1b3e3e-4da5-4a48-8357-3929d3901d27 stage=discover step=enter\\nstage discover: 澄清目标与影响. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix add in calc.js. The failing test test/calc.mjs already exists; do not modify test/calc.mjs. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix add in calc.js. The failing te"
+        }
+      ],
+      "toolCalls": [
+        "workflow",
+        "ls",
+        "read",
+        "read",
+        "workflow",
+        "workflow",
+        "workflow",
+        "workflow",
+        "edit",
+        "workflow",
+        "workflow",
+        "read",
+        "workflow",
+        "ls",
+        "read",
+        "read",
+        "ls",
+        "read",
+        "workflow"
+      ],
+      "childRuns": [
+        {
+          "agentId": "reviewer",
+          "state": "succeeded",
+          "agentDigest": "ce3d09fb7f676307db3402914866220b0831d1a6b47f09a6dbc51f0460969756",
+          "runId": "063f13fe-a2ec-5ce6-890c-ae8a59b5ff49",
+          "attemptId": "6dc580e9-1c7d-5b0d-a374-45c8ede0f4cb"
+        },
+        {
+          "agentId": "reviewer",
+          "state": "succeeded",
+          "agentDigest": "ce3d09fb7f676307db3402914866220b0831d1a6b47f09a6dbc51f0460969756",
+          "runId": "2ff4f04f-0734-549f-b3e9-274c13981a7e",
+          "attemptId": "79885305-f3b2-5cd5-b51c-784ce7ec1c64"
+        },
+        {
+          "agentId": "reviewer",
+          "state": "succeeded",
+          "agentDigest": "ce3d09fb7f676307db3402914866220b0831d1a6b47f09a6dbc51f0460969756",
+          "runId": "bc080055-b52b-5ffd-aea3-3812ea0c9105",
+          "attemptId": "9762c209-a3ce-5af4-a27c-26e8f73d1b97"
+        },
+        {
+          "agentId": "reviewer",
+          "state": "succeeded",
+          "agentDigest": "ce3d09fb7f676307db3402914866220b0831d1a6b47f09a6dbc51f0460969756",
+          "runId": "c6533c36-7834-5108-b225-e1f9b6797c29",
+          "attemptId": "e613f173-0229-5504-b98f-98aa5a7ef7a7"
+        }
+      ],
+      "notifications": [],
+      "stderrTail": ""
+    },
+    {
+      "name": "bug-fix",
+      "passed": true,
+      "startedAt": 1798098212354,
+      "durationMs": 166879,
+      "assistantMessages": 39,
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "projectKind": "simple",
+      "checks": {
+        "realProviderRequest": true,
+        "workflowInstructionInjected": true,
+        "runCompleted": true,
+        "projectModified": true,
+        "fixApplied": true,
+        "workflowToolCalled": true,
+        "writeToolCalled": true,
+        "redCheckRecorded": true,
+        "greenCheckRecorded": true,
+        "integrationCheckRecorded": true,
+        "reviewRecorded": true
+      },
+      "finalRun": {
+        "id": "b6002fc7-aec7-4aef-8f6a-4e93f8f1daa9",
+        "workflowId": "bug-fix",
+        "status": "completed",
+        "risk": "simple",
+        "strategy": "inline",
+        "blockReason": null,
+        "cursor": {
+          "stageId": "done",
+          "step": "complete",
+          "round": 1,
+          "taskIndex": 0
+        },
+        "approvals": 0,
+        "reviews": 3,
+        "checkRecords": 5,
+        "taskBindings": 0,
+        "artifacts": [
+          {
+            "id": "req",
+            "type": "requirements",
+            "stageId": "discover"
+          }
+        ],
+        "worktree": false,
+        "taskBindingsDetail": []
+      },
+      "providerRequests": [
+        {
+          "at": "2026-12-24T07:43:32.393Z",
+          "bytes": 8453,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: bug-fix (explicit)\\nrun=b6002fc7-aec7-4aef-8f6a-4e93f8f1daa9 stage=discover step=enter\\nstage discover: 复现缺陷并明确失败断言及边界. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix the bug in calc.js so add(a,b) returns a+b. The regression test test/calc.mjs already exists; do not modify it. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix the"
+        },
+        {
+          "at": "2026-12-24T07:43:37.645Z",
+          "bytes": 9591,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: bug-fix (explicit)\\nrun=b6002fc7-aec7-4aef-8f6a-4e93f8f1daa9 stage=discover step=enter\\nstage discover: 复现缺陷并明确失败断言及边界. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix the bug in calc.js so add(a,b) returns a+b. The regression test test/calc.mjs already exists; do not modify it. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix the"
+        },
+        {
+          "at": "2026-12-24T07:43:40.242Z",
+          "bytes": 11180,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: bug-fix (explicit)\\nrun=b6002fc7-aec7-4aef-8f6a-4e93f8f1daa9 stage=discover step=enter\\nstage discover: 复现缺陷并明确失败断言及边界. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix the bug in calc.js so add(a,b) returns a+b. The regression test test/calc.mjs already exists; do not modify it. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix the"
+        },
+        {
+          "at": "2026-12-24T07:43:43.072Z",
+          "bytes": 13315,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: bug-fix (explicit)\\nrun=b6002fc7-aec7-4aef-8f6a-4e93f8f1daa9 stage=discover step=enter\\nstage discover: 复现缺陷并明确失败断言及边界. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix the bug in calc.js so add(a,b) returns a+b. The regression test test/calc.mjs already exists; do not modify it. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix the"
+        },
+        {
+          "at": "2026-12-24T07:43:45.578Z",
+          "bytes": 14310,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: bug-fix (explicit)\\nrun=b6002fc7-aec7-4aef-8f6a-4e93f8f1daa9 stage=discover step=enter\\nstage discover: 复现缺陷并明确失败断言及边界. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix the bug in calc.js so add(a,b) returns a+b. The regression test test/calc.mjs already exists; do not modify it. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix the"
+        },
+        {
+          "at": "2026-12-24T07:43:48.533Z",
+          "bytes": 15114,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: bug-fix (explicit)\\nrun=b6002fc7-aec7-4aef-8f6a-4e93f8f1daa9 stage=discover step=enter\\nstage discover: 复现缺陷并明确失败断言及边界. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix the bug in calc.js so add(a,b) returns a+b. The regression test test/calc.mjs already exists; do not modify it. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix the"
+        },
+        {
+          "at": "2026-12-24T07:44:41.462Z",
+          "bytes": 16145,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: bug-fix (explicit)\\nrun=b6002fc7-aec7-4aef-8f6a-4e93f8f1daa9 stage=discover step=enter\\nstage discover: 复现缺陷并明确失败断言及边界. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix the bug in calc.js so add(a,b) returns a+b. The regression test test/calc.mjs already exists; do not modify it. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix the"
+        },
+        {
+          "at": "2026-12-24T07:44:44.541Z",
+          "bytes": 17385,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: bug-fix (explicit)\\nrun=b6002fc7-aec7-4aef-8f6a-4e93f8f1daa9 stage=discover step=enter\\nstage discover: 复现缺陷并明确失败断言及边界. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix the bug in calc.js so add(a,b) returns a+b. The regression test test/calc.mjs already exists; do not modify it. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix the"
+        },
+        {
+          "at": "2026-12-24T07:44:46.291Z",
+          "bytes": 19030,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: bug-fix (explicit)\\nrun=b6002fc7-aec7-4aef-8f6a-4e93f8f1daa9 stage=discover step=enter\\nstage discover: 复现缺陷并明确失败断言及边界. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix the bug in calc.js so add(a,b) returns a+b. The regression test test/calc.mjs already exists; do not modify it. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix the"
+        },
+        {
+          "at": "2026-12-24T07:44:51.155Z",
+          "bytes": 22598,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: bug-fix (explicit)\\nrun=b6002fc7-aec7-4aef-8f6a-4e93f8f1daa9 stage=discover step=enter\\nstage discover: 复现缺陷并明确失败断言及边界. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix the bug in calc.js so add(a,b) returns a+b. The regression test test/calc.mjs already exists; do not modify it. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix the"
+        },
+        {
+          "at": "2026-12-24T07:44:55.711Z",
+          "bytes": 24538,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: bug-fix (explicit)\\nrun=b6002fc7-aec7-4aef-8f6a-4e93f8f1daa9 stage=discover step=enter\\nstage discover: 复现缺陷并明确失败断言及边界. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix the bug in calc.js so add(a,b) returns a+b. The regression test test/calc.mjs already exists; do not modify it. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix the"
+        },
+        {
+          "at": "2026-12-24T07:45:08.131Z",
+          "bytes": 30176,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: bug-fix (explicit)\\nrun=b6002fc7-aec7-4aef-8f6a-4e93f8f1daa9 stage=discover step=enter\\nstage discover: 复现缺陷并明确失败断言及边界. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix the bug in calc.js so add(a,b) returns a+b. The regression test test/calc.mjs already exists; do not modify it. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix the"
+        },
+        {
+          "at": "2026-12-24T07:46:14.766Z",
+          "bytes": 36314,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: bug-fix (explicit)\\nrun=b6002fc7-aec7-4aef-8f6a-4e93f8f1daa9 stage=discover step=enter\\nstage discover: 复现缺陷并明确失败断言及边界. Call workflow tool action=submit with content matching {\\\"goal\\\":\\\"string\\\",\\\"acceptance\\\":[\\\"string\\\"],\\\"scopeProposal\\\":[\\\"path\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Fix the bug in calc.js so add(a,b) returns a+b. The regression test test/calc.mjs already exists; do not modify it. Call workflow tool action=submit with content {\\\"goal\\\":\\\"Fix the"
+        }
+      ],
+      "toolCalls": [
+        "workflow",
+        "read",
+        "read",
+        "ls",
+        "read",
+        "workflow",
+        "workflow",
+        "edit",
+        "workflow",
+        "workflow",
+        "workflow",
+        "find",
+        "read",
+        "read",
+        "read",
+        "ls",
+        "grep",
+        "workflow"
+      ],
+      "childRuns": [
+        {
+          "agentId": "reviewer",
+          "state": "succeeded",
+          "agentDigest": "ce3d09fb7f676307db3402914866220b0831d1a6b47f09a6dbc51f0460969756",
+          "runId": "37c62d82-e00b-587f-a33a-3c000114a049",
+          "attemptId": "40858202-93a6-5da1-a87c-68e28534f80a"
+        },
+        {
+          "agentId": "reviewer",
+          "state": "succeeded",
+          "agentDigest": "ce3d09fb7f676307db3402914866220b0831d1a6b47f09a6dbc51f0460969756",
+          "runId": "bbe65e7e-f838-5f63-a6ca-3e6109b333c3",
+          "attemptId": "e0c71c6f-b931-540b-96eb-8d4a842a6dbf"
+        },
+        {
+          "agentId": "reviewer",
+          "state": "succeeded",
+          "agentDigest": "ce3d09fb7f676307db3402914866220b0831d1a6b47f09a6dbc51f0460969756",
+          "runId": "c5910358-81a9-5786-bf54-86290b77a7ad",
+          "attemptId": "7bce82a3-93e4-5b07-9e1b-a13e7a4a6bf2"
+        },
+        {
+          "agentId": "reviewer",
+          "state": "succeeded",
+          "agentDigest": "ce3d09fb7f676307db3402914866220b0831d1a6b47f09a6dbc51f0460969756",
+          "runId": "ecbeb4f4-3b33-57db-b3e4-98a1420feca6",
+          "attemptId": "f69c96cd-256c-5c2f-9f2c-1bc0c4abafd5"
+        }
+      ],
+      "notifications": [],
+      "stderrTail": ""
+    },
+    {
+      "name": "writing",
+      "passed": true,
+      "startedAt": 1798098380503,
+      "durationMs": 94608,
+      "assistantMessages": 10,
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "projectKind": "writing",
+      "checks": {
+        "realProviderRequest": true,
+        "workflowInstructionInjected": true,
+        "runCompleted": true,
+        "originClean": true,
+        "workflowToolCalled": true,
+        "writerChildRun": true
+      },
+      "finalRun": {
+        "id": "175f16e0-d2b3-49d7-8d48-7d2f598feeef",
+        "workflowId": "writing",
+        "status": "completed",
+        "risk": "standard",
+        "strategy": "readonly",
+        "blockReason": null,
+        "cursor": {
+          "stageId": "done",
+          "step": "complete",
+          "round": 0,
+          "taskIndex": 0
+        },
+        "approvals": 0,
+        "reviews": 0,
+        "checkRecords": 0,
+        "taskBindings": 0,
+        "artifacts": [
+          {
+            "id": "draft",
+            "type": "document",
+            "stageId": "draft"
+          },
+          {
+            "id": "final-doc",
+            "type": "document",
+            "stageId": "revise"
+          }
+        ],
+        "worktree": false,
+        "taskBindingsDetail": []
+      },
+      "providerRequests": [
+        {
+          "at": "2026-12-24T07:46:53.501Z",
+          "bytes": 14561,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: writing (explicit)\\nrun=175f16e0-d2b3-49d7-8d48-7d2f598feeef stage=revise step=enter\\n核实并校订\\nINPUTS:[{\\\"id\\\":\\\"draft\\\",\\\"content\\\":{\\\"body\\\":\\\"# calc.js — Module Documentation (Draft)\\\\n\\\\n## 1. Overview\\\\n\\\\nThis repository contains a single JavaScript module, `calc.js`, plus two test entry points under `test/`. The repository is a fixture-sized project: the only tracked content is `calc.js`, `README.md`, `test/calc.mjs`, and `test/integration.mjs`. `README.md` currently contains o"
+        },
+        {
+          "at": "2026-12-24T07:46:58.279Z",
+          "bytes": 16942,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: writing (explicit)\\nrun=175f16e0-d2b3-49d7-8d48-7d2f598feeef stage=revise step=enter\\n核实并校订\\nINPUTS:[{\\\"id\\\":\\\"draft\\\",\\\"content\\\":{\\\"body\\\":\\\"# calc.js — Module Documentation (Draft)\\\\n\\\\n## 1. Overview\\\\n\\\\nThis repository contains a single JavaScript module, `calc.js`, plus two test entry points under `test/`. The repository is a fixture-sized project: the only tracked content is `calc.js`, `README.md`, `test/calc.mjs`, and `test/integration.mjs`. `README.md` currently contains o"
+        },
+        {
+          "at": "2026-12-24T07:47:10.567Z",
+          "bytes": 19625,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: writing (explicit)\\nrun=175f16e0-d2b3-49d7-8d48-7d2f598feeef stage=revise step=enter\\n核实并校订\\nINPUTS:[{\\\"id\\\":\\\"draft\\\",\\\"content\\\":{\\\"body\\\":\\\"# calc.js — Module Documentation (Draft)\\\\n\\\\n## 1. Overview\\\\n\\\\nThis repository contains a single JavaScript module, `calc.js`, plus two test entry points under `test/`. The repository is a fixture-sized project: the only tracked content is `calc.js`, `README.md`, `test/calc.mjs`, and `test/integration.mjs`. `README.md` currently contains o"
+        },
+        {
+          "at": "2026-12-24T07:47:13.991Z",
+          "bytes": 22357,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: writing (explicit)\\nrun=175f16e0-d2b3-49d7-8d48-7d2f598feeef stage=revise step=enter\\n核实并校订\\nINPUTS:[{\\\"id\\\":\\\"draft\\\",\\\"content\\\":{\\\"body\\\":\\\"# calc.js — Module Documentation (Draft)\\\\n\\\\n## 1. Overview\\\\n\\\\nThis repository contains a single JavaScript module, `calc.js`, plus two test entry points under `test/`. The repository is a fixture-sized project: the only tracked content is `calc.js`, `README.md`, `test/calc.mjs`, and `test/integration.mjs`. `README.md` currently contains o"
+        },
+        {
+          "at": "2026-12-24T07:47:30.559Z",
+          "bytes": 47639,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: writing (explicit)\\nrun=175f16e0-d2b3-49d7-8d48-7d2f598feeef stage=revise step=enter\\n核实并校订\\nINPUTS:[{\\\"id\\\":\\\"draft\\\",\\\"content\\\":{\\\"body\\\":\\\"# calc.js — Module Documentation (Draft)\\\\n\\\\n## 1. Overview\\\\n\\\\nThis repository contains a single JavaScript module, `calc.js`, plus two test entry points under `test/`. The repository is a fixture-sized project: the only tracked content is `calc.js`, `README.md`, `test/calc.mjs`, and `test/integration.mjs`. `README.md` currently contains o"
+        },
+        {
+          "at": "2026-12-24T07:47:49.314Z",
+          "bytes": 63832,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: writing (explicit)\\nrun=175f16e0-d2b3-49d7-8d48-7d2f598feeef stage=revise step=enter\\n核实并校订\\nINPUTS:[{\\\"id\\\":\\\"draft\\\",\\\"content\\\":{\\\"body\\\":\\\"# calc.js — Module Documentation (Draft)\\\\n\\\\n## 1. Overview\\\\n\\\\nThis repository contains a single JavaScript module, `calc.js`, plus two test entry points under `test/`. The repository is a fixture-sized project: the only tracked content is `calc.js`, `README.md`, `test/calc.mjs`, and `test/integration.mjs`. `README.md` currently contains o"
+        }
+      ],
+      "toolCalls": [
+        "ls",
+        "read",
+        "read",
+        "read",
+        "read",
+        "workflow",
+        "ls",
+        "read",
+        "read",
+        "read",
+        "read",
+        "ls",
+        "workflow",
+        "find",
+        "find",
+        "read",
+        "read",
+        "ls",
+        "ls",
+        "ls",
+        "ls",
+        "ls",
+        "find",
+        "workflow"
+      ],
+      "childRuns": [
+        {
+          "agentId": "writer",
+          "state": "succeeded",
+          "agentDigest": "023e5d4264b907a61b22c0e9f72a1820d544bfef33d4f748d29bbe5aa2d6820e",
+          "runId": "36583d44-49e8-57ca-851f-25eea0468284",
+          "attemptId": "9cc23a54-523a-5c7d-ba7e-323a2af0210b"
+        }
+      ],
+      "notifications": [],
+      "stderrTail": ""
+    },
+    {
+      "name": "investigation",
+      "passed": true,
+      "startedAt": 1798098476370,
+      "durationMs": 47420,
+      "assistantMessages": 10,
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "projectKind": "investigation",
+      "checks": {
+        "realProviderRequest": true,
+        "workflowInstructionInjected": true,
+        "runCompleted": true,
+        "originClean": true,
+        "workflowToolCalled": true,
+        "investigatorChildRun": true
+      },
+      "finalRun": {
+        "id": "d7c6d075-3fea-4807-985c-98787ddc92dc",
+        "workflowId": "investigation",
+        "status": "completed",
+        "risk": "standard",
+        "strategy": "readonly",
+        "blockReason": null,
+        "cursor": {
+          "stageId": "done",
+          "step": "complete",
+          "round": 0,
+          "taskIndex": 0
+        },
+        "approvals": 0,
+        "reviews": 0,
+        "checkRecords": 0,
+        "taskBindings": 0,
+        "artifacts": [
+          {
+            "id": "report",
+            "type": "report",
+            "stageId": "analysis"
+          }
+        ],
+        "worktree": false,
+        "taskBindingsDetail": []
+      },
+      "providerRequests": [
+        {
+          "at": "2026-12-24T07:48:15.057Z",
+          "bytes": 7983,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: investigation (explicit)\\nrun=d7c6d075-3fea-4807-985c-98787ddc92dc stage=done step=complete\\nstage done: complete\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Continue and report the project facts.\"}]}],\"stream\":true,\"stream_options\":{\"include_usage\":true},\"store\":false,\"max_completion_tokens\":128000,\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"workflow\",\"description\":\"v3 workflow catalog/select/status/inspect tool\",\"parameters\":{\"type\":\"object\",\"properties\":{\"action\":{\"typ"
+        },
+        {
+          "at": "2026-12-24T07:48:24.833Z",
+          "bytes": 8760,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: investigation (explicit)\\nrun=d7c6d075-3fea-4807-985c-98787ddc92dc stage=done step=complete\\nstage done: complete\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Continue and report the project facts.\"}]},{\"role\":\"assistant\",\"content\":null,\"reasoning_content\":\"Let me inspect the current directory to understand the project.\",\"tool_calls\":[{\"id\":\"call-640d4059-ddb4-428b-9634-8d54dcc8ca6e\",\"type\":\"function\",\"function\":{\"name\":\"ls\",\"arguments\":\"{}\"}},{\"id\":\"call-e5613090-bb32-4a4b-a5"
+        },
+        {
+          "at": "2026-12-24T07:48:27.363Z",
+          "bytes": 9606,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: investigation (explicit)\\nrun=d7c6d075-3fea-4807-985c-98787ddc92dc stage=done step=complete\\nstage done: complete\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Continue and report the project facts.\"}]},{\"role\":\"assistant\",\"content\":null,\"reasoning_content\":\"Let me inspect the current directory to understand the project.\",\"tool_calls\":[{\"id\":\"call-640d4059-ddb4-428b-9634-8d54dcc8ca6e\",\"type\":\"function\",\"function\":{\"name\":\"ls\",\"arguments\":\"{}\"}},{\"id\":\"call-e5613090-bb32-4a4b-a5"
+        },
+        {
+          "at": "2026-12-24T07:48:28.462Z",
+          "bytes": 11191,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: investigation (explicit)\\nrun=d7c6d075-3fea-4807-985c-98787ddc92dc stage=done step=complete\\nstage done: complete\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Continue and report the project facts.\"}]},{\"role\":\"assistant\",\"content\":null,\"reasoning_content\":\"Let me inspect the current directory to understand the project.\",\"tool_calls\":[{\"id\":\"call-640d4059-ddb4-428b-9634-8d54dcc8ca6e\",\"type\":\"function\",\"function\":{\"name\":\"ls\",\"arguments\":\"{}\"}},{\"id\":\"call-e5613090-bb32-4a4b-a5"
+        },
+        {
+          "at": "2026-12-24T07:48:33.338Z",
+          "bytes": 12611,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: investigation (explicit)\\nrun=d7c6d075-3fea-4807-985c-98787ddc92dc stage=done step=complete\\nstage done: complete\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Continue and report the project facts.\"}]},{\"role\":\"assistant\",\"content\":null,\"reasoning_content\":\"Let me inspect the current directory to understand the project.\",\"tool_calls\":[{\"id\":\"call-640d4059-ddb4-428b-9634-8d54dcc8ca6e\",\"type\":\"function\",\"function\":{\"name\":\"ls\",\"arguments\":\"{}\"}},{\"id\":\"call-e5613090-bb32-4a4b-a5"
+        },
+        {
+          "at": "2026-12-24T07:48:35.127Z",
+          "bytes": 13734,
+          "flags": {
+            "hasWorkflowInstruction": true,
+            "hasCatalog": false,
+            "hasStage": true,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": "## Workflow: investigation (explicit)\\nrun=d7c6d075-3fea-4807-985c-98787ddc92dc stage=done step=complete\\nstage done: complete\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Continue and report the project facts.\"}]},{\"role\":\"assistant\",\"content\":null,\"reasoning_content\":\"Let me inspect the current directory to understand the project.\",\"tool_calls\":[{\"id\":\"call-640d4059-ddb4-428b-9634-8d54dcc8ca6e\",\"type\":\"function\",\"function\":{\"name\":\"ls\",\"arguments\":\"{}\"}},{\"id\":\"call-e5613090-bb32-4a4b-a5"
+        }
+      ],
+      "toolCalls": [
+        "ls",
+        "workflow",
+        "read",
+        "read",
+        "ls",
+        "read",
+        "read",
+        "ls",
+        "read",
+        "read",
+        "read",
+        "read",
+        "read",
+        "ls",
+        "grep"
+      ],
+      "childRuns": [
+        {
+          "agentId": "investigator",
+          "state": "succeeded",
+          "agentDigest": "f070e1ae760d755bfb09a7f61f06361d55483ec6d3591d4b1561dac9103c98ea",
+          "runId": "8f8da1fa-6f44-5c9b-93d9-b22f73eac405",
+          "attemptId": "cf036508-5b8c-5041-9ddb-4c6c0852b669"
+        }
+      ],
+      "notifications": [],
+      "stderrTail": ""
+    },
+    {
+      "name": "review",
+      "passed": false,
+      "error": "AGENT_SETTLE_TIMEOUT",
+      "checks": {}
+    },
+    {
+      "name": "feature-complex",
+      "passed": false,
+      "error": "AGENT_SETTLE_TIMEOUT",
+      "checks": {}
+    }
+  ],
+  "requestBudget": {
+    "maxRequests": 200,
+    "assistantMessagesObserved": 97
+  },
+  "allPassed": false
+}

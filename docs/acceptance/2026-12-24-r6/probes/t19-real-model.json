@@ -4,8 +4,8 @@
   "generatedAt": "2026-12-24T09:12:10.169Z",
   "providerMode": "real",
   "authorized": true,
-  "authorizedBy": "user (deepseek cap 120 for review+complex rerun)",
-  "authorizationNote": "7 prior deepseek cases merged from source ae8f6c221c; review+complex rerun at source a09c9b9362; product delta only wrapped-JSON extraction, red-phase prompt, reviewer workspace fix",
+  "authorizedBy": "user (initial deepseek cap 200; final rerun deepseek cap 120)",
+  "authorizationNote": "7 passed cases from prior deepseek run (source ae8f6c221c, bundle fc93e0b8, 97 requests under cap 200); review+feature-complex rerun at a09c9b9362 (bundle d9ca499, 105 requests under cap 120)",
   "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
   "models": [
     "zkdn-ds-proxy/deepseek-v4.1-flash"
@@ -51,7 +51,12 @@
       "toolCalls": [],
       "childRuns": [],
       "notifications": [],
-      "stderrTail": "fatal: not a git repository (or any of the parent directories): .git\n"
+      "stderrTail": "fatal: not a git repository (or any of the parent directories): .git\n",
+      "provenance": {
+        "sourceCommit": "ae8f6c221ce51d3ff28ba22a554732a295dcc965",
+        "workflowBundleSha256": "fc93e0b8d2db4af60b703cfd5326d5c6c3431220f3e5c90d9c09947119c02ece",
+        "report": "probes/t19-real-model-prior-7.json"
+      }
     },
     {
       "name": "chat-en",
@@ -86,7 +91,12 @@
       "toolCalls": [],
       "childRuns": [],
       "notifications": [],
-      "stderrTail": "fatal: not a git repository (or any of the parent directories): .git\n"
+      "stderrTail": "fatal: not a git repository (or any of the parent directories): .git\n",
+      "provenance": {
+        "sourceCommit": "ae8f6c221ce51d3ff28ba22a554732a295dcc965",
+        "workflowBundleSha256": "fc93e0b8d2db4af60b703cfd5326d5c6c3431220f3e5c90d9c09947119c02ece",
+        "report": "probes/t19-real-model-prior-7.json"
+      }
     },
     {
       "name": "custom-dynamic-selection",
@@ -121,7 +131,12 @@
       "toolCalls": [],
       "childRuns": [],
       "notifications": [],
-      "stderrTail": "fatal: not a git repository (or any of the parent directories): .git\n"
+      "stderrTail": "fatal: not a git repository (or any of the parent directories): .git\n",
+      "provenance": {
+        "sourceCommit": "ae8f6c221ce51d3ff28ba22a554732a295dcc965",
+        "workflowBundleSha256": "fc93e0b8d2db4af60b703cfd5326d5c6c3431220f3e5c90d9c09947119c02ece",
+        "report": "probes/t19-real-model-prior-7.json"
+      }
     },
     {
       "name": "feature-simple",
@@ -355,7 +370,12 @@
         }
       ],
       "notifications": [],
-      "stderrTail": ""
+      "stderrTail": "",
+      "provenance": {
+        "sourceCommit": "ae8f6c221ce51d3ff28ba22a554732a295dcc965",
+        "workflowBundleSha256": "fc93e0b8d2db4af60b703cfd5326d5c6c3431220f3e5c90d9c09947119c02ece",
+        "report": "probes/t19-real-model-prior-7.json"
+      }
     },
     {
       "name": "bug-fix",
@@ -627,7 +647,12 @@
         }
       ],
       "notifications": [],
-      "stderrTail": ""
+      "stderrTail": "",
+      "provenance": {
+        "sourceCommit": "ae8f6c221ce51d3ff28ba22a554732a295dcc965",
+        "workflowBundleSha256": "fc93e0b8d2db4af60b703cfd5326d5c6c3431220f3e5c90d9c09947119c02ece",
+        "report": "probes/t19-real-model-prior-7.json"
+      }
     },
     {
       "name": "writing",
@@ -793,7 +818,12 @@
         }
       ],
       "notifications": [],
-      "stderrTail": ""
+      "stderrTail": "",
+      "provenance": {
+        "sourceCommit": "ae8f6c221ce51d3ff28ba22a554732a295dcc965",
+        "workflowBundleSha256": "fc93e0b8d2db4af60b703cfd5326d5c6c3431220f3e5c90d9c09947119c02ece",
+        "report": "probes/t19-real-model-prior-7.json"
+      }
     },
     {
       "name": "investigation",
@@ -945,7 +975,12 @@
         }
       ],
       "notifications": [],
-      "stderrTail": ""
+      "stderrTail": "",
+      "provenance": {
+        "sourceCommit": "ae8f6c221ce51d3ff28ba22a554732a295dcc965",
+        "workflowBundleSha256": "fc93e0b8d2db4af60b703cfd5326d5c6c3431220f3e5c90d9c09947119c02ece",
+        "report": "probes/t19-real-model-prior-7.json"
+      }
     },
     {
       "name": "review",
@@ -1231,7 +1266,12 @@
         }
       ],
       "notifications": [],
-      "stderrTail": ""
+      "stderrTail": "",
+      "provenance": {
+        "sourceCommit": "a09c9b9362f9addea26d32eb3972674680a73fc9",
+        "workflowBundleSha256": "d9ca49924f5686d814a4e35eb330fb2fc5f76002b5a638b030d901b0e0f483bf",
+        "report": "probes/t19-real-model.json"
+      }
     },
     {
       "name": "feature-complex",
@@ -1673,7 +1713,12 @@
         }
       ],
       "notifications": [],
-      "stderrTail": "Preparing worktree (detached HEAD 44bee07)\n"
+      "stderrTail": "Preparing worktree (detached HEAD 44bee07)\n",
+      "provenance": {
+        "sourceCommit": "a09c9b9362f9addea26d32eb3972674680a73fc9",
+        "workflowBundleSha256": "d9ca49924f5686d814a4e35eb330fb2fc5f76002b5a638b030d901b0e0f483bf",
+        "report": "probes/t19-real-model.json"
+      }
     }
   ],
   "requestBudget": {
@@ -1683,5 +1728,12 @@
     "note": "authorized rerun review+complex used 105; 7 passed cases merged from prior deepseek run (97 observed) at source ae8f6c221c"
   },
   "allPassed": true,
-  "mergedPriorReport": "prior deepseek run (7 passed cases, source ae8f6c221c)"
+  "mergedPriorReport": "prior deepseek run (7 passed cases, source ae8f6c221c)",
+  "priorReport": {
+    "path": "probes/t19-real-model-prior-7.json",
+    "sha256": "3c819c27a86643408d401d6cae9140e389f55b99c1774c05407e54a9e7b35521",
+    "sourceCommit": "ae8f6c221ce51d3ff28ba22a554732a295dcc965",
+    "workflowBundleSha256": "fc93e0b8d2db4af60b703cfd5326d5c6c3431220f3e5c90d9c09947119c02ece",
+    "assistantMessagesObserved": 97
+  }
 }
