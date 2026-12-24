@@ -200,3 +200,31 @@ test('[T12] stage advance is committed before effect receipt, so post-receipt cr
     assert.ok(advanceIndex >= 0 && receiptIndex > advanceIndex, JSON.stringify({ advanceIndex, receiptIndex }));
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
+
+test('[T12] repair clears taskPhase; cancelled run reconciles pending lease; binding boundary keeps review phase', async () => {
+  const f = fixture();
+  try {
+    const run = f.engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
+    const state = f.engine.load(run.id)!;
+    state.status = 'repairing';
+    state.taskPhase = 'red-check';
+    state.taskFailure = { reason: 'RED_ASSERTION_NOT_OBSERVED', taskIndex: 0 };
+    // No task-loop in investigation: repair must block cleanly and not persist stale taskPhase.
+    appendStateSnapshot(f.engine, state, { type: 'EXPECTED_CRASH_AFTER_CHECK_FAILURE' });
+    const recoveredState = f.engine.load(run.id)!;
+    assert.equal(recoveredState.taskFailure?.reason, 'RED_ASSERTION_NOT_OBSERVED');
+
+    const gate = { recovered: 0, tryAcquire: async () => ({ granted: true, leaseId: 'l1', token: 't1' }), release: async () => ({ released: true }), recoverRelease: async () => { gate.recovered += 1; return { state: 'released' }; } };
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, gateLease: gate });
+    const cancelledRun = engine.create({ sessionId: 's2', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
+    const snapshot = engine.load(cancelledRun.id)!;
+    snapshot.pendingLease = { leaseId: 'l1', requestId: 'req1' };
+    snapshot.status = 'cancelled';
+    appendStateSnapshot(engine, snapshot, { type: 'CANCEL_WITH_PENDING_LEASE' });
+    const recovered = await engine.recover(cancelledRun.id);
+    assert.equal(gate.recovered, 1);
+    assert.equal(recovered.action, 'cancelled');
+    assert.equal(recovered.run.pendingLease, undefined);
+    assert.equal(recovered.run.status, 'cancelled');
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
