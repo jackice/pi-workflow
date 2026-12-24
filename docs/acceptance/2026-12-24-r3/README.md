@@ -2,9 +2,8 @@
 
 - Date: 2026-12-24
 - Stage: R3
-- Commit: `8376c1afc1af84bb7bc6b46d87efa9e11b21e413` (fixes; original R3 `9851c1886b`)
-- Status: READY (delta review pending)
-- Status: FIXES_APPLIED — delta review pending
+- Commit: `56310f7c1fa89623c88227d13a4e6cef10b08307` (delta fixes; prior `8376c1afc1`, original `9851c1886b`)
+- Status: READY (delta fixes applied; re-review pending)
 - Handoff: `review-handoff.md`
 
 ## Implemented
@@ -16,7 +15,7 @@
 
 ## Verification
 
-- pi-workflow full suite: 37/37 pass.
+- pi-workflow full suite: 38/38 pass.
 - pi-workflow typecheck: exit 0.
 - pi-workflow build: pass.
 - packed R3 simple probe: 9/9 checks true (recorded environment: workflow bundle sha256, subagents commit 906c45d059, subagents bundle sha256) (workflowToolCalled, nativeWriteCalled, calcFixed, testWritten, runCompleted, redEvidence, greenEvidence, integrationEvidence, reviewsRecorded).
@@ -25,5 +24,4 @@
 
 - Plan command goal currently fail-closed `PLAN_UNAVAILABLE`; Plan on guard blocks writes. Full read-only child Plan execution remains follow-up.
 - Serial SDD/workspace/multi-task/complex workflow is R4.
-- Fresh review currently trusts port freshness boolean; reviewer package digest binding and runtime attempt digest enforcement need tightening before R4/R6.
 - Paid real-model provider is R6; packed probe uses deterministic faux provider.
