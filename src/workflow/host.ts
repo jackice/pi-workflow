@@ -365,17 +365,20 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     if (event?.messageType !== 'user') return undefined;
     if (currentRequest === undefined || currentRequest.consumed === true || currentRequest.streaming === true || (currentRequest.source !== 'interactive' && currentRequest.source !== 'rpc')) return undefined;
     currentRequest.consumed = true;
-    if (pendingUse?.goal !== undefined) pendingGoal = pendingUse.goal;
-    else if (currentRequest.text !== undefined && !currentRequest.text.startsWith('/')) pendingGoal = currentRequest.text;
     const base = typeof event?.systemPrompt === 'string' ? event.systemPrompt : '';
     try {
+      if (executionConstraint === 'plan') {
+        return { systemPrompt: `${base}\n\n## Workflow Plan (read-only)\nOnly read-only inspection is allowed; writes and side effects are blocked.` };
+      }
+      if (activeRun !== undefined && activeRun.status !== 'completed' && activeRun.status !== 'cancelled' && activeRun.status !== 'blocked') {
+        return { systemPrompt: `${base}\n\n## Workflow: ${activeRun.workflowId} (active)\nrun=${activeRun.id} stage=${activeRun.cursor.stageId} step=${activeRun.cursor.step}\n${stagePrompt ?? ''}` };
+      }
+      if (pendingUse?.goal !== undefined) pendingGoal = pendingUse.goal;
+      else if (currentRequest.text !== undefined && !currentRequest.text.startsWith('/')) pendingGoal = currentRequest.text;
       const chosen = activeSelection();
       if (chosen.definition.execution === 'direct') {
         const catalog = snapshot.catalog().map((entry) => `${entry.id}:${entry.execution}:${entry.access}:${entry.name}:${entry.description}`).join(', ').slice(0, 2000);
         return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id} (${chosen.source})\n${chosen.definition.instructions}\n\nAvailable workflows: ${catalog}` };
-      }
-      if (executionConstraint === 'plan') {
-        return { systemPrompt: `${base}\n\n## Workflow Plan (read-only)\nOnly read-only inspection is allowed; writes and side effects are blocked.` };
       }
       const goal = pendingGoal ?? String((event as { prompt?: string }).prompt ?? 'workflow goal');
       pendingGoal = undefined;

@@ -103,6 +103,34 @@ test('[T13] reload restores active run from durable journal and continues same c
   } finally { rmSync(first.agentDir, { recursive: true, force: true }); rmSync(projectRoot, { recursive: true, force: true }); }
 });
 
+test('[T03/V10] active managed run continues after single-use explicit selection is consumed', async () => {
+  const projectRoot = mkdtempSync(path.join(tmpdir(), 'r7-active-continuation-'));
+  const project = path.join(projectRoot, 'project');
+  mkdirSync(project, { recursive: true });
+  gitInit(project);
+  const host = makeTestHost({
+    noUI: true,
+    settings: { preauthorizedScopes: [{ root: project, allowedPaths: ['README.md'], maxRisk: 'complex' }] },
+    workflows: { 'custom-approval.yaml': customComplex },
+  });
+  try {
+    host.start(true, project);
+    await host.command('use', 'custom-approval');
+    host.input('rpc', 'draft report');
+    const first = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    const firstPrompt = String(first.systemPrompt);
+    assert.match(firstPrompt, /Workflow: custom-approval/u);
+    const runId = /run=([0-9a-f-]+)/u.exec(firstPrompt)?.[1];
+    assert.ok(runId);
+    host.input('rpc', 'continue the active run');
+    const second = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    const secondPrompt = String(second.systemPrompt);
+    assert.match(secondPrompt, /Workflow: custom-approval/u);
+    assert.ok(secondPrompt.includes(`run=${runId}`));
+    assert.match(secondPrompt, /stage=draft/u);
+  } finally { rmSync(projectRoot, { recursive: true, force: true }); }
+});
+
 test('[T13] missing optional runtime/gate capabilities do not fabricate approvals or duplicate workflow tools', async () => {
   const projectRoot = mkdtempSync(path.join(tmpdir(), 'r5-integration-cap-'));
   const project = path.join(projectRoot, 'project');
