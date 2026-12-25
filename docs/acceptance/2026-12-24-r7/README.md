@@ -15,7 +15,7 @@
 |---|---|---|
 | Candidate validator | `ok=true` | `../2026-12-24-r6/candidate.json` (sha256 `c94662ae…`) |
 | Preflight validator | `ok=true` | `../2026-12-24-r6/preflight.json` |
-| Production validator | `ok=true`, 30 evidence entries | `production.json` (sha256 `eedd3a23…`) |
+| Production validator | `ok=true`, 36 evidence entries | `production.json` (sha256 `641574fd…`) |
 | Production switch (attempt 3) | all checks true | `probes/production-switch.json` |
 | Task smoke | PASS; matched `R7_TASK_OK`; error=false; active owners=0; active workspaces=0 | `probes/production-smoke.json`, `probes/task-real-*` |
 | Workflow smoke | PASS; run `3319efd7-28c5-4089-807e-507529a9fa06`; status completed; artifacts `["report"]`; invalid inspect rejected | `probes/production-smoke.json`, `probes/workflow-real-*` |
@@ -40,4 +40,4 @@ See `review-handoff.md`.
 ## Independent Exit review
 
 - First review (pre-remediation): `NOT_READY` (P0=0, P1=2) — `review/exit-review.json` (historical record).
-- Post-remediation re-review: see `review/exit-review-final.json` when available.
+- Post-remediation re-review: `READY` (P0=0, P1=0, P2=1 docs metadata follow-up) — `review/exit-review-final.json`, reviewer `R7ExitReReviewer`, source `c592c239295ab7dffb8324597ab371c6d3917673`.
