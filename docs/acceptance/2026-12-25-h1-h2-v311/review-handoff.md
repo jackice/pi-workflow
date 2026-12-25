@@ -1,5 +1,7 @@
 ## Review Handoff
 
+**最终结论：H1 Exit YES / H2 Exit YES（第三轮独立复审 0 P0 / 0 P1；详见 final-review.md）**
+
 **目标**
 - 对 pi-workflow v3.1.1 **H1 原生能力**与 **H2 子代理能力**收口做只读独立审查，确认 Q01–Q05 设计合同、安全边界与证据是否满足 H1/H2 Exit；给出明确 H1/H2 Exit 结论。
 
@@ -55,6 +57,6 @@
   - H1 Q02 本地 last30days 脚本 blocked + 外部 Surf 替代是否符合已批准的选项 2 及设计 §3.1；是否阻塞 H1 Exit。
   - H1 malicious skill 是否真的覆盖“权限诊断/拒绝/无项目副作用/越权网络”所有要求。
   - H2 resolver 默认继承、optional 缺失诊断、resource 上限、digest 稳定性与 manifest 安全路径。
-  - H2 packed child payload 是否足以证明主/子 payload、工具记录、父级只读约束传递；standalone 597 是否充分。
+  - H2 packed child payload 是否足以证明主/子 payload、工具记录、父级只读约束传递；standalone 601 是否充分。
   - H2 optional 诊断未进入 AgentBinding/facade 是否阻塞 Q04。
   - H1/H2 报告是否过度声明（faux vs 真实模型、bundle vs 生产安装）。

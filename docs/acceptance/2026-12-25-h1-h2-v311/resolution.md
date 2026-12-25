@@ -38,3 +38,8 @@
 ## 第二轮复审处置
 - H1 Exit YES（无 P1）；Q01/Q03 证据边界作为 residual 记录。
 - H2 P1：Task resume/follow_up 绕过父级工具权限 — 已修复；resume/follow_up 与 run 共用 parentToolSet/constrainAgentTools 及 digest 复核；补 follow_up 单测，最终 pi-subagents 601/601 PASS。
+
+## 第三轮最终复审
+- H1H2ReviewerFinal：0 P0 / 0 P1；H1 Exit YES / H2 Exit YES。
+- 50887cf 已关闭 H2 resume/follow_up 父级权限绕过；H1 fa029ed 已验证。
+- 非阻塞 residual：Q01 writing 模型会话执行、Q03 stub host 负测、Q02 last30days 脚本 BLOCKED、H2 packed probe 部分布尔断言/context 计数、runtime.ts 尚未消费 skillDiagnostics。

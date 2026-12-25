@@ -1,6 +1,6 @@
 # Pi Workflow v3.1.1 — H1 / H2 收口报告
 
-状态：**首轮 2 P1 / 多项 P2 已修复；第二轮复审确认 H1 Exit YES、H2 仅剩 1 P1（resume/follow_up 父权限），已修复待最终复审；生产未同步。**
+状态：**第三轮最终独立复审通过：H1 Exit YES / H2 Exit YES（0 P0 / 0 P1）；生产未同步。**
 
 ## 依据
 
@@ -70,10 +70,10 @@
 - required Skill 资源变更后 manifest digest 改变；使用变更前真实 `binding.agentDigest` 委托被拒（`CONFLICT`）。
 - 真实 packed SDK 子会话（faux provider）：
   - `state=succeeded`，`output=H2_PACKED_DONE`
-  - `tools=['read']`，实际读取 fixture，记录工具事件
+  - 配置允许工具列表为 `['read']`；第二轮 provider context 包含 fixture 内容，证明实际 read 结果；受限 agent digest/revalidate 一致性由 `[H2]` 单测覆盖
   - provider payload 含 ALPHA/BETA 资源、optional 描述、inherited catalog；不含 optional 正文；不含被父级 read 权限过滤掉的 `edit/write` 工具 schema。
 - 缺失 required Skill 明确拒绝且不启动委托。
-- built package (`bundle/index.js`) 真实 Pi 主会话 + child 会话：主 payload 含 `task` 工具与 system prompt；主会话只有 `read,task` 时，子代理 worker 的 `edit/write` 被父级工具权限交集剥离并出现在 child digest 复核中，child payload 仅含 read；child 成功读取 fixture 并完成；两轮 provider context 与 child 工具记录均写入探针结果。
+- built package (`bundle/index.js`) 真实 Pi 主会话 + child 会话：主 payload 含 `task` 工具与 system prompt；主会话只有 `read,task` 时，子代理 worker 的 `edit/write` 被父级工具权限交集剥离（`childPayloadOmitsWriterTools:true`），受限 agent digest/revalidate 由 `[H2]` 单测证明；child payload 仅含 read；child 成功读取 fixture 并完成；探针记录 mainContexts=2、childContexts=2 与关键布尔断言（不保存原始上下文）。
 
 ### Q05 子代理/Plan 绕过负测（PASS）
 
@@ -90,7 +90,7 @@
 - `node docs/acceptance/2026-12-25-h1-h2-v311/probes/h1-research.mjs ...`：`SCRIPT_BLOCKED_GUARDED_RESEARCH_TOOL_VERIFIED`（last30days 脚本 BLOCKED；guarded research_read 真实读取验证通过）
 - `node docs/acceptance/2026-12-25-h2-v311/probes/h2-packed-skills.mjs ...`（pi-subagents cwd）：PASS
 - `pi-subagents npm run typecheck`：PASS
-- `pi-subagents npm test`：首轮 597/597 已跑；修复后完整回归待复审前新鲜运行
+- `pi-subagents npm test`：601/601 PASS（修复后新鲜运行）
 - `pi-workflow npm run typecheck`：PASS
 - `pi-workflow npm test`：101/101 PASS
 
