@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-25T09:46:46.127Z",
+  "phase": "frozen_candidate",
+  "readiness": "PREFLIGHT_BLOCKED",
+  "readinessReason": "H6 full matrix/Q01-Q19/N01-N10 evidence and H7 authorized real-model + independent review are not yet complete.",
+  "source": {
+    "workflow": {
+      "repo": "/Users/jackice/dev/src/github.com/jackice/pi-workflow",
+      "commit": "d7b58d6deab9b458beadee2487840a56a6ee444f",
+      "dirty": false
+    },
+    "subagents": {
+      "repo": "/Users/jackice/dev/src/github.com/jackice/pi-subagents",
+      "commit": "a82b04308d1ac008dbb54776278f61bd5609a7f4",
+      "dirty": false
+    }
+  },
+  "pack": {
+    "workflowBundle": {
+      "path": "bundle/index.js",
+      "sha256": "17ebb8df007342893b5662cb33b766e1e97a9549b401bedd7952f7127a1b4ed3",
+      "bytes": 220922
+    },
+    "workflowPackageJson": {
+      "path": "package.json",
+      "sha256": "c3f8c193ccb8eff1acbc53914e4388f09f70f67198cc3f3ae6be726605a5c32a"
+    },
+    "subagentsBundle": {
+      "path": "../pi-subagents/bundle/index.js",
+      "sha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+      "bytes": 336085
+    },
+    "subagentsPackageJson": {
+      "path": "../pi-subagents/package.json",
+      "sha256": "0a0f16db61c3fee9778855d0ed9ea7b2028e249d95cbceeaec1916b599f62ad1"
+    }
+  },
+  "environment": {
+    "workflows": [
+      {
+        "id": "bug-fix",
+        "file": "workflows/bug-fix.yaml",
+        "sha256": "585b676a0ac0b7dcef185f48b2593f13e563cccdf866624044f604808f7f1563"
+      },
+      {
+        "id": "feature",
+        "file": "workflows/feature.yaml",
+        "sha256": "69e7843c659f699d6cef8437f8f3fdc9a85a77405603818030508368c15d2ab6"
+      },
+      {
+        "id": "investigation",
+        "file": "workflows/investigation.yaml",
+        "sha256": "70eea787620805123a5b006ffa91b666c3f7747af630823a83daad73b536a935"
+      },
+      {
+        "id": "performance",
+        "file": "workflows/performance.yaml",
+        "sha256": "4b7f1bd1e52ed8934f41cd6a5ec4d3c966ecdb4a10d8dd37dc3184aa8b3f5aa0"
+      },
+      {
+        "id": "refactoring",
+        "file": "workflows/refactoring.yaml",
+        "sha256": "e89dff0190e43e3918e83b02ba2fe2e0633f78af529e708a113d8722282c2875"
+      },
+      {
+        "id": "review",
+        "file": "workflows/review.yaml",
+        "sha256": "d1d180f02446e3bc23ae93f2b094313230de4c130f44c056b1d04d1e25984a47"
+      },
+      {
+        "id": "writing",
+        "file": "workflows/writing.yaml",
+        "sha256": "1baf6ada1841602955fe45392443fcf9b8c580c87383ce06bb7f74056461c4c7"
+      }
+    ],
+    "configDigest": "02fd916bcbfee0c776f03982f5a89fd88d4151707d225a70990984a6666666ff"
+  },
+  "evidenceStatus": {
+    "h0": "reclosure report prepared; independent H0 reclosure review pending",
+    "h1": "Exit YES",
+    "h2": "Exit YES",
+    "h3": "Exit YES",
+    "h4": "implemented/tests pass; independent review pending",
+    "h5": "quality-gate tests pass; independent review pending",
+    "h6": "writing workflow updated; full packed/Q15-Q19/N01-N10 candidate matrix pending",
+    "h7": "validator updated to 7 managed workflows + Q/N denominator; candidate/preflight evidence incomplete"
+  },
+  "blockers": [
+    "H6 full packed candidate matrix (Q15-Q19/N01-N10) not complete",
+    "H4/H5 independent review not complete",
+    "H7 real-model authorization and candidate evidence not present",
+    "H7 independent final review and candidate validator not run"
+  ]
+}

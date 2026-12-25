@@ -1,0 +1,196 @@
+{
+  "generatedAt": "2026-12-25T09:46:46.047Z",
+  "candidate": {
+    "workflowCommit": "d7b58d6deab9b458beadee2487840a56a6ee444f",
+    "workflowBundleSha256": "17ebb8df007342893b5662cb33b766e1e97a9549b401bedd7952f7127a1b4ed3",
+    "subagentsCommit": "a82b04308d1ac008dbb54776278f61bd5609a7f4",
+    "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+    "writingSha256": "1baf6ada1841602955fe45392443fcf9b8c580c87383ce06bb7f74056461c4c7"
+  },
+  "writing": {
+    "hasResearch": true,
+    "hasOutline": true,
+    "hasDraftInputs": true,
+    "hasEditorialReview": true,
+    "hasQ15Test": true
+  },
+  "probes": {
+    "h3Host": {
+      "exitCode": 0,
+      "ok": true,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "tail": "e,\n      \"writeAllowed\": true\n    },\n    \"requestIdentity\": {\n      \"accepted\": true,\n      \"duplicateRejected\": true,\n      \"sameTextNewLeafAccepted\": true,\n      \"differentTextSameLeafAccepted\": true\n    },\n    \"autoToolActive\": true,\n    \"autoNativeFallback\": {\n      \"pendingWriteBlocked\": true,\n      \"sameBatchBarrier\": true,\n      \"selectedNative\": true,\n      \"nativeWriteAllowed\": true,\n      \"nextRequestReRouted\": true\n    },\n    \"g0AndModelExit\": {\n      \"rejectedIsError\": true,\n      \"approvedStarted\": true,\n      \"approvedRiskUpgraded\": true,\n      \"interactivePrompt\": true,\n      \"modelCancelRejected\": true\n    },\n    \"pinnedMismatch\": {\n      \"blocked\": true,\n      \"writeBlocked\": true\n    },\n    \"offNative\": {\n      \"workflowToolInactive\": true\n    }\n  },\n  \"verdict\": \"PASS\"\n}"
+    },
+    "h1Skill": {
+      "exitCode": 0,
+      "ok": true,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "tail": "true,\n      \"surf_type\": true,\n      \"surf_screenshot\": true\n    },\n    \"surfReadAllowed\": true,\n    \"oracleLocalBlocked\": true,\n    \"oracleGithubBlocked\": true,\n    \"userBashCancelled\": true,\n    \"projectFiles\": [],\n    \"projectStatusAfter\": \"\",\n    \"denialReasons\": {\n      \"write:path,content\": \"v3 workflow guard: tool write is not allowed in current workflow state\",\n      \"bash:command\": \"v3 workflow guard: tool bash is not allowed in current workflow state\",\n      \"surf_oracle_ask:prompt,bundlePath\": \"v3 workflow guard: surf_oracle_ask does not allow field bundlePath in research mode\",\n      \"research_read:url\": \"v3 workflow guard: research_read requires a public http(s) URL\"\n    }\n  },\n  \"negative\": {\n    \"projectPwned\": false,\n    \"projectStatusClean\": true\n  },\n  \"verdict\": \"PASS\"\n}"
+    },
+    "h2MainChild": {
+      "exitCode": 0,
+      "ok": true,
+      "tests": null,
+      "pass": null,
+      "fail": null,
+      "tail": "{\n  \"probe\": \"H2-packed-main-child\",\n  \"generatedAt\": \"2026-12-25T09:46:45.698Z\",\n  \"checks\": {\n    \"packageBundleUsed\": \"/Users/jackice/dev/src/github.com/jackice/pi-subagents/bundle/index.js\",\n    \"activeMainTools\": [\n      \"read\",\n      \"task\"\n    ],\n    \"mainTurns\": 2,\n    \"mainContexts\": 2,\n    \"childContexts\": 2,\n    \"mainPayloadHasPrompt\": true,\n    \"mainPayloadHasTaskTool\": true,\n    \"childPayloadHasWorkerAndRequiredSkill\": true,\n    \"childPayloadOmitsWriterTools\": true,\n    \"childReadFixture\": true,\n    \"childFinal\": true\n  },\n  \"verdict\": \"PASS\"\n}"
+    }
+  },
+  "suites": {
+    "tests/contracts/schema.test.ts": {
+      "exitCode": 0,
+      "ok": true,
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "tail": ", invalid encoding, and symlink sources (0.932708ms)\n✔ [T01/T02] unknown-identity bad YAML in highest layer blocks lower selectable definitions (1.057ms)\n✔ [T01] budget whitelist, write-document targets, filtered references, and final-review target rules (0.788375ms)\n✔ [T01] built-in published requirements cannot be dropped by full-ID override (0.6805ms)\n✔ [T01] block scalar preserves blank lines, # lines, tabs and anchor-like text (0.1735ms)\n✔ [T01] block scalar chomping exact: | clip, |- strip, > fold (0.091084ms)\n✔ [T01] direct execution is rejected; only managed definitions are accepted (0.243792ms)\n✔ [H3] registry snapshot is runtime-immutable and exposes no mutable Map/Set (1.487458ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74.873292"
+    },
+    "tests/e2e/guard.test.ts": {
+      "exitCode": 0,
+      "ok": true,
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "tail": "ds but reject local file/github and browser actions (3.377041ms)\n✔ [T04] Plan command goal path is explicitly unavailable without starting a run (2.77725ms)\n✔ [T04] Plan prompt consumes single-use workflow use instead of leaking to next request (2.698459ms)\n✔ [T04/N03] same-batch workflow select barrier blocks task/bash/debug/write in both sibling orders (32.110708ms)\n✔ [H3/N01/N09] workflow tool is defaultInactive in Native and toggles without overwriting other extensions (6.526583ms)\n✔ [H3/Q06/Q10] Auto can explicitly fall back to Native for one request; same-batch write remains blocked (4.154542ms)\n✔ [H3/N10] Pinned mismatch is blocked before write with no run or silent switch (3.510375ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 135.326208"
+    },
+    "tests/e2e/routing.test.ts": {
+      "exitCode": 0,
+      "ok": true,
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "tail": "unavailable (53.910708ms)\n✔ [T03/Q06] host leaf identity rejects duplicate same-leaf event and accepts same text on a new leaf (2.7365ms)\n✔ [T03/Q06] null leaf identity still dedupes exact events and accepts different text (2.46425ms)\n✔ [T03/Q08] G0 escalation preserves narrower preauthorized allowedPaths instead of granting root (69.03775ms)\n✔ [T03/Q08] failed explicit use keeps request guard fail-closed in Native (2.757708ms)\n✔ [T03/Q07] model-supplied goal/risk cannot downgrade trusted request risk floor (70.846208ms)\n✔ [T03/Q06] stale pendingGoal is cleared across requests (3.361167ms)\n✔ [H3/N06] startup restores reconcile-blocked/inflight run and keeps Native guard active (70.382959ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 661.547917"
+    },
+    "tests/e2e/goal.test.ts": {
+      "exitCode": 0,
+      "ok": true,
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "tail": "✔ [H4/Q10] missing/duplicate acceptance IDs, unknown spec IDs and uncovered plan IDs are rejected at G5 path (332.997375ms)\n✔ [H4/Q11] user goal revision invalidates approvals/evidence and restarts from first stage; completed run rejects revision (367.378166ms)\n✔ [H4/Q11] /workflow revise is a user command that updates active run goal revision (82.372666ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 849.965042"
+    },
+    "tests/e2e/variants.test.ts": {
+      "exitCode": 0,
+      "ok": true,
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "tail": "✔ [T09] Writing complex response FAIL returns to revise and requires fresh document pass; document not_applicable is accepted (403.975541ms)\n✔ [T09/H6/Q15] Writing insufficient evidence returns to research, invalidates downstream and re-verifies (275.930291ms)\n✔ [T09] host gates workspace by compiled strategy, clamps below-minimum risk, and supports custom simple serial (214.341292ms)\n✔ [T09] host persists opening intent and records cleanup_pending when run creation fails after workspace open (43.269208ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1011.029417"
+    },
+    "tests/e2e/simple.test.ts": {
+      "exitCode": 0,
+      "ok": true,
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "tail": "ew failure triggers bounded repair then fresh review completes (459.446709ms)\n✔ [T07] Red not observed, missing reviewer, scope commit violation and repair limit cannot complete (532.831417ms)\n✔ [T07/R3] host managed Simple flow: preauth G0, guarded writes, submit Red/Green, finalize (358.784791ms)\n✔ [T07] review digest mismatch, snapshot mutation during review and attempt reuse block completion (709.15575ms)\n✔ [T04/R3] Plan and off block workflow submit during active managed run (65.224834ms)\n✔ [T07/R3] variant budget maxRepairRounds and finalize lease contention block completion (534.353ms)\n✔ [R3] G5 snapshot mutation after final review and rejected-attempt reuse are blocked (522.552542ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3630.260708"
+    },
+    "tests/e2e/complex.test.ts": {
+      "exitCode": 0,
+      "ok": true,
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "tail": "✔ [T08] spec-review and plan-review failures return to their producers without invoking writers or premature approvals (2966.829834ms)\n✔ [T08] post-approval artifact mutation blocks and custom approval reject routes through artifact producer (461.124459ms)\n✔ [T08] later task modifying prior test inputs invalidates prior evidence and reruns Red/Green from earliest affected task (2419.029458ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5911.024"
+    },
+    "tests/e2e/workflows.test.ts": {
+      "exitCode": 0,
+      "ok": true,
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "tail": "m workflow and role switch changes actual executor/order without engine changes (117.4275ms)\n✔ [R4] Writing project-file branch executes inline save, verify and final review (328.5125ms)\n✔ [R4] fanout verifier coverage and duplicate/conflict negatives block completion (157.431792ms)\n✔ [R4] approval target and plan task negatives are durable (197.102333ms)\n✔ [R4] review FAIL report delivers truthfully, document not_applicable accepted, malformed artifacts and dependency errors block (525.359375ms)\n✔ [R4] review output artifacts and stage inputs are persisted and available; approval reject returns to producer (302.800791ms)\n✔ [R4] fanout report must retain confirmed finding IDs (91.439667ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 9515.163208"
+    },
+    "tests/e2e/integrations.test.ts": {
+      "exitCode": 0,
+      "ok": true,
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "tail": " a run immediately without waiting for next user request (93.194916ms)\n✔ [T03] managed workflow.select without preauthorized scope fails explicitly and creates no run (47.745417ms)\n✔ [T13] approval without UI never auto-approves and requires explicit command (125.950875ms)\n✔ [T13] reload restores active run from durable journal and continues same cursor without new run (126.222166ms)\n✔ [T03/V10] active managed run continues after single-use explicit selection is consumed (64.902541ms)\n✔ [T03/V10] active run consumes single-use use instead of leaking after completion (111.039ms)\n✔ [T13] missing optional runtime/gate capabilities do not fabricate approvals or duplicate workflow tools (76.374125ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 717.749"
+    },
+    "tests/unit/quality-gates.test.ts": {
+      "exitCode": 0,
+      "ok": true,
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "tail": "✔ [H5/Q12] zero tests, skipped/error reports, stale reports and assertion weakening are not PASS (0.345209ms)\n✔ [H5/Q13] pseudo PASS with hidden high-severity findings or failed dimensions is rejected (0.364875ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 56.455"
+    },
+    "tests/integration/recovery.test.ts": {
+      "exitCode": 0,
+      "ok": true,
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "tail": " state snapshot (79.149541ms)\n✔ [T12] inflight effect blocks for reconcile without duplicate dispatch; clean cursor restores exactly (72.962375ms)\n✔ [T12] killed finalizing run reconciles snapshot: exact match completes, drift blocks (157.937709ms)\n✔ [T12] cancel is durable and pending Gate lease recovers through recoverRelease (78.581833ms)\n✔ [T12] cancelled terminal preserves foreign finalize lock and ambiguous stage receipts block reconcile (92.278666ms)\n✔ [T12] stage advance is committed before effect receipt, so post-receipt crash cannot duplicate agent (111.279875ms)\n✔ [T12] repair clears taskPhase; cancelled run reconciles pending lease; binding boundary keeps review phase (92.54775ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 858.546583"
+    }
+  },
+  "matrix": {
+    "N01": {
+      "status": "PASS(faux/e2e)",
+      "evidence": "guard.test.ts + h3-host-probe"
+    },
+    "N02": {
+      "status": "PASS(probe)",
+      "evidence": "h1-native-skill probe"
+    },
+    "N03": {
+      "status": "PASS(e2e)",
+      "evidence": "guard/routing"
+    },
+    "N04": {
+      "status": "PASS(e2e)",
+      "evidence": "routing bad config/unknown"
+    },
+    "N05": {
+      "status": "PASS(e2e)",
+      "evidence": "routing pin/use/unpin/off"
+    },
+    "N06": {
+      "status": "PASS(e2e)",
+      "evidence": "routing active run/guards"
+    },
+    "N07": {
+      "status": "PASS(e2e/recovery)",
+      "evidence": "integration reload + recovery"
+    },
+    "N08": {
+      "status": "PASS(contract)",
+      "evidence": "7 managed definitions/old direct reject"
+    },
+    "N09": {
+      "status": "PASS(e2e)",
+      "evidence": "active tool toggling preserves other extensions"
+    },
+    "N10": {
+      "status": "PASS(e2e)",
+      "evidence": "G0 risk upgrade + pinned mismatch"
+    },
+    "Q15": {
+      "status": "PASS(e2e)",
+      "evidence": "variants.test.ts evidence-insufficient rollback"
+    },
+    "Q16": {
+      "status": "PASS(e2e)",
+      "evidence": "engine real Git/checks/fake reviewer"
+    },
+    "Q17": {
+      "status": "PASS(e2e)",
+      "evidence": "custom/default workflow coverage"
+    },
+    "Q18": {
+      "status": "NOT_RUN",
+      "evidence": "unauthorized commit/push + cleanup unknown packed negative not yet run"
+    },
+    "Q19": {
+      "status": "NOT_RUN",
+      "evidence": "multi-Skill catalog/100 cycles perf matrix not yet run"
+    }
+  },
+  "packedMatrixStatus": "PARTIAL: N01-N10/Q15-Q17 local e2e/probes pass; Q18/Q19 and full real-Pi all-variant packed matrix remain NOT_RUN. Real model authorization and independent final review remain H7 blockers."
+}
