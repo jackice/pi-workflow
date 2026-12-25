@@ -48,10 +48,11 @@ test('[T03] managed workflow.select starts a run immediately without waiting for
         dispatchInputs: ['README.md'], regression: { id: 'readme-doc', expectedFailure: 'README missing content', testInputs: ['README.md'] },
       },
     }, null, 2));
+    await host.command('auto', '');
     host.start(true, project);
     host.input('rpc', '写一篇文章到 README.md');
-    const direct = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
-    assert.match(String(direct.systemPrompt), /Workflow: chat \(auto\)/u);
+    const routed = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    assert.match(String(routed.systemPrompt), /Workflow Auto routing/u);
     const selected = await host.tool({ action: 'select', workflowId: 'writing', goal: '写一篇文章到 README.md', target: project }, host.ctx);
     assert.equal(selected.isError ?? false, false);
     const text = String(selected.content?.[0]?.text ?? '');
@@ -73,6 +74,7 @@ test('[T03] managed workflow.select without preauthorized scope fails explicitly
   gitInit(project);
   const host = makeTestHost({ noUI: true });
   try {
+    await host.command('auto', '');
     host.start(true, project);
     host.input('rpc', '写一篇文章');
     await host.before({ messageType: 'user', systemPrompt: 'BASE' });
@@ -141,7 +143,7 @@ test('[T13] reload restores active run from durable journal and continues same c
     const second = makeTestHost({ noUI: true, settings: { preauthorizedScopes: [{ root: project, allowedPaths: ['README.md'], maxRisk: 'complex' }] }, workflows, deps: { agentDir: first.agentDir } });
     second.start(true, project);
     const status = await second.tool({ action: 'status' }, second.ctx);
-    assert.equal(JSON.parse(status.content[0].text).enabled, true);
+    assert.equal(JSON.parse(status.content[0].text).mode, 'native');
     const recovered = await second.tool({ action: 'recover' }, second.ctx);
     const recoveredPayload = JSON.parse(recovered.content[0].text);
     assert.equal(recoveredPayload.runId, runId);
@@ -198,7 +200,6 @@ test('[T03/V10] active run consumes single-use use instead of leaking after comp
     await host.command('use', 'custom-approval');
     host.input('rpc', 'draft report');
     await host.before({ messageType: 'user', systemPrompt: 'BASE' });
-    await host.command('use', 'chat');
     host.input('rpc', 'continue the active run');
     const active = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
     assert.match(String(active.systemPrompt), /Workflow: custom-approval \(active\)/u);
@@ -206,10 +207,7 @@ test('[T03/V10] active run consumes single-use use instead of leaking after comp
     assert.equal(submitted.isError, false);
     await host.command('approve', 'approve-report');
     host.input('rpc', 'normal chat after completion');
-    const next = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
-    const nextPrompt = String(next.systemPrompt);
-    assert.match(nextPrompt, /Workflow: chat \(auto\)/u);
-    assert.doesNotMatch(nextPrompt, /Workflow: chat \(explicit\)/u);
+    assert.equal(await host.before({ messageType: 'user', systemPrompt: 'BASE' }), undefined);
   } finally { rmSync(projectRoot, { recursive: true, force: true }); }
 });
 

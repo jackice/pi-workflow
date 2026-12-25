@@ -46,17 +46,13 @@ export interface FanoutStage extends StageBase { readonly kind: 'fanout'; readon
 export interface CompleteStage extends StageBase { readonly kind: 'complete'; }
 export type WorkflowStage = AgentStage | ApprovalStage | TaskLoopStage | VerifyStage | ReviewStage | FanoutStage | CompleteStage;
 export interface VariantDefinition { readonly strategy: Strategy; readonly requires: readonly Requirement[]; readonly stages: readonly WorkflowStage[]; readonly budget?: Budget; }
-export interface DirectDefinition {
-  readonly version: 3; readonly id: string; readonly name: string; readonly description: string;
-  readonly execution: 'direct'; readonly access: 'read-only'; readonly agent: 'main'; readonly instructions: string;
-}
 export interface ManagedDefinition {
   readonly version: 3; readonly id: string; readonly name: string; readonly description: string;
   readonly execution: 'managed'; readonly access: Access; readonly delivery: Delivery;
   readonly risk: { readonly minimum: Risk }; readonly variants: Partial<Record<Risk, VariantDefinition>>;
   readonly targets?: readonly Target[];
 }
-export type WorkflowDefinition = DirectDefinition | ManagedDefinition;
+export type WorkflowDefinition = ManagedDefinition;
 
 function parseOutput(value: unknown, where: string): OutputRef {
   if (!isRecord(value)) fail(`${where}: output object required`);
@@ -304,17 +300,8 @@ export function validateWorkflowDefinition(input: unknown): WorkflowDefinition {
   if (!isRecord(input)) fail('definition must be an object');
   if (input.version !== 3) fail('version must be 3');
   const execution = input.execution;
-  if (execution === 'direct') {
-    exactKeys(input, ['version', 'id', 'name', 'description', 'execution', 'access', 'agent', 'instructions'], 'direct');
-    if (input.access !== 'read-only') fail('direct: access must be read-only');
-    if (input.agent !== 'main') fail('direct: agent must be main');
-    const id = text(input.id, 'id'); if (!ID.test(id)) fail('direct: id must be lowercase kebab-case');
-    if (PUBLISHED_SHAPES[id] !== undefined) fail(`${id}: published managed workflow cannot be overridden as direct`);
-    const name = text(input.name, 'name'); const description = text(input.description, 'description');
-    const instructions = text(input.instructions, 'instructions');
-    return { version: 3, id, name, description, execution: 'direct', access: 'read-only', agent: 'main', instructions };
-  }
-  if (execution !== 'managed') fail('execution must be direct or managed');
+  if (execution === 'direct') fail('direct workflow definitions are no longer supported; use execution: managed');
+  if (execution !== 'managed') fail('execution must be managed');
   exactKeys(input, ['version', 'id', 'name', 'description', 'execution', 'access', 'delivery', 'risk', 'variants', 'targets'], 'managed');
   const id = text(input.id, 'id'); if (!ID.test(id)) fail('managed: id must be lowercase kebab-case');
   const name = text(input.name, 'name'); const description = text(input.description, 'description');
@@ -370,7 +357,6 @@ export function validateWorkflowDefinition(input: unknown): WorkflowDefinition {
 }
 
 export function compileVariant(definition: WorkflowDefinition, risk: Risk, target?: Target): { definition: WorkflowDefinition; variant: VariantDefinition; effectiveStrategy: Strategy; stages: readonly WorkflowStage[] } {
-  if (definition.execution !== 'managed') fail(`${definition.id}: direct workflow has no variants`);
   const variant = definition.variants[risk];
   if (variant === undefined) fail(`${definition.id}: variant ${risk} unavailable`);
   if (RISK_ORDER.indexOf(risk) < RISK_ORDER.indexOf(definition.risk.minimum)) fail(`${definition.id}: variant ${risk} below minimum`);

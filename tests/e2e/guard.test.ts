@@ -2,53 +2,69 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeTestHost } from './host-helpers.ts';
 
-test('[T04] Direct/idle guard blocks side effects, off restores native, custom message does not inject', async () => {
+test('[T04/N01] Native is default transparent; Plan and Auto pending guards are independent', async () => {
   const host = makeTestHost();
   host.start(true);
   host.input('rpc');
-  const injected = host.before();
-  assert.ok(String(injected.systemPrompt).includes('直接回答用户'));
-  assert.ok(String(injected.systemPrompt).includes('Available workflows:'));
-  assert.ok(String(injected.systemPrompt).includes('chat:direct:read-only:Chat:'));
+  assert.equal(host.before(), undefined);
+  for (const toolName of ['write', 'edit', 'bash', 'task', 'debug', 'unknown_probe_tool', 'surf_read']) {
+    assert.equal(host.toolCall(toolName), undefined);
+  }
+  assert.equal(host.handlers.get('user_bash')?.({ command: 'echo x' }, host.ctx), undefined);
+  assert.equal(host.notifications.length, 0);
+
+  await host.command('plan', 'on');
+  host.input('rpc');
+  const plan = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+  assert.match(String(plan.systemPrompt), /Workflow Plan \(read-only\)/u);
   for (const toolName of ['write', 'edit', 'bash', 'task', 'debug', 'unknown_probe_tool']) {
     const result = host.toolCall(toolName);
     assert.equal(result.block, true);
-    assert.match(result.reason, /not allowed in idle\/Direct state/);
+    assert.match(result.reason, /current workflow state/u);
   }
-  assert.equal(host.toolCall('read'), undefined);
-  assert.equal(host.toolCall('workflow'), undefined);
   const userBash = host.handlers.get('user_bash')?.({ command: 'echo x' }, host.ctx) as { result?: { cancelled?: boolean } };
   assert.equal(userBash.result?.cancelled, true);
+  await host.command('plan', 'off');
+
+  await host.command('auto', '');
+  host.input('rpc');
+  const auto = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+  assert.match(String(auto.systemPrompt), /Workflow Auto routing/u);
+  assert.match(String(auto.systemPrompt), /Available workflows:/u);
+  assert.match(String(auto.systemPrompt), /investigation:read-only:Investigation:/u);
+  assert.equal(String(auto.systemPrompt).includes('chat'), false);
+  assert.equal(host.toolCall('write').block, true);
+  assert.equal(host.toolCall('read'), undefined);
+  assert.equal(host.toolCall('workflow'), undefined);
+
   await host.command('off', '');
   host.input('rpc');
   assert.equal(host.before(), undefined);
   assert.equal(host.toolCall('write'), undefined);
   assert.equal(host.handlers.get('user_bash')?.({ command: 'echo x' }, host.ctx), undefined);
-  await host.command('on', '');
-  host.input('rpc');
-  assert.ok(host.toolCall('write').block === true);
 });
 
-test('[T04] verified Surf research tools are allowed while browser actions and local file oracle access remain blocked', async () => {
+test('[T04/N02] guarded research tools allow external Surf reads but reject local file/github and browser actions', async () => {
   const host = makeTestHost();
   host.start(true);
+  await host.command('plan', 'on');
   host.input('rpc');
-  assert.ok(String(host.before().systemPrompt).includes('直接回答用户'));
+  assert.match(String((await host.before()).systemPrompt), /Workflow Plan/u);
   assert.equal(host.toolCall('surf_read'), undefined);
   assert.equal(host.toolCall('surf_oracle_status'), undefined);
   assert.equal(host.toolCall('surf_oracle_result'), undefined);
   assert.equal(host.toolCall('surf_oracle_ask'), undefined);
-  assert.equal(host.handlers.get('tool_call')?.({ toolName: 'surf_oracle_ask', input: { prompt: 'research pi.dev/roam' } }, host.ctx), undefined);
+  assert.equal(host.toolCall('surf_oracle_ask', { prompt: 'research pi.dev/roam' }), undefined);
   for (const call of [
-    { toolName: 'surf_oracle_ask', input: { prompt: 'x', file: 'README.md' } },
-    { toolName: 'surf_oracle_ask', input: { prompt: 'x', github: true } },
-    { toolName: 'surf_tool', input: { tool: 'go', args: { url: 'https://example.com' } } },
-    { toolName: 'surf_click' },
-    { toolName: 'surf_type', input: { text: 'x' } },
-    { toolName: 'surf_screenshot' },
-  ]) {
-    const result = host.handlers.get('tool_call')?.(call, host.ctx) as { block?: boolean; reason?: string } | undefined;
-    assert.equal(result?.block, true, `expected ${call.toolName} to be blocked`);
+    ['surf_oracle_ask', { prompt: 'x', file: 'README.md' }],
+    ['surf_oracle_ask', { prompt: 'x', github: true }],
+    ['surf_tool', { tool: 'go', args: { url: 'https://example.com' } }],
+    ['surf_click', undefined],
+    ['surf_type', { text: 'x' }],
+    ['surf_screenshot', undefined],
+  ] as const) {
+    const result = host.toolCall(call[0], call[1]);
+    assert.equal(result?.block, true, `expected ${call[0]} to be blocked`);
   }
 });
 
@@ -70,24 +86,23 @@ test('[T04] Plan prompt consumes single-use workflow use instead of leaking to n
   const plan = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
   assert.match(String(plan.systemPrompt), /Workflow Plan \(read-only\)/u);
   await host.command('plan', 'off');
-  host.input('rpc', 'normal chat');
-  const next = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
-  const nextPrompt = String(next.systemPrompt);
-  assert.match(nextPrompt, /Workflow: chat \(auto\)/u);
-  assert.doesNotMatch(nextPrompt, /Workflow: feature/u);
+  host.input('rpc', 'normal native request');
+  assert.equal(host.before({ messageType: 'user', systemPrompt: 'BASE' }), undefined);
 });
 
-test('[T04] same-batch workflow select barrier blocks both sibling orders via message_end preflight', async () => {
+test('[T04] same-batch workflow select barrier blocks both sibling orders in Auto', async () => {
   for (const calls of [
     [{ name: 'workflow', arguments: { action: 'select', workflowId: 'feature' } }, { name: 'write' }],
     [{ name: 'write' }, { name: 'workflow', arguments: { action: 'select', workflowId: 'feature' } }],
   ]) {
     const host = makeTestHost();
     host.start(true);
+    await host.command('auto', '');
     host.input('rpc');
+    await host.before({ messageType: 'user', systemPrompt: 'BASE' });
     host.messageEnd(calls);
     const blocked = host.toolCall('write');
     assert.equal(blocked.block, true);
-    assert.match(blocked.reason, /same-batch workflow select barrier/);
+    assert.match(blocked.reason, /same-batch workflow select barrier/u);
   }
 });

@@ -1,95 +1,155 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { makeTestHost } from './host-helpers.ts';
 
-const translate = `version: 3\nid: translate\nname: Translate\ndescription: custom translate\nexecution: direct\naccess: read-only\nagent: main\ninstructions: |\n  TRANSLATE_CUSTOM_8421\n  翻译文本。\n`;
+function gitInit(dir: string): void {
+  execFileSync('git', ['init', '-q'], { cwd: dir });
+  execFileSync('git', ['config', 'user.email', 'test@example.com'], { cwd: dir });
+  execFileSync('git', ['config', 'user.name', 'Test'], { cwd: dir });
+  writeFileSync(path.join(dir, 'README.md'), '# test\n');
+  execFileSync('git', ['add', '.'], { cwd: dir });
+  execFileSync('git', ['commit', '-qm', 'init'], { cwd: dir });
+}
 
-test('[T03] custom direct use/pin/defaultDirectId and Auto select proposal are one-request scoped', async () => {
-  const host = makeTestHost({ workflows: { 'translate.yaml': translate } });
+function authorizeProject(host: ReturnType<typeof makeTestHost>): void {
+  gitInit(host.project);
+  writeFileSync(path.join(host.agentDir, 'workflows', 'settings.json'), JSON.stringify({
+    mode: 'native',
+    preauthorizedScopes: [{ root: host.project, allowedPaths: ['README.md'], maxRisk: 'complex' }],
+  }));
+}
+
+test('[T03/N03] Native default, Auto selection, Pinned binding, one-shot use and unpin mode restore', async () => {
+  const host = makeTestHost();
+  authorizeProject(host);
   host.start(true);
-  host.input('rpc');
-  assert.ok(String(host.before().systemPrompt).includes('直接回答用户'));
-  await host.command('use', 'translate');
-  host.input('rpc');
-  assert.ok(String(host.before().systemPrompt).includes('TRANSLATE_CUSTOM_8421'));
-  host.input('rpc');
-  assert.equal(String(host.before().systemPrompt).includes('TRANSLATE_CUSTOM_8421'), false);
-  await host.command('pin', 'translate');
-  host.input('rpc');
-  assert.ok(String(host.before().systemPrompt).includes('TRANSLATE_CUSTOM_8421'));
+
+  host.input('rpc', 'plain answer');
+  assert.equal(host.before(), undefined);
+
+  await host.command('use', 'investigation');
+  host.input('rpc', 'one time investigate');
+  const explicit = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+  assert.match(String(explicit.systemPrompt), /Workflow: investigation \(explicit\)/u);
+  await host.command('cancel', 'finish explicit test');
+  host.input('rpc', 'next native request');
+  assert.equal(host.before(), undefined);
+
+  await host.command('auto', '');
+  host.input('rpc', 'route this');
+  assert.match(String((await host.before()).systemPrompt), /Workflow Auto routing/u);
+  assert.equal(host.toolCall('write').block, true);
+  const selected = await host.tool({ action: 'select', workflowId: 'investigation', goal: 'investigate facts' });
+  assert.equal(selected.isError ?? false, false);
+  assert.match(selected.content[0].text, /"action":"started"/u);
+  await host.command('cancel', 'finish test');
+
+  await host.command('pin', 'investigation');
+  host.input('rpc', 'pinned task');
+  const pinned = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+  assert.match(String(pinned.systemPrompt), /Workflow: investigation \(pinned\)/u);
+  await host.command('cancel', 'finish pinned test');
+
   await host.command('unpin', '');
-  host.input('rpc');
-  assert.ok(String(host.before().systemPrompt).includes('直接回答用户'));
-  // Auto tool select applies to next real request once, then returns Chat.
-  host.input('rpc');
-  const selectResult = await host.tool({ action: 'select', workflowId: 'translate', goal: 'translate hello' });
-  assert.equal(selectResult.isError ?? false, false);
-  host.input('rpc');
-  assert.ok(String(host.before().systemPrompt).includes('TRANSLATE_CUSTOM_8421'));
-  host.input('rpc');
-  assert.ok(String(host.before().systemPrompt).includes('直接回答用户'));
-  // custom message never consumes pending selection/instructions.
-  await host.command('use', 'translate');
-  host.input('rpc');
-  assert.equal(host.before({ messageType: 'custom', systemPrompt: 'BASE' }), undefined);
-  host.input('rpc');
-  assert.ok(String(host.before().systemPrompt).includes('TRANSLATE_CUSTOM_8421'));
+  host.input('rpc', 'auto restored');
+  assert.match(String((await host.before()).systemPrompt), /Workflow Auto routing/u);
+
+  await host.command('off', '');
+  host.input('rpc', 'off native');
+  assert.equal(host.before(), undefined);
 });
 
-test('[T03] defaultDirectId settings selects custom direct by default', async () => {
-  const host = makeTestHost({ settings: { defaultDirectId: 'translate' }, workflows: { 'translate.yaml': translate } });
-  host.start(true);
-  host.input('rpc');
-  assert.ok(String(host.before().systemPrompt).includes('TRANSLATE_CUSTOM_8421'));
+test('[T03/N04] default mode setting can start Auto or pinned; bad pinned configuration is blocked', async () => {
+  const autoHost = makeTestHost({ settings: { mode: 'auto' } });
+  autoHost.start(true);
+  autoHost.input('rpc');
+  assert.match(String((await autoHost.before()).systemPrompt), /Workflow Auto routing/u);
+
+  const pinnedHost = makeTestHost({ settings: { mode: 'pinned', pinnedId: 'missing-id' } });
+  pinnedHost.start(true);
+  pinnedHost.input('rpc');
+  const blocked = await pinnedHost.before({ messageType: 'user', systemPrompt: 'BASE' });
+  assert.match(String(blocked.systemPrompt), /Workflow: blocked/u);
 });
 
-test('[T03/T18] extension input clears stale request; steer/followUp do not create/inject new requests', async () => {
-  const host = makeTestHost({ workflows: { 'translate.yaml': translate } });
+test('[T03/Q06] real request identity dedupes duplicate event but same text new request re-executes', async () => {
+  const host = makeTestHost({ settings: { mode: 'auto' } });
   host.start(true);
-  host.input('rpc');
-  await host.command('use', 'translate');
+  host.input('rpc', 'same text', undefined, false, undefined, 'req-1');
+  assert.match(String((await host.before()).systemPrompt), /Workflow Auto routing/u);
+  host.input('rpc', 'same text', undefined, false, undefined, 'req-1');
+  assert.equal(host.before(), undefined);
+  host.input('rpc', 'same text', undefined, false, undefined, 'req-2');
+  assert.match(String((await host.before()).systemPrompt), /Workflow Auto routing/u);
+  host.input('rpc', 'no-id text');
+  assert.match(String((await host.before()).systemPrompt), /Workflow Auto routing/u);
+  host.input('rpc', 'no-id text');
+  assert.match(String((await host.before()).systemPrompt), /Workflow Auto routing/u);
+});
+
+test('[T03/T18] extension input clears stale request; steer/followUp do not create/inject requests', async () => {
+  const host = makeTestHost();
+  authorizeProject(host);
+  host.start(true);
+  await host.command('use', 'investigation');
   host.input('extension', 'from extension');
   assert.equal(host.before(), undefined);
-  host.input('rpc');
-  assert.ok(String(host.before().systemPrompt).includes('TRANSLATE_CUSTOM_8421'));
-  host.input('rpc');
+  host.input('rpc', 'real request');
+  assert.match(String((await host.before()).systemPrompt), /Workflow: investigation \(explicit\)/u);
+  await host.command('cancel', 'test done');
+  await host.command('use', 'investigation');
   host.input('rpc', 'steer input', 'steer');
   assert.equal(host.before(), undefined);
-  host.input('rpc');
-  const follow = host.input as typeof host.input;
-  void follow;
   host.input('rpc', 'follow input', 'followUp');
   assert.equal(host.before(), undefined);
-  host.input('rpc');
-  assert.ok(String(host.before().systemPrompt).includes('直接回答用户'));
+  host.input('rpc', 'real again');
+  assert.match(String((await host.before()).systemPrompt), /Workflow: investigation \(explicit\)/u);
 });
 
-test('[T03] duplicate/queued same request is deduped; system-like extension/steer cannot authorize', async () => {
-  const host = makeTestHost({ workflows: { 'translate.yaml': translate } });
+test('[T03/Q08/Q07] interactive G0 approval is required without preauth and risk floor upgrades approval', async () => {
+  const host = makeTestHost({ settings: { mode: 'auto' } });
+  gitInit(host.project);
+  let prompts: string[] = [];
+  let decision = 'reject';
+  host.ctx.ui = { notify() {}, setStatus() {}, async select(title) { prompts.push(title); return decision; } };
   host.start(true);
-  host.input('rpc', 'hello', undefined, true);
-  const first = host.before();
-  assert.ok(String(first.systemPrompt).includes('直接回答用户'));
-  // same leaf/text duplicate arrives while already consumed -> ignored, no new injection/consumption.
-  host.input('rpc', 'hello', undefined, true);
-  assert.equal(host.before(), undefined);
-  // queued/extension source clears current request and cannot consume pending use.
-  await host.command('use', 'translate');
-  host.input('extension', 'queued');
-  assert.equal(host.before(), undefined);
-  host.input('rpc', 'next', undefined, true);
-  assert.ok(String(host.before().systemPrompt).includes('TRANSLATE_CUSTOM_8421'));
+  host.input('rpc', 'complex architecture migration');
+  await host.before();
+
+  const rejected = await host.tool({ action: 'select', workflowId: 'investigation', risk: 'simple', goal: 'complex architecture migration' });
+  assert.equal(rejected.isError, true);
+  assert.match(rejected.content[0].text, /G0 approval rejected/u);
+  assert.equal(prompts.length, 1);
+  assert.match(prompts[0]!, /risk=complex/u);
+  assert.equal(host.toolCall('write').block, true);
+
+  decision = 'approve';
+  prompts = [];
+  const approved = await host.tool({ action: 'select', workflowId: 'investigation', risk: 'simple', goal: 'complex architecture migration' });
+  assert.equal(approved.isError ?? false, false);
+  const payload = JSON.parse(approved.content[0].text);
+  assert.equal(payload.action, 'started');
+  assert.equal(payload.risk, 'complex');
+  assert.equal(prompts.length, 1);
+  assert.match(prompts[0]!, /risk=complex/u);
 });
 
-test('[T03/V18] duplicate input does not clear active valid request (before first start and old duplicate while newer active)', async () => {
-  const host = makeTestHost();
+
+test('[T03/N04/V05] bad managed config leaves Native untouched and Auto never silently falls back', async () => {
+  const host = makeTestHost({ workflows: { 'bad.yaml': 'version: 3\nid: bad\nname: Bad\nexecution: managed\naccess: write\n' } });
   host.start(true);
-  host.input('rpc', 'one', undefined, true, 'leaf-0');
-  host.input('rpc', 'one', undefined, true, 'leaf-0');
-  const first = host.before();
-  assert.ok(String(first.systemPrompt).includes('直接回答用户'));
-  host.input('rpc', 'two');
-  host.input('rpc', 'one', undefined, true, 'leaf-0');
-  const second = host.before();
-  assert.ok(String(second.systemPrompt).includes('直接回答用户'));
+  host.input('rpc', 'native still works');
+  assert.equal(host.before(), undefined);
+  assert.equal(host.toolCall('write'), undefined);
+  await host.command('auto', '');
+  host.input('rpc', 'route bad');
+  const routed = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+  assert.match(String(routed.systemPrompt), /Workflow Auto routing/u);
+  assert.equal(String(routed.systemPrompt).includes('bad:'), false);
+  const selected = await host.tool({ action: 'select', workflowId: 'bad', goal: 'bad workflow' });
+  assert.equal(selected.isError, true);
+  assert.match(selected.content[0].text, /unknown or unavailable/u);
 });

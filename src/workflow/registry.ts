@@ -1,13 +1,13 @@
 import { createHash } from 'node:crypto';
 import { canonicalJson } from './digest.ts';
 import { loadWorkflowDirectory, type LoadDiagnostic, type LoadedDefinition } from './loader.ts';
-import type { WorkflowDefinition } from './schema.ts';
+import type { ManagedDefinition } from './schema.ts';
 
 export type WorkflowSource = 'bundled' | 'global' | 'project';
-export type SelectionPolicy = { readonly kind: 'auto' } | { readonly kind: 'pinned'; readonly workflowId: string } | { readonly kind: 'explicit'; readonly workflowId: string };
+export type SelectionPolicy = { readonly kind: 'native' } | { readonly kind: 'auto' } | { readonly kind: 'pinned'; readonly workflowId: string } | { readonly kind: 'explicit'; readonly workflowId: string };
 export interface SelectedWorkflow {
-  readonly kind: 'direct' | 'managed';
-  readonly definition: WorkflowDefinition;
+  readonly kind: 'managed';
+  readonly definition: ManagedDefinition;
   readonly source: 'auto' | 'pinned' | 'explicit';
   readonly loaded: LoadedDefinition;
 }
@@ -20,8 +20,8 @@ export interface RegistrySnapshot {
   readonly diagnostics: readonly LoadDiagnostic[];
   readonly blockedIds: ReadonlySet<string>;
   get(id: string): LoadedDefinition | undefined;
-  catalog(): readonly { id: string; name: string; description: string; execution: 'direct' | 'managed'; access: 'read-only' | 'write' }[];
-  select(input: { selection?: SelectionPolicy; proposal?: { workflowId: string; goal?: string }; defaultDirectId?: string; requestId?: string }): SelectedWorkflow;
+  catalog(): readonly { id: string; name: string; description: string; execution: 'managed'; access: 'read-only' | 'write' }[];
+  select(input: { selection?: SelectionPolicy; proposal?: { workflowId: string; goal?: string }; requestId?: string }): SelectedWorkflow | undefined;
 }
 
 export interface RegistryLayer { readonly source: WorkflowSource; readonly directory: string; readonly readOnly?: boolean }
@@ -84,37 +84,58 @@ export function buildRegistrySnapshot(input: { layers: readonly RegistryLayer[];
     diagnostics,
     blocked: [...blocked].sort(),
   })).digest('hex');
-  const snapshot: RegistrySnapshot = {
+  const readonlyDefinitions = Object.freeze({
+    size: definitions.size,
+    get: (key: string) => definitions.get(key),
+    has: (key: string) => definitions.has(key),
+    entries: () => definitions.entries(),
+    keys: () => definitions.keys(),
+    values: () => definitions.values(),
+    forEach: (callback: (value: LoadedDefinition, key: string, map: ReadonlyMap<string, LoadedDefinition>) => void, thisArg?: unknown) => {
+      definitions.forEach((value, key) => callback.call(thisArg, value, key, readonlyDefinitions));
+    },
+    [Symbol.iterator]: () => definitions.entries(),
+  }) as ReadonlyMap<string, LoadedDefinition>;
+  const readonlyBlocked = Object.freeze({
+    size: blocked.size,
+    has: (value: string) => blocked.has(value),
+    entries: () => blocked.entries(),
+    keys: () => blocked.keys(),
+    values: () => blocked.values(),
+    forEach: (callback: (value: string, value2: string, set: ReadonlySet<string>) => void, thisArg?: unknown) => {
+      blocked.forEach((value) => callback.call(thisArg, value, value, readonlyBlocked));
+    },
+    [Symbol.iterator]: () => blocked.values(),
+  }) as ReadonlySet<string>;
+  const snapshot: RegistrySnapshot = Object.freeze<RegistrySnapshot>({
     revision,
     digest,
-    rootIdentity,
-    definitions,
-    diagnostics,
-    blockedIds: blocked,
+    rootIdentity: Object.freeze({ ...rootIdentity }),
+    definitions: readonlyDefinitions,
+    diagnostics: Object.freeze([...diagnostics]),
+    blockedIds: readonlyBlocked,
     get(id: string) { return definitions.get(id); },
     catalog() {
-      return [...definitions.values()].map(({ definition }) => ({
+      return Object.freeze([...definitions.values()].map(({ definition }) => Object.freeze({
         id: definition.id, name: definition.name, description: definition.description,
         execution: definition.execution, access: definition.access,
-      }));
+      })));
     },
     select(selectionInput) {
-      const selection = selectionInput.selection ?? { kind: 'auto' as const };
+      const selection = selectionInput.selection ?? { kind: 'native' as const };
+      if (selection.kind === 'native') return undefined;
       if (selection.kind === 'pinned' || selection.kind === 'explicit') {
         const loaded = definitions.get(selection.workflowId);
         if (loaded === undefined) throw new RegistryError(blocked.has(selection.workflowId) ? 'WORKFLOW_DEGRADED' : 'UNKNOWN_WORKFLOW', `unknown or unavailable workflow: ${selection.workflowId}`);
-        return { kind: loaded.definition.execution, definition: loaded.definition, source: selection.kind, loaded };
+        return { kind: 'managed', definition: loaded.definition, source: selection.kind, loaded };
       }
       if (selectionInput.proposal !== undefined) {
         const loaded = definitions.get(selectionInput.proposal.workflowId);
         if (loaded === undefined) throw new RegistryError(blocked.has(selectionInput.proposal.workflowId) ? 'WORKFLOW_DEGRADED' : 'UNKNOWN_WORKFLOW', `proposed workflow unavailable: ${selectionInput.proposal.workflowId}`);
-        return { kind: loaded.definition.execution, definition: loaded.definition, source: 'auto', loaded };
+        return { kind: 'managed', definition: loaded.definition, source: 'auto', loaded };
       }
-      const defaultDirectId = selectionInput.defaultDirectId ?? 'chat';
-      const loaded = definitions.get(defaultDirectId);
-      if (loaded === undefined || loaded.definition.execution !== 'direct') throw new RegistryError('DEFAULT_DIRECT_INVALID', `default direct workflow invalid: ${defaultDirectId}`);
-      return { kind: 'direct', definition: loaded.definition, source: 'auto', loaded };
+      return undefined;
     },
-  };
+  });
   return snapshot;
 }

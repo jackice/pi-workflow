@@ -182,7 +182,7 @@ test('[T07/R3] host managed Simple flow: preauth G0, guarded writes, submit Red/
     h.start(true);
     await h.command('use', 'feature');
     h.input('rpc', 'fix add');
-    const injected = h.before();
+    const injected = await h.before();
     assert.match(String(injected.systemPrompt), /run=.* stage=discover/u);
     assert.equal(h.toolCall('write')?.block, true);
     const submitted = await h.tool({ action: 'submit', content: { goal: 'fix add', acceptance: ['add(1,2) is 3'], scopeProposal: ['calc.js'] } });
@@ -193,7 +193,10 @@ test('[T07/R3] host managed Simple flow: preauth G0, guarded writes, submit Red/
     writeFileSync(path.join(project, 'calc.js'), 'export function add(a, b) { return a + b; }\n');
     const green = await h.tool({ action: 'submit', phase: 'green' });
     assert.equal(green.isError, false, JSON.stringify(green));
-    assert.equal(h.toolCall('write')?.block, true);
+    const greenPayload = JSON.parse(green.content[0].text);
+    assert.equal(greenPayload.status, 'completed');
+    // One-shot explicit run completed: Native restores unrestricted tools.
+    assert.equal(h.toolCall('write'), undefined);
   } finally {
     rmSync(path.dirname(agentDir), { recursive: true, force: true });
   }

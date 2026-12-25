@@ -37,7 +37,7 @@ test('[T15] package manifest ships only bundle/workflows/README/src-workflow and
   assert.deepEqual([...pkg.files].sort(), ['README.md', 'bundle', 'src/workflow', 'workflows'].sort());
   assert.equal(pkg.exports['.'], './bundle/index.js');
   const workflows = readdirSync(path.join(root, 'workflows')).filter((name) => name.endsWith('.yaml')).sort();
-  assert.deepEqual(workflows, ['bug-fix.yaml', 'chat.yaml', 'feature.yaml', 'investigation.yaml', 'performance.yaml', 'refactoring.yaml', 'review.yaml', 'writing.yaml']);
+  assert.deepEqual(workflows, ['bug-fix.yaml', 'feature.yaml', 'investigation.yaml', 'performance.yaml', 'refactoring.yaml', 'review.yaml', 'writing.yaml']);
   for (const name of workflows) {
     const text = readFileSync(path.join(root, 'workflows', name), 'utf8');
     assert.match(text, /version: 3/u);
