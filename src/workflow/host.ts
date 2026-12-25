@@ -26,7 +26,7 @@ export interface V3HostContext {
 export interface V3HostPi {
   on(event: string, handler: (event: any, ctx: V3HostContext) => unknown): unknown;
   registerCommand(name: string, options: { description: string; handler: (args: string, ctx: V3HostContext) => unknown }): void;
-  registerTool(tool: { name: string; label: string; description: string; parameters: Record<string, unknown>; defaultInactive?: boolean; execute: (id: string, params: Record<string, unknown>, signal: unknown, onUpdate: unknown, ctx: V3HostContext) => Promise<unknown> }): void;
+  registerTool(tool: { name: string; label: string; description: string; parameters: Record<string, unknown>; defaultActive?: boolean; defaultInactive?: boolean; execute: (id: string, params: Record<string, unknown>, signal: unknown, onUpdate: unknown, ctx: V3HostContext) => Promise<unknown> }): void;
   getActiveTools?(): string[];
   setActiveTools?(toolNames: string[]): Promise<void> | void;
   events?: { emit?(name: string, data: unknown): unknown; on?(name: string, handler: (data: unknown) => unknown): unknown };
@@ -250,8 +250,8 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   let sessionSettings = settings(deps.agentDir);
   const initialMode = sessionSettings.mode ?? deps.mode ?? 'native';
   const initialPinned = sessionSettings.pinnedId ?? deps.pinnedId;
-  let selection: SelectionPolicy = initialMode === 'pinned' && initialPinned !== undefined
-    ? { kind: 'pinned', workflowId: initialPinned }
+  let selection: SelectionPolicy = initialMode === 'pinned'
+    ? { kind: 'pinned', workflowId: initialPinned ?? '' }
     : initialMode === 'auto' ? { kind: 'auto' } : { kind: 'native' };
   let modeBeforePin: 'native' | 'auto' = initialMode === 'auto' ? 'auto' : 'native';
   let pendingUse: { workflowId: string; goal?: string } | undefined;
@@ -333,7 +333,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
 
   type ActivationResult = { ok: true; run: ManagedRun; stagePrompt: string } | { ok: false; reason: string };
   const riskFloorFromGoal = (goal: string): Risk => {
-    if (/(complex|architecture|migration|refactor across|architecture-wide|系统级|跨模块重构)/iu.test(goal)) return 'complex';
+    if (/(complex|architecture|migration|refactor across|architecture-wide|system-wide|multi-module|系统级|跨模块重构|迁移|并发|安全审计|公开\s*api|public\s*api)/iu.test(goal)) return 'complex';
     if (/(multiple files|integration|cross-module|多文件|集成|模块间)/iu.test(goal)) return 'standard';
     return 'simple';
   };
@@ -352,10 +352,12 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     const requestedRisk = maxRisk(maxRisk(definition.risk.minimum, selectedRisk ?? definition.risk.minimum), riskFloorFromGoal(goal));
     const chosenRisk: Risk = riskOrder.includes(requestedRisk) ? requestedRisk : definition.risk.minimum;
     const scopes = deps.preauthorizedScopes ?? sessionSettings.preauthorizedScopes;
-    let preauth = scopes.find((scope) => canonical(scope.root) === root && riskAllowed(scope, chosenRisk));
+    const rootScopes = scopes.filter((scope) => canonical(scope.root) === root);
+    let preauth = rootScopes.find((scope) => riskAllowed(scope, chosenRisk));
     if (preauth === undefined) {
+      const proposedPaths = rootScopes.length === 0 ? ['.'] : [...new Set(rootScopes.flatMap((scope) => scope.allowedPaths))];
       const hasUI = ctx.hasUI !== false;
-      const prompt = `G0 approval required: workflow=${definition.id} risk=${chosenRisk} root=${root} allowedPaths=['.'] goal=${goal.slice(0, 200)}`;
+      const prompt = `G0 approval required: workflow=${definition.id} risk=${chosenRisk} root=${root} allowedPaths=${JSON.stringify(proposedPaths)} target=${selectedTarget} goal=${goal.slice(0, 200)}`;
       let approved = false;
       if (hasUI && typeof ctx.ui?.select === 'function') {
         const answer = await ctx.ui.select(prompt, ['approve', 'reject']);
@@ -365,7 +367,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         approved = await ctx.ui.confirm(prompt, 'Approve this workflow scope?');
       }
       if (!approved) return { ok: false, reason: `Managed workflow requires G0 scope authorization for ${root} risk=${chosenRisk}` };
-      preauth = { root, allowedPaths: ['.'], maxRisk: chosenRisk };
+      preauth = { root, allowedPaths: [...proposedPaths], maxRisk: chosenRisk };
     }
     const compiledPreview = compileVariant(definition, chosenRisk, selectedTarget);
     const createRun = (
@@ -453,7 +455,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   };
   const pinnedMismatchReason = (definition: ManagedDefinition, goal: string): string | undefined => {
     const text = goal.toLowerCase();
-    const codeIntent = /(implement|fix|bug|refactor|optimi[sz]e|code change|修复|实现|重构|性能|缺陷|代码)/iu.test(text);
+    const codeIntent = /(implement|fix|bug|refactor|optimi[sz]e|code change|feature|feature work|api|修复|实现|重构|性能|缺陷|代码|新功能|功能开发)/iu.test(text);
     const docIntent = /(write|article|essay|document|draft|文章|写作|文档|稿件)/iu.test(text);
     const investigationIntent = /(investigat|research|调查|排查|研究|核实事实)/iu.test(text);
     const reviewIntent = /(review|audit|审查|评审)/iu.test(text);
@@ -484,6 +486,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     await syncToolVisibility();
     return undefined;
   });
+  pi.on('session_tree', async () => { await syncToolVisibility(); return undefined; });
   pi.on('input', (event: any, ctx: V3HostContext) => {
     const source = String(event?.source ?? 'unknown');
     const streaming = event?.streamingBehavior;
@@ -493,9 +496,10 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       return undefined;
     }
     const leafRaw = typeof ctx?.sessionManager?.getLeafId === 'function' ? ctx.sessionManager.getLeafId() : undefined;
+    const leafKey = typeof leafRaw === 'string' && leafRaw.length > 0 ? leafRaw : 'no-leaf';
     const textRaw = typeof event?.text === 'string' ? event.text : '';
     const identityRaw = event?.requestId ?? event?.id ?? event?.messageId ?? event?.message?.id
-      ?? (typeof leafRaw === 'string' && leafRaw.length > 0 ? `leaf:${leafRaw}:source:${source}:text:${textRaw}` : undefined);
+      ?? `leaf:${leafKey}:source:${source}:text:${textRaw}`;
     const identity = typeof identityRaw === 'string' && identityRaw.length > 0 ? identityRaw : undefined;
     if (identity !== undefined) {
       const key = `${sessionId}:${identity}`;
@@ -589,6 +593,32 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   });
 
   const notify = (ctx: V3HostContext, message: string, type: 'info' | 'error' = 'info') => { ctx.ui?.notify?.(message, type); };
+  const confirmModeSwitch = async (ctx: V3HostContext, action: string): Promise<boolean> => {
+    if (!activeRunIsOpen()) return true;
+    const message = `Active run ${activeRun!.id} (${activeRun!.workflowId}) must be paused/cancelled before ${action}`;
+    const cancelAndContinue = async (): Promise<void> => {
+      const result = engine.cancel(activeRun!, 'user_mode_switch');
+      activeRun = result.run;
+      stagePrompt = undefined;
+      emitProjection(ctx);
+      await syncToolVisibility();
+    };
+    const hasUI = ctx.hasUI !== false;
+    if (hasUI && typeof ctx.ui?.select === 'function') {
+      const choice = await ctx.ui.select(message, ['cancel active run and continue', 'keep current mode']);
+      if (choice !== 'cancel active run and continue') { notify(ctx, `${message}; kept current mode.`, 'error'); return false; }
+      await cancelAndContinue();
+      return true;
+    }
+    if (hasUI && typeof ctx.ui?.confirm === 'function') {
+      const ok = await ctx.ui.confirm(message, 'Cancel the active run and continue?');
+      if (!ok) { notify(ctx, `${message}; kept current mode.`, 'error'); return false; }
+      await cancelAndContinue();
+      return true;
+    }
+    notify(ctx, `${message}; run /workflow cancel first.`, 'error');
+    return false;
+  };
   pi.registerCommand('workflow', {
     description: 'v3 workflow selector/status/use/pin/auto/plan/off/on/reload/inspect/doctor',
     async handler(rawArgs, ctx) {
@@ -596,25 +626,27 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       try {
         if (command === 'status' || command === 'selector') { notify(ctx, statusLine(ctx)); return; }
         if (command === 'use') {
-          explicitlyOff = false;
           const id = rest[0]; if (id === undefined) throw new Error('usage: /workflow use <id> [goal]');
           if (snapshot.get(id) === undefined) throw new Error(`unknown or unavailable workflow: ${id}`);
+          if (!(await confirmModeSwitch(ctx, 'use'))) return;
+          explicitlyOff = false;
           pendingUse = { workflowId: id, ...(rest.length > 1 ? { goal: rest.slice(1).join(' ') } : {}) };
           await syncToolVisibility();
           notify(ctx, `next request will use ${id} (single-use)`);
           return;
         }
         if (command === 'pin') {
-          explicitlyOff = false;
           const id = rest[0]; if (id === undefined) throw new Error('usage: /workflow pin <id>');
           if (snapshot.get(id) === undefined) throw new Error(`unknown or unavailable workflow: ${id}`);
+          if (!(await confirmModeSwitch(ctx, 'pin'))) return;
+          explicitlyOff = false;
           modeBeforePin = selection.kind === 'auto' ? 'auto' : modeBeforePin;
           selection = { kind: 'pinned', workflowId: id };
           await syncToolVisibility();
           notify(ctx, `pinned ${id}`);
           return;
         }
-        if (command === 'unpin') { selection = { kind: modeBeforePin }; await syncToolVisibility(); notify(ctx, `mode: ${modeBeforePin}`); return; }
+        if (command === 'unpin') { if (!(await confirmModeSwitch(ctx, 'unpin'))) return; selection = { kind: modeBeforePin }; await syncToolVisibility(); notify(ctx, `mode: ${modeBeforePin}`); return; }
         if (command === 'auto') { explicitlyOff = false; selection = { kind: 'auto' }; modeBeforePin = 'auto'; await syncToolVisibility(); notify(ctx, 'mode: auto'); return; }
         if (command === 'plan') {
           const value = rest[0];
@@ -665,6 +697,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           }
           activeRun = finalResult.run;
           stagePrompt = finalResult.prompt ?? stagePromptOf(activeRun);
+          explicitlyOff = false;
           emitProjection(ctx);
           await syncToolVisibility();
           notify(ctx, `recovered run=${activeRun.id} action=${finalResult.action} status=${activeRun.status} stage=${activeRun.cursor.stageId} step=${activeRun.cursor.step}`);
@@ -677,6 +710,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           activeRun = result.run;
           stagePrompt = result.prompt;
           emitProjection(ctx);
+          await syncToolVisibility();
           notify(ctx, `approval rejected: ${stageId} run=${activeRun.id} status=${activeRun.status}`);
           return;
         }
@@ -696,7 +730,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           notify(ctx, `approval ${result.action}: ${stageId} run=${activeRun.id} status=${activeRun.status}`);
           return;
         }
-        if (command === 'off') { explicitlyOff = true; selection = { kind: 'native' }; modeBeforePin = 'native'; pendingUse = undefined; rebuild(ctx); await syncToolVisibility(); notify(ctx, 'mode: native'); return; }
+        if (command === 'off') { if (!(await confirmModeSwitch(ctx, 'off'))) return; explicitlyOff = true; selection = { kind: 'native' }; modeBeforePin = 'native'; pendingUse = undefined; rebuild(ctx); await syncToolVisibility(); notify(ctx, 'mode: native'); return; }
         if (command === 'on') { explicitlyOff = false; selection = { kind: 'auto' }; modeBeforePin = 'auto'; rebuild(ctx); await syncToolVisibility(); notify(ctx, 'mode: auto'); return; }
         if (command === 'reload') { rebuild(ctx); notify(ctx, `registry reloaded: revision ${snapshot.revision} digest ${snapshot.digest.slice(0, 12)}`); return; }
         if (command === 'inspect') {
@@ -718,6 +752,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     name: 'workflow',
     label: 'Workflow',
     description: 'v3 workflow catalog/select/status/inspect tool',
+    defaultActive: false,
     defaultInactive: true,
     parameters: {
       type: 'object',
@@ -739,6 +774,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         return text(JSON.stringify({ id: loaded.id, execution: loaded.definition.execution, access: loaded.definition.access, sourcePath: loaded.sourcePath, definitionDigest: loaded.definitionDigest }), { id: loaded.id });
       }
       if (action === 'select') {
+        if (executionConstraint === 'plan') return text('workflow plan mode is read-only; select is blocked', null, true);
         if (selection.kind !== 'auto') return text(`workflow mode is ${selection.kind}; model selection is disabled`, null, true);
         if (currentRequest === undefined || currentRequest.streaming === true || (currentRequest.source !== 'interactive' && currentRequest.source !== 'rpc')) return text('no trusted real user request for workflow.select', null, true);
         if (activeRunIsOpen()) return text(`active managed workflow run already exists: ${activeRun!.id}`, null, true);
@@ -746,6 +782,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           autoNativeRequest = currentRequest.id;
           return text(JSON.stringify({ action: 'native', workflowId: 'native', requestId: currentRequest.id }), { action: 'native', workflowId: 'native' });
         }
+        if (autoNativeRouted()) return text('native fallback is terminal for this request; start a new request to select a managed workflow', null, true);
         const workflowId = String(params.workflowId ?? '');
         const loaded = snapshot.get(workflowId);
         if (loaded === undefined) return text(`unknown or unavailable workflow: ${workflowId}`, null, true);

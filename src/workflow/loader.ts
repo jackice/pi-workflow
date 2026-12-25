@@ -55,7 +55,7 @@ export function loadWorkflowFile(filePath: string): { definition?: LoadedDefinit
     const candidateId = raw !== null && typeof raw === 'object' && typeof (raw as Record<string, unknown>).id === 'string' ? (raw as Record<string, unknown>).id as string : undefined;
     return { diagnostic: { file: filePath, code: 'INVALID_SCHEMA', message: error instanceof Error ? error.message : String(error), ...(candidateId === undefined ? {} : { id: candidateId }) } };
   }
-  return { definition: { id: definition.id, definition, sourcePath: filePath, sourceDigest: sha256(source), definitionDigest: sha256(JSON.stringify(definition)), fileName: path.basename(filePath) } };
+  return { definition: Object.freeze({ id: definition.id, definition, sourcePath: filePath, sourceDigest: sha256(source), definitionDigest: sha256(JSON.stringify(definition)), fileName: path.basename(filePath) }) };
 }
 
 export function loadWorkflowDirectory(directory: string): DirectoryLoadResult {

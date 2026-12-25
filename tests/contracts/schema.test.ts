@@ -213,6 +213,10 @@ test('[H3] registry snapshot is runtime-immutable and exposes no mutable Map/Set
   assert.equal('delete' in (snapshot.definitions as object), false);
   assert.equal('add' in (snapshot.blockedIds as object), false);
   assert.throws(() => { (snapshot as { revision: number }).revision = 99; }, TypeError);
+  const feature = snapshot.get('feature')!;
+  assert.equal(Object.isFrozen(feature), true);
+  assert.equal(Object.isFrozen(feature.definition.variants.simple?.stages), true);
+  assert.throws(() => { (feature.definition.variants.simple!.stages as unknown as unknown[]).push({ id: 'injected' }); }, TypeError);
   const catalog = snapshot.catalog();
   assert.equal(Object.isFrozen(catalog), true);
   assert.equal(catalog.some((entry) => entry.id === 'feature'), true);

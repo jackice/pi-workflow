@@ -1,13 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { WorkflowEngine, type ReviewerPort } from '../../src/workflow/engine.ts';
 import { parseWorkflowYaml } from '../../src/workflow/yaml.ts';
 import { validateWorkflowDefinition } from '../../src/workflow/schema.ts';
-import { readFileSync } from 'node:fs';
 
 
 function reviewCoverage(input: { target: string; changedPaths: readonly string[] }): string[] {
@@ -294,11 +293,20 @@ test('[T04/R3] Plan and off block workflow submit during active managed run', as
     assert.equal(blocked.isError, true);
     assert.match(blocked.content[0].text, /plan mode/u);
     await h.command('plan', 'off');
-    const off = await h.command('off', '');
-    void off;
+    // Without UI confirmation, off must not silently leave an active run behind.
+    await h.command('off', '');
+    assert.ok(h.notifications.some((message) => message.includes('must be paused/cancelled before off')));
+    assert.equal(h.toolCall('write')?.block, true);
+    // With explicit user confirmation, off cancels/reconciles the active run and restores Native.
+    h.ctx.ui = { notify() {}, setStatus() {}, async select(_title, options) { return options[0]; } };
+    await h.command('off', '');
     const offBlocked = await h.tool({ action: 'submit', content: { goal: 'fix', acceptance: ['a'], scopeProposal: ['calc.js'] } });
-    assert.equal(offBlocked.isError, true);
-    assert.match(offBlocked.content[0].text, /workflow is off/u);
+    // After explicit cancel+off, the active run is terminal and Native has unrestricted tools.
+    assert.equal(h.toolCall('write'), undefined);
+    assert.equal(JSON.parse(String(offBlocked.content?.[0]?.text ?? '{}')).status, 'cancelled');
+    const runDirs = readdirSync(path.join(agentDir, 'workflows', 'v3', 'runs'));
+    const states = runDirs.map((name) => JSON.parse(readFileSync(path.join(agentDir, 'workflows', 'v3', 'runs', name, 'state.json'), 'utf8')).state as { status?: string });
+    assert.ok(states.some((item) => item.status === 'cancelled'));
   } finally { rmSync(path.dirname(h.agentDir), { recursive: true, force: true }); }
 });
 

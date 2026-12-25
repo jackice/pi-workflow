@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { makeTestHost } from './host-helpers.ts';
@@ -73,11 +73,14 @@ test('[T03/N04] default mode setting can start Auto or pinned; bad pinned config
   autoHost.input('rpc');
   assert.match(String((await autoHost.before()).systemPrompt), /Workflow Auto routing/u);
 
-  const pinnedHost = makeTestHost({ settings: { mode: 'pinned', pinnedId: 'missing-id' } });
-  pinnedHost.start(true);
-  pinnedHost.input('rpc');
-  const blocked = await pinnedHost.before({ messageType: 'user', systemPrompt: 'BASE' });
-  assert.match(String(blocked.systemPrompt), /Workflow: blocked/u);
+  for (const settings of [{ mode: 'pinned', pinnedId: 'missing-id' }, { mode: 'pinned' }]) {
+    const pinnedHost = makeTestHost({ settings });
+    pinnedHost.start(true);
+    pinnedHost.input('rpc');
+    const blocked = await pinnedHost.before({ messageType: 'user', systemPrompt: 'BASE' });
+    assert.match(String(blocked.systemPrompt), /Workflow: blocked/u);
+    assert.equal(pinnedHost.toolCall('write').block, true);
+  }
 });
 
 test('[T03/Q06] real request identity dedupes duplicate event but same text new request re-executes', async () => {
@@ -186,4 +189,41 @@ test('[T03/Q06] host leaf identity rejects duplicate same-leaf event and accepts
   assert.match(String((await host.before()).systemPrompt), /Workflow Auto routing/u);
   host.input('rpc', 'different text', undefined, false, 'leaf-B');
   assert.match(String((await host.before()).systemPrompt), /Workflow Auto routing/u);
+});
+
+
+test('[T03/Q06] null leaf identity still dedupes exact events and accepts different text', async () => {
+  const host = makeTestHost({ settings: { mode: 'auto' } });
+  host.ctx.sessionManager = { getSessionId: () => 'session-test', getLeafId: () => null };
+  host.start(true);
+  host.input('rpc', 'same text');
+  assert.match(String((await host.before()).systemPrompt), /Workflow Auto routing/u);
+  host.input('rpc', 'same text');
+  assert.equal(host.before(), undefined);
+  host.input('rpc', 'different text');
+  assert.match(String((await host.before()).systemPrompt), /Workflow Auto routing/u);
+});
+
+test('[T03/Q08] G0 escalation preserves narrower preauthorized allowedPaths instead of granting root', async () => {
+  const host = makeTestHost();
+  gitInit(host.project);
+  writeFileSync(path.join(host.agentDir, 'workflows', 'settings.json'), JSON.stringify({
+    mode: 'auto',
+    preauthorizedScopes: [{ root: host.project, allowedPaths: ['README.md'], maxRisk: 'simple' }],
+  }));
+  let prompt = '';
+  host.ctx.ui = { notify() {}, setStatus() {}, async select(title) { prompt = title; return 'approve'; } };
+  host.start(true);
+  await host.command('auto', '');
+  host.input('rpc', 'complex architecture migration');
+  await host.before();
+  const selected = await host.tool({ action: 'select', workflowId: 'investigation', risk: 'simple', goal: 'complex architecture migration' });
+  assert.equal(selected.isError ?? false, false, JSON.stringify(selected));
+  assert.match(prompt, /allowedPaths=\["README\.md"\]/u);
+  assert.match(prompt, /target=response/u);
+  const payload = JSON.parse(selected.content[0].text);
+  const stateFile = path.join(host.agentDir, 'workflows', 'v3', 'runs', payload.runId, 'state.json');
+  const state = JSON.parse(readFileSync(stateFile, 'utf8')).state;
+  assert.equal(state.risk, 'complex');
+  assert.deepEqual(state.allowedPaths, ['README.md']);
 });

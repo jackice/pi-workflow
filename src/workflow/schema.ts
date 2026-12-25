@@ -20,6 +20,11 @@ export class WorkflowSchemaError extends Error {
   constructor(message: string) { super(message); this.name = 'WorkflowSchemaError'; }
 }
 function fail(message: string): never { throw new WorkflowSchemaError(message); }
+function deepFreeze<T>(value: T): T {
+  if (value === null || typeof value !== 'object') return value;
+  for (const key of Object.keys(value as object)) deepFreeze((value as Record<string, unknown>)[key]);
+  return Object.freeze(value);
+}
 const isRecord = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
 function exactKeys(value: Record<string, unknown>, allowed: readonly string[], where: string): void {
   for (const key of Object.keys(value)) if (!allowed.includes(key)) fail(`${where}: unknown field ${key}`);
@@ -353,7 +358,7 @@ export function validateWorkflowDefinition(input: unknown): WorkflowDefinition {
     if (!(delivery === 'document' && access === 'write')) validateBranch(definition, risk, variant);
   }
   enforcePublishedContract(definition);
-  return definition;
+  return deepFreeze(definition);
 }
 
 export function compileVariant(definition: WorkflowDefinition, risk: Risk, target?: Target): { definition: WorkflowDefinition; variant: VariantDefinition; effectiveStrategy: Strategy; stages: readonly WorkflowStage[] } {

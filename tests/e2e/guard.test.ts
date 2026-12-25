@@ -17,6 +17,9 @@ test('[T04/N01] Native is default transparent; Plan and Auto pending guards are 
   host.input('rpc');
   const plan = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
   assert.match(String(plan.systemPrompt), /Workflow Plan \(read-only\)/u);
+  const planSelect = await host.tool({ action: 'select', workflowId: 'investigation', goal: 'x' });
+  assert.equal(planSelect.isError, true);
+  assert.match(planSelect.content[0].text, /plan mode is read-only/u);
   for (const toolName of ['write', 'edit', 'bash', 'task', 'debug', 'unknown_probe_tool']) {
     const result = host.toolCall(toolName);
     assert.equal(result.block, true);
@@ -113,6 +116,7 @@ test('[T04/N03] same-batch workflow select barrier blocks task/bash/debug/write 
 test('[H3/N01/N09] workflow tool is defaultInactive in Native and toggles without overwriting other extensions', async () => {
   const host = makeTestHost({ settings: { mode: 'native' } });
   assert.equal(host.toolDefaultInactive(), true);
+  assert.equal(host.toolDefaultActive(), false);
   host.start(true);
   assert.equal(host.activeTools().includes('workflow'), false);
   await host.command('auto', '');
@@ -140,6 +144,9 @@ test('[H3/Q06/Q10] Auto can explicitly fall back to Native for one request; same
   assert.equal(selected.isError ?? false, false);
   assert.match(selected.content[0].text, /"action":"native"/u);
   assert.equal(host.toolCall('write'), undefined);
+  const laterManaged = await host.tool({ action: 'select', workflowId: 'investigation', goal: 'later select' });
+  assert.equal(laterManaged.isError, true);
+  assert.match(laterManaged.content[0].text, /native fallback is terminal/u);
   host.input('rpc', 'next task needs routing');
   assert.match(String((await host.before()).systemPrompt), /Workflow Auto routing/u);
   assert.equal(host.toolCall('write').block, true);
