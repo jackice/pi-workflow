@@ -78,7 +78,8 @@ export interface ManagedRun {
   readonly strategy: 'readonly' | 'inline' | 'serial-sdd';
   readonly delivery: Delivery;
   readonly target: Target;
-  readonly goal: string;
+  goal: string;
+  goalRevision?: number;
   readonly root: string;
   readonly originRoot: string;
   readonly worktree?: { readonly path: string; readonly baseOid: string };
@@ -201,6 +202,7 @@ function parsePlanTasks(content: unknown): TaskPlanItem[] {
     }
     seen.add(task.id);
     if (task.checkIds.length === 0) throw new Error(`TASK_CHECKS_MISSING:${task.id}`);
+    acceptanceIds(task.acceptance, `TASK_ACCEPTANCE_INVALID:${task.id}`, true);
     void index;
   });
   return tasks;
@@ -209,6 +211,17 @@ function parsePlanTasks(content: unknown): TaskPlanItem[] {
 function contentDigest(content: unknown): string {
   return createHash('sha256').update(canonicalJson(content)).digest('hex');
 }
+
+function acceptanceIds(value: unknown, where: string, allowEmpty = false): string[] {
+  if (!Array.isArray(value) || value.some((entry) => typeof entry !== 'string' || entry.trim().length === 0)) {
+    throw new Error(`${where}: acceptance ids must be non-empty strings`);
+  }
+  const ids = (value as string[]).map((entry) => entry.trim());
+  if (!allowEmpty && ids.length === 0) throw new Error(`${where}: acceptance ids required`);
+  if (new Set(ids).size !== ids.length) throw new Error(`${where}: duplicate acceptance id`);
+  return ids;
+}
+
 
 export class WorkflowEngine {
   private readonly agentDir: string;
@@ -329,6 +342,7 @@ export class WorkflowEngine {
       delivery: input.loaded.definition.delivery,
       target: input.target ?? 'response',
       goal: input.goal,
+      goalRevision: 1,
       root,
       originRoot: input.root,
       ...(worktree === undefined ? {} : { worktree }),
@@ -608,13 +622,22 @@ export class WorkflowEngine {
     return [...run.artifacts].reverse().find((entry) => entry.id === id);
   }
 
-  private validateArtifact(output: { readonly id: string; readonly type: string }, content: unknown, options: { reviewKind?: 'code' | 'document' } = {}): unknown {
+  private validateArtifact(output: { readonly id: string; readonly type: string }, content: unknown, options: { reviewKind?: 'code' | 'document' } = {}, run?: ManagedRun): unknown {
     if (!isRecord(content)) throw new Error('INVALID_ARTIFACT:object required');
     if (output.type === 'requirements') {
-      if (!Array.isArray(content.acceptance) || content.acceptance.length === 0 || content.acceptance.some((entry) => typeof entry !== 'string')) throw new Error('INVALID_ARTIFACT:acceptance required');
-      if (typeof content.goal !== 'string' || content.goal.length === 0) throw new Error('INVALID_ARTIFACT:goal required');
+      try { acceptanceIds(content.acceptance, 'INVALID_ARTIFACT:acceptance'); } catch { throw new Error('INVALID_ARTIFACT:acceptance required'); }
+      if (typeof content.goal !== 'string' || content.goal.trim().length === 0) throw new Error('INVALID_ARTIFACT:goal required');
     } else if (output.type === 'spec') {
       if (typeof content.summary !== 'string' || typeof content.design !== 'string' || !Array.isArray(content.acceptance) || !Array.isArray(content.risks)) throw new Error('INVALID_ARTIFACT:spec shape');
+      let specAcceptance: string[];
+      try { specAcceptance = acceptanceIds(content.acceptance, 'INVALID_ARTIFACT:spec acceptance'); } catch { throw new Error('INVALID_ARTIFACT:spec acceptance required'); }
+      const required = run === undefined ? [] : this.requiredAcceptance(run);
+      if (required.length > 0) {
+        const specSet = new Set(specAcceptance);
+        const reqSet = new Set(required);
+        for (const id of required) if (!specSet.has(id)) throw new Error(`INVALID_ARTIFACT:spec acceptance missing ${id}`);
+        for (const id of specAcceptance) if (!reqSet.has(id)) throw new Error(`INVALID_ARTIFACT:spec acceptance unknown ${id}`);
+      }
     } else if (output.type === 'plan') {
       parsePlanTasks(content);
     } else if (output.type === 'report' || output.type === 'document') {
@@ -627,8 +650,22 @@ export class WorkflowEngine {
     return content;
   }
 
+  private requiredAcceptance(run: ManagedRun): string[] {
+    const req = [...run.artifacts].reverse().find((entry) => entry.type === 'requirements');
+    if (req === undefined || !isRecord(req.content)) return [];
+    return acceptanceIds(req.content.acceptance, 'requirements');
+  }
+
   private storeArtifact(run: ManagedRun, stageId: string, output: { readonly id: string; readonly type: string }, content: unknown, options: { reviewKind?: 'code' | 'document' } = {}): void {
-    const validated = this.validateArtifact(output, content, options);
+    const validated = this.validateArtifact(output, content, options, run);
+    if (output.type === 'plan') {
+      const required = this.requiredAcceptance(run);
+      if (required.length > 0) {
+        const tasks = parsePlanTasks(validated);
+        const covered = new Set(tasks.flatMap((task) => task.acceptance));
+        for (const id of required) if (!covered.has(id)) throw new Error(`ACCEPTANCE_UNCOVERED:${id}`);
+      }
+    }
     const digest = contentDigest(validated);
     run.artifacts.push({ id: output.id, type: output.type, digest, content: validated, stageId });
     this.persist(run, { type: 'ARTIFACT', runId: run.id, stageId, artifactId: output.id, artifactType: output.type, digest });
@@ -688,6 +725,34 @@ export class WorkflowEngine {
     const plan = [...run.artifacts].reverse().find((entry) => entry.type === 'plan');
     if (plan === undefined) throw new Error('TASKS_MISSING');
     return parsePlanTasks(plan.content);
+  }
+
+  async reviseGoal(run: ManagedRun, input: { goal?: string; reason?: string }): Promise<EngineResult> {
+    if (run.status === 'completed' || run.status === 'cancelled') return { run, action: 'blocked', reason: 'GOAL_REVISION_NOT_ALLOWED' };
+    const leaseError = await this.reconcilePendingLease(run);
+    if (leaseError !== undefined) return this.block(run, leaseError);
+    const goal = input.goal === undefined ? run.goal : input.goal.trim();
+    if (goal.length === 0) throw new Error('GOAL_REQUIRED');
+    run.goal = goal;
+    run.goalRevision = (run.goalRevision ?? 1) + 1;
+    run.artifacts = [];
+    run.checkRecords = [];
+    run.reviews = [];
+    run.rejectedReviewAttempts = [];
+    run.approvals = [];
+    run.taskBindings = [];
+    run.repairs = 0;
+    delete run.taskPhase;
+    delete run.taskFailure;
+    delete run.blockReason;
+    delete run.finalize;
+    run.status = 'ready';
+    const first = run.stages[0];
+    if (first === undefined) return this.block(run, 'UNKNOWN_STAGE');
+    run.cursor = { stageId: first.id, step: 'enter', round: 0, taskIndex: 0 };
+    run.updatedAt = Date.now();
+    this.persist(run, { type: 'GOAL_REVISED', runId: run.id, goal: run.goal, revision: run.goalRevision, reason: input.reason ?? 'user_revision' });
+    return this.advance(run);
   }
 
   async approve(run: ManagedRun, stageId: string): Promise<EngineResult> {
@@ -1122,6 +1187,15 @@ export class WorkflowEngine {
                   const green = await this.runChecks(run, 'green', taskLoopId, task.checkIds);
                   if (!green.ok) return this.repairOrBlock(run, green.reason ?? 'PRIOR_EVIDENCE_INVALIDATED');
                 }
+              }
+            }
+            const requiredAcceptance = this.requiredAcceptance(run);
+            if (requiredAcceptance.length > 0) {
+              const planArtifact = [...run.artifacts].reverse().find((entry) => entry.type === 'plan');
+              if (planArtifact !== undefined) {
+                const tasks = parsePlanTasks(planArtifact.content);
+                const covered = new Set(tasks.flatMap((task) => task.acceptance));
+                for (const id of requiredAcceptance) if (!covered.has(id)) return this.repairOrBlock(run, `ACCEPTANCE_UNCOVERED:${id}`);
               }
             }
             const staleApproval = this.revalidateApprovals(run);

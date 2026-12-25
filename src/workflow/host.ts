@@ -731,6 +731,18 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           notify(ctx, `target selection: ${value}`);
           return;
         }
+        if (command === 'revise') {
+          if (activeRun === undefined) throw new Error('no active managed workflow run');
+          const goal = rest.join(' ').trim();
+          if (goal.length === 0) throw new Error('usage: /workflow revise <new goal>');
+          const result = await engine.reviseGoal(activeRun, { goal, reason: 'user_revision' });
+          activeRun = result.run;
+          stagePrompt = result.prompt ?? stagePromptOf(activeRun);
+          emitProjection(ctx);
+          await syncToolVisibility();
+          notify(ctx, `goal revised run=${activeRun.id} revision=${activeRun.goalRevision ?? 1} stage=${activeRun.cursor.stageId} status=${activeRun.status} action=${result.action}`);
+          return;
+        }
         if (command === 'cancel') {
           if (activeRun === undefined) throw new Error('no active managed workflow run');
           const reason = rest.length > 0 ? rest.join(' ') : 'user_cancelled';
@@ -800,7 +812,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           notify(ctx, JSON.stringify({ revision: snapshot.revision, digest: snapshot.digest, definitions: snapshot.catalog().map((entry) => entry.id), diagnostics: snapshot.diagnostics, blocked: [...snapshot.blockedIds] }));
           return;
         }
-        notify(ctx, 'usage: /workflow [status|selector|use <id> [goal]|pin <id>|unpin|auto|plan on|off|approve <stageId>|reject [stageId]|cancel [reason]|recover [runId]|resume [runId]|off|on|reload|inspect <id>|doctor]', 'error');
+        notify(ctx, 'usage: /workflow [status|selector|use <id> [goal]|pin <id>|unpin|auto|plan on|off|approve <stageId>|reject [stageId]|revise <goal>|cancel [reason]|recover [runId]|resume [runId]|off|on|reload|inspect <id>|doctor]', 'error');
       } catch (error) { notify(ctx, error instanceof Error ? error.message : String(error), 'error'); }
     },
   });

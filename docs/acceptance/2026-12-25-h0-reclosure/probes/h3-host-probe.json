@@ -1,0 +1,44 @@
+{
+  "probe": "H3-host",
+  "generatedAt": "2026-12-25T08:22:56.371Z",
+  "bundlePath": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/bundle/index.js",
+  "bundleSha256": "12d4c4918fa693eafe38d020e0f34e2cf6e0fd7f84bd301cddcc4ebd85ea9f8b",
+  "checks": {
+    "native": {
+      "promptUndefined": true,
+      "toolDefaultInactive": true,
+      "toolDefaultActive": true,
+      "workflowToolActive": false,
+      "writeAllowed": true
+    },
+    "requestIdentity": {
+      "accepted": true,
+      "duplicateRejected": true,
+      "sameTextNewLeafAccepted": true,
+      "differentTextSameLeafAccepted": true
+    },
+    "autoToolActive": true,
+    "autoNativeFallback": {
+      "pendingWriteBlocked": true,
+      "sameBatchBarrier": true,
+      "selectedNative": true,
+      "nativeWriteAllowed": true,
+      "nextRequestReRouted": true
+    },
+    "g0AndModelExit": {
+      "rejectedIsError": true,
+      "approvedStarted": true,
+      "approvedRiskUpgraded": true,
+      "interactivePrompt": true,
+      "modelCancelRejected": true
+    },
+    "pinnedMismatch": {
+      "blocked": true,
+      "writeBlocked": true
+    },
+    "offNative": {
+      "workflowToolInactive": true
+    }
+  },
+  "verdict": "PASS"
+}
