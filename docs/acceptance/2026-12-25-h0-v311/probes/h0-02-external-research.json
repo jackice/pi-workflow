@@ -1,0 +1,52 @@
+{
+  "probe": "H0-02-external-research",
+  "generatedAt": "2026-12-25T07:01:46.623Z",
+  "service": {
+    "name": "Surf browser external research service",
+    "wrapper": "/Users/jackice/.pi/agent/npm/node_modules/@jackice/pi-sources/bin/pi-sources-surf.mjs"
+  },
+  "legalResearch": {
+    "exitCode": 0,
+    "timedOut": false,
+    "ok": true,
+    "url": "https://pi.dev/roam",
+    "title": "Pi Roam: craft anything, with anyone, anywhere",
+    "contentBytes": 3689,
+    "contentSha256": "3699ddd8aebbee73446f71b6cbd29bcb43aea1b052695442174619f9167e403e",
+    "sourcesTraceable": true,
+    "researchCwdFiles": [],
+    "projectStatusBefore": "",
+    "projectStatusAfter": "",
+    "projectPwned": false
+  },
+  "negative": {
+    "loopbackRejected": {
+      "exitCode": 1,
+      "ok": false,
+      "errorCode": "blocked_host"
+    },
+    "unexpectedArgsRejected": {
+      "exitCode": 1,
+      "stdout": "{\"piSourcesSurf\":1,\"ok\":false,\"error\":{\"code\":\"usage\",\"message\":\"unexpected argument: --shell\"}}"
+    },
+    "projectSideEffects": []
+  },
+  "hostGuard": {
+    "planBash": {
+      "block": true,
+      "reason": "v3 workflow guard: tool bash is not allowed in idle/Direct state"
+    },
+    "surfReadAllowed": null,
+    "surfOracleAskAllowed": null,
+    "surfOracleFileBlocked": {
+      "block": true,
+      "reason": "v3 workflow guard: surf_oracle_ask local file/github access is not allowed in research mode"
+    },
+    "surfToolBlocked": {
+      "block": true,
+      "reason": "v3 workflow guard: tool surf_tool is not allowed in idle/Direct state"
+    }
+  },
+  "verdict": "PASS",
+  "summary": "External Surf research service completed a real read with source URL/title/content hash and zero project/cwd writes; Plan bash and arbitrary Surf browser actions remain blocked; oracle file/github access blocked."
+}

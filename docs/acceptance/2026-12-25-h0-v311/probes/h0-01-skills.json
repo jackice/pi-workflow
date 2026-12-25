@@ -1,0 +1,139 @@
+{
+  "probe": "H0-01",
+  "generatedAt": "2026-12-25T06:46:23.928Z",
+  "environment": {
+    "piRoot": "/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/index.js",
+    "last30days": "/Users/jackice/.pi/agent/skills/last30days",
+    "python": "Python 3.14.7"
+  },
+  "nativeCatalog": {
+    "skills": [
+      {
+        "name": "fixture-skill",
+        "description": "H0 fixture skill with resource",
+        "filePath": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-h0-01-li2Khc/agent/skills/fixture-skill/SKILL.md",
+        "baseDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-h0-01-li2Khc/agent/skills/fixture-skill",
+        "source": {
+          "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-h0-01-li2Khc/agent/skills/fixture-skill/SKILL.md",
+          "source": "local",
+          "scope": "user",
+          "origin": "top-level",
+          "baseDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-h0-01-li2Khc/agent/skills/fixture-skill"
+        },
+        "disableModelInvocation": false
+      },
+      {
+        "name": "last30days",
+        "description": "Research what people actually say about any topic in the last 30 days. Pulls posts and engagement from Reddit, X, YouTube, TikTok, Hacker News, Polymarket, GitHub, and the web. Includes a doctor health check to diagnose broken or missing sources.",
+        "filePath": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-h0-01-li2Khc/agent/skills/last30days/SKILL.md",
+        "baseDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-h0-01-li2Khc/agent/skills/last30days",
+        "source": {
+          "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-h0-01-li2Khc/agent/skills/last30days/SKILL.md",
+          "source": "local",
+          "scope": "user",
+          "origin": "top-level",
+          "baseDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-h0-01-li2Khc/agent/skills/last30days"
+        },
+        "disableModelInvocation": false
+      },
+      {
+        "name": "optional-skill",
+        "description": "H0 optional skill",
+        "filePath": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-h0-01-li2Khc/agent/skills/optional-skill/SKILL.md",
+        "baseDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-h0-01-li2Khc/agent/skills/optional-skill",
+        "source": {
+          "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-h0-01-li2Khc/agent/skills/optional-skill/SKILL.md",
+          "source": "local",
+          "scope": "user",
+          "origin": "top-level",
+          "baseDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-h0-01-li2Khc/agent/skills/optional-skill"
+        },
+        "disableModelInvocation": false
+      },
+      {
+        "name": "project-skill",
+        "description": "H0 project skill",
+        "filePath": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-h0-01-li2Khc/project/.pi/skills/project-skill/SKILL.md",
+        "baseDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-h0-01-li2Khc/project/.pi/skills/project-skill",
+        "source": {
+          "path": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-h0-01-li2Khc/project/.pi/skills/project-skill/SKILL.md",
+          "source": "local",
+          "scope": "project",
+          "origin": "top-level",
+          "baseDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-h0-01-li2Khc/project/.pi/skills/project-skill"
+        },
+        "disableModelInvocation": false
+      }
+    ],
+    "diagnostics": [],
+    "promptHasFixture": true,
+    "promptHasLast30Days": true,
+    "fixtureResourceReadable": true,
+    "last30daysSkillBytes": 31689
+  },
+  "childAgent": {
+    "fixtureAgent": {
+      "id": "fixture-agent",
+      "inheritSkills": false,
+      "requiredSkillManifest": [
+        {
+          "id": "fixture-skill",
+          "source": "global",
+          "digest": "7b35643e6385bb48b73e216b047ee9bb1a364bb440fbd47f7330a89101f41db5",
+          "optional": false
+        },
+        {
+          "id": "optional-skill",
+          "source": "global",
+          "digest": "55058e10cb93cc04e6c0993c0cc634ed2ee9de2acf22c6738641e5a7d38724b7",
+          "optional": true
+        }
+      ],
+      "hasSkillInstructions": true,
+      "hasOptionalSkillInstructions": true,
+      "skillInstructionsHasFixture": true
+    },
+    "disabledAgent": {
+      "id": "disabled-agent",
+      "inheritSkills": false,
+      "hasSkillInstructions": true
+    },
+    "digestDrift": {
+      "before": [
+        "7b35643e6385bb48b73e216b047ee9bb1a364bb440fbd47f7330a89101f41db5",
+        "55058e10cb93cc04e6c0993c0cc634ed2ee9de2acf22c6738641e5a7d38724b7"
+      ],
+      "after": [
+        "3f139a0e5e92f119214f644d701d9b0b4d86035b9bf00e439efc12e8f43e6c49",
+        "55058e10cb93cc04e6c0993c0cc634ed2ee9de2acf22c6738641e5a7d38724b7"
+      ],
+      "changed": true
+    },
+    "missing-requiredResult": {
+      "loaded": false,
+      "error": "required skill not found: missing-skill",
+      "code": "SKILL_NOT_FOUND"
+    },
+    "missing-optionalResult": {
+      "loaded": false,
+      "error": "optional skill not found: missing-optional-skill",
+      "code": "SKILL_NOT_FOUND"
+    },
+    "last30days-agentResult": {
+      "loaded": false,
+      "error": "skill resource exceeds 32768 bytes: references/research-runbook.md",
+      "code": "SKILL_RESOURCE_TOO_LARGE",
+      "file": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-h0-01-li2Khc/agent/skills/last30days/references/research-runbook.md"
+    }
+  },
+  "execution": {
+    "last30daysResolveSaveDir": {
+      "ok": true,
+      "stdout": "/Users/jackice/Documents/Last30Days"
+    },
+    "fixtureSkillScript": {
+      "ok": true,
+      "stdout": "FIXTURE_SKILL_EXEC_OK"
+    }
+  }
+}

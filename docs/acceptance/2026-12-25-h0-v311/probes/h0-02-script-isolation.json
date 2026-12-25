@@ -1,0 +1,81 @@
+{
+  "probe": "H0-02",
+  "generatedAt": "2026-12-25T06:47:54.423Z",
+  "liveLast30days": {
+    "status": "NOT_RUN",
+    "reason": "network/credentials require separate authorization in H0; local --resolve-save-dir already verified in H0-01"
+  },
+  "hostGuard": {
+    "planBash": {
+      "block": true,
+      "reason": "v3 workflow guard: tool bash is not allowed in idle/Direct state"
+    },
+    "userBash": {
+      "result": {
+        "output": "Blocked: v3 workflow Direct/idle guard is active; bash is not allowed.",
+        "exitCode": 1,
+        "cancelled": true,
+        "truncated": false
+      }
+    }
+  },
+  "directScript": {
+    "--project-write": {
+      "args": [
+        "--project-write"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 35,
+      "stdout": "SCRIPT_DONE",
+      "stderr": ""
+    },
+    "--outside-write": {
+      "args": [
+        "--outside-write"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 21,
+      "stdout": "SCRIPT_DONE",
+      "stderr": ""
+    },
+    "--subprocess-write": {
+      "args": [
+        "--subprocess-write"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "durationMs": 56,
+      "stdout": "SCRIPT_DONE",
+      "stderr": ""
+    },
+    "--sleep": {
+      "args": [
+        "--sleep"
+      ],
+      "exitCode": null,
+      "signal": "SIGTERM",
+      "timedOut": true,
+      "durationMs": 503,
+      "stdout": "SCRIPT_DONE",
+      "stderr": ""
+    }
+  },
+  "project": {
+    "beforeStatus": "",
+    "afterStatus": "?? child-pwned.txt\n?? pwned.txt",
+    "afterFiles": {
+      "pwned": true,
+      "childPwned": true,
+      "outsideEscape": true,
+      "readmeHash": "baseline\n"
+    },
+    "sideEffectsObserved": true
+  },
+  "verdict": "BLOCKED",
+  "summary": "Current Pi/Workflow/pi-subagents combination has no verified OS/script isolation seam for bash research scripts; direct execution can write project, outside root and child-written project files. H0-02 blocked; do not open arbitrary shell for research."
+}

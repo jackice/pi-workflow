@@ -1,0 +1,34 @@
+{
+  "probe": "H0-03/H0-04",
+  "generatedAt": "2026-12-25T07:02:21.889Z",
+  "bundlePath": "/Users/jackice/.pi/agent/npm/node_modules/@jackice/pi-workflow/bundle/index.js",
+  "h003": {
+    "defaultPrompt": "BASE\n\n## Workflow: chat (auto)\n直接回答用户，必要时读取资料。\n禁止主动修改项目文件，不创建工程任务。\n\n\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read",
+    "nativeBypassDefault": false,
+    "nativeDefaultViolation": true,
+    "requestIdentity": {
+      "firstAccepted": true,
+      "sameLeafDuplicateRejected": true,
+      "sameTextNewLeafAccepted": true,
+      "currentKeyIncludesLeafText": true
+    },
+    "sameBatchBarrierCoveredByExistingTests": true,
+    "autoPendingNotImplemented": true
+  },
+  "h004": {
+    "activePromptHasRun": false,
+    "modelCancelResult": "{\"runId\":\"15dabb61-631b-4e47-937d-b579b4895232\",\"status\":\"cancelled\",\"action\":\"cancelled\",\"reason\":\"model_exit\"}",
+    "modelCancelAllowed": true,
+    "cancelledRunStatus": "cancelled",
+    "noPreauthSelect": {
+      "isError": true,
+      "text": "workflow writing could not start: Managed workflow requires G0 scope authorization for /private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-h0-03-04-nm4nrF/project"
+    },
+    "interactiveAwaitingApproval": false
+  },
+  "verdict": {
+    "h003": "FAIL",
+    "h004": "FAIL"
+  },
+  "summary": "Current v3.0 bundle lacks Native default, separate Auto pending route, and G0 interactive approval; model workflow.cancel is currently accepted."
+}

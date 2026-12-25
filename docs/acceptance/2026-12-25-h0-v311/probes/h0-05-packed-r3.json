@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-25T06:50:19.681Z",
+  "environment": {
+    "workflowBundleSha256": "72b976ed9696116f1e18bb93a101455bb64b02f1629544478c597fbc19fc68f1",
+    "subagentsCommit": "74fe63c8ff8032af3cf1c0451f9e793028aee033",
+    "subagentsBundleSha256": "c880f52f97dafb2bffcc8a096de7f6e04fbcd008e59b37bcfc35ad2e6e4c6a07",
+    "piBin": "pi"
+  },
+  "checks": {
+    "workflowToolCalled": true,
+    "nativeWriteCalled": true,
+    "calcFixed": true,
+    "testWritten": true,
+    "runCompleted": false,
+    "redEvidence": false,
+    "greenEvidence": false,
+    "integrationEvidence": false,
+    "reviewsRecorded": false
+  },
+  "notifications": [
+    "next request will use feature (single-use)",
+    "{\"disposition\":\"handled\"}",
+    "{\"disposition\":\"started\"}"
+  ],
+  "stdoutTail": "07697,\"thinkingLevel\":\"off\"},{\"role\":\"toolResult\",\"toolCallId\":\"tool:1798181407697:phg4xko19nn\",\"toolName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"1c94bf07-d5e2-4509-8b19-ae480802e3a9\\\",\\\"status\\\":\\\"repairing\\\",\\\"action\\\":\\\"awaiting-submit\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"implement\\\",\\\"step\\\":\\\"red\\\",\\\"round\\\":1,\\\"taskIndex\\\":0},\\\"reason\\\":\\\"expected phase=red\\\",\\\"prompt\\\":\\\"write a failing test and submit phase=red\\\"}\"}],\"details\":{\"runId\":\"1c94bf07-d5e2-4509-8b19-ae480802e3a9\",\"status\":\"repairing\",\"action\":\"awaiting-submit\"},\"isError\":false,\"durationMs\":0,\"timestamp\":1798181419096},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R3_DONE\"}],\"api\":\"faux\",\"provider\":\"r3-faux\",\"model\":\"r3-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2279,\"cacheWrite\":82,\"totalTokens\":2363,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798181407697,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+  "stderr": "",
+  "finalRun": {
+    "id": "1c94bf07-d5e2-4509-8b19-ae480802e3a9",
+    "status": "repairing",
+    "cursor": {
+      "stageId": "implement",
+      "step": "red",
+      "round": 1,
+      "taskIndex": 0
+    },
+    "checkRecords": [],
+    "reviews": 0
+  },
+  "driver": {
+    "calls": [
+      {
+        "toolName": "workflow"
+      },
+      {
+        "toolName": "write"
+      },
+      {
+        "toolName": "workflow"
+      },
+      {
+        "toolName": "write"
+      },
+      {
+        "toolName": "workflow"
+      }
+    ],
+    "started": [
+      "workflow",
+      "write",
+      "workflow",
+      "write",
+      "workflow"
+    ],
+    "ended": [
+      {
+        "toolName": "workflow",
+        "isError": false
+      },
+      {
+        "toolName": "write",
+        "isError": false
+      },
+      {
+        "toolName": "workflow",
+        "isError": false
+      },
+      {
+        "toolName": "write",
+        "isError": false
+      },
+      {
+        "toolName": "workflow",
+        "isError": false
+      }
+    ],
+    "providerContexts": [
+      {
+        "hasStage": true
+      },
+      {
+        "hasStage": true
+      },
+      {
+        "hasStage": true
+      },
+      {
+        "hasStage": true
+      },
+      {
+        "hasStage": true
+      },
+      {
+        "hasStage": true
+      }
+    ]
+  },
+  "allPassed": false
+}

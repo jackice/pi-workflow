@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-25T06:53:19.963Z",
+  "environment": {
+    "workflowBundleSha256": "72b976ed9696116f1e18bb93a101455bb64b02f1629544478c597fbc19fc68f1",
+    "subagentsCommit": "74fe63c8ff8032af3cf1c0451f9e793028aee033",
+    "subagentsBundleSha256": "c880f52f97dafb2bffcc8a096de7f6e04fbcd008e59b37bcfc35ad2e6e4c6a07",
+    "piBin": "pi"
+  },
+  "checks": {
+    "workflowToolCalled": true,
+    "nativeWriteCalled": true,
+    "calcFixed": true,
+    "testWritten": true,
+    "runCompleted": true,
+    "redEvidence": true,
+    "greenEvidence": true,
+    "integrationEvidence": true,
+    "reviewsRecorded": true
+  },
+  "notifications": [
+    "next request will use feature (single-use)",
+    "{\"disposition\":\"handled\"}",
+    "{\"disposition\":\"started\"}"
+  ],
+  "stdoutTail": "put\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"toolUse\",\"timestamp\":1798181597171,\"thinkingLevel\":\"off\"},{\"role\":\"toolResult\",\"toolCallId\":\"tool:1798181597171:xveqzwpn57\",\"toolName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"06da75c9-e5fa-436d-aa11-490c318a6a3e\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0,\\\"taskIndex\\\":0}}\"}],\"details\":{\"runId\":\"06da75c9-e5fa-436d-aa11-490c318a6a3e\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":783,\"timestamp\":1798181599415},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R3_DONE\"}],\"api\":\"faux\",\"provider\":\"r3-faux\",\"model\":\"r3-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":2261,\"cacheWrite\":60,\"totalTokens\":2323,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798181597171,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+  "stderr": "",
+  "finalRun": {
+    "id": "06da75c9-e5fa-436d-aa11-490c318a6a3e",
+    "status": "completed",
+    "cursor": {
+      "stageId": "done",
+      "step": "complete",
+      "round": 0,
+      "taskIndex": 0
+    },
+    "checkRecords": [
+      {
+        "checkId": "unit",
+        "phase": "red",
+        "exitCode": 1
+      },
+      {
+        "checkId": "unit",
+        "phase": "green",
+        "exitCode": 0
+      },
+      {
+        "checkId": "integration",
+        "phase": "integration",
+        "exitCode": 0
+      }
+    ],
+    "reviews": 2
+  },
+  "driver": {
+    "calls": [
+      {
+        "toolName": "workflow"
+      },
+      {
+        "toolName": "write"
+      },
+      {
+        "toolName": "workflow"
+      },
+      {
+        "toolName": "write"
+      },
+      {
+        "toolName": "workflow"
+      }
+    ],
+    "started": [
+      "workflow",
+      "write",
+      "workflow",
+      "write",
+      "workflow"
+    ],
+    "ended": [
+      {
+        "toolName": "workflow",
+        "isError": false
+      },
+      {
+        "toolName": "write",
+        "isError": false
+      },
+      {
+        "toolName": "workflow",
+        "isError": false
+      },
+      {
+        "toolName": "write",
+        "isError": false
+      },
+      {
+        "toolName": "workflow",
+        "isError": false
+      }
+    ],
+    "providerContexts": [
+      {
+        "hasStage": true
+      },
+      {
+        "hasStage": true
+      },
+      {
+        "hasStage": true
+      },
+      {
+        "hasStage": true
+      },
+      {
+        "hasStage": true
+      },
+      {
+        "hasStage": true
+      }
+    ]
+  },
+  "allPassed": true
+}
