@@ -45,7 +45,7 @@ class Rpc {
       this.write({ id, type, ...payload });
     });
   }
-  async prompt(message, timeout = 600000, runDir = undefined, expectAgent = true) {
+  async prompt(message, timeout = 600000, runDir = undefined, expectAgent = true, ignoreRunIds = []) {
     const before = this.events.filter((e) => e.type === 'agent_settled').length;
     const response = await this.command('prompt', { message }, timeout);
     if (response?.success !== true) throw new Error(`PROMPT_FAILED:${JSON.stringify(response)}`);
@@ -56,6 +56,7 @@ class Rpc {
       if (runDir !== undefined && existsSync(runDir)) {
         try {
           for (const id of readdirSync(runDir)) {
+            if (ignoreRunIds.includes(id)) continue;
             const state = JSON.parse(readFileSync(path.join(runDir, id, 'state.json'), 'utf8')).state;
             if (state?.status === 'completed' || state?.status === 'blocked' || state?.status === 'cancelled') { await this.command('abort', {}, 30000).catch(() => undefined); return response; }
           }
@@ -102,7 +103,7 @@ async function runWorkflowSmoke() {
     const invalidInspectRejected = rpc.notes.some((n) => n.includes('unavailable: no-such-workflow'));
     await rpc.prompt('/workflow use investigation', 30000, undefined, false);
     await rpc.prompt('/workflow risk simple', 30000, undefined, false);
-    await rpc.prompt('Investigate README.md and report the fixture content. Call workflow tool action=submit with content {"body":"Production smoke investigation report","coverage":["README.md"],"evidenceRefs":["README.md"]}.', 600000, runsRoot);
+    await rpc.prompt('Investigate README.md and report the fixture content. Call workflow tool action=submit with content {"body":"Production smoke investigation report","coverage":["README.md"],"evidenceRefs":["README.md"]}.', 600000, runsRoot, true, runsBefore);
     let finalRun;
     for (let i = 0; i < 6; i += 1) {
       await sleep(300);
@@ -111,7 +112,7 @@ async function runWorkflowSmoke() {
         finalRun = JSON.parse(readFileSync(path.join(runsRoot, ids[0], 'state.json'), 'utf8')).state;
         if (finalRun.status === 'completed' || finalRun.status === 'blocked' || finalRun.status === 'cancelled') break;
       }
-      await rpc.prompt('Continue the workflow stage; call workflow tool action=submit with the required JSON content.', 600000, runsRoot);
+      await rpc.prompt('Continue the workflow stage; call workflow tool action=submit with the required JSON content.', 600000, runsRoot, true, runsBefore);
     }
     const children = [];
     const sr = path.join(production, 'subagents/runs');
@@ -120,12 +121,19 @@ async function runWorkflowSmoke() {
       // only children created during this smoke are inspected via newly created sessions not needed
       void walk;
     }
-    return {
+    const workflowResult = {
       project, runId: finalRun?.id ?? null, status: finalRun?.status ?? null,
       cursor: finalRun?.cursor ?? null, artifacts: (finalRun?.artifacts ?? []).map((a) => a.id),
       invalidInspectRejected, newRun: finalRun !== undefined && !runsBefore.includes(finalRun.id),
       notifications: rpc.notes.slice(-10), stderrTail: rpc.stderr.slice(-800),
     };
+    if (!(workflowResult.newRun && workflowResult.status === 'completed' && workflowResult.artifacts.includes('report') && workflowResult.invalidInspectRejected === true)) {
+      const failureDir = path.join(evidenceDir, 'workflow-failure-sessions');
+      rmSync(failureDir, { recursive: true, force: true });
+      cpSync(sessions, failureDir, { recursive: true, dereference: false });
+      writeFileSync(path.join(evidenceDir, 'workflow-failure.json'), JSON.stringify({ result: workflowResult, events: rpc.events.slice(-200) }, null, 2) + '\n');
+    }
+    return workflowResult;
   } finally {
     try { child.stdin.end(); } catch {}
     await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 1500); child.on('close', () => { clearTimeout(timer); resolve(); }); });
