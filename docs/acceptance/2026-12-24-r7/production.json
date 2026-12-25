@@ -1,0 +1,342 @@
+{
+  "version": 1,
+  "phase": "production",
+  "generatedAt": "2026-12-25T01:30:09.351Z",
+  "source": {
+    "commit": "4860f0e0c9ec6cbfcc743cf3fb62ae2fa9dab0c6",
+    "branch": "v3-refactor",
+    "piWorkflowCommit": "4860f0e0c9ec6cbfcc743cf3fb62ae2fa9dab0c6",
+    "dependencies": [
+      {
+        "name": "pi-subagents",
+        "repo": "../pi-subagents",
+        "commit": "cfe387674145e2aa672d41c00363796e35475a12",
+        "hash": "c880f52f97dafb2bffcc8a096de7f6e04fbcd008e59b37bcfc35ad2e6e4c6a07"
+      },
+      {
+        "name": "pi-approval-gate",
+        "repo": "../pi-approval-gate",
+        "commit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
+        "hash": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+      }
+    ]
+  },
+  "environment": {
+    "node": "v25.9.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "packageJsonSha256": "c3f8c193ccb8eff1acbc53914e4388f09f70f67198cc3f3ae6be726605a5c32a",
+    "bundleSha256": "fa8bc87ff2c71089ce4cb14c6a74d7f14f769c3ed95872619f8e458acf66ea38",
+    "configDigest": "e782ac18f971a860c12ba91df9ec0f9d60ef7a5e9956178b19a2284bde9e2da0",
+    "workflows": [
+      {
+        "name": "bug-fix.yaml",
+        "sha256": "585b676a0ac0b7dcef185f48b2593f13e563cccdf866624044f604808f7f1563"
+      },
+      {
+        "name": "chat.yaml",
+        "sha256": "d068d25739068062d6da3cd71d2dda9bf1e079b0a663bfefe8ee35c1f6a3b8a4"
+      },
+      {
+        "name": "feature.yaml",
+        "sha256": "69e7843c659f699d6cef8437f8f3fdc9a85a77405603818030508368c15d2ab6"
+      },
+      {
+        "name": "investigation.yaml",
+        "sha256": "70eea787620805123a5b006ffa91b666c3f7747af630823a83daad73b536a935"
+      },
+      {
+        "name": "performance.yaml",
+        "sha256": "4b7f1bd1e52ed8934f41cd6a5ec4d3c966ecdb4a10d8dd37dc3184aa8b3f5aa0"
+      },
+      {
+        "name": "refactoring.yaml",
+        "sha256": "e89dff0190e43e3918e83b02ba2fe2e0633f78af529e708a113d8722282c2875"
+      },
+      {
+        "name": "review.yaml",
+        "sha256": "d1d180f02446e3bc23ae93f2b094313230de4c130f44c056b1d04d1e25984a47"
+      },
+      {
+        "name": "writing.yaml",
+        "sha256": "0c25cd4281e19cff116457a22ebcb60b9530b40463291524c9618529d86fd306"
+      }
+    ],
+    "agentBindings": [
+      {
+        "agentId": "architect",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "491045e40c7ac4d64755608c31bab35c8ddd6581475227f3ed36890af688c690"
+      },
+      {
+        "agentId": "planner",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "f6d585efebfa6c5ee1b8b1791dc15b618f65e368e7e7c979cc9a95aa08c975ca"
+      },
+      {
+        "agentId": "implementer",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "cdf9ca2eca474aeb4b982323eee1adc81d0de6d4d2b92c8a8fe0e117cf868495"
+      },
+      {
+        "agentId": "reviewer",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "076e97aa00ac5a6f5545af4b7608d32646b513e925fa3c2240db95f2ea23b7c4"
+      },
+      {
+        "agentId": "design-reviewer",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "bf8ae5a3fceca2f8748764a885b41a2954a51a800b6cad76c49fa8f25209f918"
+      },
+      {
+        "agentId": "investigator",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "aff08d9e804954a0ccc094fe37928ebbc3cdab94ef0d1bcdc41dea88e6aa47f0"
+      },
+      {
+        "agentId": "evidence-verifier",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "2a07bdfd443baa0a9ce463330108686f45b35e1b57d320df85405c5991162ae5"
+      },
+      {
+        "agentId": "writer",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "5094751010a9be83a27e6a9603cd87b2c7cb654b333a7b190a9200fed1b6366b"
+      },
+      {
+        "agentId": "editorial-reviewer",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "543c37af04cd2cfb1b9be799857ca4fff0e6a1e282797c0d71e245e22c7263cf"
+      }
+    ]
+  },
+  "candidate": {
+    "ok": true,
+    "manifest": "../2026-12-24-r6/candidate.json",
+    "manifestSha256": "c94662aeec5be4b283c595b7e1ea9bcc8fc50c117a8cbacb519cea9304957a58"
+  },
+  "production": {
+    "authorized": true,
+    "by": "user 2026-12-25: commit/push candidate and rerun R7 production install and smoke",
+    "installedPackageSha256": "6fd8a70184fe4248e2869a20cbe8e2db7364817840b2e19c4a0304c1b04a0120",
+    "loadedPackageSha256": "fa8bc87ff2c71089ce4cb14c6a74d7f14f769c3ed95872619f8e458acf66ea38",
+    "installedPath": "/Users/jackice/.pi/agent/npm/node_modules/@jackice/pi-workflow",
+    "configDigest": "e782ac18f971a860c12ba91df9ec0f9d60ef7a5e9956178b19a2284bde9e2da0",
+    "smoke": {
+      "passed": true,
+      "ownershipClosed": true,
+      "evidence": "probes/production-smoke.json"
+    },
+    "rollback": {
+      "verified": true,
+      "evidence": "probes/rollback.json"
+    },
+    "packageHashes": {
+      "workflowBundle": "fa8bc87ff2c71089ce4cb14c6a74d7f14f769c3ed95872619f8e458acf66ea38",
+      "subagentsBundle": "c880f52f97dafb2bffcc8a096de7f6e04fbcd008e59b37bcfc35ad2e6e4c6a07",
+      "gate": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+    }
+  },
+  "evidence": [
+    {
+      "id": "T01",
+      "path": "../2026-12-24-r6/probes/T01.txt",
+      "sha256": "7550d5506c318b9a3376356914b84958985d887b08242624f3d618b8b7c94ad8",
+      "result": "PASS"
+    },
+    {
+      "id": "T02",
+      "path": "../2026-12-24-r6/probes/T02.txt",
+      "sha256": "7638ecc6b8f03b69ff54dd358f19f39f82f45a93aada117f53b3fdf631633460",
+      "result": "PASS"
+    },
+    {
+      "id": "T03",
+      "path": "../2026-12-24-r6/probes/T03.txt",
+      "sha256": "90114ad995645b72878c2e276a3e26162b4204751b3112fa216d7652afddf5df",
+      "result": "PASS"
+    },
+    {
+      "id": "T04",
+      "path": "../2026-12-24-r6/probes/T04.txt",
+      "sha256": "44a1d8f1825a2f79e8dcb4551574b0cd2bd1eebf1752a65b38f9ce513a1bc7f9",
+      "result": "PASS"
+    },
+    {
+      "id": "T05",
+      "path": "../2026-12-24-r6/probes/T05.txt",
+      "sha256": "1f1a0f3b30ca8d21d44e7944cf65217c7a318d4f0a5afad09bdc9fcee5ee3884",
+      "result": "PASS"
+    },
+    {
+      "id": "T06",
+      "path": "../2026-12-24-r6/probes/T06.txt",
+      "sha256": "bd226fa8af6d8d334cc42dc67bbe5e769f673d5874a123ab372b144a0527848a",
+      "result": "PASS"
+    },
+    {
+      "id": "T07",
+      "path": "../2026-12-24-r6/probes/T07.txt",
+      "sha256": "196fd05e137b965fbc49ccc37a21cadfaef85e2356b2476f1e35b8194cba8865",
+      "result": "PASS"
+    },
+    {
+      "id": "T08",
+      "path": "../2026-12-24-r6/probes/T08.txt",
+      "sha256": "ea6ca3816d21b7c1e59a0f1f4904cd1afc4ae281e352ac2d3064da019f9e4253",
+      "result": "PASS"
+    },
+    {
+      "id": "T09",
+      "path": "../2026-12-24-r6/probes/T09.txt",
+      "sha256": "7f1bb65e405ee5cafc6e8c50d512bd61ea9231787680c57db78e9418633d3b57",
+      "result": "PASS"
+    },
+    {
+      "id": "T10",
+      "path": "../2026-12-24-r6/probes/T10.txt",
+      "sha256": "8de63c583193c961a47a94d40161a7cdfb4a99b8927153fd36377d9316b9c5a0",
+      "result": "PASS"
+    },
+    {
+      "id": "T11",
+      "path": "../2026-12-24-r6/probes/T11.txt",
+      "sha256": "e2f7b182d3a69a7387fdb66f6b9b2b908c91205996a234a39b22edafeba90e62",
+      "result": "PASS"
+    },
+    {
+      "id": "T12",
+      "path": "../2026-12-24-r6/probes/T12.txt",
+      "sha256": "1da53050234cf29fa99c1edaa4b500e2394f67f86ddd3ae3c0553519f7184433",
+      "result": "PASS"
+    },
+    {
+      "id": "T13",
+      "path": "../2026-12-24-r6/probes/T13.txt",
+      "sha256": "88a0c4a2ffe340180046dd92043c71f5b53984d7e4ad4108ed3480cf043f0e22",
+      "result": "PASS"
+    },
+    {
+      "id": "T14",
+      "path": "../2026-12-24-r6/probes/T14.txt",
+      "sha256": "eab5dd50f6cb8749ced58d1d5014a4faf3655da8a34195bf68fe68dc614d4517",
+      "result": "PASS"
+    },
+    {
+      "id": "T15",
+      "path": "../2026-12-24-r6/probes/T15.txt",
+      "sha256": "1e0d6950d8adf29aab405e449680a281bbedc589b24d82fb3bd41b78d2ff6f57",
+      "result": "PASS"
+    },
+    {
+      "id": "T16",
+      "path": "../2026-12-24-r6/probes/t16-clean-clone.json",
+      "sha256": "05159c81553135b5e3a724a8b47064929764410cc45a625a36442ed28c3d4f1e",
+      "result": "PASS"
+    },
+    {
+      "id": "T14-UI",
+      "path": "../2026-12-24-r6/probes/ui/result.json",
+      "sha256": "5262f928fe26a5ebda6773d2dcde1f2a9c4dc6a9175d38efb72698adaa2ea326",
+      "result": "PASS"
+    },
+    {
+      "id": "T14-PERF",
+      "path": "../2026-12-24-r6/probes/benchmark-result.json",
+      "sha256": "7cd2bf6f66f3fcf01a77fa78233f81732bfdc1987c8f62e056d32e651a04a5df",
+      "result": "PASS"
+    },
+    {
+      "id": "T14-LONG",
+      "path": "../2026-12-24-r6/probes/long-task-result.json",
+      "sha256": "cc4640113447befa5b84dd3fcd49b20d6d71acf2c1b2c3ff42e177d2a5e0f174",
+      "result": "PASS"
+    },
+    {
+      "id": "T17",
+      "path": "../2026-12-24-r6/probes/t17-validator.json",
+      "sha256": "9a2d77844a788b060fde1288148ab00568a6290df903888d2e34156a99b9695b",
+      "result": "PASS"
+    },
+    {
+      "id": "T18",
+      "path": "../2026-12-24-r6/probes/t18-install-drill.json",
+      "sha256": "f7d0838f3bab7f8f48741cee6625b519f01056bd2e4a69af8cfd53f3dea1ca2c",
+      "result": "PASS"
+    },
+    {
+      "id": "PREFLIGHT-NPM-TEST",
+      "path": "../2026-12-24-r6/probes/npm-test.txt",
+      "sha256": "cf4d5dbed1b780a27d924a076279332ade1ea0d5c86b34e4b99e214f638062f6",
+      "result": "PASS"
+    },
+    {
+      "id": "PREFLIGHT-TYPECHECK",
+      "path": "../2026-12-24-r6/probes/typecheck.txt",
+      "sha256": "8163e674a43afe62563d4e502c3bd0292dc3de4d0d32c1d33d4327b9f10df6a9",
+      "result": "PASS"
+    },
+    {
+      "id": "PREFLIGHT-BUILD",
+      "path": "../2026-12-24-r6/probes/build.txt",
+      "sha256": "464bda375028ba140a889dfc71bd16f0dc9b997a7b3cfe8789dbc76ab7c617b9",
+      "result": "PASS"
+    },
+    {
+      "id": "PREFLIGHT-PACKED",
+      "path": "../2026-12-24-r6/probes/packed-check.json",
+      "sha256": "8d5b2d6daacdca462dce7480561e872888eea1938cdd6d29f7f0d53065d17c76",
+      "result": "PASS"
+    },
+    {
+      "id": "T19",
+      "path": "../2026-12-24-r6/probes/t19-real-model.json",
+      "sha256": "e0bd4b393e551c2a0ad139eff8fb9b7ac1ffaf4c6c4c227c0ad748dd0ebd73f7",
+      "result": "PASS"
+    },
+    {
+      "id": "T20",
+      "path": "../2026-12-24-r6/review/r6-review-refresh-2.json",
+      "sha256": "c65c960a53e7051851aef1a4a767ba612200556fddec29f9d627a4d8fb99a1da",
+      "result": "PASS"
+    },
+    {
+      "id": "R7_SMOKE",
+      "path": "probes/production-smoke.json",
+      "sha256": "cabe8c3f3412c78aebe25433cf9954e12dfe9405e15fa8b9427fc04ecbf424ab",
+      "result": "PASS"
+    },
+    {
+      "id": "R7_INSTALL",
+      "path": "probes/production-switch.json",
+      "sha256": "d1757a6a54ce99cfd26a19d401a625439e49f220318b41eeb77090a5977f9df8",
+      "result": "PASS"
+    },
+    {
+      "id": "R7_ROLLBACK",
+      "path": "probes/rollback.json",
+      "sha256": "22232a0f12c947cf11214091398110d9bd4d650e2c605b5273af2429bae6fb86",
+      "result": "PASS"
+    }
+  ],
+  "pack": {
+    "bundle": {
+      "path": "../2026-12-24-r6/candidate/bundle-index.js",
+      "sha256": "fa8bc87ff2c71089ce4cb14c6a74d7f14f769c3ed95872619f8e458acf66ea38"
+    },
+    "tarball": {
+      "path": "../2026-12-24-r6/candidate/jackice-pi-workflow-3.0.0.tgz",
+      "sha256": "6fd8a70184fe4248e2869a20cbe8e2db7364817840b2e19c4a0304c1b04a0120"
+    },
+    "packageJsonSha256": "c3f8c193ccb8eff1acbc53914e4388f09f70f67198cc3f3ae6be726605a5c32a"
+  }
+}

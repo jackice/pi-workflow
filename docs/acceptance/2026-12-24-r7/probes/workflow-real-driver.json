@@ -1,11 +1,29 @@
 {
   "version": 1,
-  "calls": [],
-  "toolResults": [],
+  "calls": [
+    {
+      "toolName": "read",
+      "args": null
+    },
+    {
+      "toolName": "workflow",
+      "args": null
+    }
+  ],
+  "toolResults": [
+    {
+      "toolName": "read",
+      "isError": false
+    },
+    {
+      "toolName": "workflow",
+      "isError": false
+    }
+  ],
   "notifications": [],
   "providerRequests": [
     {
-      "at": "2026-12-24T11:04:38.114Z",
+      "at": "2026-12-25T01:28:02.168Z",
       "bytes": 6237,
       "flags": {
         "hasWorkflowInstruction": true,
@@ -15,116 +33,40 @@
         "hasCustomTranslate": false,
         "hasTranslatePrompt": false
       },
-      "snippet": "## Workflow: investigation (explicit)\\nrun=477092a9-94e2-45dc-afde-568e4ac25f32 stage=analysis step=enter\\nstage analysis: 调查问题并提供来源. Call workflow tool action=submit with content matching {\\\"body\\\":\\\"string\\\",\\\"coverage\\\":[\\\"string\\\"],\\\"evidenceRefs\\\":[\\\"string\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Investigate README.md and report the fixture content. Call workflow tool action=submit with content {\\\"body\\\":\\\"Production smoke investigation report\\\",\\\"coverage\\\":[\\\"README.md\\\"],"
+      "snippet": "## Workflow: investigation (explicit)\\nrun=3319efd7-28c5-4089-807e-507529a9fa06 stage=analysis step=enter\\nstage analysis: 调查问题并提供来源. Call workflow tool action=submit with content matching {\\\"body\\\":\\\"string\\\",\\\"coverage\\\":[\\\"string\\\"],\\\"evidenceRefs\\\":[\\\"string\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Investigate README.md and report the fixture content. Call workflow tool action=submit with content {\\\"body\\\":\\\"Production smoke investigation report\\\",\\\"coverage\\\":[\\\"README.md\\\"],"
     },
     {
-      "at": "2026-12-24T11:04:38.430Z",
-      "bytes": 6599,
+      "at": "2026-12-25T01:28:05.042Z",
+      "bytes": 6675,
       "flags": {
         "hasWorkflowInstruction": true,
-        "hasCatalog": true,
-        "hasStage": false,
-        "hasChatInstructions": true,
+        "hasCatalog": false,
+        "hasStage": true,
+        "hasChatInstructions": false,
         "hasCustomTranslate": false,
         "hasTranslatePrompt": false
       },
-      "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, writing:managed:write:Writing:起草、编辑和按授权写入项目文档\"},{\"role\":\"user\","
+      "snippet": "## Workflow: investigation (explicit)\\nrun=3319efd7-28c5-4089-807e-507529a9fa06 stage=analysis step=enter\\nstage analysis: 调查问题并提供来源. Call workflow tool action=submit with content matching {\\\"body\\\":\\\"string\\\",\\\"coverage\\\":[\\\"string\\\"],\\\"evidenceRefs\\\":[\\\"string\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Investigate README.md and report the fixture content. Call workflow tool action=submit with content {\\\"body\\\":\\\"Production smoke investigation report\\\",\\\"coverage\\\":[\\\"README.md\\\"],"
     },
     {
-      "at": "2026-12-24T11:04:38.742Z",
-      "bytes": 6746,
+      "at": "2026-12-25T01:28:06.188Z",
+      "bytes": 7314,
       "flags": {
         "hasWorkflowInstruction": true,
-        "hasCatalog": true,
-        "hasStage": false,
-        "hasChatInstructions": true,
+        "hasCatalog": false,
+        "hasStage": true,
+        "hasChatInstructions": false,
         "hasCustomTranslate": false,
         "hasTranslatePrompt": false
       },
-      "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, writing:managed:write:Writing:起草、编辑和按授权写入项目文档\"},{\"role\":\"user\","
-    },
-    {
-      "at": "2026-12-24T11:04:39.050Z",
-      "bytes": 6893,
-      "flags": {
-        "hasWorkflowInstruction": true,
-        "hasCatalog": true,
-        "hasStage": false,
-        "hasChatInstructions": true,
-        "hasCustomTranslate": false,
-        "hasTranslatePrompt": false
-      },
-      "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, writing:managed:write:Writing:起草、编辑和按授权写入项目文档\"},{\"role\":\"user\","
-    },
-    {
-      "at": "2026-12-24T11:04:39.358Z",
-      "bytes": 7040,
-      "flags": {
-        "hasWorkflowInstruction": true,
-        "hasCatalog": true,
-        "hasStage": false,
-        "hasChatInstructions": true,
-        "hasCustomTranslate": false,
-        "hasTranslatePrompt": false
-      },
-      "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, writing:managed:write:Writing:起草、编辑和按授权写入项目文档\"},{\"role\":\"user\","
-    },
-    {
-      "at": "2026-12-24T11:04:39.667Z",
-      "bytes": 7187,
-      "flags": {
-        "hasWorkflowInstruction": true,
-        "hasCatalog": true,
-        "hasStage": false,
-        "hasChatInstructions": true,
-        "hasCustomTranslate": false,
-        "hasTranslatePrompt": false
-      },
-      "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, writing:managed:write:Writing:起草、编辑和按授权写入项目文档\"},{\"role\":\"user\","
-    },
-    {
-      "at": "2026-12-24T11:04:39.978Z",
-      "bytes": 7334,
-      "flags": {
-        "hasWorkflowInstruction": true,
-        "hasCatalog": true,
-        "hasStage": false,
-        "hasChatInstructions": true,
-        "hasCustomTranslate": false,
-        "hasTranslatePrompt": false
-      },
-      "snippet": "## Workflow: chat (auto)\\n直接回答用户，必要时读取资料。\\n禁止主动修改项目文件，不创建工程任务。\\n\\n\\nAvailable workflows: bug-fix:managed:write:Bug Fix:修复缺陷与回归, chat:direct:read-only:Chat:普通问答和技术解释, feature:managed:write:Feature:新增功能、模块或系统能力, investigation:managed:read-only:Investigation:调查资料和项目事实并输出证据报告, performance:managed:write:Performance:解决性能瓶颈并满足量化目标, refactoring:managed:write:Refactoring:改善代码结构且保持现有行为, review:managed:read-only:Engineering Review:独立审查方案计划和代码, writing:managed:write:Writing:起草、编辑和按授权写入项目文档\"},{\"role\":\"user\","
+      "snippet": "## Workflow: investigation (explicit)\\nrun=3319efd7-28c5-4089-807e-507529a9fa06 stage=analysis step=enter\\nstage analysis: 调查问题并提供来源. Call workflow tool action=submit with content matching {\\\"body\\\":\\\"string\\\",\\\"coverage\\\":[\\\"string\\\"],\\\"evidenceRefs\\\":[\\\"string\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Investigate README.md and report the fixture content. Call workflow tool action=submit with content {\\\"body\\\":\\\"Production smoke investigation report\\\",\\\"coverage\\\":[\\\"README.md\\\"],"
     }
   ],
   "agentStarts": [
     {
       "type": "agent_end",
-      "messages": 3
-    },
-    {
-      "type": "agent_end",
-      "messages": 2
-    },
-    {
-      "type": "agent_end",
-      "messages": 2
-    },
-    {
-      "type": "agent_end",
-      "messages": 2
-    },
-    {
-      "type": "agent_end",
-      "messages": 2
-    },
-    {
-      "type": "agent_end",
-      "messages": 2
-    },
-    {
-      "type": "agent_end",
-      "messages": 2
+      "messages": 7
     }
   ],
-  "startedAt": "2026-12-24T11:04:36.813Z"
+  "startedAt": "2026-12-25T01:28:00.856Z"
 }

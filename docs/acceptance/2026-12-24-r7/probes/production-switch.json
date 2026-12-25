@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-24T11:03:26.144Z",
-  "attempt": 2,
-  "authorizedBy": "user 2026-12-24 R7 default plan approval",
+  "generatedAt": "2026-12-25T01:24:31.978Z",
+  "attempt": 3,
+  "authorizedBy": "user 2026-12-25: commit/push candidate and rerun R7 production install and smoke",
   "backupDir": "/Users/jackice/.pi/agent/backups/r7-pre-v3-20261224",
   "settingsShaBefore": "bb70d589f38556aa25e381f52d587219ab2f85995e13cd4613a90a976c2a3d72",
   "settingsShaAfter": "6fc8378d9470cc392aaa9fdcc82278659cb2cfc82d9bab4637aba06ccb150445",
@@ -18,7 +18,7 @@
   "after": {
     "workflow": {
       "version": "3.0.0",
-      "bundleSha": "d9ca49924f5686d814a4e35eb330fb2fc5f76002b5a638b030d901b0e0f483bf"
+      "bundleSha": "fa8bc87ff2c71089ce4cb14c6a74d7f14f769c3ed95872619f8e458acf66ea38"
     },
     "subagents": {
       "version": "0.3.15",
@@ -35,15 +35,13 @@
     "workflow": {
       "name": "@jackice/pi-workflow",
       "version": "3.0.0",
-      "tarballSha": "b9c8beeb0d799258ee98ea3dcabcf6dc44f6f58661dd14be1ec67590621ff2ab",
-      "bundle": "bundle/index.js",
-      "bundleSha": "d9ca49924f5686d814a4e35eb330fb2fc5f76002b5a638b030d901b0e0f483bf"
+      "tarballSha": "6fd8a70184fe4248e2869a20cbe8e2db7364817840b2e19c4a0304c1b04a0120",
+      "bundleSha": "fa8bc87ff2c71089ce4cb14c6a74d7f14f769c3ed95872619f8e458acf66ea38"
     },
     "subagents": {
       "name": "@jackice/pi-subagents",
       "version": "0.3.15",
       "tarballSha": "76918e2534f26e1748ba5a516b051da9dcf0667c4231d20181f93e0039adb21e",
-      "bundle": "bundle/index.js",
       "bundleSha": "c880f52f97dafb2bffcc8a096de7f6e04fbcd008e59b37bcfc35ad2e6e4c6a07"
     }
   },

@@ -1,16 +1,20 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-24T11:04:27.271Z",
-  "authorizedBy": "user 2026-12-24: deepseek max 40 smoke",
+  "generatedAt": "2026-12-25T01:27:50.865Z",
+  "authorizedBy": "user 2026-12-25: R7 production rerun with deepseek max 40 smoke",
   "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
   "production": "/Users/jackice/.pi/agent",
   "packageHashes": {
-    "workflowBundle": "d9ca49924f5686d814a4e35eb330fb2fc5f76002b5a638b030d901b0e0f483bf",
+    "workflowBundle": "fa8bc87ff2c71089ce4cb14c6a74d7f14f769c3ed95872619f8e458acf66ea38",
     "subagentsBundle": "c880f52f97dafb2bffcc8a096de7f6e04fbcd008e59b37bcfc35ad2e6e4c6a07",
     "gate": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
   },
   "workflowBefore": [
-    "638b3e5b-496e-4c0c-9ffc-6a0119e35f1d"
+    "2352659e-b5ca-49fb-96ba-681c978740e8",
+    "477092a9-94e2-45dc-afde-568e4ac25f32",
+    "638b3e5b-496e-4c0c-9ffc-6a0119e35f1d",
+    "9bbdf240-897c-4174-9999-a94839180f45",
+    "feae85ac-cfc7-4a3d-bac1-ac59d112fdda"
   ],
   "task": {
     "promptSuccess": true,
@@ -18,7 +22,7 @@
     "ended": true,
     "error": false,
     "matched": true,
-    "resultExcerpt": "{\"type\":\"tool_execution_end\",\"toolCallId\":\"call_00_2ruwwnl7qxk9yp60f759cez5\",\"toolName\":\"task\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"delegationId\\\": \\\"7a1156cb-4ee7-5326-8ec1-54b606bbc249\\\",\\n  \\\"goal\\\": \\\"production smoke\\\",\\n  \\\"mode\\\": \\\"foreground\\\",\\n  \\\"items\\\": [\\n    {\\n      \\\"index\\\": 0,\\n      \\\"agentId\\\": \\\"reviewer\\\",\\n      \\\"ref\\\": {\\n        \\\"runId\\\": \\\"59138300-e06e-5cec-91e9-f97e60646ffa\\\",\\n        \\\"attemptId\\\": \\\"ef6c496d-c951-51d8-b54e-125dbed7fa92\\\"\\n      },\\n      \\\"outcome\\\": {\\n        \\\"kind\\\": \\\"terminal\\\",\\n        \\\"result\\\": {\\n          \\\"runId\\\": \\\"59138300-e06e-5cec-91e9-f97e60646ffa\\\",\\n          \\\"attemptId\\\": \\\"ef6c496d-c951-51d8-b54e-125dbed7fa92\\\",\\n          \\\"agentId\\\": \\\"reviewer\\\",\\n          \\\"task\\\": \\\"Reply exactly R7_TASK_OK and nothing else.\\\",\\n          \\\"mode\\\": \\\"foreground\\\",\\n          \\\"state\\\": \\\"succeeded\\\",\\n          \\\"cwd\\\": \\\"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r7-smoke-project-u2lS1r\\\",\\n          \\\"tools\\\": [\\n            \\\"read\\\",\\n            \\\"grep\\\",\\n            \\\"find\\\",\\n            \\\"ls\\\"\\n          ],\\n          \\\"queuedAt\\\": 1798110271172,\\n          \\\"sessionId\\\": \\\"01a2a7b9-4813-77f1-9f1e-e030e6294a10\\\",\\n          \\\"branchId\\\": \\\"8dd8e458\\\",\\n          \\\"agentDigest\\\": \\\"ce3d09fb7f676307db3402914866220b0831d1a6b47f09a6dbc51f0460969756\\\",\\n          \\\"genericSchema\\\": true,\\n          \\\"usage\\\": {\\n            \\\"completeness\\\": \\\"complete\\\",\\n            \\\"modelRequests\\\": 1,\\n            \\\"input\\\": 1134,\\n            \\\"output\\\": 247\\n          },\\n          \\\"cleanup\\\": \\\"confirmed\\\",\\n          \\\"revision\\\": 18,\\n          \\\"reservation\\\": {\\n            \\\"slot\\\": 0,\\n            \\\"token\\\": \\\"7456b4d2-8af4-4cc4-ae3c-e2d681cf06f9\\\"\\n          },\\n          \\\"startedAt\\\": 1798110271262,\\n          \\\"observation\\\": {\\n            \\\"sessionPath\\\": \\\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r7-smoke-agent-qKloVf/subagents/sessions/20",
+    "resultExcerpt": "{\"type\":\"tool_execution_end\",\"toolCallId\":\"call-2a6f5dd2-5ed9-4f82-b270-379ae25046e1\",\"toolName\":\"task\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"delegationId\\\": \\\"24b0de90-6415-5780-978b-df06669660e6\\\",\\n  \\\"goal\\\": \\\"production smoke\\\",\\n  \\\"mode\\\": \\\"foreground\\\",\\n  \\\"items\\\": [\\n    {\\n      \\\"index\\\": 0,\\n      \\\"agentId\\\": \\\"reviewer\\\",\\n      \\\"ref\\\": {\\n        \\\"runId\\\": \\\"171d3bf5-36eb-5b65-9f17-6bdf9395d488\\\",\\n        \\\"attemptId\\\": \\\"87d6905e-6970-509c-bbaf-be52677df4e5\\\"\\n      },\\n      \\\"outcome\\\": {\\n        \\\"kind\\\": \\\"terminal\\\",\\n        \\\"result\\\": {\\n          \\\"runId\\\": \\\"171d3bf5-36eb-5b65-9f17-6bdf9395d488\\\",\\n          \\\"attemptId\\\": \\\"87d6905e-6970-509c-bbaf-be52677df4e5\\\",\\n          \\\"agentId\\\": \\\"reviewer\\\",\\n          \\\"task\\\": \\\"Reply exactly R7_TASK_OK and nothing else.\\\",\\n          \\\"mode\\\": \\\"foreground\\\",\\n          \\\"state\\\": \\\"succeeded\\\",\\n          \\\"cwd\\\": \\\"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r7-smoke-project-aSKcQb\\\",\\n          \\\"tools\\\": [\\n            \\\"read\\\",\\n            \\\"grep\\\",\\n            \\\"find\\\",\\n            \\\"ls\\\"\\n          ],\\n          \\\"queuedAt\\\": 1798162076554,\\n          \\\"sessionId\\\": \\\"01a2aacf-bddb-722e-af1f-1462f8236fe4\\\",\\n          \\\"branchId\\\": \\\"2f719b09\\\",\\n          \\\"agentDigest\\\": \\\"ce3d09fb7f676307db3402914866220b0831d1a6b47f09a6dbc51f0460969756\\\",\\n          \\\"genericSchema\\\": true,\\n          \\\"usage\\\": {\\n            \\\"completeness\\\": \\\"complete\\\",\\n            \\\"modelRequests\\\": 1,\\n            \\\"input\\\": 1133,\\n            \\\"output\\\": 128\\n          },\\n          \\\"cleanup\\\": \\\"confirmed\\\",\\n          \\\"revision\\\": 18,\\n          \\\"reservation\\\": {\\n            \\\"slot\\\": 0,\\n            \\\"token\\\": \\\"8bbe164f-e734-4c88-90d2-7f25576c2ddc\\\"\\n          },\\n          \\\"startedAt\\\": 1798162076646,\\n          \\\"observation\\\": {\\n            \\\"sessionPath\\\": \\\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r7-smoke-agent-feS524/subagents/se",
     "activeOwners": 0,
     "activeWorkspaces": 0,
     "childRuns": [
@@ -31,16 +35,18 @@
     "stderrTail": ""
   },
   "workflow": {
-    "project": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r7-smoke-project-7VPIHN",
-    "runId": "477092a9-94e2-45dc-afde-568e4ac25f32",
-    "status": "ready",
+    "project": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r7-smoke-project-nxHWYb",
+    "runId": "3319efd7-28c5-4089-807e-507529a9fa06",
+    "status": "completed",
     "cursor": {
-      "stageId": "analysis",
-      "step": "enter",
+      "stageId": "done",
+      "step": "complete",
       "round": 0,
       "taskIndex": 0
     },
-    "artifacts": [],
+    "artifacts": [
+      "report"
+    ],
     "invalidInspectRejected": true,
     "newRun": true,
     "notifications": [
@@ -53,8 +59,9 @@
   },
   "checks": {
     "taskSmokePassed": true,
-    "workflowSmokePassed": false,
+    "workflowSmokePassed": true,
+    "invalidInspectRejected": true,
     "packageHashesMatch": true
   },
-  "allPassed": false
+  "allPassed": true
 }
