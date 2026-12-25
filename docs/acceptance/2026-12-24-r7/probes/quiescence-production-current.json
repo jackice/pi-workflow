@@ -1,0 +1,75 @@
+{
+  "capturedAt": "2026-12-25T02:10:13.977Z",
+  "production": "/Users/jackice/.pi/agent",
+  "priorProcessObservation": {
+    "pid": 6648,
+    "note": "pre-switch pi process observed alive during R7 Exit review; no longer present at recapture"
+  },
+  "activePiProcesses": [],
+  "packages": {
+    "workflow": {
+      "version": "3.0.0",
+      "bundleSha": "fa8bc87ff2c71089ce4cb14c6a74d7f14f769c3ed95872619f8e458acf66ea38"
+    },
+    "subagents": {
+      "version": "0.3.15",
+      "bundleSha": "c880f52f97dafb2bffcc8a096de7f6e04fbcd008e59b37bcfc35ad2e6e4c6a07"
+    },
+    "gate": {
+      "indexSha": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+    },
+    "todo": {
+      "indexSha": "227b1cb85c14159018e037da876bd285b8e6aea60211ad1fb2ad221d4a18b832"
+    }
+  },
+  "settingsSha": "6fc8378d9470cc392aaa9fdcc82278659cb2cfc82d9bab4637aba06ccb150445",
+  "backupDir": "/Users/jackice/.pi/agent/backups/r7-pre-v3-20261224",
+  "runs": [
+    {
+      "id": "3319efd7-28c5-4089-807e-507529a9fa06",
+      "status": "completed",
+      "stage": "done",
+      "step": "complete",
+      "blockReason": null,
+      "lock": false
+    }
+  ],
+  "archivedRuns": [
+    {
+      "id": "2352659e-b5ca-49fb-96ba-681c978740e8",
+      "status": "ready"
+    },
+    {
+      "id": "477092a9-94e2-45dc-afde-568e4ac25f32",
+      "status": "ready"
+    },
+    {
+      "id": "638b3e5b-496e-4c0c-9ffc-6a0119e35f1d",
+      "status": "blocked"
+    },
+    {
+      "id": "9bbdf240-897c-4174-9999-a94839180f45",
+      "status": "ready"
+    },
+    {
+      "id": "feae85ac-cfc7-4a3d-bac1-ac59d112fdda",
+      "status": "ready"
+    }
+  ],
+  "active": {
+    "owners": [],
+    "workspaces": []
+  },
+  "gateActivity": {
+    "leases": [],
+    "activeExecutions": []
+  },
+  "backup": {
+    "dir": "/Users/jackice/.pi/agent/backups/r7-pre-v3-20261224",
+    "settingsSha": "bb70d589f38556aa25e381f52d587219ab2f85995e13cd4613a90a976c2a3d72",
+    "productionSettingsMatchesBackup": false,
+    "manifestSha256": "60652541c31aa304914b126dd3864d98d20abb092f788598ce38d2c5372601ba",
+    "manifestMatchesBackupRecord": true,
+    "backupSettingsMatchesRecord": true
+  }
+}

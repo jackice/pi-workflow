@@ -1,7 +1,7 @@
 {
   "version": 1,
   "phase": "production",
-  "generatedAt": "2026-12-25T01:30:09.351Z",
+  "generatedAt": "2026-12-25T02:11:25.377Z",
   "source": {
     "commit": "4860f0e0c9ec6cbfcc743cf3fb62ae2fa9dab0c6",
     "branch": "v3-refactor",
@@ -138,7 +138,17 @@
     },
     "rollback": {
       "verified": true,
-      "evidence": "probes/rollback.json"
+      "evidence": "probes/rollback.json",
+      "priorProductionRollback": {
+        "path": "probes/rollback.json",
+        "sha256": "22232a0f12c947cf11214091398110d9bd4d650e2c605b5273af2429bae6fb86",
+        "note": "2026-12-24 rollback of prior failed candidate d9ca4992 to old packages"
+      },
+      "finalCandidateEvidence": {
+        "path": "../2026-12-24-r6/probes/t18-install-drill.json",
+        "sha256": "f7d0838f3bab7f8f48741cee6625b519f01056bd2e4a69af8cfd53f3dea1ca2c",
+        "note": "isolated install and rollback drill for final candidate tarball 6fd8a701 / bundle fa8bc87f"
+      }
     },
     "packageHashes": {
       "workflowBundle": "fa8bc87ff2c71089ce4cb14c6a74d7f14f769c3ed95872619f8e458acf66ea38",
@@ -326,6 +336,41 @@
       "path": "probes/rollback.json",
       "sha256": "22232a0f12c947cf11214091398110d9bd4d650e2c605b5273af2429bae6fb86",
       "result": "PASS"
+    },
+    {
+      "id": "R7_QUIESCENCE",
+      "path": "probes/quiescence-production-current.json",
+      "sha256": "f7b9e9f041bd78d9e3615beee85e0c829a45259caf53fb5f9e05814679945dec"
+    },
+    {
+      "id": "R7_BACKUP",
+      "path": "probes/backup.json",
+      "sha256": "3b011c7224aa18dce9381581284be16435be92d7ba012ac829b64ccbd1358794"
+    },
+    {
+      "id": "R7_T17_PRODUCTION",
+      "path": "probes/t17-production-validator.json",
+      "sha256": "721f163163fccd4670645bd6c5b165c3afa9ecd492c4f72699325c345f025181"
+    },
+    {
+      "id": "R7_CANDIDATE_PACKAGES",
+      "path": "probes/candidate-packages.json",
+      "sha256": "6191ec13c6dd11a0507dc78b7ee4f9a0e918004e674a7e8b279d868f0018da56"
+    },
+    {
+      "id": "R7_RUN_ARCHIVE",
+      "path": "probes/r7-run-archive.json",
+      "sha256": "755a1d9a0d9d24f118086f26bea3a3d273063b482acc40f16d3c8f5617ff06db"
+    },
+    {
+      "id": "R7_README",
+      "path": "README.md",
+      "sha256": "c72cb29d3257e78c6d9c51b5e2821575da5c015ec8a9b3824da855ba392d160e"
+    },
+    {
+      "id": "R7_HANDOFF",
+      "path": "review-handoff.md",
+      "sha256": "1fdc98d40f54688daf643eb9c76bb04f4c6868c2183f3c60eebf09d674b49512"
     }
   ],
   "pack": {
