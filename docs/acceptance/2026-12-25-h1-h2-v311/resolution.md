@@ -34,3 +34,7 @@
 - 真实付费模型 / H0-05 / R7 完整矩阵仍属 H6/H7。
 - Pinned mismatch / 风险下限文本启发式属于 H3 已记录 residual。
 - Q01 的 writing 模型会话执行路径未单独建立，本轮以 native discovery/resource + writing YAML 不变验证；是否阻塞 H1 Exit 由复审判定。
+
+## 第二轮复审处置
+- H1 Exit YES（无 P1）；Q01/Q03 证据边界作为 residual 记录。
+- H2 P1：Task resume/follow_up 绕过父级工具权限 — 已修复；resume/follow_up 与 run 共用 parentToolSet/constrainAgentTools 及 digest 复核；补 follow_up 单测，最终 pi-subagents 601/601 PASS。

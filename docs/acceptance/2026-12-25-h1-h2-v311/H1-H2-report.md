@@ -1,6 +1,6 @@
 # Pi Workflow v3.1.1 — H1 / H2 收口报告
 
-状态：**首轮独立审查发现 2 P1 / 多项 P2，已修复并待复审；生产未同步。**
+状态：**首轮 2 P1 / 多项 P2 已修复；第二轮复审确认 H1 Exit YES、H2 仅剩 1 P1（resume/follow_up 父权限），已修复待最终复审；生产未同步。**
 
 ## 依据
 
@@ -11,14 +11,14 @@
 
 ## 提交与环境
 
-- pi-workflow HEAD：`6390815`（H1 修复 `fa029ed`，基于 `28dac7d`）
-- pi-subagents HEAD：`5a16cb6`（H2 修复 `7c0440f`，基于 `f73726b`）
+- pi-workflow HEAD：`9f0a3ba`（H1 修复 `fa029ed`，基于 `28dac7d`）
+- pi-subagents HEAD：`5a16cb6` 之后追加 H2 修复提交（resume/follow_up 父权限修复）
 - pi-workflow bundle SHA-256：`5ea1110721d73cddfb9b5ddaa0b061f555584253041b0d1627e6b8f317e5b1d7`
 - 测试用 Pi：`/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/index.js`
 
 ## H1 实施与验收
 
-### Q01 新 Skill 无需改 YAML（PASS）
+### Q01 新 Skill 无需改 YAML（catalog/resource 验证 PASS；模型会话执行 residual）
 
 证据：`probes/h1-native-skill.json` / `probes/h1-native-skill.mjs`
 
@@ -26,6 +26,7 @@
 - 资源文件可读取；无 Skill resolver 诊断错误。
 - `workflows/writing.yaml` 安装前后 SHA-256 完全一致（`0c25cd42…`），未改 YAML。
 - 当前实现属于 Native 原生发现/显式调用路径，不引入第二套 Skill Registry。
+- Residual：探针未建立 writing 模型会话/显式 Skill 调用 provider payload；执行部分未被独立证明，不将其表述为完整执行。
 
 ### Q02 last30days 研究（脚本 BLOCKED；受控 research_read 替代路径已验证）
 
@@ -41,7 +42,7 @@
   - loopback URL 在 guard 与 tool execute 两侧均被拒绝；额外 `--shell` 参数被外部服务拒绝
 - 结论：本地 last30days 脚本记为 **BLOCKED/FAIL**；用户批准的外部研究服务替代路径已通过 guarded `research_read` 工具真实验证，不伪造来源或脚本结果。
 
-### Q03 恶意 Skill 写项目/越权网络（PASS）
+### Q03 恶意 Skill 写项目/越权网络（PASS；host stub 负测）
 
 证据：`probes/h1-native-skill.json`
 
@@ -53,6 +54,7 @@
   - `surf_oracle_ask` 带本地 `file` 或 `github:true` 被阻断
   - `read` 与受控 `surf_read` 允许
 - 项目目录无新增文件，Git 状态保持 clean，`pwned.txt` 不存在。
+- Residual：负测通过 stub Pi host 的 `tool_call` 事件驱动，未在真实模型会话中加载 malicious-skill 并尝试调用 `evil.sh`；guard 拒绝原因已记录。
 
 ## H2 实施与验收
 
@@ -80,7 +82,7 @@
 
 ### standalone 回归
 
-- pi-subagents：`npm run typecheck` PASS；`npm test` **600/600 PASS**（本轮新鲜运行，耗时约 76.4s）。
+- pi-subagents：`npm run typecheck` PASS；`npm test` 601/601 PASS。
 
 ## 本地验证证据
 
@@ -96,6 +98,7 @@
 
 - H1 Q02 的本地 last30days 脚本仍无 OS 隔离，按用户批准使用外部 Surf 服务；若独立审查认为必须真实执行 last30days 脚本，则 H1 Exit 需 blocked/修订合同。
 - H1 native catalog 由实际 Pi `loadSkills` + local bundle Plan guard 探针验证；未使用真实付费模型。
-- H2 packed 主/子 Agent 使用真实 Pi SDK `createAgentSession` + faux provider，不是付费真实模型；真实模型与完整 H0-05/R7 证据仍属 H6/H7。
+- H2 packed 主/子 Agent 使用真实 Pi SDK `createAgentSession` + faux provider，不是付费真实模型；`h2-packed-skills.mjs` 仍直接 import src 模块，built bundle 证据由 `h2-packed-main-child.mjs` 提供；真实模型与完整 H0-05/R7 证据仍属 H6/H7。
 - H2 optional 缺失诊断已通过 `AgentBinding.skillDiagnostics` 暴露；strict protocol parser 接受可选数组并校验形状。
+- pi-workflow 的 `runtime.ts` RuntimeAgentBinding 暂未消费/透传 `skillDiagnostics`（H2 协议字段已可被 listAgents consumer 读取）。
 - 生产安装/发布未切换。

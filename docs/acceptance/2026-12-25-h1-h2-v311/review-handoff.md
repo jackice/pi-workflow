@@ -45,10 +45,10 @@
 - H1 probe: `node docs/acceptance/2026-12-25-h1-h2-v311/probes/h1-native-skill.mjs docs/acceptance/2026-12-25-h1-h2-v311/probes/h1-native-skill.json`
   - Result: PASS
 - H1 research probe: `node docs/acceptance/2026-12-25-h1-h2-v311/probes/h1-research.mjs docs/acceptance/2026-12-25-h1-h2-v311/probes/h1-research.json`
-  - Result: PASS_EXTERNAL_SUBSTITUTION_LAST30DAYS_SCRIPT_BLOCKED
+  - Result: SCRIPT_BLOCKED_GUARDED_RESEARCH_TOOL_VERIFIED
 - H2 packed probe（pi-subagents cwd）: `node docs/acceptance/2026-12-25-h2-v311/probes/h2-packed-skills.mjs docs/acceptance/2026-12-25-h2-v311/probes/h2-packed-skills.json`
   - Result: PASS
-- pi-subagents: `npm run typecheck` PASS；`npm test` 600/600 PASS（修复后新鲜运行）
+- pi-subagents: `npm run typecheck` PASS；`npm test` 601/601 PASS
 - pi-workflow: `npm run typecheck` PASS；`npm test` 101/101 PASS（本轮新鲜运行）
 - pi-workflow bundle SHA-256: `5ea1110721d73cddfb9b5ddaa0b061f555584253041b0d1627e6b8f317e5b1d7`
 - Remaining risks / 请重点审查：
