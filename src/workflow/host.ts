@@ -256,6 +256,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   let modeBeforePin: 'native' | 'auto' = initialMode === 'auto' ? 'auto' : 'native';
   let pendingUse: { workflowId: string; goal?: string } | undefined;
   let autoNativeRequest: number | undefined;
+  let explicitUseGuard = false;
   let currentRequest: { id: number; identity?: string; source: string; streaming?: boolean; consumed?: boolean; text?: string } | undefined;
   let requestSequence = 0;
   const seenRequestIdentities = new Set<string>();
@@ -345,11 +346,14 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     chosen: SelectedWorkflow,
     goal: string,
     ctx: V3HostContext,
+    trustedGoal: string = goal,
+    requestRisk?: Risk,
   ): Promise<ActivationResult> => {
     const root = canonical(ctx.cwd) ?? ctx.cwd;
     const definition = chosen.loaded.definition;
     const riskOrder: readonly Risk[] = ['simple', 'standard', 'complex'];
-    const requestedRisk = maxRisk(maxRisk(definition.risk.minimum, selectedRisk ?? definition.risk.minimum), riskFloorFromGoal(goal));
+    const baseRisk = maxRisk(definition.risk.minimum, maxRisk(selectedRisk ?? definition.risk.minimum, requestRisk ?? definition.risk.minimum));
+    const requestedRisk = maxRisk(maxRisk(baseRisk, riskFloorFromGoal(trustedGoal)), riskFloorFromGoal(goal));
     const chosenRisk: Risk = riskOrder.includes(requestedRisk) ? requestedRisk : definition.risk.minimum;
     const scopes = deps.preauthorizedScopes ?? sessionSettings.preauthorizedScopes;
     const rootScopes = scopes.filter((scope) => canonical(scope.root) === root);
@@ -441,9 +445,27 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     }
   };
 
-  const activeRunIsOpen = (): boolean => activeRun !== undefined && activeRun.status !== 'completed' && activeRun.status !== 'cancelled' && activeRun.status !== 'blocked';
+  const isReconcileBlocked = (run: ManagedRun | undefined): boolean => run !== undefined && run.status === 'blocked' && (run.inflight !== undefined || run.pendingLease !== undefined || /RECONCILE_REQUIRED|LEASE_RECONCILE_REQUIRED|FINALIZE_RECONCILE_REQUIRED|FINALIZE_LEASE_BUSY/u.test(run.blockReason ?? ''));
+  const runIsUnresolved = (run: ManagedRun | undefined): boolean => {
+    if (run === undefined) return false;
+    if (run.status === 'completed' || run.status === 'cancelled') return false;
+    if (run.status === 'blocked') return isReconcileBlocked(run);
+    return true;
+  };
+  const latestUnresolvedRun = (): ManagedRun | undefined => {
+    let latest: ManagedRun | undefined;
+    for (const id of engine.runIds()) {
+      try {
+        const run = engine.load(id);
+        if (run === undefined || run.sessionId !== sessionId || !runIsUnresolved(run)) continue;
+        if (latest === undefined || run.updatedAt > latest.updatedAt) latest = run;
+      } catch { /* corrupt run requires explicit recovery */ }
+    }
+    return latest;
+  };
+  const activeRunIsOpen = (): boolean => runIsUnresolved(activeRun);
   const autoNativeRouted = (): boolean => selection.kind === 'auto' && currentRequest !== undefined && autoNativeRequest === currentRequest.id && !activeRunIsOpen();
-  const guardActive = (): boolean => executionConstraint === 'plan' || ((selection.kind === 'auto' || selection.kind === 'pinned') && !autoNativeRouted()) || activeRunIsOpen();
+  const guardActive = (): boolean => executionConstraint === 'plan' || explicitUseGuard || ((selection.kind === 'auto' || selection.kind === 'pinned') && !autoNativeRouted()) || activeRunIsOpen();
   const needsWorkflowTool = (): boolean => selection.kind !== 'native' || activeRunIsOpen();
   const syncToolVisibility = async (): Promise<void> => {
     if (typeof pi.getActiveTools !== 'function' || typeof pi.setActiveTools !== 'function') return;
@@ -471,15 +493,10 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     sessionId = ctx.sessionManager?.getSessionId?.() ?? sessionId;
     rebuild(ctx);
     if (activeRun === undefined) {
-      const candidateId = engine.latestRunId(sessionId, true);
-      if (candidateId !== undefined) {
-        try {
-          const candidate = engine.load(candidateId);
-          if (candidate !== undefined && candidate.inflight === undefined && candidate.status !== 'finalizing') {
-            activeRun = candidate;
-            stagePrompt = stagePromptOf(candidate);
-          }
-        } catch { /* corrupt active run requires explicit recovery */ }
+      const candidate = latestUnresolvedRun();
+      if (candidate !== undefined) {
+        activeRun = candidate;
+        stagePrompt = stagePromptOf(candidate);
       }
     }
     ctx.ui?.setStatus?.('workflow', statusLine(ctx));
@@ -509,6 +526,8 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     }
     requestSequence += 1;
     autoNativeRequest = undefined;
+    explicitUseGuard = false;
+    pendingGoal = undefined;
     currentRequest = { id: requestSequence, ...(identity === undefined ? {} : { identity }), source, consumed: false, text: typeof event?.text === 'string' ? event.text : undefined };
     return undefined;
   });
@@ -521,10 +540,12 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     try {
       if (executionConstraint === 'plan') {
         pendingUse = undefined;
+        pendingGoal = undefined;
         return { systemPrompt: `${base}\n\n## Workflow Plan (read-only)\nOnly read-only inspection is allowed; writes and side effects are blocked.` };
       }
       if (activeRunIsOpen()) {
         pendingUse = undefined;
+        pendingGoal = undefined;
         return { systemPrompt: `${base}\n\n## Workflow: ${activeRun!.workflowId} (active)\nrun=${activeRun!.id} stage=${activeRun!.cursor.stageId} step=${activeRun!.cursor.step}\n${stagePrompt ?? ''}` };
       }
       if (pendingUse?.goal !== undefined) pendingGoal = pendingUse.goal;
@@ -534,20 +555,24 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         const goalText = pendingGoal ?? String((event as { prompt?: string }).prompt ?? '');
         if (pinned !== undefined) {
           const mismatch = pinnedMismatchReason(pinned.definition, goalText);
-          if (mismatch !== undefined) return { systemPrompt: `${base}\n\n## Workflow pinned mismatch\n${mismatch}. Clarify the task or run /workflow pin <id>; no run or write was started.` };
+          if (mismatch !== undefined) { pendingGoal = undefined; return { systemPrompt: `${base}\n\n## Workflow pinned mismatch\n${mismatch}. Clarify the task or run /workflow pin <id>; no run or write was started.` }; }
         }
       }
+      if (pendingUse !== undefined) explicitUseGuard = true;
+      const trustedGoal = pendingUse?.goal ?? currentRequest.text;
       const chosen = activeSelection();
       if (chosen === undefined) {
-        if (selection.kind !== 'auto') return { systemPrompt: `${base}\n\n## Workflow: ${selection.kind}\nNo runnable selection; no managed workflow started.` };
+        if (selection.kind !== 'auto') { pendingGoal = undefined; return { systemPrompt: `${base}\n\n## Workflow: ${selection.kind}\nNo runnable selection; no managed workflow started.` }; }
         const catalog = snapshot.catalog().map((entry) => `${entry.id}:${entry.access}:${entry.name}:${entry.description}`).join(', ').slice(0, 2000);
+        pendingGoal = undefined;
         return { systemPrompt: `${base}\n\n## Workflow Auto routing\nRead-only inspection may proceed before selection. Before any write, bash, task, debug, or external side effect, select a managed workflow with workflow.select, or select workflowId=native to fall back to Native for this request. Available workflows: ${catalog}` };
       }
       const goal = pendingGoal ?? String((event as { prompt?: string }).prompt ?? 'workflow goal');
       pendingGoal = undefined;
-      const outcome = activateManagedSelection(chosen, goal, ctx);
+      const outcome = activateManagedSelection(chosen, goal, ctx, trustedGoal ?? goal);
       const render = async (result: ActivationResult): Promise<{ systemPrompt: string }> => {
         if (result.ok) {
+          explicitUseGuard = false;
           await syncToolVisibility();
           return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id} (${chosen.source})\nrun=${result.run.id} stage=${result.run.cursor.stageId} step=${result.run.cursor.step}\n${result.stagePrompt}` };
         }
@@ -593,14 +618,23 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   });
 
   const notify = (ctx: V3HostContext, message: string, type: 'info' | 'error' = 'info') => { ctx.ui?.notify?.(message, type); };
+  const cancelRunWithDisposition = (ctx: V3HostContext, reason: string): void => {
+    if (activeRun === undefined) return;
+    const result = engine.cancel(activeRun, reason);
+    activeRun = result.run;
+    stagePrompt = undefined;
+    if (activeRun.workspaceRef !== undefined) {
+      const dir = path.join(deps.agentDir, 'workflows', 'v3', 'workspace-dispositions');
+      mkdirSync(dir, { recursive: true, mode: 0o700 });
+      writeFileSync(path.join(dir, `${activeRun.id}.json`), JSON.stringify({ runId: activeRun.id, workspaceRef: activeRun.workspaceRef, root: activeRun.root, disposition: 'retain', reason, recordedAt: new Date().toISOString() }, null, 2));
+    }
+    emitProjection(ctx);
+  };
   const confirmModeSwitch = async (ctx: V3HostContext, action: string): Promise<boolean> => {
     if (!activeRunIsOpen()) return true;
     const message = `Active run ${activeRun!.id} (${activeRun!.workflowId}) must be paused/cancelled before ${action}`;
     const cancelAndContinue = async (): Promise<void> => {
-      const result = engine.cancel(activeRun!, 'user_mode_switch');
-      activeRun = result.run;
-      stagePrompt = undefined;
-      emitProjection(ctx);
+      cancelRunWithDisposition(ctx, 'user_mode_switch');
       await syncToolVisibility();
     };
     const hasUI = ctx.hasUI !== false;
@@ -670,15 +704,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         if (command === 'cancel') {
           if (activeRun === undefined) throw new Error('no active managed workflow run');
           const reason = rest.length > 0 ? rest.join(' ') : 'user_cancelled';
-          const result = engine.cancel(activeRun, reason);
-          activeRun = result.run;
-          stagePrompt = undefined;
-          emitProjection(ctx);
-          if (activeRun.workspaceRef !== undefined) {
-            const dir = path.join(deps.agentDir, 'workflows', 'v3', 'workspace-dispositions');
-            mkdirSync(dir, { recursive: true, mode: 0o700 });
-            writeFileSync(path.join(dir, `${activeRun.id}.json`), JSON.stringify({ runId: activeRun.id, workspaceRef: activeRun.workspaceRef, root: activeRun.root, disposition: 'retain', reason, recordedAt: new Date().toISOString() }, null, 2));
-          }
+          cancelRunWithDisposition(ctx, reason);
           await syncToolVisibility();
           notify(ctx, `cancelled run=${activeRun.id} reason=${reason}`);
           return;
@@ -786,7 +812,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         const workflowId = String(params.workflowId ?? '');
         const loaded = snapshot.get(workflowId);
         if (loaded === undefined) return text(`unknown or unavailable workflow: ${workflowId}`, null, true);
-        if (typeof params.risk === 'string' && ['simple','standard','complex'].includes(params.risk)) selectedRisk = params.risk as Risk;
+        const requestRisk = typeof params.risk === 'string' && ['simple','standard','complex'].includes(params.risk) ? params.risk as Risk : undefined;
         if (params.target === 'response') selectedTarget = 'response';
         else if (params.target === 'project-file' || (typeof params.target === 'string' && path.isAbsolute(params.target))) selectedTarget = 'project-file';
         const goal = typeof params.goal === 'string' && params.goal.length > 0 ? params.goal : currentRequest.text ?? 'workflow goal';
@@ -798,7 +824,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         if (chosen === undefined) return text(`workflow ${workflowId} could not start: no selection`, null, true);
         let outcome: ActivationResult;
         try {
-          outcome = await activateManagedSelection(chosen, goal, ctx);
+          outcome = await activateManagedSelection(chosen, goal, ctx, currentRequest.text ?? goal, requestRisk);
         } catch (error) {
           return text(`workflow ${workflowId} could not start: ${error instanceof Error ? error.message : String(error)}`, null, true);
         }

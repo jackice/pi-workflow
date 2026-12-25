@@ -227,3 +227,80 @@ test('[T03/Q08] G0 escalation preserves narrower preauthorized allowedPaths inst
   assert.equal(state.risk, 'complex');
   assert.deepEqual(state.allowedPaths, ['README.md']);
 });
+
+
+test('[T03/Q08] failed explicit use keeps request guard fail-closed in Native', async () => {
+  const host = makeTestHost({ noUI: true });
+  host.start(true);
+  await host.command('use', 'writing');
+  host.input('rpc', 'draft article');
+  const failed = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+  assert.match(String(failed.systemPrompt), /Managed workflow requires G0 scope authorization/u);
+  assert.equal(host.toolCall('write')?.block, true);
+  assert.equal(host.toolCall('bash')?.block, true);
+  assert.equal(host.toolCall('read'), undefined);
+  const userBash = host.handlers.get('user_bash')?.({ command: 'echo x' }, host.ctx) as { result?: { cancelled?: boolean } };
+  assert.equal(userBash.result?.cancelled, true);
+  host.input('rpc', 'next native request');
+  assert.equal(await host.before({ messageType: 'user', systemPrompt: 'BASE' }), undefined);
+  assert.equal(host.toolCall('write'), undefined);
+});
+
+test('[T03/Q07] model-supplied goal/risk cannot downgrade trusted request risk floor', async () => {
+  const host = makeTestHost({ settings: { mode: 'auto' } });
+  gitInit(host.project);
+  let prompt = '';
+  host.ctx.ui = { notify() {}, setStatus() {}, async select(title) { prompt = title; return 'approve'; } };
+  host.start(true);
+  host.input('rpc', '跨模块迁移认证系统，公开 API 兼容并关注并发安全');
+  await host.before();
+  const selected = await host.tool({ action: 'select', workflowId: 'investigation', risk: 'simple', goal: '更新认证' });
+  assert.equal(selected.isError ?? false, false, JSON.stringify(selected));
+  const payload = JSON.parse(selected.content[0].text);
+  assert.equal(payload.risk, 'complex');
+  assert.match(prompt, /risk=complex/u);
+});
+
+test('[T03/Q06] stale pendingGoal is cleared across requests', async () => {
+  const host = makeTestHost({ settings: { mode: 'auto' } });
+  host.start(true);
+  host.input('rpc', 'previous goal 迁移');
+  await host.before();
+  await host.tool({ action: 'select', workflowId: 'native' });
+  host.input('rpc', '/skill:fixture later slash command');
+  const routed = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+  assert.match(String(routed.systemPrompt), /Workflow Auto routing/u);
+});
+
+
+test('[H3/N06] startup restores reconcile-blocked/inflight run and keeps Native guard active', async () => {
+  const first = makeTestHost();
+  gitInit(first.project);
+  writeFileSync(path.join(first.agentDir, 'workflows', 'settings.json'), JSON.stringify({
+    mode: 'native',
+    preauthorizedScopes: [{ root: first.project, allowedPaths: ['README.md'], maxRisk: 'complex' }],
+  }));
+  first.start(true);
+  await first.command('use', 'investigation');
+  first.input('rpc', 'investigate facts');
+  const injected = await first.before({ messageType: 'user', systemPrompt: 'BASE' });
+  const runId = /run=([^\s]+)/u.exec(String(injected.systemPrompt))?.[1];
+  assert.ok(runId);
+  const stateFile = path.join(first.agentDir, 'workflows', 'v3', 'runs', runId, 'state.json');
+  const stored = JSON.parse(readFileSync(stateFile, 'utf8')) as { state: Record<string, unknown> };
+  stored.state.status = 'blocked';
+  stored.state.blockReason = 'RECONCILE_REQUIRED:check:op-inflight';
+  stored.state.inflight = { kind: 'check', operationId: 'op-inflight', stageId: 'analysis', startedAt: Date.now() };
+  stored.state.updatedAt = Date.now() + 1000;
+  writeFileSync(stateFile, JSON.stringify(stored, null, 2));
+
+  const second = makeTestHost({ deps: { agentDir: first.agentDir } });
+  second.start(true, first.project);
+  assert.ok(second.activeTools().includes('workflow'));
+  second.input('rpc', 'new native request');
+  const active = await second.before({ messageType: 'user', systemPrompt: 'BASE' });
+  assert.match(String(active.systemPrompt), /Workflow: investigation \(active\)/u);
+  assert.equal(second.toolCall('write')?.block, true);
+  const userBash = second.handlers.get('user_bash')?.({ command: 'echo x' }, second.ctx) as { result?: { cancelled?: boolean } };
+  assert.equal(userBash.result?.cancelled, true);
+});
