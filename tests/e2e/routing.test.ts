@@ -173,3 +173,17 @@ test('[T03/Q08] G0 falls back to ctx.ui.confirm when select is unavailable', asy
   assert.match(prompt, /G0 approval required/u);
   assert.match(prompt, /Approve this workflow scope/u);
 });
+
+
+test('[T03/Q06] host leaf identity rejects duplicate same-leaf event and accepts same text on a new leaf', async () => {
+  const host = makeTestHost({ settings: { mode: 'auto' } });
+  host.start(true);
+  host.input('rpc', 'same text', undefined, false, 'leaf-A');
+  assert.match(String((await host.before()).systemPrompt), /Workflow Auto routing/u);
+  host.input('rpc', 'same text', undefined, false, 'leaf-A');
+  assert.equal(host.before(), undefined);
+  host.input('rpc', 'same text', undefined, false, 'leaf-B');
+  assert.match(String((await host.before()).systemPrompt), /Workflow Auto routing/u);
+  host.input('rpc', 'different text', undefined, false, 'leaf-B');
+  assert.match(String((await host.before()).systemPrompt), /Workflow Auto routing/u);
+});

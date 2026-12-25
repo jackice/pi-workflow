@@ -355,7 +355,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     let preauth = scopes.find((scope) => canonical(scope.root) === root && riskAllowed(scope, chosenRisk));
     if (preauth === undefined) {
       const hasUI = ctx.hasUI !== false;
-      const prompt = `G0 approval required: workflow=${definition.id} risk=${chosenRisk} root=${root} goal=${goal.slice(0, 200)}`;
+      const prompt = `G0 approval required: workflow=${definition.id} risk=${chosenRisk} root=${root} allowedPaths=['.'] goal=${goal.slice(0, 200)}`;
       let approved = false;
       if (hasUI && typeof ctx.ui?.select === 'function') {
         const answer = await ctx.ui.select(prompt, ['approve', 'reject']);
@@ -465,7 +465,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     if (definition.id === 'review' && docIntent && !reviewIntent) return 'pinned review workflow does not match document intent';
     return undefined;
   };
-  pi.on('session_start', (_event, ctx) => {
+  pi.on('session_start', async (_event, ctx) => {
     sessionId = ctx.sessionManager?.getSessionId?.() ?? sessionId;
     rebuild(ctx);
     if (activeRun === undefined) {
@@ -481,7 +481,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       }
     }
     ctx.ui?.setStatus?.('workflow', statusLine(ctx));
-    void syncToolVisibility();
+    await syncToolVisibility();
     return undefined;
   });
   pi.on('input', (event: any, ctx: V3HostContext) => {
@@ -492,7 +492,10 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       currentRequest = { id: currentRequest?.id ?? requestSequence, source, streaming: true };
       return undefined;
     }
-    const identityRaw = event?.requestId ?? event?.id ?? event?.messageId ?? event?.message?.id;
+    const leafRaw = typeof ctx?.sessionManager?.getLeafId === 'function' ? ctx.sessionManager.getLeafId() : undefined;
+    const textRaw = typeof event?.text === 'string' ? event.text : '';
+    const identityRaw = event?.requestId ?? event?.id ?? event?.messageId ?? event?.message?.id
+      ?? (typeof leafRaw === 'string' && leafRaw.length > 0 ? `leaf:${leafRaw}:source:${source}:text:${textRaw}` : undefined);
     const identity = typeof identityRaw === 'string' && identityRaw.length > 0 ? identityRaw : undefined;
     if (identity !== undefined) {
       const key = `${sessionId}:${identity}`;
@@ -597,7 +600,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           const id = rest[0]; if (id === undefined) throw new Error('usage: /workflow use <id> [goal]');
           if (snapshot.get(id) === undefined) throw new Error(`unknown or unavailable workflow: ${id}`);
           pendingUse = { workflowId: id, ...(rest.length > 1 ? { goal: rest.slice(1).join(' ') } : {}) };
-          void syncToolVisibility();
+          await syncToolVisibility();
           notify(ctx, `next request will use ${id} (single-use)`);
           return;
         }
@@ -607,15 +610,15 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           if (snapshot.get(id) === undefined) throw new Error(`unknown or unavailable workflow: ${id}`);
           modeBeforePin = selection.kind === 'auto' ? 'auto' : modeBeforePin;
           selection = { kind: 'pinned', workflowId: id };
-          void syncToolVisibility();
+          await syncToolVisibility();
           notify(ctx, `pinned ${id}`);
           return;
         }
-        if (command === 'unpin') { selection = { kind: modeBeforePin }; void syncToolVisibility(); notify(ctx, `mode: ${modeBeforePin}`); return; }
-        if (command === 'auto') { explicitlyOff = false; selection = { kind: 'auto' }; modeBeforePin = 'auto'; void syncToolVisibility(); notify(ctx, 'mode: auto'); return; }
+        if (command === 'unpin') { selection = { kind: modeBeforePin }; await syncToolVisibility(); notify(ctx, `mode: ${modeBeforePin}`); return; }
+        if (command === 'auto') { explicitlyOff = false; selection = { kind: 'auto' }; modeBeforePin = 'auto'; await syncToolVisibility(); notify(ctx, 'mode: auto'); return; }
         if (command === 'plan') {
           const value = rest[0];
-          if (value === 'on' || value === 'off') { executionConstraint = value === 'on' ? 'plan' : 'default'; void syncToolVisibility(); notify(ctx, `plan: ${value}`); return; }
+          if (value === 'on' || value === 'off') { executionConstraint = value === 'on' ? 'plan' : 'default'; await syncToolVisibility(); notify(ctx, `plan: ${value}`); return; }
           notify(ctx, 'PLAN_UNAVAILABLE: trusted read-only Plan execution is not available in R1; no workflow was started', 'error'); return;
         }
         if (command === 'risk') {
@@ -644,7 +647,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
             mkdirSync(dir, { recursive: true, mode: 0o700 });
             writeFileSync(path.join(dir, `${activeRun.id}.json`), JSON.stringify({ runId: activeRun.id, workspaceRef: activeRun.workspaceRef, root: activeRun.root, disposition: 'retain', reason, recordedAt: new Date().toISOString() }, null, 2));
           }
-          void syncToolVisibility();
+          await syncToolVisibility();
           notify(ctx, `cancelled run=${activeRun.id} reason=${reason}`);
           return;
         }
@@ -663,7 +666,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           activeRun = finalResult.run;
           stagePrompt = finalResult.prompt ?? stagePromptOf(activeRun);
           emitProjection(ctx);
-          void syncToolVisibility();
+          await syncToolVisibility();
           notify(ctx, `recovered run=${activeRun.id} action=${finalResult.action} status=${activeRun.status} stage=${activeRun.cursor.stageId} step=${activeRun.cursor.step}`);
           return;
         }
@@ -689,12 +692,12 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           activeRun = result.run;
           stagePrompt = result.prompt;
           emitProjection(ctx);
-          void syncToolVisibility();
+          await syncToolVisibility();
           notify(ctx, `approval ${result.action}: ${stageId} run=${activeRun.id} status=${activeRun.status}`);
           return;
         }
-        if (command === 'off') { explicitlyOff = true; selection = { kind: 'native' }; modeBeforePin = 'native'; pendingUse = undefined; rebuild(ctx); void syncToolVisibility(); notify(ctx, 'mode: native'); return; }
-        if (command === 'on') { explicitlyOff = false; selection = { kind: 'auto' }; modeBeforePin = 'auto'; rebuild(ctx); void syncToolVisibility(); notify(ctx, 'mode: auto'); return; }
+        if (command === 'off') { explicitlyOff = true; selection = { kind: 'native' }; modeBeforePin = 'native'; pendingUse = undefined; rebuild(ctx); await syncToolVisibility(); notify(ctx, 'mode: native'); return; }
+        if (command === 'on') { explicitlyOff = false; selection = { kind: 'auto' }; modeBeforePin = 'auto'; rebuild(ctx); await syncToolVisibility(); notify(ctx, 'mode: auto'); return; }
         if (command === 'reload') { rebuild(ctx); notify(ctx, `registry reloaded: revision ${snapshot.revision} digest ${snapshot.digest.slice(0, 12)}`); return; }
         if (command === 'inspect') {
           const id = rest[0] ?? (selection.kind === 'pinned' ? selection.workflowId : undefined);
