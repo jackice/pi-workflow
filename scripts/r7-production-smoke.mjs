@@ -182,15 +182,15 @@ async function runTaskSmoke() {
 }
 
 const beforeProductionRuns = existsSync(path.join(production, 'workflows/v3/runs')) ? readdirSync(path.join(production, 'workflows/v3/runs')) : [];
-const result = { version: 1, generatedAt: new Date().toISOString(), authorizedBy: 'user 2026-12-24: deepseek max 40 smoke', model, production, packageHashes: { workflowBundle: sha(workflowBundle), subagentsBundle: sha(subagentsBundle), gate: sha(gateExtension) }, workflowBefore: beforeProductionRuns, task: undefined, workflow: undefined, checks: {}, allPassed: false };
+const result = { version: 1, generatedAt: new Date().toISOString(), authorizedBy: 'user 2026-12-25: R7 production rerun with deepseek max 40 smoke', model, production, packageHashes: { workflowBundle: sha(workflowBundle), subagentsBundle: sha(subagentsBundle), gate: sha(gateExtension) }, workflowBefore: beforeProductionRuns, task: undefined, workflow: undefined, checks: {}, allPassed: false };
 try {
   result.task = await runTaskSmoke();
   result.workflow = await runWorkflowSmoke();
   result.checks = {
     taskSmokePassed: result.task.started && result.task.ended && !result.task.error && result.task.matched && result.task.activeOwners === 0 && result.task.activeWorkspaces === 0,
-    workflowSmokePassed: result.workflow.newRun && result.workflow.status === 'completed' && result.workflow.artifacts.includes('report'),
-    bashGuardBlocked: result.workflow.bashBlocked,
-    packageHashesMatch: result.packageHashes.workflowBundle === 'd9ca49924f5686d814a4e35eb330fb2fc5f76002b5a638b030d901b0e0f483bf' && result.packageHashes.subagentsBundle === 'c880f52f97dafb2bffcc8a096de7f6e04fbcd008e59b37bcfc35ad2e6e4c6a07' && result.packageHashes.gate === '3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b',
+    workflowSmokePassed: result.workflow.newRun && result.workflow.status === 'completed' && result.workflow.artifacts.includes('report') && result.workflow.invalidInspectRejected === true,
+    invalidInspectRejected: result.workflow.invalidInspectRejected === true,
+    packageHashesMatch: result.packageHashes.workflowBundle === 'fa8bc87ff2c71089ce4cb14c6a74d7f14f769c3ed95872619f8e458acf66ea38' && result.packageHashes.subagentsBundle === 'c880f52f97dafb2bffcc8a096de7f6e04fbcd008e59b37bcfc35ad2e6e4c6a07' && result.packageHashes.gate === '3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b',
   };
   result.allPassed = Object.values(result.checks).every(Boolean);
   writeFileSync(path.join(evidenceDir, 'production-smoke.json'), JSON.stringify(result, null, 2) + '\n');
