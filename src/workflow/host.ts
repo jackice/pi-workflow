@@ -1,10 +1,10 @@
-import { appendFileSync, existsSync, mkdirSync, realpathSync, readFileSync, writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, realpathSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { buildRegistrySnapshot, type RegistrySnapshot, type SelectedWorkflow, type SelectionPolicy } from './registry.ts';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { WorkflowEngine, type AgentPort, type AgentResult, type GateLeasePort, type ManagedRun, type ReviewerPort, type ReviewerResult } from './engine.ts';
 import { WorkflowRuntimeClient, RuntimeContractError, type RuntimeTransport } from './runtime.ts';
 import { compileVariant, type ManagedDefinition, type Risk } from './schema.ts';
@@ -13,6 +13,8 @@ import { projectRun, renderProjectionLines } from './projection.ts';
 const READ_ONLY_TOOLS = new Set(['read', 'grep', 'find', 'glob', 'ls', 'web_search']);
 const RESEARCH_TOOLS = new Set(['surf_read', 'surf_oracle_status', 'surf_oracle_result', 'surf_oracle_ask']);
 const WORKFLOW_TOOLS = new Set(['workflow']);
+const RESEARCH_READ_TOOL = 'research_read';
+const SURF_ORACLE_ALLOWED_KEYS = new Set(['prompt', 'model', 'effort', 'follow']);
 const SIDE_EFFECT_TOOLS = new Set(['write', 'edit', 'hashline', 'apply_edit', 'bash', 'powershell', 'task', 'debug', 'subagent', 'subagent_task', 'sdd_run']);
 
 export interface V3HostContext {
@@ -53,6 +55,17 @@ function settings(agentDir: string): { projectRoots: string[]; mode?: WorkflowMo
   } catch { return { projectRoots: [], preauthorizedScopes: [] }; }
 }
 function canonical(value: string): string | undefined { try { return realpathSync(value); } catch { return undefined; } }
+function isPublicResearchUrl(raw: string): boolean {
+  let url: URL;
+  try { url = new URL(raw); } catch { return false; }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+  const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/u, '');
+  if (host.length === 0 || host === '::' || host === '::1' || host === '0.0.0.0' || host === 'localhost' || host.endsWith('.localhost')) return false;
+  if (host.startsWith('::ffff:')) return false;
+  if (host.includes(':') && (host.startsWith('fc') || host.startsWith('fd') || host.startsWith('fe80:'))) return false;
+  if (/^127\./u.test(host) || /^10\./u.test(host) || /^192\.168\./u.test(host) || /^169\.254\./u.test(host) || /^172\.(1[6-9]|2\d|3[01])\./u.test(host) || /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./u.test(host)) return false;
+  return true;
+}
 function appendDebug(text: string): void { if (process.env.R4_WORKSPACE_DEBUG) { try { appendFileSync(process.env.R4_WORKSPACE_DEBUG, text); } catch { /* ignore */ } } }
 
 function writeWorkspaceIntent(agentDir: string, intent: Record<string, unknown> & { operationId: string }): void {
@@ -470,10 +483,12 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   const syncToolVisibility = async (): Promise<void> => {
     if (typeof pi.getActiveTools !== 'function' || typeof pi.setActiveTools !== 'function') return;
     const active = pi.getActiveTools();
-    const has = active.includes('workflow');
-    const need = needsWorkflowTool();
-    if (need && !has) await pi.setActiveTools([...active, 'workflow']);
-    else if (!need && has) await pi.setActiveTools(active.filter((name) => name !== 'workflow'));
+    const next = new Set(active);
+    const setTool = (name: string, need: boolean): void => { if (need) next.add(name); else next.delete(name); };
+    setTool('workflow', needsWorkflowTool());
+    setTool(RESEARCH_READ_TOOL, guardActive() && (selection.kind !== 'native' || executionConstraint === 'plan' || activeRunIsOpen()));
+    const nextList = [...next];
+    if (nextList.length !== active.length || nextList.some((name, index) => name !== active[index])) await pi.setActiveTools(nextList);
   };
   const pinnedMismatchReason = (definition: ManagedDefinition, goal: string): string | undefined => {
     const text = goal.toLowerCase();
@@ -597,11 +612,26 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     if (WORKFLOW_TOOLS.has(name) || READ_ONLY_TOOLS.has(name)) return undefined;
     if (batchHasSelect && (guardActive() || selection.kind !== 'native')) return { block: true, reason: `v3 workflow guard: same-batch workflow select barrier blocks ${name}` };
     if (!guardActive()) return undefined;
+    if (name === RESEARCH_READ_TOOL) {
+      const input = event?.input;
+      const url = input !== null && typeof input === 'object' ? (input as Record<string, unknown>).url : undefined;
+      if (typeof url !== 'string' || !isPublicResearchUrl(url)) return { block: true, reason: 'v3 workflow guard: research_read requires a public http(s) URL' };
+      return undefined;
+    }
     if (RESEARCH_TOOLS.has(name)) {
       if (name === 'surf_oracle_ask') {
         const input = event?.input;
-        if (input !== null && typeof input === 'object' && ('file' in input || (input as Record<string, unknown>).github === true)) {
-          return { block: true, reason: 'v3 workflow guard: surf_oracle_ask local file/github access is not allowed in research mode' };
+        if (input === null || typeof input !== 'object' || Array.isArray(input)) {
+          return { block: true, reason: 'v3 workflow guard: surf_oracle_ask requires an object input' };
+        }
+        const record = input as Record<string, unknown>;
+        if (typeof record.prompt !== 'string' || record.prompt.trim().length === 0) {
+          return { block: true, reason: 'v3 workflow guard: surf_oracle_ask requires a prompt' };
+        }
+        for (const key of Object.keys(record)) {
+          if (!SURF_ORACLE_ALLOWED_KEYS.has(key)) {
+            return { block: true, reason: `v3 workflow guard: surf_oracle_ask does not allow field ${key} in research mode` };
+          }
         }
       }
       return undefined;
@@ -852,6 +882,44 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       if (action === 'request_handoff') return text('request_handoff is handled by the stage handoff controller', null, true);
       void ctx;
       return text(`unsupported action: ${action}`, null, true);
+    },
+  });
+  pi.registerTool({
+    name: RESEARCH_READ_TOOL,
+    label: 'Research Read',
+    description: 'Read a public http(s) page through the verified external Surf research service.',
+    defaultActive: false,
+    defaultInactive: true,
+    parameters: {
+      type: 'object',
+      properties: { url: { type: 'string', description: 'Public http(s) URL to read' } },
+      required: ['url'], additionalProperties: false,
+    },
+    async execute(_toolCallId, params) {
+      const url = String(params.url ?? '');
+      if (!isPublicResearchUrl(url)) return text('research_read requires a public http(s) URL', null, true);
+      const wrapper = process.env.PI_SOURCES_SURF_WRAPPER ?? path.join(homedir(), '.pi', 'agent', 'npm', 'node_modules', '@jackice', 'pi-sources', 'bin', 'pi-sources-surf.mjs');
+      if (!existsSync(wrapper)) return text('research_read unavailable: pi-sources-surf wrapper missing', null, true);
+      const dir = mkdtempSync(path.join(tmpdir(), 'pi-workflow-research-'));
+      try {
+        const out = spawnSync('node', [wrapper, 'read', url, '--timeout-ms', '60000'], { cwd: dir, encoding: 'utf8', timeout: 90000, shell: false, env: process.env });
+        if (out.error !== undefined) return text(`research_read failed: ${out.error.message}`, null, true);
+        let payload: any;
+        try { payload = JSON.parse(out.stdout.trim().split('\n').pop() ?? ''); } catch { return text('research_read failed: invalid wrapper output', null, true); }
+        if (out.status !== 0 || payload?.ok !== true) return text(`research_read failed: ${payload?.error?.code ?? out.status}: ${payload?.error?.message ?? 'unknown error'}`, null, true);
+        const data = payload.data ?? {};
+        const content = String(data.content ?? '');
+        const resolvedUrl = typeof data.url === 'string' ? data.url : url;
+        return text(JSON.stringify({
+          url: resolvedUrl,
+          title: typeof data.title === 'string' ? data.title : null,
+          contentBytes: Buffer.byteLength(content, 'utf8'),
+          contentSha256: createHash('sha256').update(content).digest('hex'),
+          content: content.slice(0, 20000),
+        }), { url: resolvedUrl, title: typeof data.title === 'string' ? data.title : null });
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
     },
   });
   void sessionId;

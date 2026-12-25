@@ -12,6 +12,7 @@ export interface TestHost {
   notifications: string[];
   command(name: string, args: string): Promise<void>;
   tool(params: Record<string, unknown>, ctx?: V3HostContext): Promise<any>;
+  researchTool(params: Record<string, unknown>, ctx?: V3HostContext): Promise<any>;
   start(trusted?: boolean, cwd?: string): void;
   activeTools(): string[];
   toolDefaultInactive(): boolean | undefined;
@@ -38,6 +39,7 @@ export function makeTestHost(options: { settings?: Record<string, unknown>; work
   const handlers = new Map<string, (event: any, ctx: V3HostContext) => unknown>();
   let commandHandler: ((args: string, ctx: V3HostContext) => Promise<void>) | undefined;
   let toolHandler: ((id: string, params: Record<string, unknown>, signal: unknown, onUpdate: unknown, ctx: V3HostContext) => Promise<any>) | undefined;
+  const toolHandlers = new Map<string, ((id: string, params: Record<string, unknown>, signal: unknown, onUpdate: unknown, ctx: V3HostContext) => Promise<any>)>();
   let toolDefaultInactive: boolean | undefined;
   let toolDefaultActive: boolean | undefined;
   let activeToolNames = ['read', 'grep', 'write', 'edit', 'bash', 'task', 'debug'];
@@ -45,7 +47,7 @@ export function makeTestHost(options: { settings?: Record<string, unknown>; work
   const pi: V3HostPi = {
     on(event, handler) { handlers.set(event, handler); return () => undefined; },
     registerCommand(_name, opts) { commandHandler = opts.handler as (args: string, ctx: V3HostContext) => Promise<void>; },
-    registerTool(tool) { toolHandler = tool.execute as (id: string, params: Record<string, unknown>, signal: unknown, onUpdate: unknown, ctx: V3HostContext) => Promise<any>; toolDefaultInactive = tool.defaultInactive; toolDefaultActive = tool.defaultActive; },
+    registerTool(tool) { const handler = tool.execute as (id: string, params: Record<string, unknown>, signal: unknown, onUpdate: unknown, ctx: V3HostContext) => Promise<any>; toolHandlers.set(tool.name, handler); if (tool.name === 'workflow') toolHandler = handler; if (tool.name === 'workflow') { toolDefaultInactive = tool.defaultInactive; toolDefaultActive = tool.defaultActive; } },
     getActiveTools() { return [...activeToolNames]; },
     setActiveTools(names: string[]) { activeToolNames = [...names]; },
   };
@@ -63,6 +65,7 @@ export function makeTestHost(options: { settings?: Record<string, unknown>; work
     toolDefaultActive() { return toolDefaultActive; },
     async command(name, args) { if (commandHandler === undefined) throw new Error('no command'); await commandHandler(`${name} ${args}`.trim(), ctx); },
     async tool(params, context = ctx) { if (toolHandler === undefined) throw new Error('no tool'); return toolHandler('call', params, undefined, undefined, context); },
+    async researchTool(params, context = ctx) { const handler = toolHandlers.get('research_read'); if (handler === undefined) throw new Error('no research tool'); return handler('call', params, undefined, undefined, context); },
     start(trust = false, newCwd = project) { trusted = trust; cwd = newCwd; handlers.get('session_start')?.({}, ctx); },
     input(source, text = 'hello', streamingBehavior, sameLeaf = false, leaf, requestId) { if (leaf !== undefined) leafId = leaf; else if (!sameLeaf) { leafCounter += 1; leafId = `leaf-${leafCounter}`; } handlers.get('input')?.({ source, text, ...(streamingBehavior === undefined ? {} : { streamingBehavior }), ...(requestId === undefined ? {} : { requestId }) }, ctx); },
     messageEnd(calls) { handlers.get('message_end')?.({ message: { role: 'assistant', content: calls.map((call) => ({ type: 'toolCall', name: call.name, arguments: call.arguments ?? {} })) } }, ctx); },

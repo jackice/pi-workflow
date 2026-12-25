@@ -56,11 +56,17 @@ test('[T04/N02] guarded research tools allow external Surf reads but reject loca
   assert.equal(host.toolCall('surf_read'), undefined);
   assert.equal(host.toolCall('surf_oracle_status'), undefined);
   assert.equal(host.toolCall('surf_oracle_result'), undefined);
-  assert.equal(host.toolCall('surf_oracle_ask'), undefined);
+  assert.equal(host.toolCall('surf_oracle_ask')?.block, true);
   assert.equal(host.toolCall('surf_oracle_ask', { prompt: 'research pi.dev/roam' }), undefined);
+  assert.equal(host.toolCall('research_read', { url: 'https://pi.dev/roam' }), undefined);
   for (const call of [
     ['surf_oracle_ask', { prompt: 'x', file: 'README.md' }],
     ['surf_oracle_ask', { prompt: 'x', github: true }],
+    ['surf_oracle_ask', { prompt: 'x', bundlePath: '/etc/passwd' }],
+    ['surf_oracle_ask', { prompt: 'x', unexpected: true }],
+    ['research_read', { url: 'http://127.0.0.1:1' }],
+    ['research_read', { url: 'http://169.254.169.254/' }],
+    ['research_read', { url: 'file:///etc/passwd' }],
     ['surf_tool', { tool: 'go', args: { url: 'https://example.com' } }],
     ['surf_click', undefined],
     ['surf_type', { text: 'x' }],
@@ -68,6 +74,7 @@ test('[T04/N02] guarded research tools allow external Surf reads but reject loca
   ] as const) {
     const result = host.toolCall(call[0], call[1]);
     assert.equal(result?.block, true, `expected ${call[0]} to be blocked`);
+    if (call[0] === 'surf_oracle_ask' && (call[1] as Record<string, unknown>)?.bundlePath !== undefined) assert.match(String(result.reason), /does not allow field bundlePath/u);
   }
 });
 
