@@ -29,7 +29,7 @@ function makeHost() {
   const pi = {
     on(name, handler) { handlers.set(name, handler); return () => undefined; },
     registerCommand(_name, opts) { commandHandler = opts.handler; },
-    registerTool(tool) { toolDefaultInactive = tool.defaultInactive; toolDefaultActive = tool.defaultActive; toolExecute = tool.execute; },
+    registerTool(tool) { if (tool.name === 'workflow') { toolDefaultInactive = tool.defaultInactive; toolDefaultActive = tool.defaultActive; toolExecute = tool.execute; } },
     getActiveTools() { return [...activeToolNames]; },
     setActiveTools(names) { activeToolNames = [...names]; },
     events: { emit() {}, on() { return () => undefined; } },

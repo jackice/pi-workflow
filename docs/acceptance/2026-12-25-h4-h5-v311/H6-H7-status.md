@@ -7,6 +7,6 @@
 - 真实 Git + Red/Green + fresh review 的 packed full matrix、UI/性能/清理与 H0-05 所有子项需要在当前候选上重跑。
 
 ## H7（候选与生产）
-- `scripts/validate.mjs` 目前要求 8 个 definitions 与旧 T01–T20 分母；v3.1.1 为 7 个 managed definitions + Q01–Q20/N01–N10，需要更新 validator 或建立 v3.1.1 candidate validator（并保留旧历史证据只作追溯）。
+- `scripts/validate.mjs` 已更新为 7 个 managed definitions + Q01–Q20/N01–N10 分母；t17 validator negative probe 28/28 PASS；candidate/preflight manifest 尚未生成真实全量证据。
 - 需要冻结 source/pack/config/role/Skill digest，运行 preflight → candidate validator；真实模型授权测试尚未运行。
 - 需要独立最终审阅与 `candidate ok=true`；生产安装/rollback/smoke/production validator 需用户另行授权。

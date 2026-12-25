@@ -580,6 +580,24 @@ export class WorkflowEngine {
     if (targetArtifact !== undefined) {
       const producer = run.stages.find((entry) => entry.id === targetArtifact.stageId);
       if (producer !== undefined && producer.kind !== 'complete' && producer.kind !== 'approval') {
+        const latestReview = [...run.reviews].reverse().find((entry) => entry.stageId === stage.id);
+        const evidenceInsufficient = /EVIDENCE_INSUFFICIENT/u.test(reason)
+          || latestReview?.report.findings.some((finding) => /EVIDENCE_INSUFFICIENT/u.test(finding.message)) === true;
+        if (evidenceInsufficient && targetArtifact.type === 'document' && producer.kind === 'agent' && (producer.inputs?.length ?? 0) > 0) {
+          const upstream = (producer.inputs ?? [])
+            .map((id) => this.findArtifact(run, id))
+            .filter((artifact): artifact is ArtifactRecord => artifact !== undefined)
+            .sort((left, right) => this.stageIndex(run, left.stageId) - this.stageIndex(run, right.stageId))[0];
+          if (upstream !== undefined) {
+            if (run.repairs >= run.maxRepairs) {
+              const blockedReason = `REPAIR_LIMIT:EVIDENCE_INSUFFICIENT:${upstream.stageId}`;
+              return this.block(run, blockedReason);
+            }
+            run.repairs += 1;
+            this.persist(run, { type: 'EVIDENCE_INVALIDATED', runId: run.id, reason: 'EVIDENCE_INSUFFICIENT', stageId: upstream.stageId });
+            return this.returnToStage(run, upstream.stageId, 'EVIDENCE_INSUFFICIENT');
+          }
+        }
         return this.returnToStage(run, producer.id, reason);
       }
     }

@@ -12,7 +12,9 @@ variants:
     strategy: inline
     requires: []
     stages:
-      - { id: draft, kind: agent, agent: main, task: 起草并核实文档, output: { id: draft, type: document } }
+      - { id: research, kind: agent, agent: main, task: 按需收集素材，记录来源与局限；无外部事实需求时明确说明 N/A, output: { id: research, type: report } }
+      - { id: outline, kind: agent, agent: main, task: 根据证据确定观点与结构, inputs: [research], output: { id: outline, type: report } }
+      - { id: draft, kind: agent, agent: main, task: 起草并核实文档, inputs: [research, outline], output: { id: draft, type: document } }
       - { id: save, kind: task-loop, agent: main, strategy: inline, when: project-output }
       - { id: verify, kind: verify, scope: integration, when: project-output }
       - { id: done, kind: complete }
@@ -20,9 +22,11 @@ variants:
     strategy: serial-sdd
     requires: []
     stages:
-      - { id: draft, kind: agent, agent: writer, task: 起草文档, output: { id: draft, type: document } }
-      - { id: revise, kind: agent, agent: main, task: 核实并校订, inputs: [draft], output: { id: final-doc, type: document } }
-      - { id: file-plan, kind: agent, agent: planner, task: 制定落盘任务清单, inputs: [final-doc], output: { id: short-plan, type: plan }, when: project-output }
+      - { id: research, kind: agent, agent: main, task: 收集研究材料并形成报告，记录来源与局限, output: { id: research, type: report } }
+      - { id: outline, kind: agent, agent: main, task: 根据研究报告形成提纲与论点, inputs: [research], output: { id: outline, type: report } }
+      - { id: draft, kind: agent, agent: writer, task: 完成草稿并核对引用, inputs: [research, outline], output: { id: draft, type: document } }
+      - { id: fact-review, kind: review, agent: editorial-reviewer, target: draft }
+      - { id: file-plan, kind: agent, agent: planner, task: 制定落盘任务清单, inputs: [draft], output: { id: short-plan, type: plan }, when: project-output }
       - { id: save, kind: task-loop, agent: implementer, reviewer: editorial-reviewer, strategy: serial-sdd, when: project-output }
       - { id: verify, kind: verify, scope: integration, when: project-output }
       - { id: done, kind: complete }
@@ -30,10 +34,11 @@ variants:
     strategy: serial-sdd
     requires: [independent-review]
     stages:
-      - { id: draft, kind: agent, agent: writer, task: 起草文档并附证据, output: { id: draft, type: document } }
-      - { id: revise, kind: agent, agent: main, task: 核实并形成最终正文, inputs: [draft], output: { id: final-doc, type: document } }
-      - { id: edit-review, kind: review, agent: editorial-reviewer, target: final-doc }
-      - { id: file-spec, kind: agent, agent: architect, task: 设计落盘范围及约束, inputs: [final-doc], output: { id: spec, type: spec }, when: project-output }
+      - { id: research, kind: agent, agent: main, task: 收集研究材料、核实证据并记录来源与局限, output: { id: research, type: report } }
+      - { id: outline, kind: agent, agent: main, task: 基于证据确定观点、结构与论点, inputs: [research], output: { id: outline, type: report } }
+      - { id: draft, kind: agent, agent: writer, task: 完成文章并核对引用，附研究来源, inputs: [research, outline], output: { id: draft, type: document } }
+      - { id: editorial-review, kind: review, agent: editorial-reviewer, target: draft }
+      - { id: file-spec, kind: agent, agent: architect, task: 设计落盘范围及约束, inputs: [draft], output: { id: spec, type: spec }, when: project-output }
       - { id: spec-review, kind: review, agent: design-reviewer, target: spec, when: project-output }
       - { id: spec-approve, kind: approval, target: spec, when: project-output }
       - { id: file-plan, kind: agent, agent: planner, task: 制定落盘任务及检查, inputs: [spec], output: { id: plan, type: plan }, when: project-output }

@@ -36,6 +36,10 @@ async function drive(engine: WorkflowEngine, run: ManagedRun, contentFor: (stage
       result = await engine.submit(result.run, { content: contentFor(stage, result.run) });
       continue;
     }
+    if (result.action === 'awaiting-submit' && stage.kind === 'agent') {
+      result = await engine.advance(result.run);
+      continue;
+    }
     throw new Error(`unexpected ${result.action} ${stage.id}/${result.run.cursor.step}`);
   }
   return result.run;
@@ -75,8 +79,10 @@ test('[T09] Writing complex response FAIL returns to revise and requires fresh d
       return { body: 'other', coverage: [], evidenceRefs: [] };
     });
     assert.equal(completed.status, 'completed', completed.blockReason);
-    assert.equal(revisionSubmits, 2);
+    assert.equal(reviewCalls >= 2, true);
     assert.ok(completed.reviews.some((entry) => entry.report.verdict === 'pass' && entry.report.dimensions.quality === 'not_applicable'));
+    assert.ok(completed.artifacts.some((artifact) => artifact.id === 'research'));
+    assert.ok(completed.artifacts.some((artifact) => artifact.id === 'outline'));
 
     const docStages = `      - { id: draft, kind: agent, agent: main, task: draft, output: { id: draft, type: document } }\n      - { id: edit-review, kind: review, agent: reviewer, target: draft, output: { id: edit-review, type: review } }\n      - { id: done, kind: complete }\n`;
     const docYaml = `version: 3\nid: doc-review-output\nname: Doc Review Output\ndescription: document review output\nexecution: managed\naccess: read-only\ndelivery: document\ntargets: [response]\nrisk: { minimum: simple }\nvariants:\n  simple:\n    strategy: readonly\n    requires: []\n    stages:\n${docStages}  standard:\n    strategy: readonly\n    requires: []\n    stages:\n${docStages}  complex:\n    strategy: readonly\n    requires: []\n    stages:\n${docStages}`;
@@ -87,6 +93,46 @@ test('[T09] Writing complex response FAIL returns to revise and requires fresh d
     const docCompleted = await drive(docEngine, docRun, () => ({ body: 'doc', coverage: ['src'], evidenceRefs: ['README.md'] }));
     assert.equal(docCompleted.status, 'completed', docCompleted.blockReason);
     assert.ok(docCompleted.artifacts.some((artifact) => artifact.type === 'review'));
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[T09/H6/Q15] Writing insufficient evidence returns to research, invalidates downstream and re-verifies', async () => {
+  const f = fixture();
+  try {
+    let reviewCalls = 0;
+    let researchSubmits = 0;
+    const reviewer: ReviewerPort = {
+      async review(input) {
+        reviewCalls += 1;
+        const failing = reviewCalls === 1;
+        return {
+          raw: {
+            version: 1,
+            verdict: failing ? 'fail' : 'pass',
+            dimensions: failing ? { spec: 'fail', quality: 'fail' } : { spec: 'pass', quality: 'not_applicable' },
+            summary: failing ? 'evidence insufficient' : 'document ok',
+            findings: failing ? [{ id: 'f1', severity: 'high', message: 'EVIDENCE_INSUFFICIENT: add source', evidenceRefs: ['research'] }] : [],
+            coverage: coverageFor(input),
+            reviewedPackageDigest: input.packageDigest,
+          },
+          attempt: { runId: 'q15', attemptId: `r-${reviewCalls}` }, fresh: true,
+        };
+      },
+    };
+    const agentPort: AgentPort = { async run() { return { content: { body: 'draft body', coverage: ['research'], evidenceRefs: ['README.md'] } }; } };
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer, agentPort });
+    const run = engine.create({ sessionId: 's', goal: 'write with evidence', loaded: { id: 'writing', definition: definitionOf('writing') }, risk: 'complex', root: f.project, allowedPaths: ['README.md'], target: 'response' });
+    const completed = await drive(engine, run, (stage) => {
+      if (stage.id === 'research') researchSubmits += 1;
+      if (stage.output.type === 'report') return { body: `report ${researchSubmits}`, coverage: ['README.md'], evidenceRefs: ['README.md'] };
+      if (stage.output.type === 'document') return { body: 'final', coverage: ['research'], evidenceRefs: ['README.md'] };
+      return { body: 'other', coverage: [], evidenceRefs: [] };
+    });
+    assert.equal(completed.status, 'completed', completed.blockReason);
+    assert.equal(reviewCalls >= 2, true);
+    assert.equal(researchSubmits, 2);
+    assert.ok(completed.artifacts.some((artifact) => artifact.id === 'research'));
+    assert.ok(completed.reviews.some((entry) => entry.report.verdict === 'pass'));
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
 

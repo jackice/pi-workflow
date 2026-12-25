@@ -321,6 +321,7 @@ test('[R4] Writing project-file branch executes inline save, verify and final re
     const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run(input) { if (input.output.type === 'plan') return { content: { tasks: [{ id: 'docs', title: 'docs', brief: 'docs', dependencies: [], ownedPaths: [], acceptance: ['a'], checkIds: ['integration'] }] } }; return { content: { body: 'draft', coverage: [], evidenceRefs: [] } }; } } });
     const run = engine.create({ sessionId: 's1', goal: 'save doc', loaded: { id: 'writing', definition: definitionOf('writing') }, risk: 'simple', root: f.project, allowedPaths: ['README.md', 'docs/**', 'test/**'], target: 'project-file' });
     const result = await drive(engine, run, (stage, current) => {
+      if (stage?.output?.type === 'report') return { body: 'research report', coverage: ['README.md'], evidenceRefs: ['README.md'] };
       if (stage?.output?.type === 'document') return { body: 'document body', coverage: ['README.md'], evidenceRefs: ['README.md'] };
       if (current.cursor.stageId === 'save' && current.cursor.step === 'red') {
         mkdirSync(path.join(current.root, 'test'), { recursive: true });

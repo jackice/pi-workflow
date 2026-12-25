@@ -9,10 +9,16 @@ function arg(name, fallback) {
 }
 const phase = arg('--phase', 'preflight');
 const manifestPath = path.resolve(arg('--manifest', path.join('docs', 'acceptance', '2026-12-24-r6', 'preflight.json')));
+const baseIds = [
+  ...Array.from({ length: 16 }, (_, index) => `T${String(index + 1).padStart(2, '0')}`),
+  ...Array.from({ length: 19 }, (_, index) => `Q${String(index + 1).padStart(2, '0')}`),
+  ...Array.from({ length: 10 }, (_, index) => `N${String(index + 1).padStart(2, '0')}`),
+];
+const candidateIds = [...baseIds, 'T17', 'T18', 'T19', 'T20', 'Q20'];
 const requiredByPhase = {
-  preflight: ['T01', 'T02', 'T03', 'T04', 'T05', 'T06', 'T07', 'T08', 'T09', 'T10', 'T11', 'T12', 'T13', 'T14', 'T15', 'T16'],
-  candidate: ['T01', 'T02', 'T03', 'T04', 'T05', 'T06', 'T07', 'T08', 'T09', 'T10', 'T11', 'T12', 'T13', 'T14', 'T15', 'T16', 'T17', 'T18', 'T19', 'T20'],
-  production: ['T01', 'T02', 'T03', 'T04', 'T05', 'T06', 'T07', 'T08', 'T09', 'T10', 'T11', 'T12', 'T13', 'T14', 'T15', 'T16', 'T17', 'T18', 'T19', 'T20'],
+  preflight: baseIds,
+  candidate: candidateIds,
+  production: candidateIds,
 };
 const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 const sha256Text = (value) => createHash('sha256').update(value).digest('hex');
@@ -49,7 +55,7 @@ function validateCommon(manifest, manifestPath, requestedPhase, blockers) {
     else for (const binding of environment.agentBindings) {
       if (typeof binding?.agentId !== 'string' || binding.agentId.length === 0 || !isHex(binding?.agentDigest)) blockers.push('environment.agentBindings malformed entry');
     }
-    if (!Array.isArray(environment.workflows) || environment.workflows.length !== 8) blockers.push('environment.workflows must freeze 8 definitions');
+    if (!Array.isArray(environment.workflows) || environment.workflows.length !== 7) blockers.push('environment.workflows must freeze 7 definitions');
     else {
       for (const workflow of environment.workflows) if (typeof workflow?.name !== 'string' || !isHex(workflow?.sha256)) blockers.push('environment.workflows malformed entry');
       const sorted = [...environment.workflows].sort((left, right) => String(left?.name).localeCompare(String(right?.name)));
@@ -162,7 +168,7 @@ function validatePhase(manifest, manifestPath, requestedPhase, blockers, depth) 
           if (priorResult !== undefined) blockers.push(`T19 priorReport: ${priorResult}`);
         }
         if (Array.isArray(auth?.models)) for (const model of report.models ?? []) if (!auth.models.includes(model)) blockers.push(`T19 used unauthorized model: ${String(model)}`);
-        const requiredScenarios = ['chat-zh', 'chat-en', 'custom-dynamic-selection', 'feature-simple', 'feature-complex', 'bug-fix', 'writing', 'investigation', 'review'];
+        const requiredScenarios = ['native-zh', 'native-en', 'custom-managed-selection', 'feature-simple', 'feature-complex', 'bug-fix', 'writing', 'investigation', 'review'];
         for (const scenario of requiredScenarios) if (!Array.isArray(report.cases) || !report.cases.some((entry) => entry.name === scenario && entry.passed === true)) blockers.push(`T19 missing passed scenario: ${scenario}`);
       } catch (error) { blockers.push(`T19 evidence invalid: ${error.message}`); }
     }

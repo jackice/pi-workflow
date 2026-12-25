@@ -59,11 +59,11 @@ test('[T03] managed workflow.select starts a run immediately without waiting for
     assert.match(text, /"action":"started"/u);
     const payload = JSON.parse(text);
     assert.equal(payload.workflowId, 'writing');
-    assert.equal(payload.cursor.stageId, 'draft');
+    assert.equal(payload.cursor.stageId, 'research');
     const state = JSON.parse(readFileSync(path.join(host.agentDir, 'workflows', 'v3', 'runs', payload.runId, 'state.json'), 'utf8')).state;
     assert.equal(state.workflowId, 'writing');
     assert.ok(state.status === 'running' || state.status === 'ready');
-    assert.equal(state.cursor.stageId, 'draft');
+    assert.equal(state.cursor.stageId, 'research');
   } finally { rmSync(projectRoot, { recursive: true, force: true }); }
 });
 

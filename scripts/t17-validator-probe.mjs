@@ -15,7 +15,7 @@ const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest(
 const sha256Text = (value) => createHash('sha256').update(value).digest('hex');
 const hex = (char) => char.repeat(64);
 const writeJson = (file, value) => writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
-const requiredScenarios = ['chat-zh', 'chat-en', 'custom-dynamic-selection', 'feature-simple', 'feature-complex', 'bug-fix', 'writing', 'investigation', 'review'];
+const requiredScenarios = ['native-zh', 'native-en', 'custom-managed-selection', 'feature-simple', 'feature-complex', 'bug-fix', 'writing', 'investigation', 'review'];
 
 try {
   writeFileSync(path.join(root, 'bundle.js'), '// candidate bundle\n');
@@ -33,8 +33,21 @@ try {
   writeJson(path.join(root, 'T18.json'), { ok: true, allPassed: true, package: { configDigest: undefined, installedFiles: undefined }, roleBindings: [{ agentId: 'reviewer', agentDigest: hex('2'), present: true }] });
   writeJson(path.join(root, 'T19.json'), { providerMode: 'real', authorized: true, allPassed: true, models: ['model-a'], environment: { workflowBundleSha256: bundleSha }, cases: requiredScenarios.map((name) => ({ name, passed: true })) });
   writeJson(path.join(root, 'T20-review.json'), { verdict: 'READY', p0: 0, p1: 0 });
-  const baseEvidence = Object.entries(baseFiles).map(([id, file]) => ({ id, path: file, sha256: sha256(path.join(root, file)), result: 'PASS' }));
-  const workflowsFixture = Array.from({ length: 8 }, (_, index) => ({ name: `w${index}.yaml`, sha256: hex('3') })).sort((left, right) => left.name.localeCompare(right.name));
+  for (const id of [
+    ...Array.from({ length: 19 }, (_, index) => `Q${String(index + 1).padStart(2, '0')}`),
+    ...Array.from({ length: 10 }, (_, index) => `N${String(index + 1).padStart(2, '0')}`),
+    'Q20',
+  ]) {
+    writeFileSync(path.join(root, `${id}.txt`), `PASS ${id}\n`);
+  }
+  const baseEvidence = [
+    ...Object.entries(baseFiles).map(([id, file]) => ({ id, path: file, sha256: sha256(path.join(root, file)), result: 'PASS' })),
+    ...[
+      ...Array.from({ length: 19 }, (_, index) => `Q${String(index + 1).padStart(2, '0')}`),
+      ...Array.from({ length: 10 }, (_, index) => `N${String(index + 1).padStart(2, '0')}`),
+    ].map((id) => ({ id, path: `${id}.txt`, sha256: sha256(path.join(root, `${id}.txt`)), result: 'PASS' })),
+  ];
+  const workflowsFixture = Array.from({ length: 7 }, (_, index) => ({ name: `w${index}.yaml`, sha256: hex('3') })).sort((left, right) => left.name.localeCompare(right.name));
   const configDigest = sha256Text(workflowsFixture.map((workflow) => `${workflow.name}:${workflow.sha256}`).join('\n'));
   writeJson(path.join(root, 'T18.json'), { ok: true, allPassed: true, package: { configDigest, installedFiles: workflowsFixture.map((workflow) => ({ path: `workflows/${workflow.name}`, installedSha256: workflow.sha256 })) }, roleBindings: [{ agentId: 'reviewer', agentDigest: hex('2'), present: true }] });
   const base = {
@@ -60,6 +73,7 @@ try {
   };
   const evidence = [
     ...baseEvidence,
+    { id: 'Q20', path: 'Q20.txt', sha256: sha256(path.join(root, 'Q20.txt')), result: 'PASS' },
     { id: 'T17', path: 'T17.json', sha256: sha256(path.join(root, 'T17.json')), result: 'PASS' },
     { id: 'T18', path: 'T18.json', sha256: sha256(path.join(root, 'T18.json')), result: 'PASS' },
     { id: 'T19', path: 'T19.json', sha256: sha256(path.join(root, 'T19.json')), result: 'PASS' },

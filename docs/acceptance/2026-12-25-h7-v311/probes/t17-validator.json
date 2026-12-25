@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "testId": "T17",
+  "generatedAt": "2026-12-25T09:42:33.551Z",
+  "sourceCommit": "2e2a5bd84608ac055c169020d1350a3fa71f8c03",
+  "ok": true,
+  "allPassed": true,
+  "cases": [
+    {
+      "name": "positive-preflight",
+      "phase": "preflight",
+      "expectedOk": true,
+      "passed": true,
+      "exitCode": 0,
+      "blockers": []
+    },
+    {
+      "name": "positive-candidate",
+      "phase": "candidate",
+      "expectedOk": true,
+      "passed": true,
+      "exitCode": 0,
+      "blockers": []
+    },
+    {
+      "name": "positive-production",
+      "phase": "production",
+      "expectedOk": true,
+      "passed": true,
+      "exitCode": 0,
+      "blockers": []
+    },
+    {
+      "name": "preflight-missing-id",
+      "phase": "preflight",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "missing required evidence id T16"
+      ]
+    },
+    {
+      "name": "preflight-hash-mismatch",
+      "phase": "preflight",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "T01 hash mismatch: d4e29c874444664fba149699dcbf07de2cb74745df92debd01d869d0c52c9c71"
+      ]
+    },
+    {
+      "name": "preflight-not-run-cannot-pass",
+      "phase": "preflight",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "T16 is NOT_RUN"
+      ]
+    },
+    {
+      "name": "preflight-pack-hash-mismatch",
+      "phase": "preflight",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "pack.bundle: hash mismatch for bundle.js: 21b9ee85223c4189bc072fff0800df326dc1f778e7a6f2bd2b7d32a4c3128574"
+      ]
+    },
+    {
+      "name": "candidate-unauthorized",
+      "phase": "candidate",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "candidate requires real model authorization evidence"
+      ]
+    },
+    {
+      "name": "candidate-no-review",
+      "phase": "candidate",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "candidate requires independent READY review with P0/P1=0"
+      ]
+    },
+    {
+      "name": "candidate-production-dependency",
+      "phase": "candidate",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "candidate must not depend on production evidence"
+      ]
+    },
+    {
+      "name": "candidate-self-aggregate",
+      "phase": "candidate",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "candidate must not depend on its own aggregate"
+      ]
+    },
+    {
+      "name": "candidate-faux-t19",
+      "phase": "candidate",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "T19 evidence must be authorized real-model PASS",
+        "T19 environment workflowBundleSha256 must match manifest.pack.bundle.sha256"
+      ]
+    },
+    {
+      "name": "candidate-missing-preflight",
+      "phase": "candidate",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "candidate requires preflight manifest reference"
+      ]
+    },
+    {
+      "name": "candidate-preflight-hash-mismatch",
+      "phase": "candidate",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "candidate preflight manifest hash mismatch"
+      ]
+    },
+    {
+      "name": "candidate-unauthorized-model",
+      "phase": "candidate",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "T19 environment workflowBundleSha256 must match manifest.pack.bundle.sha256",
+        "T19 used unauthorized model: model-b"
+      ]
+    },
+    {
+      "name": "production-unauthorized",
+      "phase": "production",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "production requires explicit authorization"
+      ]
+    },
+    {
+      "name": "production-missing-install-hash",
+      "phase": "production",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "production loadedPackageSha256 invalid",
+        "production loadedPackageSha256 must equal candidate bundle sha256"
+      ]
+    },
+    {
+      "name": "production-no-candidate",
+      "phase": "production",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "production requires candidate ok=true"
+      ]
+    },
+    {
+      "name": "production-no-rollback",
+      "phase": "production",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "production requires verified rollback evidence"
+      ]
+    },
+    {
+      "name": "preflight-config-digest-mismatch",
+      "phase": "preflight",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "environment.configDigest mismatch: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "environment.configDigest mismatch with T18 package.configDigest"
+      ]
+    },
+    {
+      "name": "candidate-role-digest-mismatch",
+      "phase": "candidate",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "environment.agentBindings mismatch with T18 roleBindings"
+      ]
+    },
+    {
+      "name": "candidate-review-artifact-not-ready",
+      "phase": "candidate",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "independentReview artifact content is not READY with P0/P1=0"
+      ]
+    },
+    {
+      "name": "candidate-t19-environment-mismatch",
+      "phase": "candidate",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "T19 environment workflowBundleSha256 must match manifest.pack.bundle.sha256"
+      ]
+    },
+    {
+      "name": "production-candidate-manifest-hash-mismatch",
+      "phase": "production",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "production candidate manifest hash mismatch"
+      ]
+    },
+    {
+      "name": "preflight-skipped-evidence-as-pass",
+      "phase": "preflight",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "T14-LONG skipped evidence cannot count as PASS"
+      ]
+    },
+    {
+      "name": "production-package-hash-mismatch",
+      "phase": "production",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "production installedPackageSha256 must equal candidate pack tarball sha256",
+        "production loadedPackageSha256 must equal candidate bundle sha256"
+      ]
+    },
+    {
+      "name": "production-config-mismatch",
+      "phase": "production",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "production configDigest must equal candidate configDigest"
+      ]
+    },
+    {
+      "name": "preflight-forged-workflow-digests",
+      "phase": "preflight",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "environment.configDigest mismatch with T18 package.configDigest",
+        "environment.workflows mismatch with T18 installed workflow hashes"
+      ]
+    }
+  ]
+}
