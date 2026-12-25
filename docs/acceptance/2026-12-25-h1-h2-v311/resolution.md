@@ -1,6 +1,7 @@
 # H1/H2 首轮独立审查处置
 
 首轮 reviewer（H1H2Reviewer）：**H1 Exit NO / H2 Exit NO**；2 P1、6 P2。
+- 修复提交：pi-workflow `fa029ed`；pi-subagents `7c0440f`；证据提交 `6390815` / `5a16cb6`。
 
 ## P1 处置
 

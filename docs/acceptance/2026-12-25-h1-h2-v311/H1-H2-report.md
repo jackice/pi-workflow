@@ -11,8 +11,8 @@
 
 ## 提交与环境
 
-- pi-workflow HEAD：H1 修复提交待记录（基于 `28dac7d`）
-- pi-subagents HEAD：H2 修复提交待记录（基于 `f73726b`）
+- pi-workflow HEAD：`6390815`（H1 修复 `fa029ed`，基于 `28dac7d`）
+- pi-subagents HEAD：`5a16cb6`（H2 修复 `7c0440f`，基于 `f73726b`）
 - pi-workflow bundle SHA-256：`5ea1110721d73cddfb9b5ddaa0b061f555584253041b0d1627e6b8f317e5b1d7`
 - 测试用 Pi：`/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/index.js`
 

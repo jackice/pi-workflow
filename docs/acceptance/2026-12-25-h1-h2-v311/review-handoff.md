@@ -39,7 +39,7 @@
 - 刻意不做：不新增第二套 Skill Registry；不开放无隔离 bash；不测算真实付费模型；不暴露 optional 诊断到 facade binding（记录为 residual）。
 
 **首轮审查处置**
-- `resolution.md`：P1/P2 修复、证据与 residual（待填最终修复提交）
+- `resolution.md`：P1/P2 修复、证据与 residual（pi-workflow `fa029ed` / pi-subagents `7c0440f`）
 
 **验证证据**
 - H1 probe: `node docs/acceptance/2026-12-25-h1-h2-v311/probes/h1-native-skill.mjs docs/acceptance/2026-12-25-h1-h2-v311/probes/h1-native-skill.json`
