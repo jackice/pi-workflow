@@ -30,6 +30,30 @@ const git = (cwd, ...argv) => execFileSync('git', ['-C', cwd, ...argv], { encodi
 const failures = [];
 let totalAssistantMessages = 0;
 
+function preserveFailureScene(scenario, project, agentDir, meta) {
+  const stamp = new Date().toISOString().replace(/[:.]/gu, '-');
+  const root = path.join(repo, 'docs', 'acceptance', '2026-12-24-r6', 'probes', 'failures', `${scenario.name}-${stamp}`);
+  mkdirSync(root, { recursive: true });
+  cpSync(agentDir, path.join(root, 'agentDir'), { recursive: true, dereference: false });
+  cpSync(project, path.join(root, 'project'), { recursive: true, dereference: false });
+  const runsRoot = path.join(agentDir, 'workflows', 'v3', 'runs');
+  const runs = [];
+  if (existsSync(runsRoot)) {
+    for (const id of readdirSync(runsRoot)) {
+      const stateFile = path.join(runsRoot, id, 'state.json');
+      if (!existsSync(stateFile)) continue;
+      try { runs.push({ id, state: JSON.parse(readFileSync(stateFile, 'utf8')).state }); } catch { /* preserve raw files even if state is mid-write */ }
+    }
+  }
+  writeFileSync(path.join(root, 'failure-meta.json'), JSON.stringify({
+    savedAt: new Date().toISOString(), scenario: scenario.name, model, ...meta,
+    originalProject: project, originalAgentDir: agentDir,
+    note: 'project/ and agentDir/ are full copies; worktree .git files may point to original temp paths',
+    runs,
+  }, null, 2));
+  return path.relative(repo, root);
+}
+
 function countAssistantMessages(agentDir) {
   let count = 0;
   const walk = (dir) => {
@@ -268,6 +292,10 @@ async function runScenario(scenario) {
   const rpc = new Rpc(child, logFile);
   await sleep(1200);
   const started = Date.now();
+  let resultForFailure;
+  let errorForFailure;
+  let scenarioPassed = false;
+  let scenarioAssistantMessages = 0;
   try {
     if (scenario.workflow !== undefined) await rpc.prompt(`/workflow use ${scenario.workflow}`, 60000, false);
     if (!scenario.direct) {
@@ -355,16 +383,35 @@ async function runScenario(scenario) {
       notifications: driverState.notifications ?? [],
       stderrTail: rpc.stderr.slice(-1000),
     };
+    resultForFailure = result;
+    scenarioPassed = passed;
+    scenarioAssistantMessages = assistantMessages;
     return result;
   } catch (error) {
+    errorForFailure = error;
     try {
       const counted = countAssistantMessages(agentDir);
+      scenarioAssistantMessages = counted;
       if (error instanceof Error) error.assistantMessages = counted;
     } catch { /* best effort count for failed case */ }
     throw error;
   } finally {
     try { child.stdin.end(); } catch { /* ignore */ }
     await new Promise((resolve) => { const timer = setTimeout(() => { child.kill('SIGKILL'); resolve(); }, 1500); child.on('close', () => { clearTimeout(timer); resolve(); }); });
+    if (!scenarioPassed) {
+      try {
+        const saved = preserveFailureScene(scenario, project, agentDir, {
+          passed: scenarioPassed,
+          assistantMessages: scenarioAssistantMessages,
+          error: errorForFailure instanceof Error ? errorForFailure.message : undefined,
+        });
+        if (resultForFailure !== undefined) resultForFailure.failureScene = saved;
+        if (errorForFailure instanceof Error) errorForFailure.failureScene = saved;
+        console.error(`preserved failure scene: ${saved}`);
+      } catch (preserveError) {
+        console.error(`failure scene preservation failed: ${preserveError instanceof Error ? preserveError.message : String(preserveError)}`);
+      }
+    }
     rmSync(project, { recursive: true, force: true });
     rmSync(agentDir, { recursive: true, force: true });
   }
