@@ -11,6 +11,7 @@ import { compileVariant, type ManagedDefinition, type Risk } from './schema.ts';
 import { projectRun, renderProjectionLines } from './projection.ts';
 
 const READ_ONLY_TOOLS = new Set(['read', 'grep', 'find', 'glob', 'ls', 'web_search']);
+const RESEARCH_TOOLS = new Set(['surf_read', 'surf_oracle_status', 'surf_oracle_result', 'surf_oracle_ask']);
 const WORKFLOW_TOOLS = new Set(['workflow']);
 const SIDE_EFFECT_TOOLS = new Set(['write', 'edit', 'hashline', 'apply_edit', 'bash', 'powershell', 'task', 'debug', 'subagent', 'subagent_task', 'sdd_run']);
 
@@ -497,6 +498,15 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     const name = String(event?.toolName ?? '');
     if (WORKFLOW_TOOLS.has(name) || READ_ONLY_TOOLS.has(name)) return undefined;
     if (batchHasSelect) return { block: true, reason: `v3 workflow guard: same-batch workflow select barrier blocks ${name}` };
+    if (RESEARCH_TOOLS.has(name)) {
+      if (name === 'surf_oracle_ask') {
+        const input = event?.input;
+        if (input !== null && typeof input === 'object' && ('file' in input || (input as Record<string, unknown>).github === true)) {
+          return { block: true, reason: 'v3 workflow guard: surf_oracle_ask local file/github access is not allowed in research mode' };
+        }
+      }
+      return undefined;
+    }
     if (canWriteInline() && (name === 'write' || name === 'edit' || name === 'hashline' || name === 'apply_edit' || name === 'bash')) return undefined;
     if (SIDE_EFFECT_TOOLS.has(name) || !READ_ONLY_TOOLS.has(name)) {
       return { block: true, reason: `v3 workflow guard: tool ${name} is not allowed in idle/Direct state` };

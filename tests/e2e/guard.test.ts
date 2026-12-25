@@ -29,6 +29,29 @@ test('[T04] Direct/idle guard blocks side effects, off restores native, custom m
   assert.ok(host.toolCall('write').block === true);
 });
 
+test('[T04] verified Surf research tools are allowed while browser actions and local file oracle access remain blocked', async () => {
+  const host = makeTestHost();
+  host.start(true);
+  host.input('rpc');
+  assert.ok(String(host.before().systemPrompt).includes('直接回答用户'));
+  assert.equal(host.toolCall('surf_read'), undefined);
+  assert.equal(host.toolCall('surf_oracle_status'), undefined);
+  assert.equal(host.toolCall('surf_oracle_result'), undefined);
+  assert.equal(host.toolCall('surf_oracle_ask'), undefined);
+  assert.equal(host.handlers.get('tool_call')?.({ toolName: 'surf_oracle_ask', input: { prompt: 'research pi.dev/roam' } }, host.ctx), undefined);
+  for (const call of [
+    { toolName: 'surf_oracle_ask', input: { prompt: 'x', file: 'README.md' } },
+    { toolName: 'surf_oracle_ask', input: { prompt: 'x', github: true } },
+    { toolName: 'surf_tool', input: { tool: 'go', args: { url: 'https://example.com' } } },
+    { toolName: 'surf_click' },
+    { toolName: 'surf_type', input: { text: 'x' } },
+    { toolName: 'surf_screenshot' },
+  ]) {
+    const result = host.handlers.get('tool_call')?.(call, host.ctx) as { block?: boolean; reason?: string } | undefined;
+    assert.equal(result?.block, true, `expected ${call.toolName} to be blocked`);
+  }
+});
+
 test('[T04] Plan command goal path is explicitly unavailable without starting a run', async () => {
   const host = makeTestHost();
   host.start(true);
