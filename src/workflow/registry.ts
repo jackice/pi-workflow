@@ -5,6 +5,12 @@ import type { WorkflowDefinition } from './schema.ts';
 
 export type WorkflowSource = 'bundled' | 'global' | 'project';
 export type SelectionPolicy = { readonly kind: 'auto' } | { readonly kind: 'pinned'; readonly workflowId: string } | { readonly kind: 'explicit'; readonly workflowId: string };
+export interface SelectedWorkflow {
+  readonly kind: 'direct' | 'managed';
+  readonly definition: WorkflowDefinition;
+  readonly source: 'auto' | 'pinned' | 'explicit';
+  readonly loaded: LoadedDefinition;
+}
 
 export interface RegistrySnapshot {
   readonly revision: number;
@@ -15,7 +21,7 @@ export interface RegistrySnapshot {
   readonly blockedIds: ReadonlySet<string>;
   get(id: string): LoadedDefinition | undefined;
   catalog(): readonly { id: string; name: string; description: string; execution: 'direct' | 'managed'; access: 'read-only' | 'write' }[];
-  select(input: { selection?: SelectionPolicy; proposal?: { workflowId: string; goal?: string }; defaultDirectId?: string; requestId?: string }): { kind: 'direct' | 'managed'; definition: WorkflowDefinition; source: 'auto' | 'pinned' | 'explicit'; loaded: LoadedDefinition };
+  select(input: { selection?: SelectionPolicy; proposal?: { workflowId: string; goal?: string }; defaultDirectId?: string; requestId?: string }): SelectedWorkflow;
 }
 
 export interface RegistryLayer { readonly source: WorkflowSource; readonly directory: string; readonly readOnly?: boolean }

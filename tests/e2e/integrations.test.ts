@@ -31,6 +31,58 @@ function gitInit(project: string): void {
   git('add', '.'); git('commit', '-q', '-m', 'fixture');
 }
 
+test('[T03] managed workflow.select starts a run immediately without waiting for next user request', async () => {
+  const projectRoot = mkdtempSync(path.join(tmpdir(), 'r8-select-managed-'));
+  const project = path.join(projectRoot, 'project');
+  mkdirSync(project, { recursive: true });
+  gitInit(project);
+  const host = makeTestHost({
+    noUI: true,
+    settings: { preauthorizedScopes: [{ root: project, allowedPaths: ['README.md'], maxRisk: 'complex' }] },
+  });
+  try {
+    writeFileSync(path.join(host.agentDir, 'workflows', 'checks.json'), JSON.stringify({
+      unit: {
+        id: 'unit', argv: ['node', '-e', 'process.exit(0)'], cwd: '.', timeoutMs: 1000,
+        expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green',
+        dispatchInputs: ['README.md'], regression: { id: 'readme-doc', expectedFailure: 'README missing content', testInputs: ['README.md'] },
+      },
+    }, null, 2));
+    host.start(true, project);
+    host.input('rpc', '写一篇文章到 README.md');
+    const direct = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    assert.match(String(direct.systemPrompt), /Workflow: chat \(auto\)/u);
+    const selected = await host.tool({ action: 'select', workflowId: 'writing', goal: '写一篇文章到 README.md', target: project }, host.ctx);
+    assert.equal(selected.isError ?? false, false);
+    const text = String(selected.content?.[0]?.text ?? '');
+    assert.match(text, /"action":"started"/u);
+    const payload = JSON.parse(text);
+    assert.equal(payload.workflowId, 'writing');
+    assert.equal(payload.cursor.stageId, 'draft');
+    const state = JSON.parse(readFileSync(path.join(host.agentDir, 'workflows', 'v3', 'runs', payload.runId, 'state.json'), 'utf8')).state;
+    assert.equal(state.workflowId, 'writing');
+    assert.ok(state.status === 'running' || state.status === 'ready');
+    assert.equal(state.cursor.stageId, 'draft');
+  } finally { rmSync(projectRoot, { recursive: true, force: true }); }
+});
+
+test('[T03] managed workflow.select without preauthorized scope fails explicitly and creates no run', async () => {
+  const projectRoot = mkdtempSync(path.join(tmpdir(), 'r8-select-unauthorized-'));
+  const project = path.join(projectRoot, 'project');
+  mkdirSync(project, { recursive: true });
+  gitInit(project);
+  const host = makeTestHost({ noUI: true });
+  try {
+    host.start(true, project);
+    host.input('rpc', '写一篇文章');
+    await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    const selected = await host.tool({ action: 'select', workflowId: 'writing', goal: '写一篇文章' }, host.ctx);
+    assert.equal(selected.isError, true);
+    assert.match(String(selected.content?.[0]?.text ?? ''), /scope authorization/iu);
+    assert.equal(existsSync(path.join(host.agentDir, 'workflows', 'v3', 'runs')), false);
+  } finally { rmSync(projectRoot, { recursive: true, force: true }); }
+});
+
 test('[T13] approval without UI never auto-approves and requires explicit command', async () => {
   const projectRoot = mkdtempSync(path.join(tmpdir(), 'r5-integration-'));
   const project = path.join(projectRoot, 'project');
