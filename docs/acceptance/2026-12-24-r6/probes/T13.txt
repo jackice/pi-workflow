@@ -1,11 +1,13 @@
-✔ [T13] approval without UI never auto-approves and requires explicit command (128.406833ms)
-✔ [T13] reload restores active run from durable journal and continues same cursor without new run (129.631209ms)
-✔ [T13] missing optional runtime/gate capabilities do not fabricate approvals or duplicate workflow tools (68.943209ms)
-ℹ tests 3
+✔ [T13] approval without UI never auto-approves and requires explicit command (133.836375ms)
+✔ [T13] reload restores active run from durable journal and continues same cursor without new run (114.411584ms)
+✔ [T03/V10] active managed run continues after single-use explicit selection is consumed (54.351417ms)
+✔ [T03/V10] active run consumes single-use use instead of leaking after completion (103.538875ms)
+✔ [T13] missing optional runtime/gate capabilities do not fabricate approvals or duplicate workflow tools (76.581916ms)
+ℹ tests 5
 ℹ suites 0
-ℹ pass 3
+ℹ pass 5
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 392.104375
+ℹ duration_ms 548.854667

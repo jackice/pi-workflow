@@ -2,11 +2,11 @@
   "version": 1,
   "phase": "candidate",
   "stage": "R6",
-  "generatedAt": "2026-12-24T09:36:16.412Z",
+  "generatedAt": "2026-12-25T01:09:10.720Z",
   "source": {
-    "commit": "0ce85a9186504d7c0e394ed110714d4d31c7a4b9",
+    "commit": "47b660ab4d81f5e75d603d5e43703f580e27d9bc",
     "branch": "v3-refactor",
-    "piWorkflowCommit": "0ce85a9186504d7c0e394ed110714d4d31c7a4b9",
+    "piWorkflowCommit": "47b660ab4d81f5e75d603d5e43703f580e27d9bc",
     "dependencies": [
       {
         "name": "pi-subagents",
@@ -27,7 +27,7 @@
     "platform": "darwin",
     "arch": "arm64",
     "packageJsonSha256": "c3f8c193ccb8eff1acbc53914e4388f09f70f67198cc3f3ae6be726605a5c32a",
-    "bundleSha256": "d9ca49924f5686d814a4e35eb330fb2fc5f76002b5a638b030d901b0e0f483bf",
+    "bundleSha256": "fa8bc87ff2c71089ce4cb14c6a74d7f14f769c3ed95872619f8e458acf66ea38",
     "configDigest": "e782ac18f971a860c12ba91df9ec0f9d60ef7a5e9956178b19a2284bde9e2da0",
     "workflows": [
       {
@@ -123,11 +123,11 @@
   "pack": {
     "bundle": {
       "path": "candidate/bundle-index.js",
-      "sha256": "d9ca49924f5686d814a4e35eb330fb2fc5f76002b5a638b030d901b0e0f483bf"
+      "sha256": "fa8bc87ff2c71089ce4cb14c6a74d7f14f769c3ed95872619f8e458acf66ea38"
     },
     "tarball": {
       "path": "candidate/jackice-pi-workflow-3.0.0.tgz",
-      "sha256": "b9c8beeb0d799258ee98ea3dcabcf6dc44f6f58661dd14be1ec67590621ff2ab"
+      "sha256": "6fd8a70184fe4248e2869a20cbe8e2db7364817840b2e19c4a0304c1b04a0120"
     },
     "packageJsonSha256": "c3f8c193ccb8eff1acbc53914e4388f09f70f67198cc3f3ae6be726605a5c32a"
   },
@@ -147,13 +147,13 @@
     {
       "id": "T03",
       "path": "probes/T03.txt",
-      "sha256": "b76906e9a9fcc16be791049bcb4e7876bac4a75d07176acf88619bbb98cdbf60",
+      "sha256": "90114ad995645b72878c2e276a3e26162b4204751b3112fa216d7652afddf5df",
       "result": "PASS"
     },
     {
       "id": "T04",
       "path": "probes/T04.txt",
-      "sha256": "b57eba1db8d05efb77474314ec2982eb27e3d3dc4e39f14e80d7910d4c6d43e3",
+      "sha256": "44a1d8f1825a2f79e8dcb4551574b0cd2bd1eebf1752a65b38f9ce513a1bc7f9",
       "result": "PASS"
     },
     {
@@ -207,7 +207,7 @@
     {
       "id": "T13",
       "path": "probes/T13.txt",
-      "sha256": "e15cec1fb4404d5d12b0fd9c84903b5e175ca91b886263baaeadd0ca5a419a32",
+      "sha256": "88a0c4a2ffe340180046dd92043c71f5b53984d7e4ad4108ed3480cf043f0e22",
       "result": "PASS"
     },
     {
@@ -249,19 +249,19 @@
     {
       "id": "T17",
       "path": "probes/t17-validator.json",
-      "sha256": "f647e1b4d93af98a9932a42fa9bd6e09c34de831f2093d9b207ab30b1ce09b5a",
+      "sha256": "9a2d77844a788b060fde1288148ab00568a6290df903888d2e34156a99b9695b",
       "result": "PASS"
     },
     {
       "id": "T18",
       "path": "probes/t18-install-drill.json",
-      "sha256": "a4f7f94ab6d6fa4f27e231c02ad8e23a6e58fad648a305a651656d333d8787f4",
+      "sha256": "f7d0838f3bab7f8f48741cee6625b519f01056bd2e4a69af8cfd53f3dea1ca2c",
       "result": "PASS"
     },
     {
       "id": "PREFLIGHT-NPM-TEST",
       "path": "probes/npm-test.txt",
-      "sha256": "9a68d985206ae1bcaee2d445ad200fa6359a58da24876471fb97335143214c1d",
+      "sha256": "cf4d5dbed1b780a27d924a076279332ade1ea0d5c86b34e4b99e214f638062f6",
       "result": "PASS"
     },
     {
@@ -279,34 +279,34 @@
     {
       "id": "PREFLIGHT-PACKED",
       "path": "probes/packed-check.json",
-      "sha256": "1ec00f2a1706e2291a84eff7f4f5bb84715732f854d3b049ed82073c9468455e",
+      "sha256": "8d5b2d6daacdca462dce7480561e872888eea1938cdd6d29f7f0d53065d17c76",
       "result": "PASS"
     },
     {
       "id": "T19",
       "path": "probes/t19-real-model.json",
-      "sha256": "a7b542ed78941557db18e22387e5a368be642d06e3d818ab11b2710a7d79279f",
+      "sha256": "e0bd4b393e551c2a0ad139eff8fb9b7ac1ffaf4c6c4c227c0ad748dd0ebd73f7",
       "result": "PASS"
     },
     {
       "id": "T20",
-      "path": "review/r6-review.json",
-      "sha256": "610cb625bfee2ebac29f6119a6e23372d6435c38369f185d5576610569abbd46",
+      "path": "review/r6-review-refresh-2.json",
+      "sha256": "c65c960a53e7051851aef1a4a767ba612200556fddec29f9d627a4d8fb99a1da",
       "result": "PASS"
     }
   ],
   "preflight": {
     "manifest": "preflight.json",
-    "sha256": "cdc3434664d04d4703232b0380881584bdd61ab046790735e152b28b0d007822"
+    "sha256": "6925d97dd499b2e78b79f8d70b261372300c0a59db0de2005249724002b2a471"
   },
   "independentReview": {
     "verdict": "READY",
     "p0": 0,
     "p1": 0,
-    "reviewer": "R6Reviewer",
+    "reviewer": "R6Refresh2Reviewer",
     "reviewArtifact": {
-      "path": "review/r6-review.json",
-      "sha256": "610cb625bfee2ebac29f6119a6e23372d6435c38369f185d5576610569abbd46"
+      "path": "review/r6-review-refresh-2.json",
+      "sha256": "c65c960a53e7051851aef1a4a767ba612200556fddec29f9d627a4d8fb99a1da"
     }
   },
   "realModelAuthorization": {

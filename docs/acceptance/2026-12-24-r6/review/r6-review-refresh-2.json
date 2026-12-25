@@ -1,0 +1,17 @@
+{
+  "verdict": "READY",
+  "p0": 0,
+  "p1": 0,
+  "reviewer": "R6Refresh2Reviewer",
+  "sourceCommit": "47b660ab4d81f5e75d603d5e43703f580e27d9bc",
+  "summary": "Both prior findings are resolved in 47b660ab4d: preserveFailureScene copies only sessions, subagents, workflows, r6-real-events.jsonl and r6-real-driver.json from agentDir, recursively asserts auth.json/models.json/models-store.json are absent, and outer catch propagates error.failureScene into the failed T19 case. Current candidate bindings are consistent: source 47b660ab4d, bundle fa8bc87f..., tarball 6fd8a701... (unchanged; 47b660ab4d only touches scripts/r6-real-model.mjs), T19 evidence matches preflight/candidate hashes, preflight validator ok=true, candidate blocked only by old T20 NOT_READY until this review. Prior verified fixes remain intact (host.ts Plan > activeRun > pendingUse/pin/auto with pendingUse consumption; fresh regressions in npm-test 85/85, T04, T13; fresh T19 feature-complex 56/100 on bundle fa8bc87f).",
+  "findings": [],
+  "nonBlockingNotes": [
+    "parsePlanTasks residual risk remains non-blocking: src/workflow/engine.ts accepts integration-only checkIds tasks, which serialTaskLoop cannot satisfy (CHECK_MISSING:red -> repair/block). Pre-existing engine validation gap; corrected fixture avoids it (t2 checkIds ['task2','integration']). Recommend rejecting plan tasks without at least one red-green checkId in a future product change.",
+    "T16 clean clone (commit bd7d6a9) and T14 UI/perf/long evidence predate the host.ts/harness commits; fresh npm-test 85/85, typecheck, build, packed-check, T03/T04/T13, T17/T18 and T19 cover the product delta; 47b660ab4d changes only scripts/r6-real-model.mjs. Rerun clean clone before R7 production if feasible.",
+    "Cumulative post-fix T19 retry spend 46+67+56=169 exceeds a single nominal 100 authorization when summed, but each invocation was hard-capped at 100 and documented with separate authorization notes; no further real-model calls without new budget authorization.",
+    "preflight.json/candidate.json generatedAt/README metadata may be stale; not validator-checked.",
+    "T19 report environment.piWorkflowCommit remains feb2f71 (runtime commit) while manifest source.commit is 47b660; delta is harness-only and product bundle hash fa8bc87f matches, so evidence binding remains valid.",
+    "Fake-failure verification artifacts: probes/failures directory exists but is empty (no credential files or leftover scene); preserved scene contents match the allowlist and recursive assertion."
+  ]
+}

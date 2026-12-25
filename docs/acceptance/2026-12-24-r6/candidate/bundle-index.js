@@ -3809,12 +3809,27 @@ function createV3WorkflowHost(pi, deps) {
     if (currentRequest === undefined || currentRequest.consumed === true || currentRequest.streaming === true || currentRequest.source !== "interactive" && currentRequest.source !== "rpc")
       return;
     currentRequest.consumed = true;
-    if (pendingUse?.goal !== undefined)
-      pendingGoal = pendingUse.goal;
-    else if (currentRequest.text !== undefined && !currentRequest.text.startsWith("/"))
-      pendingGoal = currentRequest.text;
     const base = typeof event?.systemPrompt === "string" ? event.systemPrompt : "";
     try {
+      if (executionConstraint === "plan") {
+        pendingUse = undefined;
+        return { systemPrompt: `${base}
+
+## Workflow Plan (read-only)
+Only read-only inspection is allowed; writes and side effects are blocked.` };
+      }
+      if (activeRun !== undefined && activeRun.status !== "completed" && activeRun.status !== "cancelled" && activeRun.status !== "blocked") {
+        pendingUse = undefined;
+        return { systemPrompt: `${base}
+
+## Workflow: ${activeRun.workflowId} (active)
+run=${activeRun.id} stage=${activeRun.cursor.stageId} step=${activeRun.cursor.step}
+${stagePrompt ?? ""}` };
+      }
+      if (pendingUse?.goal !== undefined)
+        pendingGoal = pendingUse.goal;
+      else if (currentRequest.text !== undefined && !currentRequest.text.startsWith("/"))
+        pendingGoal = currentRequest.text;
       const chosen = activeSelection();
       if (chosen.definition.execution === "direct") {
         const catalog = snapshot.catalog().map((entry) => `${entry.id}:${entry.execution}:${entry.access}:${entry.name}:${entry.description}`).join(", ").slice(0, 2000);
@@ -3824,12 +3839,6 @@ function createV3WorkflowHost(pi, deps) {
 ${chosen.definition.instructions}
 
 Available workflows: ${catalog}` };
-      }
-      if (executionConstraint === "plan") {
-        return { systemPrompt: `${base}
-
-## Workflow Plan (read-only)
-Only read-only inspection is allowed; writes and side effects are blocked.` };
       }
       const goal = pendingGoal ?? String(event.prompt ?? "workflow goal");
       pendingGoal = undefined;

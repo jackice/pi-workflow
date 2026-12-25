@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "verdict": "NOT_READY",
+  "p0": 0,
+  "p1": 1,
+  "reviewer": "R6RefreshReviewer",
+  "sourceCommit": "f03fbdfbe505ddcb766160fe5ee90ac476236688",
+  "summary": "Fix verified: host.ts applies Plan first, then nonterminal activeRun continuation before pendingUse/pin/auto; regression reproduces old failure and passes. Rebuilt bindings verified. NOT_READY: affected T19 feature-complex not rerun on candidate bundle 2d60..., and pendingUse is not consumed when Plan/activeRun wins (P2).",
+  "findings": [
+    {
+      "severity": "P1",
+      "title": "Rerun affected T19 feature-complex on candidate bundle",
+      "evidence": "feature-complex merged from a09c9b9362/bundle d9ca...; 14/18 providerRequests were Direct chat continuation; fix changes those turns.",
+      "requiredFix": "Rerun T19 feature-complex on candidate bundle 2d60... with user-authorized real-model budget; regenerate T19 and refresh T19 hash/validators; do not count old case as PASS."
+    },
+    {
+      "severity": "P2",
+      "title": "Consume single-use pendingUse when Plan or activeRun takes priority",
+      "evidence": "src/workflow/host.ts:370-378 early returns happen before pendingUse consumption in activeSelection(); use during Plan/activeRun persists to later request.",
+      "requiredFix": "Consume or explicitly clear pendingUse (and goal) on every accepted real user request before Plan/activeRun early returns; add regressions for Plan and active-run cases; keep pin/auto behavior."
+    }
+  ],
+  "nonBlockingNotes": [
+    "Replace stale old READY review binding after re-review; do not mark candidate ok=true with old review once verdict is NOT_READY.",
+    "T19 direct and unaffected stage-only cases may remain dependency-bound after feature-complex rerun.",
+    "T16 clean clone and T14 UI/perf/long predate f03fbdfbe5; impact rationale supports non-blocking note; rerun clean clone before production if feasible.",
+    "candidate.json/preflight.json generatedAt timestamps are stale metadata.",
+    "validate.mjs does not check per-case provenance; T17 does not directly exercise priorReport branch."
+  ]
+}
