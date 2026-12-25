@@ -1,0 +1,68 @@
+{
+  "runId": "39346635-f25f-40f5-8f0e-3ea20b0fdbc0",
+  "before": {
+    "status": "cancelled",
+    "revision": 7,
+    "stateHash": "c5a8ea47fc506504d64d43c4087018beee3abba188e562a2be4a92ed28c474c9"
+  },
+  "after": {
+    "status": "cancelled",
+    "revision": 7,
+    "stateHash": "c5a8ea47fc506504d64d43c4087018beee3abba188e562a2be4a92ed28c474c9",
+    "lockExists": false
+  },
+  "recovery": {
+    "status": "clean",
+    "reasons": [],
+    "lock": {
+      "status": "clean",
+      "reasons": []
+    },
+    "journal": {
+      "status": "clean",
+      "reasons": [],
+      "receipt": {
+        "version": 1,
+        "journalDigest": "0d34b312667838ae6511e599658ea9804bed238796e2b2d1953966b7145c66a5",
+        "recoveredAt": 1798109867179,
+        "runId": "39346635-f25f-40f5-8f0e-3ea20b0fdbc0",
+        "kind": "clean",
+        "lastSeq": 7,
+        "checkpointSeq": 7,
+        "reasons": []
+      },
+      "run": {
+        "version": 1,
+        "id": "39346635-f25f-40f5-8f0e-3ea20b0fdbc0",
+        "sessionId": "01a2a58b-9682-7373-8a60-a1ba5bbd1cb3",
+        "revision": 7,
+        "status": "cancelled",
+        "mode": "plan",
+        "risk": "standard",
+        "playbookId": "investigation-standard",
+        "playbookDigest": "7714cf02699df5e0388056a01f44744a4bc0024b9cfbb0eb5f4d340aeb116f53",
+        "goal": "我想基于这个项目写一篇微信公众号文章， 请从我的读者的角度分析并规划编写文章，需要润色",
+        "cursor": {
+          "stageId": "synthesize",
+          "step": "enter",
+          "round": 0
+        },
+        "tasks": [],
+        "approvals": [],
+        "evidenceIds": [],
+        "intents": [],
+        "receipts": [],
+        "maxAgentAttempts": 64,
+        "budget": {
+          "admitted": 0,
+          "reserved": 0
+        },
+        "blockReason": "G5:blocked:DELIVERABLE_NOT_REVIEWED;repair:round-2"
+      }
+    }
+  },
+  "recoveryFiles": [
+    "recovery.json",
+    "recovery-workflow.json"
+  ]
+}

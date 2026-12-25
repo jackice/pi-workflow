@@ -1,0 +1,59 @@
+{
+  "generatedAt": "2026-12-24T11:03:26.144Z",
+  "attempt": 2,
+  "authorizedBy": "user 2026-12-24 R7 default plan approval",
+  "backupDir": "/Users/jackice/.pi/agent/backups/r7-pre-v3-20261224",
+  "settingsShaBefore": "bb70d589f38556aa25e381f52d587219ab2f85995e13cd4613a90a976c2a3d72",
+  "settingsShaAfter": "6fc8378d9470cc392aaa9fdcc82278659cb2cfc82d9bab4637aba06ccb150445",
+  "before": {
+    "workflow": {
+      "version": "0.2.0",
+      "bundleSha": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d"
+    },
+    "subagents": {
+      "version": "0.3.15",
+      "bundleSha": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18"
+    }
+  },
+  "after": {
+    "workflow": {
+      "version": "3.0.0",
+      "bundleSha": "d9ca49924f5686d814a4e35eb330fb2fc5f76002b5a638b030d901b0e0f483bf"
+    },
+    "subagents": {
+      "version": "0.3.15",
+      "bundleSha": "c880f52f97dafb2bffcc8a096de7f6e04fbcd008e59b37bcfc35ad2e6e4c6a07"
+    },
+    "gate": {
+      "indexSha": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+    },
+    "todo": {
+      "indexSha": "227b1cb85c14159018e037da876bd285b8e6aea60211ad1fb2ad221d4a18b832"
+    }
+  },
+  "expected": {
+    "workflow": {
+      "name": "@jackice/pi-workflow",
+      "version": "3.0.0",
+      "tarballSha": "b9c8beeb0d799258ee98ea3dcabcf6dc44f6f58661dd14be1ec67590621ff2ab",
+      "bundle": "bundle/index.js",
+      "bundleSha": "d9ca49924f5686d814a4e35eb330fb2fc5f76002b5a638b030d901b0e0f483bf"
+    },
+    "subagents": {
+      "name": "@jackice/pi-subagents",
+      "version": "0.3.15",
+      "tarballSha": "76918e2534f26e1748ba5a516b051da9dcf0667c4231d20181f93e0039adb21e",
+      "bundle": "bundle/index.js",
+      "bundleSha": "c880f52f97dafb2bffcc8a096de7f6e04fbcd008e59b37bcfc35ad2e6e4c6a07"
+    }
+  },
+  "checks": {
+    "settingsUpdated": true,
+    "workflowVersion": true,
+    "workflowBundle": true,
+    "subagentsBundle": true,
+    "gateUnchanged": true,
+    "todoUnchanged": true
+  },
+  "allPassed": true
+}

@@ -1,0 +1,48 @@
+{
+  "backup": "/Users/jackice/.pi/agent/backups/r7-pre-v3-20261224",
+  "manifestSha256": "60652541c31aa304914b126dd3864d98d20abb092f788598ce38d2c5372601ba",
+  "fileCount": 4198,
+  "copied": [
+    "settings.json",
+    "auth.json",
+    "models.json",
+    "models-store.json",
+    "npm/package.json",
+    "npm/package-lock.json",
+    "npm/node_modules/.package-lock.json",
+    "workflows",
+    "subagents",
+    "agents",
+    "skills",
+    "sessions",
+    "extensions",
+    "npm/node_modules/@jackice/pi-workflow",
+    "npm/node_modules/@jackice/pi-subagents",
+    "npm/node_modules/@jackice/pi-approval-gate",
+    "npm/node_modules/@jackice/pi-session-todo"
+  ],
+  "settingsSha256": "bb70d589f38556aa25e381f52d587219ab2f85995e13cd4613a90a976c2a3d72",
+  "packages": {
+    "workflow": {
+      "version": "0.2.0",
+      "bundleSha256": "ee5f44c779192199152fe207df16d35dbcaad821e480bb7861af85d45d60e06d"
+    },
+    "subagents": {
+      "version": "0.3.15",
+      "bundleSha256": "40eb5ef546362572b142c1557adfe324902d097f990e73a1201b2a37de148c18"
+    },
+    "gate": {
+      "version": "0.2.3",
+      "indexSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+    },
+    "todo": {
+      "version": "0.1.4",
+      "indexSha256": "227b1cb85c14159018e037da876bd285b8e6aea60211ad1fb2ad221d4a18b832"
+    }
+  },
+  "commits": {
+    "pi-workflow": "9277c4a13fbdee9f21e00abc81eeb8c0f3bf512e",
+    "pi-subagents": "cfe387674145e2aa672d41c00363796e35475a12",
+    "pi-approval-gate": "bb4af819f42e4bc11cdc6d7687595b90a377e900"
+  }
+}
