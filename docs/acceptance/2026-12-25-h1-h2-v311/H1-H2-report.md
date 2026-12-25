@@ -12,7 +12,7 @@
 ## 提交与环境
 
 - pi-workflow HEAD：`9f0a3ba`（H1 修复 `fa029ed`，基于 `28dac7d`）
-- pi-subagents HEAD：`5a16cb6` 之后追加 H2 修复提交（resume/follow_up 父权限修复）
+- pi-subagents HEAD：`50887cf`（resume/follow_up 父权限修复，基于 `5a16cb6`）
 - pi-workflow bundle SHA-256：`5ea1110721d73cddfb9b5ddaa0b061f555584253041b0d1627e6b8f317e5b1d7`
 - 测试用 Pi：`/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/index.js`
 
