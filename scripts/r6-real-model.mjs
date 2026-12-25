@@ -34,8 +34,23 @@ function preserveFailureScene(scenario, project, agentDir, meta) {
   const stamp = new Date().toISOString().replace(/[:.]/gu, '-');
   const root = path.join(repo, 'docs', 'acceptance', '2026-12-24-r6', 'probes', 'failures', `${scenario.name}-${stamp}`);
   mkdirSync(root, { recursive: true });
-  cpSync(agentDir, path.join(root, 'agentDir'), { recursive: true, dereference: false });
+  const targetAgentDir = path.join(root, 'agentDir');
+  mkdirSync(targetAgentDir, { recursive: true });
+  for (const entry of ['sessions', 'subagents', 'workflows', 'r6-real-events.jsonl', 'r6-real-driver.json']) {
+    const source = path.join(agentDir, entry);
+    if (existsSync(source)) cpSync(source, path.join(targetAgentDir, entry), { recursive: true, dereference: false });
+  }
   cpSync(project, path.join(root, 'project'), { recursive: true, dereference: false });
+  const forbidden = new Set(['auth.json', 'models.json', 'models-store.json']);
+  const assertNoCredentials = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const full = path.join(dir, name);
+      if (forbidden.has(name)) throw new Error(`SENSITIVE_FILE_IN_FAILURE_SCENE:${path.relative(root, full)}`);
+      const info = statSync(full, { throwIfNoEntry: false });
+      if (info !== undefined && info.isDirectory() && !info.isSymbolicLink()) assertNoCredentials(full);
+    }
+  };
+  try { assertNoCredentials(root); } catch (error) { rmSync(root, { recursive: true, force: true }); throw error; }
   const runsRoot = path.join(agentDir, 'workflows', 'v3', 'runs');
   const runs = [];
   if (existsSync(runsRoot)) {
@@ -48,7 +63,7 @@ function preserveFailureScene(scenario, project, agentDir, meta) {
   writeFileSync(path.join(root, 'failure-meta.json'), JSON.stringify({
     savedAt: new Date().toISOString(), scenario: scenario.name, model, ...meta,
     originalProject: project, originalAgentDir: agentDir,
-    note: 'project/ and agentDir/ are full copies; worktree .git files may point to original temp paths',
+    note: 'agentDir contains only sessions/subagents/workflows/driver logs (credentials excluded); worktree .git files may point to original temp paths',
     runs,
   }, null, 2));
   return path.relative(repo, root);
@@ -464,8 +479,13 @@ for (const scenario of scenarios) {
     console.log(`${scenario.name}: ${result.passed ? 'PASS' : 'FAIL'} ${JSON.stringify(result.checks)}`);
   } catch (error) {
     const counted = error instanceof Error && typeof error.assistantMessages === 'number' ? error.assistantMessages : 0;
+    const failureScene = error instanceof Error && typeof error.failureScene === 'string' ? error.failureScene : undefined;
     totalAssistantMessages += counted;
-    const failed = { name: scenario.name, passed: false, error: error instanceof Error ? error.message : String(error), checks: {}, ...(counted === 0 ? {} : { assistantMessages: counted }) };
+    const failed = {
+      name: scenario.name, passed: false, error: error instanceof Error ? error.message : String(error), checks: {},
+      ...(counted === 0 ? {} : { assistantMessages: counted }),
+      ...(failureScene === undefined ? {} : { failureScene }),
+    };
     cases.push(failed);
     console.log(`${scenario.name}: FAIL ${failed.error}`);
   }
