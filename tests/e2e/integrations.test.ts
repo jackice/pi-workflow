@@ -140,16 +140,16 @@ test('[T13] reload restores active run from durable journal and continues same c
     assert.equal(payload.action, 'awaiting-approval');
 
     // Simulate extension reload / compaction: new host instance over same agentDir.
-    const second = makeTestHost({ noUI: true, settings: { preauthorizedScopes: [{ root: project, allowedPaths: ['README.md'], maxRisk: 'complex' }] }, workflows, deps: { agentDir: first.agentDir } });
+    const second = makeTestHost({ settings: { preauthorizedScopes: [{ root: project, allowedPaths: ['README.md'], maxRisk: 'complex' }] }, workflows, deps: { agentDir: first.agentDir } });
     second.start(true, project);
     const status = await second.tool({ action: 'status' }, second.ctx);
     assert.equal(JSON.parse(status.content[0].text).mode, 'native');
-    const recovered = await second.tool({ action: 'recover' }, second.ctx);
-    const recoveredPayload = JSON.parse(recovered.content[0].text);
-    assert.equal(recoveredPayload.runId, runId);
-    assert.equal(recoveredPayload.action, 'awaiting-submit');
-    assert.equal(recoveredPayload.cursor.stageId, 'approve-report');
-    assert.equal(recoveredPayload.cursor.step, 'await-approval');
+    await second.command('recover', runId);
+    const recoveredNotice = second.notifications.find((message) => message.includes(`recovered run=${runId}`));
+    assert.ok(recoveredNotice);
+    assert.match(recoveredNotice, /action=awaiting-submit/u);
+    assert.match(recoveredNotice, /stage=approve-report/u);
+    assert.match(recoveredNotice, /step=await-approval/u);
     const approve = await second.command('approve', 'approve-report');
     void approve;
     const finalState = JSON.parse(readFileSync(path.join(first.agentDir, 'workflows', 'v3', 'runs', runId, 'state.json'), 'utf8')).state;

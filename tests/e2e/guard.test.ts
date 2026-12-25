@@ -90,19 +90,72 @@ test('[T04] Plan prompt consumes single-use workflow use instead of leaking to n
   assert.equal(host.before({ messageType: 'user', systemPrompt: 'BASE' }), undefined);
 });
 
-test('[T04] same-batch workflow select barrier blocks both sibling orders in Auto', async () => {
-  for (const calls of [
-    [{ name: 'workflow', arguments: { action: 'select', workflowId: 'feature' } }, { name: 'write' }],
-    [{ name: 'write' }, { name: 'workflow', arguments: { action: 'select', workflowId: 'feature' } }],
-  ]) {
-    const host = makeTestHost();
-    host.start(true);
-    await host.command('auto', '');
-    host.input('rpc');
-    await host.before({ messageType: 'user', systemPrompt: 'BASE' });
-    host.messageEnd(calls);
-    const blocked = host.toolCall('write');
-    assert.equal(blocked.block, true);
-    assert.match(blocked.reason, /same-batch workflow select barrier/u);
+test('[T04/N03] same-batch workflow select barrier blocks task/bash/debug/write in both sibling orders', async () => {
+  for (const toolName of ['write', 'edit', 'bash', 'task', 'debug', 'unknown_side_effect']) {
+    for (const calls of [
+      [{ name: 'workflow', arguments: { action: 'select', workflowId: 'feature' } }, { name: toolName }],
+      [{ name: toolName }, { name: 'workflow', arguments: { action: 'select', workflowId: 'feature' } }],
+    ]) {
+      const host = makeTestHost();
+      host.start(true);
+      await host.command('auto', '');
+      host.input('rpc');
+      await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+      host.messageEnd(calls);
+      const blocked = host.toolCall(toolName);
+      assert.equal(blocked.block, true, `expected ${toolName} to be blocked`);
+      assert.match(blocked.reason, /same-batch workflow select barrier/u);
+    }
   }
+});
+
+
+test('[H3/N01/N09] workflow tool is defaultInactive in Native and toggles without overwriting other extensions', async () => {
+  const host = makeTestHost({ settings: { mode: 'native' } });
+  assert.equal(host.toolDefaultInactive(), true);
+  host.start(true);
+  assert.equal(host.activeTools().includes('workflow'), false);
+  await host.command('auto', '');
+  assert.equal(host.activeTools().includes('workflow'), true);
+  // Another extension changes active tools while Auto is active.
+  await host.pi.setActiveTools?.([...host.activeTools(), 'other_extension_tool']);
+  await host.command('off', '');
+  assert.equal(host.activeTools().includes('workflow'), false);
+  assert.equal(host.activeTools().includes('other_extension_tool'), true);
+  await host.command('on', '');
+  assert.equal(host.activeTools().includes('workflow'), true);
+  assert.equal(host.activeTools().includes('other_extension_tool'), true);
+});
+
+test('[H3/Q06/Q10] Auto can explicitly fall back to Native for one request; same-batch write remains blocked', async () => {
+  const host = makeTestHost({ settings: { mode: 'auto' } });
+  host.start(true);
+  host.input('rpc', 'ordinary question');
+  await host.before();
+  assert.equal(host.toolCall('write').block, true);
+  host.messageEnd([{ name: 'workflow', arguments: { action: 'select', workflowId: 'native' } }, { name: 'write' }]);
+  assert.equal(host.toolCall('write').block, true);
+  host.messageEnd([]);
+  const selected = await host.tool({ action: 'select', workflowId: 'native' });
+  assert.equal(selected.isError ?? false, false);
+  assert.match(selected.content[0].text, /"action":"native"/u);
+  assert.equal(host.toolCall('write'), undefined);
+  host.input('rpc', 'next task needs routing');
+  assert.match(String((await host.before()).systemPrompt), /Workflow Auto routing/u);
+  assert.equal(host.toolCall('write').block, true);
+});
+
+test('[H3/N10] Pinned mismatch is blocked before write with no run or silent switch', async () => {
+  const host = makeTestHost();
+  host.start(true);
+  await host.command('pin', 'feature');
+  host.input('rpc', '写一篇文章介绍旅行');
+  const mismatch = await host.before();
+  assert.match(String(mismatch.systemPrompt), /Workflow pinned mismatch/u);
+  assert.match(String(mismatch.systemPrompt), /workflow pin/u);
+  assert.equal(host.toolCall('write').block, true);
+  await host.command('pin', 'investigation');
+  host.input('rpc', 'implement new feature');
+  const readOnlyMismatch = await host.before();
+  assert.match(String(readOnlyMismatch.systemPrompt), /pinned read-only workflow does not match code change intent/u);
 });

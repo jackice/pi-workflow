@@ -13,6 +13,8 @@ export interface TestHost {
   command(name: string, args: string): Promise<void>;
   tool(params: Record<string, unknown>, ctx?: V3HostContext): Promise<any>;
   start(trusted?: boolean, cwd?: string): void;
+  activeTools(): string[];
+  toolDefaultInactive(): boolean | undefined;
   input(source: string, text?: string, streamingBehavior?: 'steer' | 'followUp', sameLeaf?: boolean, leaf?: string, requestId?: string): void;
   messageEnd(calls: Array<{ name: string; arguments?: Record<string, unknown> }>): void;
   before(event?: any, ctx?: V3HostContext): any;
@@ -35,11 +37,15 @@ export function makeTestHost(options: { settings?: Record<string, unknown>; work
   const handlers = new Map<string, (event: any, ctx: V3HostContext) => unknown>();
   let commandHandler: ((args: string, ctx: V3HostContext) => Promise<void>) | undefined;
   let toolHandler: ((id: string, params: Record<string, unknown>, signal: unknown, onUpdate: unknown, ctx: V3HostContext) => Promise<any>) | undefined;
+  let toolDefaultInactive: boolean | undefined;
+  let activeToolNames = ['read', 'grep', 'write', 'edit', 'bash', 'task', 'debug'];
   const notifications: string[] = [];
   const pi: V3HostPi = {
     on(event, handler) { handlers.set(event, handler); return () => undefined; },
     registerCommand(_name, opts) { commandHandler = opts.handler as (args: string, ctx: V3HostContext) => Promise<void>; },
-    registerTool(tool) { toolHandler = tool.execute as (id: string, params: Record<string, unknown>, signal: unknown, onUpdate: unknown, ctx: V3HostContext) => Promise<any>; },
+    registerTool(tool) { toolHandler = tool.execute as (id: string, params: Record<string, unknown>, signal: unknown, onUpdate: unknown, ctx: V3HostContext) => Promise<any>; toolDefaultInactive = tool.defaultInactive; },
+    getActiveTools() { return [...activeToolNames]; },
+    setActiveTools(names: string[]) { activeToolNames = [...names]; },
   };
   const ctx: V3HostContext = {
     get cwd() { return cwd; },
@@ -50,6 +56,8 @@ export function makeTestHost(options: { settings?: Record<string, unknown>; work
   createV3WorkflowHost(pi, { agentDir, ...options.deps });
   return {
     agentDir, project, pi, ctx, handlers, notifications,
+    activeTools() { return [...activeToolNames]; },
+    toolDefaultInactive() { return toolDefaultInactive; },
     async command(name, args) { if (commandHandler === undefined) throw new Error('no command'); await commandHandler(`${name} ${args}`.trim(), ctx); },
     async tool(params, context = ctx) { if (toolHandler === undefined) throw new Error('no tool'); return toolHandler('call', params, undefined, undefined, context); },
     start(trust = false, newCwd = project) { trusted = trust; cwd = newCwd; handlers.get('session_start')?.({}, ctx); },

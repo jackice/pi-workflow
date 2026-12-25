@@ -45,6 +45,11 @@ test('[T03/N03] Native default, Auto selection, Pinned binding, one-shot use and
   const selected = await host.tool({ action: 'select', workflowId: 'investigation', goal: 'investigate facts' });
   assert.equal(selected.isError ?? false, false);
   assert.match(selected.content[0].text, /"action":"started"/u);
+  const modelCancel = await host.tool({ action: 'cancel', goal: 'model_exit' });
+  assert.equal(modelCancel.isError, true);
+  assert.match(modelCancel.content[0].text, /user-only/u);
+  const modelRecover = await host.tool({ action: 'recover' });
+  assert.equal(modelRecover.isError, true);
   await host.command('cancel', 'finish test');
 
   await host.command('pin', 'investigation');
@@ -152,4 +157,19 @@ test('[T03/N04/V05] bad managed config leaves Native untouched and Auto never si
   const selected = await host.tool({ action: 'select', workflowId: 'bad', goal: 'bad workflow' });
   assert.equal(selected.isError, true);
   assert.match(selected.content[0].text, /unknown or unavailable/u);
+});
+
+
+test('[T03/Q08] G0 falls back to ctx.ui.confirm when select is unavailable', async () => {
+  const host = makeTestHost({ settings: { mode: 'auto' } });
+  gitInit(host.project);
+  let prompt = '';
+  host.ctx.ui = { notify() {}, setStatus() {}, async confirm(title, message) { prompt = `${title} ${message}`; return true; } };
+  host.start(true);
+  host.input('rpc', 'write article');
+  await host.before();
+  const selected = await host.tool({ action: 'select', workflowId: 'investigation', goal: 'write article' });
+  assert.equal(selected.isError ?? false, false);
+  assert.match(prompt, /G0 approval required/u);
+  assert.match(prompt, /Approve this workflow scope/u);
 });
