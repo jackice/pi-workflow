@@ -1,0 +1,25 @@
+{
+  "verdict": "READY",
+  "p0": 0,
+  "p1": 0,
+  "reviewer": "R7ExitReReviewer",
+  "sourceCommit": "5fc3d19a7c7a96cbc9a5dab491019ecfbab19e3c",
+  "summary": "The P2 hash-cycle fix is substantively correct: production.json sha256 641574fdb0675f50a159621b8dc54d744d19bea0fef74b53804668ccf66868bf matches README line 18, evidence is 36 entries with R7_README removed and R7_HANDOFF retained (handoff contains no production hash), all 36 evidence hashes verify, and the uncoupled README→production reference is consistent. Candidate/preflight/production validators all return ok=true with empty blockers (evidence 27/26/36); HEAD and origin/v3-refactor are 5fc3d19a7c with a clean worktree, PID 6648 is absent, runs retain only completed 3319efd7 with the five failed runs archived, and prior P0/P1 closures remain intact. One residual P2 remains in the newly added README line 43 reference to a missing exit-review-final.json and its stale P2/source values.",
+  "findings": [
+    {
+      "severity": "P2",
+      "title": "Commit exit-review-final.json referenced by README",
+      "evidence": "docs/acceptance/2026-12-24-r7/README.md line 43 now asserts 'Post-remediation re-review: READY (P0=0, P1=0, P2=1 docs metadata follow-up) — review/exit-review-final.json, reviewer R7ExitReReviewer, source c592c239...', but docs/acceptance/2026-12-24-r7/review contains only exit-review.json (git ls-files lists only exit-review.json); 5fc3d19a7c changed the line from 'when available' to a concrete artifact reference without committing the artifact. The cited P2=1 and source c592c239 also predate this P2 fix, whose current review is P2=0 at source 5fc3d19a7c.",
+      "requiredFix": "Commit docs/acceptance/2026-12-24-r7/review/exit-review-final.json containing the updated final review JSON (READY, P0=0, P1=0, current findings, sourceCommit 5fc3d19a7c7a96cbc9a5dab491019ecfbab19e3c), update README line 43 to reference it with the finalized P2/source values, and push origin/v3-refactor (README is no longer hash-bound, so production.json need not change)."
+    }
+  ],
+  "nonBlockingNotes": [
+    "Production.json hash-cycle change is consistent: README cites production.json sha256 641574fd... and 36 evidence entries; production.json contains no R7_README entry (only R7_HANDOFF plus the required T01-T20 and other R7 evidence), so no reciprocal hash loop exists.",
+    "T17 production validator probe is stamped generatedAt 2026-12-25T01:42:45.182Z / sourceCommit 594c2da (predating c592c23 and this fix); validator code is unchanged, its 28/28 negative cases remain valid, and an independent production validator run at 5fc3d19a7c returned ok=true, blockers=[], evidenceChecked=36, validatedAt 2026-12-25T02:17:45.636Z.",
+    "candidate-packages.json records the piSubagents tarball path docs/acceptance/2026-12-24-r7/staging/jackice-pi-subagents-0.3.15.tgz; the local copy matches sha256 76918e25... and 94 files, but it is excluded by the global *.tgz ignore and absent from HEAD/origin, so fresh-clone verification requires the local staging artifact (the JSON record itself is committed and hash-bound).",
+    "production.rollback.evidence still names probes/rollback.json (prior-production rollback); final-candidate proof is in the added finalCandidateEvidence field pointing to ../2026-12-24-r6/probes/t18-install-drill.json (sha256 f7d0838f..., T18 allPassed=true with all rollback checks true), and both hashes verify.",
+    "Added R7_* production evidence entries (quiescence, backup, T17 production, candidate-packages, run-archive, handoff) omit result='PASS'; all hashes verify and scripts/validate.mjs treats missing result as passed, while existing R7_SMOKE/R7_INSTALL/R7_ROLLBACK entries include result PASS.",
+    "R6 non-blocking items remain non-blocking: parsePlanTasks validation gap, older T16 clean-clone and T14 UI/perf/long evidence, disclosed cumulative T19 spend; candidate review r6-review-refresh-2.json remains READY with P0/P1=0 and bundle fa8bc87f unchanged.",
+    "production.json source.commit remains 4860f0e0c9 (R7 smoke-script commit) while final HEAD 5fc3d19a7c is docs/evidence-only; src, package files, workflows and product/bundle hashes are unchanged and equal the candidate hashes."
+  ]
+}

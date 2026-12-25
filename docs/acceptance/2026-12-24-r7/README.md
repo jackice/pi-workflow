@@ -40,4 +40,4 @@ See `review-handoff.md`.
 ## Independent Exit review
 
 - First review (pre-remediation): `NOT_READY` (P0=0, P1=2) — `review/exit-review.json` (historical record).
-- Post-remediation re-review: `READY` (P0=0, P1=0, P2=1 docs metadata follow-up) — `review/exit-review-final.json`, reviewer `R7ExitReReviewer`, source `c592c239295ab7dffb8324597ab371c6d3917673`.
+- Post-remediation re-review: `READY` (P0=0, P1=0; residual docs-artifact P2 addressed by committing this artifact) — `review/exit-review-final.json`, reviewer `R7ExitReReviewer`, source `5fc3d19a7c7a96cbc9a5dab491019ecfbab19e3c`.
