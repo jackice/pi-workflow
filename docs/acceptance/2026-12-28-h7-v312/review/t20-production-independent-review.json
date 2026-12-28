@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "reviewer": "H7ProductionV312Review",
+  "verdict": "READY",
+  "p0": 0,
+  "p1": 0,
+  "p2": 3,
+  "reviewedBaseline": {
+    "candidateSourceCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
+    "workflowBundleSha256": "a9ed8f216edfaab94441b732464f5e5138a78180951e9adad1979a222b1a06",
+    "tarballSha256": "49a0eecd2ef47ebcd3b2ccdce1af90ee51e94d1727e03266ca9c1a93969ae1bc"
+  },
+  "findings": [
+    {
+      "id": "P2-1",
+      "severity": "P2",
+      "title": "生产切换前 live Pi 进程未先停止，quiescence 门禁未在安装前强制",
+      "evidence": "docs/acceptance/2026-12-28-h7-v312/probes/quiescence-v312-before.json 记录 livePiProcesses 74903 pi, 37885 pi；安装后已停止并记录在 quiescence-v312-after.json；实际状态与 settings hash 未损坏，定级 P2。",
+      "disposition": "切换脚本已补充 livePiProcesses 与活动 owner/workspace/gate lease 的 fail-closed 门禁；历史 production 证据保留安装前真实状态。"
+    },
+    {
+      "id": "P2-2",
+      "severity": "P2",
+      "title": "生产 npm package.json/package-lock 仍为 3.1.1 registry 状态",
+      "evidence": "production-switch-v312.json 记录 packageJsonLockNote；当前 Pi 按 settings exact 3.1.2 与已安装 3.1.2 package 加载正常，发布前禁止 npm install/pi install/pi update --extensions。",
+      "disposition": "等待 3.1.2 npm 发布后同步 lock 并重装验证。"
+    },
+    {
+      "id": "P2-3",
+      "severity": "P2",
+      "title": "production 证据与脚本尚未提交/归档",
+      "evidence": "production.json、probes/production-*、scripts/r7-v312-production-*.mjs 复审时为未跟踪文件。",
+      "disposition": "随本次提交归档 production 证据、复审产物与脚本。"
+    }
+  ],
+  "verified": [
+    "production validator ok=true, evidenceChecked=95, requiredIds=50, blockers=[]",
+    "installed package 26/26 files match frozen tarball; actual bundle sha256 a9ed8f21",
+    "production smoke allPassed=true; Task and Workflow smoke passed; activeOwners/activeWorkspaces/activeGate=0",
+    "backup manifest verified 3997/3997 files; rollback T18 drill allPassed=true with rollback checks all true",
+    "quiescence after switch livePiProcesses=[]; active owners/workspaces/gate none; read-only writing run preserved unchanged",
+    "authorization strings and evidence timeline consistent"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-28T09:18:29.986Z",
+  "authorizedBy": "user 2026-12-28: 按冻结的 3.1.2 tarball 执行生产安装、smoke 和回滚演练，生成 production 证据后再复审",
+  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+  "production": "/Users/jackice/.pi/agent",
+  "installedVersion": "3.1.2",
+  "packageHashes": {
+    "workflowBundle": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
+    "subagentsBundle": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+    "gate": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+  },
+  "workflowBefore": [
+    "15803572-85f0-4593-bb32-3b1b0b071190",
+    "1dc6217a-3578-4739-9319-af1c07b386ca",
+    "1fdad798-7489-4fe9-ae71-8cd61b3c83e7",
+    "24c33365-5cfd-4a6d-85e5-2c1522869f97",
+    "27eea873-78b4-44bc-b4de-4d750080b5af"
+  ],
+  "task": {
+    "promptSuccess": true,
+    "started": true,
+    "ended": true,
+    "error": false,
+    "matched": true,
+    "resultExcerpt": "{\"type\":\"tool_execution_end\",\"toolCallId\":\"call_00_ezdja7l21pfvdrvbwqjityui\",\"toolName\":\"task\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"delegationId\\\": \\\"865d393b-937b-51a5-8733-8cd520769d7f\\\",\\n  \\\"goal\\\": \\\"production smoke\\\",\\n  \\\"mode\\\": \\\"foreground\\\",\\n  \\\"items\\\": [\\n    {\\n      \\\"index\\\": 0,\\n      \\\"agentId\\\": \\\"reviewer\\\",\\n      \\\"ref\\\": {\\n        \\\"runId\\\": \\\"468342be-36f5-5f94-b52b-0f373ce9cc7d\\\",\\n        \\\"attemptId\\\": \\\"4bcd6e4a-1af5-5dc1-92ca-c98dd9875c91\\\"\\n      },\\n      \\\"outcome\\\": {\\n        \\\"kind\\\": \\\"terminal\\\",\\n        \\\"result\\\": {\\n          \\\"runId\\\": \\\"468342be-36f5-5f94-b52b-0f373ce9cc7d\\\",\\n          \\\"attemptId\\\": \\\"4bcd6e4a-1af5-5dc1-92ca-c98dd9875c91\\\",\\n          \\\"agentId\\\": \\\"reviewer\\\",\\n          \\\"task\\\": \\\"Reply exactly R7_TASK_OK and nothing else.\\\",\\n          \\\"mode\\\": \\\"foreground\\\",\\n          \\\"state\\\": \\\"succeeded\\\",\\n          \\\"cwd\\\": \\\"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r7-smoke-project-ljdAfq\\\",\\n          \\\"tools\\\": [\\n            \\\"read\\\",\\n            \\\"grep\\\",\\n            \\\"find\\\",\\n            \\\"ls\\\"\\n          ],\\n          \\\"queuedAt\\\": 1798449521771,\\n          \\\"sessionId\\\": \\\"01a2bbf1-b6fc-758e-bf09-559c3e9cde74\\\",\\n          \\\"branchId\\\": \\\"45158292\\\",\\n          \\\"agentDigest\\\": \\\"1af3e6b02d08744f52ae097ae3fbefdb76cf467e29d673bb259586c223c8e2ac\\\",\\n          \\\"genericSchema\\\": true,\\n          \\\"usage\\\": {\\n            \\\"completeness\\\": \\\"complete\\\",\\n            \\\"modelRequests\\\": 1,\\n            \\\"input\\\": 1132,\\n            \\\"output\\\": 126\\n          },\\n          \\\"cleanup\\\": \\\"confirmed\\\",\\n          \\\"revision\\\": 18,\\n          \\\"reservation\\\": {\\n            \\\"slot\\\": 0,\\n            \\\"token\\\": \\\"acb35108-67f2-4db3-afea-d9024b39186a\\\"\\n          },\\n          \\\"startedAt\\\": 1798449521853,\\n          \\\"observation\\\": {\\n            \\\"sessionPath\\\": \\\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r7-smoke-agent-0H1yzU/subagents/sessions/20",
+    "activeOwners": 0,
+    "activeWorkspaces": 0,
+    "childRuns": [
+      {
+        "agentId": "reviewer",
+        "state": "succeeded",
+        "agentDigest": "1af3e6b02d08744f52ae097ae3fbefdb76cf467e29d673bb259586c223c8e2ac"
+      }
+    ],
+    "stderrTail": ""
+  },
+  "workflow": {
+    "project": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r7-smoke-project-XkcT2l",
+    "runId": "c21cb1b7-fe61-4ef2-99ab-83412a2f2bac",
+    "status": "completed",
+    "cursor": {
+      "stageId": "done",
+      "step": "complete",
+      "round": 0,
+      "taskIndex": 0
+    },
+    "artifacts": [
+      "report"
+    ],
+    "invalidInspectRejected": true,
+    "newRun": true,
+    "notifications": [
+      "approval gate is not active: could not verify the registered bash source; bash is blocked",
+      "unavailable: no-such-workflow",
+      "next request will use investigation (single-use)",
+      "risk selection: simple"
+    ],
+    "stderrTail": ""
+  },
+  "productionState": {
+    "activeOwners": 0,
+    "activeWorkspaces": 0,
+    "activeGate": 0
+  },
+  "checks": {
+    "taskSmokePassed": true,
+    "workflowSmokePassed": true,
+    "invalidInspectRejected": true,
+    "ownershipClosed": true,
+    "versionMatches": true,
+    "packageHashesMatch": true
+  },
+  "allPassed": true
+}

@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-28T09:17:18.098Z",
+  "attempt": 1,
+  "authorizedBy": "user 2026-12-28: 按冻结的 3.1.2 tarball 执行生产安装、smoke 和回滚演练，生成 production 证据后再复审",
+  "backupDir": "/Users/jackice/.pi/agent/backups/r7-pre-v312-20261228-171716",
+  "backupManifestSha256": "9ac93be51698f9ececefbaac1b4cb41d8bfb6c8e41b7d940d9a58adfb9cd957d",
+  "settingsShaBefore": "9694892b69993ec4ac72929f93a3ccf1761eb52c4187615b437367d84aa9d36e",
+  "settingsShaAfter": "74897f3e19ab9775ec7ab9b7608b7c9c309017cb24b509292ff87fb5262de7ba",
+  "before": {
+    "workflow": {
+      "installed": true,
+      "version": "3.1.1",
+      "bundleSha256": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497"
+    },
+    "subagents": {
+      "version": "0.3.17",
+      "bundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a"
+    },
+    "gate": {
+      "indexSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+    },
+    "todo": {
+      "indexSha256": "227b1cb85c14159018e037da876bd285b8e6aea60211ad1fb2ad221d4a18b832"
+    }
+  },
+  "after": {
+    "workflow": {
+      "version": "3.1.2",
+      "bundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
+      "packageJsonSha256": "d739383ff0ea89b18cb28d41b2707edf7e51b4a7f95df6e35ebc1322b86ad71f"
+    },
+    "subagents": {
+      "version": "0.3.17",
+      "bundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a"
+    },
+    "gate": {
+      "indexSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+    },
+    "todo": {
+      "indexSha256": "227b1cb85c14159018e037da876bd285b8e6aea60211ad1fb2ad221d4a18b832"
+    }
+  },
+  "expected": {
+    "workflow": {
+      "name": "@jackice/pi-workflow",
+      "version": "3.1.2",
+      "tarballSha256": "49a0eecd2ef47ebcd3b2ccdce1af90ee51e94d1727e03266ca9c1a93969ae1bc",
+      "bundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06"
+    },
+    "subagents": {
+      "name": "@jackice/pi-subagents",
+      "version": "0.3.17",
+      "bundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a"
+    }
+  },
+  "settingsPackages": [
+    "npm:@jackice/pi-subagents@0.3.17",
+    "npm:@jackice/pi-workflow@3.1.2"
+  ],
+  "installMethod": {
+    "kind": "frozen-tarball",
+    "tarball": "docs/acceptance/2026-12-28-h7-v312/preflight/pack/jackice-pi-workflow-3.1.2.tgz",
+    "tarballSha256": "49a0eecd2ef47ebcd3b2ccdce1af90ee51e94d1727e03266ca9c1a93969ae1bc",
+    "target": "/Users/jackice/.pi/agent/npm/node_modules/@jackice/pi-workflow",
+    "packageJsonLockNote": "production npm package.json/package-lock remain prior 3.1.1 registry state until npm publication"
+  },
+  "checks": {
+    "settingsUpdated": true,
+    "workflowVersion": true,
+    "workflowBundle": true,
+    "subagentsBundle": true,
+    "subagentsVersion": true,
+    "gateUnchanged": true,
+    "todoUnchanged": true,
+    "workflowStatePreserved": true,
+    "installedFilesMatchTarball": true
+  },
+  "allPassed": true,
+  "installedFileCount": 26
+}

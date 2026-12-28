@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-28T09:19:58.495Z",
+  "verified": true,
+  "backup": {
+    "path": "../../../../../../../../../.pi/agent/backups/r7-pre-v312-20261228-171716/backup-manifest.json",
+    "sha256": "9ac93be51698f9ececefbaac1b4cb41d8bfb6c8e41b7d940d9a58adfb9cd957d",
+    "fileCount": 3997,
+    "filesVerified": 3997,
+    "oldSettingsWorkflowEntry": "npm:@jackice/pi-workflow@3.1.1",
+    "oldWorkflowPackageVersion": "3.1.1",
+    "oldWorkflowBundleSha256": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497"
+  },
+  "rollbackDrill": {
+    "path": "probes/t18-install-drill.json",
+    "sha256": "27d9af1e42dfd7f130b0e79c55b5f3f126d9fab0ecd2fd89e916359e93a25df0",
+    "allPassed": true,
+    "rollback": {
+      "backupVerified": true,
+      "oldPackageRestored": true,
+      "oldSettingsRestored": true,
+      "legacyStateIntact": true,
+      "newStatePreserved": true,
+      "userCodePreserved": true,
+      "worktreePreserved": true,
+      "oldProductionSmoke": true
+    }
+  },
+  "checks": {
+    "backupIntegrity": true,
+    "backupOldSettingsPresent": true,
+    "backupOldPackagePresent": true,
+    "candidateTarballDrillPassed": true,
+    "allPassed": true
+  },
+  "note": "Final candidate 3.1.2 frozen tarball isolated install+rollback drill T18 all checks passed; production backup verified before install; rollback restores old settings/package while preserving user code and new state."
+}

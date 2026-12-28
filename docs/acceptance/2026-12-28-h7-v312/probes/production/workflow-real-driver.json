@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "calls": [
+    {
+      "toolName": "read",
+      "args": null
+    },
+    {
+      "toolName": "ls",
+      "args": null
+    },
+    {
+      "toolName": "workflow",
+      "args": null
+    }
+  ],
+  "toolResults": [
+    {
+      "toolName": "ls",
+      "isError": false
+    },
+    {
+      "toolName": "read",
+      "isError": false
+    },
+    {
+      "toolName": "workflow",
+      "isError": false
+    }
+  ],
+  "notifications": [],
+  "providerRequests": [
+    {
+      "at": "2026-12-28T09:18:56.200Z",
+      "bytes": 6304,
+      "flags": {
+        "hasWorkflowInstruction": true,
+        "hasCatalog": false,
+        "hasStage": true,
+        "hasChatInstructions": false,
+        "hasCustomTranslate": false,
+        "hasTranslatePrompt": false
+      },
+      "snippet": "## Workflow: investigation (explicit)\\nrun=c21cb1b7-fe61-4ef2-99ab-83412a2f2bac stage=analysis step=enter\\nstage analysis: 调查问题并提供来源. Call workflow tool action=submit with content matching {\\\"body\\\":\\\"string\\\",\\\"coverage\\\":[\\\"string\\\"],\\\"evidenceRefs\\\":[\\\"string\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Investigate README.md and report the fixture content. Call workflow tool action=submit with content {\\\"body\\\":\\\"Production smoke investigation report\\\",\\\"coverage\\\":[\\\"README.md\\\"],"
+    },
+    {
+      "at": "2026-12-28T09:19:00.096Z",
+      "bytes": 7225,
+      "flags": {
+        "hasWorkflowInstruction": true,
+        "hasCatalog": false,
+        "hasStage": true,
+        "hasChatInstructions": false,
+        "hasCustomTranslate": false,
+        "hasTranslatePrompt": false
+      },
+      "snippet": "## Workflow: investigation (explicit)\\nrun=c21cb1b7-fe61-4ef2-99ab-83412a2f2bac stage=analysis step=enter\\nstage analysis: 调查问题并提供来源. Call workflow tool action=submit with content matching {\\\"body\\\":\\\"string\\\",\\\"coverage\\\":[\\\"string\\\"],\\\"evidenceRefs\\\":[\\\"string\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Investigate README.md and report the fixture content. Call workflow tool action=submit with content {\\\"body\\\":\\\"Production smoke investigation report\\\",\\\"coverage\\\":[\\\"README.md\\\"],"
+    },
+    {
+      "at": "2026-12-28T09:19:01.239Z",
+      "bytes": 7318,
+      "flags": {
+        "hasWorkflowInstruction": true,
+        "hasCatalog": false,
+        "hasStage": true,
+        "hasChatInstructions": false,
+        "hasCustomTranslate": false,
+        "hasTranslatePrompt": false
+      },
+      "snippet": "## Workflow: investigation (explicit)\\nrun=c21cb1b7-fe61-4ef2-99ab-83412a2f2bac stage=analysis step=enter\\nstage analysis: 调查问题并提供来源. Call workflow tool action=submit with content matching {\\\"body\\\":\\\"string\\\",\\\"coverage\\\":[\\\"string\\\"],\\\"evidenceRefs\\\":[\\\"string\\\"]}.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Investigate README.md and report the fixture content. Call workflow tool action=submit with content {\\\"body\\\":\\\"Production smoke investigation report\\\",\\\"coverage\\\":[\\\"README.md\\\"],"
+    }
+  ],
+  "agentStarts": [
+    {
+      "type": "agent_end",
+      "messages": 9
+    }
+  ],
+  "startedAt": "2026-12-28T09:18:54.916Z"
+}
