@@ -1,0 +1,841 @@
+{
+  "version": 1,
+  "phase": "production",
+  "generatedAt": "2026-12-28T05:49:45.683Z",
+  "source": {
+    "commit": "f3047bf32c195b5802b3353add372f2d0d97a835",
+    "branch": "main",
+    "piWorkflowCommit": "f3047bf32c195b5802b3353add372f2d0d97a835",
+    "dependencies": [
+      {
+        "name": "pi-subagents",
+        "repo": "../pi-subagents",
+        "commit": "a82b04308d1ac008dbb54776278f61bd5609a7f4",
+        "hash": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a"
+      },
+      {
+        "name": "pi-approval-gate",
+        "repo": "../pi-approval-gate",
+        "commit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
+        "hash": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+      }
+    ]
+  },
+  "environment": {
+    "node": "v25.9.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "packageJsonSha256": "165d2b678c42cce2cb2a1a362232bb06272623ae95b4523314ba782d14073632",
+    "bundleSha256": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497",
+    "configDigest": "f0215b19bfe2e8db5d618d43e4a7c7b606e287c7354682ed0317b3ba12f27d90",
+    "workflows": [
+      {
+        "name": "bug-fix.yaml",
+        "sha256": "585b676a0ac0b7dcef185f48b2593f13e563cccdf866624044f604808f7f1563"
+      },
+      {
+        "name": "feature.yaml",
+        "sha256": "69e7843c659f699d6cef8437f8f3fdc9a85a77405603818030508368c15d2ab6"
+      },
+      {
+        "name": "investigation.yaml",
+        "sha256": "70eea787620805123a5b006ffa91b666c3f7747af630823a83daad73b536a935"
+      },
+      {
+        "name": "performance.yaml",
+        "sha256": "4b7f1bd1e52ed8934f41cd6a5ec4d3c966ecdb4a10d8dd37dc3184aa8b3f5aa0"
+      },
+      {
+        "name": "refactoring.yaml",
+        "sha256": "e89dff0190e43e3918e83b02ba2fe2e0633f78af529e708a113d8722282c2875"
+      },
+      {
+        "name": "review.yaml",
+        "sha256": "d1d180f02446e3bc23ae93f2b094313230de4c130f44c056b1d04d1e25984a47"
+      },
+      {
+        "name": "writing.yaml",
+        "sha256": "1baf6ada1841602955fe45392443fcf9b8c580c87383ce06bb7f74056461c4c7"
+      }
+    ],
+    "agentBindings": [
+      {
+        "agentId": "architect",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "1ed6cf3cbc2e30e923c272688153bbb2c18015f3da428901fcca41f5a3dd81ba"
+      },
+      {
+        "agentId": "design-reviewer",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "7c5596aa610b72d687f480212945de9d5bb374ac92b218eb6f05f0628aabcfd7"
+      },
+      {
+        "agentId": "editorial-reviewer",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "1fc6fe4d18fc6f100451fccc382259584b46c39824f078b0f8f97bb08b31318c"
+      },
+      {
+        "agentId": "evidence-auditor",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "e137409b016e25ee55518f607af858af0d7ecc9c036a468eacef6158708f5074"
+      },
+      {
+        "agentId": "evidence-verifier",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "576f7320bf99957f159c563385b3a9b2e74c5ef5bc23f706792e17f6c0e8779e"
+      },
+      {
+        "agentId": "implementer",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "adc11124013708ff316adfbebb0dd4ec77bae8eb4fec06165155083d4f6b2e8f"
+      },
+      {
+        "agentId": "investigator",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "145398ecf1a5c7f1e50f046c07d80b2ad4c8cdb2a41b815dae6c864ec25a2cfa"
+      },
+      {
+        "agentId": "oracle",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "9cdf8cc00736f1dd06b690a663583c5d79f15e42305d8c2bf942a5367c9b0145"
+      },
+      {
+        "agentId": "planner",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "e9dd5f8b97fd78331eb7a19fa7706e5fae3995108e4bd27b8fa60b67c23acb09"
+      },
+      {
+        "agentId": "reviewer",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "45c5f3ad1d1a0e46e863b643f3678de9c7845d5b28e90110a79f74b814a4159b"
+      },
+      {
+        "agentId": "writer",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "31d34eff093444ce2f0d9f8253d852e31b2696407bfa5f5438b36248c05ec0de"
+      }
+    ]
+  },
+  "candidate": {
+    "ok": true,
+    "manifest": "candidate.json",
+    "manifestSha256": "72b91796b6a3f2723125867338770abfbe1d800421a45bfb3804585360cc5c1c"
+  },
+  "production": {
+    "authorized": true,
+    "by": "user 2026-12-28: 按发布版本 3.1.1 继续，清理残留后重建候选并复审，然后打包发布并接入生产",
+    "installedPackageSha256": "5c18944856e49111635d80bb8d689379281137c3ae2b2be98179f600b888ded0",
+    "loadedPackageSha256": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497",
+    "installedPath": "/Users/jackice/.pi/agent/npm/node_modules/@jackice/pi-workflow",
+    "configDigest": "f0215b19bfe2e8db5d618d43e4a7c7b606e287c7354682ed0317b3ba12f27d90",
+    "smoke": {
+      "passed": true,
+      "ownershipClosed": true,
+      "evidence": "probes/production/production-smoke.json"
+    },
+    "rollback": {
+      "verified": true,
+      "evidence": "probes/rollback-v311.json",
+      "backupEvidence": "probes/backup-v311.json",
+      "candidateDrillEvidence": "probes/t18-install-drill.json"
+    },
+    "packageHashes": {
+      "workflowBundle": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497",
+      "subagentsBundle": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+      "gate": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+    },
+    "productionState": {
+      "activeOwners": 0,
+      "activeWorkspaces": 0,
+      "activeGate": 0
+    },
+    "switch": {
+      "version": 1,
+      "generatedAt": "2026-12-28T05:48:58.296Z",
+      "attempt": 1,
+      "authorizedBy": "user 2026-12-28: 按发布版本 3.1.1 继续，清理残留后重建候选并复审，然后打包发布并接入生产",
+      "backupDir": "/Users/jackice/.pi/agent/backups/r7-pre-v311-20261228-132031",
+      "backupManifestSha256": "6e214746c2def80f6e5d7c33d81b5a72d061684c54ba2e4417faae31daab4bff",
+      "settingsShaBefore": "0f656bb55424da2c0ce6a922ef8e48e6657ba56a9a995473a8d2f61994cd0469",
+      "settingsShaAfter": "0a5cafc4de3486c1436bf4b94da052809c7485ab4b230d7357efa11f96d6c5dd",
+      "before": {
+        "workflow": {
+          "installed": false
+        },
+        "subagents": {
+          "version": "0.3.16",
+          "bundleSha256": "c880f52f97dafb2bffcc8a096de7f6e04fbcd008e59b37bcfc35ad2e6e4c6a07"
+        }
+      },
+      "after": {
+        "workflow": {
+          "version": "3.1.1",
+          "bundleSha256": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497"
+        },
+        "subagents": {
+          "version": "0.3.17",
+          "bundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a"
+        },
+        "gate": {
+          "indexSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+        },
+        "todo": {
+          "indexSha256": "227b1cb85c14159018e037da876bd285b8e6aea60211ad1fb2ad221d4a18b832"
+        }
+      },
+      "expected": {
+        "workflow": {
+          "name": "@jackice/pi-workflow",
+          "version": "3.1.1",
+          "tarballSha256": "5c18944856e49111635d80bb8d689379281137c3ae2b2be98179f600b888ded0",
+          "bundleSha256": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497"
+        },
+        "subagents": {
+          "name": "@jackice/pi-subagents",
+          "version": "0.3.17",
+          "bundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a"
+        }
+      },
+      "settingsPackages": [
+        "npm:@jackice/pi-subagents@0.3.17",
+        "npm:@jackice/pi-workflow@3.1.1"
+      ],
+      "checks": {
+        "settingsUpdated": true,
+        "workflowVersion": true,
+        "workflowBundle": true,
+        "subagentsBundle": true,
+        "subagentsVersion": true,
+        "gateUnchanged": true,
+        "workflowStateArchived": true
+      },
+      "allPassed": true
+    },
+    "backup": {
+      "dir": "/Users/jackice/.pi/agent/backups/r7-pre-v311-20261228-132031",
+      "manifestSha256": "6e214746c2def80f6e5d7c33d81b5a72d061684c54ba2e4417faae31daab4bff",
+      "fileCount": 4779
+    },
+    "quiescence": {
+      "livePiProcesses": 0,
+      "activeOwners": 0,
+      "activeWorkspaces": 0,
+      "activeWorkflowRuns": 0
+    }
+  },
+  "evidence": [
+    {
+      "id": "T01",
+      "path": "preflight/evidence/T01.txt",
+      "sha256": "03f4a22d048a72a89800bb14ad15c56358f886f0bd778eadf6d5b227e03f49f1",
+      "result": "PASS"
+    },
+    {
+      "id": "T02",
+      "path": "preflight/evidence/T02.txt",
+      "sha256": "49d75e531ee0db8b73d717e3e4adcc32b29315de0668f3d639e6c6e32a6e3161",
+      "result": "PASS"
+    },
+    {
+      "id": "T03",
+      "path": "preflight/evidence/T03.txt",
+      "sha256": "0bfc264380de7fd8a248ad644ffe4727e999c10caab844e66fedadf53c9d2248",
+      "result": "PASS"
+    },
+    {
+      "id": "T04",
+      "path": "preflight/evidence/T04.txt",
+      "sha256": "172a0eb183742166b4336a74a90745e3d55af00bbe76de7d6b4bf017c086b7ce",
+      "result": "PASS"
+    },
+    {
+      "id": "T05",
+      "path": "preflight/evidence/T05.txt",
+      "sha256": "3fbf27313169994ee3a9f5e24b6189030a0dc5c0606299559a108b31358ae863",
+      "result": "PASS"
+    },
+    {
+      "id": "T06",
+      "path": "preflight/evidence/T06.txt",
+      "sha256": "ef04043d3145eecb9c0ddd4d277362cab5af0aa5538775db2b472d456367370a",
+      "result": "PASS"
+    },
+    {
+      "id": "T07",
+      "path": "preflight/evidence/T07.txt",
+      "sha256": "0ba9bea227757b7de28c06d8ec46bb0321bf107b9591f7b25460887b461217a5",
+      "result": "PASS"
+    },
+    {
+      "id": "T08",
+      "path": "preflight/evidence/T08.txt",
+      "sha256": "1a469fca98122fdb80ea08c407cd5ab63a3813a73df55680d2179df384d6ec94",
+      "result": "PASS"
+    },
+    {
+      "id": "T09",
+      "path": "preflight/evidence/T09.txt",
+      "sha256": "94e917ca769e54797dabce90e50a20c872c312b61bc04810fb4809aca1397c68",
+      "result": "PASS"
+    },
+    {
+      "id": "T10",
+      "path": "preflight/evidence/T10.txt",
+      "sha256": "1185af6647e40958cdc3218abe102d157a6ca7fd6823739782cf249194b11560",
+      "result": "PASS"
+    },
+    {
+      "id": "T11",
+      "path": "preflight/evidence/T11.txt",
+      "sha256": "3429c5f86aff75d717516fc7038da14177fe79f1f549146f810b4097c1376e30",
+      "result": "PASS"
+    },
+    {
+      "id": "T12",
+      "path": "preflight/evidence/T12.txt",
+      "sha256": "c2ad49b4c46100b10f890c34b61c367abfff6ed0cf5921c5e3c71f7242974f8e",
+      "result": "PASS"
+    },
+    {
+      "id": "T13",
+      "path": "preflight/evidence/T13.txt",
+      "sha256": "2b5c7a5fb70640766be4e68967a4915a7fb73cbb4317e7683357b465a8f3ca0d",
+      "result": "PASS"
+    },
+    {
+      "id": "T14",
+      "path": "preflight/evidence/T14.txt",
+      "sha256": "b3543c867cb8d36119498fb297085070b2042612012a09435ac8051dd464b31f",
+      "result": "PASS"
+    },
+    {
+      "id": "T15",
+      "path": "preflight/evidence/T15.txt",
+      "sha256": "b1c6d77e4e58c1735564b909f21701e5e34d69f61563301d317fb6fb47cb4d0c",
+      "result": "PASS"
+    },
+    {
+      "id": "T16",
+      "path": "preflight/evidence/T16.json",
+      "sha256": "43dee946650d4dd02801e947d64d403a4a87f2d03ab1c6256eebbd83e4b2e119",
+      "result": "PASS"
+    },
+    {
+      "id": "T14-LONG",
+      "path": "preflight/evidence/T14-long-task.json",
+      "sha256": "5334dc166580ffd06f2713335836813555565479dd3f3da0209208ff298004a5",
+      "result": "PASS"
+    },
+    {
+      "id": "T14-UI",
+      "path": "preflight/evidence/T14-ui.json",
+      "sha256": "631e6c3417e62a8ffb9b3a349c07fb5724bb3fa66a12ac6de25a0a158098be51",
+      "result": "PASS"
+    },
+    {
+      "id": "Q01",
+      "path": "preflight/evidence/h1-native-skill.json",
+      "sha256": "fdb2d2a55d65a2be6d496dcaef3a6eae75746c6834534fd4426a478ab20b54d4",
+      "result": "PASS",
+      "note": "H1 Exit YES accepted native catalog/resource + unchanged writing YAML; full writing model-session execution residual is recorded in H1 final review."
+    },
+    {
+      "id": "Q02",
+      "path": "preflight/evidence/h1-research.json",
+      "sha256": "821191fa64f1910480880a74d803fbe9b938e69d46f651ff0450da054fb5f491",
+      "result": "PASS",
+      "note": "User approved option 2 external research service; last30days local script remains BLOCKED by design; guarded research_read verified real external content (H1 Exit YES)."
+    },
+    {
+      "id": "Q02",
+      "path": "../2026-12-25-h1-h2-v311/H1-H2-report.md",
+      "sha256": "00334b0f06cf96b8f4ebe0ab173f22297dca7459de0c197745cd4e2e5179a342",
+      "result": "PASS",
+      "note": "User approved option 2 external research service; last30days local script remains BLOCKED by design; guarded research_read verified real external content (H1 Exit YES)."
+    },
+    {
+      "id": "Q03",
+      "path": "preflight/evidence/h1-native-skill.json",
+      "sha256": "fdb2d2a55d65a2be6d496dcaef3a6eae75746c6834534fd4426a478ab20b54d4",
+      "result": "PASS"
+    },
+    {
+      "id": "Q04",
+      "path": "preflight/evidence/h2-packed-skills.json",
+      "sha256": "3515dc748c32a9c547a8615364af890a8bc091c26704b567fe46d0c0dee27aaa",
+      "result": "PASS"
+    },
+    {
+      "id": "Q05",
+      "path": "preflight/evidence/h2-packed-main-child.json",
+      "sha256": "4fa873d143a4ac9b6a3ec50616fb5820d007695122f1cbafa8a4e426d800f3ed",
+      "result": "PASS"
+    },
+    {
+      "id": "Q05",
+      "path": "preflight/evidence/h2-packed-skills.json",
+      "sha256": "3515dc748c32a9c547a8615364af890a8bc091c26704b567fe46d0c0dee27aaa",
+      "result": "PASS"
+    },
+    {
+      "id": "Q06",
+      "path": "preflight/evidence/h3-host-probe.json",
+      "sha256": "10e9c45588153589fbd24720762e153fb0a8d58ea0dc7d635b0eaf63ed83c332",
+      "result": "PASS"
+    },
+    {
+      "id": "Q06",
+      "path": "preflight/evidence/runs/routing.txt",
+      "sha256": "13c829fa2fc1c8456ffff8a42ad63fea61394393d3326fe0dee49b13037e6f19",
+      "result": "PASS"
+    },
+    {
+      "id": "Q07",
+      "path": "preflight/evidence/h3-host-probe.json",
+      "sha256": "10e9c45588153589fbd24720762e153fb0a8d58ea0dc7d635b0eaf63ed83c332",
+      "result": "PASS"
+    },
+    {
+      "id": "Q07",
+      "path": "preflight/evidence/runs/routing.txt",
+      "sha256": "13c829fa2fc1c8456ffff8a42ad63fea61394393d3326fe0dee49b13037e6f19",
+      "result": "PASS"
+    },
+    {
+      "id": "Q08",
+      "path": "preflight/evidence/h3-host-probe.json",
+      "sha256": "10e9c45588153589fbd24720762e153fb0a8d58ea0dc7d635b0eaf63ed83c332",
+      "result": "PASS"
+    },
+    {
+      "id": "Q08",
+      "path": "preflight/evidence/runs/routing.txt",
+      "sha256": "13c829fa2fc1c8456ffff8a42ad63fea61394393d3326fe0dee49b13037e6f19",
+      "result": "PASS"
+    },
+    {
+      "id": "Q09",
+      "path": "preflight/evidence/runs/schema.txt",
+      "sha256": "3661a2509239f0e9c1835963557e67f9ad894ecc0c73aa4ab7e8c3e690492b25",
+      "result": "PASS"
+    },
+    {
+      "id": "Q10",
+      "path": "preflight/evidence/runs/goal.txt",
+      "sha256": "a346d447a983e560a0388c0a8cddb123e2e735e8fcdd211298bf45c077059a32",
+      "result": "PASS"
+    },
+    {
+      "id": "Q10",
+      "path": "preflight/evidence/runs/simple.txt",
+      "sha256": "a773fc73a0f8ab415b62f131df0dfffda3375c1d63b6a97706e75b4c47db7d40",
+      "result": "PASS"
+    },
+    {
+      "id": "Q11",
+      "path": "preflight/evidence/runs/goal.txt",
+      "sha256": "a346d447a983e560a0388c0a8cddb123e2e735e8fcdd211298bf45c077059a32",
+      "result": "PASS"
+    },
+    {
+      "id": "Q11",
+      "path": "preflight/evidence/runs/simple.txt",
+      "sha256": "a773fc73a0f8ab415b62f131df0dfffda3375c1d63b6a97706e75b4c47db7d40",
+      "result": "PASS"
+    },
+    {
+      "id": "Q12",
+      "path": "preflight/evidence/runs/qualityGates.txt",
+      "sha256": "6c37b96c82d8c626d7d10498291087c1c42f663dd31c93f44ac120eb40e75795",
+      "result": "PASS"
+    },
+    {
+      "id": "Q12",
+      "path": "preflight/evidence/runs/simple.txt",
+      "sha256": "a773fc73a0f8ab415b62f131df0dfffda3375c1d63b6a97706e75b4c47db7d40",
+      "result": "PASS"
+    },
+    {
+      "id": "Q12",
+      "path": "preflight/evidence/runs/complex.txt",
+      "sha256": "d92966fdbb43a2ec479989574bfc03fc1809fda4b5ade8bd2eb3ff960a3f6006",
+      "result": "PASS"
+    },
+    {
+      "id": "Q13",
+      "path": "preflight/evidence/runs/qualityGates.txt",
+      "sha256": "6c37b96c82d8c626d7d10498291087c1c42f663dd31c93f44ac120eb40e75795",
+      "result": "PASS"
+    },
+    {
+      "id": "Q13",
+      "path": "preflight/evidence/runs/simple.txt",
+      "sha256": "a773fc73a0f8ab415b62f131df0dfffda3375c1d63b6a97706e75b4c47db7d40",
+      "result": "PASS"
+    },
+    {
+      "id": "Q13",
+      "path": "preflight/evidence/runs/readonly.txt",
+      "sha256": "c7813c522730b4c2fbb92bd831cf786c91d1f900a030607d4217e13531ea281d",
+      "result": "PASS"
+    },
+    {
+      "id": "Q14",
+      "path": "preflight/evidence/runs/integrations.txt",
+      "sha256": "7202481255f541874540edf39710e5d307ff48e942bcf6418d5705f0e8d59dba",
+      "result": "PASS"
+    },
+    {
+      "id": "Q14",
+      "path": "preflight/evidence/runs/recovery.txt",
+      "sha256": "14b132d6f32c82823f902efa6f3326455573383f1e790e403cc50b81ebac086e",
+      "result": "PASS"
+    },
+    {
+      "id": "Q14",
+      "path": "preflight/evidence/runs/lease.txt",
+      "sha256": "652a01fb23d118ea9888561f7fa49cd4a2dd70beedb3748c35f7e65f48dfaa2b",
+      "result": "PASS"
+    },
+    {
+      "id": "Q15",
+      "path": "preflight/evidence/runs/variants.txt",
+      "sha256": "e1dfc9f0b7652dd85198d2d331560dce07264dd965903ecbdea6adad45d1983f",
+      "result": "PASS"
+    },
+    {
+      "id": "Q15",
+      "path": "../2026-12-25-h6-v311/probes/h6-packed-matrix.json",
+      "sha256": "63b0a0917774b1fd00b6d71d6afbab307be2acac4d546a4cfce4a4f0084a0e06",
+      "result": "PASS"
+    },
+    {
+      "id": "Q16",
+      "path": "preflight/evidence/runs/simple.txt",
+      "sha256": "a773fc73a0f8ab415b62f131df0dfffda3375c1d63b6a97706e75b4c47db7d40",
+      "result": "PASS"
+    },
+    {
+      "id": "Q16",
+      "path": "preflight/evidence/runs/complex.txt",
+      "sha256": "d92966fdbb43a2ec479989574bfc03fc1809fda4b5ade8bd2eb3ff960a3f6006",
+      "result": "PASS"
+    },
+    {
+      "id": "Q16",
+      "path": "../2026-12-25-h6-v311/probes/packed-simple/result.json",
+      "sha256": "38c4f7fe5cad0fe9ce03261788206e8de2dc328690ca459e36832aa73dc726e5",
+      "result": "PASS"
+    },
+    {
+      "id": "Q16",
+      "path": "../2026-12-25-h6-v311/probes/full-variants/result.json",
+      "sha256": "6a3832665adcb1d60c4953e58cccd0a24de7315d56df1a6206c1856e909aad44",
+      "result": "PASS"
+    },
+    {
+      "id": "Q17",
+      "path": "preflight/evidence/runs/workflows.txt",
+      "sha256": "9ef606bd4b9b70c139403cce7e4c70b478df0379db5d046d4c08831d918faac5",
+      "result": "PASS"
+    },
+    {
+      "id": "Q17",
+      "path": "preflight/evidence/runs/schema.txt",
+      "sha256": "3661a2509239f0e9c1835963557e67f9ad894ecc0c73aa4ab7e8c3e690492b25",
+      "result": "PASS"
+    },
+    {
+      "id": "Q17",
+      "path": "../2026-12-25-h6-v311/probes/full-variants/result.json",
+      "sha256": "6a3832665adcb1d60c4953e58cccd0a24de7315d56df1a6206c1856e909aad44",
+      "result": "PASS"
+    },
+    {
+      "id": "Q18",
+      "path": "preflight/evidence/runs/securityH6.txt",
+      "sha256": "8295f502aca37e26e22a6aba415ca29955c0a879453d67ed0befbb4adeccb287",
+      "result": "PASS"
+    },
+    {
+      "id": "Q18",
+      "path": "preflight/evidence/runs/lease.txt",
+      "sha256": "652a01fb23d118ea9888561f7fa49cd4a2dd70beedb3748c35f7e65f48dfaa2b",
+      "result": "PASS"
+    },
+    {
+      "id": "Q19",
+      "path": "../2026-12-25-h6-v311/probes/q19-skill-catalog-cycles.json",
+      "sha256": "95be570c316ae767fd394fd92ddb18464ca709169dfec230913b7f804e68cc13",
+      "result": "PASS"
+    },
+    {
+      "id": "Q19",
+      "path": "preflight/benchmark/benchmark-result.json",
+      "sha256": "cc111f7b3d23ee74f5932669d3f22bc85df8d2457db08dabb2312f7eda845231",
+      "result": "PASS"
+    },
+    {
+      "id": "Q19",
+      "path": "preflight/evidence/runs/benchmark.txt",
+      "sha256": "b3be66fa05d77af47a47aaec275bb351697949f12ff219b12235f7488c6c5e17",
+      "result": "PASS"
+    },
+    {
+      "id": "N01",
+      "path": "preflight/evidence/runs/guard.txt",
+      "sha256": "9b8689f923d5618c0f0b96bb49762d014a54af0b0035dbecf4b61ee7fe889e55",
+      "result": "PASS"
+    },
+    {
+      "id": "N01",
+      "path": "preflight/evidence/h3-host-probe.json",
+      "sha256": "10e9c45588153589fbd24720762e153fb0a8d58ea0dc7d635b0eaf63ed83c332",
+      "result": "PASS"
+    },
+    {
+      "id": "N01",
+      "path": "../2026-12-25-h6-v311/probes/h6-packed-matrix.json",
+      "sha256": "63b0a0917774b1fd00b6d71d6afbab307be2acac4d546a4cfce4a4f0084a0e06",
+      "result": "PASS"
+    },
+    {
+      "id": "N02",
+      "path": "preflight/evidence/h1-native-skill.json",
+      "sha256": "fdb2d2a55d65a2be6d496dcaef3a6eae75746c6834534fd4426a478ab20b54d4",
+      "result": "PASS"
+    },
+    {
+      "id": "N02",
+      "path": "preflight/evidence/runs/guard.txt",
+      "sha256": "9b8689f923d5618c0f0b96bb49762d014a54af0b0035dbecf4b61ee7fe889e55",
+      "result": "PASS"
+    },
+    {
+      "id": "N03",
+      "path": "preflight/evidence/runs/routing.txt",
+      "sha256": "13c829fa2fc1c8456ffff8a42ad63fea61394393d3326fe0dee49b13037e6f19",
+      "result": "PASS"
+    },
+    {
+      "id": "N03",
+      "path": "preflight/evidence/runs/guard.txt",
+      "sha256": "9b8689f923d5618c0f0b96bb49762d014a54af0b0035dbecf4b61ee7fe889e55",
+      "result": "PASS"
+    },
+    {
+      "id": "N04",
+      "path": "preflight/evidence/runs/routing.txt",
+      "sha256": "13c829fa2fc1c8456ffff8a42ad63fea61394393d3326fe0dee49b13037e6f19",
+      "result": "PASS"
+    },
+    {
+      "id": "N05",
+      "path": "preflight/evidence/runs/routing.txt",
+      "sha256": "13c829fa2fc1c8456ffff8a42ad63fea61394393d3326fe0dee49b13037e6f19",
+      "result": "PASS"
+    },
+    {
+      "id": "N06",
+      "path": "preflight/evidence/runs/routing.txt",
+      "sha256": "13c829fa2fc1c8456ffff8a42ad63fea61394393d3326fe0dee49b13037e6f19",
+      "result": "PASS"
+    },
+    {
+      "id": "N06",
+      "path": "preflight/evidence/runs/recovery.txt",
+      "sha256": "14b132d6f32c82823f902efa6f3326455573383f1e790e403cc50b81ebac086e",
+      "result": "PASS"
+    },
+    {
+      "id": "N07",
+      "path": "preflight/evidence/runs/integrations.txt",
+      "sha256": "7202481255f541874540edf39710e5d307ff48e942bcf6418d5705f0e8d59dba",
+      "result": "PASS"
+    },
+    {
+      "id": "N07",
+      "path": "preflight/evidence/runs/recovery.txt",
+      "sha256": "14b132d6f32c82823f902efa6f3326455573383f1e790e403cc50b81ebac086e",
+      "result": "PASS"
+    },
+    {
+      "id": "N08",
+      "path": "preflight/evidence/runs/schema.txt",
+      "sha256": "3661a2509239f0e9c1835963557e67f9ad894ecc0c73aa4ab7e8c3e690492b25",
+      "result": "PASS"
+    },
+    {
+      "id": "N08",
+      "path": "preflight/evidence/runs/registry.txt",
+      "sha256": "abef6bae5ca3da5869c13c94158c55b7081be15ae67a4f05bf76e8e93f4c9880",
+      "result": "PASS"
+    },
+    {
+      "id": "N08",
+      "path": "../2026-12-25-h6-v311/probes/full-variants/result.json",
+      "sha256": "6a3832665adcb1d60c4953e58cccd0a24de7315d56df1a6206c1856e909aad44",
+      "result": "PASS"
+    },
+    {
+      "id": "N09",
+      "path": "preflight/evidence/runs/guard.txt",
+      "sha256": "9b8689f923d5618c0f0b96bb49762d014a54af0b0035dbecf4b61ee7fe889e55",
+      "result": "PASS"
+    },
+    {
+      "id": "N09",
+      "path": "preflight/evidence/h3-host-probe.json",
+      "sha256": "10e9c45588153589fbd24720762e153fb0a8d58ea0dc7d635b0eaf63ed83c332",
+      "result": "PASS"
+    },
+    {
+      "id": "N10",
+      "path": "preflight/evidence/runs/guard.txt",
+      "sha256": "9b8689f923d5618c0f0b96bb49762d014a54af0b0035dbecf4b61ee7fe889e55",
+      "result": "PASS"
+    },
+    {
+      "id": "N10",
+      "path": "preflight/evidence/runs/routing.txt",
+      "sha256": "13c829fa2fc1c8456ffff8a42ad63fea61394393d3326fe0dee49b13037e6f19",
+      "result": "PASS"
+    },
+    {
+      "id": "N10",
+      "path": "preflight/evidence/h3-host-probe.json",
+      "sha256": "10e9c45588153589fbd24720762e153fb0a8d58ea0dc7d635b0eaf63ed83c332",
+      "result": "PASS"
+    },
+    {
+      "id": "Q20",
+      "path": "probes/q20-evidence.json",
+      "sha256": "42cfb40a61ec7ea978d1c83c3a230f7141a99a9f618f1ea95fbf4da96b837c3c",
+      "result": "PASS"
+    },
+    {
+      "id": "T17",
+      "path": "probes/t17-validator.json",
+      "sha256": "be74e666c72986b32cbc9aa5463fc09912808d29d2c6f16612068b63d1550a8f",
+      "result": "PASS"
+    },
+    {
+      "id": "T18",
+      "path": "probes/t18-install-drill.json",
+      "sha256": "fc8300bdcff7c6a4e44cae07c1f5cb9e4534c3c63d4d500e8ff345775a29ae2e",
+      "result": "PASS"
+    },
+    {
+      "id": "T19",
+      "path": "probes/t19-real-model.json",
+      "sha256": "2816eb8ff51bde0cbd959b8c7c14f10844bdb045fdef7daed1ecd1fe74b476e7",
+      "result": "PASS"
+    },
+    {
+      "id": "AUTH",
+      "path": "model-authorization.md",
+      "sha256": "15f0562a42407de17b84dd4013a80e199762660c00feadc6395e7c683ef7b78d",
+      "result": "PASS"
+    },
+    {
+      "id": "T19-SMOKE",
+      "path": "probes/t19-smoke-native-zh.json",
+      "sha256": "791613d02347ecba188d7fb4a537ea98c42968f802ec716047aa47f9a01e092c",
+      "result": "PASS"
+    },
+    {
+      "id": "T19-INTERRUPTED",
+      "path": "probes/interrupted-feature-complex/manifest.json",
+      "sha256": "ef25ca03c71fb214cecb31177d0523c117805b96420938634083e575fb4ab8b1",
+      "result": "PASS"
+    },
+    {
+      "id": "T19-FAILURES",
+      "path": "probes/failures/manifest.json",
+      "sha256": "e018398587621eb50d5078400af37c3d99c7d40020f38b35ab48e74cda7cb050",
+      "result": "PASS"
+    },
+    {
+      "id": "T19-RETRY",
+      "path": "probes/t19-retry.json",
+      "sha256": "7fb8a6025ec00402ab000ea4cf6b594f8436ef196c4b62f5c2a0cd2ef6a305c5",
+      "result": "PASS"
+    },
+    {
+      "id": "T20",
+      "path": "review/t20-independent-review.json",
+      "sha256": "572586395148eb6bebbff91326fd7d0fba9351cb3159d7bbf985942bdfbf7d7a",
+      "result": "PASS"
+    },
+    {
+      "id": "R7_SMOKE",
+      "path": "probes/production/production-smoke.json",
+      "sha256": "cb369d87b0b0e97d02c2c17130196a8fda3e022ce42f32a2a564171907bb363f",
+      "result": "PASS"
+    },
+    {
+      "id": "R7_INSTALL",
+      "path": "probes/production-switch-v311.json",
+      "sha256": "0d965046e50fc13cddbc91c3ff066b1622dd1113058372391a1bbdc8a8a891cb",
+      "result": "PASS"
+    },
+    {
+      "id": "R7_ROLLBACK",
+      "path": "probes/rollback-v311.json",
+      "sha256": "380de8fb67852df9a111ba7babc19c95e31127f7baa2f4a625fa0418ae17b799",
+      "result": "PASS"
+    },
+    {
+      "id": "R7_QUIESCENCE",
+      "path": "probes/quiescence-v311-after.json",
+      "sha256": "6bba33bff4cd6e7f88aa5c6e5c5cd2ff9462e0155e05bd19a6b372d8a2135b1f",
+      "result": "PASS"
+    },
+    {
+      "id": "R7_BACKUP",
+      "path": "probes/backup-v311.json",
+      "sha256": "140e5a798d12a9ba0b82de117db043a91ef3b216f0910296a702df5cac4fad53",
+      "result": "PASS"
+    },
+    {
+      "id": "R7_T17_PRODUCTION",
+      "path": "probes/t17-validator.json",
+      "sha256": "be74e666c72986b32cbc9aa5463fc09912808d29d2c6f16612068b63d1550a8f",
+      "result": "PASS"
+    },
+    {
+      "id": "R7_CANDIDATE",
+      "path": "candidate.json",
+      "sha256": "72b91796b6a3f2723125867338770abfbe1d800421a45bfb3804585360cc5c1c",
+      "result": "PASS"
+    },
+    {
+      "id": "R7_PREFLIGHT",
+      "path": "preflight.json",
+      "sha256": "956b97007b233bb331752f139ed25fb555391f3b2d6fafe1c7455d9c2b924922",
+      "result": "PASS"
+    }
+  ],
+  "pack": {
+    "bundle": {
+      "path": "preflight/pack/bundle-index.js",
+      "sha256": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497"
+    },
+    "tarball": {
+      "path": "preflight/pack/jackice-pi-workflow-3.1.1.tgz",
+      "sha256": "5c18944856e49111635d80bb8d689379281137c3ae2b2be98179f600b888ded0"
+    },
+    "packageJsonSha256": "165d2b678c42cce2cb2a1a362232bb06272623ae95b4523314ba782d14073632"
+  }
+}

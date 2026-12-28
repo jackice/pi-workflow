@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-28T05:48:29.835Z",
+  "authorizedBy": "user 2026-12-28: release @jackice/pi-workflow@3.1.1 and production install/smoke",
+  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+  "production": "/Users/jackice/.pi/agent",
+  "installedVersion": "3.1.1",
+  "packageHashes": {
+    "workflowBundle": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497",
+    "subagentsBundle": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+    "gate": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+  },
+  "workflowBefore": [
+    "1dc6217a-3578-4739-9319-af1c07b386ca",
+    "1fdad798-7489-4fe9-ae71-8cd61b3c83e7",
+    "27eea873-78b4-44bc-b4de-4d750080b5af"
+  ],
+  "task": {
+    "promptSuccess": true,
+    "started": true,
+    "ended": true,
+    "error": false,
+    "matched": true,
+    "resultExcerpt": "{\"type\":\"tool_execution_end\",\"toolCallId\":\"call-140724c9-a088-4432-a00f-d98a16dde062\",\"toolName\":\"task\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"delegationId\\\": \\\"c13d371d-2026-5bf1-ae97-94b43e836d0f\\\",\\n  \\\"goal\\\": \\\"production smoke\\\",\\n  \\\"mode\\\": \\\"foreground\\\",\\n  \\\"items\\\": [\\n    {\\n      \\\"index\\\": 0,\\n      \\\"agentId\\\": \\\"reviewer\\\",\\n      \\\"ref\\\": {\\n        \\\"runId\\\": \\\"ae2cd1f0-229f-5942-b61f-03a358d49d4a\\\",\\n        \\\"attemptId\\\": \\\"8e0d8dc1-8680-54ab-a1fc-e3ae20008634\\\"\\n      },\\n      \\\"outcome\\\": {\\n        \\\"kind\\\": \\\"terminal\\\",\\n        \\\"result\\\": {\\n          \\\"runId\\\": \\\"ae2cd1f0-229f-5942-b61f-03a358d49d4a\\\",\\n          \\\"attemptId\\\": \\\"8e0d8dc1-8680-54ab-a1fc-e3ae20008634\\\",\\n          \\\"agentId\\\": \\\"reviewer\\\",\\n          \\\"task\\\": \\\"Reply exactly R7_TASK_OK and nothing else.\\\",\\n          \\\"mode\\\": \\\"foreground\\\",\\n          \\\"state\\\": \\\"succeeded\\\",\\n          \\\"cwd\\\": \\\"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r7-smoke-project-FC9uKv\\\",\\n          \\\"tools\\\": [\\n            \\\"read\\\",\\n            \\\"grep\\\",\\n            \\\"find\\\",\\n            \\\"ls\\\"\\n          ],\\n          \\\"queuedAt\\\": 1798436913466,\\n          \\\"sessionId\\\": \\\"01a2bb31-7394-742d-850e-1c35979c59b2\\\",\\n          \\\"branchId\\\": \\\"c69e1683\\\",\\n          \\\"agentDigest\\\": \\\"1af3e6b02d08744f52ae097ae3fbefdb76cf467e29d673bb259586c223c8e2ac\\\",\\n          \\\"genericSchema\\\": true,\\n          \\\"usage\\\": {\\n            \\\"completeness\\\": \\\"complete\\\",\\n            \\\"modelRequests\\\": 1,\\n            \\\"input\\\": 1134,\\n            \\\"output\\\": 106\\n          },\\n          \\\"cleanup\\\": \\\"confirmed\\\",\\n          \\\"revision\\\": 18,\\n          \\\"reservation\\\": {\\n            \\\"slot\\\": 0,\\n            \\\"token\\\": \\\"98a1a3c9-bbf6-442e-bc52-cdb21cf51854\\\"\\n          },\\n          \\\"startedAt\\\": 1798436913555,\\n          \\\"observation\\\": {\\n            \\\"sessionPath\\\": \\\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r7-smoke-agent-cFRgLv/subagents/se",
+    "activeOwners": 0,
+    "activeWorkspaces": 0,
+    "childRuns": [
+      {
+        "agentId": "reviewer",
+        "state": "succeeded",
+        "agentDigest": "1af3e6b02d08744f52ae097ae3fbefdb76cf467e29d673bb259586c223c8e2ac"
+      }
+    ],
+    "stderrTail": ""
+  },
+  "workflow": {
+    "project": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r7-smoke-project-Ws3yWM",
+    "runId": "24c33365-5cfd-4a6d-85e5-2c1522869f97",
+    "status": "completed",
+    "cursor": {
+      "stageId": "done",
+      "step": "complete",
+      "round": 0,
+      "taskIndex": 0
+    },
+    "artifacts": [
+      "report"
+    ],
+    "invalidInspectRejected": true,
+    "newRun": true,
+    "notifications": [
+      "approval gate is not active: could not verify the registered bash source; bash is blocked",
+      "unavailable: no-such-workflow",
+      "next request will use investigation (single-use)",
+      "risk selection: simple"
+    ],
+    "stderrTail": ""
+  },
+  "productionState": {
+    "activeOwners": 0,
+    "activeWorkspaces": 0,
+    "activeGate": 0
+  },
+  "checks": {
+    "taskSmokePassed": true,
+    "workflowSmokePassed": true,
+    "invalidInspectRejected": true,
+    "ownershipClosed": true,
+    "versionMatches": true,
+    "packageHashesMatch": true
+  },
+  "allPassed": true
+}

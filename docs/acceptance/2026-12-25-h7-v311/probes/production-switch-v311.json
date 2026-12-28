@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-28T05:48:58.296Z",
+  "attempt": 1,
+  "authorizedBy": "user 2026-12-28: 按发布版本 3.1.1 继续，清理残留后重建候选并复审，然后打包发布并接入生产",
+  "backupDir": "/Users/jackice/.pi/agent/backups/r7-pre-v311-20261228-132031",
+  "backupManifestSha256": "6e214746c2def80f6e5d7c33d81b5a72d061684c54ba2e4417faae31daab4bff",
+  "settingsShaBefore": "0f656bb55424da2c0ce6a922ef8e48e6657ba56a9a995473a8d2f61994cd0469",
+  "settingsShaAfter": "0a5cafc4de3486c1436bf4b94da052809c7485ab4b230d7357efa11f96d6c5dd",
+  "before": {
+    "workflow": {
+      "installed": false
+    },
+    "subagents": {
+      "version": "0.3.16",
+      "bundleSha256": "c880f52f97dafb2bffcc8a096de7f6e04fbcd008e59b37bcfc35ad2e6e4c6a07"
+    }
+  },
+  "after": {
+    "workflow": {
+      "version": "3.1.1",
+      "bundleSha256": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497"
+    },
+    "subagents": {
+      "version": "0.3.17",
+      "bundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a"
+    },
+    "gate": {
+      "indexSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+    },
+    "todo": {
+      "indexSha256": "227b1cb85c14159018e037da876bd285b8e6aea60211ad1fb2ad221d4a18b832"
+    }
+  },
+  "expected": {
+    "workflow": {
+      "name": "@jackice/pi-workflow",
+      "version": "3.1.1",
+      "tarballSha256": "5c18944856e49111635d80bb8d689379281137c3ae2b2be98179f600b888ded0",
+      "bundleSha256": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497"
+    },
+    "subagents": {
+      "name": "@jackice/pi-subagents",
+      "version": "0.3.17",
+      "bundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a"
+    }
+  },
+  "settingsPackages": [
+    "npm:@jackice/pi-subagents@0.3.17",
+    "npm:@jackice/pi-workflow@3.1.1"
+  ],
+  "checks": {
+    "settingsUpdated": true,
+    "workflowVersion": true,
+    "workflowBundle": true,
+    "subagentsBundle": true,
+    "subagentsVersion": true,
+    "gateUnchanged": true,
+    "workflowStateArchived": true
+  },
+  "allPassed": true
+}
