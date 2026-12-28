@@ -1,26 +1,33 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-25T09:46:46.127Z",
+  "generatedAt": "2026-12-28T02:35:09.318Z",
   "phase": "frozen_candidate",
   "readiness": "PREFLIGHT_BLOCKED",
-  "readinessReason": "H6 full matrix/Q01-Q19/N01-N10 evidence and H7 authorized real-model + independent review are not yet complete.",
+  "readinessReason": "H4/H5 independent review PASS; H6 full 24-case real-Pi all-variant packed matrix passes; remaining blockers are H7 authorized real-model evidence, preflight/candidate manifests/validator and independent final review.",
   "source": {
     "workflow": {
       "repo": "/Users/jackice/dev/src/github.com/jackice/pi-workflow",
-      "commit": "d7b58d6deab9b458beadee2487840a56a6ee444f",
+      "commit": "6e547a5d8533ceae420758baf4779adfe555d05e",
       "dirty": false
     },
     "subagents": {
       "repo": "/Users/jackice/dev/src/github.com/jackice/pi-subagents",
       "commit": "a82b04308d1ac008dbb54776278f61bd5609a7f4",
       "dirty": false
+    },
+    "gate": {
+      "repo": "/Users/jackice/dev/src/github.com/jackice/pi-approval-gate",
+      "commit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
+      "dirty": false,
+      "indexSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+      "activitySha256": "92eb780529a0061c00f9c828a41243b16355a5937bd9b4f59d353d93eafd9a78"
     }
   },
   "pack": {
     "workflowBundle": {
       "path": "bundle/index.js",
-      "sha256": "17ebb8df007342893b5662cb33b766e1e97a9549b401bedd7952f7127a1b4ed3",
-      "bytes": 220922
+      "sha256": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497",
+      "bytes": 227980
     },
     "workflowPackageJson": {
       "path": "package.json",
@@ -81,15 +88,47 @@
     "h1": "Exit YES",
     "h2": "Exit YES",
     "h3": "Exit YES",
-    "h4": "implemented/tests pass; independent review pending",
-    "h5": "quality-gate tests pass; independent review pending",
-    "h6": "writing workflow updated; full packed/Q15-Q19/N01-N10 candidate matrix pending",
-    "h7": "validator updated to 7 managed workflows + Q/N denominator; candidate/preflight evidence incomplete"
+    "h4": "implemented; independent review PASS (third round)",
+    "h5": "quality-gate tests and independent review PASS (third round)",
+    "h6": "writing workflow + Q15-Q19/N01-N10 local evidence pass; real-Pi Feature Simple packed pass and 24/24 all-variant packed matrix pass with Gate activity leases acquired/released",
+    "h7": "validator updated to 7 managed workflows + Q/N denominator; candidate/preflight manifests and authorized real-model evidence incomplete"
+  },
+  "evidence": {
+    "h6Matrix": {
+      "path": "docs/acceptance/2026-12-25-h6-v311/probes/h6-packed-matrix.json",
+      "sha256": "fc646160e9d727a71ca5c335ffbfd5996444dc8e5dd37756c1533bbaa9ea20f0"
+    },
+    "h6Report": {
+      "path": "docs/acceptance/2026-12-25-h6-v311/H6-report.md",
+      "sha256": "c88a135202b1a6c53afbfb65aaa534d2cdab94e9ad962d840efd01fa82dae53e"
+    },
+    "q19Probe": {
+      "path": "docs/acceptance/2026-12-25-h6-v311/probes/q19-skill-catalog-cycles.json",
+      "sha256": "833323d8cb6b5b665ef41e02b25bcd91f16b0a65e41ce88be7ff64975531348a"
+    },
+    "packedFeatureSimple": {
+      "path": "docs/acceptance/2026-12-25-h6-v311/probes/packed-simple/result.json",
+      "sha256": "c7e0e223dcdec7b3b53cae3ae8f17a3e23d466732801b4f537629060af38ad63"
+    },
+    "fullVariantsPacked": {
+      "path": "docs/acceptance/2026-12-25-h6-v311/probes/full-variants/result.json",
+      "sha256": "d1caffbee1f6a6f8a767cedb6179dd59cd7e8fc33a7d6f72bc8c6c9ad727d958"
+    },
+    "h7ValidatorProbe": {
+      "path": "docs/acceptance/2026-12-25-h7-v311/probes/t17-validator.json",
+      "sha256": "cc0941190b0c8cb85337cb0d684ef31e60da698e82f7c641d7855fae3b5791fc"
+    },
+    "h4H5Report": {
+      "path": "docs/acceptance/2026-12-25-h4-h5-v311/H4-H5-report.md",
+      "sha256": "9a9a449e492c0a70ffaf506c86cf294170a30491b0590719ff7c9a562b78218c"
+    },
+    "h4H5Closure": {
+      "path": "docs/acceptance/2026-12-25-h4-h5-v311/H4-H5-review-closure.md",
+      "sha256": "c09171058e9b3f28820d8c27030cbcb9d88b458604398c43dd5c2edb36d910e2"
+    }
   },
   "blockers": [
-    "H6 full packed candidate matrix (Q15-Q19/N01-N10) not complete",
-    "H4/H5 independent review not complete",
-    "H7 real-model authorization and candidate evidence not present",
-    "H7 independent final review and candidate validator not run"
+    "H7 real-model authorization and full candidate evidence not present",
+    "H7 preflight/candidate manifests, candidate validator and independent final review not run"
   ]
 }
