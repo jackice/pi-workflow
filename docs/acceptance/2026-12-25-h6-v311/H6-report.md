@@ -1,6 +1,6 @@
 # Pi Workflow v3.1.1 — H6 Writing 改造与全变体 packed 矩阵
 
-状态：**N01–N10、Q15–Q19 与 24/24 real-Pi 全变体 packed 矩阵全部通过；H4/H5 第三轮独立审查 PASS；H7 真实模型/候选门禁仍未完成，`candidate-freeze.json` 保持 `PREFLIGHT_BLOCKED`。**
+状态：**N01–N10、Q15–Q19 与 24/24 real-Pi 全变体 packed 矩阵全部通过；H4/H5 第三轮独立审查 PASS；H7 preflight/candidate 已在当前候选提交重绑定并等待最终独立复审。**
 
 ## Writing workflow 改造
 
@@ -67,7 +67,7 @@ parent driver：`probes/v311-packed-variants-driver.mjs`
 - subagents bundle SHA-256：`69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a`
 - gate commit：`bb4af819f42e4bc11cdc6d7687595b90a377e900`
 - gate extension SHA-256：`3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b`
-- workflow commit：`0a5415442e1a83f2c7b8f4d560b0877a57709b90`
+- workflow commit：`a974fbb49b826e6bae199125e572c4b92d9e0c75`
 
 ## 候选 packed/e2e 矩阵
 
@@ -95,9 +95,9 @@ parent driver：`probes/v311-packed-variants-driver.mjs`
 - `npm test`：**121/121 PASS**
 - `npm run build`：PASS
 - bundle SHA-256：`c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497`
-- `node scripts/t17-validator-probe.mjs`：**28/28 PASS**
+- `node scripts/t17-validator-probe.mjs`：**32/32 PASS**
 
 ## 仍未完成
 
-- H7：真实模型授权证据（T19）、preflight/candidate manifest、candidate validator、独立最终审阅；`candidate-freeze.json` 仍为 `readiness: PREFLIGHT_BLOCKED`。
+- H7：真实模型授权证据（T19）、preflight/candidate manifest、candidate validator、独立最终审阅；`candidate-freeze.json` 在最终复审后刷新。
 - 生产安装/回滚/smoke/production validator 仍需另行授权。

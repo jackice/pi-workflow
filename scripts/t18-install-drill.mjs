@@ -121,7 +121,7 @@ try {
   // Role digest resolution and drift detection from actual pi-subagents resolver/builtins.
   const definitionsPath = path.resolve(repo, '..', 'pi-subagents', 'src', 'definitions', 'agents.ts');
   const { loadAgentDefinitions, resolveSkillManifest, agentDigest } = await import(pathToFileURL(definitionsPath).href);
-  const defaultRoles = ['architect', 'planner', 'implementer', 'reviewer', 'design-reviewer', 'investigator', 'evidence-verifier', 'writer', 'editorial-reviewer'];
+  const defaultRoles = ['architect', 'planner', 'implementer', 'reviewer', 'design-reviewer', 'investigator', 'evidence-verifier', 'writer', 'editorial-reviewer', 'evidence-auditor', 'oracle'];
   const definitions = loadAgentDefinitions({ agentDir, cwd: project, projectTrusted: false, includeBuiltins: true });
   const roleBindings = defaultRoles.map((role) => {
     const agent = definitions.find((entry) => entry.id === role);

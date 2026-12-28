@@ -1,8 +1,8 @@
 {
   "version": 1,
   "testId": "T17",
-  "generatedAt": "2026-12-28T02:35:09.265Z",
-  "sourceCommit": "6e547a5d8533ceae420758baf4779adfe555d05e",
+  "generatedAt": "2026-12-28T04:38:01.195Z",
+  "sourceCommit": "a974fbb49b826e6bae199125e572c4b92d9e0c75",
   "ok": true,
   "allPassed": true,
   "cases": [
@@ -118,7 +118,8 @@
       "exitCode": 1,
       "blockers": [
         "T19 evidence must be authorized real-model PASS",
-        "T19 environment workflowBundleSha256 must match manifest.pack.bundle.sha256"
+        "T19 environment workflowBundleSha256 must match manifest.pack.bundle.sha256",
+        "T19 evidence missing sourceCommit"
       ]
     },
     {
@@ -149,7 +150,38 @@
       "exitCode": 1,
       "blockers": [
         "T19 environment workflowBundleSha256 must match manifest.pack.bundle.sha256",
-        "T19 used unauthorized model: model-b"
+        "T19 used unauthorized model: model-b",
+        "T19 evidence missing sourceCommit"
+      ]
+    },
+    {
+      "name": "candidate-stale-t17-source",
+      "phase": "candidate",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "T17 evidence sourceCommit mismatch: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb !== aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+    },
+    {
+      "name": "candidate-t19-prior-report-mismatch",
+      "phase": "candidate",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "T19 priorReport: hash mismatch for T19.json: 3d7ce568be54c35a5511c409edaafa1daf3391280f689e3b4b6db5403860de8c"
+      ]
+    },
+    {
+      "name": "candidate-t19-missing-prior-report",
+      "phase": "candidate",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "T19 priorReport required when prior evidence is merged"
       ]
     },
     {
@@ -231,7 +263,8 @@
       "passed": true,
       "exitCode": 1,
       "blockers": [
-        "T19 environment workflowBundleSha256 must match manifest.pack.bundle.sha256"
+        "T19 environment workflowBundleSha256 must match manifest.pack.bundle.sha256",
+        "T19 evidence missing sourceCommit"
       ]
     },
     {
@@ -252,6 +285,16 @@
       "exitCode": 1,
       "blockers": [
         "T14-LONG skipped evidence cannot count as PASS"
+      ]
+    },
+    {
+      "name": "preflight-nested-skipped-evidence-as-pass",
+      "phase": "preflight",
+      "expectedOk": false,
+      "passed": true,
+      "exitCode": 1,
+      "blockers": [
+        "T14-NESTED skipped evidence cannot count as PASS"
       ]
     },
     {

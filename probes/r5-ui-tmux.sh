@@ -25,14 +25,14 @@ for WIDTH in ${R5_UI_WIDTHS:-40 64 80 120 240}; do
   send() { tmux send-keys -t "$SESSION" "$@" 2>/dev/null || true; }
   wait_for() { for _ in $(seq 1 $(( $2 * 4 ))); do tmux capture-pane -p -t "$SESSION" 2>/dev/null | grep -q "$1" && return 0; sleep 0.25; done; return 1; }
   for _ in $(seq 1 80); do tmux capture-pane -p -t "$SESSION" 2>/dev/null | grep -q 'faux-1' && break; sleep 0.25; done
-  send '/workflow status'; send Enter; wait_for 'workflow: enabled=' 10 || true; sleep 0.4
+  send '/workflow status'; send Enter; wait_for 'workflow: mode=' 10 || true; sleep 0.4
   tmux capture-pane -p -t "$SESSION" -S -200 > "$OUT/status-$WIDTH.txt" 2>/dev/null || true
   send '/workflow doctor'; send Enter; wait_for 'definitions' 15 || true; sleep 0.8
   tmux capture-pane -p -t "$SESSION" -S -300 > "$OUT/doctor-$WIDTH.txt" 2>/dev/null || true
   send '/workflow inspect writing'; send Enter; wait_for 'sourcePath' 15 || true; sleep 0.8
   tmux capture-pane -p -t "$SESSION" -S -300 > "$OUT/inspect-$WIDTH.txt" 2>/dev/null || true
   send '中文 🚀 selector check'; send Enter; sleep 0.5
-  capture_ok=$(grep -q 'workflow: enabled=' "$OUT/status-$WIDTH.txt" && grep -q 'definitions' "$OUT/doctor-$WIDTH.txt" && (grep -q 'sourcePath' "$OUT/inspect-$WIDTH.txt" || grep -q 'unavailable\|workflow' "$OUT/inspect-$WIDTH.txt") && echo true || echo false)
+  capture_ok=$(grep -q 'workflow: mode=' "$OUT/status-$WIDTH.txt" && grep -q 'definitions' "$OUT/doctor-$WIDTH.txt" && (grep -q 'sourcePath' "$OUT/inspect-$WIDTH.txt" || grep -q 'unavailable\|workflow' "$OUT/inspect-$WIDTH.txt") && echo true || echo false)
   # Check no crash markers and each capture line fits width.
   overflow=$(node -e "const fs=require('fs');const files=['status','doctor','inspect'].map(k=>'$OUT/'+k+'-$WIDTH.txt');const lines=files.flatMap(f=>fs.readFileSync(f,'utf8').split('\\n')); const w=(s)=>{let n=0; for(const c of s){const cp=c.codePointAt(0)??0; n+=((cp>=0x1100&&cp<=0x115f)||(cp>=0x2e80&&cp<=0xa4cf)||(cp>=0xac00&&cp<=0xd7a3)||(cp>=0xf900&&cp<=0xfaff)||(cp>=0xfe30&&cp<=0xfe6f)||(cp>=0xff00&&cp<=0xff60)||(cp>=0x1f300&&cp<=0x1faff)||(cp>=0x20000&&cp<=0x3fffd))?2:1;} return n;}; console.log(lines.some(l=>w(l)>Number('$WIDTH'))?'true':'false');" 2>/dev/null || echo unknown)
   crash=$(grep -qiE 'uncaught|stack trace|TypeError|ReferenceError' "$OUT/status-$WIDTH.txt" "$OUT/doctor-$WIDTH.txt" "$OUT/inspect-$WIDTH.txt" && echo true || echo false)

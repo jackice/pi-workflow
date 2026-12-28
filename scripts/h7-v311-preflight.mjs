@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, copyFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -140,6 +140,24 @@ const tFiles = {
   T14: makeT('T14', ['performance', 'projection', 'benchmark']),
   T15: makeT('T15', ['architecture']),
 };
+const t14LongSource = path.join(repo, 'docs', 'acceptance', '2026-12-25-h7-v311', 'probes', 't14-long-task.json');
+const t14LongEvidence = path.join(evDir, 'T14-long-task.json');
+let t14LongAvailable = false;
+if (existsSync(t14LongSource)) {
+  copyFileSync(t14LongSource, t14LongEvidence);
+  const longBody = readFileSync(t14LongEvidence, 'utf8');
+  appendFileSync(tFiles.T14, `\n\n===== benchmark-long-300s =====\n${longBody}`);
+  t14LongAvailable = true;
+}
+const t14UiSource = path.join(repo, 'docs', 'acceptance', '2026-12-25-h7-v311', 'probes', 't14-ui-result.json');
+const t14UiEvidence = path.join(evDir, 'T14-ui.json');
+let t14UiAvailable = false;
+if (existsSync(t14UiSource)) {
+  copyFileSync(t14UiSource, t14UiEvidence);
+  const uiBody = readFileSync(t14UiEvidence, 'utf8');
+  appendFileSync(tFiles.T14, `\n\n===== real-tui-tmux =====\n${uiBody}`);
+  t14UiAvailable = true;
+}
 
 // 外部/历史真实探针复制到 preflight evidence 归档。
 const h1Native = path.join(evDir, 'h1-native-skill.json');
@@ -208,6 +226,8 @@ const add = (id, file, extra = {}) => {
   evidence.push({ id, path: rel(file), sha256: sha(file), result: 'PASS', ...extra });
 };
 for (const id of ['T01','T02','T03','T04','T05','T06','T07','T08','T09','T10','T11','T12','T13','T14','T15','T16']) add(id, tFiles[id]);
+if (t14LongAvailable) add('T14-LONG', t14LongEvidence);
+if (t14UiAvailable) add('T14-UI', t14UiEvidence);
 
 // Q01–Q19 与 N01–N10：绑定真实探针与当前测试原始输出。
 const map = {

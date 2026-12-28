@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-28T02:47:32.610Z",
+  "generatedAt": "2026-12-28T04:28:09.432Z",
   "environment": {
     "node": "v25.9.0",
     "platform": "darwin",
@@ -8,14 +8,14 @@
     "cwd": "/Users/jackice/dev/src/github.com/jackice/pi-workflow",
     "baselinePath": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/performance-budget.json",
     "baselineSha256": "fcccdfd65e8c0a631c8c6519b06776c973120d01d70fef0a026539a20fdb7e5c",
-    "piWorkflowCommit": "e964b5ba9fd8d77b436461e9fb7466a1ec553885"
+    "piWorkflowCommit": "a974fbb49b826e6bae199125e572c4b92d9e0c75"
   },
   "samples": {
     "cycles": 100,
     "journalEvents": 1000,
     "projectionUpdates": 1000,
-    "durableCyclesMs": 2207.035,
-    "durableTransitionP95Ms": 3.524,
+    "durableCyclesMs": 2123.661,
+    "durableTransitionP95Ms": 3.342,
     "contextSummaryBytes": 199,
     "longTask": {
       "requested": 0,
@@ -24,15 +24,15 @@
     }
   },
   "metrics": {
-    "journalAppend1000Ms": 3614.696,
-    "journalReplay1000Ms": 3.05,
-    "workflowStartLoadMs": 23.157,
-    "durableCycles100Ms": 2207.035,
-    "cycles100Ms": 0.157,
-    "durableTransitionP95Ms": 3.524,
+    "journalAppend1000Ms": 3226.951,
+    "journalReplay1000Ms": 4.791,
+    "workflowStartLoadMs": 23.77,
+    "durableCycles100Ms": 2123.661,
+    "cycles100Ms": 0.154,
+    "durableTransitionP95Ms": 3.342,
     "extraHandles": 0,
-    "projection1000Ms": 3.651,
-    "reduce100TasksMs": 0.081,
+    "projection1000Ms": 3.431,
+    "reduce100TasksMs": 0.069,
     "contextSummary1000Ms": 0.009,
     "contextSummaryMaxBytes": 199
   },

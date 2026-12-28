@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "testId": "T19",
+  "generatedAt": "2026-12-28T03:00:37.373Z",
+  "providerMode": "real",
+  "authorized": true,
+  "authorizedBy": "user",
+  "authorizationNote": "smoke test; user selected opencode-go/deepseek-flash",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "models": [
+    "opencode-go/deepseek-v4.1-flash"
+  ],
+  "environment": {
+    "workflowBundleSha256": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497",
+    "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+    "subagentsCommit": "a82b04308d1ac008dbb54776278f61bd5609a7f4",
+    "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
+    "piWorkflowCommit": "a974fbb49b826e6bae199125e572c4b92d9e0c75"
+  },
+  "cases": [
+    {
+      "name": "native-zh",
+      "passed": true,
+      "startedAt": 1798426832279,
+      "durationMs": 5079,
+      "assistantMessages": 1,
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "projectKind": "direct",
+      "checks": {
+        "realProviderRequest": true,
+        "expectedInjection": true,
+        "nativeNoWorkflowInjection": true,
+        "noWorkflowRun": true,
+        "noWriteCalls": true,
+        "assistantSettled": true
+      },
+      "finalRun": null,
+      "providerRequests": [
+        {
+          "at": "2026-12-28T03:00:32.300Z",
+          "bytes": 7639,
+          "flags": {
+            "hasWorkflowInstruction": false,
+            "hasCatalog": false,
+            "hasStage": false,
+            "hasChatInstructions": false,
+            "hasCustomTranslate": false,
+            "hasTranslatePrompt": false
+          },
+          "snippet": ""
+        }
+      ],
+      "toolCalls": [],
+      "childRuns": [],
+      "notifications": [],
+      "stderrTail": "fatal: not a git repository (or any of the parent directories): .git\n"
+    }
+  ],
+  "mergedPriorReport": null,
+  "requestBudget": {
+    "maxRequests": 10,
+    "hardCapEnforced": true,
+    "assistantMessagesObserved": 1,
+    "priorEvidenceAssistantMessages": 0
+  },
+  "allPassed": false
+}

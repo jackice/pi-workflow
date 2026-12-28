@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "testId": "T18",
+  "generatedAt": "2026-12-28T04:22:18.732Z",
+  "ok": true,
+  "allPassed": true,
+  "sourceCommit": "a974fbb49b826e6bae199125e572c4b92d9e0c75",
+  "package": {
+    "tarballSha256": "c8893ac048c79dca4bb88f35eaad2ef06267ec2f0c74a51d6b0bf9423807a984",
+    "installedPackageRoot": "work/agent/npm/node_modules/@jackice/pi-workflow",
+    "installedBundleSha256": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497",
+    "configDigest": "f0215b19bfe2e8db5d618d43e4a7c7b606e287c7354682ed0317b3ba12f27d90",
+    "installedFiles": [
+      {
+        "path": "package.json",
+        "installedSha256": "c3f8c193ccb8eff1acbc53914e4388f09f70f67198cc3f3ae6be726605a5c32a",
+        "tarballConsistent": true
+      },
+      {
+        "path": "bundle/index.js",
+        "installedSha256": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497",
+        "tarballConsistent": true
+      },
+      {
+        "path": "README.md",
+        "installedSha256": "cacb8aa1567a382b939817bf1e5e71fe10fdea453c0843062ac33c03b8fec52b",
+        "tarballConsistent": true
+      },
+      {
+        "path": "workflows/bug-fix.yaml",
+        "installedSha256": "585b676a0ac0b7dcef185f48b2593f13e563cccdf866624044f604808f7f1563",
+        "tarballConsistent": true
+      },
+      {
+        "path": "workflows/feature.yaml",
+        "installedSha256": "69e7843c659f699d6cef8437f8f3fdc9a85a77405603818030508368c15d2ab6",
+        "tarballConsistent": true
+      },
+      {
+        "path": "workflows/investigation.yaml",
+        "installedSha256": "70eea787620805123a5b006ffa91b666c3f7747af630823a83daad73b536a935",
+        "tarballConsistent": true
+      },
+      {
+        "path": "workflows/performance.yaml",
+        "installedSha256": "4b7f1bd1e52ed8934f41cd6a5ec4d3c966ecdb4a10d8dd37dc3184aa8b3f5aa0",
+        "tarballConsistent": true
+      },
+      {
+        "path": "workflows/refactoring.yaml",
+        "installedSha256": "e89dff0190e43e3918e83b02ba2fe2e0633f78af529e708a113d8722282c2875",
+        "tarballConsistent": true
+      },
+      {
+        "path": "workflows/review.yaml",
+        "installedSha256": "d1d180f02446e3bc23ae93f2b094313230de4c130f44c056b1d04d1e25984a47",
+        "tarballConsistent": true
+      },
+      {
+        "path": "workflows/writing.yaml",
+        "installedSha256": "1baf6ada1841602955fe45392443fcf9b8c580c87383ce06bb7f74056461c4c7",
+        "tarballConsistent": true
+      }
+    ]
+  },
+  "roleBindings": [
+    {
+      "agentId": "architect",
+      "present": true,
+      "source": "<builtin>",
+      "agentDigest": "1ed6cf3cbc2e30e923c272688153bbb2c18015f3da428901fcca41f5a3dd81ba"
+    },
+    {
+      "agentId": "planner",
+      "present": true,
+      "source": "<builtin>",
+      "agentDigest": "e9dd5f8b97fd78331eb7a19fa7706e5fae3995108e4bd27b8fa60b67c23acb09"
+    },
+    {
+      "agentId": "implementer",
+      "present": true,
+      "source": "<builtin>",
+      "agentDigest": "adc11124013708ff316adfbebb0dd4ec77bae8eb4fec06165155083d4f6b2e8f"
+    },
+    {
+      "agentId": "reviewer",
+      "present": true,
+      "source": "<builtin>",
+      "agentDigest": "45c5f3ad1d1a0e46e863b643f3678de9c7845d5b28e90110a79f74b814a4159b"
+    },
+    {
+      "agentId": "design-reviewer",
+      "present": true,
+      "source": "<builtin>",
+      "agentDigest": "7c5596aa610b72d687f480212945de9d5bb374ac92b218eb6f05f0628aabcfd7"
+    },
+    {
+      "agentId": "investigator",
+      "present": true,
+      "source": "<builtin>",
+      "agentDigest": "145398ecf1a5c7f1e50f046c07d80b2ad4c8cdb2a41b815dae6c864ec25a2cfa"
+    },
+    {
+      "agentId": "evidence-verifier",
+      "present": true,
+      "source": "<builtin>",
+      "agentDigest": "576f7320bf99957f159c563385b3a9b2e74c5ef5bc23f706792e17f6c0e8779e"
+    },
+    {
+      "agentId": "writer",
+      "present": true,
+      "source": "<builtin>",
+      "agentDigest": "31d34eff093444ce2f0d9f8253d852e31b2696407bfa5f5438b36248c05ec0de"
+    },
+    {
+      "agentId": "editorial-reviewer",
+      "present": true,
+      "source": "<builtin>",
+      "agentDigest": "1fc6fe4d18fc6f100451fccc382259584b46c39824f078b0f8f97bb08b31318c"
+    },
+    {
+      "agentId": "evidence-auditor",
+      "present": true,
+      "source": "<builtin>",
+      "agentDigest": "e137409b016e25ee55518f607af858af0d7ecc9c036a468eacef6158708f5074"
+    },
+    {
+      "agentId": "oracle",
+      "present": true,
+      "source": "<builtin>",
+      "agentDigest": "9cdf8cc00736f1dd06b690a663583c5d79f15e42305d8c2bf942a5367c9b0145"
+    }
+  ],
+  "drift": {
+    "before": "45c5f3ad1d1a0e46e863b643f3678de9c7845d5b28e90110a79f74b814a4159b",
+    "after": "a14219fac66af8836c2865d8825a83c047b4ee291ae15caf13e13fe29c563793",
+    "detected": true
+  },
+  "smoke": {
+    "runId": "5e3d04c9-9c3d-4b1f-91e9-4921f6bfced2",
+    "v3StateRoot": "work/agent/workflows/v3/runs/5e3d04c9-9c3d-4b1f-91e9-4921f6bfced2/state.json",
+    "legacyUntouched": true,
+    "oldNotReplayed": true
+  },
+  "rollback": {
+    "backupVerified": true,
+    "oldPackageRestored": true,
+    "oldSettingsRestored": true,
+    "legacyStateIntact": true,
+    "newStatePreserved": true,
+    "userCodePreserved": true,
+    "worktreePreserved": true,
+    "oldProductionSmoke": true
+  },
+  "checks": {
+    "isolatedRoot": true,
+    "offlineQuiescent": true,
+    "activeWriterBlocked": true,
+    "backupIntegrity": true,
+    "candidateTarballHash": true,
+    "installedFilesMatchTarball": true,
+    "loadedBundleHashRecorded": true,
+    "configDigestRecorded": true,
+    "allDefaultRolesResolvable": true,
+    "roleDigestDriftDetected": true,
+    "v3RunCreatedInNewStateRoot": true,
+    "legacyDataUntouched": true,
+    "legacyNotReplayed": true,
+    "newStatePreserved": true,
+    "rollbackBackupVerified": true,
+    "rollbackOldPackageRestored": true,
+    "rollbackOldSettingsRestored": true,
+    "rollbackLegacyStateIntact": true,
+    "rollbackUserCodePreserved": true,
+    "rollbackWorktreePreserved": true,
+    "rollbackOldProductionSmoke": true,
+    "quiescentAtRollback": true
+  }
+}

@@ -24,6 +24,16 @@ const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest(
 const sha256Text = (value) => createHash('sha256').update(value).digest('hex');
 const isHex = (value, length = 64) => typeof value === 'string' && new RegExp(`^[0-9a-f]{${length}}$`, 'u').test(value);
 
+function hasSkippedMarker(value) {
+  if (Array.isArray(value)) return value.some(hasSkippedMarker);
+  if (value !== null && typeof value === 'object') {
+    if (value.ran === false && (typeof value.requested !== 'number' || value.requested > 0)) return true;
+    if (value.skipped === true) return true;
+    return Object.values(value).some(hasSkippedMarker);
+  }
+  return false;
+}
+
 function verifyHashedFile(baseDir, ref) {
   if (ref === null || typeof ref !== 'object') return 'missing file reference';
   if (typeof ref.path !== 'string' || typeof ref.sha256 !== 'string') return 'malformed file reference';
@@ -86,7 +96,7 @@ function validateCommon(manifest, manifestPath, requestedPhase, blockers) {
     if (entry.result === 'PASS' && entry.path.endsWith('.json')) {
       try {
         const parsed = JSON.parse(readFileSync(full, 'utf8'));
-        if (parsed?.ran === false || parsed?.skipped === true) blockers.push(`${entry.id ?? entry.path} skipped evidence cannot count as PASS`);
+        if (parsed?.ran === false || parsed?.skipped === true || hasSkippedMarker(parsed)) blockers.push(`${entry.id ?? entry.path} skipped evidence cannot count as PASS`);
       } catch { /* non-evidence JSON is validated by phase-specific rules */ }
     }
   }
@@ -163,22 +173,38 @@ function validatePhase(manifest, manifestPath, requestedPhase, blockers, depth) 
         const report = JSON.parse(readFileSync(full, 'utf8'));
         if (report.providerMode !== 'real' || report.authorized !== true || report.allPassed !== true) blockers.push('T19 evidence must be authorized real-model PASS');
         if (report.environment?.workflowBundleSha256 !== manifest.pack?.bundle?.sha256) blockers.push('T19 environment workflowBundleSha256 must match manifest.pack.bundle.sha256');
-        if (report.priorReport !== undefined) {
-          const priorResult = verifyHashedFile(path.dirname(manifestPath), report.priorReport);
-          if (priorResult !== undefined) blockers.push(`T19 priorReport: ${priorResult}`);
+        const needsPriorReport = report.priorReport !== undefined || (typeof report.mergedPriorReport === 'string' && report.mergedPriorReport.length > 0) || Number(report.requestBudget?.priorEvidenceAssistantMessages ?? 0) > 0;
+        if (needsPriorReport) {
+          if (report.priorReport === undefined || report.priorReport === null || typeof report.priorReport !== 'object') blockers.push('T19 priorReport required when prior evidence is merged');
+          else {
+            const priorResult = verifyHashedFile(path.dirname(manifestPath), report.priorReport);
+            if (priorResult !== undefined) blockers.push(`T19 priorReport: ${priorResult}`);
+          }
         }
         if (Array.isArray(auth?.models)) for (const model of report.models ?? []) if (!auth.models.includes(model)) blockers.push(`T19 used unauthorized model: ${String(model)}`);
         const requiredScenarios = ['native-zh', 'native-en', 'custom-managed-selection', 'feature-simple', 'feature-complex', 'bug-fix', 'writing', 'investigation', 'review'];
         for (const scenario of requiredScenarios) if (!Array.isArray(report.cases) || !report.cases.some((entry) => entry.name === scenario && entry.passed === true)) blockers.push(`T19 missing passed scenario: ${scenario}`);
       } catch (error) { blockers.push(`T19 evidence invalid: ${error.message}`); }
     }
-    for (const id of ['T17', 'T18']) {
-      const entry = evidence.find((item) => item.id === id);
-      if (entry === undefined) continue;
-      try {
-        const report = JSON.parse(readFileSync(path.resolve(path.dirname(manifestPath), entry.path), 'utf8'));
-        if (report.allPassed !== true && report.ok !== true) blockers.push(`${id} evidence report not passed`);
-      } catch { /* non-JSON evidence is allowed if hash/result already verified */ }
+    for (const id of ['T17', 'T18', 'T19', 'Q20']) {
+      for (const entry of evidence.filter((item) => item.id === id)) {
+        if (!entry.path.endsWith('.json')) continue;
+        try {
+          const report = JSON.parse(readFileSync(path.resolve(path.dirname(manifestPath), entry.path), 'utf8'));
+          const reportSource = report.sourceCommit ?? report.environment?.piWorkflowCommit;
+          if (typeof reportSource !== 'string' || reportSource.length === 0) blockers.push(`${id} evidence missing sourceCommit`);
+          else if (reportSource !== manifest.source?.commit) blockers.push(`${id} evidence sourceCommit mismatch: ${reportSource} !== ${String(manifest.source?.commit)}`);
+          if (id !== 'T19' && id !== 'Q20' && report.allPassed !== true && report.ok !== true) blockers.push(`${id} evidence report not passed`);
+          if (id === 'Q20') {
+            if (report.result !== 'PASS') blockers.push('Q20 evidence result must be PASS');
+            for (const [key, passed] of Object.entries(report.checks ?? {})) if (passed !== true) blockers.push(`Q20 check not passed: ${key}`);
+            for (const [key, ref] of Object.entries(report.evidence ?? {})) {
+              const q20Result = verifyHashedFile(path.dirname(manifestPath), ref);
+              if (q20Result !== undefined) blockers.push(`Q20 evidence ${key}: ${q20Result}`);
+            }
+          }
+        } catch { blockers.push(`${id} evidence report unreadable`); }
+      }
     }
   }
   if (requestedPhase === 'production') {

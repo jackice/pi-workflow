@@ -29,9 +29,9 @@ try {
     baseFiles[id] = file;
   }
   const bundleSha = sha256(path.join(root, 'bundle.js'));
-  writeJson(path.join(root, 'T17.json'), { ok: true, allPassed: true });
-  writeJson(path.join(root, 'T18.json'), { ok: true, allPassed: true, package: { configDigest: undefined, installedFiles: undefined }, roleBindings: [{ agentId: 'reviewer', agentDigest: hex('2'), present: true }] });
-  writeJson(path.join(root, 'T19.json'), { providerMode: 'real', authorized: true, allPassed: true, models: ['model-a'], environment: { workflowBundleSha256: bundleSha }, cases: requiredScenarios.map((name) => ({ name, passed: true })) });
+  writeJson(path.join(root, 'T17.json'), { ok: true, allPassed: true, sourceCommit: 'a'.repeat(40) });
+  writeJson(path.join(root, 'T18.json'), { ok: true, allPassed: true, sourceCommit: 'a'.repeat(40), package: { configDigest: undefined, installedFiles: undefined }, roleBindings: [{ agentId: 'reviewer', agentDigest: hex('2'), present: true }] });
+  writeJson(path.join(root, 'T19.json'), { providerMode: 'real', authorized: true, allPassed: true, models: ['model-a'], environment: { workflowBundleSha256: bundleSha, piWorkflowCommit: 'a'.repeat(40) }, cases: requiredScenarios.map((name) => ({ name, passed: true })) });
   writeJson(path.join(root, 'T20-review.json'), { verdict: 'READY', p0: 0, p1: 0 });
   for (const id of [
     ...Array.from({ length: 19 }, (_, index) => `Q${String(index + 1).padStart(2, '0')}`),
@@ -49,7 +49,7 @@ try {
   ];
   const workflowsFixture = Array.from({ length: 7 }, (_, index) => ({ name: `w${index}.yaml`, sha256: hex('3') })).sort((left, right) => left.name.localeCompare(right.name));
   const configDigest = sha256Text(workflowsFixture.map((workflow) => `${workflow.name}:${workflow.sha256}`).join('\n'));
-  writeJson(path.join(root, 'T18.json'), { ok: true, allPassed: true, package: { configDigest, installedFiles: workflowsFixture.map((workflow) => ({ path: `workflows/${workflow.name}`, installedSha256: workflow.sha256 })) }, roleBindings: [{ agentId: 'reviewer', agentDigest: hex('2'), present: true }] });
+  writeJson(path.join(root, 'T18.json'), { ok: true, allPassed: true, sourceCommit: 'a'.repeat(40), package: { configDigest, installedFiles: workflowsFixture.map((workflow) => ({ path: `workflows/${workflow.name}`, installedSha256: workflow.sha256 })) }, roleBindings: [{ agentId: 'reviewer', agentDigest: hex('2'), present: true }] });
   const base = {
     version: 1,
     generatedAt: '2026-12-24T00:00:00.000Z',
@@ -185,6 +185,24 @@ try {
   candidateUnauthorizedModel.evidence = candidateUnauthorizedModel.evidence.map((entry) => entry.id === 'T19' ? { ...entry, path: 'T19-unauthorized-model.json', sha256: sha256(t19UnauthorizedPath) } : entry);
   check('candidate-unauthorized-model', 'candidate', writeFixture('candidate-unauthorized-model', candidateUnauthorizedModel), false, /unauthorized model/u);
 
+  const candidateStaleT17 = clone(candidate);
+  const staleT17Path = path.join(root, 'T17-stale.json');
+  writeJson(staleT17Path, { ok: true, allPassed: true, sourceCommit: 'b'.repeat(40) });
+  candidateStaleT17.evidence = candidateStaleT17.evidence.map((entry) => entry.id === 'T17' ? { ...entry, path: 'T17-stale.json', sha256: sha256(staleT17Path) } : entry);
+  check('candidate-stale-t17-source', 'candidate', writeFixture('candidate-stale-t17-source', candidateStaleT17), false, /T17 evidence sourceCommit mismatch/u);
+
+  const candidateBadPrior = clone(candidate);
+  const priorBadPath = path.join(root, 'T19-bad-prior.json');
+  writeJson(priorBadPath, { version: 1, testId: 'T19', providerMode: 'real', authorized: true, allPassed: true, models: ['model-a'], environment: { workflowBundleSha256: bundleSha, piWorkflowCommit: 'a'.repeat(40) }, cases: requiredScenarios.map((name) => ({ name, passed: true })), priorReport: { path: 'T19.json', sha256: hex('0') } });
+  candidateBadPrior.evidence = candidateBadPrior.evidence.map((entry) => entry.id === 'T19' ? { ...entry, path: 'T19-bad-prior.json', sha256: sha256(priorBadPath) } : entry);
+  check('candidate-t19-prior-report-mismatch', 'candidate', writeFixture('candidate-t19-prior-report-mismatch', candidateBadPrior), false, /T19 priorReport: hash mismatch/u);
+
+  const candidateMissingPrior = clone(candidate);
+  const t19MissingPriorPath = path.join(root, 'T19-missing-prior.json');
+  writeJson(t19MissingPriorPath, { providerMode: 'real', authorized: true, allPassed: true, models: ['model-a'], environment: { workflowBundleSha256: bundleSha, piWorkflowCommit: 'a'.repeat(40) }, cases: requiredScenarios.map((name) => ({ name, passed: true })), requestBudget: { priorEvidenceAssistantMessages: 122 } });
+  candidateMissingPrior.evidence = candidateMissingPrior.evidence.map((entry) => entry.id === 'T19' ? { ...entry, path: 'T19-missing-prior.json', sha256: sha256(t19MissingPriorPath) } : entry);
+  check('candidate-t19-missing-prior-report', 'candidate', writeFixture('candidate-t19-missing-prior-report', candidateMissingPrior), false, /T19 priorReport required/u);
+
   const productionUnauthorized = clone(production);
   productionUnauthorized.production.authorized = false;
   check('production-unauthorized', 'production', writeFixture('production-unauthorized', productionUnauthorized), false, /explicit authorization/u);
@@ -231,6 +249,12 @@ try {
   const preflightSkipped = clone(preflight);
   preflightSkipped.evidence = [...preflightSkipped.evidence, { id: 'T14-LONG', path: 'T14-long-skipped.json', sha256: sha256(skippedPath), result: 'PASS' }];
   check('preflight-skipped-evidence-as-pass', 'preflight', writeFixture('preflight-skipped-evidence-as-pass', preflightSkipped), false, /skipped evidence cannot count as PASS/u);
+
+  const nestedSkippedPath = path.join(root, 'T14-nested-skipped.json');
+  writeJson(nestedSkippedPath, { metrics: { longTask: { requested: 300000, ran: false } } });
+  const preflightNestedSkipped = clone(preflight);
+  preflightNestedSkipped.evidence = [...preflightNestedSkipped.evidence, { id: 'T14-NESTED', path: 'T14-nested-skipped.json', sha256: sha256(nestedSkippedPath), result: 'PASS' }];
+  check('preflight-nested-skipped-evidence-as-pass', 'preflight', writeFixture('preflight-nested-skipped-evidence-as-pass', preflightNestedSkipped), false, /skipped evidence cannot count as PASS/u);
 
   const productionWrongPackage = clone(production);
   productionWrongPackage.production.installedPackageSha256 = hex('f');
