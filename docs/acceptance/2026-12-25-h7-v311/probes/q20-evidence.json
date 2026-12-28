@@ -1,33 +1,55 @@
 {
   "version": 1,
   "testId": "Q20",
-  "generatedAt": "2026-12-28T04:28:51.973Z",
+  "generatedAt": "2026-12-28T04:53:11.983Z",
   "result": "PASS",
-  "sourceCommit": "a974fbb49b826e6bae199125e572c4b92d9e0c75",
+  "sourceCommit": "043e40ea22e1bbea2fabb4504fd26240aceda2eb",
   "checks": {
     "realModelReportReplayable": true,
+    "replaySourceBound": true,
     "validatorRejectsMissingOrStaleEvidence": true,
     "candidateTamperNegatives": true,
     "nestedSkippedRejected": true,
     "sourceCommitMismatchRejected": true,
-    "priorReportMismatchRejected": true
+    "priorReportMismatchRejected": true,
+    "missingPriorReportRejected": true
   },
   "evidence": {
     "t17Validator": {
       "path": "probes/t17-validator.json",
-      "sha256": "194a3977b3a3476506f2e3da08b8e0b91b6163b288b7998641ca7dbfe6e00e42"
+      "sha256": "0fb00a952eebcddc565d412c0c3d132e3f6595958600a2d281fb839a94cf643d"
     },
     "t19RealModel": {
       "path": "probes/t19-real-model.json",
-      "sha256": "1d67d28849bab8de1e6076aac9c60557e4a30f244a8b28cd97bfb9e376612d1e"
+      "sha256": "5b3690094f76547714100a7f08746bafd84c9ee7dc7de1a827b435e4e912a67f"
     },
     "t19Initial": {
       "path": "probes/t19-real-model-initial.json",
       "sha256": "f0c30d9b4179fcd0800f4e67fd3149dabc0ae8174841d66288f3b55bcc6e83dc"
     },
+    "t19Retry": {
+      "path": "probes/t19-retry.json",
+      "sha256": "7fb8a6025ec00402ab000ea4cf6b594f8436ef196c4b62f5c2a0cd2ef6a305c5"
+    },
     "t18InstallDrill": {
       "path": "probes/t18-install-drill.json",
-      "sha256": "2a57525ba27d48792c5cf1689dd826390b311b70cb26be9aefa620950cae915d"
+      "sha256": "323941d3ea69db2ac5c561bb99e20bf91bb1e8085f7fae02813bb1ee21c9b287"
+    },
+    "modelAuthorization": {
+      "path": "model-authorization.md",
+      "sha256": "15f0562a42407de17b84dd4013a80e199762660c00feadc6395e7c683ef7b78d"
+    },
+    "t19Smoke": {
+      "path": "probes/t19-smoke-native-zh.json",
+      "sha256": "791613d02347ecba188d7fb4a537ea98c42968f802ec716047aa47f9a01e092c"
+    },
+    "interruptedArchive": {
+      "path": "probes/interrupted-feature-complex/manifest.json",
+      "sha256": "d0712cf0a12dd17004ab70a69fb30cc074b483c943ef996d4e0a341d49fd74f7"
+    },
+    "failuresArchive": {
+      "path": "probes/failures/manifest.json",
+      "sha256": "489597d5605b42d7c9a37fb3954cf0e6daa00110dfa9dec7c77d6a372ed972bb"
     }
   }
 }

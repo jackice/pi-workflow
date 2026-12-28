@@ -1,0 +1,22 @@
+{
+  "verdict": "READY",
+  "p0": 0,
+  "p1": 0,
+  "p2": 2,
+  "reviewer": "H7CandidateT20FinalReview",
+  "summary": "上一轮 3 项 P1 均已关闭：模型授权与预算 239/300/539 已写入 model-authorization.md 和 candidate.realModelAuthorization 且 AUTH 哈希有效；043e40ea22 已包含 validator/runner/preflight/T17/T18 probes/r5-ui-tmux 修改，T14/T17/T18/T19/Q20/preflight/candidate 均绑定 043e40ea22；T19 最终报告可由 runner replay 精确复现（除 generatedAt/authorizationNote），priorReport 哈希匹配 initial 报告。上一轮 P2 第 4/5/6/8 项已关闭（AUTH/T19-SMOKE/INTERRUPTED/FAILURES/Q20 哈希有效，T17 32/32 含缺失 priorReport 负例，generatedAt 时序正确，T18 11 roles 与 preflight/candidate 一致，T14-LONG/UI 已绑定）。但第 7 项（candidate-freeze/H6-report 过期）未完全关闭：candidate-freeze.json 有 4 个旧证据哈希且 blockers/evidenceStatus 仍为旧状态，H6-report.md 与 review-handoff.md 也有过期 blocker/旧提交/旧计数；另外新增 T19 replay 源未纳入哈希链的 P2 溯源缺口。候选校验器当前仅报缺少 T20/independentReview（按要求忽略），无 P0/P1，故 READY。",
+  "findings": [
+    {
+      "severity": "P2",
+      "title": "刷新 candidate-freeze.json、H6-report 与 review-handoff 的过期哈希和状态",
+      "evidence": "candidate-freeze.json（generatedAt 2026-12-28T04:45:20.082Z）的 evidence 有 4 项哈希与实际文件不符：h6Report 记录 c88a1352… 实际 30e37ae4…；q19Probe 记录 833323d8… 实际 95be570c…；packedFeatureSimple 记录 c7e0e223… 实际 38c4f7fe…；fullVariantsPacked 记录 d1caffbe… 实际 6a383266…。后三项实际哈希与 candidate.json/preflight.json 绑定一致，说明 freeze 仍指向旧 HEAD 版本而非当前候选证据。冻结状态也未更新：evidenceStatus.h7 仍写 candidate manifest/validator 与 authorized real-model evidence incomplete，blockers 仍写 real-model authorization/full candidate evidence not present 及 candidate manifest/validator not run；scripts/h7-v311-freeze.mjs 第25-26、47、64-67行仍硬编码 CANDIDATE_BLOCKED 和旧 blockers，表明当前 freeze 不是脚本重跑生成。docs/acceptance/2026-12-25-h6-v311/H6-report.md 第89、102行仍称 H7 真实模型授权/candidate validator 是 blocker/仍未完成，第70行仍绑定 a974fbb 且未说明与 043e 的依赖关系；043e 新增的 review-handoff.md 第6、14、32行仍写 source a974fbb、T17 28/28、82 evidence、9 roleBindings。",
+      "resolution": "更新 scripts/h7-v311-freeze.mjs 使其基于当前 candidate/证据动态生成 readiness、evidenceStatus、blockers 并重新计算全部 evidence sha256，重跑生成 candidate-freeze.json；同步清理 H6-report.md 与 review-handoff.md 的过期 blocker/旧提交/旧计数；若 H6 矩阵沿用 a974fbb 证据，需明确记录 043e 仅 scripts/docs 变化且 bundle 哈希相同的依赖绑定。"
+    },
+    {
+      "severity": "P2",
+      "title": "将 T19 replay 源和请求预算绑定到最终报告与候选证据链",
+      "evidence": "t19-real-model.json 的 feature-complex 与 review 两个通过场景逐 case 与 probes/t19-retry.json 完全一致、与 t19-real-model-initial.json 不同，说明它们来自 retry 报告；但最终报告的 priorReport 只绑定 t19-real-model-initial.json，scripts/h7-v311-real-model.mjs 的 replay 分支直接复制 replay.cases，不记录 --replay-file 的路径/哈希，candidate.json、Q20 与最终报告均未绑定 t19-retry.json，validate.mjs 也只校验 priorReport。重放输入因此不在候选哈希链内，付费重试证据被替换或丢失时候选校验仍可通过。另复跑显示 replay 未保留重试报告的 requestBudget.maxRequests（t19-retry.json 为120，最终报告为默认60，同时 assistantMessagesObserved=70 且 hardCapEnforced=true），预算字段自相矛盾。",
+      "resolution": "在 h7-v311-real-model.mjs replay 分支输出 replayReport={path,sha256}（或将 replay 文件纳入 priorReport 并在 validate.mjs 校验其哈希），并把 t19-retry.json 的哈希纳入 candidate/Q20 证据绑定；保留 replay 源 requestBudget.maxRequests 或显式传入 --max-requests 120 后重新生成最终 T19 报告及候选哈希。"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 ===== performance =====
 $ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/unit/performance-budget.test.ts
 exit=0
-✔ [T14] deterministic synthetic metrics compare against frozen SLO budget (0.442166ms)
+✔ [T14] deterministic synthetic metrics compare against frozen SLO budget (0.474292ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -9,16 +9,16 @@ exit=0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 47.589625
+ℹ duration_ms 47.423375
 
 
 ===== projection =====
 $ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/unit/projection.test.ts
 exit=0
-✔ [T14/UI] projection is read-only, shape-stable, ignores stale generations and has no idle work (0.545333ms)
-✔ [T14/UI] width-safe renderer covers 40/64/80/120/240 with CJK/emoji and no ANSI colors (0.552792ms)
-✔ [T14/UI] projection includes goal/tasks/gate fields and context summary is byte bounded (0.175125ms)
-✔ [H5/Q14] context summary re-injects bounded goal, acceptance, evidence and pending findings (0.170792ms)
+✔ [T14/UI] projection is read-only, shape-stable, ignores stale generations and has no idle work (0.522833ms)
+✔ [T14/UI] width-safe renderer covers 40/64/80/120/240 with CJK/emoji and no ANSI colors (0.579917ms)
+✔ [T14/UI] projection includes goal/tasks/gate fields and context summary is byte bounded (0.222291ms)
+✔ [H5/Q14] context summary re-injects bounded goal, acceptance, evidence and pending findings (0.183209ms)
 ℹ tests 4
 ℹ suites 0
 ℹ pass 4
@@ -26,7 +26,7 @@ exit=0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 48.3105
+ℹ duration_ms 49.047417
 
 
 ===== benchmark =====
@@ -34,7 +34,7 @@ $ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --experimental-
 exit=0
 {
   "version": 1,
-  "generatedAt": "2026-12-28T04:28:09.432Z",
+  "generatedAt": "2026-12-28T04:44:47.680Z",
   "environment": {
     "node": "v25.9.0",
     "platform": "darwin",
@@ -42,14 +42,14 @@ exit=0
     "cwd": "/Users/jackice/dev/src/github.com/jackice/pi-workflow",
     "baselinePath": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/performance-budget.json",
     "baselineSha256": "fcccdfd65e8c0a631c8c6519b06776c973120d01d70fef0a026539a20fdb7e5c",
-    "piWorkflowCommit": "a974fbb49b826e6bae199125e572c4b92d9e0c75"
+    "piWorkflowCommit": "043e40ea22e1bbea2fabb4504fd26240aceda2eb"
   },
   "samples": {
     "cycles": 100,
     "journalEvents": 1000,
     "projectionUpdates": 1000,
-    "durableCyclesMs": 2123.661,
-    "durableTransitionP95Ms": 3.342,
+    "durableCyclesMs": 2213.629,
+    "durableTransitionP95Ms": 4.003,
     "contextSummaryBytes": 199,
     "longTask": {
       "requested": 0,
@@ -58,15 +58,15 @@ exit=0
     }
   },
   "metrics": {
-    "journalAppend1000Ms": 3226.951,
-    "journalReplay1000Ms": 4.791,
-    "workflowStartLoadMs": 23.77,
-    "durableCycles100Ms": 2123.661,
-    "cycles100Ms": 0.154,
-    "durableTransitionP95Ms": 3.342,
+    "journalAppend1000Ms": 3531.644,
+    "journalReplay1000Ms": 3.076,
+    "workflowStartLoadMs": 24.9,
+    "durableCycles100Ms": 2213.629,
+    "cycles100Ms": 0.142,
+    "durableTransitionP95Ms": 4.003,
     "extraHandles": 0,
-    "projection1000Ms": 3.431,
-    "reduce100TasksMs": 0.069,
+    "projection1000Ms": 3.4,
+    "reduce100TasksMs": 0.08,
     "contextSummary1000Ms": 0.009,
     "contextSummaryMaxBytes": 199
   },
@@ -93,12 +93,12 @@ exit=0
 {
   "version": 1,
   "testId": "T14-LONG",
-  "generatedAt": "2026-12-28T04:27:33.158Z",
-  "sourceCommit": "a974fbb49b826e6bae199125e572c4b92d9e0c75",
+  "generatedAt": "2026-12-28T04:44:11.066Z",
+  "sourceCommit": "043e40ea22e1bbea2fabb4504fd26240aceda2eb",
   "command": "node --experimental-strip-types scripts/benchmark.mjs --cycles 100 --long-task-ms 300000",
   "longTaskResult": {
     "version": 1,
-    "generatedAt": "2026-12-28T04:27:24.162Z",
+    "generatedAt": "2026-12-28T04:44:07.372Z",
     "environment": {
       "node": "v25.9.0",
       "platform": "darwin",
@@ -106,38 +106,38 @@ exit=0
       "cwd": "/Users/jackice/dev/src/github.com/jackice/pi-workflow",
       "baselinePath": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/performance-budget.json",
       "baselineSha256": "fcccdfd65e8c0a631c8c6519b06776c973120d01d70fef0a026539a20fdb7e5c",
-      "piWorkflowCommit": "a974fbb49b826e6bae199125e572c4b92d9e0c75"
+      "piWorkflowCommit": "043e40ea22e1bbea2fabb4504fd26240aceda2eb"
     },
     "samples": {
       "cycles": 100,
       "journalEvents": 1000,
       "projectionUpdates": 1000,
-      "durableCyclesMs": 2123.008,
-      "durableTransitionP95Ms": 3.97,
+      "durableCyclesMs": 2196.051,
+      "durableTransitionP95Ms": 3.428,
       "contextSummaryBytes": 199,
       "longTask": {
         "requested": 300000,
         "ran": true,
-        "actualMs": 300035.086,
-        "overshootMs": 35.086,
+        "actualMs": 300027.956,
+        "overshootMs": 27.956,
         "exitCode": 0,
         "cleanup": "confirmed",
         "passed": true
       }
     },
     "metrics": {
-      "journalAppend1000Ms": 3494.89,
-      "journalReplay1000Ms": 13.17,
-      "workflowStartLoadMs": 22.218,
-      "durableCycles100Ms": 2123.008,
-      "cycles100Ms": 0.15,
-      "durableTransitionP95Ms": 3.97,
+      "journalAppend1000Ms": 3247.535,
+      "journalReplay1000Ms": 4.947,
+      "workflowStartLoadMs": 24.889,
+      "durableCycles100Ms": 2196.051,
+      "cycles100Ms": 0.147,
+      "durableTransitionP95Ms": 3.428,
       "extraHandles": 0,
-      "projection1000Ms": 3.787,
-      "reduce100TasksMs": 0.077,
+      "projection1000Ms": 3.603,
+      "reduce100TasksMs": 0.093,
       "contextSummary1000Ms": 0.01,
       "contextSummaryMaxBytes": 199,
-      "longTaskOvershootMs": 35.086
+      "longTaskOvershootMs": 27.956
     },
     "evaluation": {
       "ok": true,
@@ -163,8 +163,8 @@ exit=0
 ===== real-tui-tmux =====
 {
   "version": 1,
-  "generatedAt": "2026-12-28T04:25:24.139Z",
-  "sourceCommit": "a974fbb49b826e6bae199125e572c4b92d9e0c75",
+  "generatedAt": "2026-12-28T04:39:10.376Z",
+  "sourceCommit": "043e40ea22e1bbea2fabb4504fd26240aceda2eb",
   "workflowBundleSha256": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497",
   "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
   "ghosttyAvailable": true,

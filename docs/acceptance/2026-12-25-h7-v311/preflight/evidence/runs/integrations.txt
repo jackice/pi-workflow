@@ -1,13 +1,13 @@
 $ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/e2e/integrations.test.ts
 exit=0
-✔ [T03] managed workflow.select starts a run immediately without waiting for next user request (85.489125ms)
-✔ [T03] managed workflow.select without preauthorized scope fails explicitly and creates no run (37.03225ms)
-✔ [T13] approval without UI never auto-approves and requires explicit command (104.387ms)
-✔ [T13] reload restores active run from durable journal and continues same cursor without new run (108.879666ms)
-✔ [T13/Q14] compaction/reload/model switch re-injects goal acceptance approval and preserves run without duplicate dispatch (107.917166ms)
-✔ [T03/V10] active managed run continues after single-use explicit selection is consumed (71.163542ms)
-✔ [T03/V10] active run consumes single-use use instead of leaking after completion (106.927916ms)
-✔ [T13] missing optional runtime/gate capabilities do not fabricate approvals or duplicate workflow tools (68.295666ms)
+✔ [T03] managed workflow.select starts a run immediately without waiting for next user request (85.684833ms)
+✔ [T03] managed workflow.select without preauthorized scope fails explicitly and creates no run (38.008583ms)
+✔ [T13] approval without UI never auto-approves and requires explicit command (104.679708ms)
+✔ [T13] reload restores active run from durable journal and continues same cursor without new run (110.642875ms)
+✔ [T13/Q14] compaction/reload/model switch re-injects goal acceptance approval and preserves run without duplicate dispatch (110.73375ms)
+✔ [T03/V10] active managed run continues after single-use explicit selection is consumed (55.205666ms)
+✔ [T03/V10] active run consumes single-use use instead of leaking after completion (115.2925ms)
+✔ [T13] missing optional runtime/gate capabilities do not fabricate approvals or duplicate workflow tools (71.336875ms)
 ℹ tests 8
 ℹ suites 0
 ℹ pass 8
@@ -15,4 +15,4 @@ exit=0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 757.879292
+ℹ duration_ms 757.496959

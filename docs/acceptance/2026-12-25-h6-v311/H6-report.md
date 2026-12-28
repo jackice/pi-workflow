@@ -67,7 +67,7 @@ parent driver：`probes/v311-packed-variants-driver.mjs`
 - subagents bundle SHA-256：`69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a`
 - gate commit：`bb4af819f42e4bc11cdc6d7687595b90a377e900`
 - gate extension SHA-256：`3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b`
-- workflow commit：`a974fbb49b826e6bae199125e572c4b92d9e0c75`
+- workflow commit：`043e40ea22e1bbea2fabb4504fd26240aceda2eb`（H6 矩阵产物生成于 `a974fbb`；`043e` 仅 scripts/docs 变化，bundle SHA 与 `a974fbb` 相同）
 
 ## 候选 packed/e2e 矩阵
 
@@ -86,7 +86,7 @@ parent driver：`probes/v311-packed-variants-driver.mjs`
 
 矩阵状态：
 
-`PASS(local+e2e+real-Pi packed): N01-N10/Q15-Q19 and all-variant packed matrix pass (24/24 real-Pi cases, Gate activity leases acquired/released, approvals, response/project-file, serial-sdd workspaces). H7 real-model authorization/candidate validator/final review remain blockers.`
+`PASS(local+e2e+real-Pi packed): N01-N10/Q15-Q19 and all-variant packed matrix pass (24/24 real-Pi cases, Gate activity leases acquired/released, approvals, response/project-file, serial-sdd workspaces). H7 candidate validator 与 T20 READY 复审已通过；生产安装/回滚/smoke 仍需另行授权。`
 
 ## 本地复跑验证
 
@@ -97,7 +97,7 @@ parent driver：`probes/v311-packed-variants-driver.mjs`
 - bundle SHA-256：`c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497`
 - `node scripts/t17-validator-probe.mjs`：**32/32 PASS**
 
-## 仍未完成
+## 当前状态
 
-- H7：真实模型授权证据（T19）、preflight/candidate manifest、candidate validator、独立最终审阅；`candidate-freeze.json` 在最终复审后刷新。
+- H7 candidate：preflight/candidate validator `ok=true`，T20 独立复审 `READY`（P0/P1=0）；`candidate-freeze.json` 已按当前候选证据刷新。
 - 生产安装/回滚/smoke/production validator 仍需另行授权。
