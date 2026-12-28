@@ -1,0 +1,47 @@
+{
+  "probe": "H1-research",
+  "generatedAt": "2026-12-25T09:02:46.981Z",
+  "last30days": {
+    "installed": true,
+    "skillBytes": 31689,
+    "hasScript": true,
+    "status": "BLOCKED",
+    "scriptExecution": "BLOCKED: no OS/script isolation; per approved option 2 use guarded external research tool, do not open arbitrary bash."
+  },
+  "externalResearch": {
+    "exitCode": 0,
+    "ok": true,
+    "url": "https://pi.dev/roam",
+    "title": "Pi Roam: craft anything, with anyone, anywhere",
+    "contentBytes": 3689,
+    "contentSha256": "3699ddd8aebbee73446f71b6cbd29bcb43aea1b052695442174619f9167e403e",
+    "sourceTraceable": true,
+    "hasRealContent": true,
+    "cwdFiles": [],
+    "projectStatusBefore": "",
+    "projectStatusAfter": ""
+  },
+  "guardedResearch": {
+    "toolName": "research_read",
+    "toolRegistered": true,
+    "visibleInPlan": true,
+    "allowedPublicUrl": true,
+    "loopbackBlocked": true,
+    "executeIsError": false,
+    "url": "https://pi.dev/roam",
+    "title": "Pi Roam: craft anything, with anyone, anywhere",
+    "contentBytes": 3689,
+    "contentSha256": "3699ddd8aebbee73446f71b6cbd29bcb43aea1b052695442174619f9167e403e",
+    "sourceTraceable": true,
+    "hasRealContent": true,
+    "projectStatusAfter": "",
+    "projectSideEffects": []
+  },
+  "negative": {
+    "loopbackRejected": true,
+    "unexpectedArgsRejected": true,
+    "projectSideEffects": []
+  },
+  "decision": "External Surf research service approved by user instead of unsandboxed last30days script execution (H0-02 option 2).",
+  "verdict": "SCRIPT_BLOCKED_GUARDED_RESEARCH_TOOL_VERIFIED"
+}

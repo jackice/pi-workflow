@@ -1,0 +1,25 @@
+===== routing =====
+$ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/e2e/routing.test.ts
+exit=0
+✔ [T03/N03] Native default, Auto selection, Pinned binding, one-shot use and unpin mode restore (135.885583ms)
+✔ [T03/N04] default mode setting can start Auto or pinned; bad pinned configuration is blocked (8.896459ms)
+✔ [T03/Q06] real request identity dedupes duplicate event but same text new request re-executes (2.828167ms)
+✔ [T03/T18] extension input clears stale request; steer/followUp do not create/inject requests (79.376541ms)
+✔ [T03/Q08/Q07] interactive G0 approval is required without preauth and risk floor upgrades approval (70.901375ms)
+✔ [T03/N04/V05] bad managed config leaves Native untouched and Auto never silently falls back (2.984458ms)
+✔ [T03/Q08] G0 falls back to ctx.ui.confirm when select is unavailable (56.895ms)
+✔ [T03/Q06] host leaf identity rejects duplicate same-leaf event and accepts same text on a new leaf (3.372166ms)
+✔ [T03/Q06] null leaf identity still dedupes exact events and accepts different text (3.119584ms)
+✔ [T03/Q08] G0 escalation preserves narrower preauthorized allowedPaths instead of granting root (75.154916ms)
+✔ [T03/Q08] failed explicit use keeps request guard fail-closed in Native (3.11975ms)
+✔ [T03/Q07] model-supplied goal/risk cannot downgrade trusted request risk floor (76.204917ms)
+✔ [T03/Q06] stale pendingGoal is cleared across requests (3.328416ms)
+✔ [H3/N06] startup restores reconcile-blocked/inflight run and keeps Native guard active (63.194792ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 657.897625

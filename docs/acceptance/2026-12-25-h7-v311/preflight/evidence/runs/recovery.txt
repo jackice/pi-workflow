@@ -1,0 +1,18 @@
+$ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/integration/recovery.test.ts
+exit=0
+✔ [T12] journal tail repair is audited and only half-written active tail is repaired (89.998917ms)
+✔ [T12] mid-file corruption is rejected, while checkpoint-behind journal uses durable state snapshot (66.601916ms)
+✔ [T12] inflight effect blocks for reconcile without duplicate dispatch; clean cursor restores exactly (69.015083ms)
+✔ [T12] killed finalizing run reconciles snapshot: exact match completes, drift blocks (137.022041ms)
+✔ [T12] cancel is durable and pending Gate lease recovers through recoverRelease (69.850625ms)
+✔ [T12] cancelled terminal preserves foreign finalize lock and ambiguous stage receipts block reconcile (97.277542ms)
+✔ [T12] stage advance is committed before effect receipt, so post-receipt crash cannot duplicate agent (103.147542ms)
+✔ [T12] repair clears taskPhase; cancelled run reconciles pending lease; binding boundary keeps review phase (82.855ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 780.750584

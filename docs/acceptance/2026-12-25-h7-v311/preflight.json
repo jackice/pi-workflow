@@ -1,0 +1,615 @@
+{
+  "version": 1,
+  "phase": "preflight",
+  "stage": "H7-v311",
+  "generatedAt": "2026-12-28T02:46:55.845Z",
+  "source": {
+    "commit": "e964b5ba9fd8d77b436461e9fb7466a1ec553885",
+    "branch": "main",
+    "piWorkflowCommit": "e964b5ba9fd8d77b436461e9fb7466a1ec553885",
+    "dependencies": [
+      {
+        "name": "pi-subagents",
+        "repo": "../pi-subagents",
+        "commit": "a82b04308d1ac008dbb54776278f61bd5609a7f4",
+        "hash": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a"
+      },
+      {
+        "name": "pi-approval-gate",
+        "repo": "../pi-approval-gate",
+        "commit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
+        "hash": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+      }
+    ]
+  },
+  "environment": {
+    "node": "v25.9.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "packageJsonSha256": "c3f8c193ccb8eff1acbc53914e4388f09f70f67198cc3f3ae6be726605a5c32a",
+    "bundleSha256": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497",
+    "configDigest": "f0215b19bfe2e8db5d618d43e4a7c7b606e287c7354682ed0317b3ba12f27d90",
+    "workflows": [
+      {
+        "name": "bug-fix.yaml",
+        "sha256": "585b676a0ac0b7dcef185f48b2593f13e563cccdf866624044f604808f7f1563"
+      },
+      {
+        "name": "feature.yaml",
+        "sha256": "69e7843c659f699d6cef8437f8f3fdc9a85a77405603818030508368c15d2ab6"
+      },
+      {
+        "name": "investigation.yaml",
+        "sha256": "70eea787620805123a5b006ffa91b666c3f7747af630823a83daad73b536a935"
+      },
+      {
+        "name": "performance.yaml",
+        "sha256": "4b7f1bd1e52ed8934f41cd6a5ec4d3c966ecdb4a10d8dd37dc3184aa8b3f5aa0"
+      },
+      {
+        "name": "refactoring.yaml",
+        "sha256": "e89dff0190e43e3918e83b02ba2fe2e0633f78af529e708a113d8722282c2875"
+      },
+      {
+        "name": "review.yaml",
+        "sha256": "d1d180f02446e3bc23ae93f2b094313230de4c130f44c056b1d04d1e25984a47"
+      },
+      {
+        "name": "writing.yaml",
+        "sha256": "1baf6ada1841602955fe45392443fcf9b8c580c87383ce06bb7f74056461c4c7"
+      }
+    ],
+    "agentBindings": [
+      {
+        "agentId": "architect",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "1ed6cf3cbc2e30e923c272688153bbb2c18015f3da428901fcca41f5a3dd81ba"
+      },
+      {
+        "agentId": "design-reviewer",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "7c5596aa610b72d687f480212945de9d5bb374ac92b218eb6f05f0628aabcfd7"
+      },
+      {
+        "agentId": "editorial-reviewer",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "1fc6fe4d18fc6f100451fccc382259584b46c39824f078b0f8f97bb08b31318c"
+      },
+      {
+        "agentId": "evidence-auditor",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "e137409b016e25ee55518f607af858af0d7ecc9c036a468eacef6158708f5074"
+      },
+      {
+        "agentId": "evidence-verifier",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "576f7320bf99957f159c563385b3a9b2e74c5ef5bc23f706792e17f6c0e8779e"
+      },
+      {
+        "agentId": "implementer",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "adc11124013708ff316adfbebb0dd4ec77bae8eb4fec06165155083d4f6b2e8f"
+      },
+      {
+        "agentId": "investigator",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "145398ecf1a5c7f1e50f046c07d80b2ad4c8cdb2a41b815dae6c864ec25a2cfa"
+      },
+      {
+        "agentId": "oracle",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "9cdf8cc00736f1dd06b690a663583c5d79f15e42305d8c2bf942a5367c9b0145"
+      },
+      {
+        "agentId": "planner",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "e9dd5f8b97fd78331eb7a19fa7706e5fae3995108e4bd27b8fa60b67c23acb09"
+      },
+      {
+        "agentId": "reviewer",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "45c5f3ad1d1a0e46e863b643f3678de9c7845d5b28e90110a79f74b814a4159b"
+      },
+      {
+        "agentId": "writer",
+        "present": true,
+        "source": "<builtin>",
+        "agentDigest": "31d34eff093444ce2f0d9f8253d852e31b2696407bfa5f5438b36248c05ec0de"
+      }
+    ]
+  },
+  "pack": {
+    "bundle": {
+      "path": "preflight/pack/bundle-index.js",
+      "sha256": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497"
+    },
+    "tarball": {
+      "path": "preflight/pack/jackice-pi-workflow-3.0.0.tgz",
+      "sha256": "c8893ac048c79dca4bb88f35eaad2ef06267ec2f0c74a51d6b0bf9423807a984"
+    },
+    "packageJsonSha256": "c3f8c193ccb8eff1acbc53914e4388f09f70f67198cc3f3ae6be726605a5c32a"
+  },
+  "evidence": [
+    {
+      "id": "T01",
+      "path": "preflight/evidence/T01.txt",
+      "sha256": "a66e33a03134780fe061ee7a8e5c460373e1a1dbf7be260132a3f17a03e1b285",
+      "result": "PASS"
+    },
+    {
+      "id": "T02",
+      "path": "preflight/evidence/T02.txt",
+      "sha256": "44d9f89ff3df188a45ce5b5a4b72721de536b356270d9f3d5dc833071a492f30",
+      "result": "PASS"
+    },
+    {
+      "id": "T03",
+      "path": "preflight/evidence/T03.txt",
+      "sha256": "beb34eb6c22f8884e82e27982dd8adb6b470efb15fafe5d3091f59d47dcfa5f8",
+      "result": "PASS"
+    },
+    {
+      "id": "T04",
+      "path": "preflight/evidence/T04.txt",
+      "sha256": "5cfc0a91fdb72bdb2fd4639df479b2299af459a110c21a3d3e7d9ecd117f0018",
+      "result": "PASS"
+    },
+    {
+      "id": "T05",
+      "path": "preflight/evidence/T05.txt",
+      "sha256": "7d1730589ae42851089f6bced57fb133b50b5e1b16bc4dc9ddfe5a7977d27224",
+      "result": "PASS"
+    },
+    {
+      "id": "T06",
+      "path": "preflight/evidence/T06.txt",
+      "sha256": "2386d7dbdc84b2103dddeabee10130c8d9f8e7a5c5e8fd8e30f748f7c292e49a",
+      "result": "PASS"
+    },
+    {
+      "id": "T07",
+      "path": "preflight/evidence/T07.txt",
+      "sha256": "8d9a4f01e96d215762ab4a49c750baf5aa5c0f0772751485a68376a5ae4e2b14",
+      "result": "PASS"
+    },
+    {
+      "id": "T08",
+      "path": "preflight/evidence/T08.txt",
+      "sha256": "e12385c76c4d962812d0b828730439384072ce8707a860cceb9642fe55120777",
+      "result": "PASS"
+    },
+    {
+      "id": "T09",
+      "path": "preflight/evidence/T09.txt",
+      "sha256": "6414260be9a2f8b0ec9e0b5669e2f8467856b1c5f70478904fe311985c9e6f4b",
+      "result": "PASS"
+    },
+    {
+      "id": "T10",
+      "path": "preflight/evidence/T10.txt",
+      "sha256": "bacb09b6dca36278ba240e1abaaa9d15a5ad0be29627d6bea1ed5c73f0695dd2",
+      "result": "PASS"
+    },
+    {
+      "id": "T11",
+      "path": "preflight/evidence/T11.txt",
+      "sha256": "1f1400569e2af484939b3d67d19b2fd866eb6af4ab711082a7f735f52e18feca",
+      "result": "PASS"
+    },
+    {
+      "id": "T12",
+      "path": "preflight/evidence/T12.txt",
+      "sha256": "822494c8e6dcf3997c2ab219bc81e345e70169e0ddc373d988f2d3d46e50cc52",
+      "result": "PASS"
+    },
+    {
+      "id": "T13",
+      "path": "preflight/evidence/T13.txt",
+      "sha256": "b9737acee4f57234a39ed88ab1f398759a01c3eac74ce33c9ca4692e13b5aa93",
+      "result": "PASS"
+    },
+    {
+      "id": "T14",
+      "path": "preflight/evidence/T14.txt",
+      "sha256": "4c336c88bb2567a0ca0fc81a39bd42214711a759545a9b39e95829fc3b8afb7b",
+      "result": "PASS"
+    },
+    {
+      "id": "T15",
+      "path": "preflight/evidence/T15.txt",
+      "sha256": "6fa076f255034b7dbb3b8f2e49499139a29353090c974f2db1177dece9a5d466",
+      "result": "PASS"
+    },
+    {
+      "id": "T16",
+      "path": "preflight/evidence/T16.json",
+      "sha256": "2425c3786ebc519f347a80ff662770a8fd6ad57aa88aa63659bcce3d0a0e2203",
+      "result": "PASS"
+    },
+    {
+      "id": "Q01",
+      "path": "preflight/evidence/h1-native-skill.json",
+      "sha256": "023d303887c30e20e9d6ca87cfe5758b08fbfb128c8c8dacfcbd8ab9e85963fa",
+      "result": "PASS",
+      "note": "H1 Exit YES accepted native catalog/resource + unchanged writing YAML; full writing model-session execution residual is recorded in H1 final review."
+    },
+    {
+      "id": "Q02",
+      "path": "preflight/evidence/h1-research.json",
+      "sha256": "821191fa64f1910480880a74d803fbe9b938e69d46f651ff0450da054fb5f491",
+      "result": "PASS",
+      "note": "User approved option 2 external research service; last30days local script remains BLOCKED by design; guarded research_read verified real external content (H1 Exit YES)."
+    },
+    {
+      "id": "Q02",
+      "path": "../2026-12-25-h1-h2-v311/H1-H2-report.md",
+      "sha256": "00334b0f06cf96b8f4ebe0ab173f22297dca7459de0c197745cd4e2e5179a342",
+      "result": "PASS",
+      "note": "User approved option 2 external research service; last30days local script remains BLOCKED by design; guarded research_read verified real external content (H1 Exit YES)."
+    },
+    {
+      "id": "Q03",
+      "path": "preflight/evidence/h1-native-skill.json",
+      "sha256": "023d303887c30e20e9d6ca87cfe5758b08fbfb128c8c8dacfcbd8ab9e85963fa",
+      "result": "PASS"
+    },
+    {
+      "id": "Q04",
+      "path": "preflight/evidence/h2-packed-skills.json",
+      "sha256": "3515dc748c32a9c547a8615364af890a8bc091c26704b567fe46d0c0dee27aaa",
+      "result": "PASS"
+    },
+    {
+      "id": "Q05",
+      "path": "preflight/evidence/h2-packed-main-child.json",
+      "sha256": "e0d0c041fcf9ad963a3f829aef726fe1b77363c540df7283169142af1981043c",
+      "result": "PASS"
+    },
+    {
+      "id": "Q05",
+      "path": "preflight/evidence/h2-packed-skills.json",
+      "sha256": "3515dc748c32a9c547a8615364af890a8bc091c26704b567fe46d0c0dee27aaa",
+      "result": "PASS"
+    },
+    {
+      "id": "Q06",
+      "path": "preflight/evidence/h3-host-probe.json",
+      "sha256": "7732987944b6a43294230fcd349b3e5773815a56966928785cf0efb92380151f",
+      "result": "PASS"
+    },
+    {
+      "id": "Q06",
+      "path": "preflight/evidence/runs/routing.txt",
+      "sha256": "37d4c719f2811ff78e229309ddc200e56b03a87079136ee7488215e128455124",
+      "result": "PASS"
+    },
+    {
+      "id": "Q07",
+      "path": "preflight/evidence/h3-host-probe.json",
+      "sha256": "7732987944b6a43294230fcd349b3e5773815a56966928785cf0efb92380151f",
+      "result": "PASS"
+    },
+    {
+      "id": "Q07",
+      "path": "preflight/evidence/runs/routing.txt",
+      "sha256": "37d4c719f2811ff78e229309ddc200e56b03a87079136ee7488215e128455124",
+      "result": "PASS"
+    },
+    {
+      "id": "Q08",
+      "path": "preflight/evidence/h3-host-probe.json",
+      "sha256": "7732987944b6a43294230fcd349b3e5773815a56966928785cf0efb92380151f",
+      "result": "PASS"
+    },
+    {
+      "id": "Q08",
+      "path": "preflight/evidence/runs/routing.txt",
+      "sha256": "37d4c719f2811ff78e229309ddc200e56b03a87079136ee7488215e128455124",
+      "result": "PASS"
+    },
+    {
+      "id": "Q09",
+      "path": "preflight/evidence/runs/schema.txt",
+      "sha256": "1b18d57f2fb2675894867edba9831428100d433f38e82acdc841d4a8e9555b39",
+      "result": "PASS"
+    },
+    {
+      "id": "Q10",
+      "path": "preflight/evidence/runs/goal.txt",
+      "sha256": "6e92d05d492c7ddf1ca02d6f72f82eedfdf963ea41e9cc8caac913967bfde166",
+      "result": "PASS"
+    },
+    {
+      "id": "Q10",
+      "path": "preflight/evidence/runs/simple.txt",
+      "sha256": "7dc4660332c30c9e32b45d998e591d3396bca454c1bd8f054936ff0df3e67cfd",
+      "result": "PASS"
+    },
+    {
+      "id": "Q11",
+      "path": "preflight/evidence/runs/goal.txt",
+      "sha256": "6e92d05d492c7ddf1ca02d6f72f82eedfdf963ea41e9cc8caac913967bfde166",
+      "result": "PASS"
+    },
+    {
+      "id": "Q11",
+      "path": "preflight/evidence/runs/simple.txt",
+      "sha256": "7dc4660332c30c9e32b45d998e591d3396bca454c1bd8f054936ff0df3e67cfd",
+      "result": "PASS"
+    },
+    {
+      "id": "Q12",
+      "path": "preflight/evidence/runs/qualityGates.txt",
+      "sha256": "d6dd6280b7d9a874720a7e89b38fcd1a2de607dfa1751077d45666d50cb4b4e7",
+      "result": "PASS"
+    },
+    {
+      "id": "Q12",
+      "path": "preflight/evidence/runs/simple.txt",
+      "sha256": "7dc4660332c30c9e32b45d998e591d3396bca454c1bd8f054936ff0df3e67cfd",
+      "result": "PASS"
+    },
+    {
+      "id": "Q12",
+      "path": "preflight/evidence/runs/complex.txt",
+      "sha256": "41a0efb8d10138af9430670ae4f4e3d80c4104411770f8860ab4928ba103d2ea",
+      "result": "PASS"
+    },
+    {
+      "id": "Q13",
+      "path": "preflight/evidence/runs/qualityGates.txt",
+      "sha256": "d6dd6280b7d9a874720a7e89b38fcd1a2de607dfa1751077d45666d50cb4b4e7",
+      "result": "PASS"
+    },
+    {
+      "id": "Q13",
+      "path": "preflight/evidence/runs/simple.txt",
+      "sha256": "7dc4660332c30c9e32b45d998e591d3396bca454c1bd8f054936ff0df3e67cfd",
+      "result": "PASS"
+    },
+    {
+      "id": "Q13",
+      "path": "preflight/evidence/runs/readonly.txt",
+      "sha256": "ec56b8b6d006da950b95f382187c56c983c1a71ee24efc45636f822e2d2ec4ef",
+      "result": "PASS"
+    },
+    {
+      "id": "Q14",
+      "path": "preflight/evidence/runs/integrations.txt",
+      "sha256": "db7fa899287678a39daa95bd3f9d394b81acdf822e7bf1cc7618d435c596f9e0",
+      "result": "PASS"
+    },
+    {
+      "id": "Q14",
+      "path": "preflight/evidence/runs/recovery.txt",
+      "sha256": "afad6e06f575acad7b212f19cc3116c15d4da56e28a8094262e44188b87158f7",
+      "result": "PASS"
+    },
+    {
+      "id": "Q14",
+      "path": "preflight/evidence/runs/lease.txt",
+      "sha256": "84c6ac565c98efc8b5cf131b92fbd3beeae8c04b376511eacb8e7d6dd12d4b90",
+      "result": "PASS"
+    },
+    {
+      "id": "Q15",
+      "path": "preflight/evidence/runs/variants.txt",
+      "sha256": "48a8f0a2a319b5a8a40dac37de37503044fde2d32e951800a60d5cb3eaefa3b4",
+      "result": "PASS"
+    },
+    {
+      "id": "Q15",
+      "path": "../2026-12-25-h6-v311/probes/h6-packed-matrix.json",
+      "sha256": "fc646160e9d727a71ca5c335ffbfd5996444dc8e5dd37756c1533bbaa9ea20f0",
+      "result": "PASS"
+    },
+    {
+      "id": "Q16",
+      "path": "preflight/evidence/runs/simple.txt",
+      "sha256": "7dc4660332c30c9e32b45d998e591d3396bca454c1bd8f054936ff0df3e67cfd",
+      "result": "PASS"
+    },
+    {
+      "id": "Q16",
+      "path": "preflight/evidence/runs/complex.txt",
+      "sha256": "41a0efb8d10138af9430670ae4f4e3d80c4104411770f8860ab4928ba103d2ea",
+      "result": "PASS"
+    },
+    {
+      "id": "Q16",
+      "path": "../2026-12-25-h6-v311/probes/packed-simple/result.json",
+      "sha256": "c7e0e223dcdec7b3b53cae3ae8f17a3e23d466732801b4f537629060af38ad63",
+      "result": "PASS"
+    },
+    {
+      "id": "Q16",
+      "path": "../2026-12-25-h6-v311/probes/full-variants/result.json",
+      "sha256": "d1caffbee1f6a6f8a767cedb6179dd59cd7e8fc33a7d6f72bc8c6c9ad727d958",
+      "result": "PASS"
+    },
+    {
+      "id": "Q17",
+      "path": "preflight/evidence/runs/workflows.txt",
+      "sha256": "c5a039384031de9b593f401b508026ce18c2f9f4ff20b740db99e5c1021d7872",
+      "result": "PASS"
+    },
+    {
+      "id": "Q17",
+      "path": "preflight/evidence/runs/schema.txt",
+      "sha256": "1b18d57f2fb2675894867edba9831428100d433f38e82acdc841d4a8e9555b39",
+      "result": "PASS"
+    },
+    {
+      "id": "Q17",
+      "path": "../2026-12-25-h6-v311/probes/full-variants/result.json",
+      "sha256": "d1caffbee1f6a6f8a767cedb6179dd59cd7e8fc33a7d6f72bc8c6c9ad727d958",
+      "result": "PASS"
+    },
+    {
+      "id": "Q18",
+      "path": "preflight/evidence/runs/securityH6.txt",
+      "sha256": "3c80cb63dfb68f2b412505af98c8d9b0054c69ac776fdd68c3b2fcb99a60515f",
+      "result": "PASS"
+    },
+    {
+      "id": "Q18",
+      "path": "preflight/evidence/runs/lease.txt",
+      "sha256": "84c6ac565c98efc8b5cf131b92fbd3beeae8c04b376511eacb8e7d6dd12d4b90",
+      "result": "PASS"
+    },
+    {
+      "id": "Q19",
+      "path": "../2026-12-25-h6-v311/probes/q19-skill-catalog-cycles.json",
+      "sha256": "833323d8cb6b5b665ef41e02b25bcd91f16b0a65e41ce88be7ff64975531348a",
+      "result": "PASS"
+    },
+    {
+      "id": "Q19",
+      "path": "preflight/benchmark/benchmark-result.json",
+      "sha256": "7aa767d5909256c15667e56dae7a04ac065637c739de4d371ee523e96c3590a5",
+      "result": "PASS"
+    },
+    {
+      "id": "Q19",
+      "path": "preflight/evidence/runs/benchmark.txt",
+      "sha256": "7887819ee53ef2d3a0261fe58912027b291e7ac4ff7902f5246694fb4fd88057",
+      "result": "PASS"
+    },
+    {
+      "id": "N01",
+      "path": "preflight/evidence/runs/guard.txt",
+      "sha256": "324b12e327a2676f0b82e0abc13a51a08f91ef563e3ff6850023daf7fa63f49c",
+      "result": "PASS"
+    },
+    {
+      "id": "N01",
+      "path": "preflight/evidence/h3-host-probe.json",
+      "sha256": "7732987944b6a43294230fcd349b3e5773815a56966928785cf0efb92380151f",
+      "result": "PASS"
+    },
+    {
+      "id": "N01",
+      "path": "../2026-12-25-h6-v311/probes/h6-packed-matrix.json",
+      "sha256": "fc646160e9d727a71ca5c335ffbfd5996444dc8e5dd37756c1533bbaa9ea20f0",
+      "result": "PASS"
+    },
+    {
+      "id": "N02",
+      "path": "preflight/evidence/h1-native-skill.json",
+      "sha256": "023d303887c30e20e9d6ca87cfe5758b08fbfb128c8c8dacfcbd8ab9e85963fa",
+      "result": "PASS"
+    },
+    {
+      "id": "N02",
+      "path": "preflight/evidence/runs/guard.txt",
+      "sha256": "324b12e327a2676f0b82e0abc13a51a08f91ef563e3ff6850023daf7fa63f49c",
+      "result": "PASS"
+    },
+    {
+      "id": "N03",
+      "path": "preflight/evidence/runs/routing.txt",
+      "sha256": "37d4c719f2811ff78e229309ddc200e56b03a87079136ee7488215e128455124",
+      "result": "PASS"
+    },
+    {
+      "id": "N03",
+      "path": "preflight/evidence/runs/guard.txt",
+      "sha256": "324b12e327a2676f0b82e0abc13a51a08f91ef563e3ff6850023daf7fa63f49c",
+      "result": "PASS"
+    },
+    {
+      "id": "N04",
+      "path": "preflight/evidence/runs/routing.txt",
+      "sha256": "37d4c719f2811ff78e229309ddc200e56b03a87079136ee7488215e128455124",
+      "result": "PASS"
+    },
+    {
+      "id": "N05",
+      "path": "preflight/evidence/runs/routing.txt",
+      "sha256": "37d4c719f2811ff78e229309ddc200e56b03a87079136ee7488215e128455124",
+      "result": "PASS"
+    },
+    {
+      "id": "N06",
+      "path": "preflight/evidence/runs/routing.txt",
+      "sha256": "37d4c719f2811ff78e229309ddc200e56b03a87079136ee7488215e128455124",
+      "result": "PASS"
+    },
+    {
+      "id": "N06",
+      "path": "preflight/evidence/runs/recovery.txt",
+      "sha256": "afad6e06f575acad7b212f19cc3116c15d4da56e28a8094262e44188b87158f7",
+      "result": "PASS"
+    },
+    {
+      "id": "N07",
+      "path": "preflight/evidence/runs/integrations.txt",
+      "sha256": "db7fa899287678a39daa95bd3f9d394b81acdf822e7bf1cc7618d435c596f9e0",
+      "result": "PASS"
+    },
+    {
+      "id": "N07",
+      "path": "preflight/evidence/runs/recovery.txt",
+      "sha256": "afad6e06f575acad7b212f19cc3116c15d4da56e28a8094262e44188b87158f7",
+      "result": "PASS"
+    },
+    {
+      "id": "N08",
+      "path": "preflight/evidence/runs/schema.txt",
+      "sha256": "1b18d57f2fb2675894867edba9831428100d433f38e82acdc841d4a8e9555b39",
+      "result": "PASS"
+    },
+    {
+      "id": "N08",
+      "path": "preflight/evidence/runs/registry.txt",
+      "sha256": "4a7a44b9f3d0ef9cb31e8f84458827fd7ca8a0403c441f5f5e9101a22be91e8d",
+      "result": "PASS"
+    },
+    {
+      "id": "N08",
+      "path": "../2026-12-25-h6-v311/probes/full-variants/result.json",
+      "sha256": "d1caffbee1f6a6f8a767cedb6179dd59cd7e8fc33a7d6f72bc8c6c9ad727d958",
+      "result": "PASS"
+    },
+    {
+      "id": "N09",
+      "path": "preflight/evidence/runs/guard.txt",
+      "sha256": "324b12e327a2676f0b82e0abc13a51a08f91ef563e3ff6850023daf7fa63f49c",
+      "result": "PASS"
+    },
+    {
+      "id": "N09",
+      "path": "preflight/evidence/h3-host-probe.json",
+      "sha256": "7732987944b6a43294230fcd349b3e5773815a56966928785cf0efb92380151f",
+      "result": "PASS"
+    },
+    {
+      "id": "N10",
+      "path": "preflight/evidence/runs/guard.txt",
+      "sha256": "324b12e327a2676f0b82e0abc13a51a08f91ef563e3ff6850023daf7fa63f49c",
+      "result": "PASS"
+    },
+    {
+      "id": "N10",
+      "path": "preflight/evidence/runs/routing.txt",
+      "sha256": "37d4c719f2811ff78e229309ddc200e56b03a87079136ee7488215e128455124",
+      "result": "PASS"
+    },
+    {
+      "id": "N10",
+      "path": "preflight/evidence/h3-host-probe.json",
+      "sha256": "7732987944b6a43294230fcd349b3e5773815a56966928785cf0efb92380151f",
+      "result": "PASS"
+    }
+  ]
+}

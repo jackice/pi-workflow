@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-28T02:35:09.318Z",
+  "generatedAt": "2026-12-28T02:47:48.877Z",
   "phase": "frozen_candidate",
-  "readiness": "PREFLIGHT_BLOCKED",
-  "readinessReason": "H4/H5 independent review PASS; H6 full 24-case real-Pi all-variant packed matrix passes; remaining blockers are H7 authorized real-model evidence, preflight/candidate manifests/validator and independent final review.",
+  "readiness": "CANDIDATE_BLOCKED",
+  "readinessReason": "Preflight validator ok=true (45/45 required ids); H4/H5 independent review PASS; H6 24/24 packed matrix PASS; remaining blockers are H7 authorized real-model evidence, candidate manifest/validator and independent final review.",
   "source": {
     "workflow": {
       "repo": "/Users/jackice/dev/src/github.com/jackice/pi-workflow",
-      "commit": "6e547a5d8533ceae420758baf4779adfe555d05e",
+      "commit": "e964b5ba9fd8d77b436461e9fb7466a1ec553885",
       "dirty": false
     },
     "subagents": {
@@ -91,7 +91,7 @@
     "h4": "implemented; independent review PASS (third round)",
     "h5": "quality-gate tests and independent review PASS (third round)",
     "h6": "writing workflow + Q15-Q19/N01-N10 local evidence pass; real-Pi Feature Simple packed pass and 24/24 all-variant packed matrix pass with Gate activity leases acquired/released",
-    "h7": "validator updated to 7 managed workflows + Q/N denominator; candidate/preflight manifests and authorized real-model evidence incomplete"
+    "h7": "preflight validator ok=true (45/45 required ids); candidate manifest/validator and authorized real-model evidence incomplete"
   },
   "evidence": {
     "h6Matrix": {
@@ -125,10 +125,18 @@
     "h4H5Closure": {
       "path": "docs/acceptance/2026-12-25-h4-h5-v311/H4-H5-review-closure.md",
       "sha256": "c09171058e9b3f28820d8c27030cbcb9d88b458604398c43dd5c2edb36d910e2"
+    },
+    "preflightManifest": {
+      "path": "docs/acceptance/2026-12-25-h7-v311/preflight.json",
+      "sha256": "2429f633285cf7c8787e720d22cfe36c8b57ae317ad219704809f0e6b5cf6576"
+    },
+    "preflightValidator": {
+      "path": "docs/acceptance/2026-12-25-h7-v311/preflight/preflight-validator.json",
+      "sha256": "424bbd1944e982217162ef82be769ef11f9f0a172aff15c060ab82f80acaa3ba"
     }
   },
   "blockers": [
     "H7 real-model authorization and full candidate evidence not present",
-    "H7 preflight/candidate manifests, candidate validator and independent final review not run"
+    "H7 candidate manifest/validator and independent final review not run"
   ]
 }

@@ -22,8 +22,8 @@ const freeze = {
   version: 1,
   generatedAt: new Date().toISOString(),
   phase: 'frozen_candidate',
-  readiness: 'PREFLIGHT_BLOCKED',
-  readinessReason: 'H4/H5 independent review PASS; H6 full 24-case real-Pi all-variant packed matrix passes; remaining blockers are H7 authorized real-model evidence, preflight/candidate manifests/validator and independent final review.',
+  readiness: 'CANDIDATE_BLOCKED',
+  readinessReason: 'Preflight validator ok=true (45/45 required ids); H4/H5 independent review PASS; H6 24/24 packed matrix PASS; remaining blockers are H7 authorized real-model evidence, candidate manifest/validator and independent final review.',
   source: {
     workflow: { repo, commit: git(repo, 'rev-parse', 'HEAD'), dirty: git(repo, 'status', '--porcelain', '--', 'src', 'workflows', 'package.json', 'bundle', 'index.ts').length > 0 },
     subagents: { repo: subagents, commit: git(subagents, 'rev-parse', 'HEAD'), dirty: git(subagents, 'status', '--porcelain', '--', 'src', 'bundle', 'package.json', 'index.ts').length > 0 },
@@ -44,7 +44,7 @@ const freeze = {
     h4: 'implemented; independent review PASS (third round)',
     h5: 'quality-gate tests and independent review PASS (third round)',
     h6: 'writing workflow + Q15-Q19/N01-N10 local evidence pass; real-Pi Feature Simple packed pass and 24/24 all-variant packed matrix pass with Gate activity leases acquired/released',
-    h7: 'validator updated to 7 managed workflows + Q/N denominator; candidate/preflight manifests and authorized real-model evidence incomplete',
+    h7: 'preflight validator ok=true (45/45 required ids); candidate manifest/validator and authorized real-model evidence incomplete',
   },
   evidence: Object.fromEntries([
     ['h6Matrix', 'docs/acceptance/2026-12-25-h6-v311/probes/h6-packed-matrix.json'],
@@ -55,13 +55,15 @@ const freeze = {
     ['h7ValidatorProbe', 'docs/acceptance/2026-12-25-h7-v311/probes/t17-validator.json'],
     ['h4H5Report', 'docs/acceptance/2026-12-25-h4-h5-v311/H4-H5-report.md'],
     ['h4H5Closure', 'docs/acceptance/2026-12-25-h4-h5-v311/H4-H5-review-closure.md'],
+    ['preflightManifest', 'docs/acceptance/2026-12-25-h7-v311/preflight.json'],
+    ['preflightValidator', 'docs/acceptance/2026-12-25-h7-v311/preflight/preflight-validator.json'],
   ].map(([name, relative]) => {
     const file = path.join(repo, relative);
     return [name, existsSync(file) ? { path: relative, sha256: sha(file) } : { path: relative, missing: true }];
   })),
   blockers: [
     'H7 real-model authorization and full candidate evidence not present',
-    'H7 preflight/candidate manifests, candidate validator and independent final review not run',
+    'H7 candidate manifest/validator and independent final review not run',
   ],
 };
 const out = path.join(outDir, 'candidate-freeze.json');

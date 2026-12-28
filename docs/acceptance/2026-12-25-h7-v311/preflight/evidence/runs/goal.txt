@@ -1,0 +1,17 @@
+$ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/e2e/goal.test.ts
+exit=0
+✔ [H4/Q10] missing/duplicate acceptance IDs, unknown spec IDs and uncovered plan IDs are rejected at G5 path (336.095042ms)
+✔ [H4/Q11] user goal revision invalidates approvals/evidence and restarts from first stage; completed run rejects revision (376.5115ms)
+✔ [H4/Q11] /workflow revise is a user command that updates active run goal revision (70.789666ms)
+✔ [H4/Q10] plan acceptance IDs must cover all trimmed requirements and reject invalid entries (554.266958ms)
+✔ [H4/Q11] reviseGoal rejects cancelled and inflight/pendingLease runs without releasing protection (82.004959ms)
+✔ [H4/Q11] host revise rejects completed run without pretending success (101.6855ms)
+✔ [H4/Q11] reloaded blocked run can be revised from host command (73.181833ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1662.521833

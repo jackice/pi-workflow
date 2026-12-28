@@ -14,5 +14,6 @@
 ## H7（候选与生产）
 
 - `scripts/validate.mjs` 已更新为 7 个 managed definitions + Q01–Q20/N01–N10 分母；`scripts/t17-validator-probe.mjs` 复跑 **28/28 PASS**。
-- `scripts/h7-v311-freeze.mjs` 已更新：绑定 workflow/subagents/gate source、pack digest、H6 矩阵/report、Q19 探针、packed-simple、全变体 packed 与 T17 证据；`candidate-freeze.json` 仍为 `PREFLIGHT_BLOCKED`。
-- **仍需完成**：真实模型授权证据与 T19；preflight → candidate manifest；独立最终审阅与 `candidate ok=true`；生产安装/rollback/smoke/production validator 需另行授权。
+- `scripts/h7-v311-freeze.mjs` 已更新：绑定 workflow/subagents/gate source、pack digest、H6 矩阵/report、Q19 探针、packed-simple、全变体 packed、T17 与 preflight 证据；`candidate-freeze.json` 为 `CANDIDATE_BLOCKED`（preflight PASS）。
+- **preflight**：`preflight.json` 已生成并校验通过（45/45 required IDs，78 evidence，ok=true）。
+- **仍需完成**：真实模型授权证据与 T19；candidate manifest/validator；独立最终审阅与 `candidate ok=true`；生产安装/rollback/smoke/production validator 需另行授权。

@@ -1,0 +1,22 @@
+===== schema =====
+$ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/contracts/schema.test.ts
+exit=0
+✔ [T01] seven canonical v3 YAML files parse and validate with full applicable variants (4.325708ms)
+✔ [T01] strict schema rejects version 999, unknown keys, missing variants, and malicious stage fields (0.681917ms)
+✔ [T02] registry layers: project overrides by ID, bad high layer isolates known ID, trust ignored (9.415958ms)
+✔ [T01] loader rejects oversize, invalid encoding, and symlink sources (0.770167ms)
+✔ [T01/T02] unknown-identity bad YAML in highest layer blocks lower selectable definitions (1.102292ms)
+✔ [T01] budget whitelist, write-document targets, filtered references, and final-review target rules (0.921458ms)
+✔ [T01] built-in published requirements cannot be dropped by full-ID override (0.615959ms)
+✔ [T01] block scalar preserves blank lines, # lines, tabs and anchor-like text (0.167417ms)
+✔ [T01] block scalar chomping exact: | clip, |- strip, > fold (0.088417ms)
+✔ [T01] direct execution is rejected; only managed definitions are accepted (0.101875ms)
+✔ [H3] registry snapshot is runtime-immutable and exposes no mutable Map/Set (1.498292ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75.836625
