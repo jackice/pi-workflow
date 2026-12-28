@@ -159,6 +159,40 @@ test('[H3/Q06/Q10] Auto can explicitly fall back to Native for one request; same
   assert.equal(host.toolCall('write').block, true);
 });
 
+test('[H3/Q06] Auto native fallback allows polite read-only requests', async () => {
+  for (const goal of ['ordinary question', 'Please explain this error', '请帮我解释这个错误', 'What is the difference between HTTP and HTTPS?', 'Compare foo, bar and baz', '请解释 A，B 的区别', '请说明并列结构']) {
+    const host = makeTestHost({ settings: { mode: 'auto' } });
+    host.start(true);
+    host.input('rpc', goal);
+    assert.match(String((await host.before({ messageType: 'user', systemPrompt: 'BASE' })).systemPrompt), /Workflow Auto routing/u);
+    const selected = await host.tool({ action: 'select', workflowId: 'native' });
+    assert.equal(selected.isError ?? false, false, `${goal}: ${String(selected.content?.[0]?.text ?? '')}`);
+  }
+});
+
+test('[H3/P0-01] Auto native fallback is blocked for complex or write-intent goals', async () => {
+  const host = makeTestHost({ settings: { mode: 'auto' } });
+  host.start(true);
+  host.input('rpc', '跨模块迁移认证系统，公开 API 兼容并关注并发安全');
+  const routed = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+  assert.match(String(routed.systemPrompt), /Workflow Auto routing/u);
+  const native = await host.tool({ action: 'select', workflowId: 'native' });
+  assert.equal(native.isError, true);
+  assert.match(String(native.content[0].text), /native fallback blocked|managed workflow/iu);
+  assert.equal(host.toolCall('write').block, true);
+  assert.equal(host.toolCall('bash').block, true);
+});
+
+test('[H3/P0-01] Auto native fallback is blocked for simple write intent', async () => {
+  const host = makeTestHost({ settings: { mode: 'auto' } });
+  host.start(true);
+  host.input('rpc', 'fix login bug in calc.js');
+  await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+  const native = await host.tool({ action: 'select', workflowId: 'native' });
+  assert.equal(native.isError, true);
+  assert.equal(host.toolCall('write').block, true);
+});
+
 test('[H3/N10] Pinned mismatch is blocked before write with no run or silent switch', async () => {
   const host = makeTestHost();
   host.start(true);

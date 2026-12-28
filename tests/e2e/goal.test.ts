@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { WorkflowEngine, type ReviewerPort, type AgentPort } from '../../src/workflow/engine.ts';
+import { Journal } from '../../src/workflow/journal.ts';
 import { parseWorkflowYaml } from '../../src/workflow/yaml.ts';
 import { validateWorkflowDefinition, type ManagedDefinition } from '../../src/workflow/schema.ts';
 import { makeTestHost } from './host-helpers.ts';
@@ -182,6 +183,161 @@ test('[H4/Q10] plan acceptance IDs must cover all trimmed requirements and rejec
     const plan = [...step.run.artifacts].reverse().find((artifact) => artifact.type === 'plan');
     assert.deepEqual((plan?.content as { tasks?: { acceptance?: string[] }[] }).tasks?.[0]?.acceptance, ['A1']);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[H4/P1-01] reviseGoal rejects serial-sdd upgrade when originRoot has dirty changes', async () => {
+  const f = fixture();
+  try {
+    const def = definitionOf('feature');
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: reviewer(), agentPort: agents(['a']) });
+    const run = engine.create({ sessionId: 's', goal: 'simple fix', loaded: { id: 'feature', definition: def }, risk: 'simple', root: f.project, allowedPaths: ['README.md', 'test/**'] });
+    writeFileSync(path.join(f.project, 'dirty.txt'), 'uncommitted change\n');
+    const revised = await engine.reviseGoal(run, { goal: '跨模块迁移认证系统，公开 API 兼容并关注并发安全', reason: 'user_revision' });
+    assert.equal(revised.action, 'blocked');
+    assert.match(revised.reason ?? '', /GOAL_REVISION_ORIGIN_DIRTY/u);
+    assert.equal(revised.run.risk, 'simple');
+    assert.equal(revised.run.worktree, undefined);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[H4/P1-01] host revise rejects inflight run before opening managed workspace', async () => {
+  const host = makeTestHost({ settings: { preauthorizedScopes: [{ root: '', allowedPaths: ['README.md', 'test/**'], maxRisk: 'complex' }] } });
+  let opened = 0;
+  const git = (...args: string[]) => execFileSync('git', ['-C', host.project, ...args], { encoding: 'utf8' });
+  git('init', '-q'); git('config', 'user.email', 'h4@example.test'); git('config', 'user.name', 'H4');
+  mkdirSync(path.join(host.project, 'test'), { recursive: true });
+  writeFileSync(path.join(host.project, 'README.md'), 'h4\n');
+  git('add', '.'); git('commit', '-q', '-m', 'fixture');
+  writeFileSync(path.join(host.agentDir, 'workflows', 'checks.json'), JSON.stringify({
+    unit: { id: 'unit', argv: ['node', '-e', 'process.exit(0)'], cwd: '.', timeoutMs: 5000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: [], regression: { id: 'goal-reg', expectedFailure: 'x', testInputs: ['README.md'] } },
+  }));
+  writeFileSync(path.join(host.agentDir, 'workflows', 'settings.json'), JSON.stringify({ preauthorizedScopes: [{ root: host.project, allowedPaths: ['README.md', 'test/**'], maxRisk: 'complex' }] }));
+  const hostWithPort = makeTestHost({ settings: { preauthorizedScopes: [{ root: host.project, allowedPaths: ['README.md', 'test/**'], maxRisk: 'complex' }] }, deps: { agentDir: host.agentDir, workspacePort: { async open() { opened += 1; throw new Error('workspace must not open'); } } } });
+  try {
+    const engine = new WorkflowEngine({ agentDir: host.agentDir });
+    const run = engine.create({ sessionId: 'session-test', goal: 'simple fix', loaded: { id: 'feature', definition: definitionOf('feature') }, risk: 'simple', root: host.project, allowedPaths: ['README.md', 'test/**'] });
+    run.inflight = { kind: 'agent', operationId: 'op-host', stageId: 'discover', startedAt: Date.now() };
+    new Journal(path.join(host.agentDir, 'workflows', 'v3', 'runs', run.id)).append({ type: 'SIMULATE_INFLIGHT' }, run);
+    hostWithPort.start(true, host.project);
+    await hostWithPort.command('revise', '跨模块迁移认证系统，公开 API 兼容并关注并发安全');
+    assert.equal(opened, 0);
+    assert.equal(hostWithPort.notifications.some((message) => message.includes('goal revision blocked') && message.includes('GOAL_REVISION_RECONCILE_REQUIRED')), true);
+    const saved = JSON.parse(readFileSync(path.join(host.agentDir, 'workflows', 'v3', 'runs', run.id, 'state.json'), 'utf8')).state;
+    assert.equal(saved.goalRevision ?? 1, 1);
+  } finally {
+    rmSync(host.agentDir, { recursive: true, force: true });
+    rmSync(hostWithPort.agentDir, { recursive: true, force: true });
+  }
+});
+
+test('[H4/P1-01] host revise rejects dirty originRoot before opening managed workspace', async () => {
+  const host = makeTestHost();
+  let opened = 0;
+  const git = (...args: string[]) => execFileSync('git', ['-C', host.project, ...args], { encoding: 'utf8' });
+  git('init', '-q'); git('config', 'user.email', 'h4@example.test'); git('config', 'user.name', 'H4');
+  mkdirSync(path.join(host.project, 'test'), { recursive: true });
+  writeFileSync(path.join(host.project, 'README.md'), 'h4\n');
+  git('add', '.'); git('commit', '-q', '-m', 'fixture');
+  writeFileSync(path.join(host.agentDir, 'workflows', 'checks.json'), JSON.stringify({
+    unit: { id: 'unit', argv: ['node', '-e', 'process.exit(0)'], cwd: '.', timeoutMs: 5000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: [], regression: { id: 'goal-reg', expectedFailure: 'x', testInputs: ['README.md'] } },
+  }));
+  writeFileSync(path.join(host.agentDir, 'workflows', 'settings.json'), JSON.stringify({ preauthorizedScopes: [{ root: host.project, allowedPaths: ['README.md', 'test/**'], maxRisk: 'complex' }] }));
+  const hostWithPort = makeTestHost({ deps: { agentDir: host.agentDir, workspacePort: { async open(root, baseOid) { opened += 1; return { path: path.join(path.dirname(root), 'dirty-wt'), baseOid, workspaceRef: { workspaceId: 'ws-dirty', generation: 1 } }; } } } });
+  try {
+    const engine = new WorkflowEngine({ agentDir: host.agentDir });
+    const run = engine.create({ sessionId: 'session-test', goal: 'simple fix', loaded: { id: 'feature', definition: definitionOf('feature') }, risk: 'simple', root: host.project, allowedPaths: ['README.md', 'test/**'] });
+    writeFileSync(path.join(host.project, 'dirty.txt'), 'uncommitted change\n');
+    hostWithPort.start(true, host.project);
+    await hostWithPort.command('revise', '跨模块迁移认证系统，公开 API 兼容并关注并发安全');
+    assert.equal(opened, 0);
+    assert.equal(hostWithPort.notifications.some((message) => message.includes('goal revision blocked') && message.includes('GOAL_REVISION_ORIGIN_DIRTY')), true);
+    const saved = JSON.parse(readFileSync(path.join(host.agentDir, 'workflows', 'v3', 'runs', run.id, 'state.json'), 'utf8')).state;
+    assert.equal(saved.risk, 'simple');
+    assert.equal(saved.goalRevision ?? 1, 1);
+  } finally {
+    rmSync(host.agentDir, { recursive: true, force: true });
+    rmSync(hostWithPort.agentDir, { recursive: true, force: true });
+  }
+});
+
+test('[H4/P1-01] reviseGoal upgrades risk/variant and recompiles complex stages', async () => {
+  const f = fixture();
+  try {
+    const def = definitionOf('feature');
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: reviewer(), agentPort: agents(['a']) });
+    let run = engine.create({ sessionId: 's', goal: 'simple fix', loaded: { id: 'feature', definition: def }, risk: 'simple', root: f.project, allowedPaths: ['README.md', 'test/**'] });
+    let step = await engine.advance(run);
+    step = await engine.submit(step.run, { content: { goal: 'simple fix', acceptance: ['a'], scopeProposal: ['README.md'] } });
+    assert.equal(step.run.risk, 'simple');
+    const revised = await engine.reviseGoal(step.run, { goal: '跨模块迁移认证系统，公开 API 兼容并关注并发安全', reason: 'user_revision' });
+    assert.equal(revised.run.goalRevision, 2);
+    assert.equal(revised.run.risk, 'complex');
+    assert.equal(revised.run.variant, 'complex');
+    assert.equal(revised.run.strategy, 'serial-sdd');
+    assert.ok(revised.run.stages.some((stage) => stage.id === 'spec'));
+    assert.ok(revised.run.stages.some((stage) => stage.id === 'plan'));
+    assert.equal(revised.run.approvals.length, 0);
+    assert.equal(revised.run.cursor.stageId, 'discover');
+    assert.notEqual(revised.action, 'blocked', revised.reason);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[H4/P1-01] host revise requires G0 reauthorization when goal escalates risk', async () => {
+  let openedWorkspaces = 0;
+  let revisedWorktree = '';
+  const host = makeTestHost({
+    deps: {
+      workspacePort: {
+        async open(root, baseOid) {
+          openedWorkspaces += 1;
+          revisedWorktree = path.join(path.dirname(root), 'revise-worktree');
+          execFileSync('git', ['-C', root, 'worktree', 'add', '--detach', revisedWorktree, baseOid], { stdio: 'ignore' });
+          return { path: revisedWorktree, baseOid, workspaceRef: { workspaceId: 'ws-revise', generation: 1 } };
+        },
+      },
+    },
+  });
+  const git = (...args: string[]) => execFileSync('git', ['-C', host.project, ...args], { encoding: 'utf8' });
+  git('init', '-q'); git('config', 'user.email', 'h4@example.test'); git('config', 'user.name', 'H4');
+  mkdirSync(path.join(host.project, 'test'), { recursive: true });
+  writeFileSync(path.join(host.project, 'README.md'), 'h4\n');
+  git('add', '.'); git('commit', '-q', '-m', 'fixture');
+  writeFileSync(path.join(host.agentDir, 'workflows', 'checks.json'), JSON.stringify({
+    unit: { id: 'unit', argv: ['node', '-e', 'process.exit(0)'], cwd: '.', timeoutMs: 5000, expectedExitCodes: [0], redExpectedExitCodes: [1], purpose: 'local-test', phase: 'red-green', dispatchInputs: [], regression: { id: 'goal-reg', expectedFailure: 'x', testInputs: ['README.md'] } },
+  }));
+  writeFileSync(path.join(host.agentDir, 'workflows', 'settings.json'), JSON.stringify({ preauthorizedScopes: [{ root: host.project, allowedPaths: ['README.md', 'test/**'], maxRisk: 'simple' }] }));
+  const prompts: string[] = [];
+  let decision = 'reject';
+  host.ctx.ui = { notify() {}, setStatus() {}, async select(title) { prompts.push(title); return decision; } };
+  try {
+    host.start(true);
+    await host.command('use', 'feature');
+    host.input('rpc', 'simple fix');
+    await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    const submitted = await host.tool({ action: 'submit', content: { goal: 'simple fix', acceptance: ['a'], scopeProposal: ['README.md'] } });
+    assert.equal(submitted.isError, false, JSON.stringify(submitted));
+    await host.command('revise', '跨模块迁移认证系统，公开 API 兼容并关注并发安全');
+    assert.equal(prompts.length, 1);
+    assert.match(prompts[0]!, /G0 approval required/u);
+    assert.match(prompts[0]!, /risk=complex/u);
+    const statesAfterReject = readdirSync(path.join(host.agentDir, 'workflows', 'v3', 'runs'))
+      .map((id) => JSON.parse(readFileSync(path.join(host.agentDir, 'workflows', 'v3', 'runs', id, 'state.json'), 'utf8')).state as { risk?: string; goal?: string; goalRevision?: number });
+    assert.equal(statesAfterReject.every((state) => state.risk === 'simple' && state.goalRevision === 1), true);
+    decision = 'approve';
+    await host.command('revise', '跨模块迁移认证系统，公开 API 兼容并关注并发安全');
+    assert.equal(prompts.length, 2);
+    const states = readdirSync(path.join(host.agentDir, 'workflows', 'v3', 'runs'))
+      .map((id) => JSON.parse(readFileSync(path.join(host.agentDir, 'workflows', 'v3', 'runs', id, 'state.json'), 'utf8')).state as { risk?: string; variant?: string; goalRevision?: number; stages?: { id: string }[]; root?: string; workspaceRef?: { workspaceId: string; generation: number } });
+    const revised = states.find((state) => state.goalRevision === 2);
+    assert.ok(revised);
+    assert.equal(revised.risk, 'complex');
+    assert.equal(revised.variant, 'complex');
+    assert.equal(openedWorkspaces, 1);
+    assert.equal(revised.root, revisedWorktree);
+    assert.deepEqual(revised.workspaceRef, { workspaceId: 'ws-revise', generation: 1 });
+    assert.ok(revised.stages?.some((stage) => stage.id === 'spec'));
+    assert.ok(revised.stages?.some((stage) => stage.id === 'plan'));
+  } finally { rmSync(path.dirname(host.agentDir), { recursive: true, force: true }); }
 });
 
 test('[H4/Q11] reviseGoal rejects cancelled and inflight/pendingLease runs without releasing protection', async () => {

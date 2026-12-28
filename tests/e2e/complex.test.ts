@@ -189,6 +189,25 @@ test('[T08/H5/Q12] serial-sdd Green input change returns to Red and completes af
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
 
+test('[P1-03] plan acceptance evidence requires current task binding instead of plan coverage only', async () => {
+  const f = fixture();
+  try {
+    const calls: string[] = [];
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: reviewer(), agentPort: agentPort(calls) });
+    const run = await drive(engine, engine.create({ sessionId: 's', goal: 'acceptance binding', loaded: { id: 'feature', definition: definitionOf('feature') }, risk: 'complex', root: f.project, allowedPaths: ['README.md', 'test/**'] }));
+    assert.equal(run.status, 'completed', run.blockReason);
+    const state = engine.load(run.id)!;
+    state.status = 'running';
+    state.cursor = { ...state.cursor, step: 'enter' };
+    delete state.terminal;
+    delete state.acceptanceEvidence;
+    state.taskBindings = [];
+    const result = await engine.advance(state);
+    assert.notEqual(result.action, 'completed');
+    assert.match(result.run.blockReason ?? result.reason ?? '', /ACCEPTANCE_EVIDENCE/u);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
 test('[T08] later task modifying prior test inputs invalidates prior evidence and reruns Red/Green from earliest affected task', async () => {
   const f = fixture();
   try {

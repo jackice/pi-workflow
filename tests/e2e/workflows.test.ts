@@ -324,6 +324,38 @@ variants:
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
 
+test('[P1-03] report workflow acceptance without review or approval cannot self-certify', async () => {
+  const f = projectFixture({});
+  try {
+    const yaml = `version: 3
+id: report-acceptance
+name: Report Acceptance
+description: report acceptance negative
+execution: managed
+access: read-only
+delivery: report
+risk: { minimum: complex }
+variants:
+  complex:
+    strategy: readonly
+    requires: []
+    stages:
+      - { id: spec, kind: agent, agent: architect, task: spec, output: { id: spec, type: spec } }
+      - { id: done, kind: complete }
+`;
+    const def = validateWorkflowDefinition(parseWorkflowYaml(yaml)) as ManagedDefinition;
+    const engine = new WorkflowEngine({
+      agentDir: f.agentDir,
+      reviewer: passReviewer(),
+      agentPort: { async run() { return { content: { summary: 's', design: 'd', acceptance: ['A1'], risks: [] } }; } },
+    });
+    const run = engine.create({ sessionId: 's1', goal: 'report acceptance', loaded: { id: 'report-acceptance', definition: def }, risk: 'complex', root: f.project, allowedPaths: [] });
+    const result = await drive(engine, run, () => ({}));
+    assert.equal(result.status, 'blocked');
+    assert.match(result.blockReason ?? '', /ACCEPTANCE_EVIDENCE_MISSING_REVIEW:A1/u);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
 test('[R4] custom workflow and role switch changes actual executor/order without engine changes', async () => {
   const f = projectFixture({ integration: scriptCheck('integration', 'integration', 'integration adds') });
   try {

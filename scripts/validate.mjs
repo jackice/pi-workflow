@@ -34,6 +34,37 @@ function hasSkippedMarker(value) {
   return false;
 }
 
+const FAILED_MARKERS = new Set(['FAIL', 'FAILED', 'ERROR', 'BLOCKED', 'NOT_RUN', 'CANCELLED']);
+
+function hasFailedResult(value, depth = 0) {
+  if (depth > 6) return false;
+  if (Array.isArray(value)) {
+    return value.some((entry) => {
+      if (entry === false) return true;
+      if (typeof entry === 'string' && FAILED_MARKERS.has(entry.trim().toUpperCase())) return true;
+      return hasFailedResult(entry, depth + 1);
+    });
+  }
+  if (value === null || typeof value !== 'object') return false;
+  if (value.ok === false || value.passed === false || value.allPassed === false) return true;
+  if (value.expectedOk === false && value.passed === true) return false;
+  const result = typeof value.result === 'string' ? value.result.trim().toUpperCase() : '';
+  if (FAILED_MARKERS.has(result)) return true;
+  const status = typeof value.status === 'string' ? value.status.trim().toUpperCase() : '';
+  if (['FAIL', 'FAILED', 'ERROR', 'BLOCKED'].includes(status)) return true;
+  if (Array.isArray(value.blockers) && value.blockers.length > 0) return true;
+  for (const key of ['checks', 'cases', 'results']) {
+    const container = value[key];
+    if (Array.isArray(container)) {
+      if (container.some((entry) => entry === false || (typeof entry === 'string' && FAILED_MARKERS.has(entry.trim().toUpperCase())) || hasFailedResult(entry, depth + 1))) return true;
+    } else if (container !== null && typeof container === 'object') {
+      if (hasFailedResult(container, depth + 1)) return true;
+      if (Object.values(container).some((entry) => entry === false || (typeof entry === 'string' && FAILED_MARKERS.has(entry.trim().toUpperCase())))) return true;
+    }
+  }
+  return false;
+}
+
 function verifyHashedFile(baseDir, ref) {
   if (ref === null || typeof ref !== 'object') return 'missing file reference';
   if (typeof ref.path !== 'string' || typeof ref.sha256 !== 'string') return 'malformed file reference';
@@ -87,17 +118,23 @@ function validateCommon(manifest, manifestPath, requestedPhase, blockers) {
   for (const id of requiredByPhase[requestedPhase]) if (!evidence.some((entry) => entry.id === id)) blockers.push(`missing required evidence id ${id}`);
   for (const entry of evidence) {
     if (typeof entry.path !== 'string' || typeof entry.sha256 !== 'string') { blockers.push(`evidence entry malformed: ${JSON.stringify(entry)}`); continue; }
+    const countedAsPass = entry.result === undefined || entry.result === 'PASS';
     if (entry.result !== undefined && entry.result !== 'PASS') blockers.push(`${entry.id ?? entry.path} is ${String(entry.result)}`);
-    if (entry.result === 'PASS' && (entry.deferral !== undefined || entry.deferred === true)) blockers.push(`${entry.id ?? entry.path} deferred evidence cannot count as PASS`);
+    if (countedAsPass && (entry.deferral !== undefined || entry.deferred === true)) blockers.push(`${entry.id ?? entry.path} deferred evidence cannot count as PASS`);
     const full = path.resolve(path.dirname(manifestPath), entry.path);
     if (!existsSync(full)) { blockers.push(`${entry.id ?? entry.path} artifact missing: ${entry.path}`); continue; }
     const actual = sha256(full);
     if (actual !== entry.sha256) blockers.push(`${entry.id ?? entry.path} hash mismatch: ${actual}`);
-    if (entry.result === 'PASS' && entry.path.endsWith('.json')) {
+    if (countedAsPass) {
       try {
-        const parsed = JSON.parse(readFileSync(full, 'utf8'));
-        if (parsed?.ran === false || parsed?.skipped === true || hasSkippedMarker(parsed)) blockers.push(`${entry.id ?? entry.path} skipped evidence cannot count as PASS`);
-      } catch { /* non-evidence JSON is validated by phase-specific rules */ }
+        const raw = readFileSync(full, 'utf8');
+        const trimmed = raw.trimStart();
+        if (entry.path.endsWith('.json') || trimmed.startsWith('{') || trimmed.startsWith('[')) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.ran === false || parsed?.skipped === true || hasSkippedMarker(parsed)) blockers.push(`${entry.id ?? entry.path} skipped evidence cannot count as PASS`);
+          else if (hasFailedResult(parsed)) blockers.push(`${entry.id ?? entry.path} failed evidence cannot count as PASS`);
+        }
+      } catch { /* non-evidence content is validated by phase-specific rules */ }
     }
   }
   const t18 = evidence.find((entry) => entry.id === 'T18');

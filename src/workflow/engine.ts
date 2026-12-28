@@ -50,6 +50,17 @@ export interface ApprovalRecord {
   readonly approvedAt: number;
 }
 
+export interface AcceptanceEvidenceRecord {
+  readonly acceptanceId: string;
+  readonly verificationMethod: 'plan-task' | 'inline-task-loop' | 'review' | 'plan-artifact' | 'requirements-approval';
+  readonly checkIds: readonly string[];
+  readonly evidenceRefs: readonly string[];
+  readonly snapshotDigest: string;
+  readonly verified: boolean;
+  readonly verifiedAt: number;
+  readonly taskIds?: readonly string[];
+}
+
 export interface TaskBinding {
   readonly taskId: string;
   readonly stageId: string;
@@ -74,19 +85,20 @@ export interface ManagedRun {
   readonly sessionId: string;
   readonly workflowId: string;
   readonly definitionDigest: string;
-  readonly variant: Risk;
-  readonly risk: Risk;
-  readonly strategy: 'readonly' | 'inline' | 'serial-sdd';
+  readonly definition?: ManagedDefinition;
+  variant: Risk;
+  risk: Risk;
+  strategy: 'readonly' | 'inline' | 'serial-sdd';
   readonly delivery: Delivery;
   readonly target: Target;
   goal: string;
   goalRevision?: number;
-  readonly root: string;
+  root: string;
   readonly originRoot: string;
-  readonly worktree?: { readonly path: string; readonly baseOid: string };
-  readonly workspaceRef?: { readonly workspaceId: string; readonly generation: number };
+  worktree?: { readonly path: string; readonly baseOid: string };
+  workspaceRef?: { readonly workspaceId: string; readonly generation: number };
   readonly allowedPaths: readonly string[];
-  readonly stages: readonly WorkflowStage[];
+  stages: readonly WorkflowStage[];
   readonly checks: Readonly<Record<string, CheckDefinition>>;
   readonly base: GitBaseline;
   status: RunStatus;
@@ -111,6 +123,15 @@ export interface ManagedRun {
   createdAt: number;
   updatedAt: number;
   terminal?: { readonly snapshotDigest: string; readonly changedPaths: readonly string[]; readonly completedAt: number };
+  acceptanceEvidence?: AcceptanceEvidenceRecord[];
+  workspaceClosed?: {
+    readonly operationId: string;
+    readonly workspaceId: string;
+    readonly generation: number;
+    readonly disposition: 'retain' | 'remove_clean';
+    readonly state: string;
+    readonly closedAt: number;
+  };
 }
 
 export interface ReviewerResult {
@@ -154,11 +175,16 @@ export interface GateLeasePort {
   recoverRelease(input: { readonly leaseId: string; readonly requestId: string }): Promise<{ readonly state?: string }>;
 }
 
+export interface WorkspaceClosePort {
+  close(input: { readonly operationId: string; readonly ref: { readonly workspaceId: string; readonly generation: number }; readonly disposition: 'retain' | 'remove_clean' }): Promise<{ readonly workspaceId: string; readonly generation: number; readonly state: string }>;
+}
+
 export interface EngineDeps {
   readonly agentDir: string;
   readonly reviewer?: ReviewerPort;
   readonly agentPort?: AgentPort;
   readonly gateLease?: GateLeasePort;
+  readonly workspaceClose?: WorkspaceClosePort;
 }
 
 export interface EngineResult {
@@ -170,6 +196,22 @@ export interface EngineResult {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+const RISK_ORDER: readonly Risk[] = ['simple', 'standard', 'complex'];
+
+function riskRank(risk: Risk): number {
+  return RISK_ORDER.indexOf(risk);
+}
+
+function riskFloorFromGoalText(goal: string): Risk {
+  if (/(complex|architecture|migration|refactor across|architecture-wide|system-wide|multi-module|系统级|跨模块重构|迁移|并发|安全审计|公开\s*api|public\s*api)/iu.test(goal)) return 'complex';
+  if (/(multiple files|integration|cross-module|多文件|集成|模块间)/iu.test(goal)) return 'standard';
+  return 'simple';
+}
+
+function maxRiskValue(left: Risk, right: Risk): Risk {
+  return riskRank(left) >= riskRank(right) ? left : right;
 }
 
 function parsePlanTasks(content: unknown): TaskPlanItem[] {
@@ -230,12 +272,14 @@ export class WorkflowEngine {
   private readonly reviewer: ReviewerPort | undefined;
   private readonly agentPort: AgentPort | undefined;
   private readonly gateLease: GateLeasePort | undefined;
+  private readonly workspaceClose: WorkspaceClosePort | undefined;
 
   constructor(deps: EngineDeps) {
     this.agentDir = deps.agentDir;
     this.reviewer = deps.reviewer;
     this.agentPort = deps.agentPort;
     this.gateLease = deps.gateLease;
+    this.workspaceClose = deps.workspaceClose;
   }
 
   private runDir(runId: string): string { return path.join(this.agentDir, 'workflows', 'v3', 'runs', runId); }
@@ -338,6 +382,7 @@ export class WorkflowEngine {
       sessionId: input.sessionId,
       workflowId: input.loaded.id,
       definitionDigest: digestWorkflowDefinition(input.loaded.definition),
+      definition: input.loaded.definition,
       variant: input.risk,
       risk: input.risk,
       strategy: compiled.effectiveStrategy,
@@ -694,6 +739,116 @@ export class WorkflowEngine {
     return [];
   }
 
+  private latestConfirmedCheckRecord(run: ManagedRun, phase: CheckRecord['phase'], checkId: string, check?: CheckDefinition): CheckRecord | undefined {
+    const record = [...run.checkRecords].reverse().find((entry) => entry.phase === phase && entry.checkId === checkId);
+    if (record === undefined || !record.passed) return undefined;
+    if (record.evidence === undefined || record.evidence.cleanup !== 'confirmed') return undefined;
+    if (phase === 'red' && check !== undefined) {
+      if (record.inputDigests === undefined) return undefined;
+      if (contentDigest(record.inputDigests) !== contentDigest(this.checkInputDigests(run, check))) return undefined;
+    }
+    return record;
+  }
+
+  private verifyAcceptanceEvidence(run: ManagedRun, snapshotDigest: string): { readonly ok: true; readonly records: AcceptanceEvidenceRecord[] } | { readonly ok: false; readonly reason: string } {
+    const required = this.requiredAcceptance(run);
+    if (required.length === 0) return { ok: true, records: [] };
+    const planArtifact = [...run.artifacts].reverse().find((entry) => entry.type === 'plan');
+    const planTasks = planArtifact === undefined ? undefined : parsePlanTasks(planArtifact.content);
+    const taskLoop = run.stages.find((stage) => stage.kind === 'task-loop');
+    const records: AcceptanceEvidenceRecord[] = [];
+    for (const acceptanceId of required) {
+      if (planTasks !== undefined) {
+        const matching = planTasks.filter((task) => task.acceptance.includes(acceptanceId));
+        if (matching.length === 0) return { ok: false, reason: `ACCEPTANCE_EVIDENCE_MISSING:${acceptanceId}` };
+        if (taskLoop === undefined) {
+          const artifactRefs = run.artifacts.filter((entry) => entry.type === 'requirements' || entry.type === 'spec' || entry.type === 'plan').map((entry) => entry.id);
+          records.push({ acceptanceId, verificationMethod: 'plan-artifact', checkIds: [], evidenceRefs: artifactRefs, snapshotDigest, verified: true, verifiedAt: Date.now(), taskIds: matching.map((task) => task.id) });
+          continue;
+        }
+        const checkIds = new Set<string>();
+        const evidenceRefs = new Set<string>();
+        const taskIds: string[] = [];
+        for (const task of matching) {
+          taskIds.push(task.id);
+          if (run.strategy === 'serial-sdd') {
+            const binding = run.taskBindings.find((entry) => entry.taskId === task.id);
+            if (binding === undefined) return { ok: false, reason: `ACCEPTANCE_EVIDENCE_MISSING_BINDING:${acceptanceId}:${task.id}` };
+            if (binding.manifestDigest !== this.manifestDigest() || contentDigest(binding.checkDigests) !== contentDigest(this.taskCheckDigests(run, task)) || this.taskInputsChanged(binding, this.taskInputDigests(run, task))) {
+              return { ok: false, reason: `ACCEPTANCE_EVIDENCE_STALE:${acceptanceId}:${task.id}` };
+            }
+          }
+          if (task.checkIds.length === 0) return { ok: false, reason: `ACCEPTANCE_EVIDENCE_MISSING_CHECK:${acceptanceId}:${task.id}` };
+          for (const checkId of task.checkIds) {
+            const check = Object.values(run.checks).find((entry) => entry.id === checkId);
+            if (check === undefined) return { ok: false, reason: `ACCEPTANCE_EVIDENCE_MISSING_CHECK:${acceptanceId}:${checkId}` };
+            if (check.phase === 'red-green') {
+              const red = this.latestConfirmedCheckRecord(run, 'red', checkId, check);
+              if (red === undefined) return { ok: false, reason: `ACCEPTANCE_EVIDENCE_INVALID:${acceptanceId}:${checkId}:red` };
+              evidenceRefs.add(red.id);
+            }
+            const greenPhase: CheckRecord['phase'] = check.phase === 'integration' ? 'integration' : 'green';
+            const green = this.latestConfirmedCheckRecord(run, greenPhase, checkId, check);
+            if (green === undefined) return { ok: false, reason: `ACCEPTANCE_EVIDENCE_INVALID:${acceptanceId}:${checkId}` };
+            evidenceRefs.add(green.id);
+            checkIds.add(checkId);
+          }
+          if (run.strategy === 'serial-sdd') {
+            const review = [...run.reviews].reverse().find((entry) => entry.fresh && entry.report.verdict === 'pass' && entry.target === `changeset@${task.id}`);
+            if (review === undefined) return { ok: false, reason: `ACCEPTANCE_EVIDENCE_MISSING_REVIEW:${acceptanceId}:${task.id}` };
+            evidenceRefs.add(review.id);
+          }
+        }
+        records.push({ acceptanceId, verificationMethod: 'plan-task', checkIds: [...checkIds].sort(), evidenceRefs: [...evidenceRefs], snapshotDigest, verified: true, verifiedAt: Date.now(), taskIds });
+        continue;
+      }
+      const reviews = run.reviews.filter((entry) => entry.fresh && entry.report.verdict === 'pass');
+      if (taskLoop === undefined) {
+        const acceptanceArtifacts = run.artifacts.filter((entry) => entry.type === 'requirements' || entry.type === 'spec');
+        const artifactIds = new Set(acceptanceArtifacts.map((entry) => entry.id));
+        const boundReviews = reviews.filter((entry) => artifactIds.has(entry.target.split('@')[0] ?? entry.target));
+        if (boundReviews.length > 0) {
+          records.push({ acceptanceId, verificationMethod: 'review', checkIds: [], evidenceRefs: boundReviews.map((entry) => entry.id), snapshotDigest, verified: true, verifiedAt: Date.now() });
+          continue;
+        }
+        const approvals = run.approvals.filter((approval) => acceptanceArtifacts.some((artifact) => artifact.id === approval.target && artifact.digest === approval.digest));
+        if (approvals.length === 0) return { ok: false, reason: `ACCEPTANCE_EVIDENCE_MISSING_REVIEW:${acceptanceId}` };
+        records.push({ acceptanceId, verificationMethod: 'requirements-approval', checkIds: [], evidenceRefs: [...acceptanceArtifacts.map((entry) => entry.id), ...approvals.map((approval) => `approval:${approval.target}`)], snapshotDigest, verified: true, verifiedAt: Date.now() });
+        continue;
+      }
+      const redGreenChecks = Object.values(run.checks).filter((check) => check.phase === 'red-green');
+      const integrationChecks = Object.values(run.checks).filter((check) => check.phase === 'integration');
+      if (redGreenChecks.length === 0 || integrationChecks.length === 0) return { ok: false, reason: `ACCEPTANCE_EVIDENCE_MISSING_CHECKS:${acceptanceId}` };
+      const checkIds = new Set<string>();
+      const evidenceRefs = new Set<string>();
+      for (const check of Object.values(run.checks)) {
+        if (check.phase === 'red-green') {
+          const red = this.latestConfirmedCheckRecord(run, 'red', check.id, check);
+          if (red === undefined) return { ok: false, reason: `ACCEPTANCE_EVIDENCE_INVALID:${acceptanceId}:${check.id}:red` };
+          evidenceRefs.add(red.id);
+          const green = this.latestConfirmedCheckRecord(run, 'green', check.id, check);
+          if (green === undefined) return { ok: false, reason: `ACCEPTANCE_EVIDENCE_INVALID:${acceptanceId}:${check.id}` };
+          evidenceRefs.add(green.id);
+          checkIds.add(check.id);
+        } else if (check.phase === 'green') {
+          const green = this.latestConfirmedCheckRecord(run, 'green', check.id, check);
+          if (green === undefined) return { ok: false, reason: `ACCEPTANCE_EVIDENCE_INVALID:${acceptanceId}:${check.id}` };
+          evidenceRefs.add(green.id);
+          checkIds.add(check.id);
+        } else if (check.phase === 'integration') {
+          const integration = this.latestConfirmedCheckRecord(run, 'integration', check.id, check);
+          if (integration === undefined) return { ok: false, reason: `ACCEPTANCE_EVIDENCE_INVALID:${acceptanceId}:${check.id}` };
+          evidenceRefs.add(integration.id);
+          checkIds.add(check.id);
+        }
+      }
+      if (reviews.length === 0) return { ok: false, reason: `ACCEPTANCE_EVIDENCE_MISSING_REVIEW:${acceptanceId}` };
+      for (const review of reviews) evidenceRefs.add(review.id);
+      records.push({ acceptanceId, verificationMethod: 'inline-task-loop', checkIds: [...checkIds].sort(), evidenceRefs: [...evidenceRefs], snapshotDigest, verified: true, verifiedAt: Date.now() });
+    }
+    return { ok: true, records };
+  }
+
   private storeArtifact(run: ManagedRun, stageId: string, output: { readonly id: string; readonly type: string }, content: unknown, options: { reviewKind?: 'code' | 'document' } = {}): void {
     const validated = this.validateArtifact(output, content, options, run);
     if (output.type === 'plan') {
@@ -765,13 +920,50 @@ export class WorkflowEngine {
     return parsePlanTasks(plan.content);
   }
 
-  async reviseGoal(run: ManagedRun, input: { goal?: string; reason?: string }): Promise<EngineResult> {
+  async reviseGoal(run: ManagedRun, input: { goal?: string; reason?: string; worktree?: { readonly path: string; readonly baseOid: string }; workspaceRef?: { readonly workspaceId: string; readonly generation: number } }): Promise<EngineResult> {
     if (run.status === 'completed' || run.status === 'cancelled') return { run, action: 'blocked', reason: 'GOAL_REVISION_NOT_ALLOWED' };
     if (run.inflight !== undefined) return this.block(run, `GOAL_REVISION_RECONCILE_REQUIRED:${run.inflight.kind}:${run.inflight.operationId}`);
     const leaseError = await this.reconcilePendingLease(run);
     if (leaseError !== undefined) return this.block(run, leaseError);
     const goal = input.goal === undefined ? run.goal : input.goal.trim();
     if (goal.length === 0) throw new Error('GOAL_REQUIRED');
+    const previousRisk = run.risk;
+    let nextRisk = maxRiskValue(run.risk, riskFloorFromGoalText(goal));
+    if (run.definition !== undefined) nextRisk = maxRiskValue(nextRisk, run.definition.risk.minimum);
+    const riskUpgraded = nextRisk !== run.risk;
+    if (riskUpgraded) {
+      if (run.definition === undefined) return this.block(run, 'GOAL_REVISION_DEFINITION_MISSING');
+      let compiled: ReturnType<typeof compileVariant>;
+      try {
+        compiled = compileVariant(run.definition, nextRisk, run.target);
+      } catch (error) {
+        return this.block(run, `GOAL_REVISION_VARIANT_UNAVAILABLE:${error instanceof Error ? error.message : String(error)}`);
+      }
+      if (compiled.effectiveStrategy === 'serial-sdd' && run.strategy !== 'serial-sdd' && run.worktree === undefined) {
+        const base = captureGitBaseline(run.originRoot);
+        if (base.head === null) return this.block(run, 'GOAL_REVISION_GIT_REQUIRED');
+        if (base.statusZ.length > 0) return this.block(run, 'GOAL_REVISION_ORIGIN_DIRTY');
+        if (input.worktree !== undefined && input.workspaceRef !== undefined) {
+          run.root = input.worktree.path;
+          run.worktree = { path: input.worktree.path, baseOid: input.worktree.baseOid };
+          run.workspaceRef = input.workspaceRef;
+        } else {
+          const worktreePath = path.join(this.agentDir, 'workflows', 'v3', 'worktrees', run.id);
+          if (!existsSync(worktreePath)) {
+            mkdirSync(path.dirname(worktreePath), { recursive: true, mode: 0o700 });
+            execFileSync('git', ['-C', run.originRoot, 'worktree', 'add', '--detach', worktreePath, base.head], { stdio: 'ignore' });
+          }
+          run.root = worktreePath;
+          run.worktree = { path: worktreePath, baseOid: base.head };
+        }
+      }
+      run.risk = nextRisk;
+      run.variant = nextRisk;
+      run.strategy = compiled.effectiveStrategy;
+      run.stages = compiled.stages;
+      run.maxRepairs = Math.min(compiled.variant.budget?.maxRepairRounds ?? 3, 10);
+      run.maxDelegations = Math.min(compiled.variant.budget?.maxDelegations ?? 16, 64);
+    }
     run.goal = goal;
     run.goalRevision = (run.goalRevision ?? 1) + 1;
     run.artifacts = [];
@@ -781,6 +973,7 @@ export class WorkflowEngine {
     run.approvals = [];
     run.taskBindings = [];
     run.repairs = 0;
+    delete run.acceptanceEvidence;
     delete run.taskPhase;
     delete run.taskFailure;
     delete run.blockReason;
@@ -790,7 +983,7 @@ export class WorkflowEngine {
     if (first === undefined) return this.block(run, 'UNKNOWN_STAGE');
     run.cursor = { stageId: first.id, step: 'enter', round: 0, taskIndex: 0 };
     run.updatedAt = Date.now();
-    this.persist(run, { type: 'GOAL_REVISED', runId: run.id, goal: run.goal, revision: run.goalRevision, reason: input.reason ?? 'user_revision' });
+    this.persist(run, { type: 'GOAL_REVISED', runId: run.id, goal: run.goal, revision: run.goalRevision, reason: input.reason ?? 'user_revision', risk: run.risk, variant: run.variant, strategy: run.strategy, previousRisk, riskUpgraded });
     return this.advance(run);
   }
 
@@ -1044,8 +1237,7 @@ export class WorkflowEngine {
     return { run, action: 'blocked', reason };
   }
 
-  cancel(run: ManagedRun, reason = 'user_cancelled'): EngineResult {
-    if (run.status === 'completed' || run.status === 'cancelled') return { run, action: 'cancelled', reason };
+  private finalizeCancel(run: ManagedRun, reason: string): EngineResult {
     run.status = 'cancelled';
     run.cancelReason = reason;
     delete run.inflight;
@@ -1058,6 +1250,44 @@ export class WorkflowEngine {
     }
     this.persist(run, { type: 'CANCELLED', runId: run.id, reason });
     return { run, action: 'cancelled', reason };
+  }
+
+  cancel(run: ManagedRun, reason = 'user_cancelled'): EngineResult {
+    if (run.status === 'completed' || run.status === 'cancelled') return { run, action: 'cancelled', reason };
+    if (run.inflight !== undefined) return this.block(run, `CANCEL_RECONCILE_REQUIRED:inflight:${run.inflight.kind}:${run.inflight.operationId}`);
+    if (run.pendingLease !== undefined) return this.block(run, `CANCEL_RECONCILE_REQUIRED:lease:${run.pendingLease.leaseId}`);
+    if (run.workspaceRef !== undefined && run.workspaceClosed === undefined) return this.block(run, `WORKSPACE_RECONCILE_REQUIRED:cancel:${run.workspaceRef.workspaceId}`);
+    return this.finalizeCancel(run, reason);
+  }
+
+  async cancelWithWorkspace(run: ManagedRun, reason = 'user_cancelled'): Promise<EngineResult> {
+    if (run.status === 'completed' || run.status === 'cancelled') return { run, action: 'cancelled', reason };
+    if (run.inflight !== undefined) return this.block(run, `CANCEL_RECONCILE_REQUIRED:inflight:${run.inflight.kind}:${run.inflight.operationId}`);
+    if (run.pendingLease !== undefined) return this.block(run, `CANCEL_RECONCILE_REQUIRED:lease:${run.pendingLease.leaseId}`);
+    if (run.workspaceRef !== undefined && run.workspaceClosed === undefined) {
+      const closed = await this.closeWorkspace(run, 'cancel');
+      if (!closed.ok) return this.block(run, closed.reason);
+    }
+    return this.finalizeCancel(run, reason);
+  }
+
+  private async closeWorkspace(run: ManagedRun, reason: 'finalize' | 'cancel'): Promise<{ readonly ok: true } | { readonly ok: false; readonly reason: string }> {
+    if (run.workspaceRef === undefined) return { ok: true };
+    if (run.workspaceClosed !== undefined && run.workspaceClosed.workspaceId === run.workspaceRef.workspaceId && run.workspaceClosed.generation === run.workspaceRef.generation && run.workspaceClosed.state === 'closed') return { ok: true };
+    if (this.workspaceClose === undefined) return { ok: false, reason: 'WORKSPACE_RECONCILE_REQUIRED:close_port_unavailable' };
+    if (run.inflight !== undefined) return { ok: false, reason: `WORKSPACE_RECONCILE_REQUIRED:inflight:${run.inflight.kind}:${run.inflight.operationId}` };
+    const operationId = `${run.id}-workspace-close`;
+    try {
+      const closed = await this.workspaceClose.close({ operationId, ref: run.workspaceRef, disposition: 'retain' });
+      if (closed.workspaceId !== run.workspaceRef.workspaceId || closed.generation !== run.workspaceRef.generation || closed.state !== 'closed') {
+        return { ok: false, reason: `WORKSPACE_RECONCILE_REQUIRED:receipt_mismatch:${closed.state}` };
+      }
+      run.workspaceClosed = { operationId, workspaceId: closed.workspaceId, generation: closed.generation, disposition: 'retain', state: closed.state, closedAt: Date.now() };
+      this.persist(run, { type: 'WORKSPACE_CLOSED', runId: run.id, operationId, workspaceId: closed.workspaceId, generation: closed.generation, disposition: 'retain', state: closed.state, reason });
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, reason: `WORKSPACE_RECONCILE_REQUIRED:close_failed:${error instanceof Error ? error.message : String(error)}` };
+    }
   }
 
   async recover(runId: string, options: { repairTail?: boolean } = {}): Promise<EngineResult> {
@@ -1083,12 +1313,12 @@ export class WorkflowEngine {
       return this.block(run, leaseError);
     }
     if (run.status === 'completed' || run.status === 'cancelled') return { run, action: run.status === 'completed' ? 'completed' : 'cancelled', ...(run.blockReason === undefined ? {} : { reason: run.blockReason }) };
-    if (run.status === 'blocked') return { run, action: 'blocked', ...(run.blockReason === undefined ? {} : { reason: run.blockReason }) };
+    if (run.status === 'blocked' && run.finalize === undefined) return { run, action: 'blocked', ...(run.blockReason === undefined ? {} : { reason: run.blockReason }) };
     if (run.inflight !== undefined) return this.block(run, `RECONCILE_REQUIRED:${run.inflight.kind}:${run.inflight.operationId}`);
     if (run.status === 'running' || run.status === 'repairing') {
       if (run.cursor.step === 'review' || run.cursor.step === 'integration') return this.block(run, `RECONCILE_REQUIRED:phase_${run.cursor.step}`);
     }
-    if (run.status === 'finalizing') {
+    if (run.status === 'finalizing' || (run.status === 'blocked' && run.finalize !== undefined)) {
       if (run.finalize === undefined) return this.block(run, 'FINALIZE_RECONCILE_REQUIRED:missing_intent');
       const after = captureGitBaseline(run.root);
       if (after.digest !== run.finalize.snapshotDigest) return this.block(run, 'FINALIZE_RECONCILE_REQUIRED:snapshot_drift');
@@ -1105,10 +1335,16 @@ export class WorkflowEngine {
         if (!stale) return this.block(run, 'FINALIZE_LEASE_BUSY');
         try { unlinkSync(lockPath); } catch { /* best effort */ }
       }
+      const workspaceResult = await this.closeWorkspace(run, 'finalize');
+      if (!workspaceResult.ok) {
+        this.persist(run, { type: 'WORKSPACE_CLOSE_UNKNOWN', runId: run.id, reason: workspaceResult.reason });
+        return this.block(run, workspaceResult.reason);
+      }
       run.status = 'completed';
+      delete run.blockReason;
       run.terminal = { snapshotDigest: run.finalize.snapshotDigest, changedPaths: run.finalize.changedPaths, completedAt: Date.now() };
       delete run.finalize;
-      this.persist(run, { type: 'FINALIZE_RECEIPT', runId: run.id, snapshotDigest: run.terminal.snapshotDigest, changedPaths: run.terminal.changedPaths, recovered: true });
+      this.persist(run, { type: 'FINALIZE_RECEIPT', runId: run.id, snapshotDigest: run.terminal.snapshotDigest, changedPaths: run.terminal.changedPaths, recovered: true, ...(run.workspaceClosed === undefined ? {} : { workspaceClosed: run.workspaceClosed }) });
       return { run, action: 'completed' };
     }
     this.persist(run, { type: 'RECOVERED', runId: run.id, cursor: run.cursor, status: run.status });
@@ -1292,14 +1528,23 @@ export class WorkflowEngine {
                 if (!bound.some((entry) => entry.report.verdict === 'pass')) return this.repairOrBlock(run, 'REVIEW_MISSING');
               }
             }
+            const acceptanceResult = this.verifyAcceptanceEvidence(run, after.digest);
+            if (!acceptanceResult.ok) return this.repairOrBlock(run, acceptanceResult.reason);
+            run.acceptanceEvidence = acceptanceResult.records;
+            this.persist(run, { type: 'ACCEPTANCE_VERIFIED', runId: run.id, acceptanceIds: acceptanceResult.records.map((entry) => entry.acceptanceId), snapshotDigest: after.digest });
             run.status = 'finalizing';
             run.cursor = { ...run.cursor, step: 'complete' };
             run.finalize = { snapshotDigest: after.digest, changedPaths, beganAt: Date.now() };
             this.persist(run, { type: 'BEGIN_FINALIZE', runId: run.id, snapshotDigest: after.digest });
+            const workspaceResult = await this.closeWorkspace(run, 'finalize');
+            if (!workspaceResult.ok) {
+              this.persist(run, { type: 'WORKSPACE_CLOSE_UNKNOWN', runId: run.id, reason: workspaceResult.reason });
+              return this.block(run, workspaceResult.reason);
+            }
             run.status = 'completed';
             run.terminal = { snapshotDigest: after.digest, changedPaths, completedAt: Date.now() };
             delete run.finalize;
-            this.persist(run, { type: 'FINALIZE_RECEIPT', runId: run.id, snapshotDigest: after.digest, changedPaths });
+            this.persist(run, { type: 'FINALIZE_RECEIPT', runId: run.id, snapshotDigest: after.digest, changedPaths, ...(run.workspaceClosed === undefined ? {} : { workspaceClosed: run.workspaceClosed }) });
             return { run, action: 'completed' };
           } finally {
             try { closeSync(lockFd); } catch { /* ignore */ }

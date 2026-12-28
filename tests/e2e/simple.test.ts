@@ -86,9 +86,42 @@ test('[T07] Simple Inline Feature: real Red/Green, fresh review, G5 and durable 
     assert.ok(green.run.checkRecords.filter((record) => record.phase === 'integration').length >= 1);
     assert.equal(f.getReviews(), 2);
     assert.ok(green.run.terminal?.snapshotDigest);
+    assert.ok(Array.isArray(green.run.acceptanceEvidence));
+    const acceptanceBindings = green.run.acceptanceEvidence ?? [];
+    const binding = acceptanceBindings.find((entry) => entry.acceptanceId === 'add(1,2) is 3');
+    assert.ok(binding, JSON.stringify(acceptanceBindings));
+    assert.equal(binding.verified, true);
+    assert.equal(binding.snapshotDigest, green.run.terminal?.snapshotDigest);
+    assert.ok(binding.checkIds.includes('unit'));
+    assert.ok(binding.checkIds.includes('integration'));
+    assert.ok(binding.evidenceRefs.length >= 3);
     const restored = f.engine.load(green.run.id);
     assert.equal(restored?.status, 'completed');
     assert.equal(restored?.terminal?.snapshotDigest, green.run.terminal?.snapshotDigest);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[P1-03] completed state cannot bypass acceptance evidence binding with unconfirmed check evidence', async () => {
+  const f = fixture();
+  try {
+    const run = f.engine.create({ sessionId: 's1', goal: 'fix add', loaded: { id: 'feature', definition: f.definition as never }, risk: 'simple', root: f.project, allowedPaths: ['calc.js', 'test/**'] });
+    await f.engine.advance(run);
+    await f.engine.submit(run, { content: { goal: 'fix add', acceptance: ['add(1,2) is 3'], scopeProposal: ['calc.js'] } });
+    await f.engine.submit(run, { phase: 'red' });
+    writeFileSync(path.join(f.project, 'calc.js'), 'export function add(a, b) { return a + b; }\n');
+    const completed = await f.engine.submit(run, { phase: 'green' });
+    assert.equal(completed.action, 'completed', JSON.stringify(completed));
+    const state = f.engine.load(run.id)!;
+    state.status = 'running';
+    state.cursor = { ...state.cursor, step: 'enter' };
+    delete state.terminal;
+    delete state.acceptanceEvidence;
+    const greenIndex = state.checkRecords.findIndex((record) => record.phase === 'green' && record.passed);
+    assert.ok(greenIndex >= 0);
+    state.checkRecords[greenIndex] = { ...state.checkRecords[greenIndex]!, evidence: { ...state.checkRecords[greenIndex]!.evidence, cleanup: 'unknown' } };
+    const result = await f.engine.advance(state);
+    assert.notEqual(result.action, 'completed');
+    assert.match(result.run.blockReason ?? result.reason ?? '', /ACCEPTANCE_EVIDENCE/u);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
 
@@ -205,7 +238,17 @@ test('[T07/R3] host managed Simple flow: preauth G0, guarded writes, submit Red/
     assert.equal(h.toolCall('write')?.block, true);
     const submitted = await h.tool({ action: 'submit', content: { goal: 'fix add', acceptance: ['add(1,2) is 3'], scopeProposal: ['calc.js'] } });
     assert.equal(submitted.isError, false, JSON.stringify(submitted));
-    assert.equal(h.toolCall('write'), undefined);
+    assert.equal(h.toolCall('write', { path: 'calc.js', content: 'x' }), undefined);
+    const outOfScopeWrite = h.toolCall('write', { path: 'outside.txt', content: 'x' });
+    assert.equal(outOfScopeWrite?.block, true);
+    assert.match(String(outOfScopeWrite?.reason ?? ''), /G0 allowedPaths|inline write path|scope/iu);
+    const outsideRootWrite = h.toolCall('write', { path: path.join(path.dirname(project), 'outside.txt'), content: 'x' });
+    assert.equal(outsideRootWrite?.block, true);
+    const missingPathWrite = h.toolCall('write', { content: 'x' });
+    assert.equal(missingPathWrite?.block, true);
+    const blockedBash = h.toolCall('bash', { command: 'echo x > calc.js' });
+    assert.equal(blockedBash?.block, true);
+    assert.match(String(blockedBash?.reason ?? ''), /bash|inline|scope/iu);
     const red = await h.tool({ action: 'submit', phase: 'red' });
     assert.equal(red.isError, false, JSON.stringify(red));
     writeFileSync(path.join(project, 'calc.js'), 'export function add(a, b) { return a + b; }\n');

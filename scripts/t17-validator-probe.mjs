@@ -249,6 +249,61 @@ try {
   const preflightSkipped = clone(preflight);
   preflightSkipped.evidence = [...preflightSkipped.evidence, { id: 'T14-LONG', path: 'T14-long-skipped.json', sha256: sha256(skippedPath), result: 'PASS' }];
   check('preflight-skipped-evidence-as-pass', 'preflight', writeFixture('preflight-skipped-evidence-as-pass', preflightSkipped), false, /skipped evidence cannot count as PASS/u);
+  const failedEvidencePath = path.join(root, 'generic-failed-evidence.json');
+  writeJson(failedEvidencePath, { ok: false, result: 'FAIL', ran: true });
+  const preflightFailedEvidence = clone(preflight);
+  preflightFailedEvidence.evidence = preflightFailedEvidence.evidence.map((entry) => entry.id === 'T01' ? { ...entry, path: 'generic-failed-evidence.json', sha256: sha256(failedEvidencePath) } : entry);
+  check('preflight-generic-failed-evidence-as-pass', 'preflight', writeFixture('preflight-generic-failed-evidence-as-pass', preflightFailedEvidence), false, /failed evidence cannot count as PASS/u);
+
+  const failedSummaryPath = path.join(root, 'generic-failed-summary.json');
+  writeJson(failedSummaryPath, { allPassed: false, checks: { smoke: false } });
+  const preflightFailedSummary = clone(preflight);
+  preflightFailedSummary.evidence = preflightFailedSummary.evidence.map((entry) => entry.id === 'T01' ? { ...entry, path: 'generic-failed-summary.json', sha256: sha256(failedSummaryPath) } : entry);
+  check('preflight-generic-failed-summary-as-pass', 'preflight', writeFixture('preflight-generic-failed-summary-as-pass', preflightFailedSummary), false, /failed evidence cannot count as PASS/u);
+
+  const failedWithoutResultPath = path.join(root, 'generic-failed-without-result.json');
+  writeJson(failedWithoutResultPath, { ok: false, result: 'FAIL', ran: true });
+  const preflightFailedWithoutResult = clone(preflight);
+  preflightFailedWithoutResult.evidence = preflightFailedWithoutResult.evidence.map((entry) => {
+    if (entry.id !== 'T01') return entry;
+    const next = { ...entry, path: 'generic-failed-without-result.json', sha256: sha256(failedWithoutResultPath) };
+    delete next.result;
+    return next;
+  });
+  check('preflight-failed-evidence-without-result-as-pass', 'preflight', writeFixture('preflight-failed-evidence-without-result-as-pass', preflightFailedWithoutResult), false, /failed evidence cannot count as PASS/u);
+
+  const nestedFailedPath = path.join(root, 'generic-nested-failed.json');
+  writeJson(nestedFailedPath, { checks: { smoke: false }, ran: true });
+  const preflightNestedFailed = clone(preflight);
+  preflightNestedFailed.evidence = preflightNestedFailed.evidence.map((entry) => entry.id === 'T01' ? { ...entry, path: 'generic-nested-failed.json', sha256: sha256(nestedFailedPath) } : entry);
+  check('preflight-nested-failed-container-as-pass', 'preflight', writeFixture('preflight-nested-failed-container-as-pass', preflightNestedFailed), false, /failed evidence cannot count as PASS/u);
+
+  const nestedCasesFailedPath = path.join(root, 'generic-nested-cases-failed.json');
+  writeJson(nestedCasesFailedPath, { cases: [{ passed: false }], ran: true });
+  const preflightNestedCasesFailed = clone(preflight);
+  preflightNestedCasesFailed.evidence = preflightNestedCasesFailed.evidence.map((entry) => entry.id === 'T01' ? { ...entry, path: 'generic-nested-cases-failed.json', sha256: sha256(nestedCasesFailedPath) } : entry);
+  check('preflight-nested-cases-failed-as-pass', 'preflight', writeFixture('preflight-nested-cases-failed-as-pass', preflightNestedCasesFailed), false, /failed evidence cannot count as PASS/u);
+
+  const arrayFalsePath = path.join(root, 'generic-array-false.json');
+  writeJson(arrayFalsePath, { checks: [false], ran: true });
+  const preflightArrayFalse = clone(preflight);
+  preflightArrayFalse.evidence = preflightArrayFalse.evidence.map((entry) => entry.id === 'T01' ? { ...entry, path: 'generic-array-false.json', sha256: sha256(arrayFalsePath) } : entry);
+  check('preflight-array-false-as-pass', 'preflight', writeFixture('preflight-array-false-as-pass', preflightArrayFalse), false, /failed evidence cannot count as PASS/u);
+
+  const arrayFailPath = path.join(root, 'generic-array-fail.json');
+  writeJson(arrayFailPath, { results: ['FAIL'], ran: true });
+  const preflightArrayFail = clone(preflight);
+  preflightArrayFail.evidence = preflightArrayFail.evidence.map((entry) => entry.id === 'T01' ? { ...entry, path: 'generic-array-fail.json', sha256: sha256(arrayFailPath) } : entry);
+  check('preflight-array-fail-string-as-pass', 'preflight', writeFixture('preflight-array-fail-string-as-pass', preflightArrayFail), false, /failed evidence cannot count as PASS/u);
+
+  const t17NegativeCasesPath = path.join(root, 'T17-negative-cases.json');
+  writeJson(t17NegativeCasesPath, { ok: true, allPassed: true, sourceCommit: 'a'.repeat(40), cases: [
+    { name: 'expected-rejection', expectedOk: false, passed: true, exitCode: 1, blockers: ['expected blocker'] },
+    { name: 'positive', expectedOk: true, passed: true, exitCode: 0, blockers: [] },
+  ] });
+  const preflightT17NegativeCases = clone(preflight);
+  preflightT17NegativeCases.evidence = preflightT17NegativeCases.evidence.map((entry) => entry.id === 'T17' ? { ...entry, path: 'T17-negative-cases.json', sha256: sha256(t17NegativeCasesPath) } : entry);
+  check('positive-preflight-t17-expected-negative-cases', 'preflight', writeFixture('positive-preflight-t17-expected-negative-cases', preflightT17NegativeCases), true);
 
   const nestedSkippedPath = path.join(root, 'T14-nested-skipped.json');
   writeJson(nestedSkippedPath, { metrics: { longTask: { requested: 300000, ran: false } } });
