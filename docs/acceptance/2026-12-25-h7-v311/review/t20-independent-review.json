@@ -3,7 +3,7 @@
   "p0": 0,
   "p1": 0,
   "p2": 0,
-  "reviewer": "H7CandidateT20FinalReview2",
-  "summary": "上一轮 T20 报出的 2 项 P2 均已关闭：candidate-freeze.json 所有 evidence 哈希与真实文件一致，readiness=CANDIDATE_READY、blockers=[]、evidenceStatus.h7 反映当前 90 evidence/50 required/T20 READY，freeze 脚本已动态执行 validator 生成状态，H6-report 与 review-handoff 已清除过期 blocker/旧提交/旧计数（a974fbb 仅作为 H6 产物历史来源说明）。T19 replay 链已完整绑定：t19-real-model requestBudget.maxRequests=120 且 observed=70/prior=122 自洽，t19-retry.json 已纳入 candidate T19-RETRY 与 Q20 evidence 哈希链并由 validator 校验，replay/merge 可成功重放且 priorReport 哈希匹配 initial。candidate validator 返回 ok=true（50/50 required ids，90 evidence），未发现新 P0/P1/P2。",
+  "reviewer": "H7CandidateV311ReleaseReview",
+  "summary": "上一轮 3 项 P2 均已关闭：probes/failures/manifest.json 已按现存文件重建为 56 项且与实际目录完全一致（旧 manifest 中 76 项缺失的 project/ 路径已清除），probes/interrupted-feature-complex/manifest.json 为 19 项且全部哈希/字节一致，Q20 的 failuresArchive/interruptedArchive 与 candidate 的 T19-FAILURES/T19-INTERRUPTED/Q20 哈希均已同步并校验通过；review-handoff.md 已更新为 f3047bf、3.1.1、T17/T18/T19/Q20 绑定 f3047bf、89 条证据/49 required IDs、T20 待落盘，过期 043e/90/已通过状态已移除；candidate-freeze.json 已重新生成，source=f3047bf（代码路径 clean）、workflow bundle c4c70d73… 与 package.json/包哈希 5c18944856e49111635d80bb8d689379281137c3ae2b2be98179f600b888ded0 一致、除 t20Review 待落盘外全部证据哈希与真实文件一致、readiness=CANDIDATE_BLOCKED 且 blockers 恰为预期的 T20/independentReview 两项。实测 candidate validator 仅返回这两个预期 blocker（89 evidence/49 required IDs），preflight validator ok=true（80 evidence/45 required IDs）；T17 32/32、T18 11 roles 全部检查 PASS、T19 9/9 PASS 且 priorReport/replay 与 239 次用量一致、Q20 全部 checks=true；未发现新 P0/P1/P2。当前 T20 尚未落盘属预期状态：本次返回 READY 后将 T20 复审产物写入 review/t20-independent-review.json、加入 candidate 证据/independentReview 并重跑 freeze 即可变为 CANDIDATE_READY。",
   "findings": []
 }

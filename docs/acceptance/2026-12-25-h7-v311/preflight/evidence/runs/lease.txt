@@ -1,10 +1,10 @@
 $ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/integration/lease.test.ts
 exit=0
-✔ [T11] competing busy Gate lease blocks check spawn; released lease allows execution and durable receipt (155.074416ms)
-✔ [T11] finalize lease competition blocks second finalizer and cancel records workspace disposition (72.526042ms)
-✔ [T11] cleanup unknown lease cannot be recovered and remains protected (64.771583ms)
-✔ [T11] release_false is fail-closed and pending lease survives for reconcile (123.786667ms)
-✔ [T11] pending lease with inflight check reconciles lease before blocking reconcile (69.269875ms)
+✔ [T11] competing busy Gate lease blocks check spawn; released lease allows execution and durable receipt (150.200959ms)
+✔ [T11] finalize lease competition blocks second finalizer and cancel records workspace disposition (72.355792ms)
+✔ [T11] cleanup unknown lease cannot be recovered and remains protected (62.583625ms)
+✔ [T11] release_false is fail-closed and pending lease survives for reconcile (118.963875ms)
+✔ [T11] pending lease with inflight check reconciles lease before blocking reconcile (71.264416ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 5
@@ -12,4 +12,4 @@ exit=0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 553.146583
+ℹ duration_ms 538.888958

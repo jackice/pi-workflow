@@ -1,10 +1,10 @@
 ===== variants =====
 $ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/e2e/variants.test.ts
 exit=0
-✔ [T09] Writing complex response FAIL returns to revise and requires fresh document pass; document not_applicable is accepted (397.0975ms)
-✔ [T09/H6/Q15] Writing insufficient evidence returns to research, invalidates downstream and re-verifies (295.323291ms)
-✔ [T09] host gates workspace by compiled strategy, clamps below-minimum risk, and supports custom simple serial (213.316792ms)
-✔ [T09] host persists opening intent and records cleanup_pending when run creation fails after workspace open (44.276583ms)
+✔ [T09] Writing complex response FAIL returns to revise and requires fresh document pass; document not_applicable is accepted (408.327125ms)
+✔ [T09/H6/Q15] Writing insufficient evidence returns to research, invalidates downstream and re-verifies (309.719708ms)
+✔ [T09] host gates workspace by compiled strategy, clamps below-minimum risk, and supports custom simple serial (219.117959ms)
+✔ [T09] host persists opening intent and records cleanup_pending when run creation fails after workspace open (42.980083ms)
 ℹ tests 4
 ℹ suites 0
 ℹ pass 4
@@ -12,25 +12,25 @@ exit=0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1013.709333
+ℹ duration_ms 1044.13325
 
 
 ===== workflows =====
 $ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/e2e/workflows.test.ts
 exit=0
-✔ [R4] Complex Feature: spec/plan review+approval, two-task serial SDD in managed worktree, integration and final review (1356.96575ms)
-✔ [R4] Investigation simple/standard/fanout Complex and Review dual-pass readonly workflows (652.491416ms)
-✔ [R4] Writing response variants complete without project-file stages (391.756791ms)
-✔ [R4] approval blocks progress until explicit approve and reset plan/scope data cannot bypass (270.324708ms)
-✔ [R4] bug-fix, refactoring, and performance default variants compile and run (5011.531875ms)
-✔ [H4/Q10/P2-3] spec acceptance is canonical without requirements and plan coverage is enforced (173.258917ms)
-✔ [R4] custom workflow and role switch changes actual executor/order without engine changes (100.750459ms)
-✔ [R4] Writing project-file branch executes inline save, verify and final review (311.538666ms)
-✔ [R4] fanout verifier coverage and duplicate/conflict negatives block completion (148.714333ms)
-✔ [R4] approval target and plan task negatives are durable (180.373459ms)
-✔ [R4] review FAIL report delivers truthfully, document not_applicable accepted, malformed artifacts and dependency errors block (510.721542ms)
-✔ [R4] review output artifacts and stage inputs are persisted and available; approval reject returns to producer (286.241875ms)
-✔ [R4] fanout report must retain confirmed finding IDs (76.835291ms)
+✔ [R4] Complex Feature: spec/plan review+approval, two-task serial SDD in managed worktree, integration and final review (1348.544ms)
+✔ [R4] Investigation simple/standard/fanout Complex and Review dual-pass readonly workflows (654.074625ms)
+✔ [R4] Writing response variants complete without project-file stages (384.390125ms)
+✔ [R4] approval blocks progress until explicit approve and reset plan/scope data cannot bypass (270.324541ms)
+✔ [R4] bug-fix, refactoring, and performance default variants compile and run (5011.227166ms)
+✔ [H4/Q10/P2-3] spec acceptance is canonical without requirements and plan coverage is enforced (170.641667ms)
+✔ [R4] custom workflow and role switch changes actual executor/order without engine changes (99.781292ms)
+✔ [R4] Writing project-file branch executes inline save, verify and final review (309.709833ms)
+✔ [R4] fanout verifier coverage and duplicate/conflict negatives block completion (136.80525ms)
+✔ [R4] approval target and plan task negatives are durable (195.371916ms)
+✔ [R4] review FAIL report delivers truthfully, document not_applicable accepted, malformed artifacts and dependency errors block (496.018292ms)
+✔ [R4] review output artifacts and stage inputs are persisted and available; approval reject returns to producer (282.843125ms)
+✔ [R4] fanout report must retain confirmed finding IDs (77.166583ms)
 ℹ tests 13
 ℹ suites 0
 ℹ pass 13
@@ -38,4 +38,4 @@ exit=0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 9536.745292
+ℹ duration_ms 9503.883042

@@ -1,0 +1,9 @@
+{
+  "verdict": "READY",
+  "p0": 0,
+  "p1": 0,
+  "p2": 0,
+  "reviewer": "H7CandidateT20FinalReview2",
+  "summary": "上一轮 T20 报出的 2 项 P2 均已关闭：candidate-freeze.json 所有 evidence 哈希与真实文件一致，readiness=CANDIDATE_READY、blockers=[]、evidenceStatus.h7 反映当前 90 evidence/50 required/T20 READY，freeze 脚本已动态执行 validator 生成状态，H6-report 与 review-handoff 已清除过期 blocker/旧提交/旧计数（a974fbb 仅作为 H6 产物历史来源说明）。T19 replay 链已完整绑定：t19-real-model requestBudget.maxRequests=120 且 observed=70/prior=122 自洽，t19-retry.json 已纳入 candidate T19-RETRY 与 Q20 evidence 哈希链并由 validator 校验，replay/merge 可成功重放且 priorReport 哈希匹配 initial。candidate validator 返回 ok=true（50/50 required ids，90 evidence），未发现新 P0/P1/P2。",
+  "findings": []
+}
