@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-28T02:16:00.796Z",
+  "environment": {
+    "workflowBundleSha256": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497",
+    "subagentsCommit": "a82b04308d1ac008dbb54776278f61bd5609a7f4",
+    "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+    "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "piBin": "pi"
+  },
+  "checks": {
+    "workflowToolCalled": true,
+    "nativeWriteCalled": true,
+    "calcFixed": true,
+    "testWritten": true,
+    "runCompleted": true,
+    "redEvidence": true,
+    "greenEvidence": true,
+    "integrationEvidence": true,
+    "reviewsRecorded": true,
+    "gateLeaseUsed": true,
+    "gateLeaseReleased": true
+  },
+  "notifications": [
+    "next request will use feature (single-use)",
+    "{\"disposition\":\"handled\"}",
+    "{\"disposition\":\"started\"}"
+  ],
+  "stdoutTail": "l\":\"off\"},{\"role\":\"toolResult\",\"toolCallId\":\"tool:1798424157975:esjfkh451i5\",\"toolName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"301fce16-de5c-41d8-9c25-94992c330504\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0,\\\"taskIndex\\\":0}}\"}],\"details\":{\"runId\":\"301fce16-de5c-41d8-9c25-94992c330504\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":755,\"timestamp\":1798424160160},{\"role\":\"system\",\"content\":\"\",\"timestamp\":1798424160161,\"toolsRemoved\":[{\"name\":\"workflow\"},{\"name\":\"research_read\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R3_DONE\"}],\"api\":\"faux\",\"provider\":\"r3-faux\",\"model\":\"r3-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":1787,\"cacheWrite\":384,\"totalTokens\":2173,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798424157975,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+  "stderr": "",
+  "finalRun": {
+    "id": "301fce16-de5c-41d8-9c25-94992c330504",
+    "status": "completed",
+    "cursor": {
+      "stageId": "done",
+      "step": "complete",
+      "round": 0,
+      "taskIndex": 0
+    },
+    "checkRecords": [
+      {
+        "checkId": "unit",
+        "phase": "red",
+        "exitCode": 1
+      },
+      {
+        "checkId": "unit",
+        "phase": "green",
+        "exitCode": 0
+      },
+      {
+        "checkId": "integration",
+        "phase": "integration",
+        "exitCode": 0
+      }
+    ],
+    "reviews": 2
+  },
+  "gateActivity": {
+    "version": 1,
+    "executions": [],
+    "leases": [
+      {
+        "leaseId": "5236ae57-b4d2-4bd6-9eeb-00a4f52b5902",
+        "ownerRef": "301fce16-de5c-41d8-9c25-94992c330504",
+        "requestId": "301fce16-de5c-41d8-9c25-94992c330504_implement_red_unit_1",
+        "generation": 1,
+        "state": "released",
+        "tokenHash": "12ccedcb36e675636b91f5d3e232cb4d16c5fe9d3321766a73990d4a17e87e83",
+        "executions": [],
+        "createdAt": 1798424159328,
+        "updatedAt": 1798424159385
+      },
+      {
+        "leaseId": "9a5fdd9c-9fe8-4712-b38a-10d691c45e43",
+        "ownerRef": "301fce16-de5c-41d8-9c25-94992c330504",
+        "requestId": "301fce16-de5c-41d8-9c25-94992c330504_implement_green_unit_2",
+        "generation": 1,
+        "state": "released",
+        "tokenHash": "13903ab56c67cfad3907b08e97e8425df290769fcf88b3999e0b0569bdee4fbc",
+        "executions": [],
+        "createdAt": 1798424159406,
+        "updatedAt": 1798424159459
+      },
+      {
+        "leaseId": "f2c9be04-93bf-44dd-a347-442fd9d1ff02",
+        "ownerRef": "301fce16-de5c-41d8-9c25-94992c330504",
+        "requestId": "301fce16-de5c-41d8-9c25-94992c330504_verify_integration_integration_3",
+        "generation": 1,
+        "state": "released",
+        "tokenHash": "e315c549753ab4cb4b03ebec4f772bda4f62df8645dfb3140e5d8f55529a2ca1",
+        "executions": [],
+        "createdAt": 1798424159775,
+        "updatedAt": 1798424159839
+      }
+    ]
+  },
+  "driver": {
+    "calls": [
+      {
+        "toolName": "workflow"
+      },
+      {
+        "toolName": "write"
+      },
+      {
+        "toolName": "workflow"
+      },
+      {
+        "toolName": "write"
+      },
+      {
+        "toolName": "workflow"
+      }
+    ],
+    "started": [
+      "workflow",
+      "write",
+      "workflow",
+      "write",
+      "workflow"
+    ],
+    "ended": [
+      {
+        "toolName": "workflow",
+        "isError": false
+      },
+      {
+        "toolName": "write",
+        "isError": false
+      },
+      {
+        "toolName": "workflow",
+        "isError": false
+      },
+      {
+        "toolName": "write",
+        "isError": false
+      },
+      {
+        "toolName": "workflow",
+        "isError": false
+      }
+    ],
+    "providerContexts": [
+      {
+        "hasStage": true
+      },
+      {
+        "hasStage": true
+      },
+      {
+        "hasStage": true
+      },
+      {
+        "hasStage": true
+      },
+      {
+        "hasStage": true
+      },
+      {
+        "hasStage": true
+      }
+    ]
+  },
+  "allPassed": true
+}

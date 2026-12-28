@@ -37,15 +37,22 @@ function fixture() {
   }, null, 2));
   return { root, project, agentDir, git };
 }
-function tapScript(id: string, ok: boolean, assertion = `${id} adds`): string {
-  return `import { mkdirSync, writeFileSync } from 'node:fs';\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/${id}.tap', 'TAP version 13\\n' + (${ok ? 'true' : 'false'} ? 'ok 1 - ${assertion}' : 'not ok 1 - ${assertion}\\n# ${assertion} broken') + '\\n1..1\\n');\nprocess.exit(${ok ? '0' : '1'});\n`;
+function tapScript(id: string, assertion = `${id} adds`): string {
+  return `import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';\nconst ok = (() => { try { return readFileSync(new URL('./${id}.impl', import.meta.url), 'utf8').trim() === 'ok'; } catch { return false; } })();\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/${id}.tap', 'TAP version 13\\n' + (ok ? 'ok 1 - ${assertion}' : 'not ok 1 - ${assertion}\\n# ${assertion} broken') + '\\n1..1\\n');\nprocess.exit(ok ? 0 : 1);\n`;
+}
+function writeTap(root: string, id: string, ok: boolean, assertion = `${id} adds`): void {
+  const dir = path.join(root, 'test');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(path.join(dir, `${id}.mjs`), tapScript(id, assertion));
+  writeFileSync(path.join(dir, `${id}.impl`), ok ? 'ok' : 'fail');
 }
 const plan = { tasks: [
   { id: 't1', title: 'task1', brief: 'first task', dependencies: [], ownedPaths: ['README.md'], acceptance: ['a'], checkIds: ['task1'] },
   { id: 't2', title: 'task2', brief: 'second task', dependencies: ['t1'], ownedPaths: ['README.md'], acceptance: ['b'], checkIds: ['task2'] },
 ] };
-function agentPort(calls: string[], options: { mutatePriorOnTask2?: boolean } = {}): AgentPort {
+function agentPort(calls: string[], options: { mutatePriorOnTask2?: boolean; mutateOwnTestOnGreen?: boolean } = {}): AgentPort {
   let mutated = false;
+  let mutatedOwn = false;
   return {
     async run(input) {
       calls.push(`${input.agent}:${input.output.type}:${input.task.slice(0, 40)}`);
@@ -54,16 +61,28 @@ function agentPort(calls: string[], options: { mutatePriorOnTask2?: boolean } = 
       if (input.agent === 'implementer') {
         const taskId = input.task.includes('[t2]') ? 't2' : 't1';
         if (input.task.includes('write failing test')) {
-          mkdirSync(path.join(input.run.root, 'test'), { recursive: true });
           const file = taskId === 't1' ? 'task1' : 'task2';
-          writeFileSync(path.join(input.run.root, 'test', `${file}.mjs`), tapScript(file, false));
+          writeTap(input.run.root, file, false);
           return { content: { body: 'red' } };
         }
-        if (taskId === 't1') writeFileSync(path.join(input.run.root, 'test', 'task1.mjs'), tapScript('task1', true));
+        if (taskId === 't1') {
+          writeTap(input.run.root, 'task1', true);
+          if (options.mutateOwnTestOnGreen && !mutatedOwn) {
+            mutatedOwn = true;
+            const own = path.join(input.run.root, 'test', 'task1.mjs');
+            writeFileSync(own, readFileSync(own, 'utf8') + '// weakened during green\n');
+          }
+        }
         if (taskId === 't2') {
-          if (!mutated) { mutated = true; if (options.mutatePriorOnTask2) writeFileSync(path.join(input.run.root, 'test', 'task1.mjs'), tapScript('task1', false) + '// weakened assertion\n'); }
-          writeFileSync(path.join(input.run.root, 'test', 'task2.mjs'), tapScript('task2', true));
-          writeFileSync(path.join(input.run.root, 'test', 'integration.mjs'), tapScript('integration', true));
+          if (!mutated) {
+            mutated = true;
+            if (options.mutatePriorOnTask2) {
+              const prior = path.join(input.run.root, 'test', 'task1.mjs');
+              writeFileSync(prior, readFileSync(prior, 'utf8') + '// weakened assertion\n');
+            }
+          }
+          writeTap(input.run.root, 'task2', true);
+          writeTap(input.run.root, 'integration', true);
         }
         return { content: { body: 'green' } };
       }
@@ -157,6 +176,17 @@ test('[T08] post-approval artifact mutation blocks and custom approval reject ro
     assert.equal(rejected.action, 'awaiting-submit');
     assert.equal(rejected.run.cursor.stageId, 'spec');
   } finally { rmSync(custom.root, { recursive: true, force: true }); }
+});
+
+test('[T08/H5/Q12] serial-sdd Green input change returns to Red and completes after rebuilding baseline', async () => {
+  const f = fixture();
+  try {
+    const calls: string[] = [];
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: reviewer(), agentPort: agentPort(calls, { mutateOwnTestOnGreen: true }) });
+    const run = await drive(engine, engine.create({ sessionId: 's', goal: 'serial regression', loaded: { id: 'feature', definition: definitionOf('feature') }, risk: 'complex', root: f.project, allowedPaths: ['README.md', 'test/**'] }));
+    assert.equal(run.status, 'completed', run.blockReason);
+    assert.ok(run.checkRecords.filter((record) => record.phase === 'red' && record.checkId === 'task1' && record.passed).length >= 2);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
 
 test('[T08] later task modifying prior test inputs invalidates prior evidence and reruns Red/Green from earliest affected task', async () => {

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "case": "writing-simple-response",
+  "workflow": "writing",
+  "risk": "simple",
+  "target": "response",
+  "generatedAt": "2026-12-28T02:17:17.812Z",
+  "environment": {
+    "workflowBundleSha256": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497",
+    "subagentsCommit": "a82b04308d1ac008dbb54776278f61bd5609a7f4",
+    "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+    "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
+    "piWorkflowCommit": "0a5415442e1a83f2c7b8f4d560b0877a57709b90",
+    "piBin": "pi"
+  },
+  "checks": {
+    "runCompleted": true,
+    "workflowToolCalled": true,
+    "reviewsRecorded": true,
+    "artifactsRecorded": true,
+    "originStateOk": true,
+    "approvalInputsUnchanged": true
+  },
+  "finalRun": {
+    "id": "3aef8c7b-a52d-49a7-a155-c41c9036cf74",
+    "status": "completed",
+    "strategy": "readonly",
+    "risk": "simple",
+    "target": "response",
+    "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-writing-simple-response-59350-1798424235831/project",
+    "approvals": 0,
+    "reviews": 0,
+    "checkCount": 0,
+    "artifacts": [
+      "report",
+      "report",
+      "document"
+    ],
+    "terminalChangedPaths": []
+  },
+  "originStatus": "",
+  "gateLeases": 0,
+  "gateLeaseStates": [],
+  "driver": {
+    "calls": [
+      "workflow",
+      "workflow",
+      "workflow"
+    ],
+    "providerContexts": 4
+  },
+  "allPassed": true
+}

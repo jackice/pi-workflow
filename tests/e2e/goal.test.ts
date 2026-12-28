@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { WorkflowEngine, type ReviewerPort, type AgentPort } from '../../src/workflow/engine.ts';
@@ -74,12 +74,12 @@ test('[H4/Q10] missing/duplicate acceptance IDs, unknown spec IDs and uncovered 
     assert.equal(res.action, 'blocked');
     assert.match(res.run.blockReason ?? '', /INVALID_ARTIFACT:acceptance required/u);
 
-    const unknownSpec = new WorkflowEngine({ agentDir: f.agentDir, reviewer: reviewer(), agentPort: agents(['b']) });
+    const unknownSpec = new WorkflowEngine({ agentDir: f.agentDir, reviewer: reviewer(), agentPort: agents(['a', 'b']) });
     let run = unknownSpec.create({ sessionId: 's', goal: 'goal', loaded: { id: 'feature', definition: def }, risk: 'complex', root: f.project, allowedPaths: ['README.md', 'test/**'] });
     run = (await unknownSpec.advance(run)).run;
     const req = await unknownSpec.submit(run, { content: { goal: 'goal', acceptance: ['a'], scopeProposal: ['README.md'] } });
     assert.equal(req.action, 'blocked');
-    assert.match(req.run.blockReason ?? '', /INVALID_ARTIFACT:spec acceptance missing a/u);
+    assert.match(req.run.blockReason ?? '', /INVALID_ARTIFACT:spec acceptance unknown b/u);
 
     const uncovered = new WorkflowEngine({ agentDir: f.agentDir, reviewer: reviewer(), agentPort: agents(['a'], [{ id: 't1', title: 't1', brief: 't1', dependencies: [], ownedPaths: ['README.md'], acceptance: [], checkIds: ['unit'] }]) });
     let u = uncovered.create({ sessionId: 's', goal: 'goal', loaded: { id: 'feature', definition: def }, risk: 'complex', root: f.project, allowedPaths: ['README.md', 'test/**'] });
@@ -147,5 +147,119 @@ test('[H4/Q11] /workflow revise is a user command that updates active run goal r
     const runDirs = (await import('node:fs')).readdirSync(path.join(host.agentDir, 'workflows', 'v3', 'runs'));
     const states = runDirs.map((id) => JSON.parse(readFileSync(path.join(host.agentDir, 'workflows', 'v3', 'runs', id, 'state.json'), 'utf8')).state);
     assert.equal(states.some((state) => state.goal === 'revised investigation goal' && state.goalRevision === 2), true);
+  } finally { rmSync(path.dirname(host.agentDir), { recursive: true, force: true }); }
+});
+
+test('[H4/Q10] plan acceptance IDs must cover all trimmed requirements and reject invalid entries', async () => {
+  const f = fixture();
+  try {
+    const def = definitionOf('feature');
+    const partial = new WorkflowEngine({ agentDir: f.agentDir, reviewer: reviewer(), agentPort: agents(['a', 'b'], [{ id: 't1', title: 't1', brief: 't1', dependencies: [], ownedPaths: ['README.md'], acceptance: ['a'], checkIds: ['unit'] }]) });
+    let run = partial.create({ sessionId: 's', goal: 'goal', loaded: { id: 'feature', definition: def }, risk: 'complex', root: f.project, allowedPaths: ['README.md', 'test/**'] });
+    let step = await partial.advance(run);
+    step = await partial.submit(step.run, { content: { goal: 'goal', acceptance: ['a', 'b'], scopeProposal: ['README.md'] } });
+    assert.equal(step.action, 'awaiting-approval');
+    step = await partial.approve(step.run, 'spec-approve');
+    assert.equal(step.action, 'blocked');
+    assert.match(step.run.blockReason ?? '', /ACCEPTANCE_UNCOVERED:b/u);
+
+    const duplicated = new WorkflowEngine({ agentDir: f.agentDir, reviewer: reviewer(), agentPort: agents(['A1'], [{ id: 't1', title: 't1', brief: 't1', dependencies: [], ownedPaths: ['README.md'], acceptance: ['A1', ' A1 '], checkIds: ['unit'] }]) });
+    run = duplicated.create({ sessionId: 's', goal: 'goal', loaded: { id: 'feature', definition: def }, risk: 'complex', root: f.project, allowedPaths: ['README.md', 'test/**'] });
+    step = await duplicated.advance(run);
+    step = await duplicated.submit(step.run, { content: { goal: 'goal', acceptance: ['A1'], scopeProposal: ['README.md'] } });
+    assert.equal(step.action, 'awaiting-approval');
+    step = await duplicated.approve(step.run, 'spec-approve');
+    assert.equal(step.action, 'blocked');
+    assert.match(step.run.blockReason ?? '', /TASK_ACCEPTANCE_INVALID:t1: duplicate acceptance id/u);
+
+    const normalized = new WorkflowEngine({ agentDir: f.agentDir, reviewer: reviewer(), agentPort: agents([' A1 '], [{ id: 't1', title: 't1', brief: 't1', dependencies: [], ownedPaths: ['README.md'], acceptance: [' A1 '], checkIds: ['unit'] }]) });
+    run = normalized.create({ sessionId: 's', goal: 'goal', loaded: { id: 'feature', definition: def }, risk: 'complex', root: f.project, allowedPaths: ['README.md', 'test/**'] });
+    step = await normalized.advance(run);
+    step = await normalized.submit(step.run, { content: { goal: 'goal', acceptance: ['A1'], scopeProposal: ['README.md'] } });
+    assert.equal(step.action, 'awaiting-approval');
+    step = await normalized.approve(step.run, 'spec-approve');
+    assert.equal(step.action, 'awaiting-approval', JSON.stringify(step));
+    const plan = [...step.run.artifacts].reverse().find((artifact) => artifact.type === 'plan');
+    assert.deepEqual((plan?.content as { tasks?: { acceptance?: string[] }[] }).tasks?.[0]?.acceptance, ['A1']);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[H4/Q11] reviseGoal rejects cancelled and inflight/pendingLease runs without releasing protection', async () => {
+  const f = fixture(false);
+  try {
+    const def = definitionOf('investigation');
+    let leaseCalls = 0;
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, gateLease: {
+      async tryAcquire() { return { granted: false }; },
+      async release() { return { released: false }; },
+      async recoverRelease() { leaseCalls += 1; return { state: 'released' }; },
+    } });
+    const run = engine.create({ sessionId: 's', goal: 'investigate', loaded: { id: 'investigation', definition: def }, risk: 'simple', root: f.project, allowedPaths: ['README.md'] });
+    run.inflight = { kind: 'agent', operationId: 'op-x', stageId: 'research', startedAt: Date.now() };
+    run.pendingLease = { leaseId: 'lease-1', requestId: 'req-1' };
+    const result = await engine.reviseGoal(run, { goal: 'new goal' });
+    assert.equal(result.action, 'blocked');
+    assert.match(result.reason ?? '', /GOAL_REVISION_RECONCILE_REQUIRED:agent:op-x/u);
+    assert.equal(result.run.goal, 'investigate');
+    assert.equal(result.run.goalRevision, 1);
+    assert.equal(result.run.inflight?.operationId, 'op-x');
+    assert.equal(result.run.pendingLease?.leaseId, 'lease-1');
+    assert.equal(leaseCalls, 0);
+
+    const cancelled = engine.create({ sessionId: 's', goal: 'investigate', loaded: { id: 'investigation', definition: def }, risk: 'simple', root: f.project, allowedPaths: ['README.md'] });
+    engine.cancel(cancelled, 'user_cancelled');
+    const rejected = await engine.reviseGoal(cancelled, { goal: 'new' });
+    assert.equal(rejected.action, 'blocked');
+    assert.match(rejected.reason ?? '', /GOAL_REVISION_NOT_ALLOWED/u);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[H4/Q11] host revise rejects completed run without pretending success', async () => {
+  const host = makeTestHost();
+  const git = (...args: string[]) => execFileSync('git', ['-C', host.project, ...args], { encoding: 'utf8' });
+  git('init', '-q'); git('config', 'user.email', 'h4@example.test'); git('config', 'user.name', 'H4');
+  writeFileSync(path.join(host.project, 'README.md'), 'h4\n');
+  git('add', '.'); git('commit', '-q', '-m', 'fixture');
+  writeFileSync(path.join(host.agentDir, 'workflows', 'settings.json'), JSON.stringify({ preauthorizedScopes: [{ root: host.project, allowedPaths: ['README.md'], maxRisk: 'complex' }] }));
+  try {
+    host.start(true);
+    await host.command('use', 'investigation');
+    host.input('rpc', 'investigate');
+    await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    const completed = await host.tool({ action: 'submit', content: { body: 'report', coverage: ['README.md'], evidenceRefs: ['README.md'] } }, host.ctx);
+    assert.equal(completed.isError, false);
+    assert.equal(JSON.parse(completed.content[0].text).action, 'completed');
+    await host.command('revise', 'new goal');
+    assert.equal(host.notifications.some((message) => message.includes('goal revision blocked') && message.includes('GOAL_REVISION_NOT_ALLOWED')), true);
+    assert.equal(host.notifications.some((message) => message.includes('goal revised')), false);
+  } finally { rmSync(path.dirname(host.agentDir), { recursive: true, force: true }); }
+});
+
+test('[H4/Q11] reloaded blocked run can be revised from host command', async () => {
+  const host = makeTestHost();
+  const git = (...args: string[]) => execFileSync('git', ['-C', host.project, ...args], { encoding: 'utf8' });
+  git('init', '-q'); git('config', 'user.email', 'h4@example.test'); git('config', 'user.name', 'H4');
+  writeFileSync(path.join(host.project, 'README.md'), 'h4\n');
+  git('add', '.'); git('commit', '-q', '-m', 'fixture');
+  writeFileSync(path.join(host.agentDir, 'workflows', 'settings.json'), JSON.stringify({ preauthorizedScopes: [{ root: host.project, allowedPaths: ['README.md'], maxRisk: 'complex' }] }));
+  try {
+    host.start(true);
+    await host.command('use', 'investigation');
+    host.input('rpc', 'investigate');
+    await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    const blocked = await host.tool({ action: 'submit', content: {} }, host.ctx);
+    assert.equal(blocked.isError, true);
+    const blockedState = readdirSync(path.join(host.agentDir, 'workflows', 'v3', 'runs'))
+      .map((id) => JSON.parse(readFileSync(path.join(host.agentDir, 'workflows', 'v3', 'runs', id, 'state.json'), 'utf8')).state)
+      .find((state) => state.status === 'blocked');
+    assert.ok(blockedState);
+
+    const reloaded = makeTestHost({ deps: { agentDir: host.agentDir } });
+    reloaded.start(true, host.project);
+    await reloaded.command('revise', 'reloaded blocked goal');
+    assert.equal(reloaded.notifications.some((message) => message.includes('goal revised') && message.includes('revision=2')), true);
+    const revised = JSON.parse(readFileSync(path.join(host.agentDir, 'workflows', 'v3', 'runs', blockedState.id, 'state.json'), 'utf8')).state;
+    assert.equal(revised.goal, 'reloaded blocked goal');
+    assert.equal(revised.goalRevision, 2);
   } finally { rmSync(path.dirname(host.agentDir), { recursive: true, force: true }); }
 });

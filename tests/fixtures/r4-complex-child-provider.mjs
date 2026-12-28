@@ -1,6 +1,6 @@
 const { fauxAssistantMessage, fauxProvider, fauxToolCall } = await import(process.env.R4_PI_AI);
-function tapScript(id, caseName, ok) {
-  return `import { mkdirSync, writeFileSync } from 'node:fs';\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/${id}.tap', 'TAP version 13\\n' + (${ok ? 'true' : 'false'} ? 'ok 1 - ${caseName}' : 'not ok 1 - ${caseName}\\n# ${caseName} broken') + '\\n1..1\\n');\nprocess.exit(${ok ? '0' : '1'});\n`;
+function tapScript(id, caseName) {
+  return `import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';\nconst ok = (() => { try { return readFileSync(new URL('./${id}.impl', import.meta.url), 'utf8').trim() === 'ok'; } catch { return false; } })();\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/${id}.tap', 'TAP version 13\\n' + (ok ? 'ok 1 - ${caseName}' : 'not ok 1 - ${caseName}\\n# ${caseName} broken') + '\\n1..1\\n');\nprocess.exit(ok ? 0 : 1);\n`;
 }
 export async function register(runtime, manifest) {
   const faux = fauxProvider({ provider: manifest.model.provider, api: 'faux', models: [{ id: manifest.model.id, reasoning: false }] });
@@ -31,15 +31,16 @@ export async function register(runtime, manifest) {
         const red = text.includes('write failing test');
         const t2 = text.includes('[t2]');
         const id = t2 ? 'task2' : 'task1';
-        return fauxAssistantMessage([fauxToolCall('write', { path: `test/${id}.mjs`, content: tapScript(id, `${id} adds`, !red) })], { stopReason: 'toolUse' });
-      }
-      if (calls === 2) {
-        const t2 = text.includes('[t2]');
-        if (t2 && !wroteIntegration) {
-          wroteIntegration = true;
-          return fauxAssistantMessage([fauxToolCall('write', { path: 'test/integration.mjs', content: tapScript('integration', 'integration adds', true) })], { stopReason: 'toolUse' });
+        const callsList = [
+          fauxToolCall('write', { path: `test/${id}.mjs`, content: tapScript(id, `${id} adds`) }),
+          fauxToolCall('write', { path: `test/${id}.impl`, content: red ? 'fail' : 'ok' }),
+        ];
+        if (t2) {
+          callsList.push(fauxToolCall('write', { path: 'test/integration.mjs', content: tapScript('integration', 'integration adds') }));
+          callsList.push(fauxToolCall('write', { path: 'test/integration.impl', content: 'ok' }));
         }
-        return fauxAssistantMessage(JSON.stringify({ body: 'implementer done', coverage: [], evidenceRefs: [] }));
+        wroteIntegration = t2;
+        return fauxAssistantMessage(callsList, { stopReason: 'toolUse' });
       }
       return fauxAssistantMessage(JSON.stringify({ body: 'implementer done', coverage: [], evidenceRefs: [] }));
     }

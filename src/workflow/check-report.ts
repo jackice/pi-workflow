@@ -237,8 +237,8 @@ export function greenPassed(evidence: CheckEvidenceView, check: CheckDefinition)
   if (check.report === undefined) return true;
   const summary = evidence.report;
   if (summary === undefined || !reportHealthy(summary)) return false;
-  if (summary.cases.some((entry) => entry.status === 'failed' || entry.status === 'error' || entry.status === 'xfail')) return false;
+  if (summary.cases.some((entry) => entry.status !== 'passed')) return false;
   const matched = matchingCases(summary, check.report.expectedCase);
   if (check.report.expectedCase !== undefined) return matched.length === 1 && matched[0]!.status === 'passed';
-  return summary.cases.every((entry) => entry.status === 'passed');
+  return true;
 }

@@ -8,7 +8,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { WorkflowEngine, type AgentPort, type AgentResult, type GateLeasePort, type ManagedRun, type ReviewerPort, type ReviewerResult } from './engine.ts';
 import { WorkflowRuntimeClient, RuntimeContractError, type RuntimeTransport } from './runtime.ts';
 import { compileVariant, type ManagedDefinition, type Risk } from './schema.ts';
-import { projectRun, renderProjectionLines } from './projection.ts';
+import { buildContextSummary, projectRun, renderProjectionLines } from './projection.ts';
 
 const READ_ONLY_TOOLS = new Set(['read', 'grep', 'find', 'glob', 'ls', 'web_search']);
 const RESEARCH_TOOLS = new Set(['surf_read', 'surf_oracle_status', 'surf_oracle_result', 'surf_oracle_ask']);
@@ -561,7 +561,8 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       if (activeRunIsOpen()) {
         pendingUse = undefined;
         pendingGoal = undefined;
-        return { systemPrompt: `${base}\n\n## Workflow: ${activeRun!.workflowId} (active)\nrun=${activeRun!.id} stage=${activeRun!.cursor.stageId} step=${activeRun!.cursor.step}\n${stagePrompt ?? ''}` };
+        const context = buildContextSummary(activeRun!, 4096, 120).text;
+        return { systemPrompt: `${base}\n\n## Workflow: ${activeRun!.workflowId} (active)\nrun=${activeRun!.id} stage=${activeRun!.cursor.stageId} step=${activeRun!.cursor.step}\n${context}\n${stagePrompt ?? ''}` };
       }
       if (pendingUse?.goal !== undefined) pendingGoal = pendingUse.goal;
       else if (currentRequest.text !== undefined && !currentRequest.text.startsWith('/')) pendingGoal = currentRequest.text;
@@ -732,11 +733,26 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           return;
         }
         if (command === 'revise') {
+          if (activeRun === undefined) {
+            let latest: ManagedRun | undefined;
+            for (const id of engine.runIds()) {
+              try {
+                const candidate = engine.load(id);
+                if (candidate === undefined || candidate.sessionId !== sessionId || candidate.status === 'completed' || candidate.status === 'cancelled') continue;
+                if (latest === undefined || candidate.updatedAt > latest.updatedAt) latest = candidate;
+              } catch { /* corrupt run requires explicit recovery */ }
+            }
+            activeRun = latest;
+          }
           if (activeRun === undefined) throw new Error('no active managed workflow run');
           const goal = rest.join(' ').trim();
           if (goal.length === 0) throw new Error('usage: /workflow revise <new goal>');
           const result = await engine.reviseGoal(activeRun, { goal, reason: 'user_revision' });
           activeRun = result.run;
+          if (result.action === 'blocked') {
+            notify(ctx, `goal revision blocked run=${activeRun.id} reason=${result.reason ?? 'blocked'}`, 'error');
+            return;
+          }
           stagePrompt = result.prompt ?? stagePromptOf(activeRun);
           emitProjection(ctx);
           await syncToolVisibility();

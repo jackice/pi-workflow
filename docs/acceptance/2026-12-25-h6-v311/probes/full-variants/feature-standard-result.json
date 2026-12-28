@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "case": "feature-standard",
+  "workflow": "feature",
+  "risk": "standard",
+  "target": "response",
+  "generatedAt": "2026-12-28T02:16:09.200Z",
+  "environment": {
+    "workflowBundleSha256": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497",
+    "subagentsCommit": "a82b04308d1ac008dbb54776278f61bd5609a7f4",
+    "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+    "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
+    "piWorkflowCommit": "0a5415442e1a83f2c7b8f4d560b0877a57709b90",
+    "piBin": "pi"
+  },
+  "checks": {
+    "runCompleted": true,
+    "workflowToolCalled": true,
+    "reviewsRecorded": true,
+    "artifactsRecorded": true,
+    "originStateOk": true,
+    "gateLeaseUsed": true,
+    "gateLeaseReleased": true,
+    "approvalInputsUnchanged": true
+  },
+  "finalRun": {
+    "id": "44454657-d2e4-4c8a-b1fc-f1c308f6b045",
+    "status": "completed",
+    "strategy": "serial-sdd",
+    "risk": "standard",
+    "target": "response",
+    "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-feature-standard-59350-1798424163804/agent/subagents/runtime-v2/worktrees/691a9487-94e1-5ed0-ae80-0f9433966804",
+    "workspaceRef": {
+      "workspaceId": "691a9487-94e1-5ed0-ae80-0f9433966804",
+      "generation": 1
+    },
+    "approvals": 0,
+    "reviews": 3,
+    "checkCount": 7,
+    "artifacts": [
+      "requirements",
+      "plan"
+    ],
+    "terminalChangedPaths": [
+      "test/integration.impl",
+      "test/integration.mjs",
+      "test/task1.impl",
+      "test/task1.mjs",
+      "test/task2.impl",
+      "test/task2.mjs"
+    ]
+  },
+  "originStatus": "",
+  "gateLeases": 7,
+  "gateLeaseStates": [
+    "released",
+    "released",
+    "released",
+    "released",
+    "released",
+    "released",
+    "released"
+  ],
+  "driver": {
+    "calls": [
+      "workflow"
+    ],
+    "providerContexts": 2
+  },
+  "allPassed": true
+}

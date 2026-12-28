@@ -38,8 +38,14 @@ function scriptCheck(id: string, phase: 'red-green' | 'integration', expectedCas
   };
 }
 
-function tapScript(id: string, caseName: string, ok: boolean): string {
-  return `import { mkdirSync, writeFileSync } from 'node:fs';\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/${id}.tap', 'TAP version 13\\n' + (${ok ? 'true' : 'false'} ? 'ok 1 - ${caseName}' : 'not ok 1 - ${caseName}\\n# ${caseName} broken') + '\\n1..1\\n');\nprocess.exit(${ok ? '0' : '1'});\n`;
+function tapScript(id: string, caseName: string): string {
+  return `import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';\nconst ok = (() => { try { return readFileSync(new URL('./${id}.impl', import.meta.url), 'utf8').trim() === 'ok'; } catch { return false; } })();\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/${id}.tap', 'TAP version 13\\n' + (ok ? 'ok 1 - ${caseName}' : 'not ok 1 - ${caseName}\\n# ${caseName} broken') + '\\n1..1\\n');\nprocess.exit(ok ? 0 : 1);\n`;
+}
+function writeTapCheck(root: string, id: string, caseName: string, ok: boolean): void {
+  const dir = path.join(root, 'test');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(path.join(dir, `${id}.mjs`), tapScript(id, caseName));
+  writeFileSync(path.join(dir, `${id}.impl`), ok ? 'ok' : 'fail');
 }
 
 
@@ -129,13 +135,12 @@ test('[R4] Complex Feature: spec/plan review+approval, two-task serial SDD in ma
         for (const taskId of ['t1', 't2']) {
           const checkId = `task${taskId.slice(1)}`;
           if (input.task.includes(`[${taskId}] write failing test`)) {
-            mkdirSync(path.join(input.run.root, 'test'), { recursive: true });
-            writeFileSync(path.join(input.run.root, 'test', `${checkId}.mjs`), tapScript(checkId, `${checkId} adds`, false));
+            writeTapCheck(input.run.root, checkId, `${checkId} adds`, false);
             return { content: { body: 'red ready' } };
           }
           if (input.task.includes(`[${taskId}] implement green`)) {
-            writeFileSync(path.join(input.run.root, 'test', `${checkId}.mjs`), tapScript(checkId, `${checkId} adds`, true));
-            if (taskId === 't2') writeFileSync(path.join(input.run.root, 'test', 'integration.mjs'), tapScript('integration', 'integration adds', true));
+            writeTapCheck(input.run.root, checkId, `${checkId} adds`, true);
+            if (taskId === 't2') writeTapCheck(input.run.root, 'integration', 'integration adds', true);
             return { content: { body: 'green ready' } };
           }
         }
@@ -233,13 +238,12 @@ test('[R4] bug-fix, refactoring, and performance default variants compile and ru
         if (input.output.type === 'plan') return { content: { tasks: [{ id: 't1', title: 't1', brief: 't1', dependencies: [], ownedPaths: [], acceptance: ['a'], checkIds: ['unit'] }] } };
         for (const taskId of ['t1']) {
           if (input.task.includes(`[${taskId}] write failing test`)) {
-            mkdirSync(path.join(input.run.root, 'test'), { recursive: true });
-            writeFileSync(path.join(input.run.root, 'test', 'unit.mjs'), tapScript('unit', 'calc adds', false));
-            writeFileSync(path.join(input.run.root, 'test', 'integration.mjs'), tapScript('integration', 'integration adds', true));
+            writeTapCheck(input.run.root, 'unit', 'calc adds', false);
+            writeTapCheck(input.run.root, 'integration', 'integration adds', true);
             return { content: { body: 'red' } };
           }
           if (input.task.includes(`[${taskId}] implement green`)) {
-            writeFileSync(path.join(input.run.root, 'test', 'unit.mjs'), tapScript('unit', 'calc adds', true));
+            writeTapCheck(input.run.root, 'unit', 'calc adds', true);
             return { content: { body: 'green' } };
           }
         }
@@ -253,24 +257,22 @@ test('[R4] bug-fix, refactoring, and performance default variants compile and ru
         const result = await drive(engine, run, (stage, current) => {
           if (stage.output === undefined) {
             if (current.cursor.step === 'red') {
-              mkdirSync(path.join(current.root, 'test'), { recursive: true });
-              writeFileSync(path.join(current.root, 'test', 'unit.mjs'), tapScript('unit', 'calc adds', false));
-              writeFileSync(path.join(current.root, 'test', 'integration.mjs'), tapScript('integration', 'integration adds', true));
+              writeTapCheck(current.root, 'unit', 'calc adds', false);
+              writeTapCheck(current.root, 'integration', 'integration adds', true);
             } else if (current.cursor.step === 'green') {
-              writeFileSync(path.join(current.root, 'test', 'unit.mjs'), tapScript('unit', 'calc adds', true));
+              writeTapCheck(current.root, 'unit', 'calc adds', true);
             }
             return undefined;
           }
           if (stage.output.type === 'requirements') return { goal: `${id} ${risk}`, acceptance: ['a'], scopeProposal: ['README.md'] };
           if (stage.output.type === 'plan') return { tasks: [{ id: 't1', title: 't1', brief: 't1', dependencies: [], ownedPaths: [], acceptance: ['a'], checkIds: ['unit'] }] };
           if (current.cursor.stageId === 'implement' && current.cursor.step === 'red') {
-            mkdirSync(path.join(current.root, 'test'), { recursive: true });
-            writeFileSync(path.join(current.root, 'test', 'unit.mjs'), tapScript('unit', 'calc adds', false));
-            writeFileSync(path.join(current.root, 'test', 'integration.mjs'), tapScript('integration', 'integration adds', true));
+            writeTapCheck(current.root, 'unit', 'calc adds', false);
+            writeTapCheck(current.root, 'integration', 'integration adds', true);
             return mainContent(stage, current);
           }
           if (current.cursor.stageId === 'implement' && current.cursor.step === 'green') {
-            writeFileSync(path.join(current.root, 'test', 'unit.mjs'), tapScript('unit', 'calc adds', true));
+            writeTapCheck(current.root, 'unit', 'calc adds', true);
             return mainContent(stage, current);
           }
           return mainContent(stage, current);
@@ -278,6 +280,47 @@ test('[R4] bug-fix, refactoring, and performance default variants compile and ru
         assert.equal(result.status, 'completed', `${id}/${risk}: ${result.blockReason}`);
       }
     }
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[H4/Q10/P2-3] spec acceptance is canonical without requirements and plan coverage is enforced', async () => {
+  const f = projectFixture({});
+  try {
+    const yaml = `version: 3
+id: spec-plan-check
+name: Spec Plan Check
+description: spec plan acceptance check
+execution: managed
+access: read-only
+delivery: report
+risk: { minimum: complex }
+variants:
+  complex:
+    strategy: readonly
+    requires: []
+    stages:
+      - { id: spec, kind: agent, agent: architect, task: spec, output: { id: spec, type: spec } }
+      - { id: plan, kind: agent, agent: planner, task: plan, output: { id: plan, type: plan }, inputs: [spec] }
+      - { id: done, kind: complete }
+`;
+    const def = validateWorkflowDefinition(parseWorkflowYaml(yaml)) as ManagedDefinition;
+    const makeAgent = (acceptance: string[]): AgentPort => ({
+      async run(input) {
+        if (input.output.type === 'spec') return { content: { summary: 's', design: 'd', acceptance: ['A1', 'A2'], risks: [] } };
+        return { content: { tasks: [{ id: 't1', title: 't1', brief: 'b', dependencies: [], ownedPaths: [], acceptance, checkIds: ['unit'] }] } };
+      },
+    });
+    const create = (acceptance: string[]) => {
+      const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: makeAgent(acceptance) });
+      return engine.create({ sessionId: 's1', goal: 'spec acceptance', loaded: { id: 'spec-plan-check', definition: def }, risk: 'complex', root: f.project, allowedPaths: ['README.md'] });
+    };
+    const partialEngine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: makeAgent(['A1']) });
+    const partial = await drive(partialEngine, create(['A1']), () => ({}));
+    assert.equal(partial.status, 'blocked');
+    assert.match(partial.blockReason ?? '', /ACCEPTANCE_UNCOVERED:A2/u);
+    const fullEngine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: makeAgent(['A1', 'A2']) });
+    const complete = await drive(fullEngine, create(['A1', 'A2']), () => ({}));
+    assert.equal(complete.status, 'completed', complete.blockReason);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
 
@@ -324,12 +367,11 @@ test('[R4] Writing project-file branch executes inline save, verify and final re
       if (stage?.output?.type === 'report') return { body: 'research report', coverage: ['README.md'], evidenceRefs: ['README.md'] };
       if (stage?.output?.type === 'document') return { body: 'document body', coverage: ['README.md'], evidenceRefs: ['README.md'] };
       if (current.cursor.stageId === 'save' && current.cursor.step === 'red') {
-        mkdirSync(path.join(current.root, 'test'), { recursive: true });
-        writeFileSync(path.join(current.root, 'test', 'unit.mjs'), tapScript('unit', 'unit adds', false));
-        writeFileSync(path.join(current.root, 'test', 'integration.mjs'), tapScript('integration', 'integration adds', true));
+        writeTapCheck(current.root, 'unit', 'unit adds', false);
+        writeTapCheck(current.root, 'integration', 'integration adds', true);
       }
       if (current.cursor.stageId === 'save' && current.cursor.step === 'green') {
-        writeFileSync(path.join(current.root, 'test', 'unit.mjs'), tapScript('unit', 'unit adds', true));
+        writeTapCheck(current.root, 'unit', 'unit adds', true);
       }
       return undefined;
     });

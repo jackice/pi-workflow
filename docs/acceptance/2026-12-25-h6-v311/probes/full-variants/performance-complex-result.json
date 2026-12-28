@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "case": "performance-complex",
+  "workflow": "performance",
+  "risk": "complex",
+  "target": "response",
+  "generatedAt": "2026-12-28T02:17:01.771Z",
+  "environment": {
+    "workflowBundleSha256": "c4c70d73be1cc03ac8064cf8dd21b2b491fc744ba3e58d0246c566b7b82dc497",
+    "subagentsCommit": "a82b04308d1ac008dbb54776278f61bd5609a7f4",
+    "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+    "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
+    "piWorkflowCommit": "0a5415442e1a83f2c7b8f4d560b0877a57709b90",
+    "piBin": "pi"
+  },
+  "checks": {
+    "runCompleted": true,
+    "workflowToolCalled": true,
+    "reviewsRecorded": true,
+    "artifactsRecorded": true,
+    "originStateOk": true,
+    "gateLeaseUsed": true,
+    "gateLeaseReleased": true,
+    "approvalInputsUnchanged": true
+  },
+  "finalRun": {
+    "id": "ee70d350-c9ab-4cc9-a01f-826e49caf589",
+    "status": "completed",
+    "strategy": "serial-sdd",
+    "risk": "complex",
+    "target": "response",
+    "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-performance-complex-59350-1798424214950/agent/subagents/runtime-v2/worktrees/6dccb662-04f4-5867-9aa5-a5f90b3a3f87",
+    "workspaceRef": {
+      "workspaceId": "6dccb662-04f4-5867-9aa5-a5f90b3a3f87",
+      "generation": 1
+    },
+    "approvals": 2,
+    "reviews": 5,
+    "checkCount": 7,
+    "artifacts": [
+      "requirements",
+      "spec",
+      "plan"
+    ],
+    "terminalChangedPaths": [
+      "test/integration.impl",
+      "test/integration.mjs",
+      "test/task1.impl",
+      "test/task1.mjs",
+      "test/task2.impl",
+      "test/task2.mjs"
+    ]
+  },
+  "originStatus": "",
+  "gateLeases": 7,
+  "gateLeaseStates": [
+    "released",
+    "released",
+    "released",
+    "released",
+    "released",
+    "released",
+    "released"
+  ],
+  "driver": {
+    "calls": [
+      "workflow"
+    ],
+    "providerContexts": 2
+  },
+  "allPassed": true
+}

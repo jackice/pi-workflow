@@ -122,6 +122,20 @@ test('[T10] review complex dual-pass conflicts require reconciliation coverage a
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
 
+test('[T10/H5/P2-1] review-input final review binds latest snapshot and blocks after later drift', async () => {
+  const f = fixture();
+  try {
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer() });
+    const run = engine.create({ sessionId: 's', goal: 'drift', loaded: { id: 'review', definition: definitionOf('review') }, risk: 'simple', root: f.project, allowedPaths: ['README.md'] });
+    const blocked = await drive(engine, run, () => {
+      writeFileSync(path.join(f.project, 'README.md'), 'drifted after review\n');
+      return { body: 'report body', coverage: ['README.md', 'independent', 'review-input'], evidenceRefs: ['README.md'] };
+    });
+    assert.equal(blocked.status, 'blocked');
+    assert.match(blocked.blockReason ?? '', /FINAL_REVIEW_SNAPSHOT_DRIFT/u);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
 test('[T10] review FAIL report delivers truthful verdict and missing coverage is rejected', async () => {
   const f = fixture();
   try {

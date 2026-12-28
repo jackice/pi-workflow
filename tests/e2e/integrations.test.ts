@@ -1,10 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { makeTestHost } from './host-helpers.ts';
+
+const customGoal = `version: 3
+id: goal-approval
+name: Goal Approval
+description: simple requirements and approval workflow
+execution: managed
+access: read-only
+delivery: report
+risk: { minimum: complex }
+variants:
+  complex:
+    strategy: readonly
+    requires: []
+    stages:
+      - { id: discover, kind: agent, agent: main, task: collect requirements, output: { id: requirements, type: requirements } }
+      - { id: approve-report, kind: approval, target: requirements }
+      - { id: done, kind: complete }
+`;
 
 const customComplex = `version: 3
 id: custom-approval
@@ -154,6 +172,50 @@ test('[T13] reload restores active run from durable journal and continues same c
     void approve;
     const finalState = JSON.parse(readFileSync(path.join(first.agentDir, 'workflows', 'v3', 'runs', runId, 'state.json'), 'utf8')).state;
     assert.equal(finalState.status, 'completed');
+  } finally { rmSync(first.agentDir, { recursive: true, force: true }); rmSync(projectRoot, { recursive: true, force: true }); }
+});
+
+test('[T13/Q14] compaction/reload/model switch re-injects goal acceptance approval and preserves run without duplicate dispatch', async () => {
+  const projectRoot = mkdtempSync(path.join(tmpdir(), 'r5-integration-compaction-'));
+  const project = path.join(projectRoot, 'project');
+  mkdirSync(project, { recursive: true });
+  gitInit(project);
+  const first = makeTestHost({
+    noUI: true,
+    settings: { preauthorizedScopes: [{ root: project, allowedPaths: ['README.md'], maxRisk: 'complex' }] },
+    workflows: { 'goal-approval.yaml': customGoal },
+  });
+  try {
+    first.start(true, project);
+    await first.command('use', 'goal-approval');
+    first.input('rpc', 'collect requirements');
+    await first.before({ messageType: 'user', systemPrompt: 'BASE' });
+    const submitted = await first.tool({ action: 'submit', content: { goal: 'keep goal', acceptance: ['A1', 'A2'], scopeProposal: ['README.md'] } }, first.ctx);
+    const payload = JSON.parse(submitted.content[0].text);
+    assert.equal(payload.action, 'awaiting-approval');
+
+    const second = makeTestHost({
+      noUI: true,
+      settings: { preauthorizedScopes: [{ root: project, allowedPaths: ['README.md'], maxRisk: 'complex' }] },
+      workflows: { 'goal-approval.yaml': customGoal },
+      deps: { agentDir: first.agentDir },
+    });
+    second.start(true, project);
+    second.input('rpc', 'continue after compaction and model switch');
+    const injected = await second.before({ messageType: 'user', systemPrompt: 'BASE' });
+    const prompt = String(injected.systemPrompt);
+    assert.match(prompt, /goal=collect requirements/u);
+    assert.match(prompt, /acceptance=A1,A2/u);
+    assert.match(prompt, /stage=approve-report step=await-approval/u);
+    assert.match(prompt, /approval required: approve-report/u);
+    assert.equal(existsSync(path.join(first.agentDir, 'workflows', 'v3', 'runs')), true);
+    const runIds = readdirSync(path.join(first.agentDir, 'workflows', 'v3', 'runs'));
+    assert.deepEqual(runIds, [payload.runId]);
+
+    await second.command('approve', 'approve-report');
+    const state = JSON.parse(readFileSync(path.join(first.agentDir, 'workflows', 'v3', 'runs', payload.runId, 'state.json'), 'utf8')).state;
+    assert.equal(state.status, 'completed');
+    assert.equal(state.goal, 'collect requirements');
   } finally { rmSync(first.agentDir, { recursive: true, force: true }); rmSync(projectRoot, { recursive: true, force: true }); }
 });
 

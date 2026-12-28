@@ -101,6 +101,7 @@ export function renderProjectionLines(projection: WorkflowProjection | undefined
   if (projection === undefined) return [];
   const lines = [
     `Workflow ${projection.workflowId} (${projection.status}) risk=${projection.risk}${projection.selection === undefined ? '' : ` selection=${projection.selection}`}${projection.executionConstraint === undefined ? '' : ` plan=${projection.executionConstraint}`}`,
+    `goal=${projection.goal}`,
     `stage=${projection.stageId} step=${projection.step} task=${projection.taskIndex} round=${projection.round}`,
   ];
   if (projection.approval !== undefined) lines.push(`approval required: ${projection.approval.stageId} target=${projection.approval.target}${projection.approval.digest === undefined ? '' : ` digest=${projection.approval.digest}`}`);
@@ -123,9 +124,27 @@ export class ProjectionState {
   snapshot(): WorkflowProjection | undefined { return this.current; }
 }
 
+function acceptanceSummary(run: ManagedRun): string {
+  const artifact = [...run.artifacts].reverse().find((entry) => entry.type === 'requirements' || entry.type === 'spec');
+  if (artifact === undefined || artifact.content === null || typeof artifact.content !== 'object' || Array.isArray(artifact.content)) return 'none';
+  const value = (artifact.content as Record<string, unknown>).acceptance;
+  return Array.isArray(value) && value.every((entry) => typeof entry === 'string') && value.length > 0 ? value.join(',') : 'none';
+}
+
 export function buildContextSummary(run: ManagedRun, maxBytes = 8192, width = 120): { readonly text: string; readonly bytes: number; readonly lines: readonly string[] } {
   const projection = projectRun(run);
-  const lines = renderProjectionLines(projection, width);
+  const findings = [...run.reviews].reverse().flatMap((entry) => entry.report.findings).slice(0, 5)
+    .map((finding) => `${finding.id}:${finding.severity}:${finding.message.slice(0, 120)}`);
+  const checks = run.checkRecords.slice(-4).map((record) => `${record.phase}:${record.checkId}:${record.passed ? 'pass' : 'fail'}`);
+  const reviews = run.reviews.slice(-3).map((entry) => `${entry.stageId}:${entry.report.verdict}:${entry.fresh ? 'fresh' : 'stale'}`);
+  const artifacts = run.artifacts.slice(-4).map((entry) => `${entry.id}:${entry.type}`);
+  const extra = [
+    ...wrapLine(`acceptance=${acceptanceSummary(run)}`, width),
+    ...wrapLine(`evidence=${checks.join(',') || 'no-checks'}; reviews=${reviews.join(',') || 'no-reviews'}; artifacts=${artifacts.join(',') || 'no-artifacts'}`, width),
+    ...wrapLine(`findings=${findings.join('; ') || 'none'}`, width),
+  ];
+  const boundedProjection = { ...projection, goal: projection.goal.length > 240 ? `${projection.goal.slice(0, 240)}…` : projection.goal };
+  const lines = [...renderProjectionLines(boundedProjection, width), ...extra];
   let text = '';
   for (const line of lines) {
     const candidate = text.length === 0 ? line : `${text}\n${line}`;

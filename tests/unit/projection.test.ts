@@ -63,3 +63,26 @@ test('[T14/UI] projection includes goal/tasks/gate fields and context summary is
   assert.ok(summary.bytes <= 64);
   assert.ok(summary.lines.every((line) => displayWidth(line) <= 40));
 });
+
+test('[H5/Q14] context summary re-injects bounded goal, acceptance, evidence and pending findings', () => {
+  const run = {
+    ...runFixture(),
+    goal: 'compaction goal',
+    artifacts: [{ id: 'requirements', type: 'requirements', digest: 'b'.repeat(64), content: { goal: 'compaction goal', acceptance: ['A1', 'A2'] }, stageId: 'discover' }],
+    checkRecords: [{ id: 'c1', checkId: 'unit', phase: 'red', stageId: 'implement', evidence: { cleanup: 'confirmed', timedOut: false, signal: null, exitCode: 1, stderr: '' }, passed: true }],
+    reviews: [{ id: 'r1', stageId: 'final-review', target: 'changeset', attempt: { runId: 'rv', attemptId: 'a1' }, fresh: true, packageDigest: 'd'.repeat(64), report: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [{ id: 'f1', severity: 'high', message: 'needs fix', evidenceRefs: ['x'] }], coverage: ['x'], reviewedPackageDigest: 'd'.repeat(64) } }],
+  } as unknown as ManagedRun;
+  const summary = buildContextSummary(run, 8192, 200);
+  assert.match(summary.text, /goal=compaction goal/u);
+  assert.match(summary.text, /acceptance=A1,A2/u);
+  assert.match(summary.text, /evidence=red:unit:pass/u);
+  assert.match(summary.text, /findings=f1:high:needs fix/u);
+
+  const longGoalRun = { ...run, goal: 'very long goal '.repeat(300) } as unknown as ManagedRun;
+  const longSummary = buildContextSummary(longGoalRun, 4096, 120);
+  assert.ok(longSummary.bytes <= 4096);
+  assert.match(longSummary.text, /acceptance=A1,A2/u);
+  assert.match(longSummary.text, /evidence=red:unit:pass/u);
+  assert.match(longSummary.text, /findings=f1:high:needs fix/u);
+  assert.equal(longSummary.text.includes('very long goal '.repeat(30)), false);
+});
