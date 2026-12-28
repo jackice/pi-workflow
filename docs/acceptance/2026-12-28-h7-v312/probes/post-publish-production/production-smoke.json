@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-28T09:38:04.887Z",
+  "authorizedBy": "user 2026-12-28: 授权发布 3.1.2 并同步 production 的 npm lock 与重装验证",
+  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+  "production": "/Users/jackice/.pi/agent",
+  "installedVersion": "3.1.2",
+  "packageHashes": {
+    "workflowBundle": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
+    "subagentsBundle": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+    "gate": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+  },
+  "workflowBefore": [
+    "15803572-85f0-4593-bb32-3b1b0b071190",
+    "1dc6217a-3578-4739-9319-af1c07b386ca",
+    "1fdad798-7489-4fe9-ae71-8cd61b3c83e7",
+    "24c33365-5cfd-4a6d-85e5-2c1522869f97",
+    "27eea873-78b4-44bc-b4de-4d750080b5af",
+    "c21cb1b7-fe61-4ef2-99ab-83412a2f2bac"
+  ],
+  "task": {
+    "promptSuccess": true,
+    "started": true,
+    "ended": true,
+    "error": false,
+    "matched": true,
+    "resultExcerpt": "{\"type\":\"tool_execution_end\",\"toolCallId\":\"call-82932949-ff4d-4fca-b6e6-1f39ab039c15\",\"toolName\":\"task\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\n  \\\"version\\\": 1,\\n  \\\"delegationId\\\": \\\"2720aa23-5ae8-5fba-bd34-1d06bb6f8d15\\\",\\n  \\\"goal\\\": \\\"production smoke\\\",\\n  \\\"mode\\\": \\\"foreground\\\",\\n  \\\"items\\\": [\\n    {\\n      \\\"index\\\": 0,\\n      \\\"agentId\\\": \\\"reviewer\\\",\\n      \\\"ref\\\": {\\n        \\\"runId\\\": \\\"eb7dcd32-4f63-5305-9d08-748dd7c0354b\\\",\\n        \\\"attemptId\\\": \\\"b3221b1a-37f9-5ccf-9730-c81e352f79e1\\\"\\n      },\\n      \\\"outcome\\\": {\\n        \\\"kind\\\": \\\"terminal\\\",\\n        \\\"result\\\": {\\n          \\\"runId\\\": \\\"eb7dcd32-4f63-5305-9d08-748dd7c0354b\\\",\\n          \\\"attemptId\\\": \\\"b3221b1a-37f9-5ccf-9730-c81e352f79e1\\\",\\n          \\\"agentId\\\": \\\"reviewer\\\",\\n          \\\"task\\\": \\\"Reply exactly R7_TASK_OK and nothing else.\\\",\\n          \\\"mode\\\": \\\"foreground\\\",\\n          \\\"state\\\": \\\"succeeded\\\",\\n          \\\"cwd\\\": \\\"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r7-smoke-project-sFv4dC\\\",\\n          \\\"tools\\\": [\\n            \\\"read\\\",\\n            \\\"grep\\\",\\n            \\\"find\\\",\\n            \\\"ls\\\"\\n          ],\\n          \\\"queuedAt\\\": 1798450689702,\\n          \\\"sessionId\\\": \\\"01a2bc03-a473-7652-b9ae-1ae89a43cbe9\\\",\\n          \\\"branchId\\\": \\\"f3406d2a\\\",\\n          \\\"agentDigest\\\": \\\"1af3e6b02d08744f52ae097ae3fbefdb76cf467e29d673bb259586c223c8e2ac\\\",\\n          \\\"genericSchema\\\": true,\\n          \\\"usage\\\": {\\n            \\\"completeness\\\": \\\"complete\\\",\\n            \\\"modelRequests\\\": 1,\\n            \\\"input\\\": 1134,\\n            \\\"output\\\": 28\\n          },\\n          \\\"cleanup\\\": \\\"confirmed\\\",\\n          \\\"revision\\\": 18,\\n          \\\"reservation\\\": {\\n            \\\"slot\\\": 0,\\n            \\\"token\\\": \\\"3783e75c-9e32-4343-b439-759d4f911669\\\"\\n          },\\n          \\\"startedAt\\\": 1798450689795,\\n          \\\"observation\\\": {\\n            \\\"sessionPath\\\": \\\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r7-smoke-agent-q3j82i/subagents/ses",
+    "activeOwners": 0,
+    "activeWorkspaces": 0,
+    "childRuns": [
+      {
+        "agentId": "reviewer",
+        "state": "succeeded",
+        "agentDigest": "1af3e6b02d08744f52ae097ae3fbefdb76cf467e29d673bb259586c223c8e2ac"
+      }
+    ],
+    "stderrTail": ""
+  },
+  "workflow": {
+    "project": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r7-smoke-project-7M8s1D",
+    "runId": "b3323a98-45a2-43db-8421-ddef3995020a",
+    "status": "completed",
+    "cursor": {
+      "stageId": "done",
+      "step": "complete",
+      "round": 0,
+      "taskIndex": 0
+    },
+    "artifacts": [
+      "report"
+    ],
+    "invalidInspectRejected": true,
+    "newRun": true,
+    "notifications": [
+      "approval gate is not active: could not verify the registered bash source; bash is blocked",
+      "unavailable: no-such-workflow",
+      "next request will use investigation (single-use)",
+      "risk selection: simple"
+    ],
+    "stderrTail": ""
+  },
+  "productionState": {
+    "activeOwners": 0,
+    "activeWorkspaces": 0,
+    "activeGate": 0
+  },
+  "checks": {
+    "taskSmokePassed": true,
+    "workflowSmokePassed": true,
+    "invalidInspectRejected": true,
+    "ownershipClosed": true,
+    "versionMatches": true,
+    "packageHashesMatch": true
+  },
+  "allPassed": true
+}

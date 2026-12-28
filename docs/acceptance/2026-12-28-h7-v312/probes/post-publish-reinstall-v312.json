@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-28T09:38:46.323Z",
+  "authorizedBy": "user 2026-12-28: 授权发布 3.1.2 并同步 production 的 npm lock 与重装验证",
+  "checks": {
+    "registryVersion": true,
+    "registryLatestTag": true,
+    "registryTarballMatchesFrozen": true,
+    "productionSettingsPinned": true,
+    "productionPackageJsonSynced": true,
+    "productionRootLockSynced": true,
+    "productionPackageLockSynced": true,
+    "productionNpmLsSynced": true,
+    "installedPackageVersion": true,
+    "installedBundleHash": true,
+    "installedFilesMatchFrozenTarball": true,
+    "postPublishSmokePassed": true
+  },
+  "allPassed": true,
+  "npm": {
+    "name": "@jackice/pi-workflow",
+    "version": "3.1.2",
+    "distTags": {
+      "latest": "3.1.2"
+    },
+    "dist": {
+      "shasum": "5e0ca808c5010720aa49829bc7262378dee57167",
+      "tarball": "https://registry.npmjs.org/@jackice/pi-workflow/-/pi-workflow-3.1.2.tgz",
+      "fileCount": 26,
+      "integrity": "sha512-5F24D30im7HQYeWYica2/CQnyVJ9w+PBjsg/zCzJWrys9F+ZFsJy5Wp5OKV8XB9P1XfnLFFTdroEsVUF51+zDg==",
+      "signatures": [
+        {
+          "sig": "MEYCIQCRrRcErAfAKBEewa+W1KOV+Mwn8WZLT3cTQY7sE2gV4AIhANmIbseLSOu5QgvePO5vsxW98o3qMrlK9jkvEZB8rbDL",
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQDW/Cen+Li/hsIT55XODN2g1DCF6WDA7w5Du3kwUHv1PAIhAMlNQQeA9Aj904OSPKn/o0ibJ+BrdgnEAwxPss+68klO"
+        }
+      ],
+      "unpackedSize": 569308
+    },
+    "frozenTarballPath": "docs/acceptance/2026-12-28-h7-v312/preflight/pack/jackice-pi-workflow-3.1.2.tgz",
+    "frozenTarballSha256": "49a0eecd2ef47ebcd3b2ccdce1af90ee51e94d1727e03266ca9c1a93969ae1bc",
+    "registryTarballShasum": "5e0ca808c5010720aa49829bc7262378dee57167",
+    "registryTarballIntegrity": "sha512-5F24D30im7HQYeWYica2/CQnyVJ9w+PBjsg/zCzJWrys9F+ZFsJy5Wp5OKV8XB9P1XfnLFFTdroEsVUF51+zDg=="
+  },
+  "production": {
+    "npmRoot": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm",
+    "installedPath": "/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-workflow",
+    "before": {
+      "packageJsonSha256": "737c198bcf4a0f62e7ab2ddb720aa5eb2b48c423fb376f1b179d13f4b3b2e3e4",
+      "packageLockSha256": "1369263bd7a4faa5dbb1a1852c4e1de5a5ced15353716f861008009f0b332b95",
+      "dependency": "^3.1.1",
+      "lockVersion": "3.1.1",
+      "lockResolved": "https://registry.npmjs.org/@jackice/pi-workflow/-/pi-workflow-3.1.1.tgz",
+      "installedVersionBefore": "3.1.2"
+    },
+    "after": {
+      "packageJsonSha256": "25796c68c80d8004b2d69d94ce9589d993cac8ead23529062d2dc0aebf1be147",
+      "packageLockSha256": "cc2ea8f1ed1c923ab1a4cf884949a49342c4bbe5a2d7e45be5806350a20eeef0",
+      "dependency": "^3.1.2",
+      "lockVersion": "3.1.2",
+      "lockResolved": "https://registry.npmjs.org/@jackice/pi-workflow/-/pi-workflow-3.1.2.tgz",
+      "lockIntegrity": "sha512-5F24D30im7HQYeWYica2/CQnyVJ9w+PBjsg/zCzJWrys9F+ZFsJy5Wp5OKV8XB9P1XfnLFFTdroEsVUF51+zDg==",
+      "installedVersion": "3.1.2",
+      "installedBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
+      "installedFileCount": 26,
+      "npmLs": {
+        "version": "3.1.2",
+        "resolved": "https://registry.npmjs.org/@jackice/pi-workflow/-/pi-workflow-3.1.2.tgz",
+        "overridden": false
+      },
+      "settingsEntry": [
+        "npm:@jackice/pi-workflow@3.1.2"
+      ]
+    },
+    "lockSyncBackup": {
+      "dir": "/Users/jackice/.pi/agent/backups/r7-v312-lock-sync-20261228-173657",
+      "manifestSha256": "bf9ace51b4841329c2738fbd77c635b7d910f891255eb86fa58aa1bf0712076a",
+      "fileCount": 29,
+      "filesVerified": 29
+    }
+  },
+  "postPublishSmoke": {
+    "path": "probes/post-publish-production/production-smoke.json",
+    "sha256": "30a96a13dc48a1b9609a2279a14376c46da0de78c6c93cda6fef214d5c7caeff",
+    "installedVersion": "3.1.2",
+    "allPassed": true,
+    "checks": {
+      "taskSmokePassed": true,
+      "workflowSmokePassed": true,
+      "invalidInspectRejected": true,
+      "ownershipClosed": true,
+      "versionMatches": true,
+      "packageHashesMatch": true
+    },
+    "productionState": {
+      "activeOwners": 0,
+      "activeWorkspaces": 0,
+      "activeGate": 0
+    },
+    "workflowRunId": "b3323a98-45a2-43db-8421-ddef3995020a",
+    "taskChildRuns": 1
+  }
+}

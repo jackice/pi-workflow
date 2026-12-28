@@ -4,9 +4,9 @@ Pi extension providing the declarative engineering workflow harness for Pi, base
 
 ## Status
 
-- Current package version: **3.1.2** (production installed from the frozen tarball; not yet published to npm).
-- Current published production release: **3.1.1**.
-- Current production install: **3.1.2** frozen tarball installed at `/Users/jackice/.pi/agent/npm/node_modules/@jackice/pi-workflow`; settings package entry is `npm:@jackice/pi-workflow@3.1.2`.
+- Current package version: **3.1.2** (published to npm `latest`; production reinstalled from the published package).
+- Current published production release: **3.1.2**.
+- Current production install: **3.1.2** at `/Users/jackice/.pi/agent/npm/node_modules/@jackice/pi-workflow`; settings package entry is `npm:@jackice/pi-workflow@3.1.2`; production npm dependency/lock are synced to `^3.1.2` / `3.1.2`.
 - Architecture baseline: `../dotfiles/docs/pi-workflow/pi-workflow-v3.1.1-final-implementation-baseline.md`.
 - Legacy v2 source/tests are archived outside the repository at `../pi-workflow-backups/v3-legacy-v2-2026-12-23`; old H7 evidence is historical only.
 
@@ -35,12 +35,16 @@ Pi extension providing the declarative engineering workflow harness for Pi, base
   - `probes/production-switch-v312.json`, `probes/backup-v312.json`, `probes/rollback-v312.json`, `probes/quiescence-v312-*.json`.
   - Backup `/Users/jackice/.pi/agent/backups/r7-pre-v312-20261228-171716` (3997 files verified, manifest `9ac93be5…`).
   - Independent production review: `review/t20-production-independent-review.json` READY (P0/P1 = 0, 3 non-blocking P2 findings).
+- Post-publish reinstall verification: `docs/acceptance/2026-12-28-h7-v312/probes/post-publish-reinstall-v312.json`
+  - npm published `@jackice/pi-workflow@3.1.2` (`latest`); registry tarball shasum `5e0ca808…`, integrity `sha512-5F24D30im7HQYeWYica2/CQnyVJ9w+PBjsg/zCzJWrys9F+ZFsJy5Wp5OKV8XB9P1XfnLFFTdroEsVUF51+zDg==`, matching frozen tarball `49a0eecd…`.
+  - Production `npm/package.json` dependency `^3.1.2`, `package-lock.json` resolved to registry tarball `3.1.2` with matching integrity; `npm ls` reports 3.1.2; 26/26 installed files match frozen tarball; bundle `a9ed8f21…`.
+  - Post-publish Task+Workflow smoke passed (`probes/post-publish-production/production-smoke.json`, workflow run `b3323a98-45a2-43db-8421-ddef3995020a`).
+  - Lock-sync backup: `/Users/jackice/.pi/agent/backups/r7-v312-lock-sync-20261228-173657` (manifest `bf9ace51…`).
 - Production notes:
-  - `npm/package.json` and `npm/package-lock.json` in the production agent dir still carry the prior 3.1.1 registry state until `3.1.2` is published; do not run `npm install`, `pi install`, or `pi update --extensions` before publication.
   - One read-only historical writing run (`15803572-85f0-4593-bb32-3b1b0b071190`) is preserved in `running` state; no live Pi process, writer, owner, workspace, or gate lease is active.
   - Old production Pi processes (`37885`, `74903`) were stopped during the switch; restart Pi to load 3.1.2.
 - Historical 3.1.1 evidence remains under `docs/acceptance/2026-12-25-h7-v311/`.
-- npm publish, tag/release, and production package-lock synchronization remain pending explicit authorization.
+- npm `3.1.2` publication and production package-lock synchronization/reinstall verification are complete.
 
 ## Managed workflows
 
@@ -77,5 +81,5 @@ node scripts/r1-v3-request-identity-probe.mjs
 
 1. The 3.1.2 candidate is frozen from source commit `3ec084bd` with preflight, candidate, T17/T18/T19/T20/Q20 evidence and independent READY review.
 2. Production install from the frozen tarball, Task/Workflow smoke, rollback drill, backup verification, and production evidence are completed and independently reviewed READY.
-3. Publish 3.1.2 to npm and create the tag/release only after explicit user authorization.
-4. After publication, update production `npm/package.json` and `package-lock.json` to 3.1.2, reinstall/verify from the registry, and rerun the production validator.
+3. `@jackice/pi-workflow@3.1.2` was published to npm (`latest`) from the frozen tarball; registry metadata and tarball integrity are verified.
+4. Production `npm/package.json` and `package-lock.json` were synchronized to `3.1.2`, reinstalled from the registry, and verified with `npm ls`, file-hash comparison, and post-publish production smoke.
