@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "case": "refactoring-complex",
+  "workflow": "refactoring",
+  "risk": "complex",
+  "target": "response",
+  "generatedAt": "2026-12-28T08:28:52.933Z",
+  "environment": {
+    "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
+    "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
+    "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+    "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
+    "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
+    "piBin": "/Users/jackice/.bun/bin/pi"
+  },
+  "checks": {
+    "runCompleted": true,
+    "workflowToolCalled": true,
+    "reviewsRecorded": true,
+    "artifactsRecorded": true,
+    "originStateOk": true,
+    "gateLeaseUsed": true,
+    "gateLeaseReleased": true,
+    "approvalInputsUnchanged": true
+  },
+  "finalRun": {
+    "id": "52ce7702-ccdf-4124-acc4-25292b8340b4",
+    "status": "completed",
+    "strategy": "serial-sdd",
+    "risk": "complex",
+    "target": "response",
+    "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-refactoring-complex-61913-1798446525810/agent/subagents/runtime-v2/worktrees/b4451ee7-c9dc-5474-b008-53d5f0f64554",
+    "workspaceRef": {
+      "workspaceId": "b4451ee7-c9dc-5474-b008-53d5f0f64554",
+      "generation": 1
+    },
+    "approvals": 2,
+    "reviews": 5,
+    "checkCount": 7,
+    "artifacts": [
+      "requirements",
+      "spec",
+      "plan"
+    ],
+    "terminalChangedPaths": [
+      "test/integration.impl",
+      "test/integration.mjs",
+      "test/task1.impl",
+      "test/task1.mjs",
+      "test/task2.impl",
+      "test/task2.mjs"
+    ]
+  },
+  "originStatus": "",
+  "gateLeases": 7,
+  "gateLeaseStates": [
+    "released",
+    "released",
+    "released",
+    "released",
+    "released",
+    "released",
+    "released"
+  ],
+  "driver": {
+    "calls": [
+      "workflow"
+    ],
+    "providerContexts": 2
+  },
+  "allPassed": true
+}

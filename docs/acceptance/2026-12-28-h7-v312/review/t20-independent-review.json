@@ -1,0 +1,16 @@
+{
+  "verdict": "READY",
+  "p0": 0,
+  "p1": 0,
+  "p2": 1,
+  "reviewer": "H7CandidateV312ReleaseReview",
+  "summary": "3.1.2 候选证据复审 READY。上一轮两条 P1 已关闭：T14-LONG/T14-UI 已以 3ec084bd、bundle a9ed8f21 重跑（300s 长任务 cleanup confirmed、Ghostty 五档宽度通过）；H3/H6/q19/packed/full-variants 已以 3ec084bd、subagents 83b876b5 重跑（13 套件、7 probes、24/24 packed variants 全通过），preflight 已重建 80 evidence/45 required IDs 且无旧候选引用。T17 40/40、T18 11 roles、T19 9/9（本轮 179 次，累计 418/539）保持有效。保留 1 项非阻塞 P2：生成/装配脚本需随 candidate/Q20/T20 证据一并提交/归档；另 h6-packed-matrix 旧 readiness 文案建议后续清理，不影响 READY。",
+  "findings": [
+    {
+      "id": "P2-1",
+      "severity": "P2",
+      "title": "归档候选生成/装配脚本",
+      "description": "scripts/h7-v312-preflight.mjs、h7-v312-candidate.mjs、h7-v312-freeze.mjs、h7-v311-real-model.mjs 修改及 v312 probes 收集脚本在复审时尚未纳入提交；需随候选证据一并提交，以保持复跑链完整。"
+    }
+  ]
+}

@@ -34,7 +34,7 @@ let totalAssistantMessages = 0;
 
 function preserveFailureScene(scenario, project, agentDir, meta) {
   const stamp = new Date().toISOString().replace(/[:.]/gu, '-');
-  const root = path.join(repo, 'docs', 'acceptance', '2026-12-25-h7-v311', 'probes', 'failures', `${scenario.name}-${stamp}`);
+  const root = path.join(manifestDir, 'probes', 'failures', `${scenario.name}-${stamp}`);
   mkdirSync(root, { recursive: true });
   const targetAgentDir = path.join(root, 'agentDir');
   mkdirSync(targetAgentDir, { recursive: true });

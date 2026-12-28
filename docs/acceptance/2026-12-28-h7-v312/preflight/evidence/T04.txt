@@ -1,0 +1,22 @@
+===== guard =====
+$ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/e2e/guard.test.ts
+exit=0
+✔ [T04/N01] Native is default transparent; Plan and Auto pending guards are independent (15.271458ms)
+✔ [T04/N02] guarded research tools allow external Surf reads but reject local file/github and browser actions (4.430125ms)
+✔ [T04] Plan command goal path is explicitly unavailable without starting a run (3.811333ms)
+✔ [T04] Plan prompt consumes single-use workflow use instead of leaking to next request (3.552666ms)
+✔ [T04/N03] same-batch workflow select barrier blocks task/bash/debug/write in both sibling orders (38.259583ms)
+✔ [H3/N01/N09] workflow tool is defaultInactive in Native and toggles without overwriting other extensions (5.478459ms)
+✔ [H3/Q06/Q10] Auto can explicitly fall back to Native for one request; same-batch write remains blocked (5.233708ms)
+✔ [H3/Q06] Auto native fallback allows polite read-only requests (28.075916ms)
+✔ [H3/P0-01] Auto native fallback is blocked for complex or write-intent goals (5.018334ms)
+✔ [H3/P0-01] Auto native fallback is blocked for simple write intent (3.619042ms)
+✔ [H3/N10] Pinned mismatch is blocked before write with no run or silent switch (4.0265ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 188.979125

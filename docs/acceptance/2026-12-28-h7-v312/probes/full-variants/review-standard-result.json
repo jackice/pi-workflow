@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "case": "review-standard",
+  "workflow": "review",
+  "risk": "standard",
+  "target": "response",
+  "generatedAt": "2026-12-28T08:29:13.521Z",
+  "environment": {
+    "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
+    "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
+    "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+    "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+    "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
+    "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
+    "piBin": "/Users/jackice/.bun/bin/pi"
+  },
+  "checks": {
+    "runCompleted": true,
+    "workflowToolCalled": true,
+    "reviewsRecorded": true,
+    "artifactsRecorded": true,
+    "originStateOk": true,
+    "approvalInputsUnchanged": true
+  },
+  "finalRun": {
+    "id": "9f5c8a1d-6192-4d0e-8643-9e50480fc929",
+    "status": "completed",
+    "strategy": "readonly",
+    "risk": "standard",
+    "target": "response",
+    "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-review-standard-61913-1798446551244/project",
+    "approvals": 0,
+    "reviews": 1,
+    "checkCount": 0,
+    "artifacts": [
+      "report",
+      "review",
+      "report"
+    ],
+    "terminalChangedPaths": []
+  },
+  "originStatus": "",
+  "gateLeases": 0,
+  "gateLeaseStates": [],
+  "driver": {
+    "calls": [
+      "workflow",
+      "workflow"
+    ],
+    "providerContexts": 3
+  },
+  "allPassed": true
+}

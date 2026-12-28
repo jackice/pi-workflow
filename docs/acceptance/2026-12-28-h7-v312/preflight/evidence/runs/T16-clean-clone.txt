@@ -1,0 +1,7 @@
+clean clone 3ec084bdf05b962caf60b63bcdf1b555fee1ac08
+npm ci --ignore-scripts --no-audit --no-fund exit=0
+npm run typecheck exit=0
+npm test exit=0
+npm run build exit=0
+npm pack --ignore-scripts --pack-destination /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/h7-preflight-clean-Jxomhc/pack exit=0
+jackice-pi-workflow-3.1.2.tgz entries=5 workflows=7 bundleSha=a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06

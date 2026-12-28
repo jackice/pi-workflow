@@ -1,0 +1,16 @@
+===== complex =====
+$ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/e2e/complex.test.ts
+exit=0
+✔ [T08] spec-review and plan-review failures return to their producers without invoking writers or premature approvals (3714.796417ms)
+✔ [T08] post-approval artifact mutation blocks and custom approval reject routes through artifact producer (495.626167ms)
+✔ [T08/H5/Q12] serial-sdd Green input change returns to Red and completes after rebuilding baseline (1957.533333ms)
+✔ [P1-03] plan acceptance evidence requires current task binding instead of plan coverage only (1874.004625ms)
+✔ [T08] later task modifying prior test inputs invalidates prior evidence and reruns Red/Green from earliest affected task (3145.322291ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11259.924042

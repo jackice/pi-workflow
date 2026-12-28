@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-28T08:56:46.179Z",
+  "phase": "frozen_candidate",
+  "readiness": "CANDIDATE_READY",
+  "readinessReason": "preflight/candidate validator ok=true; fresh 3.1.2 T14/T17/T18/T19/T20 candidate evidence hash chain validated (86 evidence).",
+  "source": {
+    "workflow": {
+      "repo": "/Users/jackice/dev/src/github.com/jackice/pi-workflow",
+      "commit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
+      "dirty": false
+    },
+    "subagents": {
+      "repo": "/Users/jackice/dev/src/github.com/jackice/pi-subagents",
+      "commit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
+      "dirty": false
+    },
+    "gate": {
+      "repo": "/Users/jackice/dev/src/github.com/jackice/pi-approval-gate",
+      "commit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
+      "dirty": false,
+      "indexSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
+      "activitySha256": "92eb780529a0061c00f9c828a41243b16355a5937bd9b4f59d353d93eafd9a78"
+    }
+  },
+  "pack": {
+    "workflowBundle": {
+      "path": "bundle/index.js",
+      "sha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
+      "bytes": 256356
+    },
+    "workflowPackageJson": {
+      "path": "package.json",
+      "sha256": "d739383ff0ea89b18cb28d41b2707edf7e51b4a7f95df6e35ebc1322b86ad71f"
+    },
+    "subagentsBundle": {
+      "path": "../pi-subagents/bundle/index.js",
+      "sha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+      "bytes": 336085
+    },
+    "subagentsPackageJson": {
+      "path": "../pi-subagents/package.json",
+      "sha256": "ea6e798ce2518334ffcf0e4694d6c9cddb8c8df4ab673b68a07dd6861c4df356"
+    }
+  },
+  "environment": {
+    "workflows": [
+      {
+        "id": "bug-fix",
+        "file": "workflows/bug-fix.yaml",
+        "sha256": "585b676a0ac0b7dcef185f48b2593f13e563cccdf866624044f604808f7f1563"
+      },
+      {
+        "id": "feature",
+        "file": "workflows/feature.yaml",
+        "sha256": "69e7843c659f699d6cef8437f8f3fdc9a85a77405603818030508368c15d2ab6"
+      },
+      {
+        "id": "investigation",
+        "file": "workflows/investigation.yaml",
+        "sha256": "70eea787620805123a5b006ffa91b666c3f7747af630823a83daad73b536a935"
+      },
+      {
+        "id": "performance",
+        "file": "workflows/performance.yaml",
+        "sha256": "4b7f1bd1e52ed8934f41cd6a5ec4d3c966ecdb4a10d8dd37dc3184aa8b3f5aa0"
+      },
+      {
+        "id": "refactoring",
+        "file": "workflows/refactoring.yaml",
+        "sha256": "e89dff0190e43e3918e83b02ba2fe2e0633f78af529e708a113d8722282c2875"
+      },
+      {
+        "id": "review",
+        "file": "workflows/review.yaml",
+        "sha256": "d1d180f02446e3bc23ae93f2b094313230de4c130f44c056b1d04d1e25984a47"
+      },
+      {
+        "id": "writing",
+        "file": "workflows/writing.yaml",
+        "sha256": "1baf6ada1841602955fe45392443fcf9b8c580c87383ce06bb7f74056461c4c7"
+      }
+    ],
+    "configDigest": "f0215b19bfe2e8db5d618d43e4a7c7b606e287c7354682ed0317b3ba12f27d90"
+  },
+  "evidenceStatus": {
+    "h0": "reclosure report prepared; independent H0 reclosure review pending",
+    "h1": "Exit YES",
+    "h2": "Exit YES",
+    "h3": "Exit YES",
+    "h4": "implemented; independent review PASS (third round)",
+    "h5": "quality-gate tests and independent review PASS (third round)",
+    "h6": "writing workflow + Q15-Q19/N01-N10 local evidence pass; real-Pi Feature Simple packed pass and 24/24 all-variant packed matrix pass with Gate activity leases acquired/released",
+    "h7": "candidate validator ok=true (86 evidence; required 50; T20 READY)"
+  },
+  "evidence": {
+    "h6Matrix": {
+      "path": "docs/acceptance/2026-12-28-h7-v312/probes/h6-packed-matrix.json",
+      "sha256": "bf76480eb021fac5cd4b36af471b9222b9fa03cfa5803a20f6a27bd20c62278b"
+    },
+    "h6Report": {
+      "path": "docs/acceptance/2026-12-25-h6-v311/H6-report.md",
+      "sha256": "93aa7ea9ce1285ba68b5b329dbd2ceaf6b8d3c2b6b18a65ffc72febefe5fdfbf"
+    },
+    "q19Probe": {
+      "path": "docs/acceptance/2026-12-28-h7-v312/probes/q19-skill-catalog-cycles.json",
+      "sha256": "30e006eb74655a9abb0cfa359464ee27d0844bfa95d180e18a93daf2cc255312"
+    },
+    "packedFeatureSimple": {
+      "path": "docs/acceptance/2026-12-28-h7-v312/probes/packed-simple/result.json",
+      "sha256": "6abf668d609b0f13723cf23a51174354cb98ecb8b10a5068613d36dae541d2c7"
+    },
+    "fullVariantsPacked": {
+      "path": "docs/acceptance/2026-12-28-h7-v312/probes/full-variants/result.json",
+      "sha256": "941a0adb129c6fe13c1f8568c3d499bd7f8ad20a6902a922f4233f2f57a33ad9"
+    },
+    "h7ValidatorProbe": {
+      "path": "docs/acceptance/2026-12-28-h7-v312/probes/t17-validator.json",
+      "sha256": "b43aba9f54a62a4bd6aee508e5b3ac995d8c35027e683b127b69c37cd7bb6411"
+    },
+    "h4H5Report": {
+      "path": "docs/acceptance/2026-12-25-h4-h5-v311/H4-H5-report.md",
+      "sha256": "9a9a449e492c0a70ffaf506c86cf294170a30491b0590719ff7c9a562b78218c"
+    },
+    "h4H5Closure": {
+      "path": "docs/acceptance/2026-12-25-h4-h5-v311/H4-H5-review-closure.md",
+      "sha256": "c09171058e9b3f28820d8c27030cbcb9d88b458604398c43dd5c2edb36d910e2"
+    },
+    "preflightManifest": {
+      "path": "docs/acceptance/2026-12-28-h7-v312/preflight.json",
+      "sha256": "c7c06ba6434127aa9437d45781b403a6e6f3d8d1990c45947a9ba091781637ff"
+    },
+    "preflightValidator": {
+      "path": "docs/acceptance/2026-12-28-h7-v312/preflight/preflight-validator.json",
+      "sha256": "77afe793edd29a778d12f1f6e01109f5a24a66b61d0b54654daa2b95d8c5fa60"
+    },
+    "candidateManifest": {
+      "path": "docs/acceptance/2026-12-28-h7-v312/candidate.json",
+      "sha256": "9f4b91ef56591227fba03dc63299bb529729f2643b6f765d445e87bd8e482a5c"
+    },
+    "t20Review": {
+      "path": "docs/acceptance/2026-12-28-h7-v312/review/t20-independent-review.json",
+      "sha256": "d71a6514c950e92c2eb128c30ab83e545fc73144499589c65df5fe6cc1c62634"
+    }
+  },
+  "blockers": []
+}

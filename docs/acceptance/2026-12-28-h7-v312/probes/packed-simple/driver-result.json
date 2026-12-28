@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "checks": {},
+  "calls": [
+    {
+      "toolName": "workflow"
+    },
+    {
+      "toolName": "write"
+    },
+    {
+      "toolName": "workflow"
+    },
+    {
+      "toolName": "write"
+    },
+    {
+      "toolName": "workflow"
+    }
+  ],
+  "started": [
+    "workflow",
+    "write",
+    "workflow",
+    "write",
+    "workflow"
+  ],
+  "ended": [
+    {
+      "toolName": "workflow",
+      "isError": false
+    },
+    {
+      "toolName": "write",
+      "isError": false
+    },
+    {
+      "toolName": "workflow",
+      "isError": false
+    },
+    {
+      "toolName": "write",
+      "isError": false
+    },
+    {
+      "toolName": "workflow",
+      "isError": false
+    }
+  ],
+  "notifications": [],
+  "providerContexts": [
+    {
+      "hasStage": true
+    },
+    {
+      "hasStage": true
+    },
+    {
+      "hasStage": true
+    },
+    {
+      "hasStage": true
+    },
+    {
+      "hasStage": true
+    },
+    {
+      "hasStage": true
+    }
+  ]
+}

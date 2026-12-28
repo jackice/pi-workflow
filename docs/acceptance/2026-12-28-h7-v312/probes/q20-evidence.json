@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "testId": "Q20",
+  "generatedAt": "2026-12-28T08:56:06.551Z",
+  "result": "PASS",
+  "sourceCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
+  "checks": {
+    "realModelReportReplayable": true,
+    "replaySourceBound": true,
+    "validatorRejectsMissingOrStaleEvidence": true,
+    "candidateTamperNegatives": true,
+    "nestedSkippedRejected": true,
+    "sourceCommitMismatchRejected": true,
+    "priorReportMismatchRejected": true,
+    "missingPriorReportRejected": true
+  },
+  "evidence": {
+    "t17Validator": {
+      "path": "probes/t17-validator.json",
+      "sha256": "b43aba9f54a62a4bd6aee508e5b3ac995d8c35027e683b127b69c37cd7bb6411"
+    },
+    "t19RealModel": {
+      "path": "probes/t19-real-model.json",
+      "sha256": "2023b8c051acee866d41c10da1ffb4db09f85a23021b2a2172d55446221e4479"
+    },
+    "t18InstallDrill": {
+      "path": "probes/t18-install-drill.json",
+      "sha256": "27d9af1e42dfd7f130b0e79c55b5f3f126d9fab0ecd2fd89e916359e93a25df0"
+    },
+    "modelAuthorization": {
+      "path": "model-authorization.md",
+      "sha256": "671eeb40aad98c2a79d5b1f88a36262120d3540b42204841d53a3b302aac9226"
+    }
+  }
+}
