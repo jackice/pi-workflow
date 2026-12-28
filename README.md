@@ -1,33 +1,59 @@
-# @jackice/pi-workflow (v3 refactor branch)
+# @jackice/pi-workflow
 
-This branch is implementing the v3.0 workflow architecture described in:
-
-`../dotfiles/docs/pi-workflow/pi-workflow-v3.0-design-implementation-plan.md`
+Pi extension providing the declarative engineering workflow harness for Pi, based on the v3.1.1 final architecture baseline.
 
 ## Status
 
-- Current phase: **R5 implemented** (independent R5 Exit review pending; see `docs/acceptance/2026-12-24-r5/README.md`). Next: R5 review closure, then R6 candidate/real-model acceptance.
-- Branch: `v3-refactor`
-- Production is frozen; no production install or npm publish is authorized by this branch work.
-- Legacy v2 source/tests are stored outside the repository at `../pi-workflow-backups/v3-legacy-v2-2026-12-23`; working tree, package files, typecheck and tests contain only v3 workflow code and v3 tests. Old H7 evidence is historical only and is not v3 candidate evidence.
+- Current package version: **3.1.2** (stability release preparation; not yet published to npm or installed in production).
+- Current production release: **3.1.1**.
+- Architecture baseline: `../dotfiles/docs/pi-workflow/pi-workflow-v3.1.1-final-implementation-baseline.md`.
+- Legacy v2 source/tests are archived outside the repository at `../pi-workflow-backups/v3-legacy-v2-2026-12-23`; old H7 evidence is historical only.
 
-## R0 deliverables
+### 3.1.2 stability scope
 
-- `docs/acceptance/2026-12-23-r1/` — R1 schema/registry/host probes, e2e tests, archive manifest, review findings and resolution.
-- `docs/acceptance/2026-12-23-r0/` — inventory, host/Gate/Runtime/trust probes, clean-clone and RED evidence.
-- `docs/acceptance/2026-12-23-r0/schema-freeze.md` — frozen v3 workflow schema contract.
-- `docs/acceptance/2026-12-23-r0/role-freeze.md` — Role/Agent/Skill ownership and binding contract.
-- `docs/acceptance/2026-12-23-r0/test-plan.md` — T01–T20 long-term test map and commands.
+- Block Auto mode model-selected `native` fallback from bypassing quality gates.
+- Reject failed or skipped evidence declared as PASS in release validators.
+- Require verified workspace close / resource reconciliation before cancel or finalize completion.
+- Recompute risk and re-authorize G0 when a goal revision escalates risk.
+- Pre-check inline write paths against the authorized scope.
+- Bind acceptance requirements to current plan, task, check, snapshot, and review evidence.
+- Use host request identity (explicit id or session generation + leaf) without text-based dedupe fallback; fail closed when identity is unavailable.
 
-## Verification commands
+Release evidence for 3.1.1 remains under `docs/acceptance/2026-12-25-h7-v311/`. A 3.1.2 candidate manifest and production smoke evidence must be rebuilt before release.
+
+## Managed workflows
+
+Seven canonical managed workflows are bundled:
+
+- `feature`
+- `bug-fix`
+- `refactoring`
+- `performance`
+- `investigation`
+- `review`
+- `writing`
+
+## Verification
 
 ```bash
-node scripts/r0-inventory.mjs
-H0_EVIDENCE_ROOT=$PWD/docs/acceptance/2026-12-23-r0/probes/host node scripts/h0-host-probe.mjs
-H2_EVIDENCE=$PWD/docs/acceptance/2026-12-23-r0/probes/gate-lease H2_SCENARIO=lease node probes/h2-gate-lease-probe.mjs
-node scripts/r0-runtime-probe.mjs
-node scripts/r0-trust-probe.mjs
-node --test tests/contracts/*.test.ts tests/e2e/*.test.ts tests/unit/*.test.ts
+npm install --no-audit --no-fund
+npm run typecheck
+npm test
+npm run test:architecture
+npm run test:integration
+npm run build
+npm run test:packed
+npm run benchmark -- --out-dir artifacts/perf
+node scripts/validate.mjs --phase preflight --manifest docs/acceptance/2026-12-25-h7-v311/preflight.json
+node scripts/r1-v3-request-identity-probe.mjs
 ```
 
-No old schema/version compatibility bridge will be added; R1 starts the single v3 schema/loader/registry migration.
+`npm run test:packed` verifies the canonical workflow IDs, bundle markers, and package export contract.
+
+## Release process
+
+1. Freeze the candidate from a clean commit and rebuild the candidate manifest/evidence.
+2. Run preflight, candidate, and production validators.
+3. Run install smoke and rollback checks in an isolated environment.
+4. Complete independent review before changing production or publishing to npm.
+5. Only publish or switch production after explicit user authorization.
