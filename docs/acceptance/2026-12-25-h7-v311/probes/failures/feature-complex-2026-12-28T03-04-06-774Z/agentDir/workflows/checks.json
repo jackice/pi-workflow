@@ -1,0 +1,88 @@
+{
+  "task1": {
+    "id": "task1",
+    "argv": [
+      "node",
+      "test/task1.mjs"
+    ],
+    "cwd": ".",
+    "timeoutMs": 15000,
+    "expectedExitCodes": [
+      0
+    ],
+    "redExpectedExitCodes": [
+      1
+    ],
+    "regression": {
+      "id": "task1",
+      "expectedFailure": "task1 broken",
+      "testInputs": [
+        "test/task1.mjs"
+      ]
+    },
+    "purpose": "local-test",
+    "phase": "red-green",
+    "dispatchInputs": [
+      "test/task1.mjs"
+    ],
+    "report": {
+      "format": "tap",
+      "path": ".test-output/task1.tap",
+      "expectedCase": "task1 adds"
+    }
+  },
+  "task2": {
+    "id": "task2",
+    "argv": [
+      "node",
+      "test/task2.mjs"
+    ],
+    "cwd": ".",
+    "timeoutMs": 15000,
+    "expectedExitCodes": [
+      0
+    ],
+    "redExpectedExitCodes": [
+      1
+    ],
+    "regression": {
+      "id": "task2",
+      "expectedFailure": "task2 broken",
+      "testInputs": [
+        "test/task2.mjs"
+      ]
+    },
+    "purpose": "local-test",
+    "phase": "red-green",
+    "dispatchInputs": [
+      "test/task2.mjs"
+    ],
+    "report": {
+      "format": "tap",
+      "path": ".test-output/task2.tap",
+      "expectedCase": "task2 adds"
+    }
+  },
+  "integration": {
+    "id": "integration",
+    "argv": [
+      "node",
+      "test/integration.mjs"
+    ],
+    "cwd": ".",
+    "timeoutMs": 15000,
+    "expectedExitCodes": [
+      0
+    ],
+    "purpose": "local-test",
+    "phase": "integration",
+    "dispatchInputs": [
+      "test/integration.mjs"
+    ],
+    "report": {
+      "format": "tap",
+      "path": ".test-output/integration.tap",
+      "expectedCase": "integration adds"
+    }
+  }
+}

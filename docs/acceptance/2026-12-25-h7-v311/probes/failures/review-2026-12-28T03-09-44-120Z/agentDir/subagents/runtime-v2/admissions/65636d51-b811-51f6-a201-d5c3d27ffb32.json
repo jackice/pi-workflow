@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "admissionId": "65636d51-b811-51f6-a201-d5c3d27ffb32",
+  "requestId": "5844d27e-f331-47cd-ab23-7ceecad143c5",
+  "requestDigest": "8cf473a62d2adc6b241bebb2a79086c87ef9456cca5032f3ea2dcbcf914cd64b",
+  "resolvedDigest": "d2bc70bbfb955f496cec138601800ad5a6f5ef98985f1bc88a4105807ad13191",
+  "delegationId": "65636d51-b811-51f6-a201-d5c3d27ffb32",
+  "goal": "independent review first",
+  "mode": "foreground",
+  "owner": {
+    "sessionId": "01a2ba9e-fba7-739d-b37e-28796ca70f9e",
+    "branchId": "f43b265b"
+  },
+  "members": [
+    {
+      "index": 0,
+      "agentId": "reviewer",
+      "runId": "72ef940d-f185-5d90-8c3d-3ddf816a210d",
+      "initialAttemptId": "a168e1ce-0863-5d5f-948f-7117b8b412b1",
+      "task": "Independently review review-input at /private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-STsYD0. packageDigest=2371c7d289930b2bf7b75b9f513d3b55c54b6b1415ed017a2aef89420b2f41ea. changedPaths=. Return only JSON: {\"version\":1,\"verdict\":\"pass|fail|blocked\",\"dimensions\":{\"spec\":\"pass|fail|not_applicable\",\"quality\":\"pass|fail|not_applicable\"},\"summary\":\"...\",\"findings\":[],\"coverage\":[\"review-input\"],\"reviewedPackageDigest\":\"2371c7d289930b2bf7b75b9f513d3b55c54b6b1415ed017a2aef89420b2f41ea\"}. coverage must contain the target id and every changed path; if there are no problems use verdict pass, both dimensions pass (quality may be not_applicable only for document review), and findings MUST be exactly []. If you include any finding, every finding object MUST contain non-empty string id, severity, message, evidenceRefs array; findings without id are invalid.",
+      "cwd": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-STsYD0",
+      "tools": [
+        "read",
+        "grep",
+        "find",
+        "ls"
+      ],
+      "agentDigest": "50980c0ffd94877579cf56b1eed4c0ac972ebd29c5452b08254fee12f29ac48f"
+    }
+  ],
+  "createdAt": 1798427312181
+}
