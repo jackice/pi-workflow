@@ -1,0 +1,31 @@
+{
+  "nonGitBaseline": {
+    "ok": false,
+    "error": "Command failed: git -C /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h09-HGdZUq status --porcelain=v1 -z --untracked-files=all\nfatal: not a git repository (or any of the parent directories): .git\n"
+  },
+  "checkRunner": {
+    "exitCode": 0,
+    "cleanup": "confirmed",
+    "stdout": "H0_CHECK_OK"
+  },
+  "scopeProbe": {
+    "baselineHead": true,
+    "dirtyDetected": true,
+    "changedPaths": [
+      "README.md"
+    ],
+    "symlinkSeenAsPath": true,
+    "outOfScope": {
+      "ok": false,
+      "outOfScope": [
+        "src/a.ts"
+      ]
+    }
+  },
+  "htmlParsers": {
+    "parse5": null,
+    "jsdom": null,
+    "htmlparser2": null,
+    "node-html-parser": null
+  }
+}

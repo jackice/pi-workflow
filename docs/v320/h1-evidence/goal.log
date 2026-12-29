@@ -1,0 +1,20 @@
+✔ [H4/Q10] missing/duplicate acceptance IDs, unknown spec IDs and uncovered plan IDs are rejected at G5 path (366.087792ms)
+✔ [H4/Q11] user goal revision invalidates approvals/evidence and restarts from first stage; completed run rejects revision (411.63525ms)
+✔ [H4/Q11] /workflow revise is a user command that updates active run goal revision (71.477458ms)
+✔ [H4/Q10] plan acceptance IDs must cover all trimmed requirements and reject invalid entries (594.842917ms)
+✔ [H4/P1-01] reviseGoal rejects serial-sdd upgrade when originRoot has dirty changes (73.769125ms)
+✔ [H4/P1-01] host revise rejects inflight run before opening managed workspace (65.521458ms)
+✔ [H4/P1-01] host revise rejects dirty originRoot before opening managed workspace (81.542084ms)
+✔ [H4/P1-01] reviseGoal upgrades risk/variant and recompiles complex stages (107.492834ms)
+✔ [H4/P1-01] host revise requires G0 reauthorization when goal escalates risk (123.287709ms)
+✔ [H4/Q11] reviseGoal rejects cancelled and inflight/pendingLease runs without releasing protection (79.260292ms)
+✔ [H4/Q11] host revise rejects completed run without pretending success (95.183167ms)
+✔ [H4/Q11] reloaded blocked run can be revised from host command (73.653417ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2219.740167

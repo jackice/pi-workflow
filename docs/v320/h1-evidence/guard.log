@@ -1,0 +1,19 @@
+✔ [T04/N01] Native is default transparent; Plan and Auto pending guards are independent (14.18625ms)
+✔ [T04/N02] guarded research tools allow external Surf reads but reject local file/github and browser actions (3.397708ms)
+✔ [T04] Plan command goal path is explicitly unavailable without starting a run (3.047958ms)
+✔ [T04] Plan prompt consumes single-use workflow use instead of leaking to next request (3.003916ms)
+✔ [T04/N03] same-batch workflow select barrier blocks task/bash/debug/write in both sibling orders (30.585833ms)
+✔ [H3/N01/N09] workflow tool is defaultInactive in Native and toggles without overwriting other extensions (4.29875ms)
+✔ [H3/Q06/Q10] Auto can explicitly fall back to Native for one request; same-batch write remains blocked (3.279959ms)
+✔ [H3/Q06] Auto native fallback allows polite read-only requests (17.433375ms)
+✔ [H3/P0-01] Auto native fallback is blocked for complex or write-intent goals (2.112334ms)
+✔ [H3/P0-01] Auto native fallback is blocked for simple write intent (2.204083ms)
+✔ [H3/N10] Pinned mismatch is blocked before write with no run or silent switch (2.534541ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 155.702625

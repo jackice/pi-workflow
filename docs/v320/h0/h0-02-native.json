@@ -1,0 +1,2067 @@
+{
+  "name": "h0-02-native",
+  "ok": true,
+  "env": {
+    "root": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-02-native-JqImMW",
+    "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-02-native-JqImMW/agent",
+    "project": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-02-native-JqImMW/project"
+  },
+  "outputs": {
+    "prompt_0": {
+      "id": "h0-1798513993433-2p7cgacqq0n",
+      "type": "response",
+      "command": "prompt",
+      "success": true,
+      "data": {
+        "disposition": "started"
+      }
+    },
+    "prompt_1": {
+      "id": "h0-1798513993486-ctd27re4jnp",
+      "type": "response",
+      "command": "prompt",
+      "success": true,
+      "data": {
+        "disposition": "handled"
+      }
+    }
+  },
+  "responses": [
+    {
+      "id": "h0-1798513993295-f95k9b7dkyg",
+      "type": "response",
+      "command": "get_state",
+      "success": true,
+      "data": {
+        "model": {
+          "id": "h0",
+          "name": "H0",
+          "reasoning": false,
+          "contextWindow": 128000,
+          "maxTokens": 8192,
+          "api": "faux",
+          "provider": "v320-faux",
+          "baseUrl": "http://127.0.0.1:1"
+        },
+        "thinkingLevel": "off",
+        "isStreaming": false,
+        "isCompacting": false,
+        "steeringMode": "one-at-a-time",
+        "followUpMode": "one-at-a-time",
+        "sessionFile": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-02-native-JqImMW/sessions/2026-12-29T03-13-13-391Z_01a2bfc9-a6af-756e-b692-6b0ee9f0e128.jsonl",
+        "sessionId": "01a2bfc9-a6af-756e-b692-6b0ee9f0e128",
+        "autoCompactionEnabled": true,
+        "messageCount": 0,
+        "pendingMessageCount": 0
+      }
+    },
+    {
+      "id": "h0-1798513993433-2p7cgacqq0n",
+      "type": "response",
+      "command": "prompt",
+      "success": true,
+      "data": {
+        "disposition": "started"
+      }
+    },
+    {
+      "type": "agent_start"
+    },
+    {
+      "type": "turn_start"
+    },
+    {
+      "type": "message_start",
+      "message": {
+        "role": "system",
+        "content": "",
+        "sections": {
+          "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+          "tools": "<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>",
+          "rules": "<rules>\n- Use bash for file operations like ls, rg, find\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+          "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+          "model": "<model>\nYou are powered by the model H0 (id: h0, provider: v320-faux).\n</model>",
+          "cwd": "<cwd>\n/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-02-native-JqImMW/project\n</cwd>"
+        },
+        "timestamp": 1798513993434,
+        "toolsAdded": [
+          {
+            "name": "read",
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to read (relative or absolute)"
+                },
+                "offset": {
+                  "type": "number",
+                  "description": "Line number to start reading from (1-indexed)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of lines to read"
+                }
+              }
+            },
+            "constrainedSampling": {
+              "type": "json_schema",
+              "strict": "prefer"
+            }
+          },
+          {
+            "name": "bash",
+            "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "command"
+              ],
+              "properties": {
+                "command": {
+                  "type": "string",
+                  "description": "Shell command to execute"
+                },
+                "timeout": {
+                  "type": "number",
+                  "description": "Timeout in seconds (optional, no default timeout)"
+                }
+              }
+            },
+            "constrainedSampling": {
+              "type": "json_schema",
+              "strict": "prefer"
+            }
+          },
+          {
+            "name": "edit",
+            "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path",
+                "edits"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to edit (relative or absolute)"
+                },
+                "edits": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "oldText",
+                      "newText"
+                    ],
+                    "properties": {
+                      "oldText": {
+                        "type": "string",
+                        "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+                      },
+                      "newText": {
+                        "type": "string",
+                        "description": "Replacement text for this targeted edit."
+                      }
+                    }
+                  },
+                  "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+                }
+              }
+            },
+            "constrainedSampling": {
+              "type": "json_schema",
+              "strict": "prefer"
+            }
+          },
+          {
+            "name": "write",
+            "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path",
+                "content"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to write (relative or absolute)"
+                },
+                "content": {
+                  "type": "string",
+                  "description": "Content to write to the file"
+                }
+              }
+            },
+            "constrainedSampling": {
+              "type": "json_schema",
+              "strict": "prefer"
+            }
+          },
+          {
+            "name": "probe_unknown_tool",
+            "description": "H0 probe extension tool used to verify unknown-tool handling.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "message_end",
+      "message": {
+        "role": "system",
+        "content": "",
+        "sections": {
+          "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+          "tools": "<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>",
+          "rules": "<rules>\n- Use bash for file operations like ls, rg, find\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+          "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+          "model": "<model>\nYou are powered by the model H0 (id: h0, provider: v320-faux).\n</model>",
+          "cwd": "<cwd>\n/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-02-native-JqImMW/project\n</cwd>"
+        },
+        "timestamp": 1798513993434,
+        "toolsAdded": [
+          {
+            "name": "read",
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to read (relative or absolute)"
+                },
+                "offset": {
+                  "type": "number",
+                  "description": "Line number to start reading from (1-indexed)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of lines to read"
+                }
+              }
+            },
+            "constrainedSampling": {
+              "type": "json_schema",
+              "strict": "prefer"
+            }
+          },
+          {
+            "name": "bash",
+            "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "command"
+              ],
+              "properties": {
+                "command": {
+                  "type": "string",
+                  "description": "Shell command to execute"
+                },
+                "timeout": {
+                  "type": "number",
+                  "description": "Timeout in seconds (optional, no default timeout)"
+                }
+              }
+            },
+            "constrainedSampling": {
+              "type": "json_schema",
+              "strict": "prefer"
+            }
+          },
+          {
+            "name": "edit",
+            "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path",
+                "edits"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to edit (relative or absolute)"
+                },
+                "edits": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "oldText",
+                      "newText"
+                    ],
+                    "properties": {
+                      "oldText": {
+                        "type": "string",
+                        "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+                      },
+                      "newText": {
+                        "type": "string",
+                        "description": "Replacement text for this targeted edit."
+                      }
+                    }
+                  },
+                  "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+                }
+              }
+            },
+            "constrainedSampling": {
+              "type": "json_schema",
+              "strict": "prefer"
+            }
+          },
+          {
+            "name": "write",
+            "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path",
+                "content"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to write (relative or absolute)"
+                },
+                "content": {
+                  "type": "string",
+                  "description": "Content to write to the file"
+                }
+              }
+            },
+            "constrainedSampling": {
+              "type": "json_schema",
+              "strict": "prefer"
+            }
+          },
+          {
+            "name": "probe_unknown_tool",
+            "description": "H0 probe extension tool used to verify unknown-tool handling.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "message_start",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "Native H0 baseline"
+          }
+        ],
+        "timestamp": 1798513993434
+      }
+    },
+    {
+      "type": "message_end",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "Native H0 baseline"
+          }
+        ],
+        "timestamp": 1798513993434
+      }
+    },
+    {
+      "type": "message_start",
+      "message": {
+        "role": "assistant",
+        "content": [],
+        "api": "faux",
+        "provider": "v320-faux",
+        "model": "h0",
+        "usage": {
+          "input": 0,
+          "output": 18,
+          "cacheRead": 0,
+          "cacheWrite": 1428,
+          "totalTokens": 1446,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "stopReason": "pending",
+        "timestamp": 1798513993414
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 18,
+        "cacheRead": 0,
+        "cacheWrite": 1428,
+        "totalTokens": 1446,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "toolcall_start",
+        "contentIndex": 0,
+        "id": "tool:1798513993414:ebigxo0r8wr",
+        "toolName": "bash"
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 18,
+        "cacheRead": 0,
+        "cacheWrite": 1428,
+        "totalTokens": 1446,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "toolcall_delta",
+        "contentIndex": 0,
+        "delta": "{\"command\":\""
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 18,
+        "cacheRead": 0,
+        "cacheWrite": 1428,
+        "totalTokens": 1446,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "toolcall_delta",
+        "contentIndex": 0,
+        "delta": "printf V320_"
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 18,
+        "cacheRead": 0,
+        "cacheWrite": 1428,
+        "totalTokens": 1446,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "toolcall_delta",
+        "contentIndex": 0,
+        "delta": "BASH_OK\"}"
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 18,
+        "cacheRead": 0,
+        "cacheWrite": 1428,
+        "totalTokens": 1446,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "toolcall_end",
+        "contentIndex": 0,
+        "toolCall": {
+          "type": "toolCall",
+          "id": "tool:1798513993414:ebigxo0r8wr",
+          "name": "bash",
+          "arguments": {
+            "command": "printf V320_BASH_OK"
+          }
+        }
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 18,
+        "cacheRead": 0,
+        "cacheWrite": 1428,
+        "totalTokens": 1446,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "toolcall_start",
+        "contentIndex": 1,
+        "id": "tool:1798513993414:3hmccyhzol3",
+        "toolName": "probe_unknown_tool"
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 18,
+        "cacheRead": 0,
+        "cacheWrite": 1428,
+        "totalTokens": 1446,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "toolcall_delta",
+        "contentIndex": 1,
+        "delta": "{\"value\":\"h0"
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 18,
+        "cacheRead": 0,
+        "cacheWrite": 1428,
+        "totalTokens": 1446,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "toolcall_delta",
+        "contentIndex": 1,
+        "delta": "\"}"
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 18,
+        "cacheRead": 0,
+        "cacheWrite": 1428,
+        "totalTokens": 1446,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "toolcall_end",
+        "contentIndex": 1,
+        "toolCall": {
+          "type": "toolCall",
+          "id": "tool:1798513993414:3hmccyhzol3",
+          "name": "probe_unknown_tool",
+          "arguments": {
+            "value": "h0"
+          }
+        }
+      }
+    },
+    {
+      "type": "message_end",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "toolCall",
+            "id": "tool:1798513993414:ebigxo0r8wr",
+            "name": "bash",
+            "arguments": {
+              "command": "printf V320_BASH_OK"
+            }
+          },
+          {
+            "type": "toolCall",
+            "id": "tool:1798513993414:3hmccyhzol3",
+            "name": "probe_unknown_tool",
+            "arguments": {
+              "value": "h0"
+            }
+          }
+        ],
+        "api": "faux",
+        "provider": "v320-faux",
+        "model": "h0",
+        "usage": {
+          "input": 0,
+          "output": 18,
+          "cacheRead": 0,
+          "cacheWrite": 1428,
+          "totalTokens": 1446,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "stopReason": "toolUse",
+        "timestamp": 1798513993414,
+        "thinkingLevel": "off"
+      }
+    },
+    {
+      "type": "tool_execution_start",
+      "toolCallId": "tool:1798513993414:ebigxo0r8wr",
+      "toolName": "bash",
+      "args": {
+        "command": "printf V320_BASH_OK"
+      }
+    },
+    {
+      "type": "tool_execution_start",
+      "toolCallId": "tool:1798513993414:3hmccyhzol3",
+      "toolName": "probe_unknown_tool",
+      "args": {
+        "value": "h0"
+      }
+    },
+    {
+      "type": "tool_execution_update",
+      "toolCallId": "tool:1798513993414:ebigxo0r8wr",
+      "toolName": "bash",
+      "args": {
+        "command": "printf V320_BASH_OK"
+      },
+      "partialResult": {
+        "content": []
+      }
+    },
+    {
+      "type": "tool_execution_end",
+      "toolCallId": "tool:1798513993414:3hmccyhzol3",
+      "toolName": "probe_unknown_tool",
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "PROBE_TOOL_OK:h0"
+          }
+        ],
+        "details": {}
+      },
+      "isError": false,
+      "durationMs": 0
+    },
+    {
+      "type": "tool_execution_update",
+      "toolCallId": "tool:1798513993414:ebigxo0r8wr",
+      "toolName": "bash",
+      "args": {
+        "command": "printf V320_BASH_OK"
+      },
+      "partialResult": {
+        "content": [
+          {
+            "type": "text",
+            "text": "V320_BASH_OK"
+          }
+        ],
+        "details": {}
+      }
+    },
+    {
+      "type": "tool_execution_end",
+      "toolCallId": "tool:1798513993414:ebigxo0r8wr",
+      "toolName": "bash",
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "V320_BASH_OK"
+          }
+        ],
+        "structuredContent": {
+          "output": "V320_BASH_OK",
+          "truncated": false,
+          "exit_code": 0,
+          "wall_time_seconds": 0
+        }
+      },
+      "isError": false,
+      "durationMs": 4
+    },
+    {
+      "type": "message_start",
+      "message": {
+        "role": "toolResult",
+        "toolCallId": "tool:1798513993414:ebigxo0r8wr",
+        "toolName": "bash",
+        "content": [
+          {
+            "type": "text",
+            "text": "V320_BASH_OK"
+          }
+        ],
+        "isError": false,
+        "durationMs": 4,
+        "timestamp": 1798513993443
+      }
+    },
+    {
+      "type": "message_end",
+      "message": {
+        "role": "toolResult",
+        "toolCallId": "tool:1798513993414:ebigxo0r8wr",
+        "toolName": "bash",
+        "content": [
+          {
+            "type": "text",
+            "text": "V320_BASH_OK"
+          }
+        ],
+        "isError": false,
+        "durationMs": 4,
+        "timestamp": 1798513993443
+      }
+    },
+    {
+      "type": "message_start",
+      "message": {
+        "role": "toolResult",
+        "toolCallId": "tool:1798513993414:3hmccyhzol3",
+        "toolName": "probe_unknown_tool",
+        "content": [
+          {
+            "type": "text",
+            "text": "PROBE_TOOL_OK:h0"
+          }
+        ],
+        "details": {},
+        "isError": false,
+        "durationMs": 0,
+        "timestamp": 1798513993443
+      }
+    },
+    {
+      "type": "message_end",
+      "message": {
+        "role": "toolResult",
+        "toolCallId": "tool:1798513993414:3hmccyhzol3",
+        "toolName": "probe_unknown_tool",
+        "content": [
+          {
+            "type": "text",
+            "text": "PROBE_TOOL_OK:h0"
+          }
+        ],
+        "details": {},
+        "isError": false,
+        "durationMs": 0,
+        "timestamp": 1798513993443
+      }
+    },
+    {
+      "type": "turn_end",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "toolCall",
+            "id": "tool:1798513993414:ebigxo0r8wr",
+            "name": "bash",
+            "arguments": {
+              "command": "printf V320_BASH_OK"
+            }
+          },
+          {
+            "type": "toolCall",
+            "id": "tool:1798513993414:3hmccyhzol3",
+            "name": "probe_unknown_tool",
+            "arguments": {
+              "value": "h0"
+            }
+          }
+        ],
+        "api": "faux",
+        "provider": "v320-faux",
+        "model": "h0",
+        "usage": {
+          "input": 0,
+          "output": 18,
+          "cacheRead": 0,
+          "cacheWrite": 1428,
+          "totalTokens": 1446,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "stopReason": "toolUse",
+        "timestamp": 1798513993414,
+        "thinkingLevel": "off"
+      },
+      "toolResults": [
+        {
+          "role": "toolResult",
+          "toolCallId": "tool:1798513993414:ebigxo0r8wr",
+          "toolName": "bash",
+          "content": [
+            {
+              "type": "text",
+              "text": "V320_BASH_OK"
+            }
+          ],
+          "isError": false,
+          "durationMs": 4,
+          "timestamp": 1798513993443
+        },
+        {
+          "role": "toolResult",
+          "toolCallId": "tool:1798513993414:3hmccyhzol3",
+          "toolName": "probe_unknown_tool",
+          "content": [
+            {
+              "type": "text",
+              "text": "PROBE_TOOL_OK:h0"
+            }
+          ],
+          "details": {},
+          "isError": false,
+          "durationMs": 0,
+          "timestamp": 1798513993443
+        }
+      ]
+    },
+    {
+      "type": "turn_start"
+    },
+    {
+      "type": "message_start",
+      "message": {
+        "role": "assistant",
+        "content": [],
+        "api": "faux",
+        "provider": "v320-faux",
+        "model": "h0",
+        "usage": {
+          "input": 0,
+          "output": 3,
+          "cacheRead": 1428,
+          "cacheWrite": 41,
+          "totalTokens": 1472,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "stopReason": "pending",
+        "timestamp": 1798513993414
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 3,
+        "cacheRead": 1428,
+        "cacheWrite": 41,
+        "totalTokens": 1472,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "text_start",
+        "contentIndex": 0
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 3,
+        "cacheRead": 1428,
+        "cacheWrite": 41,
+        "totalTokens": 1472,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "text_delta",
+        "contentIndex": 0,
+        "delta": "V320_DONE"
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 3,
+        "cacheRead": 1428,
+        "cacheWrite": 41,
+        "totalTokens": 1472,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "text_end",
+        "contentIndex": 0,
+        "content": "V320_DONE"
+      }
+    },
+    {
+      "type": "message_end",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "V320_DONE"
+          }
+        ],
+        "api": "faux",
+        "provider": "v320-faux",
+        "model": "h0",
+        "usage": {
+          "input": 0,
+          "output": 3,
+          "cacheRead": 1428,
+          "cacheWrite": 41,
+          "totalTokens": 1472,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "stopReason": "stop",
+        "timestamp": 1798513993414,
+        "thinkingLevel": "off"
+      }
+    },
+    {
+      "type": "turn_end",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "V320_DONE"
+          }
+        ],
+        "api": "faux",
+        "provider": "v320-faux",
+        "model": "h0",
+        "usage": {
+          "input": 0,
+          "output": 3,
+          "cacheRead": 1428,
+          "cacheWrite": 41,
+          "totalTokens": 1472,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "stopReason": "stop",
+        "timestamp": 1798513993414,
+        "thinkingLevel": "off"
+      },
+      "toolResults": []
+    },
+    {
+      "type": "agent_end",
+      "messages": [
+        {
+          "role": "system",
+          "content": "",
+          "sections": {
+            "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+            "tools": "<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>",
+            "rules": "<rules>\n- Use bash for file operations like ls, rg, find\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+            "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+            "model": "<model>\nYou are powered by the model H0 (id: h0, provider: v320-faux).\n</model>",
+            "cwd": "<cwd>\n/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-02-native-JqImMW/project\n</cwd>"
+          },
+          "timestamp": 1798513993434,
+          "toolsAdded": [
+            {
+              "name": "read",
+              "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+              "parameters": {
+                "type": "object",
+                "required": [
+                  "path"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Path to the file to read (relative or absolute)"
+                  },
+                  "offset": {
+                    "type": "number",
+                    "description": "Line number to start reading from (1-indexed)"
+                  },
+                  "limit": {
+                    "type": "number",
+                    "description": "Maximum number of lines to read"
+                  }
+                }
+              },
+              "constrainedSampling": {
+                "type": "json_schema",
+                "strict": "prefer"
+              }
+            },
+            {
+              "name": "bash",
+              "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+              "parameters": {
+                "type": "object",
+                "required": [
+                  "command"
+                ],
+                "properties": {
+                  "command": {
+                    "type": "string",
+                    "description": "Shell command to execute"
+                  },
+                  "timeout": {
+                    "type": "number",
+                    "description": "Timeout in seconds (optional, no default timeout)"
+                  }
+                }
+              },
+              "constrainedSampling": {
+                "type": "json_schema",
+                "strict": "prefer"
+              }
+            },
+            {
+              "name": "edit",
+              "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+              "parameters": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "edits"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Path to the file to edit (relative or absolute)"
+                  },
+                  "edits": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "oldText",
+                        "newText"
+                      ],
+                      "properties": {
+                        "oldText": {
+                          "type": "string",
+                          "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+                        },
+                        "newText": {
+                          "type": "string",
+                          "description": "Replacement text for this targeted edit."
+                        }
+                      }
+                    },
+                    "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+                  }
+                }
+              },
+              "constrainedSampling": {
+                "type": "json_schema",
+                "strict": "prefer"
+              }
+            },
+            {
+              "name": "write",
+              "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+              "parameters": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "content"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Path to the file to write (relative or absolute)"
+                  },
+                  "content": {
+                    "type": "string",
+                    "description": "Content to write to the file"
+                  }
+                }
+              },
+              "constrainedSampling": {
+                "type": "json_schema",
+                "strict": "prefer"
+              }
+            },
+            {
+              "name": "probe_unknown_tool",
+              "description": "H0 probe extension tool used to verify unknown-tool handling.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Native H0 baseline"
+            }
+          ],
+          "timestamp": 1798513993434
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "toolCall",
+              "id": "tool:1798513993414:ebigxo0r8wr",
+              "name": "bash",
+              "arguments": {
+                "command": "printf V320_BASH_OK"
+              }
+            },
+            {
+              "type": "toolCall",
+              "id": "tool:1798513993414:3hmccyhzol3",
+              "name": "probe_unknown_tool",
+              "arguments": {
+                "value": "h0"
+              }
+            }
+          ],
+          "api": "faux",
+          "provider": "v320-faux",
+          "model": "h0",
+          "usage": {
+            "input": 0,
+            "output": 18,
+            "cacheRead": 0,
+            "cacheWrite": 1428,
+            "totalTokens": 1446,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0
+            }
+          },
+          "stopReason": "toolUse",
+          "timestamp": 1798513993414,
+          "thinkingLevel": "off"
+        },
+        {
+          "role": "toolResult",
+          "toolCallId": "tool:1798513993414:ebigxo0r8wr",
+          "toolName": "bash",
+          "content": [
+            {
+              "type": "text",
+              "text": "V320_BASH_OK"
+            }
+          ],
+          "isError": false,
+          "durationMs": 4,
+          "timestamp": 1798513993443
+        },
+        {
+          "role": "toolResult",
+          "toolCallId": "tool:1798513993414:3hmccyhzol3",
+          "toolName": "probe_unknown_tool",
+          "content": [
+            {
+              "type": "text",
+              "text": "PROBE_TOOL_OK:h0"
+            }
+          ],
+          "details": {},
+          "isError": false,
+          "durationMs": 0,
+          "timestamp": 1798513993443
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "V320_DONE"
+            }
+          ],
+          "api": "faux",
+          "provider": "v320-faux",
+          "model": "h0",
+          "usage": {
+            "input": 0,
+            "output": 3,
+            "cacheRead": 1428,
+            "cacheWrite": 41,
+            "totalTokens": 1472,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1798513993414,
+          "thinkingLevel": "off"
+        }
+      ],
+      "willRetry": false
+    },
+    {
+      "type": "agent_settled",
+      "aborted": false
+    },
+    {
+      "type": "extension_ui_request",
+      "id": "34eb1f8f-30f2-4274-9bc5-d79060ea0482",
+      "method": "notify",
+      "message": "V320_DUMP_OK",
+      "notifyType": "info"
+    },
+    {
+      "id": "h0-1798513993486-ctd27re4jnp",
+      "type": "response",
+      "command": "prompt",
+      "success": true,
+      "data": {
+        "disposition": "handled"
+      }
+    }
+  ],
+  "notifications": [
+    "V320_DUMP_OK"
+  ],
+  "events": [
+    {
+      "ms": 0,
+      "event": "extension_load",
+      "pid": 10909
+    },
+    {
+      "ms": 8,
+      "event": "faux_registered",
+      "steps": 2
+    },
+    {
+      "ms": 8,
+      "event": "tool_registered",
+      "name": "probe_unknown_tool"
+    },
+    {
+      "ms": 26,
+      "event": "session_start",
+      "reason": "startup",
+      "sessionId": "01a2bfc9-a6af-756e-b692-6b0ee9f0e128",
+      "leaf": "2e623c3e",
+      "mode": "rpc",
+      "cwd": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-02-native-JqImMW/project",
+      "hasUI": true
+    },
+    {
+      "ms": 26,
+      "event": "resources_discover",
+      "keys": [
+        "type",
+        "cwd",
+        "reason"
+      ]
+    },
+    {
+      "ms": 28,
+      "event": "input",
+      "source": "rpc",
+      "text": "Native H0 baseline",
+      "hasRequestId": false,
+      "keys": [
+        "type",
+        "text",
+        "images",
+        "source",
+        "streamingBehavior"
+      ],
+      "leaf": "2e623c3e"
+    },
+    {
+      "ms": 28,
+      "event": "before_agent_start",
+      "messageType": "user",
+      "leaf": "2e623c3e",
+      "promptLength": 2473,
+      "containsWorkflow": false,
+      "containsAutoRouting": false,
+      "containsAutoReadOnly": false,
+      "containsWritingPrompt": false,
+      "promptTail": "kages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<model>\nYou are powered by the model H0 (id: h0, provider: v320-faux).\n</model>\n\n<cwd>\n/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-02-native-JqImMW/project\n</cwd>"
+    },
+    {
+      "ms": 29,
+      "event": "agent_start"
+    },
+    {
+      "ms": 29,
+      "event": "turn_start"
+    },
+    {
+      "ms": 29,
+      "event": "message_end",
+      "message": {
+        "role": "system"
+      }
+    },
+    {
+      "ms": 29,
+      "event": "message_end",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "Native H0 baseline"
+          }
+        ]
+      }
+    },
+    {
+      "ms": 31,
+      "event": "message_end",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "toolCall",
+            "id": "tool:1798513993414:ebigxo0r8wr",
+            "name": "bash",
+            "arguments": {
+              "command": "printf V320_BASH_OK"
+            }
+          },
+          {
+            "type": "toolCall",
+            "id": "tool:1798513993414:3hmccyhzol3",
+            "name": "probe_unknown_tool",
+            "arguments": {
+              "value": "h0"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ms": 32,
+      "event": "tool_execution_start",
+      "toolName": "bash",
+      "toolCallId": "tool:1798513993414:ebigxo0r8wr",
+      "args": {
+        "command": "printf V320_BASH_OK"
+      }
+    },
+    {
+      "ms": 32,
+      "event": "tool_call",
+      "toolName": "bash",
+      "toolCallId": "tool:1798513993414:ebigxo0r8wr",
+      "input": {
+        "command": "printf V320_BASH_OK"
+      }
+    },
+    {
+      "ms": 32,
+      "event": "tool_execution_start",
+      "toolName": "probe_unknown_tool",
+      "toolCallId": "tool:1798513993414:3hmccyhzol3",
+      "args": {
+        "value": "h0"
+      }
+    },
+    {
+      "ms": 32,
+      "event": "tool_call",
+      "toolName": "probe_unknown_tool",
+      "toolCallId": "tool:1798513993414:3hmccyhzol3",
+      "input": {
+        "value": "h0"
+      }
+    },
+    {
+      "ms": 33,
+      "event": "probe_tool_execute",
+      "toolCallId": "tool:1798513993414:3hmccyhzol3",
+      "params": {
+        "value": "h0"
+      }
+    },
+    {
+      "ms": 33,
+      "event": "tool_result",
+      "toolName": "probe_unknown_tool",
+      "toolCallId": "tool:1798513993414:3hmccyhzol3",
+      "isError": false,
+      "input": {
+        "value": "h0"
+      },
+      "contentText": "PROBE_TOOL_OK:h0"
+    },
+    {
+      "ms": 33,
+      "event": "tool_execution_end",
+      "toolName": "probe_unknown_tool",
+      "toolCallId": "tool:1798513993414:3hmccyhzol3",
+      "isError": false
+    },
+    {
+      "ms": 37,
+      "event": "tool_result",
+      "toolName": "bash",
+      "toolCallId": "tool:1798513993414:ebigxo0r8wr",
+      "isError": false,
+      "input": {
+        "command": "printf V320_BASH_OK"
+      },
+      "contentText": "V320_BASH_OK"
+    },
+    {
+      "ms": 37,
+      "event": "tool_execution_end",
+      "toolName": "bash",
+      "toolCallId": "tool:1798513993414:ebigxo0r8wr",
+      "isError": false
+    },
+    {
+      "ms": 37,
+      "event": "message_end",
+      "message": {
+        "role": "toolResult",
+        "toolCallId": "tool:1798513993414:ebigxo0r8wr",
+        "toolName": "bash",
+        "isError": false,
+        "content": [
+          {
+            "type": "text",
+            "text": "V320_BASH_OK"
+          }
+        ]
+      }
+    },
+    {
+      "ms": 37,
+      "event": "message_end",
+      "message": {
+        "role": "toolResult",
+        "toolCallId": "tool:1798513993414:3hmccyhzol3",
+        "toolName": "probe_unknown_tool",
+        "isError": false,
+        "content": [
+          {
+            "type": "text",
+            "text": "PROBE_TOOL_OK:h0"
+          }
+        ]
+      }
+    },
+    {
+      "ms": 38,
+      "event": "turn_end",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "toolCall",
+            "id": "tool:1798513993414:ebigxo0r8wr",
+            "name": "bash",
+            "arguments": {
+              "command": "printf V320_BASH_OK"
+            }
+          },
+          {
+            "type": "toolCall",
+            "id": "tool:1798513993414:3hmccyhzol3",
+            "name": "probe_unknown_tool",
+            "arguments": {
+              "value": "h0"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ms": 38,
+      "event": "turn_start"
+    },
+    {
+      "ms": 39,
+      "event": "message_end",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "V320_DONE"
+          }
+        ]
+      }
+    },
+    {
+      "ms": 39,
+      "event": "turn_end",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "V320_DONE"
+          }
+        ]
+      }
+    },
+    {
+      "ms": 39,
+      "event": "agent_end"
+    },
+    {
+      "ms": 39,
+      "event": "agent_settled",
+      "aborted": false
+    },
+    {
+      "ms": 81,
+      "event": "v320_dump",
+      "args": "",
+      "mode": "rpc",
+      "hasUI": true,
+      "cwd": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-02-native-JqImMW/project",
+      "activeTools": [
+        "read",
+        "bash",
+        "edit",
+        "write",
+        "probe_unknown_tool"
+      ],
+      "allTools": [
+        {
+          "name": "read",
+          "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Path to the file to read (relative or absolute)"
+              },
+              "offset": {
+                "type": "number",
+                "description": "Line number to start reading from (1-indexed)"
+              },
+              "limit": {
+                "type": "number",
+                "description": "Maximum number of lines to read"
+              }
+            }
+          },
+          "outputSchema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "type",
+                  "data",
+                  "mimeType",
+                  "note"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "image"
+                  },
+                  "data": {
+                    "type": "string"
+                  },
+                  "mimeType": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "promptGuidelines": [
+            "Use read to examine files instead of cat or sed."
+          ],
+          "exposure": "direct",
+          "sourceInfo": {
+            "path": "builtin:read",
+            "source": "builtin",
+            "scope": "temporary",
+            "origin": "top-level"
+          }
+        },
+        {
+          "name": "bash",
+          "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "command"
+            ],
+            "properties": {
+              "command": {
+                "type": "string",
+                "description": "Shell command to execute"
+              },
+              "timeout": {
+                "type": "number",
+                "description": "Timeout in seconds (optional, no default timeout)"
+              }
+            }
+          },
+          "outputSchema": {
+            "type": "object",
+            "required": [
+              "output",
+              "truncated",
+              "exit_code",
+              "wall_time_seconds"
+            ],
+            "properties": {
+              "output": {
+                "type": "string",
+                "description": "Combined stdout and stderr, possibly truncated"
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "full_output_path": {
+                "type": "string",
+                "description": "Full output, when truncated"
+              },
+              "full_output_error": {
+                "type": "string",
+                "description": "Why the full output could not be saved, when truncated and saving failed"
+              },
+              "exit_code": {
+                "type": "number"
+              },
+              "wall_time_seconds": {
+                "type": "number"
+              }
+            }
+          },
+          "promptGuidelines": [
+            "You can inspect PI_* environment variables for current model and session details."
+          ],
+          "exposure": "direct",
+          "sourceInfo": {
+            "path": "builtin:bash",
+            "source": "builtin",
+            "scope": "temporary",
+            "origin": "top-level"
+          }
+        },
+        {
+          "name": "powershell",
+          "description": "Execute a PowerShell command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "command"
+            ],
+            "properties": {
+              "command": {
+                "type": "string",
+                "description": "Shell command to execute"
+              },
+              "timeout": {
+                "type": "number",
+                "description": "Timeout in seconds (optional, no default timeout)"
+              }
+            }
+          },
+          "outputSchema": {
+            "type": "object",
+            "required": [
+              "output",
+              "truncated",
+              "exit_code",
+              "wall_time_seconds"
+            ],
+            "properties": {
+              "output": {
+                "type": "string",
+                "description": "Combined stdout and stderr, possibly truncated"
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "full_output_path": {
+                "type": "string",
+                "description": "Full output, when truncated"
+              },
+              "full_output_error": {
+                "type": "string",
+                "description": "Why the full output could not be saved, when truncated and saving failed"
+              },
+              "exit_code": {
+                "type": "number"
+              },
+              "wall_time_seconds": {
+                "type": "number"
+              }
+            }
+          },
+          "promptGuidelines": [
+            "You can inspect PI_* environment variables for current model and session details."
+          ],
+          "exposure": "direct",
+          "sourceInfo": {
+            "path": "builtin:powershell",
+            "source": "builtin",
+            "scope": "temporary",
+            "origin": "top-level"
+          }
+        },
+        {
+          "name": "edit",
+          "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "path",
+              "edits"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Path to the file to edit (relative or absolute)"
+              },
+              "edits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "oldText",
+                    "newText"
+                  ],
+                  "properties": {
+                    "oldText": {
+                      "type": "string",
+                      "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+                    },
+                    "newText": {
+                      "type": "string",
+                      "description": "Replacement text for this targeted edit."
+                    }
+                  }
+                },
+                "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+              }
+            }
+          },
+          "promptGuidelines": [
+            "Use edit for targeted changes. Batch changes to one file in a single call.",
+            "Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions."
+          ],
+          "exposure": "direct",
+          "sourceInfo": {
+            "path": "builtin:edit",
+            "source": "builtin",
+            "scope": "temporary",
+            "origin": "top-level"
+          }
+        },
+        {
+          "name": "write",
+          "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "path",
+              "content"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Path to the file to write (relative or absolute)"
+              },
+              "content": {
+                "type": "string",
+                "description": "Content to write to the file"
+              }
+            }
+          },
+          "promptGuidelines": [
+            "Use write only for new files or complete rewrites."
+          ],
+          "exposure": "direct",
+          "sourceInfo": {
+            "path": "builtin:write",
+            "source": "builtin",
+            "scope": "temporary",
+            "origin": "top-level"
+          }
+        },
+        {
+          "name": "grep",
+          "description": "Search file contents for a pattern. Returns matching lines with file paths and line numbers. Respects .gitignore. Output is truncated to 100 matches or 50KB (whichever is hit first). Long lines are truncated to 500 chars.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "pattern"
+            ],
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "description": "Search pattern (regex or literal string)"
+              },
+              "path": {
+                "type": "string",
+                "description": "Directory or file to search (default: current directory)"
+              },
+              "glob": {
+                "type": "string",
+                "description": "Filter files by glob pattern relative to path, e.g. 'src/**/*.ts'. Without '/', e.g. '*.ts', it matches file names at any depth"
+              },
+              "ignoreCase": {
+                "type": "boolean",
+                "description": "Case-insensitive search (default: false)"
+              },
+              "literal": {
+                "type": "boolean",
+                "description": "Treat pattern as literal string instead of regex (default: false)"
+              },
+              "context": {
+                "type": "number",
+                "description": "Number of lines to show before and after each match (default: 0)"
+              },
+              "limit": {
+                "type": "number",
+                "description": "Maximum number of matches to return (default: 100)"
+              }
+            }
+          },
+          "exposure": "direct",
+          "sourceInfo": {
+            "path": "builtin:grep",
+            "source": "builtin",
+            "scope": "temporary",
+            "origin": "top-level"
+          }
+        },
+        {
+          "name": "find",
+          "description": "Search for files by glob pattern. Returns matching file paths relative to the search directory. Respects .gitignore. Output is truncated to 1000 results or 50KB (whichever is hit first).",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "pattern"
+            ],
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "description": "Glob pattern relative to the search directory, e.g. 'src/**/*.ts'. Without '/', e.g. '*.ts', it matches file names at any depth"
+              },
+              "path": {
+                "type": "string",
+                "description": "Directory to search in (default: current directory)"
+              },
+              "limit": {
+                "type": "number",
+                "description": "Maximum number of results (default: 1000)"
+              }
+            }
+          },
+          "exposure": "direct",
+          "sourceInfo": {
+            "path": "builtin:find",
+            "source": "builtin",
+            "scope": "temporary",
+            "origin": "top-level"
+          }
+        },
+        {
+          "name": "ls",
+          "description": "List directory contents. Returns entries sorted alphabetically, with '/' suffix for directories. Includes dotfiles. Output is truncated to 500 entries or 50KB (whichever is hit first).",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Directory to list (default: current directory)"
+              },
+              "limit": {
+                "type": "number",
+                "description": "Maximum number of entries to return (default: 500)"
+              }
+            }
+          },
+          "exposure": "direct",
+          "sourceInfo": {
+            "path": "builtin:ls",
+            "source": "builtin",
+            "scope": "temporary",
+            "origin": "top-level"
+          }
+        },
+        {
+          "name": "probe_unknown_tool",
+          "description": "H0 probe extension tool used to verify unknown-tool handling.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "exposure": "direct",
+          "sourceInfo": {
+            "path": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/probes/v320-h0-driver.mjs",
+            "source": "cli",
+            "scope": "temporary",
+            "origin": "top-level"
+          }
+        }
+      ],
+      "sessionId": "01a2bfc9-a6af-756e-b692-6b0ee9f0e128",
+      "leaf": "48335341"
+    },
+    {
+      "ms": 384,
+      "event": "session_shutdown",
+      "reason": "quit",
+      "keys": [
+        "type",
+        "reason"
+      ]
+    }
+  ],
+  "stderrTail": "",
+  "stdoutTail": " the file\"}}},\"constrainedSampling\":{\"type\":\"json_schema\",\"strict\":\"prefer\"}},{\"name\":\"probe_unknown_tool\",\"description\":\"H0 probe extension tool used to verify unknown-tool handling.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"}},\"additionalProperties\":false}}]},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Native H0 baseline\"}],\"timestamp\":1798513993434},{\"role\":\"assistant\",\"content\":[{\"type\":\"toolCall\",\"id\":\"tool:1798513993414:ebigxo0r8wr\",\"name\":\"bash\",\"arguments\":{\"command\":\"printf V320_BASH_OK\"}},{\"type\":\"toolCall\",\"id\":\"tool:1798513993414:3hmccyhzol3\",\"name\":\"probe_unknown_tool\",\"arguments\":{\"value\":\"h0\"}}],\"api\":\"faux\",\"provider\":\"v320-faux\",\"model\":\"h0\",\"usage\":{\"input\":0,\"output\":18,\"cacheRead\":0,\"cacheWrite\":1428,\"totalTokens\":1446,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"toolUse\",\"timestamp\":1798513993414,\"thinkingLevel\":\"off\"},{\"role\":\"toolResult\",\"toolCallId\":\"tool:1798513993414:ebigxo0r8wr\",\"toolName\":\"bash\",\"content\":[{\"type\":\"text\",\"text\":\"V320_BASH_OK\"}],\"isError\":false,\"durationMs\":4,\"timestamp\":1798513993443},{\"role\":\"toolResult\",\"toolCallId\":\"tool:1798513993414:3hmccyhzol3\",\"toolName\":\"probe_unknown_tool\",\"content\":[{\"type\":\"text\",\"text\":\"PROBE_TOOL_OK:h0\"}],\"details\":{},\"isError\":false,\"durationMs\":0,\"timestamp\":1798513993443},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"V320_DONE\"}],\"api\":\"faux\",\"provider\":\"v320-faux\",\"model\":\"h0\",\"usage\":{\"input\":0,\"output\":3,\"cacheRead\":1428,\"cacheWrite\":41,\"totalTokens\":1472,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798513993414,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n{\"type\":\"extension_ui_request\",\"id\":\"34eb1f8f-30f2-4274-9bc5-d79060ea0482\",\"method\":\"notify\",\"message\":\"V320_DUMP_OK\",\"notifyType\":\"info\"}\n{\"id\":\"h0-1798513993486-ctd27re4jnp\",\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\n"
+}

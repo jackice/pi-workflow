@@ -5,7 +5,7 @@ import { homedir, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { buildRegistrySnapshot, type RegistrySnapshot, type SelectedWorkflow, type SelectionPolicy } from './registry.ts';
 import { createHash, randomUUID } from 'node:crypto';
-import { WorkflowEngine, type AgentPort, type AgentResult, type GateLeasePort, type ManagedRun, type ReviewerPort, type ReviewerResult, type WorkspaceClosePort } from './engine.ts';
+import { WorkflowEngine, legacyRunProblem, type AgentPort, type AgentResult, type GateLeasePort, type ManagedRun, type ReviewerPort, type ReviewerResult, type WorkspaceClosePort } from './engine.ts';
 import { WorkflowRuntimeClient, RuntimeContractError, type RuntimeTransport } from './runtime.ts';
 import { compileVariant, type ManagedDefinition, type Risk } from './schema.ts';
 import { captureGitBaseline, validateScope } from './scope.ts';
@@ -508,16 +508,28 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     if (run.status === 'blocked') return isReconcileBlocked(run);
     return true;
   };
-  const latestUnresolvedRun = (): ManagedRun | undefined => {
-    let latest: ManagedRun | undefined;
+  const latestUnresolvedRun = (): { run: ManagedRun; id: string } | undefined => {
+    let latest: { run: ManagedRun; id: string; updatedAt: number } | undefined;
     for (const id of engine.runIds()) {
       try {
         const run = engine.load(id);
-        if (run === undefined || run.sessionId !== sessionId || !runIsUnresolved(run)) continue;
-        if (latest === undefined || run.updatedAt > latest.updatedAt) latest = run;
+        if (run === undefined) continue;
+        const legacy = legacyRunProblem(run);
+        if (legacy !== undefined) {
+          const raw = run as unknown as Record<string, unknown>;
+          const status = typeof raw.status === 'string' ? raw.status : 'unknown';
+          if (status === 'completed' || status === 'cancelled') continue;
+          if (status === 'blocked' && typeof raw.blockReason === 'string' && raw.blockReason.startsWith('LEGACY_RUN_EXPLICIT_RESTART_REQUIRED')) continue;
+          if (typeof raw.sessionId === 'string' && raw.sessionId !== sessionId) continue;
+          const updatedAt = typeof raw.updatedAt === 'number' ? raw.updatedAt : 0;
+          if (latest === undefined || updatedAt > latest.updatedAt) latest = { run, id, updatedAt };
+          continue;
+        }
+        if (run.sessionId !== sessionId || !runIsUnresolved(run)) continue;
+        if (latest === undefined || run.updatedAt > latest.updatedAt) latest = { run, id, updatedAt: run.updatedAt };
       } catch { /* corrupt run requires explicit recovery */ }
     }
-    return latest;
+    return latest === undefined ? undefined : { run: latest.run, id: latest.id };
   };
   const activeRunIsOpen = (): boolean => runIsUnresolved(activeRun);
   const autoNativeRouted = (): boolean => selection.kind === 'auto' && currentRequest !== undefined && autoNativeRequest === currentRequest.id && !activeRunIsOpen();
@@ -559,8 +571,14 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     if (activeRun === undefined) {
       const candidate = latestUnresolvedRun();
       if (candidate !== undefined) {
-        activeRun = candidate;
-        stagePrompt = stagePromptOf(candidate);
+        const legacy = legacyRunProblem(candidate.run);
+        if (legacy !== undefined) {
+          notify(ctx, `legacy workflow run blocked run=${candidate.id} reason=${legacy}; explicit restart required`, 'error');
+          try { await engine.recover(candidate.id); } catch { /* legacy state stays non-resumable */ }
+        } else {
+          activeRun = candidate.run;
+          stagePrompt = stagePromptOf(candidate.run);
+        }
       }
     }
     ctx.ui?.setStatus?.('workflow', statusLine(ctx));
@@ -961,6 +979,18 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           const runId = requested ?? engine.latestRunId(sessionId, true) ?? (activeRun === undefined ? undefined : activeRun.id);
           if (runId === undefined) throw new Error('no run to recover');
           const recovered = await engine.recover(runId, { repairTail: true });
+          const legacyRecovered = legacyRunProblem(recovered.run);
+          if (legacyRecovered !== undefined) {
+            activeRun = undefined;
+            stagePrompt = undefined;
+            await syncToolVisibility();
+            if (recovered.action === 'completed' || recovered.action === 'cancelled') {
+              notify(ctx, `recovered run=${runId} action=${recovered.action} status=${recovered.run.status}; legacy terminal record preserved`);
+            } else {
+              notify(ctx, `recovered run=${runId} action=blocked reason=${legacyRecovered}; explicit restart required`, 'error');
+            }
+            return;
+          }
           activeRun = recovered.run;
           let finalResult = recovered;
           if (command === 'resume' && (activeRun.status === 'running' || activeRun.status === 'repairing')) {

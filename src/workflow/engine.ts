@@ -198,6 +198,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+export function legacyRunProblem(value: unknown): string | undefined {
+  if (!isRecord(value)) return 'LEGACY_RUN_EXPLICIT_RESTART_REQUIRED:state_missing';
+  if (typeof value.id !== 'string' || typeof value.workflowId !== 'string') return 'LEGACY_RUN_EXPLICIT_RESTART_REQUIRED:identity_missing';
+  if (value.version !== 3) return 'LEGACY_RUN_EXPLICIT_RESTART_REQUIRED:version_unsupported';
+  if (!Array.isArray(value.stages) || value.stages.length === 0) return 'LEGACY_RUN_EXPLICIT_RESTART_REQUIRED:stages_missing';
+  if (!isRecord(value.cursor) || typeof value.cursor.stageId !== 'string' || typeof value.cursor.step !== 'string') return 'LEGACY_RUN_EXPLICIT_RESTART_REQUIRED:cursor_missing';
+  if (!Array.isArray(value.artifacts) || !Array.isArray(value.checkRecords) || !Array.isArray(value.reviews) || !Array.isArray(value.approvals) || !Array.isArray(value.taskBindings)) return 'LEGACY_RUN_EXPLICIT_RESTART_REQUIRED:ledger_missing';
+  if (!isRecord(value.checks) || !isRecord(value.base)) return 'LEGACY_RUN_EXPLICIT_RESTART_REQUIRED:baseline_missing';
+  return undefined;
+}
+
 const RISK_ORDER: readonly Risk[] = ['simple', 'standard', 'complex'];
 
 function riskRank(risk: Risk): number {
@@ -1307,6 +1318,17 @@ export class WorkflowEngine {
     }
     const run = restored.state as ManagedRun | undefined;
     if (run === undefined) throw new Error('RUN_STATE_MISSING');
+    const legacyProblem = legacyRunProblem(run);
+    if (legacyProblem !== undefined) {
+      if (!isRecord(run) || typeof run.id !== 'string') {
+        return { run: run as ManagedRun, action: 'blocked', reason: legacyProblem };
+      }
+      const legacyRun = run as unknown as ManagedRun;
+      if (legacyRun.status === 'completed' || legacyRun.status === 'cancelled') {
+        return { run: legacyRun, action: legacyRun.status === 'completed' ? 'completed' : 'cancelled', ...(legacyRun.cancelReason === undefined ? {} : { reason: legacyRun.cancelReason }) };
+      }
+      return this.block(legacyRun, legacyProblem);
+    }
     const leaseError = await this.reconcilePendingLease(run);
     if (leaseError !== undefined) {
       if (run.status === 'cancelled' || run.status === 'completed') return { run, action: run.status === 'completed' ? 'completed' : 'cancelled', reason: leaseError };

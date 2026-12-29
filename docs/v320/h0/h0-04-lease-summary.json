@@ -1,0 +1,63 @@
+{
+  "events": [
+    {
+      "ms": 46,
+      "event": "gate_hold",
+      "ok": true,
+      "leaseId": "28cb2a56-b895-45ce-b9d3-9735da62eb32"
+    },
+    {
+      "ms": 50,
+      "event": "tool_execution_start",
+      "toolName": "bash",
+      "toolCallId": "tool:1798513999747:ld3uryiph9l",
+      "args": {
+        "command": "printf V320_LEASE_BLOCKED"
+      }
+    },
+    {
+      "ms": 50,
+      "event": "tool_call",
+      "toolName": "bash",
+      "toolCallId": "tool:1798513999747:ld3uryiph9l",
+      "input": {
+        "command": "printf V320_LEASE_BLOCKED"
+      }
+    },
+    {
+      "ms": 51,
+      "event": "tool_result",
+      "toolName": "bash",
+      "toolCallId": "tool:1798513999747:ld3uryiph9l",
+      "isError": true,
+      "input": {
+        "command": "printf V320_LEASE_BLOCKED"
+      },
+      "contentText": "Blocked: managed quiescence lease is active; retry after it is released."
+    },
+    {
+      "ms": 51,
+      "event": "tool_execution_end",
+      "toolName": "bash",
+      "toolCallId": "tool:1798513999747:ld3uryiph9l",
+      "isError": true
+    },
+    {
+      "ms": 105,
+      "event": "gate_release",
+      "ok": true,
+      "reply": {
+        "v": 1,
+        "id": "v320-gate-release-1798513999837-uk93",
+        "ok": true,
+        "result": {
+          "released": true
+        }
+      }
+    }
+  ],
+  "notifications": [
+    "V320_GATE_HELD",
+    "V320_GATE_RELEASED"
+  ]
+}

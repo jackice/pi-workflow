@@ -1,0 +1,171 @@
+{
+  "piUiVersion": "0.11.8",
+  "piUiExports": [
+    "ApprovalView",
+    "AskResultView",
+    "AskView",
+    "BORDERS",
+    "BashView",
+    "CodeBlock",
+    "CodeFrame",
+    "DEBUG_VIEW_API_VERSION",
+    "DebugView",
+    "EditView",
+    "InlineGauge",
+    "Inset",
+    "LspView",
+    "MarkdownView",
+    "OutputBlock",
+    "Panel",
+    "RENDER_WIDTH_CAP",
+    "ReadView",
+    "ScrollViewport",
+    "SegmentBar",
+    "SplitPane",
+    "StatusLine",
+    "TONE_TO_TOKEN",
+    "TodoView",
+    "ToolCard",
+    "TreeList",
+    "WriteView",
+    "adaptHashlineDetails",
+    "clampOffset",
+    "displayWidth",
+    "fitLine",
+    "fromPiTheme",
+    "joinSides",
+    "layoutSegmentBar",
+    "layoutViewport",
+    "middleTruncate",
+    "normalizeWidth",
+    "pad",
+    "pageOffset",
+    "plainTheme",
+    "renderChildLines",
+    "renderMarkdown",
+    "renderSeparator",
+    "resolveHorizontalGeometry",
+    "rule",
+    "sanitizeLine",
+    "sanitizeText",
+    "separatorText",
+    "truncate",
+    "wrap"
+  ],
+  "requiredPrimitives": {
+    "StatusLine": "function",
+    "Panel": "function",
+    "TreeList": "function",
+    "SegmentBar": "function",
+    "SplitPane": "function",
+    "ScrollViewport": "function",
+    "MarkdownView": "function",
+    "ApprovalView": "function",
+    "fromPiTheme": "function",
+    "displayWidth": "function",
+    "truncate": "function",
+    "pad": "function"
+  },
+  "piApi": {
+    "setWidget": true,
+    "custom": true,
+    "overlay": true,
+    "overlayOptions": true,
+    "registerShortcut": true,
+    "onTerminalInput": true
+  },
+  "tui": {
+    "available": true,
+    "widgetVisible": true,
+    "overlayVisible": true,
+    "widgetPaneTail": "\n ▀▀█  v1.9.1\n █▀ █ escape interrupt · ctrl+c/ctrl+d clear/exit · / commands · ! bash · ctrl+o more\n Press ctrl+o to show full startup help and loaded resources.\n\n Pi can explain its own features and look up its docs. Ask it how to use or extend Pi.\n\n[Extensions]\n  v320-h0-driver.mjs, v320-tui-driver.mjs\n\n\n V320_WIDGET_SHOWN\n\n V320_WIDGET_LINE_1\n V320_WIDGET_LINE_2\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-07-tui-JWV6vB/project (develop)\n0.0%/128k (auto)                                                                                                      h0\n\n\n\n\n\n\n\n\n\n\n",
+    "overlayPaneTail": "\n ▀▀█  v1.9.1\n █▀ █ escape interrupt · ctrl+c/ctrl+d clear/exit · / commands · ! bash · ctrl+o more\n Press ctrl+o to show full startup help and loaded resources.\n\n Pi can explain its own features and look up its docs. Ask it how to use or extend Pi.\n\n[Extensions]\n  v320-h0-driver.mjs, v320-tui-driver.mjs\n\n\n V320_WIDGET_SHOWN\n\n V320_WIDGET_LINE_1                     V320_OVERLAY_TOP\n V320_WIDGET_LINE_2                     V320_OVERLAY_ROW\n────────────────────────────────────────V320_OVERLAY_BOTTOM                     ────────────────────────────────────────\n                                        press q to close\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-07-tui-JWV6vB/project (develop)\n0.0%/128k (auto)                                                                                                      h0\n\n\n\n\n\n\n\n\n\n\n",
+    "afterCloseTail": "\n ▀▀█  v1.9.1\n █▀ █ escape interrupt · ctrl+c/ctrl+d clear/exit · / commands · ! bash · ctrl+o more\n Press ctrl+o to show full startup help and loaded resources.\n\n Pi can explain its own features and look up its docs. Ask it how to use or extend Pi.\n\n[Extensions]\n  v320-h0-driver.mjs, v320-tui-driver.mjs\n\n\n V320_WIDGET_SHOWN\n\n V320_WIDGET_LINE_1\n V320_WIDGET_LINE_2\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-07-tui-JWV6vB/project (develop)\n0.0%/128k (auto)                                                                                                      h0\n\n\n\n\n\n\n\n\n\n\n",
+    "logEvents": [
+      "extension_load",
+      "faux_registered",
+      "tool_registered",
+      "session_start",
+      "resources_discover"
+    ]
+  },
+  "activeTui": {
+    "available": true,
+    "widgetWhileActive": true,
+    "overlayWhileActive": true,
+    "activeBefore": {
+      "exists": true,
+      "runs": [
+        {
+          "id": "ee6be2f3-4530-457d-99de-48a3a86be4de",
+          "workflowId": "writing",
+          "target": "response",
+          "status": "ready",
+          "cursor": {
+            "stageId": "research",
+            "step": "enter",
+            "round": 0,
+            "taskIndex": 0
+          },
+          "goal": "research and write an article"
+        }
+      ]
+    },
+    "activeAfter": {
+      "exists": true,
+      "runs": [
+        {
+          "id": "ee6be2f3-4530-457d-99de-48a3a86be4de",
+          "workflowId": "writing",
+          "target": "response",
+          "status": "ready",
+          "cursor": {
+            "stageId": "research",
+            "step": "enter",
+            "round": 0,
+            "taskIndex": 0
+          },
+          "goal": "research and write an article"
+        }
+      ]
+    },
+    "widgetPaneTail": "\n ▀▀█  v1.9.1\n █▀ █ escape interrupt · ctrl+c/ctrl+d clear/exit · / commands · ! bash · ctrl+o more\n Press ctrl+o to show full startup help and loaded resources.\n\n Pi can explain its own features and look up its docs. Ask it how to use or extend Pi.\n\n[Extensions]\n  bundle, v320-h0-driver.mjs, v320-tui-driver.mjs\n\n\n next request will use writing (single-use)\n\n\n research and write an article\n\n\n TUI_WORKFLOW_RESPONSE\n\n V320_WIDGET_SHOWN\n\n V320_WIDGET_LINE_1\n V320_WIDGET_LINE_2\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-07-active-5METBL/project (develop)\n↓6 W1.7k CH0.0% 1.3%/128k (auto)                                                                                      h0\nWorkflow writing (ready) risk=simple selection=native plan=default | goal=research and write an article | stage=resea...\n\n",
+    "overlayPaneTail": "\n ▀▀█  v1.9.1\n █▀ █ escape interrupt · ctrl+c/ctrl+d clear/exit · / commands · ! bash · ctrl+o more\n Press ctrl+o to show full startup help and loaded resources.\n\n Pi can explain its own features and look up its docs. Ask it how to use or extend Pi.\n\n[Extensions]\n  bundle, v320-h0-driver.mjs, v320-tui-driver.mjs\n\n\n next request will use writing (single-use)\n\n                                        V320_OVERLAY_TOP\n research and write an article          V320_OVERLAY_ROW\n                                        V320_OVERLAY_BOTTOM\n                                        press q to close\n TUI_WORKFLOW_RESPONSE\n\n V320_WIDGET_SHOWN\n\n V320_WIDGET_LINE_1\n V320_WIDGET_LINE_2\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-07-active-5METBL/project (develop)\n↓6 W1.7k CH0.0% 1.3%/128k (auto)                                                                                      h0\nWorkflow writing (ready) risk=simple selection=native plan=default | goal=research and write an article | stage=resea...\n\n",
+    "afterCloseTail": "commands · ! bash · ctrl+o more\n Press ctrl+o to show full startup help and loaded resources.\n\n Pi can explain its own features and look up its docs. Ask it how to use or extend Pi.\n\n[Extensions]\n  bundle, v320-h0-driver.mjs, v320-tui-driver.mjs\n\n\n next request will use writing (single-use)\n\n\n research and write an article\n\n\n TUI_WORKFLOW_RESPONSE\n\n V320_WIDGET_SHOWN\n\n V320_WIDGET_LINE_1\n V320_WIDGET_LINE_2\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-07-active-5METBL/project (develop)\n↓6 W1.7k CH0.0% 1.3%/128k (auto)                                                                                      h0\nWorkflow writing (ready) risk=simple selection=native plan=default | goal=research and write an article | stage=resea...\n\n",
+    "projectionEvents": [
+      {
+        "ms": 769,
+        "event": "projection_v2",
+        "keys": [
+          "version",
+          "sessionId",
+          "runId",
+          "workflowId",
+          "selection",
+          "executionConstraint",
+          "definitionSource",
+          "goal",
+          "tasks",
+          "generation",
+          "revision",
+          "risk",
+          "strategy",
+          "status",
+          "stageId",
+          "step",
+          "taskIndex",
+          "round"
+        ],
+        "workflowId": "writing",
+        "status": "ready",
+        "stageId": "research",
+        "selection": "native",
+        "revision": 2,
+        "tasks": {
+          "completed": 0,
+          "current": 0
+        }
+      }
+    ]
+  }
+}

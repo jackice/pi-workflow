@@ -1,0 +1,1405 @@
+{
+  "name": "h0-04-gate-lease",
+  "ok": true,
+  "env": {
+    "root": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-04-gate-lease-sv8GrH",
+    "agentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-04-gate-lease-sv8GrH/agent",
+    "project": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-04-gate-lease-sv8GrH/project"
+  },
+  "outputs": {
+    "prompt_0": {
+      "id": "h0-1798513999776-fzebhtle9yk",
+      "type": "response",
+      "command": "prompt",
+      "success": true,
+      "data": {
+        "disposition": "handled"
+      }
+    },
+    "prompt_1": {
+      "id": "h0-1798513999785-cwr0qh3dc9w",
+      "type": "response",
+      "command": "prompt",
+      "success": true,
+      "data": {
+        "disposition": "started"
+      }
+    },
+    "prompt_2": {
+      "id": "h0-1798513999837-o1nknhwxwxs",
+      "type": "response",
+      "command": "prompt",
+      "success": true,
+      "data": {
+        "disposition": "handled"
+      }
+    }
+  },
+  "responses": [
+    {
+      "id": "h0-1798513999626-teqvzciu1pq",
+      "type": "response",
+      "command": "get_state",
+      "success": true,
+      "data": {
+        "model": {
+          "id": "h0",
+          "name": "H0",
+          "reasoning": false,
+          "contextWindow": 128000,
+          "maxTokens": 8192,
+          "api": "faux",
+          "provider": "v320-faux",
+          "baseUrl": "http://127.0.0.1:1"
+        },
+        "thinkingLevel": "off",
+        "isStreaming": false,
+        "isCompacting": false,
+        "steeringMode": "one-at-a-time",
+        "followUpMode": "one-at-a-time",
+        "sessionFile": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-04-gate-lease-sv8GrH/sessions/2026-12-29T03-13-19-724Z_01a2bfc9-bf6b-7680-a4fe-418c802f41b1.jsonl",
+        "sessionId": "01a2bfc9-bf6b-7680-a4fe-418c802f41b1",
+        "autoCompactionEnabled": true,
+        "messageCount": 0,
+        "pendingMessageCount": 0
+      }
+    },
+    {
+      "type": "extension_ui_request",
+      "id": "a6a0aaf9-835e-4fe4-a7a0-daf1b5dbd33e",
+      "method": "notify",
+      "message": "V320_GATE_HELD",
+      "notifyType": "info"
+    },
+    {
+      "id": "h0-1798513999776-fzebhtle9yk",
+      "type": "response",
+      "command": "prompt",
+      "success": true,
+      "data": {
+        "disposition": "handled"
+      }
+    },
+    {
+      "id": "h0-1798513999785-cwr0qh3dc9w",
+      "type": "response",
+      "command": "prompt",
+      "success": true,
+      "data": {
+        "disposition": "started"
+      }
+    },
+    {
+      "type": "agent_start"
+    },
+    {
+      "type": "turn_start"
+    },
+    {
+      "type": "message_start",
+      "message": {
+        "role": "system",
+        "content": "",
+        "sections": {
+          "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+          "tools": "<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>",
+          "rules": "<rules>\n- Use bash for file operations like ls, rg, find\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+          "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+          "model": "<model>\nYou are powered by the model H0 (id: h0, provider: v320-faux).\n</model>",
+          "cwd": "<cwd>\n/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-04-gate-lease-sv8GrH/project\n</cwd>"
+        },
+        "timestamp": 1798513999786,
+        "toolsAdded": [
+          {
+            "name": "read",
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to read (relative or absolute)"
+                },
+                "offset": {
+                  "type": "number",
+                  "description": "Line number to start reading from (1-indexed)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of lines to read"
+                }
+              }
+            },
+            "constrainedSampling": {
+              "type": "json_schema",
+              "strict": "prefer"
+            }
+          },
+          {
+            "name": "bash",
+            "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "command"
+              ],
+              "properties": {
+                "command": {
+                  "type": "string",
+                  "description": "Shell command to execute"
+                },
+                "timeout": {
+                  "type": "number",
+                  "description": "Timeout in seconds (optional, no default timeout)"
+                }
+              }
+            },
+            "constrainedSampling": {
+              "type": "json_schema",
+              "strict": "prefer"
+            }
+          },
+          {
+            "name": "edit",
+            "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path",
+                "edits"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to edit (relative or absolute)"
+                },
+                "edits": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "oldText",
+                      "newText"
+                    ],
+                    "properties": {
+                      "oldText": {
+                        "type": "string",
+                        "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+                      },
+                      "newText": {
+                        "type": "string",
+                        "description": "Replacement text for this targeted edit."
+                      }
+                    }
+                  },
+                  "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+                }
+              }
+            },
+            "constrainedSampling": {
+              "type": "json_schema",
+              "strict": "prefer"
+            }
+          },
+          {
+            "name": "write",
+            "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path",
+                "content"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to write (relative or absolute)"
+                },
+                "content": {
+                  "type": "string",
+                  "description": "Content to write to the file"
+                }
+              }
+            },
+            "constrainedSampling": {
+              "type": "json_schema",
+              "strict": "prefer"
+            }
+          },
+          {
+            "name": "probe_unknown_tool",
+            "description": "H0 probe extension tool used to verify unknown-tool handling.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "message_end",
+      "message": {
+        "role": "system",
+        "content": "",
+        "sections": {
+          "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+          "tools": "<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>",
+          "rules": "<rules>\n- Use bash for file operations like ls, rg, find\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+          "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+          "model": "<model>\nYou are powered by the model H0 (id: h0, provider: v320-faux).\n</model>",
+          "cwd": "<cwd>\n/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-04-gate-lease-sv8GrH/project\n</cwd>"
+        },
+        "timestamp": 1798513999786,
+        "toolsAdded": [
+          {
+            "name": "read",
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to read (relative or absolute)"
+                },
+                "offset": {
+                  "type": "number",
+                  "description": "Line number to start reading from (1-indexed)"
+                },
+                "limit": {
+                  "type": "number",
+                  "description": "Maximum number of lines to read"
+                }
+              }
+            },
+            "constrainedSampling": {
+              "type": "json_schema",
+              "strict": "prefer"
+            }
+          },
+          {
+            "name": "bash",
+            "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "command"
+              ],
+              "properties": {
+                "command": {
+                  "type": "string",
+                  "description": "Shell command to execute"
+                },
+                "timeout": {
+                  "type": "number",
+                  "description": "Timeout in seconds (optional, no default timeout)"
+                }
+              }
+            },
+            "constrainedSampling": {
+              "type": "json_schema",
+              "strict": "prefer"
+            }
+          },
+          {
+            "name": "edit",
+            "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path",
+                "edits"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to edit (relative or absolute)"
+                },
+                "edits": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "oldText",
+                      "newText"
+                    ],
+                    "properties": {
+                      "oldText": {
+                        "type": "string",
+                        "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+                      },
+                      "newText": {
+                        "type": "string",
+                        "description": "Replacement text for this targeted edit."
+                      }
+                    }
+                  },
+                  "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+                }
+              }
+            },
+            "constrainedSampling": {
+              "type": "json_schema",
+              "strict": "prefer"
+            }
+          },
+          {
+            "name": "write",
+            "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+            "parameters": {
+              "type": "object",
+              "required": [
+                "path",
+                "content"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Path to the file to write (relative or absolute)"
+                },
+                "content": {
+                  "type": "string",
+                  "description": "Content to write to the file"
+                }
+              }
+            },
+            "constrainedSampling": {
+              "type": "json_schema",
+              "strict": "prefer"
+            }
+          },
+          {
+            "name": "probe_unknown_tool",
+            "description": "H0 probe extension tool used to verify unknown-tool handling.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "message_start",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "H0 lease contention probe"
+          }
+        ],
+        "timestamp": 1798513999785
+      }
+    },
+    {
+      "type": "message_end",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "H0 lease contention probe"
+          }
+        ],
+        "timestamp": 1798513999785
+      }
+    },
+    {
+      "type": "message_start",
+      "message": {
+        "role": "assistant",
+        "content": [],
+        "api": "faux",
+        "provider": "v320-faux",
+        "model": "h0",
+        "usage": {
+          "input": 0,
+          "output": 11,
+          "cacheRead": 0,
+          "cacheWrite": 1431,
+          "totalTokens": 1442,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "stopReason": "pending",
+        "timestamp": 1798513999747
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 11,
+        "cacheRead": 0,
+        "cacheWrite": 1431,
+        "totalTokens": 1442,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "toolcall_start",
+        "contentIndex": 0,
+        "id": "tool:1798513999747:ld3uryiph9l",
+        "toolName": "bash"
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 11,
+        "cacheRead": 0,
+        "cacheWrite": 1431,
+        "totalTokens": 1442,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "toolcall_delta",
+        "contentIndex": 0,
+        "delta": "{\"command\":\"prin"
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 11,
+        "cacheRead": 0,
+        "cacheWrite": 1431,
+        "totalTokens": 1442,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "toolcall_delta",
+        "contentIndex": 0,
+        "delta": "tf V320_LEASE_BL"
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 11,
+        "cacheRead": 0,
+        "cacheWrite": 1431,
+        "totalTokens": 1442,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "toolcall_delta",
+        "contentIndex": 0,
+        "delta": "OCKED\"}"
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 11,
+        "cacheRead": 0,
+        "cacheWrite": 1431,
+        "totalTokens": 1442,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "toolcall_end",
+        "contentIndex": 0,
+        "toolCall": {
+          "type": "toolCall",
+          "id": "tool:1798513999747:ld3uryiph9l",
+          "name": "bash",
+          "arguments": {
+            "command": "printf V320_LEASE_BLOCKED"
+          }
+        }
+      }
+    },
+    {
+      "type": "message_end",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "toolCall",
+            "id": "tool:1798513999747:ld3uryiph9l",
+            "name": "bash",
+            "arguments": {
+              "command": "printf V320_LEASE_BLOCKED"
+            }
+          }
+        ],
+        "api": "faux",
+        "provider": "v320-faux",
+        "model": "h0",
+        "usage": {
+          "input": 0,
+          "output": 11,
+          "cacheRead": 0,
+          "cacheWrite": 1431,
+          "totalTokens": 1442,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "stopReason": "toolUse",
+        "timestamp": 1798513999747,
+        "thinkingLevel": "off"
+      }
+    },
+    {
+      "type": "tool_execution_start",
+      "toolCallId": "tool:1798513999747:ld3uryiph9l",
+      "toolName": "bash",
+      "args": {
+        "command": "printf V320_LEASE_BLOCKED"
+      }
+    },
+    {
+      "type": "tool_execution_end",
+      "toolCallId": "tool:1798513999747:ld3uryiph9l",
+      "toolName": "bash",
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Blocked: managed quiescence lease is active; retry after it is released."
+          }
+        ],
+        "isError": true
+      },
+      "isError": true,
+      "durationMs": 0
+    },
+    {
+      "type": "message_start",
+      "message": {
+        "role": "toolResult",
+        "toolCallId": "tool:1798513999747:ld3uryiph9l",
+        "toolName": "bash",
+        "content": [
+          {
+            "type": "text",
+            "text": "Blocked: managed quiescence lease is active; retry after it is released."
+          }
+        ],
+        "isError": true,
+        "durationMs": 0,
+        "timestamp": 1798513999790
+      }
+    },
+    {
+      "type": "message_end",
+      "message": {
+        "role": "toolResult",
+        "toolCallId": "tool:1798513999747:ld3uryiph9l",
+        "toolName": "bash",
+        "content": [
+          {
+            "type": "text",
+            "text": "Blocked: managed quiescence lease is active; retry after it is released."
+          }
+        ],
+        "isError": true,
+        "durationMs": 0,
+        "timestamp": 1798513999790
+      }
+    },
+    {
+      "type": "turn_end",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "toolCall",
+            "id": "tool:1798513999747:ld3uryiph9l",
+            "name": "bash",
+            "arguments": {
+              "command": "printf V320_LEASE_BLOCKED"
+            }
+          }
+        ],
+        "api": "faux",
+        "provider": "v320-faux",
+        "model": "h0",
+        "usage": {
+          "input": 0,
+          "output": 11,
+          "cacheRead": 0,
+          "cacheWrite": 1431,
+          "totalTokens": 1442,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "stopReason": "toolUse",
+        "timestamp": 1798513999747,
+        "thinkingLevel": "off"
+      },
+      "toolResults": [
+        {
+          "role": "toolResult",
+          "toolCallId": "tool:1798513999747:ld3uryiph9l",
+          "toolName": "bash",
+          "content": [
+            {
+              "type": "text",
+              "text": "Blocked: managed quiescence lease is active; retry after it is released."
+            }
+          ],
+          "isError": true,
+          "durationMs": 0,
+          "timestamp": 1798513999790
+        }
+      ]
+    },
+    {
+      "type": "turn_start"
+    },
+    {
+      "type": "message_start",
+      "message": {
+        "role": "assistant",
+        "content": [],
+        "api": "faux",
+        "provider": "v320-faux",
+        "model": "h0",
+        "usage": {
+          "input": 0,
+          "output": 4,
+          "cacheRead": 1431,
+          "cacheWrite": 37,
+          "totalTokens": 1472,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "stopReason": "pending",
+        "timestamp": 1798513999747
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 4,
+        "cacheRead": 1431,
+        "cacheWrite": 37,
+        "totalTokens": 1472,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "text_start",
+        "contentIndex": 0
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 4,
+        "cacheRead": 1431,
+        "cacheWrite": 37,
+        "totalTokens": 1472,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "text_delta",
+        "contentIndex": 0,
+        "delta": "V320_LEASE_D"
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 4,
+        "cacheRead": 1431,
+        "cacheWrite": 37,
+        "totalTokens": 1472,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "text_delta",
+        "contentIndex": 0,
+        "delta": "ONE"
+      }
+    },
+    {
+      "type": "message_update",
+      "usage": {
+        "input": 0,
+        "output": 4,
+        "cacheRead": 1431,
+        "cacheWrite": 37,
+        "totalTokens": 1472,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "assistantMessageEvent": {
+        "type": "text_end",
+        "contentIndex": 0,
+        "content": "V320_LEASE_DONE"
+      }
+    },
+    {
+      "type": "message_end",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "V320_LEASE_DONE"
+          }
+        ],
+        "api": "faux",
+        "provider": "v320-faux",
+        "model": "h0",
+        "usage": {
+          "input": 0,
+          "output": 4,
+          "cacheRead": 1431,
+          "cacheWrite": 37,
+          "totalTokens": 1472,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "stopReason": "stop",
+        "timestamp": 1798513999747,
+        "thinkingLevel": "off"
+      }
+    },
+    {
+      "type": "turn_end",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "V320_LEASE_DONE"
+          }
+        ],
+        "api": "faux",
+        "provider": "v320-faux",
+        "model": "h0",
+        "usage": {
+          "input": 0,
+          "output": 4,
+          "cacheRead": 1431,
+          "cacheWrite": 37,
+          "totalTokens": 1472,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "stopReason": "stop",
+        "timestamp": 1798513999747,
+        "thinkingLevel": "off"
+      },
+      "toolResults": []
+    },
+    {
+      "type": "agent_end",
+      "messages": [
+        {
+          "role": "system",
+          "content": "",
+          "sections": {
+            "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+            "tools": "<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>",
+            "rules": "<rules>\n- Use bash for file operations like ls, rg, find\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+            "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/README.md\n- Additional docs: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/docs\n- Examples: /Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+            "model": "<model>\nYou are powered by the model H0 (id: h0, provider: v320-faux).\n</model>",
+            "cwd": "<cwd>\n/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-04-gate-lease-sv8GrH/project\n</cwd>"
+          },
+          "timestamp": 1798513999786,
+          "toolsAdded": [
+            {
+              "name": "read",
+              "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+              "parameters": {
+                "type": "object",
+                "required": [
+                  "path"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Path to the file to read (relative or absolute)"
+                  },
+                  "offset": {
+                    "type": "number",
+                    "description": "Line number to start reading from (1-indexed)"
+                  },
+                  "limit": {
+                    "type": "number",
+                    "description": "Maximum number of lines to read"
+                  }
+                }
+              },
+              "constrainedSampling": {
+                "type": "json_schema",
+                "strict": "prefer"
+              }
+            },
+            {
+              "name": "bash",
+              "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+              "parameters": {
+                "type": "object",
+                "required": [
+                  "command"
+                ],
+                "properties": {
+                  "command": {
+                    "type": "string",
+                    "description": "Shell command to execute"
+                  },
+                  "timeout": {
+                    "type": "number",
+                    "description": "Timeout in seconds (optional, no default timeout)"
+                  }
+                }
+              },
+              "constrainedSampling": {
+                "type": "json_schema",
+                "strict": "prefer"
+              }
+            },
+            {
+              "name": "edit",
+              "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+              "parameters": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "edits"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Path to the file to edit (relative or absolute)"
+                  },
+                  "edits": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "oldText",
+                        "newText"
+                      ],
+                      "properties": {
+                        "oldText": {
+                          "type": "string",
+                          "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call."
+                        },
+                        "newText": {
+                          "type": "string",
+                          "description": "Replacement text for this targeted edit."
+                        }
+                      }
+                    },
+                    "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead."
+                  }
+                }
+              },
+              "constrainedSampling": {
+                "type": "json_schema",
+                "strict": "prefer"
+              }
+            },
+            {
+              "name": "write",
+              "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+              "parameters": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "content"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Path to the file to write (relative or absolute)"
+                  },
+                  "content": {
+                    "type": "string",
+                    "description": "Content to write to the file"
+                  }
+                }
+              },
+              "constrainedSampling": {
+                "type": "json_schema",
+                "strict": "prefer"
+              }
+            },
+            {
+              "name": "probe_unknown_tool",
+              "description": "H0 probe extension tool used to verify unknown-tool handling.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "H0 lease contention probe"
+            }
+          ],
+          "timestamp": 1798513999785
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "toolCall",
+              "id": "tool:1798513999747:ld3uryiph9l",
+              "name": "bash",
+              "arguments": {
+                "command": "printf V320_LEASE_BLOCKED"
+              }
+            }
+          ],
+          "api": "faux",
+          "provider": "v320-faux",
+          "model": "h0",
+          "usage": {
+            "input": 0,
+            "output": 11,
+            "cacheRead": 0,
+            "cacheWrite": 1431,
+            "totalTokens": 1442,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0
+            }
+          },
+          "stopReason": "toolUse",
+          "timestamp": 1798513999747,
+          "thinkingLevel": "off"
+        },
+        {
+          "role": "toolResult",
+          "toolCallId": "tool:1798513999747:ld3uryiph9l",
+          "toolName": "bash",
+          "content": [
+            {
+              "type": "text",
+              "text": "Blocked: managed quiescence lease is active; retry after it is released."
+            }
+          ],
+          "isError": true,
+          "durationMs": 0,
+          "timestamp": 1798513999790
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "V320_LEASE_DONE"
+            }
+          ],
+          "api": "faux",
+          "provider": "v320-faux",
+          "model": "h0",
+          "usage": {
+            "input": 0,
+            "output": 4,
+            "cacheRead": 1431,
+            "cacheWrite": 37,
+            "totalTokens": 1472,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0
+            }
+          },
+          "stopReason": "stop",
+          "timestamp": 1798513999747,
+          "thinkingLevel": "off"
+        }
+      ],
+      "willRetry": false
+    },
+    {
+      "type": "agent_settled",
+      "aborted": false
+    },
+    {
+      "type": "extension_ui_request",
+      "id": "e53ec8dd-14db-4ba0-af01-515e22056ea0",
+      "method": "notify",
+      "message": "V320_GATE_RELEASED",
+      "notifyType": "info"
+    },
+    {
+      "id": "h0-1798513999837-o1nknhwxwxs",
+      "type": "response",
+      "command": "prompt",
+      "success": true,
+      "data": {
+        "disposition": "handled"
+      }
+    }
+  ],
+  "notifications": [
+    "V320_GATE_HELD",
+    "V320_GATE_RELEASED"
+  ],
+  "events": [
+    {
+      "ms": 0,
+      "event": "extension_load",
+      "pid": 12764
+    },
+    {
+      "ms": 8,
+      "event": "faux_registered",
+      "steps": 2
+    },
+    {
+      "ms": 9,
+      "event": "tool_registered",
+      "name": "probe_unknown_tool"
+    },
+    {
+      "ms": 35,
+      "event": "session_start",
+      "reason": "startup",
+      "sessionId": "01a2bfc9-bf6b-7680-a4fe-418c802f41b1",
+      "leaf": "7cf48af6",
+      "mode": "rpc",
+      "cwd": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-04-gate-lease-sv8GrH/project",
+      "hasUI": true
+    },
+    {
+      "ms": 36,
+      "event": "resources_discover",
+      "keys": [
+        "type",
+        "cwd",
+        "reason"
+      ]
+    },
+    {
+      "ms": 46,
+      "event": "gate_hold",
+      "ok": true,
+      "leaseId": "28cb2a56-b895-45ce-b9d3-9735da62eb32"
+    },
+    {
+      "ms": 46,
+      "event": "input",
+      "source": "rpc",
+      "text": "H0 lease contention probe",
+      "hasRequestId": false,
+      "keys": [
+        "type",
+        "text",
+        "images",
+        "source",
+        "streamingBehavior"
+      ],
+      "leaf": "7cf48af6"
+    },
+    {
+      "ms": 46,
+      "event": "before_agent_start",
+      "messageType": "user",
+      "leaf": "7cf48af6",
+      "promptLength": 2477,
+      "containsWorkflow": false,
+      "containsAutoRouting": false,
+      "containsAutoReadOnly": false,
+      "containsWritingPrompt": false,
+      "promptTail": "s.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<model>\nYou are powered by the model H0 (id: h0, provider: v320-faux).\n</model>\n\n<cwd>\n/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-04-gate-lease-sv8GrH/project\n</cwd>"
+    },
+    {
+      "ms": 47,
+      "event": "agent_start"
+    },
+    {
+      "ms": 47,
+      "event": "turn_start"
+    },
+    {
+      "ms": 47,
+      "event": "message_end",
+      "message": {
+        "role": "system"
+      }
+    },
+    {
+      "ms": 47,
+      "event": "message_end",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "H0 lease contention probe"
+          }
+        ]
+      }
+    },
+    {
+      "ms": 49,
+      "event": "message_end",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "toolCall",
+            "id": "tool:1798513999747:ld3uryiph9l",
+            "name": "bash",
+            "arguments": {
+              "command": "printf V320_LEASE_BLOCKED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ms": 50,
+      "event": "tool_execution_start",
+      "toolName": "bash",
+      "toolCallId": "tool:1798513999747:ld3uryiph9l",
+      "args": {
+        "command": "printf V320_LEASE_BLOCKED"
+      }
+    },
+    {
+      "ms": 50,
+      "event": "tool_call",
+      "toolName": "bash",
+      "toolCallId": "tool:1798513999747:ld3uryiph9l",
+      "input": {
+        "command": "printf V320_LEASE_BLOCKED"
+      }
+    },
+    {
+      "ms": 51,
+      "event": "tool_result",
+      "toolName": "bash",
+      "toolCallId": "tool:1798513999747:ld3uryiph9l",
+      "isError": true,
+      "input": {
+        "command": "printf V320_LEASE_BLOCKED"
+      },
+      "contentText": "Blocked: managed quiescence lease is active; retry after it is released."
+    },
+    {
+      "ms": 51,
+      "event": "tool_execution_end",
+      "toolName": "bash",
+      "toolCallId": "tool:1798513999747:ld3uryiph9l",
+      "isError": true
+    },
+    {
+      "ms": 51,
+      "event": "message_end",
+      "message": {
+        "role": "toolResult",
+        "toolCallId": "tool:1798513999747:ld3uryiph9l",
+        "toolName": "bash",
+        "isError": true,
+        "content": [
+          {
+            "type": "text",
+            "text": "Blocked: managed quiescence lease is active; retry after it is released."
+          }
+        ]
+      }
+    },
+    {
+      "ms": 51,
+      "event": "turn_end",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "toolCall",
+            "id": "tool:1798513999747:ld3uryiph9l",
+            "name": "bash",
+            "arguments": {
+              "command": "printf V320_LEASE_BLOCKED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ms": 52,
+      "event": "turn_start"
+    },
+    {
+      "ms": 52,
+      "event": "message_end",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "V320_LEASE_DONE"
+          }
+        ]
+      }
+    },
+    {
+      "ms": 52,
+      "event": "turn_end",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "V320_LEASE_DONE"
+          }
+        ]
+      }
+    },
+    {
+      "ms": 52,
+      "event": "agent_end"
+    },
+    {
+      "ms": 53,
+      "event": "agent_settled",
+      "aborted": false
+    },
+    {
+      "ms": 105,
+      "event": "gate_release",
+      "ok": true,
+      "reply": {
+        "v": 1,
+        "id": "v320-gate-release-1798513999837-uk93",
+        "ok": true,
+        "result": {
+          "released": true
+        }
+      }
+    },
+    {
+      "ms": 407,
+      "event": "session_shutdown",
+      "reason": "quit",
+      "keys": [
+        "type",
+        "reason"
+      ]
+    }
+  ],
+  "stderrTail": "",
+  "stdoutTail": "reates parent directories.\",\"parameters\":{\"type\":\"object\",\"required\":[\"path\",\"content\"],\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"Path to the file to write (relative or absolute)\"},\"content\":{\"type\":\"string\",\"description\":\"Content to write to the file\"}}},\"constrainedSampling\":{\"type\":\"json_schema\",\"strict\":\"prefer\"}},{\"name\":\"probe_unknown_tool\",\"description\":\"H0 probe extension tool used to verify unknown-tool handling.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"}},\"additionalProperties\":false}}]},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"H0 lease contention probe\"}],\"timestamp\":1798513999785},{\"role\":\"assistant\",\"content\":[{\"type\":\"toolCall\",\"id\":\"tool:1798513999747:ld3uryiph9l\",\"name\":\"bash\",\"arguments\":{\"command\":\"printf V320_LEASE_BLOCKED\"}}],\"api\":\"faux\",\"provider\":\"v320-faux\",\"model\":\"h0\",\"usage\":{\"input\":0,\"output\":11,\"cacheRead\":0,\"cacheWrite\":1431,\"totalTokens\":1442,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"toolUse\",\"timestamp\":1798513999747,\"thinkingLevel\":\"off\"},{\"role\":\"toolResult\",\"toolCallId\":\"tool:1798513999747:ld3uryiph9l\",\"toolName\":\"bash\",\"content\":[{\"type\":\"text\",\"text\":\"Blocked: managed quiescence lease is active; retry after it is released.\"}],\"isError\":true,\"durationMs\":0,\"timestamp\":1798513999790},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"V320_LEASE_DONE\"}],\"api\":\"faux\",\"provider\":\"v320-faux\",\"model\":\"h0\",\"usage\":{\"input\":0,\"output\":4,\"cacheRead\":1431,\"cacheWrite\":37,\"totalTokens\":1472,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798513999747,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n{\"type\":\"extension_ui_request\",\"id\":\"e53ec8dd-14db-4ba0-af01-515e22056ea0\",\"method\":\"notify\",\"message\":\"V320_GATE_RELEASED\",\"notifyType\":\"info\"}\n{\"id\":\"h0-1798513999837-o1nknhwxwxs\",\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\n"
+}

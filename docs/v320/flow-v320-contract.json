@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "schema": "pi-workflow/flow-v320-contract@1",
+  "nodeStates": [
+    "pending", "running", "awaiting-approval", "awaiting-authorization", "waiting",
+    "passed", "blocked", "failed", "paused", "repairing", "recovering", "finalizing",
+    "completed", "cancelled", "skipped", "invalidated", "unknown"
+  ],
+  "edgeKinds": ["next", "branch", "join"],
+  "gateKinds": ["g0", "approval", "review", "verify", "delivery"],
+  "gateReceiptStatus": ["pending", "valid", "invalid", "unknown"],
+  "flowFields": [
+    "runId", "epoch", "seq", "definitionDigest", "name", "icon", "target", "risk",
+    "goalSummary", "scopeSummary", "runtimeState", "stageIds", "nodes", "edges",
+    "activeIds", "progress", "taskProgress", "startedAt", "endedAt", "currentGate"
+  ],
+  "nodeFields": [
+    "id", "stageId", "kind", "label", "state", "active", "agent", "model", "taskId",
+    "startedAt", "endedAt", "evidenceRefs", "reason", "reused", "children"
+  ],
+  "notes": [
+    "与 TUI 专项 §10 类型逐字段对齐；不得省略必需字段。",
+    "model 只显示实际值；evidenceRefs 仅引用授权 receipt/store；reason 不含 raw 日志/secrets。",
+    "progress 只统计有效顶层 stage；skipped/invalidated 不计通过；0/0 不显示百分比。",
+    "无历史事实时 state 为 unknown，不得按位置推断 passed。"
+  ]
+}

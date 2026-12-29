@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-29T02:44:00Z",
+  "status": "PASS_WITH_FINDING",
+  "references": {
+    "oh-my-pi": { "url": "https://github.com/can1357/oh-my-pi", "head": "83588ff44170f7d425c20e3d09a708fb8ee18a76", "verifiedAt": "2026-12-29" },
+    "codex": { "url": "https://github.com/openai/codex", "head": "cfbdbdcc4a6308425c91e70d30fca332f1bdd530", "verifiedAt": "2026-12-29" },
+    "cursor-plugins": { "url": "https://github.com/cursor/plugins", "head": "572c11662fb2a377c3704d21a73bd0ab1034459f", "verifiedAt": "2026-12-29" },
+    "superpowers": { "url": "https://github.com/obra/superpowers", "head": "522986dabe61efd8bee711a6ffe30df679cf6195", "verifiedAt": "2026-12-29" },
+    "grok-bot": "No public Grok Bot API/SDK or confirmed open-source repository found in public search; web result reports no public API (rerun.build/blog/grok-bot-api, 2026-12-19); must remain unverified and must not be an interface dependency."
+  },
+  "finding": "四个公开参考仓库已按 git ls-remote HEAD 固定提交；Grok Bot 无公开可核实实现/API，列入未验证参考，不作为任何接口依赖。"
+}

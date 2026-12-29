@@ -1,0 +1,44 @@
+{
+  "commandCount": 6,
+  "skillCommands": [
+    {
+      "name": "skill:last30days",
+      "description": "Research what people actually say about any topic in the last 30 days. Pulls posts and engagement from Reddit, X, YouTube, TikTok, Hacker News, Polymarket, GitHub, and the web. Includes a doctor health check to diagnose broken or missing sources."
+    },
+    {
+      "name": "skill:v320-local",
+      "description": "V320 H0 local Bash-backed skill fixture"
+    }
+  ],
+  "hasLocalFixtureSkill": true,
+  "hasLast30daysSkill": true,
+  "last30daysPath": "/Users/jackice/.pi/agent/skills/last30days",
+  "last30daysExists": true,
+  "last30daysScripts": [
+    "__pycache__",
+    "box_chrome_login.py",
+    "briefing.py",
+    "build-skill.sh",
+    "compare.sh",
+    "evaluate_search_quality.py",
+    "last30days.py",
+    "lib",
+    "setup-keychain.sh",
+    "setup-pass.sh",
+    "store.py",
+    "test-v1-vs-v2.sh",
+    "test_device_auth.py",
+    "verify_v3.py",
+    "watchlist.py",
+    "x_lane_parity.py"
+  ],
+  "last30daysHelp": {
+    "exitCode": 0,
+    "output": "usage: last30days.py [-h] [--emit {compact,json,context,md,html,brief}]\n                     [--register {default,exec,dev,creator,eli5}]\n                     [--json-profile {agent,raw}] [--search SEARCH] [--quick]\n                     [--deep] [--verify-freshness | --no-verify-freshness]\n                     [--drill TARGET] [--discover [DOMAIN]]\n                     [--discover-shallow] [--nominate-only] [--judgments PATH]\n                     [--finalize] [--angles PATH] [--debug] [--mock]\n                     [--diagnose] [--preflight] [--welcome]\n                     [--no-browser-cookies] [--save-dir SAVE_DIR]\n                     [--resolve-save-dir] [--corpus DIR] [--corpus-all-time]\n                     [--output OUTPUT] [--synthesis-file SYNTHESIS_FILE]\n                     [--p"
+  },
+  "surfWrapperExists": true,
+  "pythonVersion": "Python 3.14.7",
+  "notifications": [
+    "V320_DUMP_OK"
+  ]
+}

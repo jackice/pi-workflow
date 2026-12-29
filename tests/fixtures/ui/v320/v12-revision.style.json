@@ -1,0 +1,131 @@
+{
+  "fixture": true,
+  "fixtureId": "V12",
+  "scenario": "revision",
+  "width": 100,
+  "height": 18,
+  "profile": "unicode",
+  "theme": "catppuccin-mocha-transparent",
+  "focus": "input",
+  "selection": null,
+  "collapsed": [],
+  "scroll": 0,
+  "time": "02:16",
+  "plainTextFile": "v12-revision.snap",
+  "rows": [
+    {
+      "row": 0,
+      "text": "Writing · rev 2 · response → project-file",
+      "spans": [
+        {
+          "start": 0,
+          "end": 41,
+          "tone": "accent",
+          "bold": false,
+          "role": "header"
+        }
+      ]
+    },
+    {
+      "row": 1,
+      "text": "✓ Research            Reused",
+      "spans": [
+        {
+          "start": 0,
+          "end": 1,
+          "tone": "success",
+          "bold": false,
+          "role": "glyph:passed"
+        },
+        {
+          "start": 1,
+          "end": 28,
+          "tone": "text",
+          "bold": false,
+          "role": "body"
+        }
+      ]
+    },
+    {
+      "row": 2,
+      "text": "✓ Outline            Reused",
+      "spans": [
+        {
+          "start": 0,
+          "end": 1,
+          "tone": "success",
+          "bold": false,
+          "role": "glyph:passed"
+        },
+        {
+          "start": 1,
+          "end": 27,
+          "tone": "text",
+          "bold": false,
+          "role": "body"
+        }
+      ]
+    },
+    {
+      "row": 3,
+      "text": "↻ Editorial Review            Invalidated (old epoch)",
+      "spans": [
+        {
+          "start": 0,
+          "end": 1,
+          "tone": "warning",
+          "bold": false,
+          "role": "glyph:invalidated"
+        },
+        {
+          "start": 1,
+          "end": 30,
+          "tone": "text",
+          "bold": false,
+          "role": "body"
+        },
+        {
+          "start": 30,
+          "end": 41,
+          "tone": "muted",
+          "bold": false,
+          "role": "label:invalidated"
+        },
+        {
+          "start": 41,
+          "end": 53,
+          "tone": "text",
+          "bold": false,
+          "role": "body"
+        }
+      ]
+    },
+    {
+      "row": 4,
+      "text": "! Authorize workflow          Awaiting authorization",
+      "spans": [
+        {
+          "start": 0,
+          "end": 1,
+          "tone": "warning",
+          "bold": false,
+          "role": "glyph:awaiting-authorization"
+        },
+        {
+          "start": 1,
+          "end": 30,
+          "tone": "text",
+          "bold": false,
+          "role": "body"
+        },
+        {
+          "start": 30,
+          "end": 52,
+          "tone": "warning",
+          "bold": false,
+          "role": "label:awaiting-authorization"
+        }
+      ]
+    }
+  ]
+}

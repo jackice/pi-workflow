@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "schema": "pi-workflow/performance-budget@v320",
+  "frozenAt": "2026-12-29",
+  "sourceBaseline": "performance-budget.json",
+  "measurementStatus": "provisional_pending_H8_measurement",
+  "measurementProtocol": {
+    "platforms": ["macOS arm64 (user machine)", "Linux CI"],
+    "warmupRuns": 5,
+    "samples": 30,
+    "records": ["platform", "node/bun/pi versions", "warmup", "sample count", "p50/p95", "RSS", "handles/timers"]
+  },
+  "preserved": {
+    "version": 1,
+    "schema": "pi-workflow/performance-budget@1",
+    "journalAppend1000Ms": 10000,
+    "journalReplay1000Ms": 500,
+    "workflowStartLoadMs": 500,
+    "reduce100TasksMs": 200,
+    "projection1000Ms": 200,
+    "cycles100Ms": 1000,
+    "longTaskOvershootMs": 1000,
+    "contextSummary1000Ms": 200,
+    "contextSummaryMaxBytes": 8192,
+    "extraHandles": 0,
+    "durableTransitionP95Ms": 50
+  },
+  "newThresholds": {
+    "nativeExtraModelCalls": 0,
+    "nativePromptInjectionEvents": 0,
+    "idleTimers": 0,
+    "activeHudCoalesceP95Ms": 100,
+    "hudGraphRebuildsPerToken": 0,
+    "event20HzGraphRebuildsPerToken": 0,
+    "showCloseCycles100ExtraHandles": 0,
+    "showCloseCycles100ExtraTimers": 0,
+    "activeRunLatencyP95Ms": 50,
+    "rssGrowthMaxBytes": 67108864
+  },
+  "notes": [
+    "不得放宽 preserved 中任何阈值或新增例外；H8 只能保持或收紧。",
+    "H0-01 只实测并绑定了既有 performance-budget.json 指标；newThresholds 为 H1 冻结的暂定上限（provisional），不代表 H0 已测得 active HUD/RSS/coalescing 数值。",
+    "H8 必须按 measurementProtocol 记录平台/版本/热身/样本/RSS/handles 后验证；如需调整只能通过 ADR + 独立复审收紧/修订，不得静默放宽。"
+  ]
+}

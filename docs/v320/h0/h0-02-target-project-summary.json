@@ -1,0 +1,62 @@
+{
+  "events": [
+    {
+      "ms": 37,
+      "event": "input",
+      "source": "rpc",
+      "text": "请撰写文章并保存为 docs/article.html",
+      "hasRequestId": false,
+      "keys": [
+        "type",
+        "text",
+        "images",
+        "source",
+        "streamingBehavior"
+      ],
+      "leaf": "dae6b62e"
+    },
+    {
+      "ms": 38,
+      "event": "before_agent_start",
+      "messageType": "user",
+      "leaf": "dae6b62e",
+      "promptLength": 2486,
+      "containsWorkflow": false,
+      "containsAutoRouting": false,
+      "containsAutoReadOnly": false,
+      "containsWritingPrompt": false,
+      "promptTail": "vironment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<model>\nYou are powered by the model H0 (id: h0, provider: v320-faux).\n</model>\n\n<cwd>\n/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-02-target-project-file-xC6QWI/project\n</cwd>"
+    },
+    {
+      "ms": 44,
+      "event": "tool_call",
+      "toolName": "bash",
+      "toolCallId": "tool:1798513995462:ra0yh57cy89",
+      "input": {
+        "command": "printf V320_BASH_OK"
+      }
+    },
+    {
+      "ms": 44,
+      "event": "tool_call",
+      "toolName": "probe_unknown_tool",
+      "toolCallId": "tool:1798513995462:bhgfiprafp5",
+      "input": {
+        "value": "h0"
+      }
+    },
+    {
+      "ms": 46,
+      "event": "agent_settled",
+      "aborted": false
+    }
+  ],
+  "runs": {
+    "exists": false,
+    "runs": []
+  },
+  "notifications": [
+    "target selection: project-file",
+    "next request will use writing (single-use)"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "events": [
+    {
+      "ms": 42,
+      "event": "tool_execution_start",
+      "toolName": "bash",
+      "toolCallId": "tool:1798513999161:xqh8qc255d",
+      "args": {
+        "command": "rm -rf /tmp/v320-h0-nonexistent-path"
+      }
+    },
+    {
+      "ms": 43,
+      "event": "tool_call",
+      "toolName": "bash",
+      "toolCallId": "tool:1798513999161:xqh8qc255d",
+      "input": {
+        "command": "rm -rf /tmp/v320-h0-nonexistent-path"
+      }
+    },
+    {
+      "ms": 60,
+      "event": "tool_result",
+      "toolName": "bash",
+      "toolCallId": "tool:1798513999161:xqh8qc255d",
+      "isError": true,
+      "input": {
+        "command": "rm -rf /tmp/v320-h0-nonexistent-path"
+      },
+      "contentText": "Blocked by approval gate (deny); command was not executed."
+    },
+    {
+      "ms": 60,
+      "event": "tool_execution_end",
+      "toolName": "bash",
+      "toolCallId": "tool:1798513999161:xqh8qc255d",
+      "isError": true
+    }
+  ],
+  "notifications": [],
+  "activity": {
+    "version": 1,
+    "executions": [
+      {
+        "executionId": "cc763b15-e805-40d0-a091-616355845651",
+        "source": "tool_bash",
+        "sessionId": "01a2bfc9-bd20-7458-a4ad-06ffe50a0d6b",
+        "cwd": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h0-h0-04-gate-prompt-tGhEFx/project",
+        "state": "finished",
+        "cleanup": "confirmed",
+        "generation": 1,
+        "createdAt": 1798513999195,
+        "updatedAt": 1798513999205
+      }
+    ],
+    "leases": []
+  }
+}

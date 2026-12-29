@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-29T02:44:00Z",
+  "event": "workflow:projection:v2",
+  "emittedInUseWritingScenario": true,
+  "projectionKeys": [
+    "version",
+    "sessionId",
+    "runId",
+    "workflowId",
+    "selection",
+    "executionConstraint",
+    "definitionSource",
+    "goal",
+    "tasks",
+    "generation",
+    "revision",
+    "risk",
+    "strategy",
+    "status",
+    "stageId",
+    "step",
+    "taskIndex",
+    "round"
+  ],
+  "consumerSearch": {
+    "searchedPaths": [
+      "pi-workflow/src",
+      "pi-workflow/tests",
+      "pi-subagents/src",
+      "pi-approval-gate",
+      "pi-ui/src",
+      "pi-prompt",
+      "pi-session-todo",
+      "pi-tool-ui",
+      "dotfiles/pi/.pi/agent/extensions"
+    ],
+    "consumersFound": []
+  },
+  "status": "PASS_WITH_FINDING",
+  "finding": "当前只有 pi-workflow host 发射 workflow:projection:v2，工作区内未发现外部消费者；旧字段集合已记录，H1 contract 冻结订阅/取消订阅、snapshot、兼容与丢弃旧事件规则。"
+}

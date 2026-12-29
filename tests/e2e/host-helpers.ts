@@ -13,7 +13,7 @@ export interface TestHost {
   command(name: string, args: string): Promise<void>;
   tool(params: Record<string, unknown>, ctx?: V3HostContext): Promise<any>;
   researchTool(params: Record<string, unknown>, ctx?: V3HostContext): Promise<any>;
-  start(trusted?: boolean, cwd?: string): void;
+  start(trusted?: boolean, cwd?: string): unknown;
   activeTools(): string[];
   toolDefaultInactive(): boolean | undefined;
   toolDefaultActive(): boolean | undefined;
@@ -66,7 +66,7 @@ export function makeTestHost(options: { settings?: Record<string, unknown>; work
     async command(name, args) { if (commandHandler === undefined) throw new Error('no command'); await commandHandler(`${name} ${args}`.trim(), ctx); },
     async tool(params, context = ctx) { if (toolHandler === undefined) throw new Error('no tool'); return toolHandler('call', params, undefined, undefined, context); },
     async researchTool(params, context = ctx) { const handler = toolHandlers.get('research_read'); if (handler === undefined) throw new Error('no research tool'); return handler('call', params, undefined, undefined, context); },
-    start(trust = false, newCwd = project) { trusted = trust; cwd = newCwd; handlers.get('session_start')?.({}, ctx); },
+    start(trust = false, newCwd = project) { trusted = trust; cwd = newCwd; return handlers.get('session_start')?.({}, ctx); },
     input(source, text = 'hello', streamingBehavior, sameLeaf = false, leaf, requestId) { if (leaf !== undefined) leafId = leaf; else if (!sameLeaf) { leafCounter += 1; leafId = `leaf-${leafCounter}`; } handlers.get('input')?.({ source, text, ...(streamingBehavior === undefined ? {} : { streamingBehavior }), ...(requestId === undefined ? {} : { requestId }) }, ctx); },
     messageEnd(calls) { handlers.get('message_end')?.({ message: { role: 'assistant', content: calls.map((call) => ({ type: 'toolCall', name: call.name, arguments: call.arguments ?? {} })) } }, ctx); },
     before(event = { messageType: 'user', systemPrompt: 'BASE' }, context = ctx) { return handlers.get('before_agent_start')?.(event, context); },
