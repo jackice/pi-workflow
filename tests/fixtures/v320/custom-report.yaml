@@ -1,0 +1,31 @@
+version: 3
+id: custom-report
+name: Custom Report
+description: Custom report workflow using custom researcher and reviewer roles
+ui: { icon: search }
+execution: managed
+access: read-only
+delivery: report
+risk: { minimum: simple }
+variants:
+  simple:
+    strategy: readonly
+    requires: [independent-review]
+    stages:
+      - { id: analysis, kind: agent, agent: custom-researcher, task: 调查并形成报告, output: { id: report, type: report } }
+      - { id: independent-review, kind: review, agent: custom-reviewer, target: report }
+      - { id: complete, kind: complete }
+  standard:
+    strategy: readonly
+    requires: [independent-review]
+    stages:
+      - { id: analysis, kind: agent, agent: custom-researcher, task: 调查并形成报告, output: { id: report, type: report } }
+      - { id: independent-review, kind: review, agent: custom-reviewer, target: report }
+      - { id: complete, kind: complete }
+  complex:
+    strategy: readonly
+    requires: [independent-review]
+    stages:
+      - { id: analysis, kind: agent, agent: custom-researcher, task: 调查并形成报告, output: { id: report, type: report } }
+      - { id: independent-review, kind: review, agent: custom-reviewer, target: report }
+      - { id: complete, kind: complete }

@@ -156,8 +156,8 @@ test('[v320-red N04/A07/A14] writing has six effective risk×target branches wit
     'simple/project-file': ['research', 'outline', 'draft', 'editorial-review', 'polish', 'deliver-file', 'verify', 'complete'],
     'standard/response': ['research', 'outline', 'outline-approval', 'draft', 'editorial-review', 'polish', 'verify', 'complete'],
     'standard/project-file': ['research', 'outline', 'outline-approval', 'draft', 'editorial-review', 'polish', 'deliver-file', 'verify', 'complete'],
-    'complex/response': ['research', 'outline', 'outline-approval', 'draft', 'editorial-review', 'spec', 'spec-review', 'spec-approval', 'polish', 'final-review', 'verify', 'complete'],
-    'complex/project-file': ['research', 'outline', 'outline-approval', 'draft', 'editorial-review', 'spec', 'spec-approval', 'plan', 'plan-approval', 'polish', 'deliver-file', 'verify', 'final-review', 'complete'],
+    'complex/response': ['research', 'outline', 'outline-approval', 'draft', 'editorial-review', 'spec', 'spec-review', 'spec-approval', 'polish', 'verify', 'final-review', 'complete'],
+    'complex/project-file': ['research', 'outline', 'outline-approval', 'draft', 'editorial-review', 'spec', 'spec-review', 'spec-approval', 'plan', 'plan-review', 'plan-approval', 'polish', 'deliver-file', 'verify', 'final-review', 'complete'],
   } as const;
   for (const risk of ['simple', 'standard', 'complex'] as const) {
     for (const target of ['response', 'project-file'] as const) {

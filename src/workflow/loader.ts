@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { validateWorkflowDefinition, type WorkflowDefinition } from './schema.ts';
+import { digestWorkflowDefinition, validateWorkflowDefinition, type WorkflowDefinition } from './schema.ts';
 import { parseWorkflowYaml } from './yaml.ts';
 
 export const MAX_WORKFLOW_FILE_BYTES = 64 * 1024;
@@ -55,7 +55,7 @@ export function loadWorkflowFile(filePath: string): { definition?: LoadedDefinit
     const candidateId = raw !== null && typeof raw === 'object' && typeof (raw as Record<string, unknown>).id === 'string' ? (raw as Record<string, unknown>).id as string : undefined;
     return { diagnostic: { file: filePath, code: 'INVALID_SCHEMA', message: error instanceof Error ? error.message : String(error), ...(candidateId === undefined ? {} : { id: candidateId }) } };
   }
-  return { definition: Object.freeze({ id: definition.id, definition, sourcePath: filePath, sourceDigest: sha256(source), definitionDigest: sha256(JSON.stringify(definition)), fileName: path.basename(filePath) }) };
+  return { definition: Object.freeze({ id: definition.id, definition, sourcePath: filePath, sourceDigest: sha256(source), definitionDigest: digestWorkflowDefinition(definition), fileName: path.basename(filePath) }) };
 }
 
 export function loadWorkflowDirectory(directory: string): DirectoryLoadResult {

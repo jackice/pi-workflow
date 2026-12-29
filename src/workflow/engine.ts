@@ -40,6 +40,7 @@ export interface ReviewRecord {
   readonly attempt: { readonly runId: string; readonly attemptId: string };
   readonly fresh: boolean;
   readonly packageDigest: string;
+  readonly snapshotDigest?: string;
   readonly report: ReviewReport;
 }
 
@@ -149,6 +150,7 @@ export interface ReviewerPort {
     readonly target: string;
     readonly packageDigest: string;
     readonly changedPaths: readonly string[];
+    readonly inputs?: readonly { readonly id: string; readonly digest: string; readonly content: unknown }[];
   }): Promise<ReviewerResult>;
 }
 
@@ -158,6 +160,7 @@ export interface AgentResult {
 }
 
 export interface AgentPort {
+  listRoles?(): Promise<readonly string[]>;
   run(input: {
     readonly run: ManagedRun;
     readonly stageId: string;
@@ -550,7 +553,7 @@ export class WorkflowEngine {
     return { ok: true };
   }
 
-  private async runReview(run: ManagedRun, stageId: string, target: string, agent: string, options: { changeset?: boolean; taskId?: string; onAccepted?: (record: ReviewRecord) => void } = {}): Promise<{ ok: boolean; reason?: string; failed?: boolean }> {
+  private async runReview(run: ManagedRun, stageId: string, target: string, agent: string, options: { changeset?: boolean; taskId?: string; inputs?: readonly string[]; onAccepted?: (record: ReviewRecord) => void } = {}): Promise<{ ok: boolean; reason?: string; failed?: boolean }> {
     if (this.reviewer === undefined) return { ok: false, reason: 'REVIEWER_UNAVAILABLE' };
     if (run.delegations >= run.maxDelegations) return { ok: false, reason: 'DELEGATION_BUDGET_EXHAUSTED' };
     run.delegations += 1;
@@ -559,13 +562,17 @@ export class WorkflowEngine {
     const scope = validateScope({ allowedPaths: run.allowedPaths, changedPaths });
     if (!scope.ok) return { ok: false, reason: `SCOPE_VIOLATION:${scope.outOfScope.join(',')}` };
     const targetArtifact = this.findArtifact(run, target);
-    const packageDigest = targetArtifact === undefined ? after.digest : contentDigest({ snapshot: after.digest, target: { id: targetArtifact.id, digest: targetArtifact.digest, content: targetArtifact.content } });
+    const inputArtifacts = (options.inputs ?? [])
+      .map((id) => this.findArtifact(run, id))
+      .filter((artifact): artifact is ArtifactRecord => artifact !== undefined)
+      .map((artifact) => ({ id: artifact.id, digest: artifact.digest, content: artifact.content }));
+    const packageDigest = this.reviewPackageDigest(run, stageId, target, after);
     const reviewTargetKind = options.changeset === true ? 'changeset' : (targetArtifact === undefined ? 'external' : targetArtifact.type);
     const effectiveTarget = options.taskId === undefined ? target : `${target}@${options.taskId}`;
     const reviewKind = reviewTargetKind === 'document' ? 'document' : 'code';
     let outcome: { ok: boolean; reason?: string; failed?: boolean } = { ok: false, reason: 'REVIEW_NOT_COMPLETED' };
     try {
-      await this.withEffect(run, { kind: 'review', stageId }, () => this.reviewer!.review({ run, stageId, agent, target: effectiveTarget, packageDigest, changedPaths }), (result) => {
+      await this.withEffect(run, { kind: 'review', stageId }, () => this.reviewer!.review({ run, stageId, agent, target: effectiveTarget, packageDigest, changedPaths, ...(inputArtifacts.length === 0 ? {} : { inputs: inputArtifacts }) }), (result) => {
         let report: ReviewReport;
         try {
           report = parseReviewReport(result.raw, { kind: reviewKind === 'document' ? 'document' : 'code' });
@@ -578,12 +585,13 @@ export class WorkflowEngine {
         if (attemptUsed) { outcome = this.recordRejectedReview(run, stageId, result.attempt, 'REVIEW_ATTEMPT_REUSED'); return; }
         if (report.reviewedPackageDigest !== packageDigest) { outcome = this.recordRejectedReview(run, stageId, result.attempt, 'REVIEW_PACKAGE_DIGEST_MISMATCH'); return; }
         const priorSameTarget = [...run.reviews].reverse().find((entry) => entry.target === effectiveTarget && entry.stageId !== stageId);
-        if (priorSameTarget !== undefined && priorSameTarget.packageDigest !== packageDigest) { outcome = this.recordRejectedReview(run, stageId, result.attempt, 'DUAL_PASS_SNAPSHOT_MISMATCH'); return; }
+        const snapshotDigest = this.reviewSnapshotDigest(run, effectiveTarget, after);
+        if (priorSameTarget !== undefined && (priorSameTarget.snapshotDigest ?? priorSameTarget.packageDigest) !== snapshotDigest) { outcome = this.recordRejectedReview(run, stageId, result.attempt, 'DUAL_PASS_SNAPSHOT_MISMATCH'); return; }
         if (!this.reviewCoverageValid(report, effectiveTarget, targetArtifact, changedPaths)) { outcome = this.recordRejectedReview(run, stageId, result.attempt, 'REVIEW_COVERAGE_MISSING'); return; }
         const afterReview = captureGitBaseline(run.root);
         if (afterReview.digest !== after.digest) { outcome = this.recordRejectedReview(run, stageId, result.attempt, 'REVIEW_SNAPSHOT_DRIFT'); return; }
         if (!result.fresh) { outcome = this.recordRejectedReview(run, stageId, result.attempt, 'REVIEW_NOT_FRESH'); return; }
-        const record: ReviewRecord = { id: randomUUID(), stageId, target: effectiveTarget, attempt: result.attempt, fresh: result.fresh, packageDigest, report };
+        const record: ReviewRecord = { id: randomUUID(), stageId, target: effectiveTarget, attempt: result.attempt, fresh: result.fresh, packageDigest, snapshotDigest, report };
         run.reviews.push(record);
         run.updatedAt = Date.now();
         this.persist(run, { type: 'REVIEW_RECORDED', runId: run.id, stageId, reviewId: record.id, verdict: report.verdict, attempt: result.attempt, fresh: result.fresh, packageDigest });
@@ -604,10 +612,32 @@ export class WorkflowEngine {
     return outcome;
   }
 
-  private reviewMatchesSnapshot(run: ManagedRun, review: ReviewRecord, after: GitBaseline): boolean {
-    const baseTarget = review.target.split('@')[0] ?? review.target;
+  private reviewSnapshotDigest(run: ManagedRun, target: string, after: GitBaseline): string {
+    const baseTarget = target.split('@')[0] ?? target;
     const targetArtifact = this.findArtifact(run, baseTarget);
-    const expected = targetArtifact === undefined ? after.digest : contentDigest({ snapshot: after.digest, target: { id: targetArtifact.id, digest: targetArtifact.digest, content: targetArtifact.content } });
+    return contentDigest({
+      snapshot: after.digest,
+      ...(targetArtifact === undefined ? {} : { target: { id: targetArtifact.id, digest: targetArtifact.digest, content: targetArtifact.content } }),
+    });
+  }
+
+  private reviewPackageDigest(run: ManagedRun, stageId: string, target: string, after: GitBaseline): string {
+    const baseTarget = target.split('@')[0] ?? target;
+    const targetArtifact = this.findArtifact(run, baseTarget);
+    const stage = run.stages.find((entry) => entry.id === stageId);
+    const inputArtifacts = (stage?.kind === 'review' ? (stage.inputs ?? []) : [])
+      .map((id) => this.findArtifact(run, id))
+      .filter((artifact): artifact is ArtifactRecord => artifact !== undefined)
+      .map((artifact) => ({ id: artifact.id, digest: artifact.digest, content: artifact.content }));
+    return contentDigest({
+      snapshot: after.digest,
+      ...(targetArtifact === undefined ? {} : { target: { id: targetArtifact.id, digest: targetArtifact.digest, content: targetArtifact.content } }),
+      ...(inputArtifacts.length === 0 ? {} : { inputs: inputArtifacts }),
+    });
+  }
+
+  private reviewMatchesSnapshot(run: ManagedRun, review: ReviewRecord, after: GitBaseline): boolean {
+    const expected = this.reviewPackageDigest(run, review.stageId, review.target, after);
     return review.packageDigest === expected;
   }
 
@@ -1445,6 +1475,11 @@ export class WorkflowEngine {
           return { run, action: 'awaiting-submit', prompt: 'write a failing test and submit phase=red' };
         }
         if (stage.kind === 'verify') {
+          if (run.delivery === 'document' && run.target === 'response') {
+            this.nextStage(run);
+            this.persist(run, { type: 'ADVANCE', runId: run.id, stageId: run.cursor.stageId });
+            continue;
+          }
           run.cursor = { ...run.cursor, step: 'integration' };
           this.persist(run, { type: 'STEP', runId: run.id, stageId: stage.id, step: 'integration' });
           const result = await this.runChecks(run, 'integration', stage.id, undefined, { onPassed: () => {
@@ -1458,7 +1493,7 @@ export class WorkflowEngine {
           run.cursor = { ...run.cursor, step: 'review' };
           this.persist(run, { type: 'STEP', runId: run.id, stageId: stage.id, step: 'review' });
           let artifactError: string | undefined;
-          const result = await this.runReview(run, stage.id, stage.target, stage.agent, { onAccepted: (record) => {
+          const result = await this.runReview(run, stage.id, stage.target, stage.agent, { ...(stage.inputs === undefined ? {} : { inputs: stage.inputs }), onAccepted: (record) => {
             if (stage.output === undefined) { this.nextStage(run); this.persist(run, { type: 'ADVANCE', runId: run.id, stageId: run.cursor.stageId }); return; }
             const targetArtifact = this.findArtifact(run, stage.target);
             const reviewKind = targetArtifact?.type === 'document' ? 'document' : 'code';

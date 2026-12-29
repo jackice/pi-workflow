@@ -58,6 +58,14 @@ Seven canonical managed workflows are bundled:
 - `review`
 - `writing`
 
+### v3.2 YAML discovery and schema
+
+- Default YAML source of truth: `scripts/generate-default-yaml.mjs`; run `node scripts/generate-default-yaml.mjs` to regenerate the seven files under `workflows/`.
+- Discovery priority: bundled `workflows/` < global `${PI_CODING_AGENT_DIR:-~/.pi/agent}/workflows` < project `.pi/workflows` (project layer requires trusted project + `projectRoots` opt-in). Same-ID higher layer overrides; an invalid higher-layer definition blocks that ID with diagnostics instead of silently falling back.
+- Activation freezes the compiled definition snapshot and `definitionDigest`; editing a YAML while a run is active does not mutate the active run.
+- Optional schema extensions: top-level `ui.icon` (`code|bug|branch|gauge|pen|search|shield|workflow`, default `workflow`) and `review.inputs` (prior artifacts only). Built-in icons map to feature/bug-fix/refactoring/performance/investigation/review/writing.
+- Declared roles (`agent`, `reviewer`, `fanout.agents`, `fanout.verifier`) are validated before managed activation; missing roles report `ROLE_UNAVAILABLE`, an unavailable role registry reports `ROLE_REGISTRY_UNAVAILABLE` for workflows that need non-main roles, and roles are never silently replaced by `main`.
+
 ## Verification
 
 ```bash

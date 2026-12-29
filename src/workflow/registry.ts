@@ -20,7 +20,7 @@ export interface RegistrySnapshot {
   readonly diagnostics: readonly LoadDiagnostic[];
   readonly blockedIds: ReadonlySet<string>;
   get(id: string): LoadedDefinition | undefined;
-  catalog(): readonly { id: string; name: string; description: string; execution: 'managed'; access: 'read-only' | 'write' }[];
+  catalog(): readonly { id: string; name: string; description: string; execution: 'managed'; access: 'read-only' | 'write'; icon: string }[];
   select(input: { selection?: SelectionPolicy; proposal?: { workflowId: string; goal?: string }; requestId?: string }): SelectedWorkflow | undefined;
 }
 
@@ -118,7 +118,7 @@ export function buildRegistrySnapshot(input: { layers: readonly RegistryLayer[];
     catalog() {
       return Object.freeze([...definitions.values()].map(({ definition }) => Object.freeze({
         id: definition.id, name: definition.name, description: definition.description,
-        execution: definition.execution, access: definition.access,
+        execution: definition.execution, access: definition.access, icon: definition.ui?.icon ?? 'workflow',
       })));
     },
     select(selectionInput) {

@@ -8,6 +8,9 @@ export type Strategy = 'readonly' | 'inline' | 'serial-sdd';
 export type OutputType = 'requirements' | 'spec' | 'plan' | 'report' | 'document' | 'review' | 'findings';
 export type Requirement = 'regression' | 'equivalence' | 'benchmark' | 'independent-review' | 'dual-pass-review';
 export type Target = 'response' | 'project-file';
+export type WorkflowIcon = 'code' | 'bug' | 'branch' | 'gauge' | 'pen' | 'search' | 'shield' | 'workflow';
+export const WORKFLOW_ICONS: readonly WorkflowIcon[] = ['code', 'bug', 'branch', 'gauge', 'pen', 'search', 'shield', 'workflow'];
+export interface WorkflowUi { readonly icon: WorkflowIcon; }
 
 const ID = /^[a-z][a-z0-9-]{0,63}$/u;
 const RESERVED_ARTIFACTS = new Set(['changeset', 'review-input', 'current-goal', 'authorized-scope', 'check-manifest']);
@@ -46,7 +49,7 @@ export interface AgentStage extends StageBase { readonly kind: 'agent'; readonly
 export interface ApprovalStage extends StageBase { readonly kind: 'approval'; readonly target: string; }
 export interface TaskLoopStage extends StageBase { readonly kind: 'task-loop'; readonly agent: string; readonly reviewer?: string; readonly strategy: 'inline' | 'serial-sdd'; }
 export interface VerifyStage extends StageBase { readonly kind: 'verify'; readonly scope: 'task' | 'integration'; }
-export interface ReviewStage extends StageBase { readonly kind: 'review'; readonly agent: string; readonly target: string; readonly output?: OutputRef; }
+export interface ReviewStage extends StageBase { readonly kind: 'review'; readonly agent: string; readonly target: string; readonly output?: OutputRef; readonly inputs?: readonly string[]; }
 export interface FanoutStage extends StageBase { readonly kind: 'fanout'; readonly agents: readonly string[]; readonly tasks: readonly string[]; readonly verifier: string; readonly output: OutputRef; }
 export interface CompleteStage extends StageBase { readonly kind: 'complete'; }
 export type WorkflowStage = AgentStage | ApprovalStage | TaskLoopStage | VerifyStage | ReviewStage | FanoutStage | CompleteStage;
@@ -56,6 +59,7 @@ export interface ManagedDefinition {
   readonly execution: 'managed'; readonly access: Access; readonly delivery: Delivery;
   readonly risk: { readonly minimum: Risk }; readonly variants: Partial<Record<Risk, VariantDefinition>>;
   readonly targets?: readonly Target[];
+  readonly ui?: WorkflowUi;
 }
 export type WorkflowDefinition = ManagedDefinition;
 
@@ -120,16 +124,17 @@ function parseStage(raw: unknown, where: string, variant: { strategy: Strategy; 
       return { ...base, kind, scope: raw.scope };
     }
     case 'review': {
-      exactKeys(raw, ['id', 'kind', 'agent', 'target', 'output', 'when'], where);
+      exactKeys(raw, ['id', 'kind', 'agent', 'target', 'output', 'inputs', 'when'], where);
       const agent = text(raw.agent, `${where}.agent`);
       if (agent === 'main') fail(`${where}.agent: main cannot perform independent review`);
       const target = text(raw.target, `${where}.target`);
       if (!['changeset', 'review-input'].includes(target) && !prevOutputs.has(target)) fail(`${where}.target: unknown or forward artifact ${target}`);
-      if (raw.output === undefined) return { ...base, kind, agent, target };
+      const inputs = parseInputs(raw.inputs, 'inputs');
+      if (raw.output === undefined) return { ...base, kind, agent, target, ...(inputs === undefined ? {} : { inputs }) };
       const output = parseOutput(raw.output, `${where}.output`);
       if (output.type !== 'review') fail(`${where}.output.type: review required`);
       registerOutput(output, 'output');
-      return { ...base, kind, agent, target, output };
+      return { ...base, kind, agent, target, output, ...(inputs === undefined ? {} : { inputs }) };
     }
     case 'fanout': {
       exactKeys(raw, ['id', 'kind', 'agents', 'tasks', 'verifier', 'output', 'when'], where);
@@ -215,6 +220,7 @@ function validateBranch(definition: ManagedDefinition, risk: Risk, variant: Vari
       if (!visibleOutputs.has(stage.target)) fail(`${where}: ${stage.id}.target references artifact unavailable after target filter: ${stage.target}`);
     } else if (stage.kind === 'review') {
       if (!['changeset', 'review-input'].includes(stage.target) && !visibleOutputs.has(stage.target)) fail(`${where}: ${stage.id}.target references artifact unavailable after target filter: ${stage.target}`);
+      if (stage.inputs !== undefined) for (const input of stage.inputs) if (!visibleOutputs.has(input)) fail(`${where}: ${stage.id}.inputs references artifact unavailable after target filter: ${input}`);
       if (stage.output !== undefined) { outputType.set(stage.output.id, stage.output.type); visibleOutputs.add(stage.output.id); }
     } else if (stage.kind === 'fanout') {
       outputType.set(stage.output.id, stage.output.type); visibleOutputs.add(stage.output.id);
@@ -286,7 +292,7 @@ const PUBLISHED_REQUIREMENTS: Readonly<Record<string, Partial<Record<Risk, reado
   performance: { simple: ['benchmark', 'independent-review'], standard: ['benchmark', 'independent-review'], complex: ['benchmark', 'independent-review'] },
   investigation: { simple: [], standard: [], complex: [] },
   review: { simple: ['independent-review'], standard: ['independent-review'], complex: ['independent-review', 'dual-pass-review'] },
-  writing: { simple: [], standard: [], complex: ['independent-review'] },
+  writing: { simple: ['independent-review'], standard: ['independent-review'], complex: ['independent-review'] },
 };
 function enforcePublishedContract(definition: ManagedDefinition): void {
   const shape = PUBLISHED_SHAPES[definition.id];
@@ -307,7 +313,7 @@ export function validateWorkflowDefinition(input: unknown): WorkflowDefinition {
   const execution = input.execution;
   if (execution === 'direct') fail('direct workflow definitions are no longer supported; use execution: managed');
   if (execution !== 'managed') fail('execution must be managed');
-  exactKeys(input, ['version', 'id', 'name', 'description', 'execution', 'access', 'delivery', 'risk', 'variants', 'targets'], 'managed');
+  exactKeys(input, ['version', 'id', 'name', 'description', 'execution', 'access', 'delivery', 'risk', 'variants', 'targets', 'ui'], 'managed');
   const id = text(input.id, 'id'); if (!ID.test(id)) fail('managed: id must be lowercase kebab-case');
   const name = text(input.name, 'name'); const description = text(input.description, 'description');
   if (input.access !== 'read-only' && input.access !== 'write') fail('managed: access must be read-only or write');
@@ -334,6 +340,14 @@ export function validateWorkflowDefinition(input: unknown): WorkflowDefinition {
       targets = ['response'];
     }
   } else if (input.targets !== undefined) fail('managed: targets only allowed for document');
+  let ui: WorkflowUi | undefined;
+  if (input.ui !== undefined) {
+    if (!isRecord(input.ui)) fail('managed.ui: object required');
+    exactKeys(input.ui, ['icon'], 'managed.ui');
+    const icon = input.ui.icon === undefined ? 'workflow' : input.ui.icon;
+    if (typeof icon !== 'string' || !WORKFLOW_ICONS.includes(icon as WorkflowIcon)) fail(`managed.ui.icon: must be one of ${WORKFLOW_ICONS.join('|')}`);
+    ui = { icon: icon as WorkflowIcon };
+  }
   if (!isRecord(input.variants)) fail('managed: variants object required');
   const variantKeys = Object.keys(input.variants);
   for (const key of variantKeys) if (!RISK_ORDER.includes(key as Risk)) fail(`managed: unknown variant ${key}`);
@@ -350,7 +364,7 @@ export function validateWorkflowDefinition(input: unknown): WorkflowDefinition {
     const variant = parseVariant((input.variants as Record<string, unknown>)[key], `managed.variants.${key}`, { version: 3, id, name, description, execution: 'managed', access, delivery, risk: { minimum }, variants: {} });
     variants[risk] = variant;
   }
-  const definition: ManagedDefinition = { version: 3, id, name, description, execution: 'managed', access, delivery, risk: { minimum }, variants, ...(targets === undefined ? {} : { targets }) };
+  const definition: ManagedDefinition = { version: 3, id, name, description, execution: 'managed', access, delivery, risk: { minimum }, variants, ...(targets === undefined ? {} : { targets }), ...(ui === undefined ? {} : { ui }) };
   for (const risk of Object.keys(variants) as Risk[]) {
     const variant = variants[risk]!;
     if (delivery === 'document' && access === 'write' && targets?.includes('response')) validateBranch(definition, risk, variant, 'response');
@@ -384,4 +398,26 @@ export function digestWorkflowDefinition(definition: WorkflowDefinition): string
 
 export function variantRequires(definition: ManagedDefinition, risk: Risk): readonly Requirement[] {
   return definition.variants[risk]?.requires ?? [];
+}
+
+export function rolesUsedByDefinition(definition: ManagedDefinition): string[] {
+  const roles = new Set<string>();
+  const add = (role: string | undefined): void => { if (role !== undefined && role !== 'main') roles.add(role); };
+  for (const variant of Object.values(definition.variants)) {
+    if (variant === undefined) continue;
+    for (const stage of variant.stages) {
+      if (stage.kind === 'agent' || stage.kind === 'review' || stage.kind === 'task-loop') add(stage.agent);
+      if (stage.kind === 'task-loop') add(stage.reviewer);
+      if (stage.kind === 'fanout') {
+        for (const agent of stage.agents) add(agent);
+        add(stage.verifier);
+      }
+    }
+  }
+  return [...roles].sort();
+}
+
+export function missingWorkflowRoles(definition: ManagedDefinition, availableRoles: readonly string[]): string[] {
+  const available = new Set(availableRoles);
+  return rolesUsedByDefinition(definition).filter((role) => !available.has(role));
 }

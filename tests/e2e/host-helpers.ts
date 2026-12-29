@@ -57,7 +57,11 @@ export function makeTestHost(options: { settings?: Record<string, unknown>; work
     sessionManager: { getSessionId: () => 'session-test', getLeafId: () => leafId },
     ...(options.noUI === true ? {} : { ui: { notify(message) { notifications.push(message); }, setStatus() {} } }),
   };
-  createV3WorkflowHost(pi, { agentDir, ...options.deps });
+  createV3WorkflowHost(pi, {
+    agentDir,
+    roleRegistry: ['architect', 'design-reviewer', 'editorial-reviewer', 'evidence-verifier', 'implementer', 'investigator', 'planner', 'reviewer', 'writer', 'custom-reviewer', 'custom-researcher', 'custom-writer'],
+    ...options.deps,
+  });
   return {
     agentDir, project, pi, ctx, handlers, notifications,
     activeTools() { return [...activeToolNames]; },

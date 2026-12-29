@@ -111,8 +111,8 @@
 | simple-project-file | research → outline → draft → editorial-review → polish → deliver-file → verify → complete | 非 Git 可用；实际读回路径/hash/非空/编码/HTML parser 校验 |
 | standard-response | research → outline → outline-approval → draft → editorial-review → polish → verify → complete | 独立审阅；按复杂度审批 |
 | standard-project-file | research → outline → outline-approval → draft → editorial-review → polish → deliver-file → verify → complete | 写入前 G0/scope；check manifest 仅真实工程验证，不要求 red-green |
-| complex-response | research → outline → outline-approval → draft → editorial-review → spec → spec-review → spec-approval → polish → final-review → verify → complete | 多证据/来源约束，可 fanout；审批/最终审阅按声明出现 |
-| complex-project-file | research → outline → outline-approval → draft → editorial-review → spec → spec-approval → plan → plan-approval → polish → deliver-file → verify → final-review → complete | 真实文件/结构校验，不伪装代码 TDD |
+| complex-response | research → outline → outline-approval → draft → editorial-review → spec → spec-review → spec-approval → polish → verify → final-review → complete | 多证据/来源约束；spec-review/approval 与 final-review 按声明出现（H2 ADR 0002 与 engine/schema 顺序对齐） |
+| complex-project-file | research → outline → outline-approval → draft → editorial-review → spec → spec-review → spec-approval → plan → plan-review → plan-approval → polish → deliver-file → verify → final-review → complete | 真实文件/结构校验，不伪装代码 TDD；补全 spec-review/plan-review 以满足独立审阅契约（ADR 0002） |
 
 ## 6. Artifact、Receipt、Evidence 与交付
 

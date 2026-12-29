@@ -1,0 +1,32 @@
+version: 3
+id: custom-document
+name: Custom Document
+description: Custom document workflow using custom roles without TS changes
+ui: { icon: pen }
+execution: managed
+access: read-only
+delivery: document
+targets: [response]
+risk: { minimum: simple }
+variants:
+  simple:
+    strategy: readonly
+    requires: [independent-review]
+    stages:
+      - { id: draft, kind: agent, agent: custom-writer, task: 起草文档, output: { id: draft, type: document } }
+      - { id: editorial-review, kind: review, agent: custom-reviewer, target: draft }
+      - { id: complete, kind: complete }
+  standard:
+    strategy: readonly
+    requires: [independent-review]
+    stages:
+      - { id: draft, kind: agent, agent: custom-writer, task: 起草文档, output: { id: draft, type: document } }
+      - { id: editorial-review, kind: review, agent: custom-reviewer, target: draft }
+      - { id: complete, kind: complete }
+  complex:
+    strategy: readonly
+    requires: [independent-review]
+    stages:
+      - { id: draft, kind: agent, agent: custom-writer, task: 起草文档, output: { id: draft, type: document } }
+      - { id: editorial-review, kind: review, agent: custom-reviewer, target: draft }
+      - { id: complete, kind: complete }

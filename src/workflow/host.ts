@@ -7,7 +7,7 @@ import { buildRegistrySnapshot, type RegistrySnapshot, type SelectedWorkflow, ty
 import { createHash, randomUUID } from 'node:crypto';
 import { WorkflowEngine, legacyRunProblem, type AgentPort, type AgentResult, type GateLeasePort, type ManagedRun, type ReviewerPort, type ReviewerResult, type WorkspaceClosePort } from './engine.ts';
 import { WorkflowRuntimeClient, RuntimeContractError, type RuntimeTransport } from './runtime.ts';
-import { compileVariant, type ManagedDefinition, type Risk } from './schema.ts';
+import { compileVariant, missingWorkflowRoles, rolesUsedByDefinition, type ManagedDefinition, type Risk } from './schema.ts';
 import { captureGitBaseline, validateScope } from './scope.ts';
 import { buildContextSummary, projectRun, renderProjectionLines } from './projection.ts';
 
@@ -37,7 +37,7 @@ export interface V3HostPi {
 }
 export interface PreauthorizedScope { readonly root: string; readonly allowedPaths: readonly string[]; readonly maxRisk?: Risk }
 export type WorkflowMode = 'native' | 'auto' | 'pinned';
-export interface V3HostDeps { agentDir: string; packageWorkflows?: string; mode?: WorkflowMode; pinnedId?: string; projectRoots?: readonly string[]; engine?: WorkflowEngine; reviewer?: ReviewerPort; agentPort?: AgentPort; gateLease?: GateLeasePort; workspacePort?: { open(root: string, baseOid: string): Promise<{ path: string; baseOid: string; workspaceRef: { workspaceId: string; generation: number } }>; close?: WorkspaceClosePort['close'] }; preauthorizedScopes?: readonly PreauthorizedScope[] }
+export interface V3HostDeps { agentDir: string; packageWorkflows?: string; mode?: WorkflowMode; pinnedId?: string; projectRoots?: readonly string[]; engine?: WorkflowEngine; reviewer?: ReviewerPort; agentPort?: AgentPort; roleRegistry?: readonly string[] | (() => Promise<readonly string[]>) | undefined; gateLease?: GateLeasePort; workspacePort?: { open(root: string, baseOid: string): Promise<{ path: string; baseOid: string; workspaceRef: { workspaceId: string; generation: number } }>; close?: WorkspaceClosePort['close'] }; preauthorizedScopes?: readonly PreauthorizedScope[] }
 
 function settings(agentDir: string): { projectRoots: string[]; mode?: WorkflowMode; pinnedId?: string; preauthorizedScopes: PreauthorizedScope[] } {
   try {
@@ -162,6 +162,10 @@ function createRuntimeAgentPort(pi: V3HostPi): AgentPort | undefined {
   if (transport === undefined) return undefined;
   const client = new WorkflowRuntimeClient(transport);
   return {
+    async listRoles(): Promise<readonly string[]> {
+      const agents = await client.listAgents();
+      return agents.map((agent) => agent.agentId);
+    },
     async run(input): Promise<AgentResult> {
       const agents = await client.listAgents(input.agent);
       const binding = agents[0];
@@ -206,7 +210,8 @@ function createRuntimeReviewer(pi: V3HostPi): ReviewerPort | undefined {
       const operationId = randomUUID();
       const targetArtifact = input.run.artifacts.find((entry) => entry.id === input.target);
       const targetBytes = targetArtifact === undefined ? '' : ` targetArtifact=${JSON.stringify({ id: targetArtifact.id, type: targetArtifact.type, digest: targetArtifact.digest, content: targetArtifact.content })}`;
-      const prompt = `Independently review ${input.target} at ${input.run.root}. packageDigest=${input.packageDigest}. changedPaths=${input.changedPaths.join(', ')}.${targetBytes} Return only JSON: {"version":1,"verdict":"pass|fail|blocked","dimensions":{"spec":"pass|fail|not_applicable","quality":"pass|fail|not_applicable"},"summary":"...","findings":[],"coverage":[${input.changedPaths.map((entry) => JSON.stringify(entry)).join(',')}${input.changedPaths.length === 0 ? '' : ','}"${input.target.split('@')[0]}"],"reviewedPackageDigest":"${input.packageDigest}"}. coverage must contain the target id and every changed path; if there are no problems use verdict pass, both dimensions pass (quality may be not_applicable only for document review), and findings MUST be exactly []. If you include any finding, every finding object MUST contain non-empty string id, severity, message, evidenceRefs array; findings without id are invalid.`;
+      const inputBytes = input.inputs === undefined || input.inputs.length === 0 ? '' : ` inputs=${JSON.stringify(input.inputs)}`;
+      const prompt = `Independently review ${input.target} at ${input.run.root}. packageDigest=${input.packageDigest}. changedPaths=${input.changedPaths.join(', ')}.${targetBytes}${inputBytes} Return only JSON: {"version":1,"verdict":"pass|fail|blocked","dimensions":{"spec":"pass|fail|not_applicable","quality":"pass|fail|not_applicable"},"summary":"...","findings":[],"coverage":[${input.changedPaths.map((entry) => JSON.stringify(entry)).join(',')}${input.changedPaths.length === 0 ? '' : ','}"${input.target.split('@')[0]}"],"reviewedPackageDigest":"${input.packageDigest}"}. coverage must contain the target id and every changed path; if there are no problems use verdict pass, both dimensions pass (quality may be not_applicable only for document review), and findings MUST be exactly []. If you include any finding, every finding object MUST contain non-empty string id, severity, message, evidenceRefs array; findings without id are invalid.`;
       const receipt = await client.delegate({
         operationId,
         goal: `independent review ${input.stageId}`,
@@ -411,6 +416,20 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     const baseRisk = maxRisk(definition.risk.minimum, maxRisk(selectedRisk ?? definition.risk.minimum, requestRisk ?? definition.risk.minimum));
     const requestedRisk = maxRisk(maxRisk(baseRisk, riskFloorFromGoal(trustedGoal)), riskFloorFromGoal(goal));
     const chosenRisk: Risk = riskOrder.includes(requestedRisk) ? requestedRisk : definition.risk.minimum;
+    let availableRoles: readonly string[] | undefined;
+    try {
+      if (deps.roleRegistry !== undefined) availableRoles = typeof deps.roleRegistry === 'function' ? await deps.roleRegistry() : deps.roleRegistry;
+      else if (agentPort?.listRoles !== undefined) availableRoles = await agentPort.listRoles();
+    } catch (error) {
+      return { ok: false, reason: `ROLE_REGISTRY_UNAVAILABLE:${error instanceof Error ? error.message : String(error)}` };
+    }
+    if (availableRoles === undefined) {
+      const requiredRoles = rolesUsedByDefinition(definition);
+      if (requiredRoles.length > 0) return { ok: false, reason: `ROLE_REGISTRY_UNAVAILABLE:${requiredRoles.join(',')}` };
+    } else {
+      const missingRoles = missingWorkflowRoles(definition, availableRoles);
+      if (missingRoles.length > 0) return { ok: false, reason: `ROLE_UNAVAILABLE:${missingRoles.join(',')}` };
+    }
     const scopes = deps.preauthorizedScopes ?? sessionSettings.preauthorizedScopes;
     const rootScopes = scopes.filter((scope) => canonical(scope.root) === root);
     let preauth = rootScopes.find((scope) => riskAllowed(scope, chosenRisk));

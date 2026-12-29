@@ -30,8 +30,12 @@ function fixture(): { root: string; project: string; agentDir: string } {
 }
 async function drive(engine: WorkflowEngine, run: ManagedRun, contentFor: (stage: any, run: ManagedRun) => unknown): Promise<ManagedRun> {
   let result = await engine.advance(run);
-  for (let i = 0; i < 60 && result.action !== 'completed' && result.action !== 'blocked'; i += 1) {
+  for (let i = 0; i < 120 && result.action !== 'completed' && result.action !== 'blocked'; i += 1) {
     const stage = result.run.stages.find((entry) => entry.id === result.run.cursor.stageId)!;
+    if (result.action === 'awaiting-approval') {
+      result = await engine.approve(result.run, stage.id);
+      continue;
+    }
     if (result.action === 'awaiting-submit' && stage.kind === 'agent' && stage.agent === 'main') {
       result = await engine.submit(result.run, { content: contentFor(stage, result.run) });
       continue;
@@ -58,7 +62,7 @@ test('[T09] Writing complex response FAIL returns to revise and requires fresh d
           raw: {
             version: 1,
             verdict: failing ? 'fail' : 'pass',
-            dimensions: failing ? { spec: 'fail', quality: 'fail' } : { spec: 'pass', quality: 'not_applicable' },
+            dimensions: failing ? { spec: 'fail', quality: 'fail' } : { spec: 'pass', quality: input.target === 'draft' ? 'not_applicable' : 'pass' },
             summary: failing ? 'revise document' : 'document ok',
             findings: failing ? [{ id: 'f1', severity: 'high', message: 'revise', evidenceRefs: ['draft'] }] : [],
             coverage: coverageFor(input),
@@ -68,7 +72,7 @@ test('[T09] Writing complex response FAIL returns to revise and requires fresh d
         };
       },
     };
-    const agentPort: AgentPort = { async run() { return { content: { body: 'draft body', coverage: ['draft'], evidenceRefs: [] } }; } };
+    const agentPort: AgentPort = { async run(input) { return { content: input.output.type === 'spec' ? { summary: 'spec', design: 'design', acceptance: ['a'], risks: [] } : { body: 'draft body', coverage: ['draft'], evidenceRefs: [] } }; } };
     const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer, agentPort });
     const run = engine.create({ sessionId: 's', goal: 'write', loaded: { id: 'writing', definition: definitionOf('writing') }, risk: 'complex', root: f.project, allowedPaths: ['README.md'], target: 'response' });
     const completed = await drive(engine, run, (stage) => {
@@ -109,7 +113,7 @@ test('[T09/H6/Q15] Writing insufficient evidence returns to research, invalidate
           raw: {
             version: 1,
             verdict: failing ? 'fail' : 'pass',
-            dimensions: failing ? { spec: 'fail', quality: 'fail' } : { spec: 'pass', quality: 'not_applicable' },
+            dimensions: failing ? { spec: 'fail', quality: 'fail' } : { spec: 'pass', quality: input.target === 'draft' ? 'not_applicable' : 'pass' },
             summary: failing ? 'evidence insufficient' : 'document ok',
             findings: failing ? [{ id: 'f1', severity: 'high', message: 'EVIDENCE_INSUFFICIENT: add source', evidenceRefs: ['research'] }] : [],
             coverage: coverageFor(input),
@@ -119,7 +123,7 @@ test('[T09/H6/Q15] Writing insufficient evidence returns to research, invalidate
         };
       },
     };
-    const agentPort: AgentPort = { async run() { return { content: { body: 'draft body', coverage: ['research'], evidenceRefs: ['README.md'] } }; } };
+    const agentPort: AgentPort = { async run(input) { return { content: input.output.type === 'spec' ? { summary: 'spec', design: 'design', acceptance: ['a'], risks: [] } : { body: 'draft body', coverage: ['research'], evidenceRefs: ['README.md'] } }; } };
     const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer, agentPort });
     const run = engine.create({ sessionId: 's', goal: 'write with evidence', loaded: { id: 'writing', definition: definitionOf('writing') }, risk: 'complex', root: f.project, allowedPaths: ['README.md'], target: 'response' });
     const completed = await drive(engine, run, (stage) => {

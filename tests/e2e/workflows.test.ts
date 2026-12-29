@@ -93,6 +93,7 @@ async function drive(engine: WorkflowEngine, run: ManagedRun, contentFor: (stage
 
 function mainContent(stage: any, _run: ManagedRun, planTasks?: unknown): unknown {
   if (stage.output.type === 'requirements') return { goal: 'goal', acceptance: ['acceptance'], scopeProposal: ['README.md'] };
+  if (stage.output.type === 'spec') return { summary: 'spec', design: 'design', acceptance: ['acceptance'], risks: [] };
   if (stage.output.type === 'plan') return { tasks: planTasks ?? [{ id: 't1', title: 'task 1', brief: 'do task 1', dependencies: [], ownedPaths: [], acceptance: ['a'], checkIds: ['task1'] }] };
   if (stage.output.type === 'report') {
     const ids = _run.artifacts.flatMap((artifact) => {
@@ -199,7 +200,7 @@ test('[R4] Investigation simple/standard/fanout Complex and Review dual-pass rea
 test('[R4] Writing response variants complete without project-file stages', async () => {
   const f = projectFixture({ integration: scriptCheck('integration', 'integration', 'integration adds') });
   try {
-    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run() { return { content: { body: 'draft', coverage: [], evidenceRefs: [] } }; } } });
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run(input) { return { content: input.output.type === 'spec' ? { summary: 'spec', design: 'design', acceptance: ['acceptance'], risks: [] } : { body: 'draft', coverage: [], evidenceRefs: [] } }; } } });
     for (const risk of ['simple', 'standard', 'complex'] as Risk[]) {
       const run = engine.create({ sessionId: 's1', goal: 'write doc', loaded: { id: 'writing', definition: definitionOf('writing') }, risk, root: f.project, allowedPaths: ['README.md'], target: 'response' });
       const result = await drive(engine, run, (stage, current) => stage.output.type === 'document' ? { body: 'final doc', coverage: ['src'], evidenceRefs: ['README.md'] } : mainContent(stage, current));
@@ -398,11 +399,11 @@ test('[R4] Writing project-file branch executes inline save, verify and final re
     const result = await drive(engine, run, (stage, current) => {
       if (stage?.output?.type === 'report') return { body: 'research report', coverage: ['README.md'], evidenceRefs: ['README.md'] };
       if (stage?.output?.type === 'document') return { body: 'document body', coverage: ['README.md'], evidenceRefs: ['README.md'] };
-      if (current.cursor.stageId === 'save' && current.cursor.step === 'red') {
+      if (current.cursor.stageId === 'deliver-file' && current.cursor.step === 'red') {
         writeTapCheck(current.root, 'unit', 'unit adds', false);
         writeTapCheck(current.root, 'integration', 'integration adds', true);
       }
-      if (current.cursor.stageId === 'save' && current.cursor.step === 'green') {
+      if (current.cursor.stageId === 'deliver-file' && current.cursor.step === 'green') {
         writeTapCheck(current.root, 'unit', 'unit adds', true);
       }
       return undefined;
@@ -473,10 +474,10 @@ test('[R4] review FAIL report delivers truthfully, document not_applicable accep
 
     const docReviewer: ReviewerPort = {
       async review(input) {
-        return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'not_applicable' }, summary: 'doc ok', findings: [], coverage: reviewCoverage(input), reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'd', attemptId: `doc-${Date.now()}-${Math.random()}` }, fresh: true };
+        return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: input.target === 'draft' ? 'not_applicable' : 'pass' }, summary: 'doc ok', findings: [], coverage: reviewCoverage(input), reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'd', attemptId: `doc-${Date.now()}-${Math.random()}` }, fresh: true };
       },
     };
-    const docEngine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: docReviewer, agentPort: { async run() { return { content: { body: 'draft', coverage: [], evidenceRefs: [] } }; } } });
+    const docEngine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: docReviewer, agentPort: { async run(input) { return { content: input.output.type === 'spec' ? { summary: 'spec', design: 'design', acceptance: ['acceptance'], risks: [] } : { body: 'draft', coverage: [], evidenceRefs: [] } }; } } });
     const docRun = docEngine.create({ sessionId: 's1', goal: 'doc', loaded: { id: 'writing', definition: definitionOf('writing') }, risk: 'complex', root: f.project, allowedPaths: ['README.md'], target: 'response' });
     const docResult = await drive(docEngine, docRun, (stage, current) => mainContent(stage, current));
     assert.equal(docResult.status, 'completed', docResult.blockReason);
@@ -502,7 +503,7 @@ test('[R4] review FAIL report delivers truthfully, document not_applicable accep
 test('[R4] review output artifacts and stage inputs are persisted and available; approval reject returns to producer', async () => {
   const f = projectFixture({ unit: scriptCheck('unit', 'red-green', 'unit adds'), integration: scriptCheck('integration', 'integration', 'integration adds') });
   try {
-    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run() { return { content: { body: 'draft', coverage: [], evidenceRefs: [] } }; } } });
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run(input) { return { content: input.output.type === 'spec' ? { summary: 'spec', design: 'design', acceptance: ['acceptance'], risks: [] } : { body: 'draft', coverage: [], evidenceRefs: [] } }; } } });
     const run = engine.create({ sessionId: 's1', goal: 'review artifacts', loaded: { id: 'review', definition: definitionOf('review') }, risk: 'simple', root: f.project, allowedPaths: ['README.md'] });
     const first = await engine.advance(run);
     assert.equal(first.action, 'awaiting-submit');
