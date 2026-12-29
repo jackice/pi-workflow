@@ -30,7 +30,7 @@ test('[T04/N01] Native is default transparent; Plan and Auto pending guards are 
   await host.command('plan', 'off');
 
   await host.command('auto', '');
-  host.input('rpc');
+  host.input('rpc', 'route this');
   const auto = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
   assert.match(String(auto.systemPrompt), /Workflow Auto routing/u);
   assert.match(String(auto.systemPrompt), /Available workflows:/u);
@@ -138,35 +138,29 @@ test('[H3/N01/N09] workflow tool is defaultInactive in Native and toggles withou
   assert.equal(host.activeTools().includes('other_extension_tool'), true);
 });
 
-test('[H3/Q06/Q10] Auto can explicitly fall back to Native for one request; same-batch write remains blocked', async () => {
+test('[H3/Q06/Q10] Auto low-confidence request stays Native; same-batch write barrier remains active after routing', async () => {
   const host = makeTestHost({ settings: { mode: 'auto' } });
   host.start(true);
   host.input('rpc', 'ordinary question');
-  await host.before();
-  assert.equal(host.toolCall('write').block, true);
-  host.messageEnd([{ name: 'workflow', arguments: { action: 'select', workflowId: 'native' } }, { name: 'write' }]);
-  assert.equal(host.toolCall('write').block, true);
-  host.messageEnd([]);
-  const selected = await host.tool({ action: 'select', workflowId: 'native' });
-  assert.equal(selected.isError ?? false, false);
-  assert.match(selected.content[0].text, /"action":"native"/u);
+  assert.equal(await host.before(), undefined);
   assert.equal(host.toolCall('write'), undefined);
-  const laterManaged = await host.tool({ action: 'select', workflowId: 'investigation', goal: 'later select' });
-  assert.equal(laterManaged.isError, true);
-  assert.match(laterManaged.content[0].text, /native fallback is terminal/u);
-  host.input('rpc', 'next task needs routing');
+  assert.equal(host.handlers.get('user_bash')?.({ command: 'echo x' }, host.ctx), undefined);
+  host.input('rpc', 'fix login bug in calc.js');
   assert.match(String((await host.before()).systemPrompt), /Workflow Auto routing/u);
   assert.equal(host.toolCall('write').block, true);
+  host.messageEnd([{ name: 'workflow', arguments: { action: 'select', workflowId: 'investigation', goal: 'x' } }, { name: 'write' }]);
+  assert.equal(host.toolCall('write').block, true);
+  host.messageEnd([]);
 });
 
-test('[H3/Q06] Auto native fallback allows polite read-only requests', async () => {
-  for (const goal of ['ordinary question', 'Please explain this error', '请帮我解释这个错误', 'What is the difference between HTTP and HTTPS?', 'Compare foo, bar and baz', '请解释 A，B 的区别', '请说明并列结构']) {
+test('[H3/Q06] Auto low-confidence read-only requests stay Native without routing prompt', async () => {
+  for (const goal of ['ordinary question', 'Please explain this error', '请帮我解释这个错误', 'What is the difference between HTTP and HTTPS?', 'Compare foo, bar and baz', '请解释 A，B 的区别', '请说明并列结构', 'explain this code', 'what does this file do?', 'how do I run the tests?']) {
     const host = makeTestHost({ settings: { mode: 'auto' } });
     host.start(true);
     host.input('rpc', goal);
-    assert.match(String((await host.before({ messageType: 'user', systemPrompt: 'BASE' })).systemPrompt), /Workflow Auto routing/u);
-    const selected = await host.tool({ action: 'select', workflowId: 'native' });
-    assert.equal(selected.isError ?? false, false, `${goal}: ${String(selected.content?.[0]?.text ?? '')}`);
+    assert.equal(await host.before({ messageType: 'user', systemPrompt: 'BASE' }), undefined, goal);
+    assert.equal(host.toolCall('write'), undefined, goal);
+    assert.equal(host.handlers.get('user_bash')?.({ command: 'echo x' }, host.ctx), undefined, goal);
   }
 });
 

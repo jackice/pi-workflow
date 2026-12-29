@@ -66,6 +66,13 @@ Seven canonical managed workflows are bundled:
 - Optional schema extensions: top-level `ui.icon` (`code|bug|branch|gauge|pen|search|shield|workflow`, default `workflow`) and `review.inputs` (prior artifacts only). Built-in icons map to feature/bug-fix/refactoring/performance/investigation/review/writing.
 - Declared roles (`agent`, `reviewer`, `fanout.agents`, `fanout.verifier`) are validated before managed activation; missing roles report `ROLE_UNAVAILABLE`, an unavailable role registry reports `ROLE_REGISTRY_UNAVAILABLE` for workflows that need non-main roles, and roles are never silently replaced by `main`.
 
+### v3.2 H3 activation, target, and capability
+
+- Native remains transparent: ordinary low-confidence Auto requests stay Native without workflow prompts, runs, or tool guards; Managed runs keep native Bash/unknown extension/Skill/Task capability instead of applying a global tool allowlist.
+- Document write target resolution priority is explicit `/workflow target` > clear natural-language intent (Chinese/English, negated, explanation-only HTML, multi-file, out-of-scope path) > legal default. Ambiguous or missing-path file intent returns `TARGET_CLARIFICATION_REQUIRED` before G0 and never silently downgrades to `response`.
+- Activation freezes `goalSnapshot` (`goal/intent/delivery/target/requestedPaths/source/reason/risk/scope/revision/definitionDigest/planDigest`) before execution. G0 shows goal, allowed paths, risk, target, definition digest, and plan digest; only a real interactive user approval or matching settings preauthorization produces a `g0Receipt`. Model-supplied `approved=true` is rejected and interactive rejection/timeout starts no run.
+- Plan mode, failed activation/mismatch, and blocked/reconcile runs keep formal-action guards; other workflow phases preserve native capabilities and defer real side-effect policy to Gate/宿主.
+
 ## Verification
 
 ```bash

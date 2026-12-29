@@ -5,9 +5,11 @@ import { homedir, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { buildRegistrySnapshot, type RegistrySnapshot, type SelectedWorkflow, type SelectionPolicy } from './registry.ts';
 import { createHash, randomUUID } from 'node:crypto';
-import { WorkflowEngine, legacyRunProblem, type AgentPort, type AgentResult, type GateLeasePort, type ManagedRun, type ReviewerPort, type ReviewerResult, type WorkspaceClosePort } from './engine.ts';
+import { WorkflowEngine, legacyRunProblem, type AgentPort, type AgentResult, type G0Receipt, type GateLeasePort, type GoalSnapshot, type ManagedRun, type ReviewerPort, type ReviewerResult, type WorkspaceClosePort } from './engine.ts';
 import { WorkflowRuntimeClient, RuntimeContractError, type RuntimeTransport } from './runtime.ts';
-import { compileVariant, missingWorkflowRoles, rolesUsedByDefinition, type ManagedDefinition, type Risk } from './schema.ts';
+import { compileVariant, missingWorkflowRoles, rolesUsedByDefinition, type ManagedDefinition, type Risk, type Target } from './schema.ts';
+import { extractFileLikeTokens, resolveTarget } from './target.ts';
+import { classifyToolCapability, PLAN_READ_ONLY_TOOLS } from './capabilities.ts';
 import { captureGitBaseline, validateScope } from './scope.ts';
 import { buildContextSummary, projectRun, renderProjectionLines } from './projection.ts';
 
@@ -16,7 +18,6 @@ const RESEARCH_TOOLS = new Set(['surf_read', 'surf_oracle_status', 'surf_oracle_
 const WORKFLOW_TOOLS = new Set(['workflow']);
 const RESEARCH_READ_TOOL = 'research_read';
 const SURF_ORACLE_ALLOWED_KEYS = new Set(['prompt', 'model', 'effort', 'follow']);
-const SIDE_EFFECT_TOOLS = new Set(['write', 'edit', 'hashline', 'apply_edit', 'bash', 'powershell', 'task', 'debug', 'subagent', 'subagent_task', 'sdd_run']);
 
 export interface V3HostContext {
   cwd: string;
@@ -56,6 +57,14 @@ function settings(agentDir: string): { projectRoots: string[]; mode?: WorkflowMo
   } catch { return { projectRoots: [], preauthorizedScopes: [] }; }
 }
 function canonical(value: string): string | undefined { try { return realpathSync(value); } catch { return undefined; } }
+function normalizeProjectPath(root: string, raw: string): string | undefined {
+  const cleaned = raw.trim().replace(/\\/gu, '/');
+  if (cleaned.length === 0 || cleaned.includes('\0')) return undefined;
+  const absolute = path.isAbsolute(cleaned) ? path.resolve(cleaned) : path.resolve(root, cleaned);
+  const relative = path.relative(root, absolute);
+  if (relative.length === 0 || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) return undefined;
+  return relative.split(path.sep).join('/');
+}
 function isPublicResearchUrl(raw: string): boolean {
   let url: URL;
   try { url = new URL(raw); } catch { return false; }
@@ -279,6 +288,8 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   let pendingUse: { workflowId: string; goal?: string } | undefined;
   let autoNativeRequest: number | undefined;
   let explicitUseGuard = false;
+  let pinnedMismatchGuard = false;
+  let selectionBlockedGuard = false;
   let currentRequest: { id: number; identity?: string; source: string; streaming?: boolean; consumed?: boolean; text?: string; trusted?: boolean } | undefined;
   let requestSequence = 0;
   let sessionGeneration = 0;
@@ -289,7 +300,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   let stagePrompt: string | undefined;
   let pendingGoal: string | undefined;
   let selectedRisk: Risk | undefined;
-  let selectedTarget: 'response' | 'project-file' = 'response';
+  let selectedTarget: Target | undefined;
   const reviewer = deps.reviewer ?? createRuntimeReviewer(pi);
   const agentPort = deps.agentPort ?? createRuntimeAgentPort(pi);
   const workspacePort = deps.workspacePort ?? createRuntimeWorkspace(pi);
@@ -382,6 +393,22 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   };
 
   type ActivationResult = { ok: true; run: ManagedRun; stagePrompt: string } | { ok: false; reason: string };
+  const withUiTimeout = <T>(start: () => Promise<T> | T, timeoutMs: number): Promise<T | undefined> => new Promise((resolve) => {
+    let settled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const finish = (value: T | undefined): void => {
+      if (settled) return;
+      settled = true;
+      if (timer !== undefined) clearTimeout(timer);
+      resolve(value);
+    };
+    timer = setTimeout(() => finish(undefined), timeoutMs);
+    Promise.resolve().then(start).then((value) => finish(value), () => finish(undefined));
+  });
+  const g0TimeoutMs = (): number => {
+    const parsed = Number(process.env.PI_WORKFLOW_G0_TIMEOUT_MS ?? '');
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 300000;
+  };
   const riskFloorFromGoal = (goal: string): Risk => {
     if (/(complex|architecture|migration|refactor across|architecture-wide|system-wide|multi-module|系统级|跨模块重构|迁移|并发|安全审计|公开\s*api|public\s*api)/iu.test(goal)) return 'complex';
     if (/(multiple files|integration|cross-module|多文件|集成|模块间)/iu.test(goal)) return 'standard';
@@ -395,11 +422,16 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     const risk = riskFloorFromGoal(goal);
     if (risk !== 'simple') return `risk=${risk}`;
     if (selectedRisk !== undefined && selectedRisk !== 'simple') return `selected_risk=${selectedRisk}`;
-    const writeIntent = /(?:\b(?:add|update|remove|change|improve|modify|rename|patch|build|configure|deploy|install|upgrade|downgrade|setup|create|delete|implement|fix|refactor|optimi[sz]e|feature|api|endpoint|component|page|script|config|file|test|code|write|edit|migrate|replace|integrate|support|draft|generate|develop|enhance|extend|make|adjust|tweak|insert|move|copy|put|set|apply|run|execute|launch|rewrite|rework|restructure|simplify|cleanup|clean\s+up|tidy|organize|organise|polish)\b)|(?:添加|新增|更新|修改|删除|移除|创建|写入|实现|修复|重构|迁移|改造|优化|配置|部署|安装|升级|接入|替换|支持|构建|开发|增强|扩展|生成|起草|编写|补丁|功能|接口|端点|页面|组件|脚本|测试|代码|文件|写|加|改|删|做|画|建|移|装|修|跑|调整|去掉|清理|补充|完善|合并|拆分|改写|整理|简化|格式化|复制|重命名|减少|导入|导出)/iu;
-    if (writeIntent.test(goal)) return 'write_intent_requires_managed_workflow';
-    const clauseParts = goal.split(/(?:并(?:且)?|然后|同时|接着|顺便|再|[,，;；]|\b(?:and|then)\b)/iu);
-    if (clauseParts.slice(1).some((part) => writeIntent.test(part))) return 'mixed_intent_requires_managed_workflow';
     const readOnlyIntent = /^\s*(?:(?:please|请帮我|麻烦你|可以帮我|请问|请|麻烦|你能|能否|可以|帮我)\s*)*(?:(?:(?:can|could|would|will)\s+you\s+)?(?:what|why|how|explain|describe|summari[sz]e|compare|clarify|answer|question|hello|hi|thanks?|thank\s+you|ordinary|tell|show|list|read|is|are|does|do|can|could|should|would|who|when|where|which)\b|(?:问|解释|说明|介绍|总结|分析|查看|看看|什么|为什么|怎么|如何|是否|能否|你好|谢谢|回答|列出|比较|多少|哪里|哪个|是什么))/iu;
+    const writeIntent = /(?:\b(?:add|update|remove|change|improve|modify|rename|patch|build|configure|deploy|install|upgrade|downgrade|setup|create|delete|implement|fix|refactor|optimi[sz]e|feature|api|endpoint|component|page|script|config|file|test|code|write|edit|migrate|replace|integrate|support|draft|generate|develop|enhance|extend|make|adjust|tweak|insert|move|copy|put|set|apply|run|execute|launch|rewrite|rework|restructure|simplify|cleanup|clean\s+up|tidy|organize|organise|polish)\b)|(?:添加|新增|更新|修改|删除|移除|创建|写入|实现|修复|重构|迁移|改造|优化|配置|部署|安装|升级|接入|替换|支持|构建|开发|增强|扩展|生成|起草|编写|补丁|功能|接口|端点|页面|组件|脚本|测试|代码|文件|写|加|改|删|做|画|建|移|装|修|跑|调整|去掉|清理|补充|完善|合并|拆分|改写|整理|简化|格式化|复制|重命名|减少|导入|导出)/iu;
+    const saveIntent = /(?:\b(?:save|export|store|dump|write\s+(?:to|into)|output\s+to)\b|保存到|保存|存入|存到|存为|写到|写入|落盘|另存)/iu;
+    const clauseParts = goal.split(/(?:并(?:且)?|然后|同时|接着|顺便|再|[,，;；]|\b(?:and|then)\b)/iu);
+    if (readOnlyIntent.test(goal)) {
+      if (clauseParts.slice(1).some((part) => writeIntent.test(part) || saveIntent.test(part))) return 'mixed_intent_requires_managed_workflow';
+      return undefined;
+    }
+    if (writeIntent.test(goal)) return 'write_intent_requires_managed_workflow';
+    if (clauseParts.slice(1).some((part) => writeIntent.test(part))) return 'mixed_intent_requires_managed_workflow';
     if (!readOnlyIntent.test(goal)) return 'uncertain_intent_requires_managed_workflow';
     return undefined;
   };
@@ -412,6 +444,9 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   ): Promise<ActivationResult> => {
     const root = canonical(ctx.cwd) ?? ctx.cwd;
     const definition = chosen.loaded.definition;
+    const isDocumentWrite = definition.delivery === 'document' && definition.access === 'write';
+    const explicitUserTarget = isDocumentWrite ? selectedTarget : undefined;
+    selectedTarget = undefined;
     const riskOrder: readonly Risk[] = ['simple', 'standard', 'complex'];
     const baseRisk = maxRisk(definition.risk.minimum, maxRisk(selectedRisk ?? definition.risk.minimum, requestRisk ?? definition.risk.minimum));
     const requestedRisk = maxRisk(maxRisk(baseRisk, riskFloorFromGoal(trustedGoal)), riskFloorFromGoal(goal));
@@ -430,40 +465,150 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       const missingRoles = missingWorkflowRoles(definition, availableRoles);
       if (missingRoles.length > 0) return { ok: false, reason: `ROLE_UNAVAILABLE:${missingRoles.join(',')}` };
     }
+    const frozenGoal = trustedGoal.trim().length > 0 ? trustedGoal : goal;
+    const targetResolution = resolveTarget({
+      goal: frozenGoal,
+      definition,
+      ...(explicitUserTarget === undefined ? {} : { explicitTarget: explicitUserTarget }),
+    });
+    if (targetResolution.error !== undefined) return { ok: false, reason: targetResolution.error };
+    if (targetResolution.ambiguous || targetResolution.requiresClarification) {
+      const candidateText = targetResolution.candidates.length === 0 ? '' : ` candidates=${targetResolution.candidates.join('|')}`;
+      const pathText = targetResolution.requestedPaths.length === 0 ? '' : ` requestedPaths=${JSON.stringify(targetResolution.requestedPaths)}`;
+      return { ok: false, reason: `TARGET_CLARIFICATION_REQUIRED:${targetResolution.reason}${candidateText}${pathText}` };
+    }
+    const resolvedTarget = targetResolution.target;
+    const normalizedRequestedPaths: string[] = [];
+    const seenRequestedPaths = new Set<string>();
+    for (const requested of targetResolution.requestedPaths) {
+      const normalized = normalizeProjectPath(root, requested);
+      if (normalized === undefined) return { ok: false, reason: `REQUESTED_PATH_OUTSIDE_ROOT:${requested}` };
+      if (!seenRequestedPaths.has(normalized)) {
+        seenRequestedPaths.add(normalized);
+        normalizedRequestedPaths.push(normalized);
+      }
+    }
+    let codeUnparsedCandidates = false;
+    if (definition.delivery === 'code' && normalizedRequestedPaths.length === 0) {
+      for (const candidate of extractFileLikeTokens(frozenGoal)) {
+        const normalized = normalizeProjectPath(root, candidate);
+        if (normalized === undefined) {
+          codeUnparsedCandidates = true;
+          continue;
+        }
+        if (!seenRequestedPaths.has(normalized)) {
+          seenRequestedPaths.add(normalized);
+          normalizedRequestedPaths.push(normalized);
+        }
+      }
+    }
+    const compiledPreview = compileVariant(definition, chosenRisk, resolvedTarget);
+    const planDigest = createHash('sha256').update(JSON.stringify({
+      definitionDigest: chosen.loaded.definitionDigest,
+      risk: chosenRisk,
+      target: resolvedTarget,
+      effectiveStrategy: compiledPreview.effectiveStrategy,
+      stages: compiledPreview.stages.map((stage) => ({ id: stage.id, kind: stage.kind })),
+    })).digest('hex');
     const scopes = deps.preauthorizedScopes ?? sessionSettings.preauthorizedScopes;
     const rootScopes = scopes.filter((scope) => canonical(scope.root) === root);
-    let preauth = rootScopes.find((scope) => riskAllowed(scope, chosenRisk));
-    if (preauth === undefined) {
-      const proposedPaths = rootScopes.length === 0 ? ['.'] : [...new Set(rootScopes.flatMap((scope) => scope.allowedPaths))];
-      const hasUI = ctx.hasUI !== false;
-      const prompt = `G0 approval required: workflow=${definition.id} risk=${chosenRisk} root=${root} allowedPaths=${JSON.stringify(proposedPaths)} target=${selectedTarget} goal=${goal.slice(0, 200)}`;
-      let approved = false;
-      if (hasUI && typeof ctx.ui?.select === 'function') {
-        const answer = await ctx.ui.select(prompt, ['approve', 'reject']);
-        if (answer === 'reject') return { ok: false, reason: 'G0 approval rejected' };
-        approved = answer === 'approve';
-      } else if (hasUI && typeof ctx.ui?.confirm === 'function') {
-        approved = await ctx.ui.confirm(prompt, 'Approve this workflow scope?');
+    const normalizeAllowedPattern = (pattern: string): string => {
+      if (pattern === '.' || pattern === '**') return pattern;
+      if (pattern.endsWith('/**')) {
+        const base = normalizeProjectPath(root, pattern.slice(0, -3));
+        return base === undefined ? pattern : `${base}/**`;
       }
-      if (!approved) return { ok: false, reason: `Managed workflow requires G0 scope authorization for ${root} risk=${chosenRisk}` };
+      return normalizeProjectPath(root, pattern) ?? pattern;
+    };
+    const requirePathCoverage = resolvedTarget === 'project-file' || definition.delivery === 'code';
+    const coversRequested = (scope: PreauthorizedScope): boolean => {
+      if (codeUnparsedCandidates) return false;
+      if (!requirePathCoverage) return true;
+      if (normalizedRequestedPaths.length === 0) return true;
+      return validateScope({ allowedPaths: scope.allowedPaths.map(normalizeAllowedPattern), changedPaths: normalizedRequestedPaths }).ok;
+    };
+    let preauth = rootScopes.find((scope) => riskAllowed(scope, chosenRisk) && coversRequested(scope));
+    let g0Source: G0Receipt['source'] = 'settings-preauthorized';
+    if (preauth === undefined) {
+      const proposedPaths = rootScopes.length === 0
+        ? (normalizedRequestedPaths.length > 0 ? [...normalizedRequestedPaths] : ['.'])
+        : [...new Set([...rootScopes.flatMap((scope) => scope.allowedPaths), ...normalizedRequestedPaths])];
+      const hasUI = ctx.hasUI !== false;
+      const prompt = `G0 approval required: workflow=${definition.id} risk=${chosenRisk} root=${root} allowedPaths=${JSON.stringify(proposedPaths)} target=${resolvedTarget} targetSource=${targetResolution.source} targetReason=${targetResolution.reason} requestedPaths=${JSON.stringify(normalizedRequestedPaths)} definitionDigest=${chosen.loaded.definitionDigest} planDigest=${planDigest} goal=${frozenGoal}`;
+      let approved = false;
+      let interactionAttempted = false;
+      if (hasUI && typeof ctx.ui?.select === 'function') {
+        interactionAttempted = true;
+        const answer = await withUiTimeout(() => ctx.ui!.select!(prompt, ['approve', 'reject']), g0TimeoutMs());
+        if (answer === 'reject') return { ok: false, reason: 'G0 approval rejected' };
+        if (answer !== 'approve') return { ok: false, reason: 'G0 approval cancelled or timed out' };
+        approved = true;
+      } else if (hasUI && typeof ctx.ui?.confirm === 'function') {
+        interactionAttempted = true;
+        const confirmed = await withUiTimeout(() => ctx.ui!.confirm!(prompt, 'Approve this workflow scope?'), g0TimeoutMs());
+        if (confirmed !== true) return { ok: false, reason: 'G0 approval rejected' };
+        approved = true;
+      }
+      if (!approved) {
+        const reason = interactionAttempted ? 'G0 approval rejected' : `Managed workflow requires G0 scope authorization for ${root} risk=${chosenRisk}`;
+        return { ok: false, reason };
+      }
       preauth = { root, allowedPaths: [...proposedPaths], maxRisk: chosenRisk };
+      g0Source = 'interactive-user';
     }
-    const compiledPreview = compileVariant(definition, chosenRisk, selectedTarget);
+    const g0Receipt: G0Receipt = {
+      version: 1,
+      receiptId: randomUUID(),
+      workflowId: chosen.loaded.id,
+      definitionDigest: chosen.loaded.definitionDigest,
+      goal: frozenGoal,
+      risk: chosenRisk,
+      target: resolvedTarget,
+      requestedPaths: normalizedRequestedPaths,
+      allowedPaths: [...preauth.allowedPaths],
+      root,
+      decision: 'approve',
+      source: g0Source,
+      approvedAt: new Date().toISOString(),
+      planDigest,
+    };
+    const intent = definition.delivery === 'code'
+      ? 'code-change'
+      : definition.delivery === 'document'
+        ? (resolvedTarget === 'project-file' ? 'deliver-document-file' : 'deliver-document-response')
+        : (definition.id === 'review' ? 'review' : 'report');
+    const goalSnapshot: GoalSnapshot = {
+      goal: frozenGoal,
+      intent,
+      delivery: definition.delivery,
+      target: resolvedTarget,
+      requestedPaths: normalizedRequestedPaths,
+      source: targetResolution.source,
+      reason: targetResolution.reason,
+      risk: chosenRisk,
+      scope: { root, allowedPaths: [...preauth.allowedPaths] },
+      revision: 1,
+      definitionDigest: chosen.loaded.definitionDigest,
+      planDigest,
+    };
     const createRun = (
       worktree?: { path: string; baseOid: string },
       workspaceRef?: { workspaceId: string; generation: number },
     ): ActivationResult | Promise<ActivationResult> => {
       activeRun = engine.create({
         sessionId,
-        goal,
+        goal: frozenGoal,
         loaded: { id: chosen.loaded.id, definition },
         risk: chosenRisk,
         root,
         allowedPaths: preauth.allowedPaths,
-        ...(selectedTarget === 'project-file' ? { target: 'project-file' as const } : {}),
+        ...(resolvedTarget === 'project-file' ? { target: 'project-file' as const } : {}),
+        goalSnapshot,
+        g0Receipt,
         ...(worktree === undefined ? {} : { worktree }),
         ...(workspaceRef === undefined ? {} : { workspaceRef }),
       });
+      selectedTarget = undefined;
       const firstStage = activeRun.stages.find((entry) => entry.id === activeRun?.cursor.stageId);
       const requiresAdvance = firstStage !== undefined && !(firstStage.kind === 'agent' && firstStage.agent === 'main') && !(firstStage.kind === 'task-loop' && firstStage.strategy === 'inline');
       const finish = (): ActivationResult => {
@@ -520,13 +665,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     }
   };
 
-  const isReconcileBlocked = (run: ManagedRun | undefined): boolean => run !== undefined && run.status === 'blocked' && (run.inflight !== undefined || run.pendingLease !== undefined || /RECONCILE_REQUIRED|LEASE_RECONCILE_REQUIRED|FINALIZE_RECONCILE_REQUIRED|FINALIZE_LEASE_BUSY/u.test(run.blockReason ?? ''));
-  const runIsUnresolved = (run: ManagedRun | undefined): boolean => {
-    if (run === undefined) return false;
-    if (run.status === 'completed' || run.status === 'cancelled') return false;
-    if (run.status === 'blocked') return isReconcileBlocked(run);
-    return true;
-  };
+  const runIsUnresolved = (run: ManagedRun | undefined): boolean => run !== undefined && run.status !== 'completed' && run.status !== 'cancelled';
   const latestUnresolvedRun = (): { run: ManagedRun; id: string } | undefined => {
     let latest: { run: ManagedRun; id: string; updatedAt: number } | undefined;
     for (const id of engine.runIds()) {
@@ -552,6 +691,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   };
   const activeRunIsOpen = (): boolean => runIsUnresolved(activeRun);
   const autoNativeRouted = (): boolean => selection.kind === 'auto' && currentRequest !== undefined && autoNativeRequest === currentRequest.id && !activeRunIsOpen();
+  const activeRunBlocked = (): boolean => activeRun !== undefined && activeRun.status === 'blocked';
   const guardActive = (): boolean => executionConstraint === 'plan' || explicitUseGuard || ((selection.kind === 'auto' || selection.kind === 'pinned') && !autoNativeRouted()) || activeRunIsOpen();
   const needsWorkflowTool = (): boolean => selection.kind !== 'native' || activeRunIsOpen();
   const syncToolVisibility = async (): Promise<void> => {
@@ -647,6 +787,8 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     requestSequence += 1;
     autoNativeRequest = undefined;
     explicitUseGuard = false;
+    pinnedMismatchGuard = false;
+    selectionBlockedGuard = false;
     pendingGoal = undefined;
     currentRequest = { id: requestSequence, ...(identity === undefined ? {} : { identity }), source, consumed: false, trusted: identity !== undefined, text: typeof event?.text === 'string' ? event.text : undefined };
     return undefined;
@@ -684,14 +826,22 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         const goalText = pendingGoal ?? String((event as { prompt?: string }).prompt ?? '');
         if (pinned !== undefined) {
           const mismatch = pinnedMismatchReason(pinned.definition, goalText);
-          if (mismatch !== undefined) { pendingGoal = undefined; return { systemPrompt: `${base}\n\n## Workflow pinned mismatch\n${mismatch}. Clarify the task or run /workflow pin <id>; no run or write was started.` }; }
+          if (mismatch !== undefined) { pinnedMismatchGuard = true; pendingGoal = undefined; return { systemPrompt: `${base}\n\n## Workflow pinned mismatch\n${mismatch}. Clarify the task or run /workflow pin <id>; no run or write was started.` }; }
+        }
+      }
+      if (selection.kind === 'auto' && pendingUse === undefined && !activeRunIsOpen()) {
+        const autoGoalText = pendingGoal ?? currentRequest.text ?? String((event as { prompt?: string }).prompt ?? '');
+        if (autoGoalText.length > 0 && autoNativeBlockReason(autoGoalText) === undefined) {
+          autoNativeRequest = currentRequest.id;
+          pendingGoal = undefined;
+          return undefined;
         }
       }
       if (pendingUse !== undefined) explicitUseGuard = true;
       const trustedGoal = pendingUse?.goal ?? currentRequest.text;
       const chosen = activeSelection();
       if (chosen === undefined) {
-        if (selection.kind !== 'auto') { pendingGoal = undefined; return { systemPrompt: `${base}\n\n## Workflow: ${selection.kind}\nNo runnable selection; no managed workflow started.` }; }
+        if (selection.kind !== 'auto') { selectionBlockedGuard = true; pendingGoal = undefined; return { systemPrompt: `${base}\n\n## Workflow: ${selection.kind}\nNo runnable selection; no managed workflow started.` }; }
         const catalog = snapshot.catalog().map((entry) => `${entry.id}:${entry.access}:${entry.name}:${entry.description}`).join(', ').slice(0, 2000);
         pendingGoal = undefined;
         return { systemPrompt: `${base}\n\n## Workflow Auto routing\nRead-only inspection may proceed before selection. Before any write, bash, task, debug, or external side effect, select a managed workflow with workflow.select. Only explicit ordinary non-write requests may select workflowId=native; complex or write-intent goals must select a managed workflow. Available workflows: ${catalog}` };
@@ -705,10 +855,13 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           await syncToolVisibility();
           return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id} (${chosen.source})\nrun=${result.run.id} stage=${result.run.cursor.stageId} step=${result.run.cursor.step}\n${result.stagePrompt}` };
         }
+        selectionBlockedGuard = true;
+        await syncToolVisibility();
         return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id}\n${result.reason}` };
       };
       return outcome.then(render);
     } catch (error) {
+      selectionBlockedGuard = true;
       return { systemPrompt: `${base}\n\n## Workflow: blocked\n${error instanceof Error ? error.message : String(error)}` };
     }
   });
@@ -721,51 +874,54 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     return undefined;
   });
   pi.on('agent_settled', () => { batchHasSelect = false; return undefined; });
+  const autoSelectionPending = (): boolean => selection.kind === 'auto' && !autoNativeRouted() && !activeRunIsOpen() && executionConstraint !== 'plan';
+  const toolCapabilityDecision = (name: string) => classifyToolCapability({
+    toolName: name,
+    planMode: executionConstraint === 'plan',
+    autoPending: autoSelectionPending(),
+    explicitUseGuard,
+    workflowStateBlocked: pinnedMismatchGuard || selectionBlockedGuard || activeRunBlocked(),
+    readOnlyTools: READ_ONLY_TOOLS,
+    planReadOnlyTools: PLAN_READ_ONLY_TOOLS,
+  });
   pi.on('tool_call', (event: any) => {
     const name = String(event?.toolName ?? '');
     if (WORKFLOW_TOOLS.has(name) || READ_ONLY_TOOLS.has(name)) return undefined;
     if (batchHasSelect && (guardActive() || selection.kind !== 'native')) return { block: true, reason: `v3 workflow guard: same-batch workflow select barrier blocks ${name}` };
-    if (!guardActive()) return undefined;
-    if (name === RESEARCH_READ_TOOL) {
-      const input = event?.input;
-      const url = input !== null && typeof input === 'object' ? (input as Record<string, unknown>).url : undefined;
-      if (typeof url !== 'string' || !isPublicResearchUrl(url)) return { block: true, reason: 'v3 workflow guard: research_read requires a public http(s) URL' };
-      return undefined;
-    }
-    if (RESEARCH_TOOLS.has(name)) {
-      if (name === 'surf_oracle_ask') {
+    const decision = toolCapabilityDecision(name);
+    if (executionConstraint === 'plan') {
+      if (!decision.allowed) return { block: true, reason: `v3 workflow guard: ${decision.reason ?? `tool ${name} is not allowed in current workflow state`}` };
+      if (name === RESEARCH_READ_TOOL) {
         const input = event?.input;
-        if (input === null || typeof input !== 'object' || Array.isArray(input)) {
-          return { block: true, reason: 'v3 workflow guard: surf_oracle_ask requires an object input' };
-        }
-        const record = input as Record<string, unknown>;
-        if (typeof record.prompt !== 'string' || record.prompt.trim().length === 0) {
-          return { block: true, reason: 'v3 workflow guard: surf_oracle_ask requires a prompt' };
-        }
-        for (const key of Object.keys(record)) {
-          if (!SURF_ORACLE_ALLOWED_KEYS.has(key)) {
-            return { block: true, reason: `v3 workflow guard: surf_oracle_ask does not allow field ${key} in research mode` };
-          }
-        }
-      }
-      return undefined;
-    }
-    if (canWriteInline()) {
-      if (name === 'bash') return { block: true, reason: 'v3 workflow guard: bash is blocked during inline scoped writes; use scoped write/edit tools' };
-      if (name === 'write' || name === 'edit' || name === 'hashline' || name === 'apply_edit') {
-        const blocked = inlineWriteBlocked(event?.input);
-        if (blocked !== undefined) return blocked;
+        const url = input !== null && typeof input === 'object' ? (input as Record<string, unknown>).url : undefined;
+        if (typeof url !== 'string' || !isPublicResearchUrl(url)) return { block: true, reason: 'v3 workflow guard: research_read requires a public http(s) URL' };
         return undefined;
       }
+      if (RESEARCH_TOOLS.has(name)) {
+        if (name === 'surf_oracle_ask') {
+          const input = event?.input;
+          if (input === null || typeof input !== 'object' || Array.isArray(input)) return { block: true, reason: 'v3 workflow guard: surf_oracle_ask requires an object input' };
+          const record = input as Record<string, unknown>;
+          if (typeof record.prompt !== 'string' || record.prompt.trim().length === 0) return { block: true, reason: 'v3 workflow guard: surf_oracle_ask requires a prompt' };
+          for (const key of Object.keys(record)) {
+            if (!SURF_ORACLE_ALLOWED_KEYS.has(key)) return { block: true, reason: `v3 workflow guard: surf_oracle_ask does not allow field ${key} in research mode` };
+          }
+        }
+        return undefined;
+      }
+      return undefined;
     }
-    if (SIDE_EFFECT_TOOLS.has(name) || !READ_ONLY_TOOLS.has(name)) {
-      return { block: true, reason: `v3 workflow guard: tool ${name} is not allowed in current workflow state` };
+    if (!decision.allowed) return { block: true, reason: `v3 workflow guard: ${decision.reason ?? `tool ${name} is not allowed in current workflow state`}` };
+    if (canWriteInline() && (name === 'write' || name === 'edit' || name === 'hashline' || name === 'apply_edit')) {
+      const blocked = inlineWriteBlocked(event?.input);
+      if (blocked !== undefined) return blocked;
     }
     return undefined;
   });
   pi.on('user_bash', (event: any) => {
-    if (!guardActive()) return undefined;
-    return { result: { output: 'Blocked: workflow guard is active; bash is not allowed in the current state.', exitCode: 1, cancelled: true, truncated: false } };
+    const decision = toolCapabilityDecision('bash');
+    if (decision.allowed) return undefined;
+    return { result: { output: `Blocked: ${decision.reason ?? 'workflow guard is active'}`, exitCode: 1, cancelled: true, truncated: false } };
   });
 
   const notify = (ctx: V3HostContext, message: string, type: 'info' | 'error' = 'info') => { ctx.ui?.notify?.(message, type); };
@@ -853,7 +1009,12 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         }
         if (command === 'target') {
           const value = rest[0];
-          if (value !== 'response' && value !== 'project-file') throw new Error('usage: /workflow target <response|project-file>');
+          if (value === 'clear') {
+            selectedTarget = undefined;
+            notify(ctx, 'target cleared');
+            return;
+          }
+          if (value !== 'response' && value !== 'project-file') throw new Error('usage: /workflow target <response|project-file|clear>');
           selectedTarget = value;
           notify(ctx, `target selection: ${value}`);
           return;
@@ -1087,6 +1248,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     },
     async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
       const action = String(params.action ?? '');
+      if (Object.prototype.hasOwnProperty.call(params, 'approved')) return text('approved is user-only; model cannot authorize G0', null, true);
       if (action === 'catalog') return text(JSON.stringify({ revision: snapshot.revision, digest: snapshot.digest, workflows: snapshot.catalog() }), { workflows: snapshot.catalog() });
       if (action === 'status') return text(JSON.stringify({ mode: selection.kind, selection, executionConstraint, revision: snapshot.revision, digest: snapshot.digest }), { mode: selection.kind, selection, executionConstraint });
       if (action === 'inspect') {
@@ -1113,8 +1275,6 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         const loaded = snapshot.get(workflowId);
         if (loaded === undefined) return text(`unknown or unavailable workflow: ${workflowId}`, null, true);
         const requestRisk = typeof params.risk === 'string' && ['simple','standard','complex'].includes(params.risk) ? params.risk as Risk : undefined;
-        if (params.target === 'response') selectedTarget = 'response';
-        else if (params.target === 'project-file' || (typeof params.target === 'string' && path.isAbsolute(params.target))) selectedTarget = 'project-file';
         const goal = typeof params.goal === 'string' && params.goal.length > 0 ? params.goal : currentRequest.text ?? 'workflow goal';
         pendingGoal = undefined;
         const chosen = snapshot.select({

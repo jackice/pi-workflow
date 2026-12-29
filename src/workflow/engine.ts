@@ -80,6 +80,38 @@ export interface TaskPlanItem {
   readonly checkIds: readonly string[];
 }
 
+export interface GoalSnapshot {
+  readonly goal: string;
+  readonly intent: string;
+  readonly delivery: Delivery;
+  readonly target: Target;
+  readonly requestedPaths: readonly string[];
+  readonly source: 'explicit' | 'natural-language' | 'default';
+  readonly reason: string;
+  readonly risk: Risk;
+  readonly scope: { readonly root: string; readonly allowedPaths: readonly string[] };
+  readonly revision: number;
+  readonly definitionDigest: string;
+  readonly planDigest: string;
+}
+
+export interface G0Receipt {
+  readonly version: 1;
+  readonly receiptId: string;
+  readonly workflowId: string;
+  readonly definitionDigest: string;
+  readonly goal: string;
+  readonly risk: Risk;
+  readonly target: Target;
+  readonly requestedPaths: readonly string[];
+  readonly allowedPaths: readonly string[];
+  readonly root: string;
+  readonly decision: 'approve';
+  readonly source: 'interactive-user' | 'settings-preauthorized';
+  readonly approvedAt: string;
+  readonly planDigest: string;
+}
+
 export interface ManagedRun {
   readonly version: 3;
   readonly id: string;
@@ -87,6 +119,8 @@ export interface ManagedRun {
   readonly workflowId: string;
   readonly definitionDigest: string;
   readonly definition?: ManagedDefinition;
+  readonly goalSnapshot?: GoalSnapshot;
+  readonly g0Receipt?: G0Receipt;
   variant: Risk;
   risk: Risk;
   strategy: 'readonly' | 'inline' | 'serial-sdd';
@@ -362,6 +396,8 @@ export class WorkflowEngine {
     maxRepairs?: number;
     worktree?: { readonly path: string; readonly baseOid: string };
     workspaceRef?: { readonly workspaceId: string; readonly generation: number };
+    goalSnapshot?: GoalSnapshot;
+    g0Receipt?: G0Receipt;
   }): ManagedRun {
     if (input.goal.trim().length === 0) throw new Error('GOAL_REQUIRED');
     if (input.loaded.definition.execution !== 'managed') throw new Error('NOT_MANAGED_WORKFLOW');
@@ -369,7 +405,7 @@ export class WorkflowEngine {
     const compiled = compileVariant(input.loaded.definition, input.risk, input.target ?? 'response');
     const checks = readCheckDefinitions(this.agentDir);
     const redGreen = Object.values(checks).filter((check) => check.phase === 'red-green');
-    if (compiled.stages.some((stage) => stage.kind === 'task-loop') && redGreen.length === 0) throw new Error('CHECK_MANIFEST_REQUIRED');
+    if (input.loaded.definition.delivery === 'code' && compiled.stages.some((stage) => stage.kind === 'task-loop') && redGreen.length === 0) throw new Error('CHECK_MANIFEST_REQUIRED');
     const base = captureGitBaseline(input.root);
     const first = compiled.stages[0];
     if (first === undefined) throw new Error('EMPTY_WORKFLOW');
@@ -397,6 +433,8 @@ export class WorkflowEngine {
       workflowId: input.loaded.id,
       definitionDigest: digestWorkflowDefinition(input.loaded.definition),
       definition: input.loaded.definition,
+      ...(input.goalSnapshot === undefined ? {} : { goalSnapshot: input.goalSnapshot }),
+      ...(input.g0Receipt === undefined ? {} : { g0Receipt: input.g0Receipt }),
       variant: input.risk,
       risk: input.risk,
       strategy: compiled.effectiveStrategy,
@@ -427,7 +465,7 @@ export class WorkflowEngine {
       createdAt: now,
       updatedAt: now,
     };
-    this.persist(run, { type: 'RUN_CREATED', runId: run.id, goal: run.goal, workflowId: run.workflowId, variant: run.variant, baseDigest: base.digest, strategy: run.strategy, ...(worktree === undefined ? {} : { worktree: worktree.path }) });
+    this.persist(run, { type: 'RUN_CREATED', runId: run.id, goal: run.goal, workflowId: run.workflowId, variant: run.variant, baseDigest: base.digest, strategy: run.strategy, target: run.target, ...(run.goalSnapshot === undefined ? {} : { goalSnapshot: run.goalSnapshot }), ...(run.g0Receipt === undefined ? {} : { g0Receipt: run.g0Receipt }), ...(worktree === undefined ? {} : { worktree: worktree.path }) });
     return run;
   }
 

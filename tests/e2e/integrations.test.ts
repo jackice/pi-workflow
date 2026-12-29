@@ -289,9 +289,9 @@ test('[T13] missing optional runtime/gate capabilities do not fabricate approval
     host.input('rpc', 'draft report');
     const injected = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
     assert.match(String(injected.systemPrompt), /stage=draft/u);
-    // Direct/read-only idle tools remain guarded; unknown tools fail closed.
-    assert.equal(host.toolCall('write')?.block, true);
-    assert.equal(host.toolCall('totally_unknown_tool')?.block, true);
+    // Workflow 不把 access: read-only 当成 Pi 工具权限，原生与未知扩展工具保持可用。
+    assert.equal(host.toolCall('write'), undefined);
+    assert.equal(host.toolCall('totally_unknown_tool'), undefined);
     // No UI: tool submit still works but approval remains pending until command.
     const submitted = await host.tool({ action: 'submit', content: { body: 'report body', coverage: ['README.md'], evidenceRefs: ['README.md'] } }, host.ctx);
     assert.equal(JSON.parse(submitted.content[0].text).action, 'awaiting-approval');

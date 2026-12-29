@@ -235,7 +235,7 @@ test('[T07/R3] host managed Simple flow: preauth G0, guarded writes, submit Red/
     h.input('rpc', 'fix add');
     const injected = await h.before();
     assert.match(String(injected.systemPrompt), /run=.* stage=discover/u);
-    assert.equal(h.toolCall('write')?.block, true);
+    assert.equal(h.toolCall('write'), undefined);
     const submitted = await h.tool({ action: 'submit', content: { goal: 'fix add', acceptance: ['add(1,2) is 3'], scopeProposal: ['calc.js'] } });
     assert.equal(submitted.isError, false, JSON.stringify(submitted));
     assert.equal(h.toolCall('write', { path: 'calc.js', content: 'x' }), undefined);
@@ -246,9 +246,8 @@ test('[T07/R3] host managed Simple flow: preauth G0, guarded writes, submit Red/
     assert.equal(outsideRootWrite?.block, true);
     const missingPathWrite = h.toolCall('write', { content: 'x' });
     assert.equal(missingPathWrite?.block, true);
-    const blockedBash = h.toolCall('bash', { command: 'echo x > calc.js' });
-    assert.equal(blockedBash?.block, true);
-    assert.match(String(blockedBash?.reason ?? ''), /bash|inline|scope/iu);
+    const nativeBash = h.toolCall('bash', { command: 'echo x > calc.js' });
+    assert.equal(nativeBash, undefined);
     const red = await h.tool({ action: 'submit', phase: 'red' });
     assert.equal(red.isError, false, JSON.stringify(red));
     writeFileSync(path.join(project, 'calc.js'), 'export function add(a, b) { return a + b; }\n');
@@ -358,7 +357,10 @@ test('[T04/R3] Plan and off block workflow submit during active managed run', as
     // Without UI confirmation, off must not silently leave an active run behind.
     await h.command('off', '');
     assert.ok(h.notifications.some((message) => message.includes('must be paused/cancelled before off')));
-    assert.equal(h.toolCall('write')?.block, true);
+    const keptStates = readdirSync(path.join(agentDir, 'workflows', 'v3', 'runs'))
+      .map((name) => JSON.parse(readFileSync(path.join(agentDir, 'workflows', 'v3', 'runs', name, 'state.json'), 'utf8')).state as { status?: string });
+    assert.ok(keptStates.some((item) => item.status !== 'cancelled'));
+    assert.equal(h.toolCall('write'), undefined);
     // With explicit user confirmation, off cancels/reconciles the active run and restores Native.
     h.ctx.ui = { notify() {}, setStatus() {}, async select(_title, options) { return options[0]; } };
     await h.command('off', '');

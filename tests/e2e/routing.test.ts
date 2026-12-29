@@ -70,7 +70,7 @@ test('[T03/N03] Native default, Auto selection, Pinned binding, one-shot use and
 test('[T03/N04] default mode setting can start Auto or pinned; bad pinned configuration is blocked', async () => {
   const autoHost = makeTestHost({ settings: { mode: 'auto' } });
   autoHost.start(true);
-  autoHost.input('rpc');
+  autoHost.input('rpc', 'route this');
   assert.match(String((await autoHost.before()).systemPrompt), /Workflow Auto routing/u);
 
   for (const settings of [{ mode: 'pinned', pinnedId: 'missing-id' }, { mode: 'pinned' }]) {

@@ -1,0 +1,90 @@
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+✔ [v320-red N01/A01] Native 100 requests never create workflow runs or prompt injection (14.309667ms)
+✔ [v320-red N02/A02] Managed research phase keeps native Bash and unknown extension capability (87.094334ms)
+✔ [v320-red N07/A06/A13] natural language file target selects project-file without explicit target (63.213625ms)
+✖ [v320-red N06/A14] document project-file create works without Git or CHECK_MANIFEST_REQUIRED (8.729375ms)
+✖ [v320-red N06/A18] non-Git baseline is representable instead of throwing (7.2645ms)
+✖ [v320-red N07/A16] run freezes epoch and revision identity and new epoch rejects stale evidence (64.734583ms)
+✔ [v320-red N04/A07/A14] writing has six effective risk×target branches with independent review and delivery verification (0.818542ms)
+✔ [v320-red N04/A07] optional ui.icon accepts semantic keys and rejects unknown fields (0.271917ms)
+✔ [v320-red N04/A07] review.inputs accepts prior artifacts and rejects forward references (0.144459ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 6
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 318.811792
+
+✖ failing tests:
+
+test at tests/contracts/v320-invariants.test.ts:86:1
+✖ [v320-red N06/A14] document project-file create works without Git or CHECK_MANIFEST_REQUIRED (8.729375ms)
+  Error: Command failed: git -C /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-red-nongit-257v2E/project status --porcelain=v1 -z --untracked-files=all
+  fatal: not a git repository (or any of the parent directories): .git
+  
+      at genericNodeError (node:internal/errors:998:15)
+      at wrappedFn (node:internal/errors:543:14)
+      at checkExecSyncError (node:child_process:925:11)
+      at execFileSync (node:child_process:961:15)
+      at git (file:///Users/jackice/dev/src/github.com/jackice/pi-workflow/src/workflow/scope.ts:14:10)
+      at captureGitBaseline (file:///Users/jackice/dev/src/github.com/jackice/pi-workflow/src/workflow/scope.ts:53:19)
+      at WorkflowEngine.create (file:///Users/jackice/dev/src/github.com/jackice/pi-workflow/src/workflow/engine.ts:409:18)
+      at TestContext.<anonymous> (file:///Users/jackice/dev/src/github.com/jackice/pi-workflow/tests/contracts/v320-invariants.test.ts:95:24)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25) {
+    status: 128,
+    signal: null,
+    output: [ null, '', 'fatal: not a git repository (or any of the parent directories): .git\n' ],
+    pid: 44508,
+    stdout: '',
+    stderr: 'fatal: not a git repository (or any of the parent directories): .git\n'
+  }
+
+test at tests/contracts/v320-invariants.test.ts:110:1
+✖ [v320-red N06/A18] non-Git baseline is representable instead of throwing (7.2645ms)
+  Error: Command failed: git -C /var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-red-scope-hLvQzV status --porcelain=v1 -z --untracked-files=all
+  fatal: not a git repository (or any of the parent directories): .git
+  
+      at genericNodeError (node:internal/errors:998:15)
+      at wrappedFn (node:internal/errors:543:14)
+      at checkExecSyncError (node:child_process:925:11)
+      at execFileSync (node:child_process:961:15)
+      at git (file:///Users/jackice/dev/src/github.com/jackice/pi-workflow/src/workflow/scope.ts:14:10)
+      at captureGitBaseline (file:///Users/jackice/dev/src/github.com/jackice/pi-workflow/src/workflow/scope.ts:53:19)
+      at TestContext.<anonymous> (file:///Users/jackice/dev/src/github.com/jackice/pi-workflow/tests/contracts/v320-invariants.test.ts:114:22)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18) {
+    status: 128,
+    signal: null,
+    output: [ null, '', 'fatal: not a git repository (or any of the parent directories): .git\n' ],
+    pid: 44518,
+    stdout: '',
+    stderr: 'fatal: not a git repository (or any of the parent directories): .git\n'
+  }
+
+test at tests/contracts/v320-invariants.test.ts:122:1
+✖ [v320-red N07/A16] run freezes epoch and revision identity and new epoch rejects stale evidence (64.734583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 1
+  
+      at TestContext.<anonymous> (file:///Users/jackice/dev/src/github.com/jackice/pi-workflow/tests/contracts/v320-invariants.test.ts:140:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
