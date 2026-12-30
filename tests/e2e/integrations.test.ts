@@ -134,6 +134,7 @@ test('[T13] approval without UI never auto-approves and requires explicit comman
     assert.equal(again.isError, false);
     assert.equal(JSON.parse(again.content[0].text).action, 'awaiting-approval');
     await host.command('approve', 'approve-report');
+    host.handlers.get('message_end')?.({ message: { role: 'assistant', id: 'm-approve', content: [{ type: 'text', text: 'report body' }] } }, host.ctx);
     const after = JSON.parse(readFileSync(runFile, 'utf8')).state;
     assert.equal(after.status, 'completed');
   } finally { rmSync(projectRoot, { recursive: true, force: true }); }
@@ -170,6 +171,7 @@ test('[T13] reload restores active run from durable journal and continues same c
     assert.match(recoveredNotice, /step=await-approval/u);
     const approve = await second.command('approve', 'approve-report');
     void approve;
+    second.handlers.get('message_end')?.({ message: { role: 'assistant', id: 'm-reload', content: [{ type: 'text', text: 'report body' }] } }, second.ctx);
     const finalState = JSON.parse(readFileSync(path.join(first.agentDir, 'workflows', 'v3', 'runs', runId, 'state.json'), 'utf8')).state;
     assert.equal(finalState.status, 'completed');
   } finally { rmSync(first.agentDir, { recursive: true, force: true }); rmSync(projectRoot, { recursive: true, force: true }); }
@@ -213,6 +215,7 @@ test('[T13/Q14] compaction/reload/model switch re-injects goal acceptance approv
     assert.deepEqual(runIds, [payload.runId]);
 
     await second.command('approve', 'approve-report');
+    second.handlers.get('message_end')?.({ message: { role: 'assistant', id: 'm-compact', content: [{ type: 'text', text: 'report body' }] } }, second.ctx);
     const state = JSON.parse(readFileSync(path.join(first.agentDir, 'workflows', 'v3', 'runs', payload.runId, 'state.json'), 'utf8')).state;
     assert.equal(state.status, 'completed');
     assert.equal(state.goal, 'collect requirements');
@@ -268,6 +271,7 @@ test('[T03/V10] active run consumes single-use use instead of leaking after comp
     const submitted = await host.tool({ action: 'submit', content: { body: 'report body', coverage: ['README.md'], evidenceRefs: ['README.md'] } }, host.ctx);
     assert.equal(submitted.isError, false);
     await host.command('approve', 'approve-report');
+    host.handlers.get('message_end')?.({ message: { role: 'assistant', id: 'm-v10', content: [{ type: 'text', text: 'report body' }] } }, host.ctx);
     host.input('rpc', 'normal chat after completion');
     assert.equal(await host.before({ messageType: 'user', systemPrompt: 'BASE' }), undefined);
   } finally { rmSync(projectRoot, { recursive: true, force: true }); }

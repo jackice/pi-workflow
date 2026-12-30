@@ -68,7 +68,9 @@ async function drive(engine: WorkflowEngine, run: ManagedRun, contentFor: (stage
     const stage = result.run.stages.find((entry) => entry.id === result.run.cursor.stageId)!;
     if (result.action === 'awaiting-delivery') {
       const artifact = [...result.run.artifacts].reverse().find((entry) => entry.id === 'final-copy' && entry.type === 'document')
-        ?? [...result.run.artifacts].reverse().find((entry) => entry.type === 'document');
+        ?? [...result.run.artifacts].reverse().find((entry) => entry.type === 'document')
+        ?? [...result.run.artifacts].reverse().find((entry) => entry.type === 'report')
+        ?? [...result.run.artifacts].reverse().find((entry) => entry.type !== 'review' && entry.type !== 'findings');
       const content = artifact?.content !== null && typeof artifact?.content === 'object' && !Array.isArray(artifact?.content)
         ? (artifact.content as Record<string, unknown>).body
         : undefined;
@@ -258,7 +260,7 @@ test('[v320-H4 validator] HTML structure, UTF-8, empty, scope, final-copy consis
     assert.match(validateHtmlDocument(unclosedHtml).reason ?? '', /DELIVERY_HTML_TAG_MISMATCH/u);
     const reportReceipt = buildReportDeliveryReceipt({ runId: 'r1', epoch: 1, contentDigest: 'digest', artifactId: 'report-1' });
     assert.equal(reportReceipt.deliveryStatus, 'pending');
-    assert.equal(reportReceipt.readback, false);
+    assert.equal(reportReceipt.readback, true);
     assert.equal(reportReceipt.artifactId, 'report-1');
     assert.equal(reportReceipt.messageRef, undefined);
 
@@ -498,7 +500,7 @@ test('[v320-H4 response-receipt] Host binds visible assistant message and blocks
     assert.equal(pending.deliveryReceipt.kind, 'response');
     assert.equal(pending.deliveryReceipt.deliveryStatus, 'pending');
     assert.equal(new WorkflowEngine({ agentDir: host.agentDir }).load(runId)?.status, 'finalizing');
-    assert.equal(host.toolCall('write', { path: 'docs/late.md', content: 'x' })?.block, true);
+    assert.equal(host.toolCall('write', { path: 'docs/late.md', content: 'x' }), undefined);
     if (lateWrite) {
       mkdirSync(path.join(host.project, 'docs'), { recursive: true });
       writeFileSync(path.join(host.project, 'docs', 'late.md'), 'late write\n');
@@ -543,7 +545,7 @@ test('[v320-H4 response-receipt] Host binds visible assistant message and blocks
       }, deliveryCtx);
       const midState = JSON.parse(readFileSync(path.join(runsDir, runId, 'state.json'), 'utf8')).state as Record<string, any>;
       assert.equal(midState.status, 'finalizing');
-      assert.equal(host.toolCall(sideEffectTool, { path: 'docs/late.md' })?.block, true);
+      assert.equal(host.toolCall(sideEffectTool, { path: 'docs/late.md' }), undefined);
       handlers.get('message_end')?.({ message: { role: 'assistant', id: 'assistant-msg-2', content: [{ type: 'text', text: deliveredText }] } }, deliveryCtx);
     } else {
       const content = withToolCall
@@ -678,4 +680,42 @@ test('[v320-H4 P2-1] empty Git repository remains kind git with null head', () =
     assert.equal(baseline.kind, 'git');
     assert.equal(baseline.head, null);
   } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('[v320-H4 P1-03/P1-04] report delivery requires visible response and code boundary blocks premature edits', async () => {
+  const f = fixture({ git: true, name: 'report-boundary' });
+  try {
+    const reportDef = definitionOf('investigation');
+    const reportEngine = new WorkflowEngine({ agentDir: f.agentDir });
+    const reportRun = reportEngine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: reportDef }, risk: 'simple', root: f.project, allowedPaths: ['README.md'] });
+    let step = await reportEngine.advance(reportRun);
+    assert.equal(step.action, 'awaiting-submit');
+    step = await reportEngine.submit(step.run, { content: { body: 'report body', coverage: [], evidenceRefs: [] } });
+    assert.equal(step.action, 'awaiting-delivery');
+    assert.equal(step.run.status, 'finalizing');
+    assert.equal(step.run.deliveryReceipt?.deliveryStatus, 'pending');
+    const delivered = reportEngine.recordResponseDelivery(step.run.id, { text: 'report body', messageRef: 'm1', delivered: true });
+    assert.equal(delivered?.status, 'completed');
+    assert.equal(delivered?.deliveryReceipt?.deliveryStatus, 'delivered');
+
+    const featureDef = definitionOf('feature');
+    writeFileSync(path.join(f.agentDir, 'workflows', 'checks.json'), JSON.stringify({
+      unit: {
+        id: 'unit', argv: ['node', 'test/unit.mjs'], cwd: '.', timeoutMs: 1000, expectedExitCodes: [0], redExpectedExitCodes: [1],
+        purpose: 'local-test', phase: 'red-green', dispatchInputs: ['test/unit.mjs'],
+        report: { format: 'tap', path: '.test-output/unit.tap', expectedCase: 'unit' },
+        regression: { id: 'unit', expectedFailure: 'unit broken', testInputs: ['test/unit.mjs'] },
+      },
+    }));
+    const codeEngine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run(input) { return { content: input.output.type === 'spec' ? { summary: 's', design: 'd', acceptance: ['a'], risks: [] } : { tasks: [{ id: 't1', title: 't1', brief: 't1', dependencies: [], ownedPaths: [], acceptance: ['a'], checkIds: ['unit'] }] } }; } } });
+    const codeRun = codeEngine.create({ sessionId: 's1', goal: 'change code', loaded: { id: 'feature', definition: featureDef }, risk: 'complex', root: f.project, allowedPaths: ['src/**', 'test/**'] });
+    let codeStep = await codeEngine.advance(codeRun);
+    codeStep = await codeEngine.submit(codeStep.run, { content: { goal: 'change code', acceptance: ['a'], scopeProposal: ['src/app.ts'] } });
+    assert.equal(codeStep.action, 'awaiting-approval');
+    mkdirSync(path.join(f.project, 'src'), { recursive: true });
+    writeFileSync(path.join(f.project, 'src', 'app.ts'), 'export const x = 1;\n');
+    const blocked = await codeEngine.approve(codeStep.run, 'spec-approve');
+    assert.equal(blocked.action, 'blocked');
+    assert.match(blocked.run.blockReason ?? '', /PREMATURE_CODE_CHANGE/u);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
 });

@@ -69,7 +69,9 @@ async function drive(engine: WorkflowEngine, run: ManagedRun, contentFor: (stage
     const stage = result.run.stages.find((entry) => entry.id === result.run.cursor.stageId)!;
     if (result.action === 'awaiting-delivery') {
       const artifact = [...result.run.artifacts].reverse().find((entry) => entry.id === 'final-copy' && entry.type === 'document')
-        ?? [...result.run.artifacts].reverse().find((entry) => entry.type === 'document');
+        ?? [...result.run.artifacts].reverse().find((entry) => entry.type === 'document')
+        ?? [...result.run.artifacts].reverse().find((entry) => entry.type === 'report')
+        ?? [...result.run.artifacts].reverse().find((entry) => entry.type !== 'review' && entry.type !== 'findings');
       const content = artifact?.content !== null && typeof artifact?.content === 'object' && !Array.isArray(artifact?.content)
         ? (artifact.content as Record<string, unknown>).body
         : undefined;
@@ -422,7 +424,9 @@ variants:
     const def = validateWorkflowDefinition(parseWorkflowYaml(yaml)) as ManagedDefinition;
     const run = engine.create({ sessionId: 's1', goal: 'custom', loaded: { id: 'custom-check', definition: def }, risk: 'complex', root: f.project, allowedPaths: ['README.md'] });
     const result = await engine.advance(run);
-    assert.equal(result.action, 'completed', result.reason);
+    assert.equal(result.action, 'awaiting-delivery', result.reason);
+    const delivered = engine.recordResponseDelivery(result.run.id, { text: 'custom result', messageRef: 'test-delivery', delivered: true });
+    assert.equal(delivered?.status, 'completed');
     assert.equal(seenAgent, 'custom-reader');
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
@@ -550,7 +554,9 @@ test('[R4] review output artifacts and stage inputs are persisted and available;
     assert.ok(reportStage && reportStage.kind === 'agent' && reportStage.agent === 'main');
     assert.match(first.prompt ?? '', /INPUTS:/u);
     const result = await engine.submit(first.run, { content: { body: 'report body', coverage: ['c'], evidenceRefs: [] } });
-    assert.equal(result.action, 'completed', result.reason);
+    assert.equal(result.action, 'awaiting-delivery', result.reason);
+    const delivered = engine.recordResponseDelivery(result.run.id, { text: 'report body', messageRef: 'test-delivery', delivered: true });
+    assert.equal(delivered?.status, 'completed');
     assert.ok(result.run.artifacts.some((artifact) => artifact.type === 'review'));
 
     const approval = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run(input) { return { content: input.output.type === 'spec' ? { summary: 's', design: 'd', acceptance: ['a'], risks: [] } : { tasks: [{ id: 't1', title: 't1', brief: 't1', dependencies: [], ownedPaths: [], acceptance: ['a'], checkIds: ['unit'] }] } }; } } });

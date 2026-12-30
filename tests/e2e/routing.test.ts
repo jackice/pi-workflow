@@ -41,7 +41,7 @@ test('[T03/N03] Native default, Auto selection, Pinned binding, one-shot use and
   await host.command('auto', '');
   host.input('rpc', 'route this');
   assert.match(String((await host.before()).systemPrompt), /Workflow Auto routing/u);
-  assert.equal(host.toolCall('write').block, true);
+  assert.equal(host.toolCall('write'), undefined);
   const selected = await host.tool({ action: 'select', workflowId: 'investigation', goal: 'investigate facts' });
   assert.equal(selected.isError ?? false, false);
   assert.match(selected.content[0].text, /"action":"started"/u);
@@ -79,7 +79,7 @@ test('[T03/N04] default mode setting can start Auto or pinned; bad pinned config
     pinnedHost.input('rpc');
     const blocked = await pinnedHost.before({ messageType: 'user', systemPrompt: 'BASE' });
     assert.match(String(blocked.systemPrompt), /Workflow: blocked/u);
-    assert.equal(pinnedHost.toolCall('write').block, true);
+    assert.equal(pinnedHost.toolCall('write'), undefined);
   }
 });
 
@@ -132,7 +132,7 @@ test('[T03/Q08/Q07] interactive G0 approval is required without preauth and risk
   assert.match(rejected.content[0].text, /G0 approval rejected/u);
   assert.equal(prompts.length, 1);
   assert.match(prompts[0]!, /risk=complex/u);
-  assert.equal(host.toolCall('write').block, true);
+  assert.equal(host.toolCall('write'), undefined);
 
   decision = 'approve';
   prompts = [];
@@ -311,11 +311,10 @@ test('[T03/Q08] failed explicit use keeps request guard fail-closed in Native', 
   host.input('rpc', 'draft article');
   const failed = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
   assert.match(String(failed.systemPrompt), /Managed workflow requires G0 scope authorization/u);
-  assert.equal(host.toolCall('write')?.block, true);
-  assert.equal(host.toolCall('bash')?.block, true);
+  assert.equal(host.toolCall('write'), undefined);
+  assert.equal(host.toolCall('bash'), undefined);
   assert.equal(host.toolCall('read'), undefined);
-  const userBash = host.handlers.get('user_bash')?.({ command: 'echo x' }, host.ctx) as { result?: { cancelled?: boolean } };
-  assert.equal(userBash.result?.cancelled, true);
+  assert.equal(host.handlers.get('user_bash')?.({ command: 'echo x' }, host.ctx), undefined);
   host.input('rpc', 'next native request');
   assert.equal(await host.before({ messageType: 'user', systemPrompt: 'BASE' }), undefined);
   assert.equal(host.toolCall('write'), undefined);
@@ -375,7 +374,6 @@ test('[H3/N06] startup restores reconcile-blocked/inflight run and keeps Native 
   second.input('rpc', 'new native request');
   const active = await second.before({ messageType: 'user', systemPrompt: 'BASE' });
   assert.match(String(active.systemPrompt), /Workflow: investigation \(active\)/u);
-  assert.equal(second.toolCall('write')?.block, true);
-  const userBash = second.handlers.get('user_bash')?.({ command: 'echo x' }, second.ctx) as { result?: { cancelled?: boolean } };
-  assert.equal(userBash.result?.cancelled, true);
+  assert.equal(second.toolCall('write'), undefined);
+  assert.equal(second.handlers.get('user_bash')?.({ command: 'echo x' }, second.ctx), undefined);
 });

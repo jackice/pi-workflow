@@ -235,6 +235,7 @@ export function validateDocumentDelivery(input: DocumentValidationInput): Docume
     requestedPaths: input.requestedPaths,
   });
   if (!scope.ok) return { ok: false, reason: scope.reason };
+  if (scope.normalizedPaths.length > 1) return { ok: false, reason: `MULTI_FILE_DELIVERY_UNSUPPORTED:${scope.normalizedPaths.join(',')}` };
   const checkerIds = [...(input.checkedIds ?? ['document-structure', 'utf8', 'readback'])];
   const fileReceipt = buildFileDeliveryReceipt({
     root: input.root,

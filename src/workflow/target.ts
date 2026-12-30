@@ -18,6 +18,7 @@ const CODE_EXTENSIONS = /\.(?:ts|tsx|js|jsx|mjs|cjs|py|go|rs|java|kt|kts|rb|php|
 const EXTENSIONLESS_FILES = new Set(['Makefile', 'Dockerfile', 'Gemfile', 'Rakefile', 'Procfile', 'Justfile', 'Brewfile', 'Vagrantfile', 'Jenkinsfile', 'Containerfile', 'README', 'LICENSE', 'NOTICE', 'AUTHORS', 'CHANGELOG']);
 const EXTENSIONLESS_TOKEN = /(?<![A-Za-z0-9._-])(?:Makefile|Dockerfile|Gemfile|Rakefile|Procfile|Justfile|Brewfile|Vagrantfile|Jenkinsfile|Containerfile|README|LICENSE|NOTICE|AUTHORS|CHANGELOG)(?![A-Za-z0-9._-])/gu;
 const PATH_TOKEN = /(?<![A-Za-z0-9._-])((?:(?:~|\.{1,2})?\/[\p{L}\p{N}._-]+(?:\/[\p{L}\p{N}._-]+)*|[A-Za-z0-9._-]+\/[\p{L}\p{N}._-]+(?:\/[\p{L}\p{N}._-]+)*|[A-Za-z0-9._-]+\.[A-Za-z][A-Za-z0-9]{0,7}))(?![A-Za-z0-9._-])/gu;
+const QUOTED_PATH_TOKEN = /["'`]{1,2}([^"'`\n]*?\.[A-Za-z][A-Za-z0-9]{0,7})["'`]{1,2}/gu;
 const UNICODE_BARE_AFTER_CUE = /(?:保存到|保存至|保存为|保存进|写入|写进|写到|输出到|导出到|生成到|另存为|放入文件|写入文件|写到文件|存到文件|保存在)\s*["'`：:]?\s*([\p{L}\p{N}_-]+\.[A-Za-z][A-Za-z0-9]{0,7})/gu;
 const CONNECTOR_GAP = /^\s*(?:和|与|及|、|,|，|\band\b)\s*$/iu;
 
@@ -70,6 +71,7 @@ function isCodeContext(beforeTail: string, after: string): boolean {
 }
 
 function isAcceptedPath(token: string, deliveryContext: boolean, codeContext: boolean): boolean {
+  if (/\s/u.test(token)) return deliveryContext && hasKnownExtension(token);
   if (!isBasicPathShape(token)) return false;
   if (EXTENSIONLESS_FILES.has(token)) return deliveryContext || codeContext;
   const prefix = hasPathPrefix(token);
@@ -84,6 +86,7 @@ function candidateTokens(goal: string, includeWeak = false): Array<{ readonly to
     .replace(/https?:\/\/[^\s]+/giu, (match) => ' '.repeat(match.length))
     .replace(/\\/gu, '/');
   const accept = (token: string): boolean => {
+    if (/\s/u.test(token)) return hasKnownExtension(token) || hasPathPrefix(token) || token.includes('/');
     if (includeWeak) {
       return hasPathPrefix(token) || token.includes('/') || hasKnownExtension(token) || EXTENSIONLESS_FILES.has(token);
     }
@@ -94,8 +97,17 @@ function candidateTokens(goal: string, includeWeak = false): Array<{ readonly to
     if (!accept(token)) return;
     found.set(`${index}:${token}`, { token, index });
   };
+  const quotedSpans: Array<{ readonly start: number; readonly end: number }> = [];
+  for (const match of scan.matchAll(QUOTED_PATH_TOKEN)) {
+    const raw = match[1] ?? '';
+    const start = match.index ?? 0;
+    quotedSpans.push({ start, end: start + match[0].length });
+    add(cleanPathToken(raw), start + match[0].indexOf(raw));
+  }
   for (const match of scan.matchAll(PATH_TOKEN)) {
-    add(cleanPathToken(match[0]), match.index ?? 0);
+    const index = match.index ?? 0;
+    if (quotedSpans.some((span) => index >= span.start && index < span.end)) continue;
+    add(cleanPathToken(match[0]), index);
   }
   for (const match of scan.matchAll(UNICODE_BARE_AFTER_CUE)) {
     const raw = match[1] ?? '';
@@ -114,13 +126,14 @@ export function extractFileLikeTokens(goal: string): string[] {
 export function extractRequestedPaths(goal: string): string[] {
   const paths: string[] = [];
   const seen = new Set<string>();
-  const scan = goal
+  const effectiveGoal = positiveClauses(goal);
+  const scan = effectiveGoal
     .replace(/https?:\/\/[^\s]+/giu, (match) => ' '.repeat(match.length))
     .replace(/\\/gu, '/');
   let lastAccepted: { readonly end: number; readonly mode: 'delivery' | 'code' } | undefined;
-    for (const candidate of candidateTokens(goal)) {
+    for (const candidate of candidateTokens(effectiveGoal)) {
     const before = scan.slice(0, candidate.index);
-    const beforeTail = before.slice(-96);
+    const beforeTail = before.slice(-96).replace(/["'`]{2,}$/u, '"');
     const after = scan.slice(candidate.index + candidate.token.length);
     if (isReferenceContext(beforeTail)) continue;
     if (!hasKnownExtension(candidate.token) && /(?:\b(?:guide|introduction)\s+to)\s+["'`]?$/iu.test(beforeTail)) continue;
@@ -138,6 +151,11 @@ export function extractRequestedPaths(goal: string): string[] {
 }
 
 const NEGATED_FILE = /(?:(?:不要|别|不用|不需要|无需|禁止|不必|切勿|勿)[^。；;！!\n]{0,20}(?:保存|写入|写到|存到|存为|生成文件|输出文件|落盘|另存|save|write|export|output|dump)|(?:(?:don't|do not|never|without|no need to|not need to)\b[^.;!\n]{0,30}\b(?:save|write|export|output|dump)\b)|\b(?:no|not)\s+(?:save|write|export|output)\b)/iu;
+
+function positiveClauses(goal: string): string {
+  const clauses = goal.split(/(?<=[。；;！!，,])|\b(?:and|then)\b|(?=不要|别|不用|不需要|无需|禁止|不必|切勿|勿)|(?=\b(?:don't|do not|never|without|no need to|not need to)\b)/iu);
+  return clauses.map((clause) => NEGATED_FILE.test(clause) ? ' ' : clause).join(' ');
+}
 const SAVE_ACTION = /(?:保存到|保存进|保存|存入|存到|存为|存进|写到|写入|写进|输出到|输出进|导出到|生成到|落盘|另存|放入|放进|放在|保存在|save\b|export\b|write\s+to\b|store\b|dump\b|output\s+to)/iu;
 const WRITE_ACTION = /(?:\b(?:write|draft|create|generate|output|produce|put)\b|写|撰写|起草|编写|生成|输出|产出)/iu;
 const FILE_WORD = /(?:\b(?:file|files|path|document)\b|文件|路径|文档|稿件)/iu;
@@ -162,6 +180,7 @@ export function resolveTarget(input: {
   readonly explicitPaths?: readonly string[];
 }): TargetResolution {
   const goal = input.goal ?? '';
+  const positiveGoal = positiveClauses(goal);
   const requestedPaths = input.explicitPaths !== undefined && input.explicitPaths.length > 0
     ? [...new Set(input.explicitPaths)]
     : extractRequestedPaths(goal);
@@ -174,6 +193,9 @@ export function resolveTarget(input: {
     if (input.explicitTarget === 'project-file' && requestedPaths.length === 0) {
       return { target: 'project-file', source: 'explicit', reason: 'explicit project-file target requires a concrete path', requestedPaths, ambiguous: false, requiresClarification: true, candidates };
     }
+    if (input.explicitTarget === 'project-file' && requestedPaths.length > 1) {
+      return { target: 'project-file', source: 'explicit', reason: 'multiple delivery files require separate reviewed artifacts; clarify a single target path', requestedPaths, ambiguous: true, requiresClarification: true, candidates };
+    }
     return { target: input.explicitTarget, source: 'explicit', reason: 'explicit target command', requestedPaths, ambiguous: false, requiresClarification: false, candidates };
   }
   if (legal.length === 0) {
@@ -181,11 +203,11 @@ export function resolveTarget(input: {
   }
   const clauseParts = goal.split(CLAUSE_SPLIT);
   const hasPath = requestedPaths.length > 0;
-  const saveAction = SAVE_ACTION.test(goal);
-  const writeAction = WRITE_ACTION.test(goal);
-  const fileWord = FILE_WORD.test(goal);
-  const format = FORMAT_ONLY.test(goal);
-  const outputAction = /(?:输出|output|产出)/iu.test(goal);
+  const saveAction = SAVE_ACTION.test(positiveGoal);
+  const writeAction = WRITE_ACTION.test(positiveGoal);
+  const fileWord = FILE_WORD.test(positiveGoal);
+  const format = FORMAT_ONLY.test(positiveGoal);
+  const outputAction = /(?:输出|output|产出)/iu.test(positiveGoal);
   const acceptFileTarget = (reason: string, requiresClarification: boolean, ambiguous = false): TargetResolution => {
     if (!legal.includes('project-file')) {
       return { target: 'project-file', source: 'natural-language', reason, requestedPaths, ambiguous, requiresClarification: true, candidates, error: 'TARGET_NOT_DECLARED:project-file' };
@@ -198,8 +220,11 @@ export function resolveTarget(input: {
     }
     return { target: 'response', source: 'natural-language', reason, requestedPaths: paths, ambiguous, requiresClarification: ambiguous, candidates };
   };
-  if (NEGATED_FILE.test(goal)) {
+  if (NEGATED_FILE.test(goal) && positiveGoal.trim().length === 0) {
     return acceptResponseTarget('negated file save intent', false, []);
+  }
+  if (requestedPaths.length > 1) {
+    return { target: 'project-file', source: 'natural-language', reason: 'multiple delivery files require separate reviewed artifacts; clarify a single target path', requestedPaths, ambiguous: true, requiresClarification: true, candidates };
   }
   if (EXPLAIN_ONLY.test(goal)) {
     const laterText = clauseParts.slice(1).join(' ').trim();
@@ -214,7 +239,7 @@ export function resolveTarget(input: {
     const laterFileIntent = laterExplicitSave || (!laterQuestion && (laterPaths.length > 0 || laterSave || (laterWrite && (laterFileWord || laterFormat || laterOutput))));
     if (!laterFileIntent) return acceptResponseTarget('explanation-only request has no file delivery intent', false, []);
   }
-  if (hasPath && (saveAction || writeAction || outputAction || /(?:输出|output|生成|generate)/iu.test(goal))) {
+  if (hasPath && (saveAction || writeAction || outputAction || /(?:输出|output|生成|generate)/iu.test(positiveGoal))) {
     return acceptFileTarget(`file/path intent: ${requestedPaths.join(', ')}`, false);
   }
   if (saveAction) {

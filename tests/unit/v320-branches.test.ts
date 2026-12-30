@@ -214,11 +214,15 @@ variants:
     const runOne = engine.create({ sessionId: 's', goal: 'review inputs', loaded: { id: 'review-inputs-probe', definition }, risk: 'complex', root: project, allowedPaths: ['README.md'] });
     let result = await engine.advance(runOne);
     result = await engine.submit(result.run, { content: { body: 'body A', coverage: ['README.md'], evidenceRefs: ['README.md'] } });
-    assert.equal(result.run.status, 'completed', result.run.blockReason);
+    assert.equal(result.action, 'awaiting-delivery', result.run.blockReason);
+    const sealedOne = engine.recordResponseDelivery(result.run.id, { text: 'body A', messageRef: 'test-delivery', delivered: true });
+    assert.equal(sealedOne?.status, 'completed');
     const runTwo = engine.create({ sessionId: 's', goal: 'review inputs 2', loaded: { id: 'review-inputs-probe', definition }, risk: 'complex', root: project, allowedPaths: ['README.md'] });
     let second = await engine.advance(runTwo);
     second = await engine.submit(second.run, { content: { body: 'body B', coverage: ['README.md'], evidenceRefs: ['README.md'] } });
-    assert.equal(second.run.status, 'completed', second.run.blockReason);
+    assert.equal(second.action, 'awaiting-delivery', second.run.blockReason);
+    const sealedTwo = engine.recordResponseDelivery(second.run.id, { text: 'body B', messageRef: 'test-delivery', delivered: true });
+    assert.equal(sealedTwo?.status, 'completed');
     assert.equal(seen.length, 2);
     assert.equal(seen[0]!.inputs?.[0]?.id, 'report');
     assert.equal(typeof seen[0]!.inputs?.[0]?.digest, 'string');

@@ -192,7 +192,9 @@ test('[T12] stage advance is committed before effect receipt, so post-receipt cr
     const engine = new WorkflowEngine({ agentDir: f.agentDir, agentPort: { async run() { calls += 1; return { content: { body: 'report', coverage: [], evidenceRefs: [] } }; } } });
     const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'standard', root: f.project, allowedPaths: [] });
     const completed = await engine.advance(run);
-    assert.equal(completed.action, 'completed', completed.reason);
+    assert.equal(completed.action, 'awaiting-delivery', completed.reason);
+    const sealed = engine.recordResponseDelivery(run.id, { text: 'report', messageRef: 'test-delivery', delivered: true });
+    assert.equal(sealed?.status, 'completed');
     assert.equal(calls, 1);
     const events = new Journal(path.join(f.agentDir, 'workflows', 'v3', 'runs', run.id)).replay().map((record) => record.event as { type?: string });
     const advanceIndex = events.findIndex((event) => event.type === 'ADVANCE');

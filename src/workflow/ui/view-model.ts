@@ -92,6 +92,7 @@ export interface HistoryEntry {
 }
 
 export interface DashboardOptions extends HudOptions {
+  readonly theme?: import('@jackice/pi-ui').UiTheme;
   readonly selection?: string;
   readonly focus?: 'flow' | 'details' | 'history' | 'help' | 'dashboard';
   readonly focusPane?: 'flow' | 'details';
@@ -499,8 +500,27 @@ export function currentNode(flow: FlowV320): FlowNodeView | undefined {
     ?? flow.nodes.find((node) => flow.activeIds.includes(node.id));
 }
 
-export function nextId(flow: FlowV320, id: string | undefined, direction: 1 | -1): string | undefined {
-  const selectable = flow.nodes.filter((node) => node.state !== 'skipped');
+export interface VisibleRow {
+  readonly node: FlowNodeView;
+  readonly depth: number;
+  readonly parentId?: string;
+}
+
+export function visibleRows(flow: FlowV320, options: { readonly collapsed?: ReadonlySet<string>; readonly includeSkipped?: boolean } = {}): VisibleRow[] {
+  const rows: VisibleRow[] = [];
+  const walk = (nodes: readonly FlowNodeView[], depth: number, parentId?: string): void => {
+    for (const node of nodes) {
+      if (options.includeSkipped !== true && node.state === 'skipped') continue;
+      rows.push({ node, depth, ...(parentId === undefined ? {} : { parentId }) });
+      if ((node.children?.length ?? 0) > 0 && options.collapsed?.has(node.id) !== true) walk(node.children ?? [], depth + 1, node.id);
+    }
+  };
+  walk(flow.nodes, 0);
+  return rows;
+}
+
+export function nextId(flow: FlowV320, id: string | undefined, direction: 1 | -1, options: { readonly collapsed?: ReadonlySet<string>; readonly includeSkipped?: boolean } = {}): string | undefined {
+  const selectable = visibleRows(flow, options).map((row) => row.node);
   if (selectable.length === 0) return undefined;
   const index = selectable.findIndex((node) => node.id === id);
   if (index < 0) return (direction > 0 ? selectable[0] : selectable.at(-1))?.id;

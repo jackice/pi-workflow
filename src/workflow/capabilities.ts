@@ -35,19 +35,6 @@ export function classifyToolCapability(input: {
       ? { status: 'available', allowed: true }
       : { status: 'formal-action-unauthorized', allowed: false, reason: `plan mode blocks tool ${input.toolName} in current workflow state` };
   }
-  if (input.workflowStateBlocked === true) {
-    if ((input.readOnlyTools ?? new Set<string>()).has(input.toolName)) return { status: 'available', allowed: true };
-    return { status: 'formal-action-unauthorized', allowed: false, reason: `current workflow state blocks ${input.toolName}` };
-  }
-  if (input.autoPending === true || input.explicitUseGuard === true) {
-    if ((input.readOnlyTools ?? new Set<string>()).has(input.toolName)) return { status: 'available', allowed: true };
-    return {
-      status: 'formal-action-unauthorized',
-      allowed: false,
-      reason: input.autoPending === true
-        ? `formal action ${input.toolName} requires managed workflow selection in Auto mode`
-        : `formal action ${input.toolName} is not authorized after failed workflow activation`,
-    };
-  }
+  // 原生工具由 Pi 与外部权限扩展管理；workflow 状态只影响 workflow 正式操作，不形成第二张工具白名单。
   return { status: 'available', allowed: true };
 }

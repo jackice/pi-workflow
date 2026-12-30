@@ -266,7 +266,7 @@ test('[v320-h1 A05] Plan is a real read-only execution constraint and never star
   }
 });
 
-test('[v320-h1 A09] same-batch select/submit barrier blocks side effects in both sibling orders', async () => {
+test('[v320-h1 A09] same-batch native side effects stay available; workflow select/submit deferred', async () => {
   const host = makeTestHost({ settings: { mode: 'auto' } });
   try {
     host.start(true);
@@ -279,9 +279,10 @@ test('[v320-h1 A09] same-batch select/submit barrier blocks side effects in both
     ]) {
       host.messageEnd(calls);
       const toolName = calls.some((call) => call.name === 'bash') ? 'bash' : 'write';
-      const blocked = host.toolCall(toolName);
-      assert.equal(blocked?.block, true, `${toolName} must be blocked by same-batch barrier`);
-      assert.match(blocked.reason, /same-batch workflow select barrier/u);
+      assert.equal(host.toolCall(toolName), undefined, `${toolName} must remain available`);
+      const deferred = await host.tool({ action: calls[0]?.name === 'workflow' ? calls[0].arguments?.action : calls[1]?.arguments?.action, workflowId: 'investigation', content: { body: 'x' } });
+      assert.equal(deferred.isError, true);
+      assert.match(String(deferred.content[0].text), /same-batch workflow action deferred/u);
     }
   } finally {
     rmSync(path.dirname(host.agentDir), { recursive: true, force: true });

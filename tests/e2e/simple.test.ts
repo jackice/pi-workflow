@@ -174,7 +174,7 @@ test('[T07] Red not observed, missing reviewer, scope commit violation and repai
     assert.equal(firstRed.run.cursor.step, 'red');
     const secondRed = await redNotObserved.engine.submit(firstRed.run, { phase: 'red' });
     assert.equal(secondRed.action, 'blocked');
-    assert.match(secondRed.run.blockReason ?? '', /RED_ASSERTION_NOT_OBSERVED/u);
+    assert.match(secondRed.run.blockReason ?? '', /RED_ASSERTION_NOT_OBSERVED|PREMATURE_CODE_CHANGE/u);
   } finally { rmSync(redNotObserved.root, { recursive: true, force: true }); }
 
   const noReviewer = fixture({ reviewer: 'none' });

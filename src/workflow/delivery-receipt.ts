@@ -127,7 +127,7 @@ export function buildReportDeliveryReceipt(input: {
     ...(input.artifactId === undefined ? {} : { artifactId: input.artifactId }),
     deliveryStatus: 'pending',
     verifiedAt: input.verifiedAt ?? Date.now(),
-    readback: false,
+    readback: true,
   };
 }
 

@@ -28,11 +28,21 @@ jobs:
           node-version: '25'
       - uses: oven-sh/setup-bun@v2
       - run: npm install --no-audit --no-fund
-      - run: bun run build
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run test:packed
-      - run: npm run benchmark -- --out-dir artifacts/perf
+      - run: |
+          mkdir -p artifacts/current
+          bun run build 2>&1 | tee artifacts/current/build.log
+      - run: |
+          set -o pipefail
+          npm run typecheck 2>&1 | tee artifacts/current/typecheck.log
+      - run: |
+          set -o pipefail
+          npm test 2>&1 | tee artifacts/current/tests.log
+      - run: |
+          set -o pipefail
+          npm run test:packed 2>&1 | tee artifacts/current/test-packed.log
+      - run: |
+          set -o pipefail
+          npm run benchmark -- --out-dir artifacts/perf 2>&1 | tee artifacts/current/benchmark.log
       - run: node scripts/v320-verify.mjs --manifest docs/v320/h8-evidence/manifest.json --out artifacts/h8-verification.json
       - run: |
           if [ -f docs/v320/h9-evidence/candidate-manifest.json ]; then
@@ -42,5 +52,7 @@ jobs:
         if: always()
         with:
           name: performance-${{ matrix.os }}
-          path: pi-workflow/artifacts/perf/benchmark-result.json
+          path: |
+            pi-workflow/artifacts/perf/benchmark-result.json
+            pi-workflow/artifacts/current
           if-no-files-found: ignore

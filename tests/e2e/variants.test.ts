@@ -34,7 +34,9 @@ async function drive(engine: WorkflowEngine, run: ManagedRun, contentFor: (stage
     const stage = result.run.stages.find((entry) => entry.id === result.run.cursor.stageId)!;
     if (result.action === 'awaiting-delivery') {
       const artifact = [...result.run.artifacts].reverse().find((entry) => entry.id === 'final-copy' && entry.type === 'document')
-        ?? [...result.run.artifacts].reverse().find((entry) => entry.type === 'document');
+        ?? [...result.run.artifacts].reverse().find((entry) => entry.type === 'document')
+        ?? [...result.run.artifacts].reverse().find((entry) => entry.type === 'report')
+        ?? [...result.run.artifacts].reverse().find((entry) => entry.type !== 'review' && entry.type !== 'findings');
       const content = artifact?.content !== null && typeof artifact?.content === 'object' && !Array.isArray(artifact?.content)
         ? (artifact.content as Record<string, unknown>).body
         : undefined;

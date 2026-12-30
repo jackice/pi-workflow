@@ -36,7 +36,7 @@ test('[T04/N01] Native is default transparent; Plan and Auto pending guards are 
   assert.match(String(auto.systemPrompt), /Available workflows:/u);
   assert.match(String(auto.systemPrompt), /investigation:read-only:Investigation:/u);
   assert.equal(String(auto.systemPrompt).includes('chat'), false);
-  assert.equal(host.toolCall('write').block, true);
+  assert.equal(host.toolCall('write'), undefined);
   assert.equal(host.toolCall('read'), undefined);
   assert.equal(host.toolCall('workflow'), undefined);
 
@@ -100,7 +100,7 @@ test('[T04] Plan prompt consumes single-use workflow use instead of leaking to n
   assert.equal(host.before({ messageType: 'user', systemPrompt: 'BASE' }), undefined);
 });
 
-test('[T04/N03] same-batch workflow select barrier blocks task/bash/debug/write in both sibling orders', async () => {
+test('[T04/N03] same-batch native tools stay available; workflow select/submit is deferred', async () => {
   for (const toolName of ['write', 'edit', 'bash', 'task', 'debug', 'unknown_side_effect']) {
     for (const calls of [
       [{ name: 'workflow', arguments: { action: 'select', workflowId: 'feature' } }, { name: toolName }],
@@ -112,9 +112,10 @@ test('[T04/N03] same-batch workflow select barrier blocks task/bash/debug/write 
       host.input('rpc');
       await host.before({ messageType: 'user', systemPrompt: 'BASE' });
       host.messageEnd(calls);
-      const blocked = host.toolCall(toolName);
-      assert.equal(blocked.block, true, `expected ${toolName} to be blocked`);
-      assert.match(blocked.reason, /same-batch workflow select barrier/u);
+      assert.equal(host.toolCall(toolName), undefined, `${toolName} must remain available`);
+      const deferred = await host.tool({ action: 'select', workflowId: 'investigation', goal: 'x' });
+      assert.equal(deferred.isError, true);
+      assert.match(String(deferred.content[0].text), /same-batch workflow action deferred/u);
     }
   }
 });
@@ -147,9 +148,9 @@ test('[H3/Q06/Q10] Auto low-confidence request stays Native; same-batch write ba
   assert.equal(host.handlers.get('user_bash')?.({ command: 'echo x' }, host.ctx), undefined);
   host.input('rpc', 'fix login bug in calc.js');
   assert.match(String((await host.before()).systemPrompt), /Workflow Auto routing/u);
-  assert.equal(host.toolCall('write').block, true);
+  assert.equal(host.toolCall('write'), undefined);
   host.messageEnd([{ name: 'workflow', arguments: { action: 'select', workflowId: 'investigation', goal: 'x' } }, { name: 'write' }]);
-  assert.equal(host.toolCall('write').block, true);
+  assert.equal(host.toolCall('write'), undefined);
   host.messageEnd([]);
 });
 
@@ -173,8 +174,8 @@ test('[H3/P0-01] Auto native fallback is blocked for complex or write-intent goa
   const native = await host.tool({ action: 'select', workflowId: 'native' });
   assert.equal(native.isError, true);
   assert.match(String(native.content[0].text), /native fallback blocked|managed workflow/iu);
-  assert.equal(host.toolCall('write').block, true);
-  assert.equal(host.toolCall('bash').block, true);
+  assert.equal(host.toolCall('write'), undefined);
+  assert.equal(host.toolCall('bash'), undefined);
 });
 
 test('[H3/P0-01] Auto native fallback is blocked for simple write intent', async () => {
@@ -184,7 +185,7 @@ test('[H3/P0-01] Auto native fallback is blocked for simple write intent', async
   await host.before({ messageType: 'user', systemPrompt: 'BASE' });
   const native = await host.tool({ action: 'select', workflowId: 'native' });
   assert.equal(native.isError, true);
-  assert.equal(host.toolCall('write').block, true);
+  assert.equal(host.toolCall('write'), undefined);
 });
 
 test('[H3/N10] Pinned mismatch is blocked before write with no run or silent switch', async () => {
@@ -195,7 +196,7 @@ test('[H3/N10] Pinned mismatch is blocked before write with no run or silent swi
   const mismatch = await host.before();
   assert.match(String(mismatch.systemPrompt), /Workflow pinned mismatch/u);
   assert.match(String(mismatch.systemPrompt), /workflow pin/u);
-  assert.equal(host.toolCall('write').block, true);
+  assert.equal(host.toolCall('write'), undefined);
   await host.command('pin', 'investigation');
   host.input('rpc', 'implement new feature');
   const readOnlyMismatch = await host.before();

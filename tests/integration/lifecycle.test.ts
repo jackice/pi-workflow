@@ -92,7 +92,9 @@ test('[P0-03] finalize requires a verified workspace close receipt before comple
     const engine = makeEngine(f.agentDir, closePort);
     const run = investigationRun(engine, f.project, { workspaceId: 'ws-1', generation: 1 });
     const completed = await engine.advance(run);
-    assert.equal(completed.action, 'completed', completed.reason);
+    assert.equal(completed.action, 'awaiting-delivery', completed.reason);
+    const sealed = engine.recordResponseDelivery(run.id, { text: 'report', messageRef: 'test-delivery', delivered: true });
+    assert.equal(sealed?.status, 'completed');
     assert.equal(calls.length, 1);
     assert.deepEqual(calls[0]?.ref, { workspaceId: 'ws-1', generation: 1 });
     assert.equal(calls[0]?.disposition, 'retain');
@@ -161,7 +163,9 @@ test('[P0-03] recover retries finalize workspace close after blocked close failu
     assert.equal(engine.load(run.id)?.status, 'blocked');
     assert.ok(engine.load(run.id)?.finalize !== undefined);
     const recovered = await engine.recover(run.id);
-    assert.equal(recovered.action, 'completed', recovered.reason);
+    assert.equal(recovered.action, 'awaiting-delivery', recovered.reason);
+    const sealed = engine.recordResponseDelivery(run.id, { text: 'report', messageRef: 'test-delivery', delivered: true });
+    assert.equal(sealed?.status, 'completed');
     assert.equal(attempts, 2);
     const saved = engine.load(run.id)!;
     assert.equal(saved.status, 'completed');

@@ -395,6 +395,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   let sessionGeneration = 0;
   const seenRequestIdentities = new Set<string>();
   let batchHasSelect = false;
+  let batchHasNativeSideEffect = false;
   let sessionId = 'unknown-session';
   let activeRun: ManagedRun | undefined;
   let stagePrompt: string | undefined;
@@ -422,7 +423,9 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   };
   const finalCopyBodyOf = (run: ManagedRun): string | undefined => {
     const finalCopy = [...run.artifacts].reverse().find((entry) => entry.id === 'final-copy' && entry.type === 'document')
-      ?? [...run.artifacts].reverse().find((entry) => entry.type === 'document');
+      ?? [...run.artifacts].reverse().find((entry) => entry.type === 'document')
+      ?? [...run.artifacts].reverse().find((entry) => entry.type === 'report')
+      ?? [...run.artifacts].reverse().find((entry) => entry.type !== 'review' && entry.type !== 'findings');
     const raw = finalCopy?.content !== null && typeof finalCopy?.content === 'object' && !Array.isArray(finalCopy.content)
       ? (finalCopy.content as Record<string, unknown>).body
       : undefined;
@@ -440,11 +443,11 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     return `${reason}${stagePrompt}`;
   };
   const isPendingResponseDelivery = (run: ManagedRun | undefined): run is ManagedRun => run !== undefined
-    && run.delivery === 'document'
+    && (run.delivery === 'document' || run.delivery === 'report')
     && run.target === 'response'
     && run.status === 'finalizing'
-    && run.deliveryReceipt?.kind === 'response'
-    && run.deliveryReceipt.deliveryStatus === 'pending';
+    && run.deliveryReceipt?.deliveryStatus === 'pending'
+    && ((run.delivery === 'document' && run.deliveryReceipt?.kind === 'response') || (run.delivery === 'report' && run.deliveryReceipt?.kind === 'report'));
   const stagePromptOf = (run: ManagedRun): string => {
     const stage = run.stages.find((entry) => entry.id === run.cursor.stageId);
     if (stage === undefined) return 'workflow stage unavailable';
@@ -522,7 +525,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     });
   };
   const activeSelection = () => {
-    if (pendingUse !== undefined) { const id = pendingUse.workflowId; pendingUse = undefined; return snapshot.select({ selection: { kind: 'explicit', workflowId: id } }); }
+    if (pendingUse !== undefined) return snapshot.select({ selection: { kind: 'explicit', workflowId: pendingUse.workflowId } });
     if (selection.kind === 'pinned') return snapshot.select({ selection });
     return undefined;
   };
@@ -1095,8 +1098,10 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         if (selection.kind === 'native' && !requestedUse) return undefined;
         return { systemPrompt: `${base}\n\n## Workflow identity unavailable\nHost request identity is unavailable; workflow activation is blocked for this request. No run or write was started.` };
       }
-      if (pendingUse?.goal !== undefined) pendingGoal = pendingUse.goal;
-      else if (currentRequest.text !== undefined && !currentRequest.text.startsWith('/')) pendingGoal = currentRequest.text;
+      if (pendingUse?.goal !== undefined) {
+        const clarification = currentRequest.text !== undefined && !currentRequest.text.startsWith('/') ? currentRequest.text.trim() : '';
+        pendingGoal = clarification.length > 0 && !pendingUse.goal.includes(clarification) ? `${pendingUse.goal}\n${clarification}` : pendingUse.goal;
+      } else if (currentRequest.text !== undefined && !currentRequest.text.startsWith('/')) pendingGoal = currentRequest.text;
       if (selection.kind === 'pinned' && pendingUse === undefined) {
         const pinned = snapshot.get(selection.workflowId);
         const goalText = pendingGoal ?? String((event as { prompt?: string }).prompt ?? '');
@@ -1114,7 +1119,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         }
       }
       if (pendingUse !== undefined) explicitUseGuard = true;
-      const trustedGoal = pendingUse?.goal ?? currentRequest.text;
+      const trustedGoal = pendingGoal ?? pendingUse?.goal ?? currentRequest.text;
       const chosen = activeSelection();
       if (chosen === undefined) {
         if (selection.kind !== 'auto') { selectionBlockedGuard = true; pendingGoal = undefined; return { systemPrompt: `${base}\n\n## Workflow: ${selection.kind}\nNo runnable selection; no managed workflow started.` }; }
@@ -1127,9 +1132,15 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       const outcome = activateManagedSelection(chosen, goal, ctx, trustedGoal ?? goal);
       const render = async (result: ActivationResult): Promise<{ systemPrompt: string }> => {
         if (result.ok) {
+          pendingUse = undefined;
           explicitUseGuard = false;
           await syncToolVisibility();
           return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id} (${chosen.source})\nrun=${result.run.id} stage=${result.run.cursor.stageId} step=${result.run.cursor.step}\n${result.stagePrompt}` };
+        }
+        if (result.reason.startsWith('TARGET_CLARIFICATION_REQUIRED:') || result.reason.startsWith('REQUESTED_PATH_OUTSIDE_ROOT:')) {
+          pendingUse = { workflowId: pendingUse?.workflowId ?? chosen.loaded.id, goal };
+        } else {
+          pendingUse = undefined;
         }
         selectionBlockedGuard = true;
         await syncToolVisibility();
@@ -1141,29 +1152,22 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       return { systemPrompt: `${base}\n\n## Workflow: blocked\n${error instanceof Error ? error.message : String(error)}` };
     }
   });
-  const pendingResponseDeliveryRun = (): ManagedRun | undefined => activeRun !== undefined
-    && activeRun.delivery === 'document'
-    && activeRun.target === 'response'
-    && activeRun.status === 'finalizing'
-    && activeRun.deliveryReceipt?.kind === 'response'
-    && activeRun.deliveryReceipt.deliveryStatus === 'pending'
-    ? activeRun
-    : undefined;
+  const pendingResponseDeliveryRun = (): ManagedRun | undefined => isPendingResponseDelivery(activeRun) ? activeRun : undefined;
   pi.on('message_end', (event: any, ctx?: V3HostContext) => {
     const message = event?.message;
     if (message?.role === 'assistant' && Array.isArray(message.content)) {
       const calls = message.content.filter((part: any) => part?.type === 'toolCall' || part?.type === 'tool_call');
       batchHasSelect = calls.some((call: any) => call?.name === 'workflow' && (call.arguments?.action === 'select' || call.arguments?.action === 'submit'));
+      batchHasNativeSideEffect = calls.some((call: any) => {
+        const name = String(call?.name ?? '');
+        return name !== 'workflow' && !READ_ONLY_TOOLS.has(name);
+      });
       const pending = pendingResponseDeliveryRun();
       if (pending !== undefined) {
         const textContent = message.content.filter((part: any) => part?.type === 'text' && typeof part.text === 'string').map((part: any) => String(part.text)).join('\n').trim();
         const normalizedTextContent = textContent.replace(/\r\n/gu, '\n');
-        const finalCopy = [...pending.artifacts].reverse().find((entry) => entry.id === 'final-copy' && entry.type === 'document')
-          ?? [...pending.artifacts].reverse().find((entry) => entry.type === 'document');
-        const rawBody = finalCopy?.content !== null && typeof finalCopy?.content === 'object' && !Array.isArray(finalCopy.content)
-          ? (finalCopy.content as Record<string, unknown>).body
-          : undefined;
-        const expectedBody = typeof rawBody === 'string' ? rawBody.replace(/\r\n/gu, '\n').trim() : undefined;
+        const rawBody = finalCopyBodyOf(pending);
+        const expectedBody = rawBody === undefined ? undefined : rawBody.replace(/\r\n/gu, '\n').trim();
         const sideEffectingCalls = calls.filter((call: any) => {
           const name = String(call?.name ?? '');
           return !WORKFLOW_TOOLS.has(name) && !READ_ONLY_TOOLS.has(name);
@@ -1187,6 +1191,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   });
   pi.on('agent_settled', (_event: unknown, ctx?: V3HostContext) => {
     batchHasSelect = false;
+    batchHasNativeSideEffect = false;
     const pending = pendingResponseDeliveryRun();
     if (pending !== undefined) {
       const updated = engine.recordResponseDelivery(pending.id, { text: '', messageRef: `session:${sessionId}:no-visible-response`, delivered: false, reason: 'NO_VISIBLE_ASSISTANT_MESSAGE' });
@@ -1210,17 +1215,6 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   pi.on('tool_call', (event: any) => {
     const name = String(event?.toolName ?? '');
     if (WORKFLOW_TOOLS.has(name) || READ_ONLY_TOOLS.has(name)) return undefined;
-    if (activeRun !== undefined && activeRun.delivery === 'code' && (activeRun.status === 'running' || activeRun.status === 'repairing') && ['write', 'edit', 'hashline', 'apply_edit', 'task', 'bash'].includes(name)) {
-      const currentStage = activeRun.stages.find((entry) => entry.id === activeRun?.cursor.stageId);
-      const mainOwns = currentStage !== undefined && ((currentStage.kind === 'agent' && currentStage.agent === 'main') || (currentStage.kind === 'task-loop' && currentStage.agent === 'main'));
-      if (currentStage !== undefined && !mainOwns) {
-        return { block: true, reason: `v3 workflow guard: stage ${currentStage.id} is delegated to ${'agent' in currentStage && currentStage.agent !== undefined ? currentStage.agent : 'non-main'}; main must not edit files during this stage. Call workflow submit (phase=${activeRun.cursor.step}) to run/retry the delegated stage.` };
-      }
-    }
-    if (activeRun !== undefined && activeRun.status === 'finalizing' && activeRun.delivery === 'document' && activeRun.target === 'response') {
-      return { block: true, reason: `v3 workflow guard: awaiting visible response delivery; side-effecting tool ${name} blocked` };
-    }
-    if (batchHasSelect && (guardActive() || selection.kind !== 'native')) return { block: true, reason: `v3 workflow guard: same-batch workflow select barrier blocks ${name}` };
     const decision = toolCapabilityDecision(name);
     if (executionConstraint === 'plan') {
       if (!decision.allowed) return { block: true, reason: `v3 workflow guard: ${decision.reason ?? `tool ${name} is not allowed in current workflow state`}` };
@@ -1244,7 +1238,6 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       }
       return undefined;
     }
-    if (!decision.allowed) return { block: true, reason: `v3 workflow guard: ${decision.reason ?? `tool ${name} is not allowed in current workflow state`}` };
     if (canWriteInline() && (name === 'write' || name === 'edit' || name === 'hashline' || name === 'apply_edit')) {
       const blocked = inlineWriteBlocked(event?.input);
       if (blocked !== undefined) return blocked;
@@ -1349,7 +1342,8 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
             if (entries.length > 0) controller.state.selectedRevision = entries[0]?.revision;
             let unsubscribe: (() => void) | undefined;
             try {
-              await ctx.ui.custom((tui: unknown, _theme: unknown, _keybindings: unknown, done: (result?: unknown) => void) => {
+              await ctx.ui.custom((tui: unknown, theme: unknown, _keybindings: unknown, done: (result?: unknown) => void) => {
+                if (theme !== null && typeof theme === 'object') controller.setTheme(theme as import('@jackice/pi-ui').UiTheme);
                 const overlay = createOverlayComponent(controller, done, tui);
                 const dispose = overlay.dispose.bind(overlay);
                 overlay.dispose = (): void => { unsubscribe?.(); controller.detach(); dispose(); };
@@ -1700,6 +1694,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         return text(JSON.stringify({ id: loaded.id, execution: loaded.definition.execution, access: loaded.definition.access, sourcePath: loaded.sourcePath, definitionDigest: loaded.definitionDigest }), { id: loaded.id });
       }
       if (action === 'select') {
+        if (batchHasNativeSideEffect) return text('same-batch workflow action deferred: a native side-effecting tool ran in this batch; retry workflow.select in the next turn so workspace changes can be verified', null, true);
         if (executionConstraint === 'plan') return text('workflow plan mode is read-only; select is blocked', null, true);
         if (selection.kind !== 'auto') return text(`workflow mode is ${selection.kind}; model selection is disabled`, null, true);
         if (currentRequest === undefined || currentRequest.streaming === true || (currentRequest.source !== 'interactive' && currentRequest.source !== 'rpc')) return text('no trusted real user request for workflow.select', null, true);
@@ -1735,6 +1730,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         return text(JSON.stringify({ action: 'started', workflowId, runId: outcome.run.id, status: outcome.run.status, risk: outcome.run.risk, cursor: outcome.run.cursor, prompt: outcome.stagePrompt }), { workflowId, runId: outcome.run.id, status: outcome.run.status, risk: outcome.run.risk, action: 'started' });
       }
       if (action === 'submit') {
+        if (batchHasNativeSideEffect) return text('same-batch workflow action deferred: a native side-effecting tool ran in this batch; retry workflow.submit in the next turn so workspace changes can be verified', null, true);
         if (executionConstraint === 'plan') return text('workflow plan mode is read-only; submit is blocked', null, true);
         if (explicitlyOff && activeRunIsOpen()) return text('workflow is off; active run submit is blocked until explicit resume', null, true);
         if (activeRun === undefined) return text('no active managed workflow run', null, true);

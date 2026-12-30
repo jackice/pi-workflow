@@ -41,6 +41,16 @@ async function drive(engine: WorkflowEngine, run: ManagedRun, contentFor: (stage
   let result = await engine.advance(run);
   for (let i = 0; i < 60 && result.action !== 'completed' && result.action !== 'blocked'; i += 1) {
     const stage = result.run.stages.find((entry) => entry.id === result.run.cursor.stageId)!;
+    if (result.action === 'awaiting-delivery') {
+      const artifact = [...result.run.artifacts].reverse().find((entry) => entry.type === 'report' || entry.type === 'document');
+      const content = artifact?.content !== null && typeof artifact?.content === 'object' && !Array.isArray(artifact?.content)
+        ? (artifact.content as Record<string, unknown>).body
+        : undefined;
+      const sealed = engine.recordResponseDelivery(result.run.id, { text: typeof content === 'string' ? content : 'report body', messageRef: 'test-delivery', delivered: true });
+      if (sealed === undefined) throw new Error('response delivery seal failed');
+      result = { run: sealed, action: sealed.status === 'completed' ? 'completed' : 'blocked', ...(sealed.blockReason === undefined ? {} : { reason: sealed.blockReason }) };
+      continue;
+    }
     if (result.action === 'awaiting-submit' && stage.kind === 'agent' && stage.agent === 'main') {
       result = await engine.submit(result.run, { content: contentFor(stage, result.run) });
       continue;

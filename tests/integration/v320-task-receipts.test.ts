@@ -142,12 +142,14 @@ test('[H5-1] agent receipt binds role/epoch/digest/attempt and rejects forged re
     const engine = new WorkflowEngine({ agentDir: f.agentDir, agentPort: port });
     const run = engine.create({ sessionId: 's1', goal: 'agent report', loaded: { id: 'h5-agent-report', definition: def }, risk: 'complex', root: f.project, allowedPaths: [] });
     const result = await engine.advance(run);
-    assert.equal(result.action, 'completed', result.run.blockReason);
-    assert.equal(result.run.taskReceipts?.length, 1);
-    assert.equal(result.run.taskReceipts?.[0]?.role, 'researcher');
-    assert.deepEqual(result.run.taskReceipts?.[0]?.attempt, { runId: 'task-run-1', attemptId: 'attempt-1' });
-    assert.equal(result.run.taskReceipts?.[0]?.epoch, 1);
-    assert.equal(result.run.taskReceipts?.[0]?.agentDigest, 'a'.repeat(64));
+    assert.equal(result.action, 'awaiting-delivery', result.run.blockReason);
+    const sealed = engine.recordResponseDelivery(result.run.id, { text: 'report body', messageRef: 'test-delivery', delivered: true });
+    assert.equal(sealed?.status, 'completed');
+    assert.equal(sealed?.taskReceipts?.length, 1);
+    assert.equal(sealed?.taskReceipts?.[0]?.role, 'researcher');
+    assert.deepEqual(sealed?.taskReceipts?.[0]?.attempt, { runId: 'task-run-1', attemptId: 'attempt-1' });
+    assert.equal(sealed?.taskReceipts?.[0]?.epoch, 1);
+    assert.equal(sealed?.taskReceipts?.[0]?.agentDigest, 'a'.repeat(64));
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
 
@@ -190,7 +192,9 @@ test('[H5-1] fanout respects maxParallel and records trusted member/verifier rec
     assert.equal(fanout.run.taskReceipts?.length, 4);
     assert.deepEqual(fanout.run.taskReceipts?.map((entry) => entry.role).sort(), ['member-a', 'member-b', 'member-c', 'verifier-a']);
     const completed = await engine.submit(fanout.run, { content: { body: 'report body', coverage: ['findings', 'm0:f1', 'm1:f1', 'm2:f1'], evidenceRefs: [] } });
-    assert.equal(completed.run.status, 'completed', completed.run.blockReason);
+    assert.equal(completed.action, 'awaiting-delivery', completed.run.blockReason);
+    const sealed = engine.recordResponseDelivery(completed.run.id, { text: 'report body', messageRef: 'test-delivery', delivered: true });
+    assert.equal(sealed?.status, 'completed');
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
 
@@ -227,12 +231,14 @@ test('[H5-2] review receipt binds reviewer role/epoch/digest and forged receipts
     const run = engine.create({ sessionId: 's1', goal: 'review report', loaded: { id: 'h5-review-report', definition: def }, risk: 'complex', root: f.project, allowedPaths: [] });
     const draft = await engine.advance(run);
     const result = await engine.submit(draft.run, { content: { body: 'report body', coverage: [], evidenceRefs: [] } });
-    assert.equal(result.run.status, 'completed', result.run.blockReason);
-    assert.equal(result.run.reviews.length, 1);
-    assert.equal(result.run.reviews[0]?.reviewerRole, 'reviewer');
-    assert.equal(result.run.reviews[0]?.reviewerDigest, 'c'.repeat(64));
-    assert.equal(result.run.reviews[0]?.epoch, 1);
-    assert.equal(result.run.reviews[0]?.attempt.attemptId, 'review-attempt-1');
+    assert.equal(result.action, 'awaiting-delivery', result.run.blockReason);
+    const sealed = engine.recordResponseDelivery(result.run.id, { text: 'report body', messageRef: 'test-delivery', delivered: true });
+    assert.equal(sealed?.status, 'completed');
+    assert.equal(sealed?.reviews.length, 1);
+    assert.equal(sealed?.reviews[0]?.reviewerRole, 'reviewer');
+    assert.equal(sealed?.reviews[0]?.reviewerDigest, 'c'.repeat(64));
+    assert.equal(sealed?.reviews[0]?.epoch, 1);
+    assert.equal(sealed?.reviews[0]?.attempt.attemptId, 'review-attempt-1');
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
 

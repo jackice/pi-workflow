@@ -1,7 +1,8 @@
 import type { FlowV320, DashboardOptions, HistoryEntry } from './view-model.ts';
-import { currentNode, nextId } from './view-model.ts';
+import { currentNode, nextId, visibleRows } from './view-model.ts';
 import { renderDashboard, renderHistory } from './flow-view.ts';
 import type { IconProfile } from './tokens.ts';
+import type { UiTheme } from '@jackice/pi-ui';
 import { nodeById } from './view-model.ts';
 
 export type UiView = 'flow' | 'details' | 'history' | 'help';
@@ -90,15 +91,18 @@ export class WorkflowUiController {
   private renderCallback: ((flow: FlowV320 | undefined) => void) | undefined;
   private lastRenderAt = 0;
   private lastWidth = 120;
+  private lastHeight = 24;
+  private uiTheme: UiTheme | undefined;
   readonly coalesceMs: number;
   readonly profile: IconProfile;
   private readonly boundRunId: string | undefined;
 
-  constructor(flow?: FlowV320, options: { readonly coalesceMs?: number; readonly profile?: IconProfile } = {}) {
+  constructor(flow?: FlowV320, options: { readonly coalesceMs?: number; readonly profile?: IconProfile; readonly theme?: UiTheme } = {}) {
     this.state = initialState(flow);
     this.flow = flow;
     this.coalesceMs = Math.max(0, options.coalesceMs ?? 0);
     this.profile = options.profile ?? 'unicode';
+    this.uiTheme = options.theme;
     this.boundRunId = flow?.runId;
   }
 
@@ -160,6 +164,10 @@ export class WorkflowUiController {
     if (this.timer !== undefined) { clearTimeout(this.timer); this.timer = undefined; }
     this.unsubscribe?.();
     this.unsubscribe = undefined;
+  }
+
+  setTheme(theme: UiTheme | undefined): void {
+    this.uiTheme = theme;
   }
 
   open(view: UiView = 'flow'): void {
@@ -239,7 +247,7 @@ export class WorkflowUiController {
         this.state.scrollOffset = Math.max(0, this.state.scrollOffset - 1);
       } else if (flow !== undefined) {
         this.state.followCurrent = false;
-        this.state.selectedId = nextId(flow, this.state.selectedId, -1);
+        this.state.selectedId = nextId(flow, this.state.selectedId, -1, { collapsed: this.state.collapsed, includeSkipped: this.state.includeSkipped });
       }
       return { handled: true, ...(this.state.selectedId === undefined ? {} : { selectedId: this.state.selectedId }) };
     }
@@ -255,12 +263,13 @@ export class WorkflowUiController {
         this.state.scrollOffset += 1;
       } else if (flow !== undefined) {
         this.state.followCurrent = false;
-        this.state.selectedId = nextId(flow, this.state.selectedId, 1);
+        this.state.selectedId = nextId(flow, this.state.selectedId, 1, { collapsed: this.state.collapsed, includeSkipped: this.state.includeSkipped });
       }
       return { handled: true, ...(this.state.selectedId === undefined ? {} : { selectedId: this.state.selectedId }) };
     }
-    if (key === 'PageUp') { this.state.scrollOffset = Math.max(0, this.state.scrollOffset - 10); return { handled: true }; }
-    if (key === 'PageDown') { this.state.scrollOffset += 10; return { handled: true }; }
+    const page = Math.max(1, this.lastHeight - 7);
+    if (key === 'PageUp') { this.state.scrollOffset = Math.max(0, this.state.scrollOffset - page); return { handled: true }; }
+    if (key === 'PageDown') { this.state.scrollOffset += page; return { handled: true }; }
     if (key === 'ArrowLeft' || key === 'h') {
       if (this.state.view === 'details' || this.state.view === 'history') {
         this.state.view = 'flow';
@@ -270,7 +279,11 @@ export class WorkflowUiController {
       }
       const selected = flow === undefined || this.state.selectedId === undefined ? undefined : nodeById(flow, this.state.selectedId);
       if (selected !== undefined && (selected.children?.length ?? 0) > 0) this.state.collapsed.add(selected.id);
-      return { handled: true };
+      else if (flow !== undefined && this.state.selectedId !== undefined) {
+        const row = visibleRows(flow, { collapsed: this.state.collapsed, includeSkipped: this.state.includeSkipped }).find((entry) => entry.node.id === this.state.selectedId);
+        if (row?.parentId !== undefined) this.state.selectedId = row.parentId;
+      }
+      return { handled: true, ...(this.state.selectedId === undefined ? {} : { selectedId: this.state.selectedId }) };
     }
     if (key === 'ArrowRight' || key === 'l') {
       const selected = flow === undefined || this.state.selectedId === undefined ? undefined : nodeById(flow, this.state.selectedId);
@@ -289,12 +302,14 @@ export class WorkflowUiController {
 
   render(width: number, height: number): string[] {
     this.lastWidth = width;
+    this.lastHeight = height;
     const flow = this.flow;
     if (flow === undefined) return ['No active workflow.'];
     const options: DashboardOptions = {
       width,
       height,
       profile: this.profile,
+      ...(this.uiTheme === undefined ? {} : { theme: this.uiTheme }),
       ...(this.state.selectedId === undefined ? {} : { selection: this.state.selectedId }),
       focus: this.state.view === 'help' ? 'help' : this.state.view === 'history' ? 'history' : this.state.view === 'details' ? 'details' : 'flow',
       focusPane: this.state.focusPane,

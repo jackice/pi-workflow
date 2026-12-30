@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-29T15:11:47.590Z",
+  "ok": true,
+  "tarball": {
+    "path": "docs/v320/h8-evidence/pack/jackice-pi-workflow-3.2.0.tgz",
+    "sha256": "98629e2555a185ca524733c9f6f1b4064dee9d93197787cc1354941bc6e81c33"
+  },
+  "checks": {
+    "installedVersion": true,
+    "bundleHashMatchesTar": true,
+    "packageFilesMatchTar": true,
+    "sevenWorkflows": true,
+    "nativeNoWorkflowRun": true,
+    "inspectWriting": true,
+    "workflowStarted": true,
+    "workflowCompleted": true,
+    "projectionEmitted": true,
+    "noUsageError": true,
+    "noProcessCrash": true
+  },
+  "platform": "darwin",
+  "node": "v25.9.0",
+  "piBin": "/Users/jackice/.bun/bin/pi",
+  "install": {
+    "version": "3.2.0",
+    "bundle": "../../../../../../../var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-packed-ai42B8/prefix/node_modules/@jackice/pi-workflow/bundle/index.js",
+    "bundleSha256": "5103ae82e2fd40633c0ae26665ec7f6e02fe74ef0a109551b5afe745a8e0e134",
+    "packedBundleSha256": "5103ae82e2fd40633c0ae26665ec7f6e02fe74ef0a109551b5afe745a8e0e134",
+    "tarFiles": 39,
+    "installedFiles": 39,
+    "workflows": [
+      "bug-fix",
+      "feature",
+      "investigation",
+      "performance",
+      "refactoring",
+      "review",
+      "writing"
+    ]
+  },
+  "workflow": {
+    "runId": "eb01d4a8-3b72-4c85-95a2-4c7b15431593",
+    "status": "completed",
+    "cursor": {
+      "stageId": "done",
+      "step": "complete",
+      "round": 0,
+      "taskIndex": 0
+    },
+    "projectionCount": 2,
+    "notifications": [
+      "{\"id\":\"writing\",\"execution\":\"managed\",\"access\":\"write\",\"sourcePath\":\"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-packed-ai42B8/prefix/node_modules/@jackice/pi-workflow/workflows/writing.yaml\",\"digest\":\"e3bafe0ebf336e37b5d5406db3bb8ad4211a70abc503e84d51dd86587729a482\"}",
+      "next request will use investigation (single-use)",
+      "Completed · response"
+    ]
+  },
+  "passedChecks": 11,
+  "totalChecks": 11
+}
+$ bun build index.ts --outdir bundle --target node --format esm --entry-naming "[name].js" --external @earendil-works/pi-coding-agent >/dev/null
+npm notice
+npm notice 📦  @jackice/pi-workflow@3.2.0
+npm notice Tarball Contents
+npm notice 8.8kB README.md
+npm notice 766.0kB bundle/index.js
+npm notice 1.6kB package.json
+npm notice 2.5kB src/workflow/capabilities.ts
+npm notice 12.3kB src/workflow/check-report.ts
+npm notice 7.2kB src/workflow/check-runner.ts
+npm notice 4.7kB src/workflow/check.ts
+npm notice 5.4kB src/workflow/delivery-receipt.ts
+npm notice 1.2kB src/workflow/digest.ts
+npm notice 13.2kB src/workflow/document-validator.ts
+npm notice 144.1kB src/workflow/engine.ts
+npm notice 113.5kB src/workflow/host.ts
+npm notice 10.8kB src/workflow/journal.ts
+npm notice 5.0kB src/workflow/loader.ts
+npm notice 1.7kB src/workflow/performance.ts
+npm notice 8.5kB src/workflow/projection.ts
+npm notice 7.3kB src/workflow/registry.ts
+npm notice 7.8kB src/workflow/review-schema.ts
+npm notice 5.2kB src/workflow/revision.ts
+npm notice 13.0kB src/workflow/runtime.ts
+npm notice 31.1kB src/workflow/schema.ts
+npm notice 8.5kB src/workflow/scope.ts
+npm notice 15.8kB src/workflow/target.ts
+npm notice 14.1kB src/workflow/ui/controller.ts
+npm notice 15.9kB src/workflow/ui/flow-view.ts
+npm notice 12.4kB src/workflow/ui/hud.ts
+npm notice 185B src/workflow/ui/index.ts
+npm notice 3.4kB src/workflow/ui/inspector.ts
+npm notice 7.3kB src/workflow/ui/tokens.ts
+npm notice 36.7kB src/workflow/ui/view-model.ts
+npm notice 9.9kB src/workflow/workspace-baseline.ts
+npm notice 9.8kB src/workflow/yaml.ts
+npm notice 2.7kB workflows/bug-fix.yaml
+npm notice 2.6kB workflows/feature.yaml
+npm notice 1.2kB workflows/investigation.yaml
+npm notice 2.8kB workflows/performance.yaml
+npm notice 2.8kB workflows/refactoring.yaml
+npm notice 1.8kB workflows/review.yaml
+npm notice 5.2kB workflows/writing.yaml
+npm notice Tarball Details
+npm notice name: @jackice/pi-workflow
+npm notice version: 3.2.0
+npm notice filename: jackice-pi-workflow-3.2.0.tgz
+npm notice package size: 285.8 kB
+npm notice unpacked size: 1.3 MB
+npm notice shasum: e90811c3f71990417311f0b8433aa99f5c965a84
+npm notice integrity: sha512-AT+OtVl1VCxBS[...]sMle8MDISPoDA==
+npm notice total files: 39
+npm notice

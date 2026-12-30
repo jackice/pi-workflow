@@ -1,6 +1,6 @@
 import { TreeList, plainTheme, type TreeNode, type UiTheme } from '@jackice/pi-ui';
 import { SPACING, STATUS, displayWidth, flowProfile, padTo, safeText, separator, statusGlyph, titleOf, truncateTo, type FlowNodeState, type IconProfile } from './tokens.ts';
-import { currentNode, type DashboardOptions, type FlowNodeView, type FlowV320, type HistoryEntry } from './view-model.ts';
+import { currentNode, visibleRows, type DashboardOptions, type FlowNodeView, type FlowV320, type HistoryEntry } from './view-model.ts';
 import { inspectorLines } from './inspector.ts';
 
 function profileOf(options: DashboardOptions): IconProfile {
@@ -78,14 +78,17 @@ function renderTwoColumn(flow: FlowV320, options: DashboardOptions, profile: Ico
   const dividerR = inner - safeDividerL - 1;
   const row = (left: string, right: string): string => `${v}${padRight(` ${left}`, safeDividerL)}${v}${padRight(` ${right}`, dividerR)}${v}`;
   const selectedId = options.selection ?? currentNode(flow)?.id;
-  const nodes = flow.nodes.filter((node) => options.includeSkipped === true || node.state !== 'skipped');
+  const rows = visibleRows(flow, { ...(options.collapsed === undefined ? {} : { collapsed: options.collapsed }), ...(options.includeSkipped === undefined ? {} : { includeSkipped: options.includeSkipped }) });
+  const nodes = rows.map((entry) => entry.node);
   const collapsed = options.collapsed ?? new Set<string>();
-  const allLeftRows = ['Flow', ...nodes.flatMap((node) => {
+  const allLeftRows = ['Flow', ...rows.flatMap((row) => {
+    const node = row.node;
     const prefix = selectedId === node.id ? (profile === 'ascii' ? '>' : '›') : ' ';
+    const indent = row.depth === 0 ? '' : `${'  '.repeat(row.depth)}${profile === 'ascii' ? '|- ' : '├─ '}`;
     const role = node.agent === undefined ? '' : `  ${node.agent}`;
-    const rows = [`${prefix} ${statusGlyph(node.state, profile)} ${node.label}${role}`];
-    if (collapsed.has(node.id)) rows.push(`    … ${node.children?.length ?? 0} hidden`);
-    return rows;
+    const rowsOut = [`${prefix} ${indent}${statusGlyph(node.state, profile)} ${node.label}${role}`];
+    if (collapsed.has(node.id)) rowsOut.push(`${'  '.repeat(row.depth + 1)}… ${node.children?.length ?? 0} hidden`);
+    return rowsOut;
   })];
   const selected = nodes.find((node) => node.id === selectedId) ?? nodes[0];
   const rightRows = inspectorRows(flow, selected, options);
@@ -153,7 +156,10 @@ function renderTaskGraph(flow: FlowV320, options: DashboardOptions, profile: Ico
   }
   for (const stage of stages.slice(activeIndex + 1)) lines.push(`${statusGlyph(stage.state, profile)} ${stage.label}`);
   const capped = Math.max(1, height);
-  return lines.slice(0, capped).map((line) => truncateTo(line, width, profile));
+  if (lines.length <= capped) return lines.map((line) => truncateTo(line, width, profile));
+  const activeLine = Math.max(0, lines.findIndex((line) => line.includes(activeStage.label)));
+  const start = Math.max(0, Math.min(lines.length - capped, activeLine - Math.floor(capped / 2)));
+  return lines.slice(start, start + capped).map((line) => truncateTo(line, width, profile));
 }
 
 export function renderHistory(entries: readonly HistoryEntry[], options: { readonly name: string; readonly selectedRevision?: number; readonly width?: number; readonly height?: number; readonly profile?: IconProfile }): string[] {
@@ -202,11 +208,19 @@ export function renderDashboard(flow: FlowV320, options: DashboardOptions = {}):
     const header = truncateTo(`Workflow / ${safeText(flow.name)}   ${progressOf(flow)} · ${runtimeText(flow.runtimeState)}`, width, profile);
     if (height < 5) return [header, truncateTo(current ? `${statusGlyph(current.state, profile)} ${current.label}` : 'No active stage', width, profile)].slice(0, height);
     const goal = truncateTo(`Goal: ${safeText(flow.goalSummary)}`, width, profile);
-    const nodes = flow.nodes.filter((entry) => options.includeSkipped === true || entry.state !== 'skipped');
-    const rows = nodes.map((entry) => `${selectedId === entry.id ? (profile === 'ascii' ? '> ' : '› ') : '  '}${statusGlyph(entry.state, profile)} ${truncateTo(entry.label, Math.max(1, width - 4), profile)}`);
+    const treeRows = visibleRows(flow, { ...(options.collapsed === undefined ? {} : { collapsed: options.collapsed }), ...(options.includeSkipped === undefined ? {} : { includeSkipped: options.includeSkipped }) });
+    const rows = treeRows.map((row) => {
+      const entry = row.node;
+      const indent = row.depth === 0 ? '' : `${'  '.repeat(row.depth)}${profile === 'ascii' ? '|- ' : '├─ '}`;
+      return `${selectedId === entry.id ? (profile === 'ascii' ? '> ' : '› ') : '  '}${indent}${statusGlyph(entry.state, profile)} ${truncateTo(entry.label, Math.max(1, width - 4 - indent.length), profile)}`;
+    });
     const footer = truncateTo('↑↓ Navigate  Tab Details  f Current  r History  ? Help  Esc Close', width, profile);
     const maxRows = Math.max(1, height - 3);
-    return [header, goal, ...rows.slice(0, maxRows), footer].slice(0, height);
+    const selectedIndex = Math.max(0, treeRows.findIndex((row) => row.node.id === selectedId));
+    const maxOffset = Math.max(0, rows.length - maxRows);
+    let offset = Math.max(0, Math.min(maxOffset, Math.floor(options.scrollOffset ?? 0)));
+    if (offset === 0 && (selectedIndex < offset || selectedIndex >= offset + maxRows)) offset = Math.max(0, Math.min(maxOffset, selectedIndex - maxRows + 1));
+    return [header, goal, ...rows.slice(offset, offset + maxRows), footer].slice(0, height);
   }
   if (flow.nodes.some((node) => node.children !== undefined && node.children.length > 0)) {
     return renderTaskGraph(flow, options, profile);
@@ -217,7 +231,7 @@ export function renderDashboard(flow: FlowV320, options: DashboardOptions = {}):
       truncateTo(`Workflow / ${safeText(flow.name)}   ${progressOf(flow)} · ${runtimeText(flow.runtimeState)}`, width, profile),
       truncateTo(`Goal: ${safeText(flow.goalSummary)}`, width, profile),
     ];
-    const tree = new TreeList(plainTheme(), {
+    const tree = new TreeList(options.theme ?? plainTheme(), {
       nodes: nodes.map((entry): TreeNode => ({
         id: entry.id,
         label: `${statusGlyph(entry.state, profile)} ${entry.label}`,

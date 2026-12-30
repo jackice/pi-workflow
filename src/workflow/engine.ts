@@ -1567,6 +1567,8 @@ export class WorkflowEngine {
     if (approveLeaseError !== undefined) return { run, action: 'blocked', reason: approveLeaseError };
     const stage = this.currentStage(run);
     if (run.cursor.stageId !== stageId || stage.kind !== 'approval') return { run, action: 'blocked', reason: `NOT_APPROVAL_STAGE:${stageId}` };
+    const boundary = this.codeBoundaryViolation(run);
+    if (boundary !== undefined) return this.block(run, boundary);
     const artifact = this.findArtifact(run, stage.target);
     if (artifact === undefined) return { run, action: 'blocked', reason: `APPROVAL_TARGET_MISSING:${stage.target}` };
     const digest = contentDigest(artifact.content);
@@ -1584,6 +1586,8 @@ export class WorkflowEngine {
     if (rejectLeaseError !== undefined) return { run, action: 'blocked', reason: rejectLeaseError };
     const stage = this.currentStage(run);
     if (run.cursor.stageId !== stageId || stage.kind !== 'approval') return { run, action: 'blocked', reason: `NOT_APPROVAL_STAGE:${stageId}` };
+    const boundary = this.codeBoundaryViolation(run);
+    if (boundary !== undefined) return this.block(run, boundary);
     this.persist(run, { type: 'REJECTED', runId: run.id, stageId, target: stage.target });
     const artifact = this.findArtifact(run, stage.target);
     const producer = artifact === undefined ? undefined : run.stages.find((entry) => entry.id === artifact.stageId);
@@ -1902,7 +1906,7 @@ export class WorkflowEngine {
 
   recordResponseDelivery(runId: string, input: { readonly text: string; readonly messageRef: string; readonly delivered: boolean; readonly reason?: string }): ManagedRun | undefined {
     const run = this.load(runId);
-    if (run === undefined || run.deliveryReceipt?.kind !== 'response') return run;
+    if (run === undefined || (run.deliveryReceipt?.kind !== 'response' && run.deliveryReceipt?.kind !== 'report')) return run;
     if (run.status === 'completed' || run.status === 'cancelled' || run.status === 'blocked' || run.deliveryReceipt.deliveryStatus !== 'pending') return run;
     const receipt = run.deliveryReceipt;
     const normalizeText = (value: string): string => value.replace(/\r\n/gu, '\n').trim();
@@ -1916,7 +1920,12 @@ export class WorkflowEngine {
     }
     const deliveredText = normalizeText(input.text);
     const finalCopy = this.documentFinalCopy(run);
-    const expectedBody = finalCopy === undefined ? undefined : extractDocumentBody(finalCopy.content) === undefined ? undefined : normalizeText(extractDocumentBody(finalCopy.content)!);
+    const reportArtifact = receipt.kind === 'report'
+      ? ([...run.artifacts].reverse().find((entry) => entry.type === 'report' || entry.type === 'document')
+        ?? [...run.artifacts].reverse().find((entry) => entry.type !== 'review' && entry.type !== 'findings'))
+      : undefined;
+    const deliveryBody = finalCopy !== undefined ? extractDocumentBody(finalCopy.content) : reportArtifact === undefined ? undefined : extractDocumentBody(reportArtifact.content);
+    const expectedBody = deliveryBody === undefined ? undefined : normalizeText(deliveryBody);
     if (deliveredText.length === 0 || (expectedBody !== undefined && expectedBody.length > 0 && !deliveredText.includes(expectedBody))) {
       run.deliveryReceipt = { ...receipt, deliveryStatus: 'failed', deliveryReason: 'RESPONSE_CONTENT_MISMATCH', messageRef: input.messageRef, verifiedAt: Date.now() };
       run.status = 'blocked';
@@ -1927,7 +1936,7 @@ export class WorkflowEngine {
     }
     const finalize = run.finalize;
     const completedAt = Date.now();
-    if (finalize !== undefined && run.delivery === 'document' && run.target === 'response') {
+    if (finalize !== undefined && (run.delivery === 'document' || run.delivery === 'report') && run.target === 'response') {
       const after = this.captureRunBaseline(run);
       const changedPaths = diffWorkspaceBaseline(run.base, after).filter((entry) => !this.reportPaths(run).includes(entry));
       if (after.digest !== finalize.snapshotDigest || changedPaths.length > 0) {
@@ -1944,6 +1953,7 @@ export class WorkflowEngine {
       messageRef: input.messageRef,
       contentDigest: sha256Text(deliveredText),
       deliveryStatus: 'delivered',
+      readback: true,
       verifiedAt: completedAt,
     };
     run.status = 'completed';
@@ -2026,7 +2036,7 @@ export class WorkflowEngine {
         this.persist(run, { type: 'WORKSPACE_CLOSE_UNKNOWN', runId: run.id, reason: workspaceResult.reason });
         return this.block(run, workspaceResult.reason);
       }
-      if (run.delivery === 'document' && run.target === 'response' && run.deliveryReceipt?.kind === 'response' && run.deliveryReceipt.deliveryStatus === 'pending') {
+      if (this.pendingResponseDelivery(run)) {
         run.status = 'finalizing';
         delete run.blockReason;
         this.persist(run, { type: 'RESPONSE_DELIVERY_PENDING', runId: run.id, receipt: run.deliveryReceipt });
@@ -2041,6 +2051,52 @@ export class WorkflowEngine {
     }
     this.persist(run, { type: 'RECOVERED', runId: run.id, cursor: run.cursor, status: run.status });
     return { run, action: 'awaiting-submit', prompt: `recovered run=${run.id} stage=${run.cursor.stageId} step=${run.cursor.step}` };
+  }
+
+  private pendingResponseDelivery(run: ManagedRun): boolean {
+    if (run.target !== 'response') return false;
+    const receipt = run.deliveryReceipt;
+    if (receipt?.deliveryStatus !== 'pending') return false;
+    return (run.delivery === 'document' && receipt.kind === 'response') || (run.delivery === 'report' && receipt.kind === 'report');
+  }
+
+  private codeBoundaryViolation(run: ManagedRun): string | undefined {
+    if (run.delivery !== 'code') return undefined;
+    const after = this.captureRunBaseline(run);
+    const changedPaths = [...this.changedPathsFrom(run, after)];
+    if (run.root !== run.originRoot) {
+      const originAfter = captureGitBaseline(run.originRoot, {
+        entryPaths: [...run.allowedPaths, ...(run.requestedPaths ?? [])],
+        excludePaths: this.reportPaths(run),
+      });
+      if (originAfter.digest !== run.base.digest) {
+        const newOriginPaths = originAfter.changedPaths.filter((entry) => !run.base.changedPaths.includes(entry));
+        const originChanges = newOriginPaths.length > 0 ? newOriginPaths : originAfter.changedPaths;
+        const originIndex = this.stageIndex(run, run.cursor.stageId);
+        const taskLoopIndex = run.stages.findIndex((entry) => entry.kind === 'task-loop');
+        if (originIndex >= 0 && taskLoopIndex >= 0 && originIndex < taskLoopIndex) return `PREMATURE_CODE_CHANGE:${originChanges.join(',')}`;
+        return `ORIGIN_ROOT_MODIFIED:${originChanges.join(',')}`;
+      }
+    }
+    if (changedPaths.length === 0) return undefined;
+    const scope = validateScope({ allowedPaths: run.allowedPaths, changedPaths });
+    if (!scope.ok) return `SCOPE_VIOLATION:${scope.outOfScope.join(',')}`;
+    const implementIndex = run.stages.findIndex((entry) => entry.kind === 'task-loop');
+    if (implementIndex < 0) return undefined;
+    const testPaths = new Set(Object.values(run.checks).filter((check) => check.phase === 'red-green').flatMap((check) => [...check.dispatchInputs, ...(check.regression?.testInputs ?? [])]));
+    const testDirs = [...new Set([...testPaths].map((entry) => entry.includes('/') ? `${entry.slice(0, entry.lastIndexOf('/'))}/` : '').filter(Boolean))];
+    const nonTestChanges = changedPaths.filter((entry) => !testPaths.has(entry) && !testDirs.some((dir) => entry.startsWith(dir)));
+    const currentIndex = this.stageIndex(run, run.cursor.stageId);
+    if (currentIndex < implementIndex) return nonTestChanges.length > 0 ? `PREMATURE_CODE_CHANGE:${nonTestChanges.join(',')}` : undefined;
+    const current = this.currentStage(run);
+    if (current.kind !== 'task-loop') return undefined;
+    const epoch = this.runEpoch(run);
+    const redPassed = run.checkRecords.some((record) => record.phase === 'red' && record.passed && record.stageId === current.id && (record.epoch === undefined || record.epoch === epoch));
+    if (redPassed) return undefined;
+    if (run.cursor.step === 'green') return `TDD_RED_MISSING:${current.id}`;
+    if (run.cursor.step === 'enter') return nonTestChanges.length > 0 ? `PREMATURE_CODE_CHANGE:${nonTestChanges.join(',')}` : undefined;
+    if (nonTestChanges.length > 0) return `PREMATURE_CODE_CHANGE:${nonTestChanges.join(',')}`;
+    return undefined;
   }
 
   private documentBoundaryViolation(run: ManagedRun): string | undefined {
@@ -2080,6 +2136,10 @@ export class WorkflowEngine {
       const stage = this.currentStage(run);
       if (run.cursor.step === 'enter' && run.delivery === 'document') {
         const violation = this.documentBoundaryViolation(run);
+        if (violation !== undefined) return this.block(run, violation);
+      }
+      if (run.cursor.step === 'enter' && run.delivery === 'code') {
+        const violation = this.codeBoundaryViolation(run);
         if (violation !== undefined) return this.block(run, violation);
       }
       if (stage.kind === 'task-loop' && run.delivery !== 'document' && stage.strategy === 'serial-sdd' && (run.cursor.step === 'red' || run.cursor.step === 'green')) {
@@ -2343,7 +2403,7 @@ export class WorkflowEngine {
               this.persist(run, { type: 'WORKSPACE_CLOSE_UNKNOWN', runId: run.id, reason: workspaceResult.reason });
               return this.block(run, workspaceResult.reason);
             }
-            if (isDocument && run.target === 'response' && run.deliveryReceipt?.kind === 'response' && run.deliveryReceipt.deliveryStatus === 'pending') {
+            if (this.pendingResponseDelivery(run)) {
               this.persist(run, { type: 'RESPONSE_DELIVERY_PENDING', runId: run.id, receipt: run.deliveryReceipt });
               return { run, action: 'awaiting-delivery', prompt: 'awaiting visible assistant response delivery' };
             }
@@ -2378,7 +2438,7 @@ export class WorkflowEngine {
     if (run.inflight !== undefined) return this.block(run, `RECONCILE_REQUIRED:${run.inflight.kind}:${run.inflight.operationId}`);
     const submitLeaseError = await this.reconcilePendingLease(run);
     if (submitLeaseError !== undefined) return { run, action: 'blocked', reason: submitLeaseError };
-    if (run.status === 'finalizing' && run.delivery === 'document' && run.target === 'response' && run.deliveryReceipt?.kind === 'response' && run.deliveryReceipt.deliveryStatus === 'pending') {
+    if (run.status === 'finalizing' && this.pendingResponseDelivery(run)) {
       return { run, action: 'awaiting-delivery', prompt: 'awaiting visible assistant response delivery' };
     }
     const stage = this.currentStage(run);
@@ -2412,6 +2472,10 @@ export class WorkflowEngine {
       return this.advance(run);
     }
     if (stage.kind === 'task-loop' && (stage.strategy === 'inline' || run.delivery === 'document')) {
+      if (run.delivery === 'code') {
+        const boundary = this.codeBoundaryViolation(run);
+        if (boundary !== undefined) return this.block(run, boundary);
+      }
       if (run.delivery === 'document') {
         this.nextStage(run);
         this.persist(run, { type: 'ADVANCE', runId: run.id, stageId: run.cursor.stageId });

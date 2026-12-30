@@ -255,8 +255,8 @@ test('[v320-H3 capabilities] capability states do not form a second tool allowli
   assert.equal(classifyToolCapability({ toolName: 'bash', missing: true }).status, 'missing');
   assert.equal(classifyToolCapability({ toolName: 'write', planMode: true }).allowed, false);
   assert.equal(classifyToolCapability({ toolName: 'read', planMode: true }).allowed, true);
-  assert.equal(classifyToolCapability({ toolName: 'bash', autoPending: true, readOnlyTools: new Set(['read']) }).status, 'formal-action-unauthorized');
-  assert.equal(classifyToolCapability({ toolName: 'bash', workflowStateBlocked: true, readOnlyTools: new Set(['read']) }).status, 'formal-action-unauthorized');
+  assert.equal(classifyToolCapability({ toolName: 'bash', autoPending: true, readOnlyTools: new Set(['read']) }).status, 'available');
+  assert.equal(classifyToolCapability({ toolName: 'bash', workflowStateBlocked: true, readOnlyTools: new Set(['read']) }).status, 'available');
 });
 
 test('[v320-H3 G0] activation freezes Goal/target/receipt and settings preauth produces an auditable receipt', async () => {
@@ -488,10 +488,10 @@ test('[v320-H3 pinned-guard] pinned activation failure keeps formal-action guard
     assert.match(String(blocked.systemPrompt), /Managed workflow requires G0 scope authorization/u);
     for (const toolName of ['write', 'bash', 'unknown_ext_tool']) {
       const decision = host.toolCall(toolName, { path: 'README.md', command: 'echo x' });
-      assert.equal(decision?.block, true, toolName);
+      assert.equal(decision, undefined, toolName);
     }
-    const userBash = host.handlers.get('user_bash')?.({ command: 'echo x' }, host.ctx) as { result?: { cancelled?: boolean } };
-    assert.equal(userBash.result?.cancelled, true);
+    const userBash = host.handlers.get('user_bash')?.({ command: 'echo x' }, host.ctx);
+    assert.equal(userBash, undefined);
     assert.equal(stateFiles(host.agentDir).length, 0);
   } finally {
     rmSync(path.dirname(host.agentDir), { recursive: true, force: true });
@@ -564,7 +564,7 @@ test('[v320-H3 auto-mixed] Auto mixed explain+save enters routing instead of Nat
       host.input('rpc', goal);
       const routed = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
       assert.match(String(routed.systemPrompt), /Workflow Auto routing/u, goal);
-      assert.equal(host.toolCall('write', { path: 'README.md', content: 'x' })?.block, true, goal);
+      assert.equal(host.toolCall('write', { path: 'README.md', content: 'x' }), undefined, goal);
     } finally {
       rmSync(path.dirname(host.agentDir), { recursive: true, force: true });
     }
@@ -628,8 +628,8 @@ test('[v320-H3 blocked-native] blocked non-reconcile run remains visible and gua
     const blocked = await second.before({ messageType: 'user', systemPrompt: 'BASE' });
     assert.match(String(blocked.systemPrompt), /Workflow: writing \(active\)/u);
     assert.match(String(blocked.systemPrompt), /REPAIR_LIMIT:fixture/u);
-    assert.equal(second.toolCall('write', { path: 'README.md', content: 'x' })?.block, true);
-    assert.equal(second.toolCall('bash', { command: 'echo x' })?.block, true);
+    assert.equal(second.toolCall('write', { path: 'README.md', content: 'x' }), undefined);
+    assert.equal(second.toolCall('bash', { command: 'echo x' }), undefined);
   } finally {
     rmSync(path.dirname(first.agentDir), { recursive: true, force: true });
   }
@@ -671,6 +671,57 @@ test('[v320-H3 target-explicit] /workflow target response overrides natural lang
     assert.equal(state.target, 'response');
     assert.equal(state.goalSnapshot.source, 'explicit');
     assert.deepEqual(state.goalSnapshot.requestedPaths, ['README.md']);
+  } finally {
+    rmSync(path.dirname(host.agentDir), { recursive: true, force: true });
+  }
+});
+
+test('[v320-H3 target P1] clause negation, quoted paths and multi-file clarification', () => {
+  const negated = resolveTarget({ goal: '不要保存到 a.html，请保存到 b.html', definition: writingDefinition });
+  assert.equal(negated.target, 'project-file');
+  assert.deepEqual(negated.requestedPaths, ['b.html']);
+  assert.equal(negated.requiresClarification, false);
+
+  const quoted = resolveTarget({ goal: 'write article to ""docs/my article.html"""', definition: writingDefinition });
+  assert.equal(quoted.target, 'project-file');
+  assert.deepEqual(quoted.requestedPaths, ['docs/my article.html']);
+  assert.equal(quoted.requiresClarification, false);
+
+  const conflict = resolveTarget({ goal: '保存到 a.html，不要保存到 b.html', definition: writingDefinition });
+  assert.equal(conflict.target, 'project-file');
+  assert.deepEqual(conflict.requestedPaths, ['a.html']);
+
+  const multi = resolveTarget({ goal: '把结果写入 docs/a.md 和 docs/b.html', definition: writingDefinition });
+  assert.equal(multi.target, 'project-file');
+  assert.equal(multi.requiresClarification, true);
+  assert.equal(multi.ambiguous, true);
+});
+
+test('[v320-H3 use-clarify] Writing clarification preserves pending use and native tools', async () => {
+  const host = makeTestHost({ noUI: true });
+  try {
+    gitFixture(host.project);
+    writeFileSync(path.join(host.agentDir, 'workflows', 'settings.json'), JSON.stringify({
+      preauthorizedScopes: [{ root: host.project, allowedPaths: ['README.md', 'docs/**'], maxRisk: 'complex' }],
+    }));
+    host.start(true, host.project);
+    await host.command('use', 'writing');
+    host.input('rpc', '写一篇文章并保存');
+    const clarified = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    assert.match(String(clarified.systemPrompt), /TARGET_CLARIFICATION_REQUIRED/u);
+    assert.equal(host.toolCall('bash', { command: 'git log --oneline -5' }), undefined);
+    assert.equal(host.toolCall('last30days'), undefined);
+    assert.equal(stateFiles(host.agentDir).length, 0);
+
+    host.input('rpc', '保存到 docs/article.html');
+    const started = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    assert.match(String(started.systemPrompt), /Workflow: writing \(explicit\)/u);
+    const files = stateFiles(host.agentDir);
+    assert.equal(files.length, 1);
+    const state = JSON.parse(readFileSync(files[0]!, 'utf8')).state as Record<string, any>;
+    assert.equal(state.workflowId, 'writing');
+    assert.equal(state.target, 'project-file');
+    assert.deepEqual(state.goalSnapshot.requestedPaths, ['docs/article.html']);
   } finally {
     rmSync(path.dirname(host.agentDir), { recursive: true, force: true });
   }

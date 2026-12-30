@@ -480,3 +480,21 @@ test('[H7-UI/P1] flow PageDown does not blank left panel and Details scroll rese
   assert.deepEqual(flow.taskProgress, { active: 0, total: 2 });
   assert.ok(renderDashboard(flow, { width: 80, height: 18 }).some((line) => line.includes('Join waiting 2/2')));
 });
+
+test('[H7-UI/P1-05] V08 child navigation, small-height current visibility and PageDown scrolling', () => {
+  const fixture = JSON.parse(readFileSync(path.join(fixtureDir, 'v08.json'), 'utf8'));
+  const flow = flowFromFixture(fixture as FixtureLike);
+  const controller = new WorkflowUiController(flow);
+  controller.open();
+  assert.equal(controller.state.selectedId, 'implement');
+  const initial = controller.render(100, 7).join('\n');
+  assert.match(initial, /Implement/u, 'current Implement stage must remain visible at 100x7');
+  const down = controller.handleKey('ArrowDown');
+  assert.equal(down.selectedId, 'implement/task-01', 'ArrowDown must enter expanded task children');
+  controller.handleKey('ArrowUp');
+  const beforePage = controller.render(100, 7).join('\n');
+  const page = controller.handleKey('PageDown');
+  assert.equal(page.handled, true);
+  const afterPage = controller.render(100, 7).join('\n');
+  assert.notEqual(afterPage, beforePage, 'PageDown must visibly scroll the flow view');
+});

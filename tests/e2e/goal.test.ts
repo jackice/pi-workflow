@@ -122,8 +122,10 @@ test('[H4/Q11] user goal revision invalidates approvals/evidence and restarts fr
     let run = engine.create({ sessionId: 's', goal: 'investigate', loaded: { id: 'investigation', definition: def }, risk: 'simple', root: done.project, allowedPaths: ['README.md'] });
     let step = await engine.advance(run);
     step = await engine.submit(step.run, { content: { body: 'report', coverage: [], evidenceRefs: [] } });
-    assert.equal(step.action, 'completed');
-    const revised = await engine.reviseGoal(step.run, { goal: 'changed' });
+    assert.equal(step.action, 'awaiting-delivery');
+    const delivered = engine.recordResponseDelivery(step.run.id, { text: 'report', messageRef: 'test-delivery', delivered: true });
+    assert.equal(delivered?.status, 'completed');
+    const revised = await engine.reviseGoal(delivered!, { goal: 'changed' });
     assert.equal(revised.action, 'blocked');
     assert.match(revised.reason ?? '', /GOAL_REVISION_NOT_ALLOWED/u);
   } finally { rmSync(done.root, { recursive: true, force: true }); }
@@ -384,7 +386,8 @@ test('[H4/Q11] host revise rejects completed run without pretending success', as
     await host.before({ messageType: 'user', systemPrompt: 'BASE' });
     const completed = await host.tool({ action: 'submit', content: { body: 'report', coverage: ['README.md'], evidenceRefs: ['README.md'] } }, host.ctx);
     assert.equal(completed.isError, false);
-    assert.equal(JSON.parse(completed.content[0].text).action, 'completed');
+    assert.equal(JSON.parse(completed.content[0].text).action, 'awaiting-delivery');
+    host.handlers.get('message_end')?.({ message: { role: 'assistant', id: 'm-report', content: [{ type: 'text', text: 'report' }] } }, host.ctx);
     await host.command('revise', 'new goal');
     assert.equal(host.notifications.some((message) => message.includes('goal revision blocked') && message.includes('GOAL_REVISION_NOT_ALLOWED')), true);
     assert.equal(host.notifications.some((message) => message.includes('goal revised')), false);
