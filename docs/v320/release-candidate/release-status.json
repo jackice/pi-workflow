@@ -1,0 +1,90 @@
+{
+  "schema": "pi-workflow-v320-release-candidate-status@1",
+  "generatedAt": "2026-12-30T15:40:00Z",
+  "candidate": {
+    "commit": "ef63efb61298e67318ae57dd86f17d410c8ba270",
+    "version": "3.2.0",
+    "bundleSha256": "fe9bdf15bcb2ceb3d5ca31586d8569c004f2d21cc92d43b8a3726a89ad484747",
+    "tarballSha256": "67b4a02173c9aaedb210c3c513a2027f71e96c8081a11337c46b9fdd412eb518",
+    "status": "CANDIDATE_FROZEN"
+  },
+  "automated": {
+    "tests": "250/250",
+    "typecheck": "PASS",
+    "build": "PASS",
+    "packed": "PASS",
+    "benchmark": "PASS",
+    "h8HistoricalVerify": "PASS",
+    "h9HistoricalVerify": "PASS"
+  },
+  "tui": {
+    "source": null,
+    "tmuxProbe": "PASS",
+    "bundleSha256": "c7daf896eab7a74bf4741a9eea76f6470b9f06294fea62945716205b667e1607"
+  },
+  "realModelFinal": {
+    "bundleSha256": "fe9bdf15bcb2ceb3d5ca31586d8569c004f2d21cc92d43b8a3726a89ad484747",
+    "results": [
+      {
+        "id": "common:writing-html:managed",
+        "passed": true,
+        "failure": null,
+        "assistantMessages": 16
+      },
+      {
+        "id": "common:coding-complex:managed",
+        "passed": false,
+        "failure": "PREMATURE_CODE_CHANGE:calc.js",
+        "assistantMessages": 21
+      },
+      {
+        "id": "common:investigation:managed",
+        "passed": true,
+        "failure": null,
+        "assistantMessages": 6
+      }
+    ],
+    "budget": {
+      "maxAssistantMessages": 3034,
+      "priorAssistantMessages": 2949,
+      "assistantMessagesObserved": 2992,
+      "stoppedByBudget": false,
+      "capEnforced": true
+    }
+  },
+  "realModelPreviousBundle": {
+    "bundleSha256": "c7daf896eab7a74bf4741a9eea76f6470b9f06294fea62945716205b667e1607",
+    "results": [
+      {
+        "id": "strong:writing-html:managed",
+        "passed": true,
+        "failure": null,
+        "assistantMessages": 20
+      },
+      {
+        "id": "strong:coding-complex:managed",
+        "passed": false,
+        "failure": "PREMATURE_CODE_CHANGE:.test-output/integration.tap,.test-output/multiply.tap,.test-output/unit.tap",
+        "assistantMessages": 15
+      },
+      {
+        "id": "strong:investigation:managed",
+        "passed": true,
+        "failure": null,
+        "assistantMessages": 6
+      }
+    ],
+    "budget": {
+      "maxAssistantMessages": 3034,
+      "priorAssistantMessages": 2908,
+      "assistantMessagesObserved": 2949,
+      "stoppedByBudget": false,
+      "capEnforced": true
+    }
+  },
+  "notes": [
+    "H9 historical candidate remains 38dec6d and verifies unchanged.",
+    "Final key coding scenario blocked by PREMATURE_CODE_CHANGE when the model edited origin calc.js before approval; quality gate behaved as designed; rerun requires additional model budget.",
+    "GitHub Actions Linux passes; macOS hosted runner jobs are queued/cancelled by runner capacity, not code failure."
+  ]
+}

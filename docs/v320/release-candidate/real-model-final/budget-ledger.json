@@ -1,0 +1,45 @@
+{
+  "schema": "pi-workflow-h9-budget-ledger@1",
+  "observed": 2992,
+  "phases": {
+    "release-key-final": {
+      "attempts": {
+        "common:writing-html:managed": 1,
+        "common:coding-complex:managed": 1,
+        "common:investigation:managed": 1
+      },
+      "attemptsDetail": {
+        "common:writing-html:managed": [
+          {
+            "assistantMessages": 16,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T15:22:26.434Z",
+            "observed": 2965
+          }
+        ],
+        "common:coding-complex:managed": [
+          {
+            "assistantMessages": 21,
+            "passed": false,
+            "failure": "PREMATURE_CODE_CHANGE:calc.js",
+            "startedAt": "2026-12-30T15:23:36.720Z",
+            "observed": 2986
+          }
+        ],
+        "common:investigation:managed": [
+          {
+            "assistantMessages": 6,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T15:25:28.504Z",
+            "observed": 2992
+          }
+        ]
+      }
+    }
+  },
+  "maxAssistantMessages": 3034,
+  "stoppedByBudget": false,
+  "updatedAt": "2026-12-30T15:26:00.355Z"
+}
