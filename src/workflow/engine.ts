@@ -2104,9 +2104,11 @@ export class WorkflowEngine {
         entryPaths: [...run.allowedPaths, ...(run.requestedPaths ?? [])],
         excludePaths: this.reportPaths(run),
       });
-      const originChanges = originBefore.entries !== undefined && originAfter.entries !== undefined
+      const reportFiles = this.reportPaths(run);
+      const originChanges = (originBefore.entries !== undefined && originAfter.entries !== undefined
         ? diffWorkspaceBaseline(originBefore, originAfter)
-        : originAfter.changedPaths.filter((entry) => !originBefore.changedPaths.includes(entry));
+        : originAfter.changedPaths.filter((entry) => !originBefore.changedPaths.includes(entry)))
+        .filter((entry) => !reportFiles.includes(entry));
       if (originChanges.length > 0) {
         const originIndex = this.stageIndex(run, run.cursor.stageId);
         const taskLoopIndex = run.stages.findIndex((entry) => entry.kind === 'task-loop');

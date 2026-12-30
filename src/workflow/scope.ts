@@ -193,12 +193,17 @@ export function captureGitBaseline(root: string, options: { readonly includeEntr
     ? git(root, ['diff', '--binary', '--', ...excludeArgs])
     : git(root, ['diff', '--binary', 'HEAD', '--', ...excludeArgs]);
   const untracked = untrackedContentDigest(root, statusZ);
-  const entries = options.includeEntries === true
+  const rawEntries = options.includeEntries === true
     ? captureFileEntries(root, [...new Set([
       ...git(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard']).split('\0').filter((entry) => entry.length > 0),
       ...listAllowedEntryFiles(root, options.entryPaths ?? []),
     ])])
     : undefined;
+  const entries = rawEntries === undefined
+    ? undefined
+    : excluded.size === 0
+      ? rawEntries
+      : Object.fromEntries(Object.entries(rawEntries).filter(([key]) => !excluded.has(key)));
   const digest = createHash('sha256').update(JSON.stringify({ head, statusZ, diff, untracked })).digest('hex');
   return { head, statusZ, changedPaths: parseStatus(statusZ), digest, kind: 'git', ...(entries === undefined ? {} : { entries }), ...(options.entryPaths === undefined ? {} : { entryPaths: options.entryPaths }) };
 }
