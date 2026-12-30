@@ -1123,7 +1123,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         }
       }
       if (pendingUse !== undefined) explicitUseGuard = true;
-      const trustedGoal = pendingGoal ?? pendingUse?.goal ?? currentRequest.text;
+      let trustedGoal = pendingGoal ?? pendingUse?.goal ?? currentRequest.text;
       const chosen = activeSelection();
       if (chosen === undefined) {
         if (selection.kind !== 'auto') { selectionBlockedGuard = true; pendingGoal = undefined; return { systemPrompt: `${base}\n\n## Workflow: ${selection.kind}\nNo runnable selection; no managed workflow started.` }; }
@@ -1139,6 +1139,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         const mergedGoal = pendingUse.goal.includes(clarificationText) ? pendingUse.goal : `${pendingUse.goal}\n${clarificationText}`;
         pendingUse = { ...pendingUse, goal: mergedGoal };
         activationGoal = mergedGoal;
+        trustedGoal = mergedGoal;
         const clarificationResolution = resolveTarget({
           goal: clarificationText,
           definition: chosen.definition,
@@ -1146,11 +1147,21 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         });
         const projectFileDeclared = chosen.definition.targets?.includes('project-file') === true;
         const standalonePaths = extractFileLikeTokens(clarificationText);
+        const referenceOnly = /(?:参考|参照|阅读|查看|查阅|基于|根据|解释|说明|介绍|分析|讲解|提及|讲述|讨论|关于|针对|提到|说到|谈到|涉及|read|explain|describe|mention|about|regarding|refer|based\s+on)/iu.test(clarificationText);
+        const explicitResponseIntent = /(?:直接回复|不用保存|仅回复|只在对话|不落盘|不生成文件|^\s*response\s*$|no\s+file|without\s+saving|do\s+not\s+save|don't\s+save)/iu.test(clarificationText);
+        const cleanedClarification = clarificationText.trim().replace(/^[\s"'`]+|[\s"'`、，。；;！!]+$/gu, '');
+        const standalonePathOnly = standalonePaths.length === 1
+          && !referenceOnly
+          && cleanedClarification === standalonePaths[0]
+          && projectFileDeclared
+          && /(?:\.[A-Za-z][A-Za-z0-9]{0,7}$|\/)/u.test(standalonePaths[0]!);
         if (selectedTarget !== undefined) {
           targetOverride = clarificationResolution;
         } else if (clarificationResolution.target === 'project-file' && clarificationResolution.error === undefined && !clarificationResolution.requiresClarification && !clarificationResolution.ambiguous && clarificationResolution.requestedPaths.length > 0) {
           targetOverride = clarificationResolution;
-        } else if (standalonePaths.length === 1 && projectFileDeclared && /(?:\.[A-Za-z][A-Za-z0-9]{0,7}$|\/)/u.test(standalonePaths[0]!)) {
+        } else if (explicitResponseIntent && clarificationResolution.target === 'response' && !clarificationResolution.requiresClarification) {
+          targetOverride = clarificationResolution;
+        } else if (standalonePathOnly) {
           targetOverride = {
             target: 'project-file',
             source: 'natural-language',
@@ -1160,8 +1171,6 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
             requiresClarification: false,
             candidates: ['response', 'project-file'],
           };
-        } else if (/(?:直接回复|不用保存|不要保存|不需要保存|仅回复|只在对话|不落盘|不生成文件|^\s*response\s*$|no\s+file|without\s+saving|do\s+not\s+save|don't\s+save)/iu.test(clarificationText) && clarificationResolution.target === 'response' && !clarificationResolution.requiresClarification) {
-          targetOverride = clarificationResolution;
         }
       }
       const outcome = activateManagedSelection(chosen, activationGoal, ctx, trustedGoal ?? activationGoal, undefined, targetOverride);

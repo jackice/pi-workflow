@@ -817,6 +817,54 @@ test('[v320-H3 clarify-explicit-response] explicit response clarification still 
   }
 });
 
+test('[v320-H3 clarify-priority] negated/reference paths do not become targets and final clarification is frozen', async () => {
+  const makeHost = async () => {
+    const host = makeTestHost({ noUI: true });
+    gitFixture(host.project);
+    writeFileSync(path.join(host.agentDir, 'workflows', 'settings.json'), JSON.stringify({
+      preauthorizedScopes: [{ root: host.project, allowedPaths: ['README.md', 'docs/**'], maxRisk: 'complex' }],
+    }));
+    host.start(true, host.project);
+    await host.command('use', 'writing');
+    host.input('rpc', '把结果写入 docs/a.md 和 docs/b.html');
+    await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    return host;
+  };
+  const negated = await makeHost();
+  try {
+    negated.input('rpc', '直接回复，不要保存到 docs/a.md');
+    const started = await negated.before({ messageType: 'user', systemPrompt: 'BASE' });
+    assert.match(String(started.systemPrompt), /Workflow: writing \(explicit\)/u);
+    const files = stateFiles(negated.agentDir);
+    assert.equal(files.length, 1);
+    const state = JSON.parse(readFileSync(files[0]!, 'utf8')).state as Record<string, any>;
+    assert.equal(state.target, 'response');
+    assert.deepEqual(state.goalSnapshot.requestedPaths, []);
+  } finally { rmSync(path.dirname(negated.agentDir), { recursive: true, force: true }); }
+
+  const referenced = await makeHost();
+  try {
+    referenced.input('rpc', '参考 docs/b.html 的结构');
+    const still = await referenced.before({ messageType: 'user', systemPrompt: 'BASE' });
+    assert.match(String(still.systemPrompt), /TARGET_CLARIFICATION_REQUIRED/u);
+    assert.equal(stateFiles(referenced.agentDir).length, 0);
+  } finally { rmSync(path.dirname(referenced.agentDir), { recursive: true, force: true }); }
+
+  const final = await makeHost();
+  try {
+    final.input('rpc', '只保存到 docs/b.html，文风幽默');
+    const started = await final.before({ messageType: 'user', systemPrompt: 'BASE' });
+    assert.match(String(started.systemPrompt), /Workflow: writing \(explicit\)/u);
+    const files = stateFiles(final.agentDir);
+    assert.equal(files.length, 1);
+    const state = JSON.parse(readFileSync(files[0]!, 'utf8')).state as Record<string, any>;
+    assert.equal(state.target, 'project-file');
+    assert.deepEqual(state.goalSnapshot.requestedPaths, ['docs/b.html']);
+    assert.match(state.goal, /文风幽默/u);
+    assert.match(state.g0Receipt.goal, /文风幽默/u);
+  } finally { rmSync(path.dirname(final.agentDir), { recursive: true, force: true }); }
+});
+
 test('[v320-H3 target P1] quoted paths preserve spaces, commas and connectors', () => {
   for (const [goal, expected] of [
     ['write article to "docs/research and development.html"', 'docs/research and development.html'],
