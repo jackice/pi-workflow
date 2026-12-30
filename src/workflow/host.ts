@@ -1343,7 +1343,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
             let unsubscribe: (() => void) | undefined;
             try {
               await ctx.ui.custom((tui: unknown, theme: unknown, _keybindings: unknown, done: (result?: unknown) => void) => {
-                if (theme !== null && typeof theme === 'object') controller.setTheme(theme as import('@jackice/pi-ui').UiTheme);
+                if (theme !== null && typeof theme === 'object' && typeof (theme as { fg?: unknown }).fg === 'function') controller.setTheme(fromPiTheme(theme as { fg(token: string, text: string): string; bold(text: string): string }));
                 const overlay = createOverlayComponent(controller, done, tui);
                 const dispose = overlay.dispose.bind(overlay);
                 overlay.dispose = (): void => { unsubscribe?.(); controller.detach(); dispose(); };

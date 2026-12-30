@@ -7,6 +7,14 @@ function profileOf(options: DashboardOptions): IconProfile {
   return options.profile ?? flowProfile({ profile: options.iconProfile ?? 'unicode', ...(options.iconProfile === undefined ? {} : { iconProfile: options.iconProfile }) });
 }
 
+function stateTone(state: FlowNodeState): 'success' | 'accent' | 'warning' | 'error' | 'muted' {
+  if (state === 'passed') return 'success';
+  if (state === 'running' || state === 'finalizing') return 'accent';
+  if (state === 'failed' || state === 'blocked') return 'error';
+  if (state === 'repairing' || state === 'awaiting-approval' || state === 'awaiting-authorization') return 'warning';
+  return 'muted';
+}
+
 function padRight(text: string, width: number): string {
   const clipped = truncateTo(text, width, 'unicode');
   return clipped + ' '.repeat(Math.max(0, width - displayWidth(clipped)));
@@ -77,6 +85,7 @@ function renderTwoColumn(flow: FlowV320, options: DashboardOptions, profile: Ico
   const safeDividerL = Math.min(dividerL, inner - 1);
   const dividerR = inner - safeDividerL - 1;
   const row = (left: string, right: string): string => `${v}${padRight(` ${left}`, safeDividerL)}${v}${padRight(` ${right}`, dividerR)}${v}`;
+  const theme = options.theme ?? plainTheme();
   const selectedId = options.selection ?? currentNode(flow)?.id;
   const rows = visibleRows(flow, { ...(options.collapsed === undefined ? {} : { collapsed: options.collapsed }), ...(options.includeSkipped === undefined ? {} : { includeSkipped: options.includeSkipped }) });
   const nodes = rows.map((entry) => entry.node);
@@ -86,7 +95,7 @@ function renderTwoColumn(flow: FlowV320, options: DashboardOptions, profile: Ico
     const prefix = selectedId === node.id ? (profile === 'ascii' ? '>' : '›') : ' ';
     const indent = row.depth === 0 ? '' : `${'  '.repeat(row.depth)}${profile === 'ascii' ? '|- ' : '├─ '}`;
     const role = node.agent === undefined ? '' : `  ${node.agent}`;
-    const rowsOut = [`${prefix} ${indent}${statusGlyph(node.state, profile)} ${node.label}${role}`];
+    const rowsOut = [`${prefix} ${indent}${theme.fg(stateTone(node.state), statusGlyph(node.state, profile))} ${node.label}${role}`];
     if (collapsed.has(node.id)) rowsOut.push(`${'  '.repeat(row.depth + 1)}… ${node.children?.length ?? 0} hidden`);
     return rowsOut;
   })];
@@ -119,22 +128,23 @@ function renderTwoColumn(flow: FlowV320, options: DashboardOptions, profile: Ico
 function renderTaskGraph(flow: FlowV320, options: DashboardOptions, profile: IconProfile): string[] {
   const width = Math.max(1, options.width ?? 80);
   const height = options.height ?? 18;
+  const theme = options.theme ?? plainTheme();
   const current = currentNode(flow);
   if (current === undefined) return [];
   const stages = flow.nodes.filter((node) => options.includeSkipped === true || node.state !== 'skipped');
   const activeIndex = Math.max(0, stages.findIndex((node) => node.id === current.id));
   const collapsed = options.collapsed ?? new Set<string>();
   const lines: string[] = [];
-  for (const stage of stages.slice(0, activeIndex)) lines.push(`${statusGlyph(stage.state, profile)} ${stage.label}`);
+  for (const stage of stages.slice(0, activeIndex)) lines.push(`${theme.fg(stateTone(stage.state), statusGlyph(stage.state, profile))} ${stage.label}`);
   const activeStage = stages[activeIndex] ?? current;
   const tasks = activeStage.children ?? [];
   const hasSubtasks = tasks.some((task) => (task.children?.length ?? 0) > 0);
   if (hasSubtasks) {
     const activeCount = tasks.filter((task) => task.active).length;
     const activeText = `${activeCount} active task${activeCount === 1 ? '' : 's'}`;
-    lines.push(`${statusGlyph(activeStage.state, profile)} ${activeStage.label}`.padEnd(31) + activeText);
+    lines.push(`${theme.fg(stateTone(activeStage.state), statusGlyph(activeStage.state, profile))} ${activeStage.label}`.padEnd(31) + activeText);
   } else {
-    lines.push(`${statusGlyph(activeStage.state, profile)} ${activeStage.label}`);
+    lines.push(`${theme.fg(stateTone(activeStage.state), statusGlyph(activeStage.state, profile))} ${activeStage.label}`);
   }
   if (!collapsed.has(activeStage.id)) {
     tasks.forEach((task, index) => {
@@ -142,19 +152,19 @@ function renderTaskGraph(flow: FlowV320, options: DashboardOptions, profile: Ico
       const prefix = profile === 'ascii' ? (last ? '`- ' : '|- ') : (last ? '└─ ' : '├─ ');
       const label = hasSubtasks ? `Task ${String(index + 1).padStart(2, '0')} · ${task.label}` : task.label;
       const selectedMark = options.selection === task.id || options.selection === task.id.split('/').at(-1) ? (profile === 'ascii' ? '> ' : '› ') : '  ';
-      lines.push(`${selectedMark}${prefix}${statusGlyph(task.state, profile)} ${label}${hasSubtasks ? '        ' : '     '}${task.taskId ?? task.id}`);
+      lines.push(`${selectedMark}${prefix}${theme.fg(stateTone(task.state), statusGlyph(task.state, profile))} ${label}${hasSubtasks ? '        ' : '     '}${task.taskId ?? task.id}`);
       for (const [subIndex, subtask] of (task.children ?? []).entries()) {
         const subLast = subIndex === (task.children?.length ?? 0) - 1;
         const indent = profile === 'ascii' ? (last ? '   ' : '  |') : (last ? '   ' : '  │');
         const connector = profile === 'ascii' ? (subLast ? '`- ' : '|- ') : (subLast ? '└─ ' : '├─ ');
-        lines.push(`${indent}  ${connector}${statusGlyph(subtask.state, profile)} ${subtask.label}`);
+        lines.push(`${indent}  ${connector}${theme.fg(stateTone(subtask.state), statusGlyph(subtask.state, profile))} ${subtask.label}`);
       }
     });
     const passed = tasks.filter((task) => task.state === 'passed').length;
     const join = options.join ?? { waiting: passed, total: tasks.length };
     lines.push(`  Join waiting ${join.waiting}/${join.total}`);
   }
-  for (const stage of stages.slice(activeIndex + 1)) lines.push(`${statusGlyph(stage.state, profile)} ${stage.label}`);
+  for (const stage of stages.slice(activeIndex + 1)) lines.push(`${theme.fg(stateTone(stage.state), statusGlyph(stage.state, profile))} ${stage.label}`);
   const capped = Math.max(1, height);
   if (lines.length <= capped) return lines.map((line) => truncateTo(line, width, profile));
   const activeLine = Math.max(0, lines.findIndex((line) => line.includes(activeStage.label)));
