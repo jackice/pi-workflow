@@ -21,7 +21,53 @@ export interface CheckRunEvidence {
   readonly stderr: string;
   readonly stdoutHash: string;
   readonly stderrHash: string;
+  readonly commandDigest: string;
+  readonly redactionApplied: boolean;
   readonly report?: CheckReportSummary | undefined;
+}
+
+function secretValues(env: Readonly<Record<string, string>> | undefined): string[] {
+  if (env === undefined) return [];
+  return Object.entries(env)
+    .filter(([key, value]) => key !== 'PATH' && value.length >= 3)
+    .map(([, value]) => value)
+    .sort((left, right) => right.length - left.length);
+}
+
+function redact(value: string, secrets: readonly string[]): { readonly text: string; readonly changed: boolean } {
+  let text = value;
+  let changed = false;
+  for (const secret of secrets) {
+    if (text.includes(secret)) {
+      text = text.split(secret).join('[REDACTED]');
+      changed = true;
+    }
+  }
+  return { text, changed };
+}
+
+function redactReport(report: CheckReportSummary, secrets: readonly string[]): { readonly report: CheckReportSummary; readonly changed: boolean } {
+  let changed = false;
+  const cases = report.cases.map((entry) => {
+    const name = redact(entry.name, secrets);
+    const message = entry.message === undefined ? undefined : redact(entry.message, secrets);
+    if (name.changed || message?.changed === true) changed = true;
+    return {
+      ...entry,
+      name: name.text,
+      ...(message === undefined ? {} : { message: message.text }),
+    };
+  });
+  const parseError = report.parseError === undefined ? undefined : redact(report.parseError, secrets);
+  if (parseError?.changed === true) changed = true;
+  return {
+    report: {
+      ...report,
+      cases,
+      ...(parseError === undefined ? {} : { parseError: parseError.text }),
+    },
+    changed,
+  };
 }
 
 const MAX_OUTPUT_BYTES = 1024 * 1024;
@@ -68,6 +114,8 @@ export async function runCheck(input: {
   const env: NodeJS.ProcessEnv = { PATH: process.env.PATH ?? '/usr/bin:/bin', ...input.env };
   const executable = resolveExecutable(definition.argv[0] as string, cwd, env.PATH);
   const argv = [executable, ...definition.argv.slice(1)];
+  const commandDigest = hash(JSON.stringify({ executable, args: argv.slice(1), cwd }));
+  const secrets = secretValues(input.env);
   const startedAt = Date.now();
   const reportFile = definition.report === undefined ? undefined : path.resolve(cwd, definition.report.path);
   const reportExistedBefore = reportFile === undefined ? false : existsSync(reportFile);
@@ -100,7 +148,11 @@ export async function runCheck(input: {
       clearTimeout(timer);
       if (killTimer !== undefined) clearTimeout(killTimer);
       const alive = child.pid === undefined ? false : groupAlive(child.pid);
-      const report = definition.report === undefined ? undefined : readCheckReport({ root: cwd, contract: definition.report, startedAt, existedBefore: reportExistedBefore, beforeMtimeMs: reportBeforeMtimeMs });
+      const rawReport = definition.report === undefined ? undefined : readCheckReport({ root: cwd, contract: definition.report, startedAt, existedBefore: reportExistedBefore, beforeMtimeMs: reportBeforeMtimeMs });
+      const redactedStdout = redact(stdout, secrets);
+      const redactedStderr = redact(stderr, secrets);
+      const redactedReport = rawReport === undefined ? undefined : redactReport(rawReport, secrets);
+      const report = redactedReport?.report;
       resolve({
         id: randomUUID(),
         checkId: definition.id,
@@ -112,10 +164,12 @@ export async function runCheck(input: {
         signal,
         timedOut,
         cleanup: alive ? 'unknown' : 'confirmed',
-        stdout,
-        stderr,
-        stdoutHash: hash(stdout),
-        stderrHash: hash(stderr),
+        stdout: redactedStdout.text,
+        stderr: redactedStderr.text,
+        stdoutHash: hash(redactedStdout.text),
+        stderrHash: hash(redactedStderr.text),
+        commandDigest,
+        redactionApplied: redactedStdout.changed || redactedStderr.changed || redactedReport?.changed === true,
         ...(report === undefined ? {} : { report }),
       });
     });

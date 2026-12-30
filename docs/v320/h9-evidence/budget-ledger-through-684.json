@@ -1,0 +1,20 @@
+{
+  "schema": "pi-workflow-h9-budget-ledger@1",
+  "observed": 684,
+  "maxAssistantMessages": 684,
+  "historicalObserved": 484,
+  "phases": {
+    "retest-1": {
+      "attempts": {
+        "weak:coding-complex:managed": 1,
+        "strong:writing-html:managed": 1,
+        "common:writing-html:native": 1,
+        "strong:coding-complex:managed": 1,
+        "common:coding-complex:managed": 1
+      }
+    }
+  },
+  "updatedAt": "2026-12-30T03:07:55.985Z",
+  "note": "prior H9 run observed 484 (incl. provider failures/aborted attempts); user authorized +200 => hard cap 684",
+  "stoppedByBudget": true
+}

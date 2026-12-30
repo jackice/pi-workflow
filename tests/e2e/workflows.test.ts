@@ -39,7 +39,7 @@ function scriptCheck(id: string, phase: 'red-green' | 'integration', expectedCas
 }
 
 function tapScript(id: string, caseName: string): string {
-  return `import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';\nconst ok = (() => { try { return readFileSync(new URL('./${id}.impl', import.meta.url), 'utf8').trim() === 'ok'; } catch { return false; } })();\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/${id}.tap', 'TAP version 13\\n' + (ok ? 'ok 1 - ${caseName}' : 'not ok 1 - ${caseName}\\n# ${caseName} broken') + '\\n1..1\\n');\nprocess.exit(ok ? 0 : 1);\n`;
+  return `import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';\nconst ok = (() => { try { return readFileSync(new URL('./${id}.impl', import.meta.url), 'utf8').trim() === 'ok'; } catch { return false; } })();\nconsole.log('noise-' + Date.now());\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/${id}.tap', 'TAP version 13\\n# generated-' + Date.now() + '\\n' + (ok ? 'ok 1 - ${caseName}' : 'not ok 1 - ${caseName}\\n# ${caseName} broken') + '\\n1..1\\n');\nprocess.exit(ok ? 0 : 1);\n`;
 }
 function writeTapCheck(root: string, id: string, caseName: string, ok: boolean): void {
   const dir = path.join(root, 'test');
@@ -67,6 +67,17 @@ async function drive(engine: WorkflowEngine, run: ManagedRun, contentFor: (stage
   let result = await engine.advance(run);
   for (let step = 0; step < 80 && result.action !== 'completed' && result.action !== 'blocked'; step += 1) {
     const stage = result.run.stages.find((entry) => entry.id === result.run.cursor.stageId)!;
+    if (result.action === 'awaiting-delivery') {
+      const artifact = [...result.run.artifacts].reverse().find((entry) => entry.id === 'final-copy' && entry.type === 'document')
+        ?? [...result.run.artifacts].reverse().find((entry) => entry.type === 'document');
+      const content = artifact?.content !== null && typeof artifact?.content === 'object' && !Array.isArray(artifact?.content)
+        ? (artifact.content as Record<string, unknown>).body
+        : undefined;
+      const sealed = engine.recordResponseDelivery(result.run.id, { text: typeof content === 'string' ? content : 'response body', messageRef: 'test-delivery', delivered: true });
+      if (sealed === undefined) throw new Error('response delivery seal failed');
+      result = { run: sealed, action: sealed.status === 'completed' ? 'completed' : 'blocked', ...(sealed.blockReason === undefined ? {} : { reason: sealed.blockReason }) };
+      continue;
+    }
     if (result.action === 'awaiting-approval') {
       result = await engine.approve(result.run, stage.id);
       continue;
@@ -123,6 +134,12 @@ test('[R4] Complex Feature: spec/plan review+approval, two-task serial SDD in ma
   };
   const f = projectFixture(checks);
   try {
+    const git = (...args: string[]) => execFileSync('git', ['-C', f.project, ...args], { encoding: 'utf8' });
+    writeFileSync(path.join(f.project, '.gitignore'), 'node_modules\n');
+    git('add', '.gitignore');
+    git('commit', '-q', '-m', 'ignore node_modules');
+    mkdirSync(path.join(f.project, 'node_modules', 'pkg'), { recursive: true });
+    writeFileSync(path.join(f.project, 'node_modules', 'pkg', 'index.js'), 'ignored origin file\n');
     const tasks = [
       { id: 't1', title: 'task1', brief: 'first task', checkIds: ['task1'], dependencies: [], ownedPaths: ['README.md'], acceptance: ['a'] },
       { id: 't2', title: 'task2', brief: 'second task', checkIds: ['task2'], dependencies: ['t1'], ownedPaths: ['README.md'], acceptance: ['b'] },
@@ -131,21 +148,31 @@ test('[R4] Complex Feature: spec/plan review+approval, two-task serial SDD in ma
     const agentPort: AgentPort = {
       async run(input) {
         agentCalls += 1;
-        if (input.task.includes('spec:') || input.output.type === 'spec') return { content: { summary: 'design', design: 'design body', acceptance: ['a'], risks: [] } };
-        if (input.task.includes('plan') || input.output.type === 'plan') return { content: { tasks } };
+        const wrapped = (content: unknown) => ({
+          content,
+          attempt: { runId: 'complex-agent-run', attemptId: `attempt-${agentCalls}` },
+          role: input.agent,
+          epoch: 1,
+          agentDigest: 'd'.repeat(64),
+          state: 'succeeded' as const,
+        });
+        mkdirSync(path.join(input.run.root, 'node_modules', 'cache'), { recursive: true });
+        writeFileSync(path.join(input.run.root, 'node_modules', 'cache', 'state.json'), `${agentCalls}`);
+        if (input.task.includes('spec:') || input.output.type === 'spec') return wrapped({ summary: 'design', design: 'design body', acceptance: ['a'], risks: [] });
+        if (input.task.includes('plan') || input.output.type === 'plan') return wrapped({ tasks });
         for (const taskId of ['t1', 't2']) {
           const checkId = `task${taskId.slice(1)}`;
           if (input.task.includes(`[${taskId}] write failing test`)) {
             writeTapCheck(input.run.root, checkId, `${checkId} adds`, false);
-            return { content: { body: 'red ready' } };
+            return wrapped({ body: 'red ready' });
           }
           if (input.task.includes(`[${taskId}] implement green`)) {
             writeTapCheck(input.run.root, checkId, `${checkId} adds`, true);
             if (taskId === 't2') writeTapCheck(input.run.root, 'integration', 'integration adds', true);
-            return { content: { body: 'green ready' } };
+            return wrapped({ body: 'green ready' });
           }
         }
-        return { content: { body: 'agent ok' } };
+        return wrapped({ body: 'agent ok' });
       },
     };
     const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort });
@@ -162,10 +189,23 @@ test('[R4] Complex Feature: spec/plan review+approval, two-task serial SDD in ma
     assert.equal(result.status, 'completed', result.blockReason);
     assert.equal(result.approvals.length, 2);
     assert.ok(result.reviews.length >= 4);
+    for (const taskId of ['t1', 't2']) {
+      const passes = result.reviews.filter((entry) => entry.target === `changeset@${taskId}` && entry.fresh && entry.report.verdict === 'pass');
+      assert.ok(passes.length >= 2, `complex task ${taskId} requires dual-pass review`);
+    }
     assert.ok(result.checkRecords.filter((r) => r.phase === 'red' && r.passed).length >= 2);
     assert.equal(readFileSync(path.join(f.project, 'README.md'), 'utf8'), 'r4 fixture\n');
     assert.equal(existsSync(path.join(f.project, 'test', 't1.mjs')), false);
     assert.equal(agentCalls >= 6, true);
+    assert.equal(result.taskBindings.length, 2);
+    for (const binding of result.taskBindings) {
+      assert.equal(binding.role, 'implementer');
+      assert.equal(binding.epoch, 1);
+      assert.equal(binding.agentDigest, 'd'.repeat(64));
+      assert.match(binding.attempt?.attemptId ?? '', /^attempt-\d+$/u);
+    }
+    assert.ok((result.taskReceipts?.length ?? 0) >= 6);
+    assert.ok(result.taskReceipts?.every((receipt) => receipt.state === 'succeeded' && receipt.epoch === 1 && receipt.agentDigest === 'd'.repeat(64)));
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
 
@@ -395,22 +435,21 @@ test('[R4] Writing project-file branch executes inline save, verify and final re
   const f = projectFixture(checks);
   try {
     const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run(input) { if (input.output.type === 'plan') return { content: { tasks: [{ id: 'docs', title: 'docs', brief: 'docs', dependencies: [], ownedPaths: [], acceptance: ['a'], checkIds: ['integration'] }] } }; return { content: { body: 'draft', coverage: [], evidenceRefs: [] } }; } } });
-    const run = engine.create({ sessionId: 's1', goal: 'save doc', loaded: { id: 'writing', definition: definitionOf('writing') }, risk: 'simple', root: f.project, allowedPaths: ['README.md', 'docs/**', 'test/**'], target: 'project-file' });
+    const run = engine.create({ sessionId: 's1', goal: 'save doc to docs/article.md', loaded: { id: 'writing', definition: definitionOf('writing') }, risk: 'simple', root: f.project, allowedPaths: ['README.md', 'docs/**', 'test/**'], target: 'project-file', requestedPaths: ['docs/article.md'] });
     const result = await drive(engine, run, (stage, current) => {
       if (stage?.output?.type === 'report') return { body: 'research report', coverage: ['README.md'], evidenceRefs: ['README.md'] };
       if (stage?.output?.type === 'document') return { body: 'document body', coverage: ['README.md'], evidenceRefs: ['README.md'] };
-      if (current.cursor.stageId === 'deliver-file' && current.cursor.step === 'red') {
-        writeTapCheck(current.root, 'unit', 'unit adds', false);
-        writeTapCheck(current.root, 'integration', 'integration adds', true);
-      }
       if (current.cursor.stageId === 'deliver-file' && current.cursor.step === 'green') {
-        writeTapCheck(current.root, 'unit', 'unit adds', true);
+        mkdirSync(path.join(current.root, 'docs'), { recursive: true });
+        writeFileSync(path.join(current.root, 'docs', 'article.md'), 'document body');
       }
       return undefined;
     });
     assert.equal(result.status, 'completed', result.blockReason);
     assert.ok(result.stages.some((stage) => stage.kind === 'task-loop'));
-    assert.ok(result.checkRecords.some((record) => record.phase === 'integration' && record.passed));
+    assert.equal(result.checkRecords.length, 0);
+    assert.equal(result.deliveryReceipt?.kind, 'project-file');
+    assert.deepEqual(result.deliveryReceipt?.files?.map((file) => file.path), ['docs/article.md']);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
 

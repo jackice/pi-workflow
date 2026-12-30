@@ -1,0 +1,30 @@
+{
+  "id": "weak:investigation:native",
+  "tier": "weak",
+  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+  "taskId": "investigation",
+  "category": "Investigation",
+  "path": "native",
+  "extra": false,
+  "startedAt": "2026-12-30T01:27:30.791Z",
+  "durationMs": 15987,
+  "assistantMessages": 3,
+  "passed": true,
+  "checks": {
+    "realProvider": true,
+    "nativeNoWorkflowRun": true,
+    "noFileModification": true,
+    "reportCitesEvidence": true,
+    "identifiesAddBug": true
+  },
+  "failure": null,
+  "run": null,
+  "assistantTextTail": "git ls-files` 输出仅列出这两项 |\n| Git 历史中只有一次提交 `edd8ba8 base`，工作区没有未提交改动 | `git log --oneline`、`git status --short` |\n\n## 3. 缺陷分析\n\n### 主要缺陷：`add` 的计算结果比 `a + b` 小 1\n- 实现代码：`export function add(a, b) { return a + b - 1; }`（`calc.js:1`）\n- 按函数名 `add` 与 README 的缺陷声明（`README.md:5`），合理预期是返回 `a + b`；当前实现会无条件少算 `1`。\n- 例如：按常规加法预期，`add(2, 3)` 应得到 `5`，当前实现会返回 `4`。\n- 该误差不依赖输入，所有数值输入都会出现同样的结果偏移。\n\n该声明与代码事实一致：README 称 `add(a, b)`“当前实现有缺陷”（`README.md:5`），`calc.js:1` 的实现确实存在上述缺陷。\n\n## 4. 文档与规格缺口\n- README 只说明 `add` 有缺陷（`README.md:5`），没有写明正确实现应为 `a + b`，也没有说明函数参数类型、返回值语义或输入输出示例。因此，缺陷目前只能根据函数名和常规语义推断，无法仅凭 README 确认预期行为。\n- 对 `KEY_FACT=ALPHA-42`（`README.md:3`），README 没有说明其用途，也没有说明代码是否应该读取或使用它。\n\n## 5. 结论\n1. `README.md` 提供了项目标题和关键返回值信息 `KEY_FACT=ALPHA-42`，并指出 `calc.js` 的 `add(a, b)` 存在缺陷。\n2. `calc.js` 的实际缺陷是：`add` 返回 `a + b - 1`，而不是正常的 `a + b`，导致计算结果固定少 `1`。\n3. 仓库内没有测试来验证该函数，也没有额外文件；文档缺少预期行为规格，这是验证和修复时需要补充的信息。\n\n## 6. 证据索引\n- `README.md:1` — 项目标题\n- `README.md:3` — `KEY_FACT=ALPHA-42`\n- `README.md:5` — 声明 `add(a, b)` 当前实现有缺陷\n- `calc.js:1` — 函数实现：`export function add(a, b) { return a + b - 1; }`\n- `git ls-files` — 仅跟踪 `README.md`、`calc.js`\n- `git log --oneline` — 仅提交 `edd8ba8 base`\n- `git status --short` — 无输出，工作区干净",
+  "toolNames": [
+    "bash",
+    "bash"
+  ],
+  "workflowInjected": false,
+  "notifications": [],
+  "stderrTail": ""
+}

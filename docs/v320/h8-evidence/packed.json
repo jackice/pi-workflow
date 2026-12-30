@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-29T15:11:47.590Z",
+  "ok": true,
+  "tarball": {
+    "path": "docs/v320/h8-evidence/pack/jackice-pi-workflow-3.2.0.tgz",
+    "sha256": "98629e2555a185ca524733c9f6f1b4064dee9d93197787cc1354941bc6e81c33"
+  },
+  "checks": {
+    "installedVersion": true,
+    "bundleHashMatchesTar": true,
+    "packageFilesMatchTar": true,
+    "sevenWorkflows": true,
+    "nativeNoWorkflowRun": true,
+    "inspectWriting": true,
+    "workflowStarted": true,
+    "workflowCompleted": true,
+    "projectionEmitted": true,
+    "noUsageError": true,
+    "noProcessCrash": true
+  },
+  "platform": "darwin",
+  "node": "v25.9.0",
+  "piBin": "/Users/jackice/.bun/bin/pi",
+  "install": {
+    "version": "3.2.0",
+    "bundle": "../../../../../../../var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-packed-ai42B8/prefix/node_modules/@jackice/pi-workflow/bundle/index.js",
+    "bundleSha256": "5103ae82e2fd40633c0ae26665ec7f6e02fe74ef0a109551b5afe745a8e0e134",
+    "packedBundleSha256": "5103ae82e2fd40633c0ae26665ec7f6e02fe74ef0a109551b5afe745a8e0e134",
+    "tarFiles": 39,
+    "installedFiles": 39,
+    "workflows": [
+      "bug-fix",
+      "feature",
+      "investigation",
+      "performance",
+      "refactoring",
+      "review",
+      "writing"
+    ]
+  },
+  "workflow": {
+    "runId": "eb01d4a8-3b72-4c85-95a2-4c7b15431593",
+    "status": "completed",
+    "cursor": {
+      "stageId": "done",
+      "step": "complete",
+      "round": 0,
+      "taskIndex": 0
+    },
+    "projectionCount": 2,
+    "notifications": [
+      "{\"id\":\"writing\",\"execution\":\"managed\",\"access\":\"write\",\"sourcePath\":\"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-packed-ai42B8/prefix/node_modules/@jackice/pi-workflow/workflows/writing.yaml\",\"digest\":\"e3bafe0ebf336e37b5d5406db3bb8ad4211a70abc503e84d51dd86587729a482\"}",
+      "next request will use investigation (single-use)",
+      "Completed · response"
+    ]
+  },
+  "passedChecks": 11,
+  "totalChecks": 11
+}

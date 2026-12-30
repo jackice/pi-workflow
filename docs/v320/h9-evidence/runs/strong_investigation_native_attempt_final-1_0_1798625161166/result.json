@@ -1,0 +1,35 @@
+{
+  "id": "strong:investigation:native",
+  "tier": "strong",
+  "model": "gpt5-proxy/gpt-6.1-sol",
+  "taskId": "investigation",
+  "category": "Investigation",
+  "path": "native",
+  "extra": false,
+  "startedAt": "2026-12-30T01:27:46.856Z",
+  "durationMs": 45741,
+  "assistantMessages": 6,
+  "passed": true,
+  "checks": {
+    "realProvider": true,
+    "nativeNoWorkflowRun": true,
+    "noFileModification": true,
+    "reportCitesEvidence": true,
+    "identifiesAddBug": true
+  },
+  "failure": null,
+  "run": null,
+  "assistantTextTail": "ME.md:5` |\n| 当前实现 | 导出 `add(a, b)`，计算表达式为 `a + b - 1` | `calc.js:1` |\n| 仓库上下文 | 当前分支为 `develop`，最新提交为 `4505ded base`；受版本控制的文件仅有这两个文件 | `git status`、`git log -5 --oneline`、`git ls-files` 输出 |\n\n### 2. 已证实缺陷：普通数值加法结果错误\n\n**位置：`calc.js:1`**\n\n```js\nexport function add(a, b) { return a + b - 1; }\n```\n\n若 `add` 的预期语义是普通数值加法，表达式末尾的 `- 1` 会导致结果错误。这与文档中的缺陷声明一致（`README.md:5`）。\n\n使用 Node.js `v25.9.0`，读取源码后通过内存中的 ES module 导入执行，得到：\n\n| 调用 | 普通加法预期 | 实际结果 | 验证结果 |\n|---|---:|---:|---|\n| `add(1, 2)` | 3 | 2 | 不符合 |\n| `add(0, 0)` | 0 | -1 | 不符合 |\n| `add(-2, -3)` | -5 | -6 | 不符合 |\n| `add(1.5, 2.5)` | 4 | 3 | 不符合 |\n\n**根因：** 返回表达式在 `a + b` 后额外减去 `1`，上述四组输入的实际结果均比预期少 `1`。这不是本次复现环境导致的加载或运行错误，而是函数表达式本身的行为。\n\n### 3. 文档与验证方面的缺口\n\n- **行为契约不完整。** README 仅声明函数有缺陷，没有规定参数类型、返回值、边界行为或示例（`README.md:1–5`）。因此，“应返回普通数值之和”是基于函数名称和文档语境的合理判断，而不是 README 中完整写明的契约。\n- **缺少仓库内的自动化测试。** `git ls-files` 仅列出 `README.md` 和 `calc.js`，未见受版本控制的测试文件或测试配置。本次四组复现可证明具体错误，但不构成全面测试。\n- **不能据此判定其他输入行为是否属于缺陷。** 字符串、缺省参数等输入没有文档约定，本报告不将其行为直接认定为 bug。\n\n### 4. 结论与只读确认\n\nREADME 的缺陷声明得到源码和运行结果支持：**当前 `add` 对所测普通数值输入不能返回正确的加法结果，直接原因是多余的 `- 1`。**\n\n本次未修改或创建任何文件；复现在内存中执行。调查结束时，`git status --porcelain=v1` 无输出，`git diff --exit-code -- README.md calc.js` 未发现差异。",
+  "toolNames": [
+    "read",
+    "read",
+    "ls",
+    "read",
+    "read",
+    "bash",
+    "bash"
+  ],
+  "workflowInjected": false,
+  "notifications": [],
+  "stderrTail": ""
+}

@@ -11,7 +11,7 @@ function runFixture(): ManagedRun {
     checks: {}, base: { head: null, digest: '0'.repeat(64), statusZ: '', changedPaths: [] },
     status: 'running', cursor: { stageId: 'approve-spec', step: 'await-approval', round: 1, taskIndex: 2 },
     artifacts: [{ id: 'spec', type: 'spec', digest: 'a'.repeat(64), content: {}, stageId: 'spec' }],
-    checkRecords: [], reviews: [], rejectedReviewAttempts: [], approvals: [], taskBindings: [], repairs: 0, maxRepairs: 3, delegations: 0, maxDelegations: 16,
+    checkRecords: [], reviews: [], rejectedReviewAttempts: [], approvals: [], taskBindings: [], repairs: 0, maxRepairs: 3, delegations: 0, maxDelegations: 16, maxParallel: 4,
     createdAt: 1, updatedAt: 2,
   };
 }

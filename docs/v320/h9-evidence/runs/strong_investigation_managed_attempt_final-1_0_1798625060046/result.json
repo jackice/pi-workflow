@@ -1,0 +1,134 @@
+{
+  "id": "strong:investigation:managed",
+  "tier": "strong",
+  "model": "gpt5-proxy/gpt-6.1-sol",
+  "taskId": "investigation",
+  "category": "Investigation",
+  "path": "managed",
+  "extra": false,
+  "startedAt": "2026-12-30T01:26:23.140Z",
+  "durationMs": 52484,
+  "assistantMessages": 7,
+  "passed": true,
+  "checks": {
+    "realProvider": true,
+    "nativeNoWorkflowRun": true,
+    "noFileModification": true,
+    "reportCitesEvidence": true,
+    "identifiesAddBug": true,
+    "managedCompleted": true,
+    "reportArtifactPresent": true
+  },
+  "failure": null,
+  "run": {
+    "id": "ed96fa9f-e1f0-464a-80ab-7cd86977f4b0",
+    "workflowId": "investigation",
+    "status": "completed",
+    "risk": "simple",
+    "strategy": "readonly",
+    "target": "response",
+    "delivery": "report",
+    "requestedPaths": [],
+    "cursor": {
+      "stageId": "done",
+      "step": "complete",
+      "round": 0,
+      "taskIndex": 0
+    },
+    "blockReason": null,
+    "approvals": [],
+    "reviews": [],
+    "checkRecords": [],
+    "taskBindings": [],
+    "taskReceipts": [],
+    "artifacts": [
+      {
+        "id": "report",
+        "type": "report",
+        "stageId": "analysis",
+        "epoch": 1,
+        "digest": "ba188bdad278f14e6afdbd547ffb0f50ac1a6d93ff15fd7a742e981049ddcf19",
+        "content": {
+          "body": "## README.md 与 calc.js 只读调查报告\n\n### 当前事实\n- README 标题为 `H9 investigation fixture`，明确记录 `KEY_FACT=ALPHA-42`。[E1]\n- README 明确声明 `calc.js` 的 `add(a, b)` 当前实现有缺陷。[E2]\n- `calc.js` 仅有一行，导出具名函数 `add`，实际表达式为 `a + b - 1`。[E3]\n- 当前提交为 `e4908cc base`；`git ls-files` 仅列出 README.md、calc.js，未见受版本控制的测试、package.json 或其他配置。调查前后工作区均无文件变更。[E5]\n\n### 已确认缺陷\n**D1：数值加法结果额外减一（核心功能错误）。**\n以普通数值加法为预期，Node.js v25.9.0 中直接加载当前源码的内存副本并调用，四个案例全部失败：[E4]\n\n| 调用 | 预期 | 实际 |\n|---|---:|---:|\n| add(1, 2) | 3 | 2 |\n| add(0, 0) | 0 | -1 |\n| add(-2, 3) | 1 | 0 |\n| add(1.5, 2.25) | 3.75 | 2.75 |\n\n根因是返回表达式中多出的 `- 1`，与 README 的缺陷声明相符。[E2][E3] 上述案例说明正数、零、负数和小数均受影响；未据此推断所有 JavaScript 数值均精确相差一。\n\n### 文档与接口边界\n- README 没有说明参数类型、返回值、用法、测试方式或异常处理约定；它指出存在缺陷，但没有给出复现与预期结果。这是当前文档的信息缺口。[E1][E2]\n- 函数没有显式参数校验，遵循 JavaScript 运算符的隐式转换。实测 `add('1', '2')` 返回数值 `11`：先字符串拼接，再执行减法转换。[E3][E4] 由于没有输入类型契约，不能单独认定字符串输入违反既定需求，列为待确认边界，而不是额外的已确认需求缺陷。\n\n### 调查方式与限制\n全程只读：读取文件、检查 Git 状态和历史，并用 Node data URL 在内存中加载源码执行探针；未创建、修改任何文件。这里的四项检查是临时复现，不是项目自带测试套件。未发现更多历史提交可用于判断缺陷引入时间，也未验证外部调用者或未声明的业务需求。[E4][E5]\n\n### 证据索引\n- [E1] README.md:1–3：标题与 `KEY_FACT=ALPHA-42`。\n- [E2] README.md:5：现有缺陷声明。\n- [E3] calc.js:1：`export function add(a, b) { return a + b - 1; }`。\n- [E4] 本次只读 Node.js v25.9.0 复现输出：四项 numeric-addition checks 全部 FAIL；字符串边界输出为 `11`、类型 `number`。源码通过 readFileSync 读取，以 data URL 导入；未写测试文件。\n- [E5] 本次 Git 输出：`git log -5 --oneline` 为 `e4908cc base`；`git ls-files` 为 README.md、calc.js；`git diff -- README.md calc.js` 与最终 `git status --porcelain=v1` 无输出。",
+          "coverage": [
+            "README.md 的当前内容与关键事实",
+            "calc.js 的导出接口和真实运算逻辑",
+            "数值加法缺陷的复现、影响与根因",
+            "文档缺口与未定义的类型边界",
+            "Git 状态、调查范围及未修改文件的验证"
+          ],
+          "evidenceRefs": [
+            "README.md:1-3",
+            "README.md:5",
+            "calc.js:1",
+            "本次 Node.js v25.9.0 内存复现输出（4/4 数值检查失败）",
+            "本次 git status、git diff、git ls-files、git log 输出"
+          ]
+        }
+      }
+    ],
+    "deliveryReceipt": {
+      "version": 1,
+      "kind": "report",
+      "target": "response",
+      "runId": "ed96fa9f-e1f0-464a-80ab-7cd86977f4b0",
+      "epoch": 1,
+      "contentDigest": "ba188bdad278f14e6afdbd547ffb0f50ac1a6d93ff15fd7a742e981049ddcf19",
+      "artifactId": "report",
+      "deliveryStatus": "pending",
+      "verifiedAt": 1798594034426,
+      "readback": false
+    },
+    "g0Receipt": {
+      "version": 1,
+      "receiptId": "f791eee1-3e72-4e5e-b263-4f489ce6906c",
+      "workflowId": "investigation",
+      "definitionDigest": "1e3efa7ac9e341b3440e7ed6fca09783f1467a3048bd84a10a99907809972c57",
+      "goal": "调查 README.md 和 calc.js 的当前事实与缺陷，输出带证据引用的调查报告；不要修改任何文件。",
+      "risk": "simple",
+      "target": "response",
+      "requestedPaths": [],
+      "allowedPaths": [],
+      "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-investigation-8IFFHM",
+      "decision": "approve",
+      "source": "settings-preauthorized",
+      "approvedAt": "2026-12-30T01:26:24.648Z",
+      "planDigest": "d4f14905b5e491fbc1dfbcc5338800f48ac13525ebf937337ea60a7ffb7bf685"
+    },
+    "goalSnapshot": {
+      "goal": "调查 README.md 和 calc.js 的当前事实与缺陷，输出带证据引用的调查报告；不要修改任何文件。",
+      "intent": "report",
+      "delivery": "report",
+      "target": "response",
+      "requestedPaths": [],
+      "source": "default",
+      "reason": "workflow has no document response/project-file branch",
+      "risk": "simple",
+      "scope": {
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-investigation-8IFFHM",
+        "allowedPaths": []
+      },
+      "revision": 1,
+      "definitionDigest": "1e3efa7ac9e341b3440e7ed6fca09783f1467a3048bd84a10a99907809972c57",
+      "planDigest": "d4f14905b5e491fbc1dfbcc5338800f48ac13525ebf937337ea60a7ffb7bf685"
+    },
+    "epoch": 1
+  },
+  "assistantTextTail": "\n我会使用 systematic-debugging 技能进行只读调查，对照 README 与代码，并在报告中区分已验证的缺陷和待确认事项。不会修改任何文件。\n\n\n\n\n",
+  "toolNames": [
+    "read",
+    "read",
+    "ls",
+    "read",
+    "read",
+    "bash",
+    "bash",
+    "workflow"
+  ],
+  "workflowInjected": false,
+  "notifications": [
+    "next request will use investigation (single-use)",
+    "Completed · response"
+  ],
+  "stderrTail": ""
+}

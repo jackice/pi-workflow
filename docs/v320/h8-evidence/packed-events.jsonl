@@ -1,0 +1,37 @@
+{"ms":0,"event":"extension_load","pid":70348}
+{"ms":20,"event":"faux_registered","steps":3}
+{"ms":20,"event":"tool_registered","name":"probe_unknown_tool"}
+{"ms":258,"event":"session_start","reason":"startup","sessionId":"01a2c25b-9bca-71a7-8ace-a658fa5f6a42","leaf":"353625c8","mode":"rpc","cwd":"/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-packed-ai42B8/project","hasUI":true}
+{"ms":261,"event":"resources_discover","keys":["type","cwd","reason"]}
+{"ms":879,"event":"input","source":"rpc","text":"ordinary native question","hasRequestId":false,"keys":["type","text","images","source","streamingBehavior"],"leaf":"353625c8"}
+{"ms":882,"event":"before_agent_start","messageType":"user","leaf":"353625c8","promptLength":1979,"containsWorkflow":false,"containsAutoRouting":false,"containsAutoReadOnly":false,"containsWritingPrompt":false,"promptTail":"(docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<model>\nYou are powered by the model H0 (id: h0, provider: v320-faux).\n</model>\n\n<cwd>\n/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-packed-ai42B8/project\n</cwd>"}
+{"ms":885,"event":"agent_start"}
+{"ms":886,"event":"turn_start"}
+{"ms":886,"event":"message_end","message":{"role":"system"}}
+{"ms":887,"event":"message_end","message":{"role":"user","content":[{"type":"text","text":"ordinary native question"}]}}
+{"ms":895,"event":"message_end","message":{"role":"assistant","content":[{"type":"text","text":"NATIVE_PACKED_OK"}]}}
+{"ms":896,"event":"turn_end","message":{"role":"assistant","content":[{"type":"text","text":"NATIVE_PACKED_OK"}]}}
+{"ms":897,"event":"agent_end"}
+{"ms":898,"event":"agent_settled","aborted":false}
+{"ms":2511,"event":"input","source":"rpc","text":"investigate README claims and submit the evidence report","hasRequestId":false,"keys":["type","text","images","source","streamingBehavior"],"leaf":"144f0276"}
+{"ms":2513,"event":"before_agent_start","messageType":"user","leaf":"144f0276","promptLength":1979,"containsWorkflow":false,"containsAutoRouting":false,"containsAutoReadOnly":false,"containsWritingPrompt":false,"promptTail":"(docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<model>\nYou are powered by the model H0 (id: h0, provider: v320-faux).\n</model>\n\n<cwd>\n/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-packed-ai42B8/project\n</cwd>"}
+{"ms":2583,"event":"projection_v2","keys":["version","sessionId","runId","workflowId","selection","executionConstraint","definitionSource","goal","tasks","generation","revision","risk","strategy","status","stageId","step","taskIndex","round","flowV320"],"workflowId":"investigation","status":"ready","stageId":"analysis","selection":"native","revision":2,"tasks":{"completed":0,"current":0}}
+{"ms":2585,"event":"agent_start"}
+{"ms":2585,"event":"turn_start"}
+{"ms":2585,"event":"message_end","message":{"role":"system"}}
+{"ms":2586,"event":"message_end","message":{"role":"user","content":[{"type":"text","text":"investigate README claims and submit the evidence report"}]}}
+{"ms":2587,"event":"message_end","message":{"role":"assistant","content":[{"type":"toolCall","id":"tool:1798557113326:mmmw0976zq","name":"workflow","arguments":{"action":"submit","content":{"body":"packed investigation report","coverage":["README.md"],"evidenceRefs":["README.md"]}}}]}}
+{"ms":2588,"event":"tool_execution_start","toolName":"workflow","toolCallId":"tool:1798557113326:mmmw0976zq","args":{"action":"submit","content":{"body":"packed investigation report","coverage":["README.md"],"evidenceRefs":["README.md"]}}}
+{"ms":2589,"event":"tool_call","toolName":"workflow","toolCallId":"tool:1798557113326:mmmw0976zq","input":{"action":"submit","content":{"body":"packed investigation report","coverage":["README.md"],"evidenceRefs":["README.md"]}}}
+{"ms":2657,"event":"projection_v2","keys":["version","sessionId","runId","workflowId","selection","executionConstraint","definitionSource","goal","tasks","generation","revision","risk","strategy","status","stageId","step","taskIndex","round","terminal","flowV320"],"workflowId":"investigation","status":"completed","stageId":"done","selection":"native","revision":2,"tasks":{"completed":0,"current":0}}
+{"ms":2657,"event":"tool_result","toolName":"workflow","toolCallId":"tool:1798557113326:mmmw0976zq","isError":false,"input":{"action":"submit","content":{"body":"packed investigation report","coverage":["README.md"],"evidenceRefs":["README.md"]}},"contentText":"{\"runId\":\"eb01d4a8-3b72-4c85-95a2-4c7b15431593\",\"status\":\"completed\",\"action\":\"completed\",\"cursor\":{\"stageId\":\"done\",\"step\":\"complete\",\"round\":0,\"taskIndex\":0}}"}
+{"ms":2657,"event":"tool_execution_end","toolName":"workflow","toolCallId":"tool:1798557113326:mmmw0976zq","isError":false}
+{"ms":2657,"event":"message_end","message":{"role":"toolResult","toolCallId":"tool:1798557113326:mmmw0976zq","toolName":"workflow","isError":false,"content":[{"type":"text","text":"{\"runId\":\"eb01d4a8-3b72-4c85-95a2-4c7b15431593\",\"status\":\"completed\",\"action\":\"completed\",\"cursor\":{\"stageId\":\"done\",\"step\":\"complete\",\"round\":0,\"taskIndex\":0}}"}]}}
+{"ms":2658,"event":"turn_end","message":{"role":"assistant","content":[{"type":"toolCall","id":"tool:1798557113326:mmmw0976zq","name":"workflow","arguments":{"action":"submit","content":{"body":"packed investigation report","coverage":["README.md"],"evidenceRefs":["README.md"]}}}]}}
+{"ms":2658,"event":"turn_start"}
+{"ms":2658,"event":"message_end","message":{"role":"system"}}
+{"ms":2659,"event":"message_end","message":{"role":"assistant","content":[{"type":"text","text":"INVESTIGATION_PACKED_DONE"}]}}
+{"ms":2659,"event":"turn_end","message":{"role":"assistant","content":[{"type":"text","text":"INVESTIGATION_PACKED_DONE"}]}}
+{"ms":2659,"event":"agent_end"}
+{"ms":2659,"event":"agent_settled","aborted":false}
+{"ms":3040,"event":"session_shutdown","reason":"quit","keys":["type","reason"]}

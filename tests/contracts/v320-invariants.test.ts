@@ -152,10 +152,10 @@ test('[v320-red N07/A16] run freezes epoch and revision identity and new epoch r
 test('[v320-red N04/A07/A14] writing has six effective risk×target branches with independent review and delivery verification', () => {
   const definition = validateWorkflowDefinition(parseWorkflowYaml(readFileSync(path.resolve('workflows/writing.yaml'), 'utf8')));
   const expected = {
-    'simple/response': ['research', 'outline', 'draft', 'editorial-review', 'polish', 'verify', 'complete'],
-    'simple/project-file': ['research', 'outline', 'draft', 'editorial-review', 'polish', 'deliver-file', 'verify', 'complete'],
-    'standard/response': ['research', 'outline', 'outline-approval', 'draft', 'editorial-review', 'polish', 'verify', 'complete'],
-    'standard/project-file': ['research', 'outline', 'outline-approval', 'draft', 'editorial-review', 'polish', 'deliver-file', 'verify', 'complete'],
+    'simple/response': ['research', 'outline', 'draft', 'editorial-review', 'polish', 'verify', 'final-review', 'complete'],
+    'simple/project-file': ['research', 'outline', 'draft', 'editorial-review', 'polish', 'deliver-file', 'verify', 'final-review', 'complete'],
+    'standard/response': ['research', 'outline', 'outline-approval', 'draft', 'editorial-review', 'polish', 'verify', 'final-review', 'complete'],
+    'standard/project-file': ['research', 'outline', 'outline-approval', 'draft', 'editorial-review', 'polish', 'deliver-file', 'verify', 'final-review', 'complete'],
     'complex/response': ['research', 'outline', 'outline-approval', 'draft', 'editorial-review', 'spec', 'spec-review', 'spec-approval', 'polish', 'verify', 'final-review', 'complete'],
     'complex/project-file': ['research', 'outline', 'outline-approval', 'draft', 'editorial-review', 'spec', 'spec-review', 'spec-approval', 'plan', 'plan-review', 'plan-approval', 'polish', 'deliver-file', 'verify', 'final-review', 'complete'],
   } as const;

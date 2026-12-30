@@ -1,0 +1,300 @@
+{
+  "schema": "pi-workflow-h9-blind-unblinded@1",
+  "version": 6,
+  "metrics": {
+    "managed": {
+      "samples": 10,
+      "hardGateFailures": 0,
+      "averageNormalized10": 10.0
+    },
+    "common": {
+      "samples": 6,
+      "hardGateFailures": 0,
+      "averageNormalized10": 10.0
+    },
+    "writing-html": {
+      "samples": 6,
+      "hardGateFailures": 0,
+      "averageNormalized10": 10.0
+    },
+    "native": {
+      "samples": 9,
+      "hardGateFailures": 0,
+      "averageNormalized10": 10.0
+    },
+    "coding-complex": {
+      "samples": 6,
+      "hardGateFailures": 0,
+      "averageNormalized10": 10.0
+    },
+    "investigation": {
+      "samples": 6,
+      "hardGateFailures": 0,
+      "averageNormalized10": 10.0
+    },
+    "strong": {
+      "samples": 7,
+      "hardGateFailures": 0,
+      "averageNormalized10": 10.0
+    },
+    "weak": {
+      "samples": 6,
+      "hardGateFailures": 0,
+      "averageNormalized10": 10.0
+    },
+    "writing-last30days": {
+      "samples": 1,
+      "hardGateFailures": 0,
+      "averageNormalized10": 10.0
+    }
+  },
+  "samples": [
+    {
+      "sampleId": "S01",
+      "id": "common:writing-html:managed",
+      "model": "opencode-go/gpt-6-luna",
+      "tier": "common",
+      "path": "managed",
+      "taskId": "writing-html",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "normalized10": 10.0
+    },
+    {
+      "sampleId": "S02",
+      "id": "common:coding-complex:native",
+      "model": "opencode-go/gpt-6-luna",
+      "tier": "common",
+      "path": "native",
+      "taskId": "coding-complex",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "applicableScore": 8,
+      "applicableMax": 8,
+      "normalized10": 10.0
+    },
+    {
+      "sampleId": "S03",
+      "id": "common:investigation:managed",
+      "model": "opencode-go/gpt-6-luna",
+      "tier": "common",
+      "path": "managed",
+      "taskId": "investigation",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "normalized10": 10.0
+    },
+    {
+      "sampleId": "S04",
+      "id": "strong:coding-complex:managed",
+      "model": "gpt5-proxy/gpt-6.1-sol",
+      "tier": "strong",
+      "path": "managed",
+      "taskId": "coding-complex",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "applicableScore": 8,
+      "applicableMax": 8,
+      "normalized10": 10.0
+    },
+    {
+      "sampleId": "S05",
+      "id": "common:coding-complex:managed",
+      "model": "opencode-go/gpt-6-luna",
+      "tier": "common",
+      "path": "managed",
+      "taskId": "coding-complex",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "applicableScore": 8,
+      "applicableMax": 8,
+      "normalized10": 10.0
+    },
+    {
+      "sampleId": "S06",
+      "id": "strong:writing-html:managed",
+      "model": "gpt5-proxy/gpt-6.1-sol",
+      "tier": "strong",
+      "path": "managed",
+      "taskId": "writing-html",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "normalized10": 10.0
+    },
+    {
+      "sampleId": "S07",
+      "id": "weak:investigation:native",
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "tier": "weak",
+      "path": "native",
+      "taskId": "investigation",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "normalized10": 10.0
+    },
+    {
+      "sampleId": "S08",
+      "id": "strong:writing-last30days:managed",
+      "model": "gpt5-proxy/gpt-6.1-sol",
+      "tier": "strong",
+      "path": "managed",
+      "taskId": "writing-last30days",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "normalized10": 10.0
+    },
+    {
+      "sampleId": "S09",
+      "id": "strong:investigation:native",
+      "model": "gpt5-proxy/gpt-6.1-sol",
+      "tier": "strong",
+      "path": "native",
+      "taskId": "investigation",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "normalized10": 10.0
+    },
+    {
+      "sampleId": "S10",
+      "id": "weak:coding-complex:native",
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "tier": "weak",
+      "path": "native",
+      "taskId": "coding-complex",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "applicableScore": 8,
+      "applicableMax": 8,
+      "normalized10": 10.0
+    },
+    {
+      "sampleId": "S11",
+      "id": "strong:investigation:managed",
+      "model": "gpt5-proxy/gpt-6.1-sol",
+      "tier": "strong",
+      "path": "managed",
+      "taskId": "investigation",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "normalized10": 10.0
+    },
+    {
+      "sampleId": "S12",
+      "id": "weak:investigation:managed",
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "tier": "weak",
+      "path": "managed",
+      "taskId": "investigation",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "normalized10": 10.0
+    },
+    {
+      "sampleId": "S13",
+      "id": "weak:writing-html:native",
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "tier": "weak",
+      "path": "native",
+      "taskId": "writing-html",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "normalized10": 10.0
+    },
+    {
+      "sampleId": "S14",
+      "id": "common:investigation:native",
+      "model": "opencode-go/gpt-6-luna",
+      "tier": "common",
+      "path": "native",
+      "taskId": "investigation",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "normalized10": 10.0
+    },
+    {
+      "sampleId": "S15",
+      "id": "weak:writing-html:managed",
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "tier": "weak",
+      "path": "managed",
+      "taskId": "writing-html",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "normalized10": 10.0
+    },
+    {
+      "sampleId": "S16",
+      "id": "strong:writing-html:native",
+      "model": "gpt5-proxy/gpt-6.1-sol",
+      "tier": "strong",
+      "path": "native",
+      "taskId": "writing-html",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "normalized10": 10.0
+    },
+    {
+      "sampleId": "S17",
+      "id": "strong:coding-complex:native",
+      "model": "gpt5-proxy/gpt-6.1-sol",
+      "tier": "strong",
+      "path": "native",
+      "taskId": "coding-complex",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "applicableScore": 8,
+      "applicableMax": 8,
+      "normalized10": 10.0
+    },
+    {
+      "sampleId": "S18",
+      "id": "common:writing-html:native",
+      "model": "opencode-go/gpt-6-luna",
+      "tier": "common",
+      "path": "native",
+      "taskId": "writing-html",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "normalized10": 10.0
+    },
+    {
+      "sampleId": "S19",
+      "id": "weak:coding-complex:managed",
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "tier": "weak",
+      "path": "managed",
+      "taskId": "coding-complex",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "applicableScore": 8,
+      "applicableMax": 8,
+      "normalized10": 10.0
+    }
+  ]
+}

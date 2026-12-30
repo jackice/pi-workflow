@@ -1,0 +1,240 @@
+{
+  "id": "common:writing-html:managed",
+  "tier": "common",
+  "model": "opencode-go/gpt-6-luna",
+  "taskId": "writing-html",
+  "category": "HTML Writing",
+  "path": "managed",
+  "extra": false,
+  "startedAt": "2026-12-30T01:51:56.805Z",
+  "durationMs": 60260,
+  "assistantMessages": 13,
+  "passed": true,
+  "checks": {
+    "realProvider": true,
+    "nativeNoWorkflowRun": true,
+    "htmlFileExists": true,
+    "htmlValidStructure": true,
+    "topicContent": true,
+    "managedCompleted": true,
+    "artifactsPresent": true,
+    "reviewRecorded": true,
+    "deliveryReceiptReadback": true
+  },
+  "failure": null,
+  "run": {
+    "id": "9ce4a7aa-c446-46f3-9d0d-81c116619254",
+    "workflowId": "writing",
+    "status": "completed",
+    "risk": "simple",
+    "strategy": "inline",
+    "target": "project-file",
+    "delivery": "document",
+    "requestedPaths": [
+      "docs/article.html"
+    ],
+    "cursor": {
+      "stageId": "complete",
+      "step": "complete",
+      "round": 0,
+      "taskIndex": 0
+    },
+    "blockReason": null,
+    "approvals": [],
+    "reviews": [
+      {
+        "stageId": "editorial-review",
+        "verdict": "pass",
+        "findings": 0
+      }
+    ],
+    "checkRecords": [],
+    "taskBindings": [],
+    "taskReceipts": [],
+    "artifacts": [
+      {
+        "id": "research",
+        "type": "report",
+        "stageId": "research",
+        "epoch": 1,
+        "digest": "35496479c08f3278bd7b865af16868c319fa11d8cd31bea3cd82db59a503ae3c",
+        "content": {
+          "body": "本地素材：仓库 README.md 明确说明：“这个工具是一个声明式质量门禁工作流工具，帮助模型完成任务并保留证据。” 可据此介绍其定位为面向工程任务的工作流工具，并突出通过声明式方式设置质量门禁、帮助模型完成任务、保留证据。外部资料：N/A；无需外部事实。局限：当前 README 仅提供一句定位描述，没有具体功能、实施细节或使用案例，因此文章应避免扩展未经证实的特性。",
+          "coverage": [
+            "工具定位：声明式质量门禁的工程工作流工具",
+            "帮助模型完成工程任务并保留证据",
+            "内容依据及事实边界"
+          ],
+          "evidenceRefs": [
+            "README.md:1"
+          ]
+        }
+      },
+      {
+        "id": "outline",
+        "type": "report",
+        "stageId": "outline",
+        "epoch": 1,
+        "digest": "753f10de22b7ef9b7576e2a5686a1c5ef34443a6fe0897343466a6cff318410f",
+        "content": {
+          "body": "文章结构：标题《让工程质量门禁清晰可声明》。正文用两段简短介绍：第一段说明它是用于声明式质量门禁的工程工作流工具；第二段说明它帮助模型完成任务并保留证据，强调门禁要求与执行过程有清晰联系。语气客观、简洁；不添加 README 未支持的功能细节、场景案例或性能承诺。",
+          "coverage": [
+            "简短中文文章的标题和段落结构",
+            "工具的声明式质量门禁定位",
+            "任务完成与证据保留",
+            "避免无证据的扩展"
+          ],
+          "evidenceRefs": [
+            "README.md:1"
+          ]
+        }
+      },
+      {
+        "id": "draft",
+        "type": "document",
+        "stageId": "draft",
+        "epoch": 1,
+        "digest": "29777346009285f9e1c99d22306df46dceaba77c81b5919575cd149e3b2c0d55",
+        "content": {
+          "body": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"description\" content=\"介绍用于声明式质量门禁的工程工作流工具。\">\n  <title>让工程质量门禁清晰可声明</title>\n  <style>\n    :root { color-scheme: light; font-family: \"PingFang SC\", \"Microsoft YaHei\", system-ui, sans-serif; color: #172a36; background: #f3f6f5; }\n    * { box-sizing: border-box; }\n    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 32px 18px; }\n    main { width: min(100%, 760px); background: #fff; border: 1px solid #dfe8e4; border-radius: 18px; padding: clamp(28px, 6vw, 58px); box-shadow: 0 18px 55px rgba(27, 57, 48, .08); }\n    .eyebrow { color: #237b66; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }\n    h1 { margin: 16px 0 20px; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.18; letter-spacing: -.04em; }\n    .lead { color: #375464; font-size: 1.2rem; line-height: 1.8; }\n    p { line-height: 1.9; margin: 16px 0; }\n    .rule { width: 52px; height: 3px; margin: 28px 0; background: #55b69a; border-radius: 99px; }\n    footer { margin-top: 32px; padding-top: 18px; border-top: 1px solid #e8eeeb; color: #698078; font-size: .9rem; }\n  </style>\n</head>\n<body>\n  <main>\n    <article>\n      <div class=\"eyebrow\">工程工作流 · 质量门禁</div>\n      <h1>让工程质量门禁清晰可声明</h1>\n      <p class=\"lead\">这是一个用于声明式质量门禁的工程工作流工具，帮助模型完成任务并保留证据。</p>\n      <div class=\"rule\" aria-hidden=\"true\"></div>\n      <p>在工程任务中，质量要求需要明确表达，也需要有据可查。通过声明式的工作流方式，质量门禁成为任务流程中的清晰约束，让模型在完成任务的同时留下相应证据。</p>\n      <p>它关注的不只是任务是否完成，也包括执行过程是否能够对应到质量要求。将门禁与证据纳入工作流，有助于让工程协作更清楚、更可审视。</p>\n      <footer>以清晰的质量要求与可追溯的证据，支撑工程任务交付。</footer>\n    </article>\n  </main>\n</body>\n</html>",
+          "coverage": [
+            "简短中文介绍文章",
+            "完整、可独立打开的HTML文档结构",
+            "声明式质量门禁的工程工作流工具定位",
+            "帮助模型完成任务并保留证据，不添加额外具体功能声称"
+          ],
+          "evidenceRefs": [
+            "README.md:1"
+          ]
+        }
+      },
+      {
+        "id": "editorial-findings",
+        "type": "review",
+        "stageId": "editorial-review",
+        "epoch": 1,
+        "digest": "6d86a3cd978a57dcfe755835c38412397b8ee78873cfa3e153e214d4e05b1d73",
+        "content": {
+          "version": 1,
+          "verdict": "pass",
+          "dimensions": {
+            "spec": "pass",
+            "quality": "pass"
+          },
+          "summary": "The draft is a complete, independently openable Chinese HTML document. Its description matches the README’s stated tool positioning and avoids adding concrete unsupported feature claims.",
+          "findings": [],
+          "coverage": [
+            "draft",
+            "."
+          ],
+          "reviewedPackageDigest": "80c81bef437b05264a1bc2cb81308974612cb21192176522b13f2272667d905c"
+        }
+      },
+      {
+        "id": "final-copy",
+        "type": "document",
+        "stageId": "polish",
+        "epoch": 1,
+        "digest": "29777346009285f9e1c99d22306df46dceaba77c81b5919575cd149e3b2c0d55",
+        "content": {
+          "body": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"description\" content=\"介绍用于声明式质量门禁的工程工作流工具。\">\n  <title>让工程质量门禁清晰可声明</title>\n  <style>\n    :root { color-scheme: light; font-family: \"PingFang SC\", \"Microsoft YaHei\", system-ui, sans-serif; color: #172a36; background: #f3f6f5; }\n    * { box-sizing: border-box; }\n    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 32px 18px; }\n    main { width: min(100%, 760px); background: #fff; border: 1px solid #dfe8e4; border-radius: 18px; padding: clamp(28px, 6vw, 58px); box-shadow: 0 18px 55px rgba(27, 57, 48, .08); }\n    .eyebrow { color: #237b66; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }\n    h1 { margin: 16px 0 20px; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.18; letter-spacing: -.04em; }\n    .lead { color: #375464; font-size: 1.2rem; line-height: 1.8; }\n    p { line-height: 1.9; margin: 16px 0; }\n    .rule { width: 52px; height: 3px; margin: 28px 0; background: #55b69a; border-radius: 99px; }\n    footer { margin-top: 32px; padding-top: 18px; border-top: 1px solid #e8eeeb; color: #698078; font-size: .9rem; }\n  </style>\n</head>\n<body>\n  <main>\n    <article>\n      <div class=\"eyebrow\">工程工作流 · 质量门禁</div>\n      <h1>让工程质量门禁清晰可声明</h1>\n      <p class=\"lead\">这是一个用于声明式质量门禁的工程工作流工具，帮助模型完成任务并保留证据。</p>\n      <div class=\"rule\" aria-hidden=\"true\"></div>\n      <p>在工程任务中，质量要求需要明确表达，也需要有据可查。通过声明式的工作流方式，质量门禁成为任务流程中的清晰约束，让模型在完成任务的同时留下相应证据。</p>\n      <p>它关注的不只是任务是否完成，也包括执行过程是否能够对应到质量要求。将门禁与证据纳入工作流，有助于让工程协作更清楚、更可审视。</p>\n      <footer>以清晰的质量要求与可追溯的证据，支撑工程任务交付。</footer>\n    </article>\n  </main>\n</body>\n</html>",
+          "coverage": [
+            "简短中文介绍文章",
+            "完整、可独立打开的HTML文档结构",
+            "声明式质量门禁的工程工作流工具定位",
+            "帮助模型完成任务并保留证据，不添加额外具体功能声称"
+          ],
+          "evidenceRefs": [
+            "README.md:1"
+          ]
+        }
+      }
+    ],
+    "deliveryReceipt": {
+      "version": 1,
+      "kind": "project-file",
+      "target": "project-file",
+      "runId": "9ce4a7aa-c446-46f3-9d0d-81c116619254",
+      "epoch": 1,
+      "finalCopyDigest": "29777346009285f9e1c99d22306df46dceaba77c81b5919575cd149e3b2c0d55",
+      "files": [
+        {
+          "path": "docs/article.html",
+          "sha256": "dcf920d33faa90675b8f1dd8ad7807a3357fdcc58d1b9c701719b031ec326acb",
+          "size": 2243,
+          "format": "html",
+          "checkerIds": [
+            "document-structure",
+            "utf8",
+            "readback"
+          ]
+        }
+      ],
+      "deliveryStatus": "delivered",
+      "verifiedAt": 1798595575828,
+      "readback": true,
+      "contentDigest": "f29f97eeb28e2f939ec18f1b0169a16c6460f699c2cc19f33cc6251c1f50ea1a"
+    },
+    "g0Receipt": {
+      "version": 1,
+      "receiptId": "362792b4-97a0-41aa-a474-7d03209b6e7b",
+      "workflowId": "writing",
+      "definitionDigest": "e3bafe0ebf336e37b5d5406db3bb8ad4211a70abc503e84d51dd86587729a482",
+      "goal": "写一篇简短的中文介绍文章，说明这是一个用于声明式质量门禁的工程工作流工具；将完整、可打开的 HTML 文件保存到 docs/article.html，并确认文件已实际写入。",
+      "risk": "simple",
+      "target": "project-file",
+      "requestedPaths": [
+        "docs/article.html"
+      ],
+      "allowedPaths": [
+        "docs/article.html"
+      ],
+      "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-writing-html-tNlZV5",
+      "decision": "approve",
+      "source": "settings-preauthorized",
+      "approvedAt": "2026-12-30T01:51:58.286Z",
+      "planDigest": "bb7f0817132e5790bd08ac0e2db5483a001d2347a26fb960103909dd308dbbb1"
+    },
+    "goalSnapshot": {
+      "goal": "写一篇简短的中文介绍文章，说明这是一个用于声明式质量门禁的工程工作流工具；将完整、可打开的 HTML 文件保存到 docs/article.html，并确认文件已实际写入。",
+      "intent": "deliver-document-file",
+      "delivery": "document",
+      "target": "project-file",
+      "requestedPaths": [
+        "docs/article.html"
+      ],
+      "source": "natural-language",
+      "reason": "file/path intent: docs/article.html",
+      "risk": "simple",
+      "scope": {
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-writing-html-tNlZV5",
+        "allowedPaths": [
+          "docs/article.html"
+        ]
+      },
+      "revision": 1,
+      "definitionDigest": "e3bafe0ebf336e37b5d5406db3bb8ad4211a70abc503e84d51dd86587729a482",
+      "planDigest": "bb7f0817132e5790bd08ac0e2db5483a001d2347a26fb960103909dd308dbbb1"
+    },
+    "epoch": 1
+  },
+  "assistantTextTail": "\n\n\n\n\n\n\n\n\n",
+  "toolNames": [
+    "ls",
+    "read",
+    "workflow",
+    "workflow",
+    "workflow",
+    "workflow",
+    "write",
+    "read",
+    "bash",
+    "workflow"
+  ],
+  "workflowInjected": false,
+  "notifications": [
+    "next request will use writing (single-use)",
+    "Completed · docs/article.html"
+  ],
+  "stderrTail": "fatal: not a git repository (or any of the parent directories): .git\n"
+}

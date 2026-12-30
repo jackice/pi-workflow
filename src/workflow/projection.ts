@@ -1,4 +1,5 @@
 import type { ManagedRun } from './engine.ts';
+import { buildFlowV320, type FlowV320 } from './ui/view-model.ts';
 
 export interface WorkflowProjection {
   readonly version: 2;
@@ -23,9 +24,10 @@ export interface WorkflowProjection {
   readonly approval?: { readonly stageId: string; readonly target: string; readonly digest?: string };
   readonly blockReason?: string;
   readonly terminal?: { readonly snapshotDigest: string; readonly completedAt: number };
+  readonly flowV320?: FlowV320;
 }
 
-export function projectRun(run: ManagedRun, revision = 0, context: { readonly selection?: string; readonly executionConstraint?: string; readonly definitionSource?: string } = {}): WorkflowProjection {
+export function projectRun(run: ManagedRun, revision = 0, context: { readonly selection?: string; readonly executionConstraint?: string; readonly definitionSource?: string; readonly seq?: number } = {}): WorkflowProjection {
   const stage = run.stages.find((entry) => entry.id === run.cursor.stageId);
   const approvalStage = stage?.kind === 'approval' ? stage : undefined;
   const approvalArtifact = approvalStage === undefined ? undefined : [...run.artifacts].reverse().find((entry) => entry.id === approvalStage.target);
@@ -52,6 +54,7 @@ export function projectRun(run: ManagedRun, revision = 0, context: { readonly se
     ...(run.cancelReason !== undefined ? { gate: `cancelled:${run.cancelReason}` } : run.blockReason !== undefined ? { gate: `blocked:${run.blockReason}` } : run.inflight !== undefined ? { gate: `inflight:${run.inflight.kind}` } : approvalStage !== undefined ? { gate: `approval:${approvalStage.id}` } : {}),
     ...(run.blockReason === undefined ? {} : { blockReason: run.blockReason }),
     ...(run.terminal === undefined ? {} : { terminal: { snapshotDigest: run.terminal.snapshotDigest, completedAt: run.terminal.completedAt } }),
+    flowV320: buildFlowV320(run, context.seq ?? revision),
   };
 }
 

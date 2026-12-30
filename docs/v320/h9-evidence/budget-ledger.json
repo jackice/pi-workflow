@@ -1,0 +1,737 @@
+{
+  "schema": "pi-workflow-h9-budget-ledger@1",
+  "observed": 2908,
+  "maxAssistantMessages": 3034,
+  "baselineObserved": 684,
+  "phases": {
+    "retest-2": {
+      "attempts": {
+        "strong:writing-html:managed": 1,
+        "strong:coding-complex:managed": 1,
+        "common:coding-complex:managed": 1,
+        "common:coding-complex:native": 1,
+        "strong:writing-last30days:managed": 1
+      },
+      "attemptsDetail": {
+        "strong:writing-html:managed": [
+          {
+            "assistantMessages": 16,
+            "passed": false,
+            "failure": null,
+            "startedAt": "2026-12-30T03:29:21.491Z",
+            "observed": 700
+          }
+        ],
+        "strong:coding-complex:managed": [
+          {
+            "assistantMessages": 63,
+            "passed": false,
+            "failure": null,
+            "startedAt": "2026-12-30T03:32:26.512Z",
+            "observed": 763
+          }
+        ],
+        "common:coding-complex:managed": [
+          {
+            "assistantMessages": 80,
+            "passed": false,
+            "failure": null,
+            "startedAt": "2026-12-30T03:41:09.916Z",
+            "observed": 843
+          }
+        ],
+        "common:coding-complex:native": [
+          {
+            "assistantMessages": 4,
+            "passed": false,
+            "failure": null,
+            "startedAt": "2026-12-30T03:47:20.916Z",
+            "observed": 847
+          }
+        ],
+        "strong:writing-last30days:managed": [
+          {
+            "assistantMessages": 19,
+            "passed": false,
+            "failure": "AGENT_SETTLE_TIMEOUT",
+            "startedAt": "2026-12-30T03:47:36.856Z",
+            "observed": 866
+          }
+        ]
+      }
+    },
+    "retest-3": {
+      "attempts": {
+        "strong:coding-complex:managed": 1,
+        "common:coding-complex:native": 1,
+        "strong:writing-last30days:managed": 1
+      },
+      "attemptsDetail": {
+        "strong:coding-complex:managed": [
+          {
+            "assistantMessages": 26,
+            "passed": false,
+            "failure": "ASYNC_STAGE_TIMEOUT:spec:enter:0:0",
+            "startedAt": "2026-12-30T04:50:38.826Z",
+            "observed": 892
+          }
+        ],
+        "common:coding-complex:native": [
+          {
+            "assistantMessages": 8,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T04:55:51.495Z",
+            "observed": 900
+          }
+        ],
+        "strong:writing-last30days:managed": [
+          {
+            "assistantMessages": 26,
+            "passed": false,
+            "failure": "DELIVERY_CONTENT_MISMATCH:docs/research-article.html",
+            "startedAt": "2026-12-30T04:56:48.027Z",
+            "observed": 926
+          }
+        ]
+      }
+    },
+    "retest-4": {
+      "attempts": {
+        "strong:writing-html:managed": 1,
+        "strong:coding-complex:managed": 2,
+        "common:coding-complex:managed": 2,
+        "strong:writing-last30days:managed": 1
+      },
+      "attemptsDetail": {
+        "strong:writing-html:managed": [
+          {
+            "assistantMessages": 13,
+            "passed": false,
+            "failure": "INVALID_ARTIFACT:document shape",
+            "startedAt": "2026-12-30T05:25:18.145Z",
+            "observed": 939
+          }
+        ],
+        "strong:coding-complex:managed": [
+          {
+            "assistantMessages": 42,
+            "passed": false,
+            "failure": "prompt_TIMEOUT",
+            "startedAt": "2026-12-30T05:27:16.383Z",
+            "observed": 981
+          },
+          {
+            "assistantMessages": 71,
+            "passed": false,
+            "failure": "REPAIR_LIMIT:RED_ASSERTION_NOT_OBSERVED",
+            "startedAt": "2026-12-30T05:40:45.371Z",
+            "observed": 1118
+          }
+        ],
+        "common:coding-complex:managed": [
+          {
+            "assistantMessages": 54,
+            "passed": false,
+            "failure": "prompt_TIMEOUT",
+            "startedAt": "2026-12-30T05:31:53.345Z",
+            "observed": 1035
+          },
+          {
+            "assistantMessages": 66,
+            "passed": false,
+            "failure": "NO_PROGRESS_ABORT:plan:enter:0:0",
+            "startedAt": "2026-12-30T05:49:25.066Z",
+            "observed": 1184
+          }
+        ],
+        "strong:writing-last30days:managed": [
+          {
+            "assistantMessages": 12,
+            "passed": false,
+            "failure": "INVALID_ARTIFACT:report shape",
+            "startedAt": "2026-12-30T05:36:02.151Z",
+            "observed": 1047
+          }
+        ]
+      }
+    },
+    "retest-5": {
+      "attempts": {
+        "strong:writing-html:managed": 1,
+        "strong:coding-complex:managed": 1,
+        "common:coding-complex:managed": 1,
+        "strong:writing-last30days:managed": 1
+      },
+      "attemptsDetail": {
+        "strong:writing-html:managed": [
+          {
+            "assistantMessages": 12,
+            "passed": false,
+            "failure": "FINAL_COPY_UNREVIEWED",
+            "startedAt": "2026-12-30T05:59:02.601Z",
+            "observed": 1196
+          }
+        ],
+        "strong:coding-complex:managed": [
+          {
+            "assistantMessages": 91,
+            "passed": false,
+            "failure": "REPAIR_LIMIT:RED_ASSERTION_NOT_OBSERVED",
+            "startedAt": "2026-12-30T06:01:11.404Z",
+            "observed": 1287
+          }
+        ],
+        "common:coding-complex:managed": [
+          {
+            "assistantMessages": 105,
+            "passed": false,
+            "failure": "REPAIR_LIMIT:RED_ASSERTION_NOT_OBSERVED",
+            "startedAt": "2026-12-30T06:12:36.469Z",
+            "observed": 1392
+          }
+        ],
+        "strong:writing-last30days:managed": [
+          {
+            "assistantMessages": 28,
+            "passed": false,
+            "failure": "FINAL_COPY_UNREVIEWED",
+            "startedAt": "2026-12-30T06:21:52.920Z",
+            "observed": 1420
+          }
+        ]
+      }
+    },
+    "retest-6": {
+      "attempts": {
+        "strong:writing-html:managed": 1,
+        "strong:writing-last30days:managed": 1
+      },
+      "attemptsDetail": {
+        "strong:writing-html:managed": [
+          {
+            "assistantMessages": 39,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T06:31:10.326Z",
+            "observed": 1459
+          }
+        ],
+        "strong:writing-last30days:managed": [
+          {
+            "assistantMessages": 25,
+            "passed": false,
+            "failure": "MODEL_REQUEST_BUDGET_EXHAUSTED:1484/1484",
+            "startedAt": "2026-12-30T06:37:12.498Z",
+            "observed": 1484
+          }
+        ]
+      }
+    },
+    "retest-7": {
+      "attempts": {
+        "strong:coding-complex:managed": 1,
+        "common:coding-complex:managed": 1,
+        "strong:writing-last30days:managed": 1
+      },
+      "attemptsDetail": {
+        "strong:coding-complex:managed": [
+          {
+            "assistantMessages": 56,
+            "passed": false,
+            "failure": "REPAIR_LIMIT:RED_ASSERTION_NOT_OBSERVED",
+            "startedAt": "2026-12-30T06:49:11.991Z",
+            "observed": 1540
+          }
+        ],
+        "common:coding-complex:managed": [
+          {
+            "assistantMessages": 51,
+            "passed": false,
+            "failure": "REPAIR_LIMIT:REVIEW_FAIL",
+            "startedAt": "2026-12-30T06:57:11.276Z",
+            "observed": 1591
+          }
+        ],
+        "strong:writing-last30days:managed": [
+          {
+            "assistantMessages": 25,
+            "passed": false,
+            "failure": "DELIVERY_HTML_STRUCTURE_MISSING:docs/research-article.html",
+            "startedAt": "2026-12-30T07:01:10.775Z",
+            "observed": 1616
+          }
+        ]
+      }
+    },
+    "retest-8": {
+      "attempts": {
+        "strong:coding-complex:managed": 1,
+        "common:coding-complex:managed": 1,
+        "strong:writing-last30days:managed": 1
+      },
+      "attemptsDetail": {
+        "strong:coding-complex:managed": [
+          {
+            "assistantMessages": 54,
+            "passed": false,
+            "failure": "AGENT_FATAL:AGENT_STATE_FAILED:agent attempt failed: Communication with the upstream service failed.",
+            "startedAt": "2026-12-30T07:14:39.605Z",
+            "observed": 1670
+          }
+        ],
+        "common:coding-complex:managed": [
+          {
+            "assistantMessages": 141,
+            "passed": false,
+            "failure": "REPAIR_LIMIT:CHECK_MISSING:red",
+            "startedAt": "2026-12-30T07:22:23.431Z",
+            "observed": 1811
+          }
+        ],
+        "strong:writing-last30days:managed": [
+          {
+            "assistantMessages": 21,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T07:31:44.236Z",
+            "observed": 1832
+          }
+        ]
+      }
+    },
+    "retest-9": {
+      "attempts": {
+        "strong:coding-complex:managed": 1
+      },
+      "attemptsDetail": {
+        "strong:coding-complex:managed": [
+          {
+            "assistantMessages": 102,
+            "passed": false,
+            "failure": "MODEL_REQUEST_BUDGET_EXHAUSTED:1934/1934",
+            "startedAt": "2026-12-30T07:39:30.455Z",
+            "observed": 1934
+          }
+        ]
+      }
+    },
+    "retest-10": {
+      "attempts": {
+        "strong:coding-complex:managed": 1,
+        "common:coding-complex:managed": 1
+      },
+      "attemptsDetail": {
+        "strong:coding-complex:managed": [
+          {
+            "assistantMessages": 48,
+            "passed": false,
+            "failure": "REPAIR_LIMIT:REVIEW_FAIL",
+            "startedAt": "2026-12-30T07:57:45.066Z",
+            "observed": 1982
+          }
+        ],
+        "common:coding-complex:managed": [
+          {
+            "assistantMessages": 47,
+            "passed": false,
+            "failure": "REPAIR_LIMIT:REVIEW_SCHEMA_INVALID:finding severity is invalid",
+            "startedAt": "2026-12-30T08:04:51.034Z",
+            "observed": 2029
+          }
+        ]
+      }
+    },
+    "retest-11": {
+      "attempts": {
+        "strong:coding-complex:managed": 1
+      },
+      "attemptsDetail": {
+        "strong:coding-complex:managed": [
+          {
+            "assistantMessages": 1,
+            "passed": false,
+            "failure": "OPERATOR_ABORTED_AFTER_PLAN_REVIEW_PROMPT_FIX",
+            "observed": 2030
+          }
+        ]
+      }
+    },
+    "retest-12": {
+      "attempts": {
+        "strong:coding-complex:managed": 1,
+        "common:coding-complex:managed": 1
+      },
+      "attemptsDetail": {
+        "strong:coding-complex:managed": [
+          {
+            "assistantMessages": 72,
+            "passed": false,
+            "failure": "REPAIR_LIMIT:RED_ASSERTION_NOT_OBSERVED",
+            "startedAt": "2026-12-30T08:11:19.236Z",
+            "observed": 2102
+          }
+        ],
+        "common:coding-complex:managed": [
+          {
+            "assistantMessages": 77,
+            "passed": false,
+            "failure": "REPAIR_LIMIT:RED_ASSERTION_NOT_OBSERVED",
+            "startedAt": "2026-12-30T08:21:37.324Z",
+            "observed": 2179
+          }
+        ]
+      }
+    },
+    "retest-13": {
+      "attempts": {
+        "strong:coding-complex:managed": 1,
+        "common:coding-complex:managed": 1
+      },
+      "attemptsDetail": {
+        "strong:coding-complex:managed": [
+          {
+            "assistantMessages": 61,
+            "passed": false,
+            "failure": "prompt_TIMEOUT",
+            "startedAt": "2026-12-30T08:30:19.494Z",
+            "observed": 2240
+          }
+        ],
+        "common:coding-complex:managed": [
+          {
+            "assistantMessages": 8,
+            "passed": false,
+            "failure": "NO_PROGRESS_ABORT:discover:enter:0:0",
+            "startedAt": "2026-12-30T08:39:42.040Z",
+            "observed": 2248
+          }
+        ]
+      }
+    },
+    "retest-14": {
+      "attempts": {
+        "strong:coding-complex:managed": 1,
+        "common:coding-complex:managed": 1
+      },
+      "attemptsDetail": {
+        "strong:coding-complex:managed": [
+          {
+            "assistantMessages": 84,
+            "passed": false,
+            "failure": "REPAIR_LIMIT:REVIEW_FAIL",
+            "startedAt": "2026-12-30T08:41:45.848Z",
+            "observed": 2332
+          }
+        ],
+        "common:coding-complex:managed": [
+          {
+            "assistantMessages": 63,
+            "passed": false,
+            "failure": "CHECKS_FAILED",
+            "startedAt": "2026-12-30T08:59:03.270Z",
+            "observed": 2395
+          }
+        ]
+      }
+    },
+    "retest-15": {
+      "attempts": {
+        "strong:coding-complex:managed": 1
+      },
+      "attemptsDetail": {
+        "strong:coding-complex:managed": [
+          {
+            "assistantMessages": 22,
+            "passed": false,
+            "failure": "AGENT_FATAL:AGENT_STATE_FAILED:agent attempt failed: Request timed out.: Connect Timeout Error (attempted address: 192.168.200.72:8500, timeout: 10000ms) (UND_ERR_CONNECT_TIMEOUT)",
+            "startedAt": "2026-12-30T09:05:16.157Z",
+            "observed": 2417
+          }
+        ]
+      }
+    },
+    "retest-16": {
+      "attempts": {
+        "strong:coding-complex:managed": 1
+      },
+      "attemptsDetail": {
+        "strong:coding-complex:managed": [
+          {
+            "assistantMessages": 2,
+            "passed": false,
+            "failure": "OPERATOR_ABORTED_PROXY_8500_UNREACHABLE",
+            "observed": 2419
+          }
+        ]
+      }
+    },
+    "retest-17": {
+      "attempts": {
+        "strong:coding-complex:managed": 1
+      },
+      "attemptsDetail": {
+        "strong:coding-complex:managed": [
+          {
+            "assistantMessages": 74,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T09:14:20.606Z",
+            "observed": 2493
+          }
+        ]
+      }
+    },
+    "final-1": {
+      "attempts": {
+        "weak:writing-html:managed": 1,
+        "weak:investigation:managed": 1,
+        "strong:writing-html:managed": 1,
+        "common:investigation:native": 1,
+        "common:writing-html:managed": 1,
+        "common:writing-html:native": 1,
+        "strong:coding-complex:native": 1,
+        "weak:coding-complex:native": 1,
+        "strong:writing-html:native": 1,
+        "common:coding-complex:native": 1,
+        "strong:investigation:managed": 1,
+        "common:investigation:managed": 1,
+        "weak:investigation:native": 1,
+        "strong:investigation:native": 1,
+        "weak:writing-html:native": 1,
+        "strong:writing-last30days:managed": 1
+      },
+      "attemptsDetail": {
+        "weak:writing-html:managed": [
+          {
+            "assistantMessages": 8,
+            "passed": false,
+            "failure": "INVALID_ARTIFACT:report shape",
+            "startedAt": "2026-12-30T09:50:47.532Z",
+            "observed": 2501
+          }
+        ],
+        "weak:investigation:managed": [
+          {
+            "assistantMessages": 5,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T09:53:41.519Z",
+            "observed": 2506
+          }
+        ],
+        "strong:writing-html:managed": [
+          {
+            "assistantMessages": 19,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T09:54:00.166Z",
+            "observed": 2525
+          }
+        ],
+        "common:investigation:native": [
+          {
+            "assistantMessages": 5,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T09:57:01.272Z",
+            "observed": 2530
+          }
+        ],
+        "common:writing-html:managed": [
+          {
+            "assistantMessages": 14,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T09:57:26.167Z",
+            "observed": 2544
+          }
+        ],
+        "common:writing-html:native": [
+          {
+            "assistantMessages": 6,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T09:59:08.415Z",
+            "observed": 2550
+          }
+        ],
+        "strong:coding-complex:native": [
+          {
+            "assistantMessages": 18,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T09:59:39.045Z",
+            "observed": 2568
+          }
+        ],
+        "weak:coding-complex:native": [
+          {
+            "assistantMessages": 4,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T10:01:18.787Z",
+            "observed": 2572
+          }
+        ],
+        "strong:writing-html:native": [
+          {
+            "assistantMessages": 6,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T10:01:32.989Z",
+            "observed": 2578
+          }
+        ],
+        "common:coding-complex:native": [
+          {
+            "assistantMessages": 8,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T10:02:47.252Z",
+            "observed": 2586
+          }
+        ],
+        "strong:investigation:managed": [
+          {
+            "assistantMessages": 7,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T10:03:15.854Z",
+            "observed": 2593
+          }
+        ],
+        "common:investigation:managed": [
+          {
+            "assistantMessages": 5,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T10:04:20.116Z",
+            "observed": 2598
+          }
+        ],
+        "weak:investigation:native": [
+          {
+            "assistantMessages": 4,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T10:04:39.008Z",
+            "observed": 2602
+          }
+        ],
+        "strong:investigation:native": [
+          {
+            "assistantMessages": 6,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T10:04:56.482Z",
+            "observed": 2608
+          }
+        ],
+        "weak:writing-html:native": [
+          {
+            "assistantMessages": 7,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T10:06:01.180Z",
+            "observed": 2615
+          }
+        ],
+        "strong:writing-last30days:managed": [
+          {
+            "assistantMessages": 21,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T10:07:35.277Z",
+            "observed": 2636
+          }
+        ]
+      }
+    },
+    "final-2": {
+      "attempts": {
+        "weak:writing-html:managed": 1,
+        "weak:coding-complex:managed": 1,
+        "strong:coding-complex:managed": 1,
+        "common:coding-complex:managed": 1
+      },
+      "attemptsDetail": {
+        "weak:writing-html:managed": [
+          {
+            "assistantMessages": 19,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T10:14:31.918Z",
+            "observed": 2655
+          }
+        ],
+        "weak:coding-complex:managed": [
+          {
+            "assistantMessages": 26,
+            "passed": false,
+            "failure": "ACCEPTANCE_UNCOVERED:现有测试 test/calc.mjs、test/multiply.mjs、test/integration.mjs 全部运行并通过",
+            "startedAt": "2026-12-30T10:17:55.375Z",
+            "observed": 2681
+          }
+        ],
+        "strong:coding-complex:managed": [
+          {
+            "assistantMessages": 5,
+            "passed": false,
+            "failure": "AGENT_FATAL:UNAVAILABLE:runtime timeout: wait",
+            "startedAt": "2026-12-30T10:20:19.931Z",
+            "observed": 2686
+          }
+        ],
+        "common:coding-complex:managed": [
+          {
+            "assistantMessages": 18,
+            "passed": false,
+            "failure": "REVIEWER_ERROR:runtime timeout: wait",
+            "startedAt": "2026-12-30T10:28:26.512Z",
+            "observed": 2704
+          }
+        ]
+      }
+    },
+    "final-3": {
+      "attempts": {
+        "weak:coding-complex:managed": 1,
+        "strong:coding-complex:managed": 1,
+        "common:coding-complex:managed": 1
+      },
+      "attemptsDetail": {
+        "weak:coding-complex:managed": [
+          {
+            "assistantMessages": 74,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T12:48:19.805Z",
+            "observed": 2778
+          }
+        ],
+        "strong:coding-complex:managed": [
+          {
+            "assistantMessages": 74,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T12:58:28.310Z",
+            "observed": 2852
+          }
+        ],
+        "common:coding-complex:managed": [
+          {
+            "assistantMessages": 56,
+            "passed": true,
+            "failure": null,
+            "startedAt": "2026-12-30T13:13:20.645Z",
+            "observed": 2908
+          }
+        ]
+      }
+    }
+  },
+  "stoppedByBudget": false,
+  "updatedAt": "2026-12-30T13:17:26.834Z",
+  "note": "clean ledger authorized by user (+250 => hard cap 934); prior ledger archived as budget-ledger-through-684.json; retest phase starts baseline 684"
+}

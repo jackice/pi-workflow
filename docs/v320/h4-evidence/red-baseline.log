@@ -1,0 +1,40 @@
+✔ [v320-red N01/A01] Native 100 requests never create workflow runs or prompt injection (13.844459ms)
+✔ [v320-red N02/A02] Managed research phase keeps native Bash and unknown extension capability (93.308542ms)
+✔ [v320-red N07/A06/A13] natural language file target selects project-file without explicit target (71.543292ms)
+✔ [v320-red N06/A14] document project-file create works without Git or CHECK_MANIFEST_REQUIRED (10.993125ms)
+✔ [v320-red N06/A18] non-Git baseline is representable instead of throwing (3.89025ms)
+✖ [v320-red N07/A16] run freezes epoch and revision identity and new epoch rejects stale evidence (61.650917ms)
+✔ [v320-red N04/A07/A14] writing has six effective risk×target branches with independent review and delivery verification (0.608875ms)
+✔ [v320-red N04/A07] optional ui.icon accepts semantic keys and rejects unknown fields (0.236833ms)
+✔ [v320-red N04/A07] review.inputs accepts prior artifacts and rejects forward references (0.145084ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 335.969166
+
+✖ failing tests:
+
+test at tests/contracts/v320-invariants.test.ts:122:1
+✖ [v320-red N07/A16] run freezes epoch and revision identity and new epoch rejects stale evidence (61.650917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 1
+  
+      at TestContext.<anonymous> (file:///Users/jackice/dev/src/github.com/jackice/pi-workflow/tests/contracts/v320-invariants.test.ts:140:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

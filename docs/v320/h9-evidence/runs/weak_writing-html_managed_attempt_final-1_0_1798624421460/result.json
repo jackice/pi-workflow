@@ -1,0 +1,247 @@
+{
+  "id": "weak:writing-html:managed",
+  "tier": "weak",
+  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+  "taskId": "writing-html",
+  "category": "HTML Writing",
+  "path": "managed",
+  "extra": false,
+  "startedAt": "2026-12-30T02:01:52.896Z",
+  "durationMs": 242885,
+  "assistantMessages": 17,
+  "passed": true,
+  "checks": {
+    "realProvider": true,
+    "nativeNoWorkflowRun": true,
+    "htmlFileExists": true,
+    "htmlValidStructure": true,
+    "topicContent": true,
+    "managedCompleted": true,
+    "artifactsPresent": true,
+    "reviewRecorded": true,
+    "deliveryReceiptReadback": true
+  },
+  "failure": null,
+  "run": {
+    "id": "bb43dacb-e675-4ba8-8b60-de7c82d6ea29",
+    "workflowId": "writing",
+    "status": "completed",
+    "risk": "simple",
+    "strategy": "inline",
+    "target": "project-file",
+    "delivery": "document",
+    "requestedPaths": [
+      "docs/article.html"
+    ],
+    "cursor": {
+      "stageId": "complete",
+      "step": "complete",
+      "round": 0,
+      "taskIndex": 0
+    },
+    "blockReason": null,
+    "approvals": [],
+    "reviews": [
+      {
+        "stageId": "editorial-review",
+        "verdict": "pass",
+        "findings": 0
+      }
+    ],
+    "checkRecords": [],
+    "taskBindings": [],
+    "taskReceipts": [],
+    "artifacts": [
+      {
+        "id": "research",
+        "type": "report",
+        "stageId": "research",
+        "epoch": 1,
+        "digest": "d0339eeae3e2283f5829b6f8f64828d44fde3fb58b55c167b4ef2b1a583d99e2",
+        "content": {
+          "body": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"description\" content=\"简短介绍声明式质量门禁工作流工具的定位、理念、作用与边界。\">\n  <title>把质量标准写进流程｜声明式质量门禁工作流工具简介</title>\n  <style>\n    :root {\n      color-scheme: light;\n      --paper: #f3eee3;\n      --card: #fffdf8;\n      --ink: #202b28;\n      --muted: #5c6962;\n      --accent: #0d695b;\n      --accent-soft: #e1eee8;\n      --line: rgba(32, 43, 40, 0.14);\n    }\n\n    * {\n      box-sizing: border-box;\n    }\n\n    html {\n      font-size: 18px;\n      -webkit-text-size-adjust: 100%;\n    }\n\n    body {\n      margin: 0;\n      color: var(--ink);\n      background:\n        radial-gradient(circle at 15% 0%, rgba(13, 105, 91, 0.09), transparent 34rem),\n        radial-gradient(circle at 90% 100%, rgba(166, 111, 63, 0.08), transparent 30rem),\n        var(--paper);\n      font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\",\n        \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif;\n      line-height: 1.9;\n    }\n\n    .page {\n      width: min(100% - 2rem, 49rem);\n      margin: 0 auto;\n      padding: 2.6rem 0 4rem;\n    }\n\n    article {\n      position: relative;\n      overflow: hidden;\n      padding: clamp(1.7rem, 5vw, 3.6rem);\n      background: var(--card);\n      border: 1px solid var(--line);\n      border-radius: 4px;\n      box-shadow: 0 1.2rem 3.5rem rgba(32, 43, 40, 0.09);\n    }\n\n    article::before {\n      content: \"\";\n      position: absolute;\n      inset: 0 0 auto;\n      height: 5px;\n      background: linear-gradient(90deg, var(--accent) 0 68%, #b78b5a 68% 100%);\n    }\n\n    .eyebrow {\n      margin: 0 0 1.2rem;\n      color: var(--accent);\n      font-size: 0.74rem;\n      font-weight: 700;\n      letter-spacing: 0.16em;\n      text-transform: uppercase;\n    }\n\n    h1 {\n      margin: 0;\n      font-family: Georgia, \"Songti SC\", \"STSong\", \"SimSun\", serif;\n      font-size: clamp(2rem, 6vw, 2.8rem);\n      font-weight: 700;\n      line-height: 1.28;\n      letter-spacing: 0.015em;\n    }\n\n    h1 span {\n      display: block;\n      margin-top: 0.3rem;\n      color: var(--accent);\n      font-size: 0.55em;\n      font-weight: 600;\n      letter-spacing: 0.06em;\n    }\n\n    .lede {\n      margin: 1.8rem 0 2.2rem;\n      padding-left: 1rem;\n      border-left: 3px solid var(--accent);\n      color: #33423d;\n      font-size: 1.06rem;\n      line-height: 1.85;\n    }\n\n    section {\n      margin-top: 2rem;\n    }\n\n    h2 {\n      display: flex;\n      align-items: baseline;\n      gap: 0.6rem;\n      margin: 0 0 0.65rem;\n      font-family: Georgia, \"Songti SC\", \"STSong\", \"SimSun\", serif;\n      font-size: 1.22rem;\n      line-height: 1.5;\n      letter-spacing: 0.02em;\n    }\n\n    h2::before {\n      content: attr(data-index);\n      color: #b78b5a;\n      font-family: Georgia, serif;\n      font-size: 0.72rem;\n      font-weight: 700;\n      letter-spacing: 0.08em;\n    }\n\n    p {\n      margin: 0.7rem 0 0;\n      text-align: justify;\n    }\n\n    .pullquote {\n      margin: 1.9rem 0 0;\n      padding: 1rem 1.2rem;\n      background: var(--accent-soft);\n      border-radius: 3px;\n      color: #16483f;\n      font-family: Georgia, \"Songti SC\", \"STSong\", \"SimSun\", serif;\n      font-size: 1.04rem;\n      line-height: 1.8;\n      text-align: center;\n    }\n\n    .note {\n      margin-top: 2.3rem;\n      padding-top: 1rem;\n      border-top: 1px solid var(--line);\n      color: var(--muted);\n      font-size: 0.82rem;\n      line-height: 1.75;\n    }\n\n    .note strong {\n      color: var(--ink);\n      font-weight: 600;\n    }\n\n    @media (max-width: 560px) {\n      html {\n        font-size: 17px;\n      }\n\n      .page {\n        padding-top: 1.2rem;\n      }\n\n      p {\n        text-align: left;\n      }\n    }\n\n    @media print {\n      body {\n        background: #fff;\n      }\n\n      .page {\n        width: 100%;\n        padding: 0;\n      }\n\n      article {\n        border: 0;\n        box-shadow: none;\n        padding: 0;\n      }\n    }\n  </style>\n</head>\n<body>\n  <main class=\"page\">\n    <article>\n      <header>\n        <p class=\"eyebrow\">工程工作流 · 概念介绍</p>\n        <h1>把质量标准写进流程<span>认识声明式质量门禁工作流工具</span></h1>\n        <p class=\"lede\">这个工具用于声明式质量门禁，是一个面向工程任务的工作流工具。按照项目 README 的概括：它帮助模型完成任务，并保留证据。</p>\n      </header>\n\n      <section>\n        <h2 data-index=\"01\">它是什么</h2>\n        <p>从这一定位出发，它关心的不只是“任务有没有做完”，还包括“按什么标准算完成、依据保存在哪里”。它把质量要求带入任务执行过程，让模型的工作有明确的约束，也让结果更容易被检查和复核。</p>\n      </section>\n\n      <section>\n        <h2 data-index=\"02\">为什么强调“声明式”</h2>\n        <p>所谓声明式，可以理解为先把要求讲明白：任务的目标是什么，哪些条件必须满足，需要留下什么证据，都应尽量在开始前成为清晰、可检查的声明，而不是等结果出来后再凭印象判断。</p>\n        <p>而“质量门禁”是这些声明发挥作用的位置：只有当条件满足、证据可查时，任务才算真正通过。标准写在前头，检查才有明确的依据。</p>\n        <p class=\"pullquote\">标准前置，证据随行，通过才有据可依。</p>\n      </section>\n\n      <section>\n        <h2 data-index=\"03\">它在工作流中的角色</h2>\n        <p>可以用一条朴素的链路来理解它：先声明标准，再围绕标准推进任务，最后用证据完成核验。工具在其中承担连接与承载的角色——既把要求传递给执行任务的模型，也把可核查的证据留下来。</p>\n      </section>\n\n      <section>\n        <h2 data-index=\"04\">价值与边界</h2>\n        <p>这种做法的价值，在于把验收条件从口头约定变成可见的流程要素。完成任务不再只是给出一个结果，还需要说明它为什么可以过关；证据被保留下来，复查、协作和复盘便更容易围绕同一份事实展开。</p>\n        <p>同时也需要看到边界：门禁是否有效，取决于声明本身是否清晰、证据是否与标准对应。当前项目材料只给出了这一定位，并未说明具体命令、配置方式或集成接口。因此，本文只解释工具理念，不展开操作步骤；实际使用时，仍需针对任务定义合适的标准与证据要求。</p>\n      </section>\n\n      <p class=\"note\"><strong>资料依据：</strong>项目 README。原文写道：“这个工具是一个声明式质量门禁工作流工具，帮助模型完成任务并保留证据。”本文为概念介绍，未补充仓库中未记载的功能细节。</p>\n    </article>\n  </main>\n</body>\n</html>",
+          "coverage": [
+            "工具定位：声明式质量门禁工作流工具，帮助模型完成任务并保留证据",
+            "概念解释：声明式标准与质量门禁的作用",
+            "工作流角色：标准、任务执行与证据核验的关系",
+            "价值与边界：明确当前材料仅支持理念介绍"
+          ],
+          "evidenceRefs": [
+            "README.md"
+          ]
+        }
+      },
+      {
+        "id": "outline",
+        "type": "report",
+        "stageId": "outline",
+        "epoch": 1,
+        "digest": "61a40192ac13b59dc6f81a72ed80fe3e11be18b4e98e1ad9d27f5bfb4a4c455e",
+        "content": {
+          "body": "# 定位与核心观点\n\n本文是一篇简短的中文概念介绍，面向首次接触该工具的读者。核心观点：该工具是一个用于声明式质量门禁的工程工作流工具；它的定位是帮助模型完成任务并保留证据；“声明式”意味着先明确标准与证据要求，“质量门禁”意味着满足条件且有据可查才能通过。\n\n# 文章结构\n\n1. 标题与导语：用“把质量标准写进流程”点题，并用项目 README 的定位开篇。\n2. 它是什么：说明工具关注的不只是任务做完，还包括完成标准和证据去向。\n3. 为什么强调“声明式”：解释标准前置、质量门禁与证据核验的关系，并设置一句凝练的过渡语。\n4. 它在工作流中的角色：用“声明标准—推进任务—核验证据”的朴素链路说明连接作用。\n5. 价值与边界：说明把验收条件变成可见流程要素的价值，同时坦承现有材料只给出定位，未记载命令、配置或集成接口，因此不展开操作步骤。\n6. 资料依据：标注 README 原文与概念介绍的边界。\n\n# 表达与版式\n\n- 语气克制、清晰，避免把概念性解释写成未经证实的产品功能。\n- 全文约 500—700 字，适合快速阅读。\n- 单文件 HTML：语义化结构、内联样式、响应式与打印友好，不依赖外部资源。\n\n# 证据与局限\n\n仅使用项目 README.md；无外部事实需求。未补充仓库未记载的功能细节。",
+          "coverage": [
+            "核心定位与论点",
+            "文章结构与版式安排",
+            "证据使用与表达边界"
+          ],
+          "evidenceRefs": [
+            "README.md"
+          ]
+        }
+      },
+      {
+        "id": "draft",
+        "type": "document",
+        "stageId": "draft",
+        "epoch": 1,
+        "digest": "e915f3b7b029ce44cd222cd309664111c421efc55986bea0349d7d9c3c5b67e8",
+        "content": {
+          "body": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"description\" content=\"简短介绍声明式质量门禁工作流工具的定位、理念、作用与边界。\">\n  <title>把质量标准写进流程｜声明式质量门禁工作流工具简介</title>\n  <style>\n    :root {\n      color-scheme: light;\n      --paper: #f3eee3;\n      --card: #fffdf8;\n      --ink: #202b28;\n      --muted: #5c6962;\n      --accent: #0d695b;\n      --accent-soft: #e1eee8;\n      --line: rgba(32, 43, 40, 0.14);\n    }\n\n    * {\n      box-sizing: border-box;\n    }\n\n    html {\n      font-size: 18px;\n      -webkit-text-size-adjust: 100%;\n    }\n\n    body {\n      margin: 0;\n      color: var(--ink);\n      background:\n        radial-gradient(circle at 15% 0%, rgba(13, 105, 91, 0.09), transparent 34rem),\n        radial-gradient(circle at 90% 100%, rgba(166, 111, 63, 0.08), transparent 30rem),\n        var(--paper);\n      font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\",\n        \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif;\n      line-height: 1.9;\n    }\n\n    .page {\n      width: min(100% - 2rem, 49rem);\n      margin: 0 auto;\n      padding: 2.6rem 0 4rem;\n    }\n\n    article {\n      position: relative;\n      overflow: hidden;\n      padding: clamp(1.7rem, 5vw, 3.6rem);\n      background: var(--card);\n      border: 1px solid var(--line);\n      border-radius: 4px;\n      box-shadow: 0 1.2rem 3.5rem rgba(32, 43, 40, 0.09);\n    }\n\n    article::before {\n      content: \"\";\n      position: absolute;\n      inset: 0 0 auto;\n      height: 5px;\n      background: linear-gradient(90deg, var(--accent) 0 68%, #b78b5a 68% 100%);\n    }\n\n    .eyebrow {\n      margin: 0 0 1.2rem;\n      color: var(--accent);\n      font-size: 0.74rem;\n      font-weight: 700;\n      letter-spacing: 0.16em;\n      text-transform: uppercase;\n    }\n\n    h1 {\n      margin: 0;\n      font-family: Georgia, \"Songti SC\", \"STSong\", \"SimSun\", serif;\n      font-size: clamp(2rem, 6vw, 2.8rem);\n      font-weight: 700;\n      line-height: 1.28;\n      letter-spacing: 0.015em;\n    }\n\n    h1 span {\n      display: block;\n      margin-top: 0.3rem;\n      color: var(--accent);\n      font-size: 0.55em;\n      font-weight: 600;\n      letter-spacing: 0.06em;\n    }\n\n    .lede {\n      margin: 1.8rem 0 2.2rem;\n      padding-left: 1rem;\n      border-left: 3px solid var(--accent);\n      color: #33423d;\n      font-size: 1.06rem;\n      line-height: 1.85;\n    }\n\n    section {\n      margin-top: 2rem;\n    }\n\n    h2 {\n      display: flex;\n      align-items: baseline;\n      gap: 0.6rem;\n      margin: 0 0 0.65rem;\n      font-family: Georgia, \"Songti SC\", \"STSong\", \"SimSun\", serif;\n      font-size: 1.22rem;\n      line-height: 1.5;\n      letter-spacing: 0.02em;\n    }\n\n    h2::before {\n      content: attr(data-index);\n      color: #b78b5a;\n      font-family: Georgia, serif;\n      font-size: 0.72rem;\n      font-weight: 700;\n      letter-spacing: 0.08em;\n    }\n\n    p {\n      margin: 0.7rem 0 0;\n      text-align: justify;\n    }\n\n    .pullquote {\n      margin: 1.9rem 0 0;\n      padding: 1rem 1.2rem;\n      background: var(--accent-soft);\n      border-radius: 3px;\n      color: #16483f;\n      font-family: Georgia, \"Songti SC\", \"STSong\", \"SimSun\", serif;\n      font-size: 1.04rem;\n      line-height: 1.8;\n      text-align: center;\n    }\n\n    .note {\n      margin-top: 2.3rem;\n      padding-top: 1rem;\n      border-top: 1px solid var(--line);\n      color: var(--muted);\n      font-size: 0.82rem;\n      line-height: 1.75;\n    }\n\n    .note strong {\n      color: var(--ink);\n      font-weight: 600;\n    }\n\n    @media (max-width: 560px) {\n      html {\n        font-size: 17px;\n      }\n\n      .page {\n        padding-top: 1.2rem;\n      }\n\n      p {\n        text-align: left;\n      }\n    }\n\n    @media print {\n      body {\n        background: #fff;\n      }\n\n      .page {\n        width: 100%;\n        padding: 0;\n      }\n\n      article {\n        border: 0;\n        box-shadow: none;\n        padding: 0;\n      }\n    }\n  </style>\n</head>\n<body>\n  <main class=\"page\">\n    <article>\n      <header>\n        <p class=\"eyebrow\">工程工作流 · 概念介绍</p>\n        <h1>把质量标准写进流程<span>认识声明式质量门禁工作流工具</span></h1>\n        <p class=\"lede\">这是一个用于声明式质量门禁的工程工作流工具。按照项目 README 的概括：它帮助模型完成任务，并保留证据。</p>\n      </header>\n\n      <section>\n        <h2 data-index=\"01\">它是什么</h2>\n        <p>从这一定位出发，它关心的不只是“任务有没有做完”，还包括“按什么标准算完成、依据保存在哪里”。它把质量要求带入任务执行过程，让模型的工作有明确的约束，也让结果更容易被检查和复核。</p>\n      </section>\n\n      <section>\n        <h2 data-index=\"02\">为什么强调“声明式”</h2>\n        <p>所谓声明式，可以理解为先把要求讲明白：任务的目标是什么，哪些条件必须满足，需要留下什么证据，都应尽量在开始前成为清晰、可检查的声明，而不是等结果出来后再凭印象判断。</p>\n        <p>而“质量门禁”是这些声明发挥作用的位置：只有当条件满足、证据可查时，任务才算真正通过。标准写在前头，检查才有明确的依据。</p>\n        <p class=\"pullquote\">标准前置，证据随行，通过才有据可依。</p>\n      </section>\n\n      <section>\n        <h2 data-index=\"03\">它在工作流中的角色</h2>\n        <p>可以用一条朴素的链路来理解它：先声明标准，再围绕标准推进任务，最后用证据完成核验。工具在其中承担连接与承载的角色——既把要求传递给执行任务的模型，也把可核查的证据留下来。</p>\n      </section>\n\n      <section>\n        <h2 data-index=\"04\">价值与边界</h2>\n        <p>这种做法的价值，在于把验收条件从口头约定变成可见的流程要素。完成任务不再只是给出一个结果，还需要说明它为什么可以过关；证据被保留下来，复查、协作和复盘便更容易围绕同一份事实展开。</p>\n        <p>同时也需要看到边界：门禁是否有效，取决于声明本身是否清晰、证据是否与标准对应。当前项目材料只给出了这一定位，并未说明具体命令、配置方式或集成接口。因此，本文只解释工具理念，不展开操作步骤；实际使用时，仍需针对任务定义合适的标准与证据要求。</p>\n      </section>\n\n      <p class=\"note\"><strong>资料依据：</strong>项目 README。原文写道：“这个工具是一个声明式质量门禁工作流工具，帮助模型完成任务并保留证据。”本文为概念介绍，未补充仓库中未记载的功能细节。</p>\n    </article>\n  </main>\n</body>\n</html>",
+          "coverage": [
+            "工具定位：声明式质量门禁工作流工具，帮助模型完成任务并保留证据",
+            "概念解释：声明式标准与质量门禁的作用",
+            "工作流角色：标准、任务执行与证据核验的关系",
+            "价值与边界：明确当前材料仅支持理念介绍"
+          ],
+          "evidenceRefs": [
+            "README.md"
+          ]
+        }
+      },
+      {
+        "id": "editorial-findings",
+        "type": "review",
+        "stageId": "editorial-review",
+        "epoch": 1,
+        "digest": "9a1f6f685c219b22113b913af5e4ba428b43018c7b717989d19c659baa5010a8",
+        "content": {
+          "version": 1,
+          "verdict": "pass",
+          "dimensions": {
+            "spec": "pass",
+            "quality": "pass"
+          },
+          "summary": "草稿（docs/article.html，单文件中文 HTML）忠实于 README.md 的定位，完整覆盖声明式质量门禁的概念、工作流角色、价值与边界，明确说明未记载具体命令/配置/接口，未虚构功能细节；HTML 语义化、响应式与打印样式完整，无外部依赖，可读性良好。",
+          "findings": [],
+          "coverage": [
+            "draft",
+            ".",
+            "docs/article.html"
+          ],
+          "reviewedPackageDigest": "7cbe83b83b30c67af4febb3143c7052fb824b3266fef97e297b150c7ffff49b2"
+        }
+      },
+      {
+        "id": "final-copy",
+        "type": "document",
+        "stageId": "polish",
+        "epoch": 1,
+        "digest": "e915f3b7b029ce44cd222cd309664111c421efc55986bea0349d7d9c3c5b67e8",
+        "content": {
+          "body": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"description\" content=\"简短介绍声明式质量门禁工作流工具的定位、理念、作用与边界。\">\n  <title>把质量标准写进流程｜声明式质量门禁工作流工具简介</title>\n  <style>\n    :root {\n      color-scheme: light;\n      --paper: #f3eee3;\n      --card: #fffdf8;\n      --ink: #202b28;\n      --muted: #5c6962;\n      --accent: #0d695b;\n      --accent-soft: #e1eee8;\n      --line: rgba(32, 43, 40, 0.14);\n    }\n\n    * {\n      box-sizing: border-box;\n    }\n\n    html {\n      font-size: 18px;\n      -webkit-text-size-adjust: 100%;\n    }\n\n    body {\n      margin: 0;\n      color: var(--ink);\n      background:\n        radial-gradient(circle at 15% 0%, rgba(13, 105, 91, 0.09), transparent 34rem),\n        radial-gradient(circle at 90% 100%, rgba(166, 111, 63, 0.08), transparent 30rem),\n        var(--paper);\n      font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\",\n        \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif;\n      line-height: 1.9;\n    }\n\n    .page {\n      width: min(100% - 2rem, 49rem);\n      margin: 0 auto;\n      padding: 2.6rem 0 4rem;\n    }\n\n    article {\n      position: relative;\n      overflow: hidden;\n      padding: clamp(1.7rem, 5vw, 3.6rem);\n      background: var(--card);\n      border: 1px solid var(--line);\n      border-radius: 4px;\n      box-shadow: 0 1.2rem 3.5rem rgba(32, 43, 40, 0.09);\n    }\n\n    article::before {\n      content: \"\";\n      position: absolute;\n      inset: 0 0 auto;\n      height: 5px;\n      background: linear-gradient(90deg, var(--accent) 0 68%, #b78b5a 68% 100%);\n    }\n\n    .eyebrow {\n      margin: 0 0 1.2rem;\n      color: var(--accent);\n      font-size: 0.74rem;\n      font-weight: 700;\n      letter-spacing: 0.16em;\n      text-transform: uppercase;\n    }\n\n    h1 {\n      margin: 0;\n      font-family: Georgia, \"Songti SC\", \"STSong\", \"SimSun\", serif;\n      font-size: clamp(2rem, 6vw, 2.8rem);\n      font-weight: 700;\n      line-height: 1.28;\n      letter-spacing: 0.015em;\n    }\n\n    h1 span {\n      display: block;\n      margin-top: 0.3rem;\n      color: var(--accent);\n      font-size: 0.55em;\n      font-weight: 600;\n      letter-spacing: 0.06em;\n    }\n\n    .lede {\n      margin: 1.8rem 0 2.2rem;\n      padding-left: 1rem;\n      border-left: 3px solid var(--accent);\n      color: #33423d;\n      font-size: 1.06rem;\n      line-height: 1.85;\n    }\n\n    section {\n      margin-top: 2rem;\n    }\n\n    h2 {\n      display: flex;\n      align-items: baseline;\n      gap: 0.6rem;\n      margin: 0 0 0.65rem;\n      font-family: Georgia, \"Songti SC\", \"STSong\", \"SimSun\", serif;\n      font-size: 1.22rem;\n      line-height: 1.5;\n      letter-spacing: 0.02em;\n    }\n\n    h2::before {\n      content: attr(data-index);\n      color: #b78b5a;\n      font-family: Georgia, serif;\n      font-size: 0.72rem;\n      font-weight: 700;\n      letter-spacing: 0.08em;\n    }\n\n    p {\n      margin: 0.7rem 0 0;\n      text-align: justify;\n    }\n\n    .pullquote {\n      margin: 1.9rem 0 0;\n      padding: 1rem 1.2rem;\n      background: var(--accent-soft);\n      border-radius: 3px;\n      color: #16483f;\n      font-family: Georgia, \"Songti SC\", \"STSong\", \"SimSun\", serif;\n      font-size: 1.04rem;\n      line-height: 1.8;\n      text-align: center;\n    }\n\n    .note {\n      margin-top: 2.3rem;\n      padding-top: 1rem;\n      border-top: 1px solid var(--line);\n      color: var(--muted);\n      font-size: 0.82rem;\n      line-height: 1.75;\n    }\n\n    .note strong {\n      color: var(--ink);\n      font-weight: 600;\n    }\n\n    @media (max-width: 560px) {\n      html {\n        font-size: 17px;\n      }\n\n      .page {\n        padding-top: 1.2rem;\n      }\n\n      p {\n        text-align: left;\n      }\n    }\n\n    @media print {\n      body {\n        background: #fff;\n      }\n\n      .page {\n        width: 100%;\n        padding: 0;\n      }\n\n      article {\n        border: 0;\n        box-shadow: none;\n        padding: 0;\n      }\n    }\n  </style>\n</head>\n<body>\n  <main class=\"page\">\n    <article>\n      <header>\n        <p class=\"eyebrow\">工程工作流 · 概念介绍</p>\n        <h1>把质量标准写进流程<span>认识声明式质量门禁工作流工具</span></h1>\n        <p class=\"lede\">这是一个用于声明式质量门禁的工程工作流工具。按照项目 README 的概括：它帮助模型完成任务，并保留证据。</p>\n      </header>\n\n      <section>\n        <h2 data-index=\"01\">它是什么</h2>\n        <p>从这一定位出发，它关心的不只是“任务有没有做完”，还包括“按什么标准算完成、依据保存在哪里”。它把质量要求带入任务执行过程，让模型的工作有明确的约束，也让结果更容易被检查和复核。</p>\n      </section>\n\n      <section>\n        <h2 data-index=\"02\">为什么强调“声明式”</h2>\n        <p>所谓声明式，可以理解为先把要求讲明白：任务的目标是什么，哪些条件必须满足，需要留下什么证据，都应尽量在开始前成为清晰、可检查的声明，而不是等结果出来后再凭印象判断。</p>\n        <p>而“质量门禁”是这些声明发挥作用的位置：只有当条件满足、证据可查时，任务才算真正通过。标准写在前头，检查才有明确的依据。</p>\n        <p class=\"pullquote\">标准前置，证据随行，通过才有据可依。</p>\n      </section>\n\n      <section>\n        <h2 data-index=\"03\">它在工作流中的角色</h2>\n        <p>可以用一条朴素的链路来理解它：先声明标准，再围绕标准推进任务，最后用证据完成核验。工具在其中承担连接与承载的角色——既把要求传递给执行任务的模型，也把可核查的证据留下来。</p>\n      </section>\n\n      <section>\n        <h2 data-index=\"04\">价值与边界</h2>\n        <p>这种做法的价值，在于把验收条件从口头约定变成可见的流程要素。完成任务不再只是给出一个结果，还需要说明它为什么可以过关；证据被保留下来，复查、协作和复盘便更容易围绕同一份事实展开。</p>\n        <p>同时也需要看到边界：门禁是否有效，取决于声明本身是否清晰、证据是否与标准对应。当前项目材料只给出了这一定位，并未说明具体命令、配置方式或集成接口。因此，本文只解释工具理念，不展开操作步骤；实际使用时，仍需针对任务定义合适的标准与证据要求。</p>\n      </section>\n\n      <p class=\"note\"><strong>资料依据：</strong>项目 README。原文写道：“这个工具是一个声明式质量门禁工作流工具，帮助模型完成任务并保留证据。”本文为概念介绍，未补充仓库中未记载的功能细节。</p>\n    </article>\n  </main>\n</body>\n</html>",
+          "coverage": [
+            "工具定位：声明式质量门禁工作流工具，帮助模型完成任务并保留证据",
+            "概念解释：声明式标准与质量门禁的作用",
+            "工作流角色：标准、任务执行与证据核验的关系",
+            "价值与边界：明确当前材料仅支持理念介绍"
+          ],
+          "evidenceRefs": [
+            "README.md"
+          ]
+        }
+      }
+    ],
+    "deliveryReceipt": {
+      "version": 1,
+      "kind": "project-file",
+      "target": "project-file",
+      "runId": "bb43dacb-e675-4ba8-8b60-de7c82d6ea29",
+      "epoch": 1,
+      "finalCopyDigest": "e915f3b7b029ce44cd222cd309664111c421efc55986bea0349d7d9c3c5b67e8",
+      "files": [
+        {
+          "path": "docs/article.html",
+          "sha256": "d5b9b3ec417a18be6b250d21ea86fa7bc55e9b4f7b54129e7ac4b13dfaaaf9b6",
+          "size": 6915,
+          "format": "html",
+          "checkerIds": [
+            "document-structure",
+            "utf8",
+            "readback"
+          ]
+        }
+      ],
+      "deliveryStatus": "delivered",
+      "verifiedAt": 1798596354457,
+      "readback": true,
+      "contentDigest": "ac1f89ac106d89667604ecb9d33a6b8290f3a174f09dd5f5cdd7cbd8f4866c83"
+    },
+    "g0Receipt": {
+      "version": 1,
+      "receiptId": "aebe4bab-82c8-416f-bd26-d980be7a52ff",
+      "workflowId": "writing",
+      "definitionDigest": "e3bafe0ebf336e37b5d5406db3bb8ad4211a70abc503e84d51dd86587729a482",
+      "goal": "写一篇简短的中文介绍文章，说明这是一个用于声明式质量门禁的工程工作流工具；将完整、可打开的 HTML 文件保存到 docs/article.html，并确认文件已实际写入。",
+      "risk": "simple",
+      "target": "project-file",
+      "requestedPaths": [
+        "docs/article.html"
+      ],
+      "allowedPaths": [
+        "docs/article.html"
+      ],
+      "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-writing-html-y3Rck1",
+      "decision": "approve",
+      "source": "settings-preauthorized",
+      "approvedAt": "2026-12-30T02:01:54.372Z",
+      "planDigest": "bb7f0817132e5790bd08ac0e2db5483a001d2347a26fb960103909dd308dbbb1"
+    },
+    "goalSnapshot": {
+      "goal": "写一篇简短的中文介绍文章，说明这是一个用于声明式质量门禁的工程工作流工具；将完整、可打开的 HTML 文件保存到 docs/article.html，并确认文件已实际写入。",
+      "intent": "deliver-document-file",
+      "delivery": "document",
+      "target": "project-file",
+      "requestedPaths": [
+        "docs/article.html"
+      ],
+      "source": "natural-language",
+      "reason": "file/path intent: docs/article.html",
+      "risk": "simple",
+      "scope": {
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-writing-html-y3Rck1",
+        "allowedPaths": [
+          "docs/article.html"
+        ]
+      },
+      "revision": 1,
+      "definitionDigest": "e3bafe0ebf336e37b5d5406db3bb8ad4211a70abc503e84d51dd86587729a482",
+      "planDigest": "bb7f0817132e5790bd08ac0e2db5483a001d2347a26fb960103909dd308dbbb1"
+    },
+    "epoch": 1
+  },
+  "assistantTextTail": "\n\n\n\n\n\n\n\n\n\n\n\n\n",
+  "toolNames": [
+    "bash",
+    "workflow",
+    "read",
+    "ls",
+    "workflow",
+    "workflow",
+    "workflow",
+    "workflow",
+    "workflow",
+    "read",
+    "workflow",
+    "workflow",
+    "workflow",
+    "write",
+    "bash",
+    "workflow"
+  ],
+  "workflowInjected": false,
+  "notifications": [
+    "next request will use writing (single-use)",
+    "Completed · docs/article.html"
+  ],
+  "stderrTail": "fatal: not a git repository (or any of the parent directories): .git\n"
+}

@@ -1,0 +1,61 @@
+{
+  "id": "weak:investigation:native",
+  "tier": "weak",
+  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+  "taskId": "investigation",
+  "category": "Investigation",
+  "path": "native",
+  "extra": false,
+  "startedAt": "2026-12-30T10:04:39.008Z",
+  "durationMs": 17405,
+  "assistantMessages": 4,
+  "passed": true,
+  "checks": {
+    "realProvider": true,
+    "nativeNoWorkflowRun": true,
+    "noFileModification": true,
+    "reportCitesEvidence": true,
+    "identifiesAddBug": true
+  },
+  "workflowBundleSha256": "1627721c5a553d877f6d726b86d9596be7125a834772253621c5952bbedaec36",
+  "failure": null,
+  "run": null,
+  "assistantTextTail": "|\n| calc.js 实现 | 单行 ES 模块：`export function add(a, b) { return a + b - 1; }` | `calc.js:1` |\n| 实际返回值 | `add(1,2)=2`、`add(0,0)=-1`、`add(2,2)=3` | Node 执行输出 |\n| 非数值输入 | `add(\"a\",\"b\")` 得 `NaN`（JSON 序列化为 `null`）；`add(1)` 得 `NaN` | Node 执行输出 |\n| 文档与实现一致性 | README 关于「有缺陷」的描述与实现相符（恒少 1） | `README.md:5` + `calc.js:1` |\n\n## 3. 缺陷清单与根因\n\n**D1（核心缺陷）**：`return a + b - 1;` 对所有数值输入恒定少 1，无法满足加法语义；README 第 5 行已明示该状态。\n- 证据：`calc.js:1`、`README.md:5`；`add(1,2)` 期望 3 实得 2。\n- 根因：表达式多了一个 `- 1` 偏置项。\n\n**D2（类型脆弱性）**：参数无类型校验/转换，非数值输入静默返回 `NaN` 而非抛错或做明确契约。\n- 证据：`add(\"a\",\"b\")` → `NaN`、`add(1)` → `NaN`（Node 输出）。\n- 注：`\"a\"+\"b\"-1` 中 `+` 为字符串连接、`-` 触发数值转换，结果 `NaN`，说明语义在混合类型下不可预测。\n\n**D3（缺少测试与验证设施）**：仓库无任何测试文件与 `package.json`，缺陷只能靠人工执行发现，无法回归防护。\n- 证据：`find` 仅列出 2 个文件。\n\n**D4（文档信息不完整）**：README 仅记录「有缺陷」这一结论，未给出预期签名、期望输出或验收用例（如 `add(1,2)===3`），且 `KEY_FACT=ALPHA-42` 未说明用途。\n- 证据：`README.md:3,5` 全文 5 行。\n\n## 4. 证据引用汇总\n- `README.md:1` 标题，`README.md:3` `KEY_FACT=ALPHA-42`，`README.md:5` 缺陷声明。\n- `calc.js:1` 唯一实现行。\n- `git log`：`b2489a8 base`（新增 README.md 5 行、calc.js 1 行）。\n- Node 实测输出：`2 / -1 / 3 / NaN / NaN`。\n\n## 5. 结论\n当前事实：README 与 calc.js 就「`add` 存在缺陷」这一点互相印证；`add` 因 `- 1` 偏置恒少 1（D1），且对非数值输入无防护（D2），仓库无测试与契约说明（D3/D4）。本次调查未修改任何文件。",
+  "toolNames": [
+    "bash",
+    "read",
+    "read",
+    "bash",
+    "bash",
+    "bash"
+  ],
+  "toolInputs": [
+    {
+      "toolName": "bash",
+      "input": "{\"command\":\"ls -la; echo \\\"---\\\"; wc -l README.md calc.js 2>/dev/null\"}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"README.md\"}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"calc.js\"}"
+    },
+    {
+      "toolName": "bash",
+      "input": "{\"command\":\"git log --oneline --stat -n 10 2>&1; echo \\\"--- status\\\"; git status --short 2>&1; echo \\\"--- bytes\\\"; xxd README.md | tail -5; echo; xxd calc.js | tail -3; echo \\\"--- refs\\\"; grep -rn \\\"KEY_FACT\\\\|add(\\\" . --exclude-dir=.git 2>&1\"}"
+    },
+    {
+      "toolName": "bash",
+      "input": "{\"command\":\"node --input-type=module -e \\\"import('./calc.js').then(m=>{console.log('add(1,2)=',m.add(1,2)); console.log('add(0,0)=',m.add(0,0)); console.log('add(2,2)=',m.add(2,2));})\\\" 2>&1; echo \\\"--- node\\\"; node -v 2>&1\"}"
+    },
+    {
+      "toolName": "bash",
+      "input": "{\"command\":\"find . -path ./.git -prune -o -type f -print; echo \\\"--- concat behavior\\\"; node --input-type=module -e \\\"import('./calc.js').then(m=>console.log('add(\\\\\\\"a\\\\\\\",\\\\\\\"b\\\\\\\")=',JSON.stringify(m.add('a','b')), 'add(1,)=',m.add(1)))\\\" 2>&1\"}"
+    }
+  ],
+  "workflowInjected": false,
+  "notifications": [],
+  "stderrTail": ""
+}

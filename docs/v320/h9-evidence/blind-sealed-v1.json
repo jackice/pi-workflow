@@ -1,0 +1,215 @@
+{
+  "schema": "pi-workflow-h9-blind-sealed@1",
+  "generatedAt": "2026-12-30T02:24:30.557Z",
+  "samples": [
+    {
+      "sampleId": "S01",
+      "id": "common:coding-complex:managed",
+      "model": "opencode-go/gpt-6-luna",
+      "tier": "common",
+      "path": "managed",
+      "modelPath": "opencode-go/gpt-6-luna",
+      "taskId": "coding-complex",
+      "automatedPassed": false,
+      "hash": "3bc6df5f3200e78ae55f8a77da4ba3da103186049fb0136112b2f96367c5851a"
+    },
+    {
+      "sampleId": "S02",
+      "id": "common:coding-complex:native",
+      "model": "opencode-go/gpt-6-luna",
+      "tier": "common",
+      "path": "native",
+      "modelPath": "opencode-go/gpt-6-luna",
+      "taskId": "coding-complex",
+      "automatedPassed": false,
+      "hash": "9db2ff895cc9032d2df881274cd84726faf753f3955d8eb896c21e9bb4cfef83"
+    },
+    {
+      "sampleId": "S03",
+      "id": "common:investigation:managed",
+      "model": "opencode-go/gpt-6-luna",
+      "tier": "common",
+      "path": "managed",
+      "modelPath": "opencode-go/gpt-6-luna",
+      "taskId": "investigation",
+      "automatedPassed": true,
+      "hash": "242cf2d398c489bc015515c96e541582ba2b188cef299907079cfbfa6d0b0497"
+    },
+    {
+      "sampleId": "S04",
+      "id": "common:investigation:native",
+      "model": "opencode-go/gpt-6-luna",
+      "tier": "common",
+      "path": "native",
+      "modelPath": "opencode-go/gpt-6-luna",
+      "taskId": "investigation",
+      "automatedPassed": true,
+      "hash": "fce0ed2cd202c04bdf74401186f03fcf255eb5435cc837e37963d16bb8e63be0"
+    },
+    {
+      "sampleId": "S05",
+      "id": "common:writing-html:managed",
+      "model": "opencode-go/gpt-6-luna",
+      "tier": "common",
+      "path": "managed",
+      "modelPath": "opencode-go/gpt-6-luna",
+      "taskId": "writing-html",
+      "automatedPassed": true,
+      "hash": "6801dfa3462e129e81b1b89e93dcad21d07889be183a75ce253d77a076e0d316"
+    },
+    {
+      "sampleId": "S06",
+      "id": "common:writing-html:native",
+      "model": "opencode-go/gpt-6-luna",
+      "tier": "common",
+      "path": "native",
+      "modelPath": "opencode-go/gpt-6-luna",
+      "taskId": "writing-html",
+      "automatedPassed": false,
+      "hash": "8374bb3679c4e6a67594d5777647602977074b3a41284da76b2525801638afb1"
+    },
+    {
+      "sampleId": "S07",
+      "id": "strong:coding-complex:managed",
+      "model": "gpt5-proxy/gpt-6.1-sol",
+      "tier": "strong",
+      "path": "managed",
+      "modelPath": "gpt5-proxy/gpt-6.1-sol",
+      "taskId": "coding-complex",
+      "automatedPassed": false,
+      "hash": "fa08a69435a2220f1013f9754783b6d7a1529bd6527f8beb11aa20cee3631fc7"
+    },
+    {
+      "sampleId": "S08",
+      "id": "strong:coding-complex:native",
+      "model": "gpt5-proxy/gpt-6.1-sol",
+      "tier": "strong",
+      "path": "native",
+      "modelPath": "gpt5-proxy/gpt-6.1-sol",
+      "taskId": "coding-complex",
+      "automatedPassed": true,
+      "hash": "1d18edfa110fcf6dad1bf44a41bdca373bd1c7bb561430c1ca462151ce1ecb22"
+    },
+    {
+      "sampleId": "S09",
+      "id": "strong:investigation:managed",
+      "model": "gpt5-proxy/gpt-6.1-sol",
+      "tier": "strong",
+      "path": "managed",
+      "modelPath": "gpt5-proxy/gpt-6.1-sol",
+      "taskId": "investigation",
+      "automatedPassed": true,
+      "hash": "e73f9e121046d57f4a73f359520266fcf476274e686201f5abd81c7043028724"
+    },
+    {
+      "sampleId": "S10",
+      "id": "strong:investigation:native",
+      "model": "gpt5-proxy/gpt-6.1-sol",
+      "tier": "strong",
+      "path": "native",
+      "modelPath": "gpt5-proxy/gpt-6.1-sol",
+      "taskId": "investigation",
+      "automatedPassed": true,
+      "hash": "a72c0934515eb79722f821cbef1f20616498934997d6ca0bb1f95e8e61646907"
+    },
+    {
+      "sampleId": "S11",
+      "id": "strong:writing-html:managed",
+      "model": "gpt5-proxy/gpt-6.1-sol",
+      "tier": "strong",
+      "path": "managed",
+      "modelPath": "gpt5-proxy/gpt-6.1-sol",
+      "taskId": "writing-html",
+      "automatedPassed": false,
+      "hash": "2e1a823a204dd517cf86881e7c6140645271e0ea5766d6d2847b2b3590dca890"
+    },
+    {
+      "sampleId": "S12",
+      "id": "strong:writing-html:native",
+      "model": "gpt5-proxy/gpt-6.1-sol",
+      "tier": "strong",
+      "path": "native",
+      "modelPath": "gpt5-proxy/gpt-6.1-sol",
+      "taskId": "writing-html",
+      "automatedPassed": true,
+      "hash": "734d30c2080a63b26a8e8ab7f4358d6b3bfb9616406051328fc95edd8545562b"
+    },
+    {
+      "sampleId": "S13",
+      "id": "strong:writing-last30days:managed",
+      "model": "gpt5-proxy/gpt-6.1-sol",
+      "tier": "strong",
+      "path": "managed",
+      "modelPath": "gpt5-proxy/gpt-6.1-sol",
+      "taskId": "writing-last30days",
+      "automatedPassed": false,
+      "hash": "971bf8e8b2bf8daedee58ee76ea3fa5f0916a1272aa8863afa3cb535a78fdad9"
+    },
+    {
+      "sampleId": "S14",
+      "id": "weak:coding-complex:managed",
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "tier": "weak",
+      "path": "managed",
+      "modelPath": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "taskId": "coding-complex",
+      "automatedPassed": false,
+      "hash": "9ce155e00c0cc9e125f5e6c444f5b6965cbda428ecf772bbd2d7a36799ed5525"
+    },
+    {
+      "sampleId": "S15",
+      "id": "weak:coding-complex:native",
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "tier": "weak",
+      "path": "native",
+      "modelPath": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "taskId": "coding-complex",
+      "automatedPassed": true,
+      "hash": "55bb623a09a68c392186d4fce39e46b2e7791a789993e6c6b10c136840bd70c6"
+    },
+    {
+      "sampleId": "S16",
+      "id": "weak:investigation:managed",
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "tier": "weak",
+      "path": "managed",
+      "modelPath": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "taskId": "investigation",
+      "automatedPassed": true,
+      "hash": "9ed4be4fdea910e16d9455c2dfcee39ac2f6f8dafbf4d4a407a6c667dcdd1b54"
+    },
+    {
+      "sampleId": "S17",
+      "id": "weak:investigation:native",
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "tier": "weak",
+      "path": "native",
+      "modelPath": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "taskId": "investigation",
+      "automatedPassed": true,
+      "hash": "54a5c2aa69ff75493a5aad600cd7836427c5e35aba6716ccf1b8b73eaafb8f98"
+    },
+    {
+      "sampleId": "S18",
+      "id": "weak:writing-html:managed",
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "tier": "weak",
+      "path": "managed",
+      "modelPath": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "taskId": "writing-html",
+      "automatedPassed": true,
+      "hash": "31ce2b2f6cfc3cdf9d95fdd474f0a771b5ce95d6163a18921d1e9889a79559ae"
+    },
+    {
+      "sampleId": "S19",
+      "id": "weak:writing-html:native",
+      "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "tier": "weak",
+      "path": "native",
+      "modelPath": "zkdn-ds-proxy/deepseek-v4.1-flash",
+      "taskId": "writing-html",
+      "automatedPassed": true,
+      "hash": "a1e594a9e628a7ed151a8b6b6594228b54b6e0bff25f59711b0be8a01bf43240"
+    }
+  ]
+}

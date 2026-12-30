@@ -1,17 +1,27 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
+
+export interface ScopedFileState {
+  readonly exists: boolean;
+  readonly size: number;
+  readonly sha256: string;
+  readonly realpath?: string;
+}
 
 export interface GitBaseline {
   readonly head: string | null;
   readonly statusZ: string;
   readonly changedPaths: readonly string[];
   readonly digest: string;
+  readonly kind?: 'git' | 'non-git';
+  readonly entries?: Readonly<Record<string, ScopedFileState>>;
+  readonly entryPaths?: readonly string[];
 }
 
 function git(root: string, args: readonly string[]): string {
-  return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+  return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
 function untrackedContentDigest(root: string, statusZ: string): Array<{ readonly path: string; readonly sha256: string }> {
@@ -43,18 +53,129 @@ function parseStatus(statusZ: string): string[] {
   return [...new Set(paths)].sort();
 }
 
-export function captureGitBaseline(root: string): GitBaseline {
+function listScopedFiles(root: string, relative = ''): string[] {
+  const dir = path.join(root, relative);
+  const entries = readdirSync(dir, { withFileTypes: true });
+  const files: string[] = [];
+  for (const entry of entries) {
+    const rel = relative.length === 0 ? entry.name : `${relative}/${entry.name}`;
+    if (rel === '.git' || rel.startsWith('.git/')) continue;
+    if (entry.isDirectory()) {
+      files.push(...listScopedFiles(root, rel));
+    } else if (entry.isFile() || entry.isSymbolicLink()) {
+      files.push(rel.replace(/\\/gu, '/'));
+    }
+  }
+  return files;
+}
+
+function captureFileEntries(root: string, listedFiles?: readonly string[]): Record<string, ScopedFileState> {
+  const files = [...(listedFiles ?? listScopedFiles(root))].sort();
+  const entries: Record<string, ScopedFileState> = {};
+  for (const rel of files) {
+    const absolute = path.join(root, rel);
+    try {
+      const stat = lstatSync(absolute);
+      const realpath = realpathSync(absolute);
+      if (!stat.isFile() && !stat.isSymbolicLink()) continue;
+      const content = readFileSync(absolute);
+      entries[rel] = { exists: true, size: content.length, sha256: createHash('sha256').update(content).digest('hex'), realpath };
+    } catch {
+      entries[rel] = { exists: false, size: 0, sha256: 'MISSING' };
+    }
+  }
+  return entries;
+}
+
+function captureNonGitBaseline(root: string, excludePaths: readonly string[] = []): GitBaseline {
+  const allEntries = captureFileEntries(root);
+  const excluded = new Set(excludePaths);
+  const entries = excluded.size === 0
+    ? allEntries
+    : Object.fromEntries(Object.entries(allEntries).filter(([key]) => !excluded.has(key)));
+  const changedPaths = Object.keys(entries).sort();
+  const digest = createHash('sha256').update(JSON.stringify({ kind: 'non-git', entries })).digest('hex');
+  return { head: null, statusZ: '', changedPaths, digest, kind: 'non-git', entries };
+}
+
+function listAllowedEntryFiles(root: string, patterns: readonly string[]): string[] {
+  const collected = new Set<string>();
+  for (const rawPattern of patterns) {
+    let base = rawPattern.replace(/^\.\//u, '');
+    if (base.length === 0 || base === '.' || base === '**') {
+      for (const relative of listScopedFiles(root)) collected.add(relative);
+      continue;
+    }
+    if (base.endsWith('/**')) base = base.slice(0, -3);
+    else if (base.includes('*') || base.includes('?')) {
+      const slash = base.lastIndexOf('/');
+      base = slash < 0 ? '' : base.slice(0, slash);
+    }
+    base = base.replace(/^\/+/u, '').replace(/\/+$/u, '');
+    if (base.length === 0) {
+      for (const relative of listScopedFiles(root)) collected.add(relative);
+      continue;
+    }
+    const absolute = path.join(root, base);
+    if (!existsSync(absolute)) continue;
+    try {
+      const stat = lstatSync(absolute);
+      if (stat.isDirectory()) {
+        for (const relative of listScopedFiles(root, base)) collected.add(relative);
+      } else {
+        collected.add(base.replace(/\\/gu, '/'));
+      }
+    } catch {
+      continue;
+    }
+  }
+  return [...collected].filter((relative) => validateScope({ allowedPaths: patterns, changedPaths: [relative] }).ok);
+}
+
+export function captureGitBaseline(root: string, options: { readonly includeEntries?: boolean; readonly entryPaths?: readonly string[]; readonly excludePaths?: readonly string[] } = {}): GitBaseline {
+  let inside: string;
+  try {
+    inside = git(root, ['rev-parse', '--is-inside-work-tree']).trim();
+  } catch {
+    try {
+      readdirSync(root);
+      return captureNonGitBaseline(root, options.excludePaths);
+    } catch {
+      throw new Error(`PROJECT_ROOT_UNREADABLE:${root}`);
+    }
+  }
+  if (inside !== 'true') {
+    try {
+      readdirSync(root);
+      return captureNonGitBaseline(root, options.excludePaths);
+    } catch {
+      throw new Error(`PROJECT_ROOT_UNREADABLE:${root}`);
+    }
+  }
   let head: string | null = null;
   try {
     head = git(root, ['rev-parse', '--verify', 'HEAD']).trim();
   } catch {
     head = null;
   }
-  const statusZ = git(root, ['status', '--porcelain=v1', '-z', '--untracked-files=all']);
-  const diff = head === null ? git(root, ['diff', '--binary', '--']) : git(root, ['diff', '--binary', 'HEAD', '--']);
+  const rawStatusZ = git(root, ['status', '--porcelain=v1', '-z', '--untracked-files=all']);
+  const excluded = new Set(options.excludePaths ?? []);
+  const statusZ = excluded.size === 0
+    ? rawStatusZ
+    : rawStatusZ.split('\0').filter((record) => record.length === 0 || !excluded.has(record.slice(3))).join('\0');
+  const excludeArgs = (options.excludePaths ?? []).map((entry) => `:(exclude)${entry}`);
+  const diff = head === null
+    ? git(root, ['diff', '--binary', '--', ...excludeArgs])
+    : git(root, ['diff', '--binary', 'HEAD', '--', ...excludeArgs]);
   const untracked = untrackedContentDigest(root, statusZ);
+  const entries = options.includeEntries === true
+    ? captureFileEntries(root, [...new Set([
+      ...git(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard']).split('\0').filter((entry) => entry.length > 0),
+      ...listAllowedEntryFiles(root, options.entryPaths ?? []),
+    ])])
+    : undefined;
   const digest = createHash('sha256').update(JSON.stringify({ head, statusZ, diff, untracked })).digest('hex');
-  return { head, statusZ, changedPaths: parseStatus(statusZ), digest };
+  return { head, statusZ, changedPaths: parseStatus(statusZ), digest, kind: 'git', ...(entries === undefined ? {} : { entries }), ...(options.entryPaths === undefined ? {} : { entryPaths: options.entryPaths }) };
 }
 
 function matches(relative: string, pattern: string): boolean {

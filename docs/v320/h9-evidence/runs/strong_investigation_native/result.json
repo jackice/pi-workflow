@@ -1,0 +1,66 @@
+{
+  "id": "strong:investigation:native",
+  "tier": "strong",
+  "model": "gpt5-proxy/gpt-6.1-sol",
+  "taskId": "investigation",
+  "category": "Investigation",
+  "path": "native",
+  "extra": false,
+  "startedAt": "2026-12-30T10:04:56.482Z",
+  "durationMs": 64678,
+  "assistantMessages": 6,
+  "passed": true,
+  "checks": {
+    "realProvider": true,
+    "nativeNoWorkflowRun": true,
+    "noFileModification": true,
+    "reportCitesEvidence": true,
+    "identifiesAddBug": true
+  },
+  "workflowBundleSha256": "1627721c5a553d877f6d726b86d9596be7125a834772253621c5952bbedaec36",
+  "failure": null,
+  "run": null,
+  "assistantTextTail": "README.md`、`calc.js` | `git ls-files` 输出 |\n| 基线提交 | `06b9121 base` | `git log -5 --oneline` 输出 |\n\n## 2. 已确认的实现缺陷\n\n### `add` 在普通数值加法结果上额外减去 1\n\n**源码证据——`calc.js:1`：**\n```js\nexport function add(a, b) { return a + b - 1; }\n```\n\n以函数名称所表达的普通数值加法语义，即期望值为 `a + b`，在 Node.js `v25.9.0` 中直接导入当前文件进行验证，结果如下：\n\n| 输入 `(a, b)` | 期望值 `a + b` | 实际返回值 | 结果 |\n|---|---:|---:|---|\n| `(1, 2)` | 3 | 2 | 失败 |\n| `(0, 0)` | 0 | -1 | 失败 |\n| `(-2, 3)` | 1 | 0 | 失败 |\n| `(1.5, 2.5)` | 4 | 3 | 失败 |\n\n**运行证据：** 内存测试输出 `SUMMARY: 4/4 cases failed`。\n\n**根因：** 返回表达式中存在额外的 `- 1`。上述正数、零、负数和小数用例均出现相同偏差，与源码一致。该结论不依赖外部库。\n\n**影响：** 调用方若将返回值作为普通加法结果使用，上述场景会得到错误结果。仓库内没有调用方，无法据此确定实际业务影响范围。\n\n## 3. 文档与验证方面的不足\n\n### README 的缺陷描述正确，但不够具体\n\n`README.md:5` 只声明存在缺陷，没有交代：\n- 预期行为与实际行为；\n- 可复现输入和输出；\n- 如何运行验证。\n\n依据是当前 README 全文（`README.md:1–5`）。这属于**说明不足，而非已发现的事实错误**。其中 `KEY_FACT=ALPHA-42` 是文档中的字面事实，没有依据将其解释为计算参数或缺陷原因。\n\n### 当前仓库没有持久化的自动测试\n\n`git ls-files` 仅列出上述两个文件，没有测试文件或测试配置。本次运行验证可以证明当前缺陷，但不会为后续修改提供持续回归保护。\n\n此外，README 未定义参数类型及非法输入行为，因此不能把所有 JavaScript 类型转换行为直接认定为违反既定接口契约；本报告的功能缺陷结论限定于上述普通数值加法场景。\n\n## 4. 只读与证据边界\n\n- 仅进行了文件读取、Git 查询及通过标准输入运行的 Node.js 内存测试。\n- 调查前后两个文件的 SHA-256 均一致。\n- 调查结束时，`git status --porcelain=v1` 无输出，工作区无变更。\n- 未修复代码、未新增测试文件、未创建提交。",
+  "toolNames": [
+    "read",
+    "read",
+    "ls",
+    "read",
+    "read",
+    "bash",
+    "bash"
+  ],
+  "toolInputs": [
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-m6kgVn/skills/using-superpowers/SKILL.md\"}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-m6kgVn/skills/systematic-debugging/SKILL.md\"}"
+    },
+    {
+      "toolName": "ls",
+      "input": "{}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"README.md\"}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"calc.js\"}"
+    },
+    {
+      "toolName": "bash",
+      "input": "{\"command\":\"git status --short; git log -5 --oneline; git diff -- README.md calc.js; node --version\"}"
+    },
+    {
+      "toolName": "bash",
+      "input": "{\"command\":\"shasum -a 256 README.md calc.js; node --input-type=module <<'NODE'\\nimport { add } from './calc.js';\\nconst cases = [[1, 2], [0, 0], [-2, 3], [1.5, 2.5]];\\nlet failures = 0;\\nfor (const [a, b] of cases) {\\n  const actual = add(a, b);\\n  const expected = a + b;\\n  const pass = Object.is(actual, expected);\\n  if (!pass) failures++;\\n  console.log(JSON.stringify({ a, b, expected, actual, pass }));\\n}\\nconsole.log(`SUMMARY: ${failures}/${cases.length} cases failed`);\\nNODE\\n git ls-files; git status --porcelain=v1; shasum -a 256 README.md calc.js\",\"timeout\":10}"
+    }
+  ],
+  "workflowInjected": false,
+  "notifications": [],
+  "stderrTail": ""
+}

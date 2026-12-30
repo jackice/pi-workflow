@@ -1,13 +1,14 @@
 # @jackice/pi-workflow
 
-Pi extension providing the declarative engineering workflow harness for Pi, based on the v3.1.1 final architecture baseline.
+Pi extension providing the declarative quality harness for Pi, implementing the v3.2.0 declarative quality harness design.
 
 ## Status
 
-- Current package version: **3.1.2** (published to npm `latest`; production reinstalled from the published package).
+- Current package version: **3.2.0** (candidate; not published to npm `latest` yet).
 - Current published production release: **3.1.2**.
-- Current production install: **3.1.2** at `/Users/jackice/.pi/agent/npm/node_modules/@jackice/pi-workflow`; settings package entry is `npm:@jackice/pi-workflow@3.1.2`; production npm dependency/lock are synced to `^3.1.2` / `3.1.2`.
-- Architecture baseline: `../dotfiles/docs/pi-workflow/pi-workflow-v3.1.1-final-implementation-baseline.md`.
+- Current production install: **3.1.2** at `/Users/jackice/.pi/agent/npm/node_modules/@jackice/pi-workflow`; production remains on 3.1.2 until explicit H9 release authorization.
+- Architecture baseline: `../dotfiles/docs/pi-workflow/pi-workflow-v3.2.0-declarative-quality-harness-design.md` and implementation plan `pi-workflow-v3.2.0-declarative-quality-harness-implementation-plan.md`.
+- H9 evidence: `docs/v320/h9-evidence/` (real-model matrix, blind review, candidate freeze, independent review).
 - Legacy v2 source/tests are archived outside the repository at `../pi-workflow-backups/v3-legacy-v2-2026-12-23`; old H7 evidence is historical only.
 
 ### 3.1.2 stability scope
@@ -72,6 +73,8 @@ Seven canonical managed workflows are bundled:
 - Document write target resolution priority is explicit `/workflow target` > clear natural-language intent (Chinese/English, negated, explanation-only HTML, multi-file, out-of-scope path) > legal default. Ambiguous or missing-path file intent returns `TARGET_CLARIFICATION_REQUIRED` before G0 and never silently downgrades to `response`.
 - Activation freezes `goalSnapshot` (`goal/intent/delivery/target/requestedPaths/source/reason/risk/scope/revision/definitionDigest/planDigest`) before execution. G0 shows goal, allowed paths, risk, target, definition digest, and plan digest; only a real interactive user approval or matching settings preauthorization produces a `g0Receipt`. Model-supplied `approved=true` is rejected and interactive rejection/timeout starts no run.
 - Plan mode, failed activation/mismatch, and blocked/reconcile runs keep formal-action guards; other workflow phases preserve native capabilities and defer real side-effect policy to Gate/宿主.
+- Document `project-file` runs complete on Git or non-Git projects with inline delivery, actual file readback, UTF-8/format/HTML parsing via `parse5`, final-copy consistency, reviewed-draft binding, and a durable delivery receipt (path/hash/size/checker IDs). Empty/stale/bad HTML/unrequested/premature writes, unreviewed polish changes, and response-target project writes are blocked.
+- Report and response deliveries now persist receipts; code workflows still require Git and a red-green check manifest.
 
 ## Verification
 

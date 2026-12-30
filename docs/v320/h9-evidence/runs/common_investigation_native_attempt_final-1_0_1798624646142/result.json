@@ -1,0 +1,35 @@
+{
+  "id": "common:investigation:native",
+  "tier": "common",
+  "model": "opencode-go/gpt-6-luna",
+  "taskId": "investigation",
+  "category": "Investigation",
+  "path": "native",
+  "extra": false,
+  "startedAt": "2026-12-30T01:33:18.909Z",
+  "durationMs": 21637,
+  "assistantMessages": 5,
+  "passed": true,
+  "checks": {
+    "realProvider": true,
+    "nativeNoWorkflowRun": true,
+    "noFileModification": true,
+    "reportCitesEvidence": true,
+    "identifiesAddBug": true
+  },
+  "failure": null,
+  "run": null,
+  "assistantTextTail": "\n\n我会只读检查 `README.md` 与 `calc.js`，并用可复现的代码行为核实缺陷；不会修改文件。\n\n## 调查报告\n\n### 当前事实\n\n- `README.md` 标题为 “H9 investigation fixture”，并记录 `KEY_FACT=ALPHA-42`。【`README.md:1-3`】\n- README 指出 `calc.js` 的 `add(a, b)` 当前有缺陷，但没有说明预期行为或缺陷表现。【`README.md:5`】\n- `calc.js` 导出一个名为 `add` 的函数，当前表达式是 `a + b - 1`。【`calc.js:1`】\n- 当前 Git 工作区干净；Git 跟踪的文件只有 `README.md` 和 `calc.js`，未见被跟踪的测试文件。【`git status --short`、`git ls-files`】\n\n### 缺陷证据\n\n按“`add(a, b)` 应返回 `a + b`”这一常规加法预期，对 `calc.js` 的当前源码进行运行验证：\n\n| 输入 | 实际结果 | 预期结果 |\n|---|---:|---:|\n| `add(2, 3)` | `4` | `5` |\n| `add(0, 0)` | `-1` | `0` |\n| `add(-2, 5)` | `2` | `3` |\n\n这三个结果均比预期少 `1`，与源码中额外的 `- 1` 一致。【`calc.js:1`；运行验证结果】\n\n### 结论与范围\n\n`add` 的实现会使常规数值加法结果固定少 `1`。README 已提到存在缺陷，但没有给出具体行为说明。【`README.md:5`】【`calc.js:1`】\n\n本次仅做只读调查，未修改任何文件。",
+  "toolNames": [
+    "read",
+    "read",
+    "read",
+    "read",
+    "bash",
+    "bash",
+    "bash"
+  ],
+  "workflowInjected": false,
+  "notifications": [],
+  "stderrTail": ""
+}

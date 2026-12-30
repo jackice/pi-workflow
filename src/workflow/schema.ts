@@ -203,7 +203,7 @@ function parseVariant(raw: unknown, where: string, definition: ManagedDefinition
 function validateBranch(definition: ManagedDefinition, risk: Risk, variant: VariantDefinition, target?: Target): void {
   const isWriteDocument = definition.delivery === 'document' && definition.access === 'write';
   const effectiveStages = target === 'response' && isWriteDocument ? variant.stages.filter((stage) => stage.when === undefined) : variant.stages;
-  const effectiveStrategy = target === 'response' && isWriteDocument ? 'readonly' : variant.strategy;
+  const effectiveStrategy = isWriteDocument ? (target === 'response' ? 'readonly' : 'inline') : variant.strategy;
   const where = `${definition.id}/${risk}/${target ?? 'default'}`;
   const complete = effectiveStages.at(-1);
   if (effectiveStages.filter((stage) => stage.kind === 'complete').length !== 1 || complete?.kind !== 'complete') fail(`${where}: effective stages must end with one complete`);
@@ -240,11 +240,11 @@ function validateBranch(definition: ManagedDefinition, risk: Risk, variant: Vari
     if (reviewIndex < 0 && (definition.delivery === 'code' || (isWriteDocument && complex))) fail(`${where}: independent review after integration verify required`);
     if (reviewIndex >= 0) {
       const finalReview = effectiveStages[reviewIndex] as ReviewStage;
-      if (definition.delivery === 'code' || complex) {
+      if ((definition.delivery === 'code' || complex) && definition.delivery === 'code') {
         if (!['changeset', 'review-input'].includes(finalReview.target)) fail(`${where}: final review must target changeset or review-input`);
       }
     }
-    if (complex) {
+    if (complex && definition.delivery === 'code') {
       if (effectiveStrategy !== 'serial-sdd') fail(`${where}: complex write requires serial-sdd`);
       const findOrdered = (kind: string, predicate: (stage: WorkflowStage) => boolean, after = -1) => effectiveStages.findIndex((stage, index) => index > after && stage.kind === kind && predicate(stage));
       const specIndex = findOrdered('agent', (stage) => stage.kind === 'agent' && stage.output.type === 'spec');
@@ -385,7 +385,9 @@ export function compileVariant(definition: WorkflowDefinition, risk: Risk, targe
   }
   if (definition.delivery !== 'document' || definition.access !== 'write') target = undefined;
   const effectiveStages = target === 'response' ? variant.stages.filter((stage) => stage.when === undefined) : variant.stages;
-  const effectiveStrategy = target === 'response' ? 'readonly' : variant.strategy;
+  const effectiveStrategy = definition.delivery === 'document' && definition.access === 'write' && target === 'project-file'
+    ? 'inline'
+    : (target === 'response' ? 'readonly' : variant.strategy);
   validateBranch(definition, risk, variant, target);
   return { definition, variant, effectiveStrategy, stages: effectiveStages };
 }

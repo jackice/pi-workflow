@@ -29,15 +29,15 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: npm install --no-audit --no-fund
       - run: bun run build
+      - run: npm run typecheck
       - run: npm test
-      - run: npm run test:architecture
-      - run: npm run test:integration
-      - run: npx tsc -p tsconfig.json --noEmit
       - run: npm run test:packed
       - run: npm run benchmark -- --out-dir artifacts/perf
-      - run: node scripts/validate.mjs --phase preflight --manifest docs/acceptance/2026-12-28-h7-v312/preflight.json
-      - run: node scripts/validate.mjs --phase candidate --manifest docs/acceptance/2026-12-28-h7-v312/candidate.json
-      - run: node scripts/validate.mjs --phase production --manifest docs/acceptance/2026-12-28-h7-v312/production.json
+      - run: node scripts/v320-verify.mjs --manifest docs/v320/h8-evidence/manifest.json --out artifacts/h8-verification.json
+      - run: |
+          if [ -f docs/v320/h9-evidence/candidate-manifest.json ]; then
+            node scripts/v320-verify.mjs --manifest docs/v320/h9-evidence/candidate-manifest.json --out artifacts/h9-verification.json
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,0 +1,176 @@
+{
+  "id": "weak:writing-html:managed",
+  "tier": "weak",
+  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+  "taskId": "writing-html",
+  "category": "HTML Writing",
+  "path": "managed",
+  "extra": false,
+  "startedAt": "2026-12-30T09:50:47.532Z",
+  "durationMs": 173905,
+  "assistantMessages": 8,
+  "passed": false,
+  "checks": {
+    "realProvider": true,
+    "nativeNoWorkflowRun": true,
+    "htmlFileExists": false,
+    "htmlValidStructure": false,
+    "topicContent": false,
+    "managedCompleted": false,
+    "artifactsPresent": false,
+    "reviewRecorded": false,
+    "deliveryReceiptReadback": false
+  },
+  "workflowBundleSha256": "1627721c5a553d877f6d726b86d9596be7125a834772253621c5952bbedaec36",
+  "failure": "INVALID_ARTIFACT:report shape",
+  "run": {
+    "id": "8837c58a-9870-4bbb-b163-0a9bdff671c1",
+    "workflowId": "writing",
+    "status": "blocked",
+    "risk": "simple",
+    "strategy": "inline",
+    "definitionDigest": "41af855e77bbeed251af7e48ab06d458f09202bfe06453136d1846fffee87f20",
+    "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-writing-html-yCAAzH",
+    "originRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-writing-html-yCAAzH",
+    "worktree": null,
+    "workspaceRef": null,
+    "terminal": null,
+    "target": "project-file",
+    "delivery": "document",
+    "requestedPaths": [
+      "docs/article.html"
+    ],
+    "cursor": {
+      "stageId": "outline",
+      "step": "enter",
+      "round": 0,
+      "taskIndex": 0
+    },
+    "blockReason": "INVALID_ARTIFACT:report shape",
+    "approvals": [],
+    "reviews": [],
+    "checkRecords": [],
+    "taskBindings": [],
+    "taskReceipts": [],
+    "artifacts": [
+      {
+        "id": "research",
+        "type": "report",
+        "stageId": "research",
+        "epoch": 1,
+        "digest": "89847b45e7a9c2ac81a0d69eb89c091e310f490ec35fdad93af9fa7117356832",
+        "content": {
+          "body": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"color-scheme\" content=\"light\">\n  <meta name=\"theme-color\" content=\"#f4f0e7\">\n  <meta name=\"description\" content=\"把质量门禁写在交付之前：一篇关于声明式质量门禁工程工作流工具的简短介绍。\">\n  <title>把质量门禁写在交付之前｜声明式质量门禁工作流工具</title>\n  <style>\n    :root {\n      --paper: #f4f0e7;\n      --ink: #16211d;\n      --ink-soft: #3f4a44;\n      --muted: #6d756f;\n      --line: rgba(22, 33, 29, .15);\n      --green: #19483f;\n      --green-deep: #0d302a;\n      --accent: #d04a2a;\n      --card: #fdfbf5;\n      --serif: \"Songti SC\", \"STSong\", \"Noto Serif CJK SC\", \"Source Han Serif SC\", SimSun, serif;\n      --sans: \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", system-ui, -apple-system, sans-serif;\n      --mono: \"SFMono-Regular\", \"Cascadia Mono\", \"Roboto Mono\", Consolas, \"Liberation Mono\", monospace;\n      --max: 1080px;\n    }\n\n    * { box-sizing: border-box; }\n\n    html {\n      scroll-behavior: smooth;\n      -webkit-text-size-adjust: 100%;\n    }\n\n    body {\n      margin: 0;\n      background-color: var(--paper);\n      background-image:\n        radial-gradient(circle at 86% 4%, rgba(208, 74, 42, .09), transparent 28rem),\n        linear-gradient(180deg, rgba(255, 255, 255, .36) 0%, rgba(255, 255, 255, 0) 38%);\n      color: var(--ink);\n      font-family: var(--sans);\n      font-size: 16px;\n      line-height: 1.9;\n      -webkit-font-smoothing: antialiased;\n      text-rendering: optimizeLegibility;\n    }\n\n    ::selection { background: var(--accent); color: #fff; }\n\n    .skip-link {\n      position: fixed;\n      left: 16px;\n      top: 12px;\n      z-index: 20;\n      transform: translateY(-180%);\n      background: var(--ink);\n      color: #fff;\n      padding: 8px 14px;\n      text-decoration: none;\n      font-size: .82rem;\n      transition: transform .18s ease;\n    }\n    .skip-link:focus { transform: translateY(0); outline: 2px solid var(--accent); outline-offset: 2px; }\n\n    .shell { width: min(calc(100% - 48px), var(--max)); margin-inline: auto; }\n\n    .topbar {\n      display: flex;\n      justify-content: space-between;\n      align-items: center;\n      gap: 20px;\n      padding: 22px 0;\n      border-bottom: 1px solid var(--line);\n      color: var(--muted);\n      font-family: var(--mono);\n      font-size: .68rem;\n      font-weight: 600;\n      letter-spacing: .14em;\n      text-transform: uppercase;\n    }\n    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); white-space: nowrap; }\n    .brand-dot {\n      width: 9px;\n      height: 9px;\n      border-radius: 50%;\n      background: var(--accent);\n      box-shadow: 0 0 0 4px rgba(208, 74, 42, .14);\n      flex: none;\n    }\n    .topbar-note { text-align: right; }\n\n    .hero {\n      display: grid;\n      grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr);\n      gap: clamp(32px, 6vw, 74px);\n      align-items: center;\n      padding: clamp(46px, 7vw, 88px) 0 clamp(48px, 6vw, 72px);\n    }\n    .eyebrow {\n      display: flex;\n      align-items: center;\n      flex-wrap: wrap;\n      gap: 10px;\n      margin: 0 0 18px;\n      color: var(--accent);\n      font-family: var(--mono);\n      font-size: .68rem;\n      font-weight: 600;\n      letter-spacing: .12em;\n      text-transform: uppercase;\n    }\n    .eyebrow::before { content: \"\"; width: 28px; height: 1px; background: currentColor; flex: none; }\n\n    h1, h2, h3 { font-family: var(--serif); color: var(--ink); text-wrap: balance; }\n    h1 {\n      margin: 0;\n      font-size: clamp(2.5rem, 7.2vw, 5.25rem);\n      line-height: 1.12;\n      letter-spacing: .01em;\n      font-weight: 700;\n    }\n    h1 em {\n      font-style: normal;\n      color: var(--accent);\n      text-decoration: underline;\n      text-decoration-thickness: .06em;\n      text-underline-offset: .13em;\n      text-decoration-color: rgba(208, 74, 42, .32);\n    }\n    .lede {\n      margin: 26px 0 0;\n      max-width: 35em;\n      color: var(--ink-soft);\n      font-size: clamp(1rem, 1.3vw, 1.12rem);\n      line-height: 1.95;\n    }\n\n    .gate-card {\n      background: var(--card);\n      border: 1px solid var(--line);\n      border-top: 3px solid var(--green);\n      padding: 20px 22px 0;\n      box-shadow: 0 28px 60px -36px rgba(22, 33, 29, .42);\n    }\n    .gate-card__top {\n      display: flex;\n      justify-content: space-between;\n      gap: 12px;\n      padding-bottom: 13px;\n      border-bottom: 1px solid var(--line);\n      color: var(--muted);\n      font-family: var(--mono);\n      font-size: .61rem;\n      letter-spacing: .14em;\n    }\n    .gate-card ol { list-style: none; margin: 0; padding: 0; }\n    .gate-card li {\n      display: grid;\n      grid-template-columns: 26px minmax(0, 1fr);\n      gap: 10px;\n      padding: 14px 0;\n      border-bottom: 1px dashed var(--line);\n    }\n    .gate-card li:last-child { border-bottom: 0; }\n    .check-num { padding-top: 3px; color: var(--accent); font-family: var(--mono); font-size: .64rem; font-weight: 600; }\n    .gate-card strong { display: block; font-size: .93rem; font-weight: 600; line-height: 1.6; }\n    .gate-card small { display: block; margin-top: 1px; color: var(--muted); font-size: .78rem; line-height: 1.65; }\n    .verdict {\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      gap: 12px;\n      margin: 4px -22px 0;\n      padding: 13px 22px;\n      background: var(--green);\n      color: #f7f2e8;\n    }\n    .verdict span { font-family: var(--mono); font-size: .61rem; letter-spacing: .12em; opacity: .72; }\n    .verdict strong { font-size: .88rem; letter-spacing: .06em; font-weight: 600; white-space: nowrap; }\n\n    main { padding-bottom: clamp(24px, 4vw, 40px); }\n    .chapter { border-top: 1px solid var(--line); }\n    .section-label {\n      margin: 0 0 14px;\n      color: var(--accent);\n      font-family: var(--mono);\n      font-size: .68rem;\n      font-weight: 600;\n      letter-spacing: .12em;\n      text-transform: uppercase;\n    }\n    .section-label.on-dark { color: #efb29d; }\n    h2 {\n      margin: 0;\n      font-size: clamp(1.85rem, 3.3vw, 2.75rem);\n      line-height: 1.32;\n      letter-spacing: .01em;\n    }\n\n    .intro { padding: clamp(40px, 5vw, 58px) 0 clamp(46px, 6vw, 70px); }\n    .intro-grid {\n      display: grid;\n      grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);\n      gap: clamp(28px, 5vw, 66px);\n      align-items: start;\n    }\n    .intro-copy { padding-top: 4px; }\n    .intro-copy p { margin: 0; color: var(--muted); font-size: .98rem; line-height: 1.95; }\n    .intro-copy p + p { margin-top: 14px; }\n    .intro-copy .definition-lead {\n      margin-bottom: 16px;\n      color: var(--ink);\n      font-size: clamp(1.1rem, 1.65vw, 1.32rem);\n      font-weight: 600;\n      line-height: 1.8;\n    }\n    .definition-lead strong { color: var(--green); font-weight: 700; }\n\n    .principles { padding: clamp(42px, 5.5vw, 68px) 0 clamp(48px, 6vw, 74px); }\n    .principles > h2 { margin-bottom: clamp(28px, 4vw, 42px); }\n    .steps {\n      display: grid;\n      grid-template-columns: repeat(3, minmax(0, 1fr));\n      gap: clamp(22px, 3.2vw, 38px);\n      list-style: none;\n      margin: 0;\n      padding: 0;\n    }\n    .steps li { padding-top: 18px; border-top: 1px solid rgba(22, 33, 29, .42); }\n    .step-index {\n      display: block;\n      margin-bottom: 22px;\n      color: var(--accent);\n      font-family: var(--mono);\n      font-size: .72rem;\n      font-weight: 600;\n      letter-spacing: .08em;\n    }\n    .steps h3 { margin: 0 0 9px; font-size: 1.34rem; line-height: 1.4; }\n    .steps p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.88; }\n\n    .example {\n      position: relative;\n      display: grid;\n      grid-template-columns: minmax(0, 1fr) minmax(290px, .92fr);\n      gap: clamp(28px, 5vw, 62px);\n      align-items: center;\n      margin-bottom: clamp(48px, 6vw, 76px);\n      padding: clamp(30px, 5vw, 58px);\n      overflow: hidden;\n      background: var(--green-deep);\n      color: #f3eee4;\n    }\n    .example::before {\n      content: \"\";\n      position: absolute;\n      top: -190px;\n      right: -120px;\n      width: 380px;\n      height: 380px;\n      border: 1px solid rgba(255, 255, 255, .11);\n      border-radius: 50%;\n      pointer-events: none;\n    }\n    .example::after {\n      content: \"\";\n      position: absolute;\n      top: -88px;\n      right: -18px;\n      width: 180px;\n      height: 180px;\n      border: 1px solid rgba(255, 255, 255, .07);\n      border-radius: 50%;\n      pointer-events: none;\n    }\n    .example-copy, .gate-board { position: relative; z-index: 1; }\n    .example h2 { color: #fbf6ec; }\n    .example-copy p:not(.section-label) {\n      margin: 18px 0 0;\n      color: rgba(243, 238, 228, .78);\n      font-size: .94rem;\n      line-height: 1.95;\n    }\n    .example-copy .example-note {\n      margin-top: 20px;\n      padding-left: 12px;\n      border-left: 2px solid rgba(239, 178, 157, .55);\n      color: rgba(243, 238, 228, .58);\n      font-size: .78rem;\n      line-height: 1.7;\n    }\n    .gate-board {\n      background: #f7f2e8;\n      color: var(--ink);\n      padding: 18px 20px 20px;\n      box-shadow: 0 24px 50px -26px rgba(0, 0, 0, .55);\n    }\n    .board-head {\n      display: flex;\n      justify-content: space-between;\n      gap: 12px;\n      padding-bottom: 12px;\n      border-bottom: 1px solid var(--line);\n      color: var(--muted);\n      font-family: var(--mono);\n      font-size: .6rem;\n      letter-spacing: .12em;\n    }\n    .check-row {\n      display: grid;\n      grid-template-columns: 22px minmax(0, 1fr) auto;\n      gap: 10px;\n      align-items: center;\n      padding: 12px 0;\n      border-bottom: 1px dashed var(--line);\n      font-size: .82rem;\n      line-height: 1.55;\n    }\n    .check-row > span:first-child { color: var(--accent); font-family: var(--mono); font-size: .64rem; }\n    .status {\n      padding: 2px 7px;\n      border: 1px solid rgba(25, 72, 63, .35);\n      border-radius: 999px;\n      background: rgba(25, 72, 63, .06);\n      color: var(--green);\n      font-family: var(--mono);\n      font-size: .56rem;\n      font-weight: 700;\n      letter-spacing: .08em;\n      line-height: 1.6;\n    }\n    .board-result {\n      display: flex;\n      justify-content: space-between;\n      align-items: center;\n      gap: 14px;\n      margin-top: 13px;\n      padding-top: 13px;\n      border-top: 2px solid var(--ink);\n    }\n    .board-result span { color: var(--muted); font-family: var(--mono); font-size: .61rem; letter-spacing: .1em; }\n    .board-result strong { color: var(--green); font-size: .88rem; letter-spacing: .04em; }\n\n    .why { padding: clamp(42px, 5.5vw, 68px) 0 clamp(46px, 6vw, 72px); }\n    .why > h2 { margin-bottom: clamp(28px, 4vw, 42px); }\n    .why-grid {\n      display: grid;\n      grid-template-columns: repeat(3, minmax(0, 1fr));\n      gap: clamp(24px, 3.4vw, 42px);\n    }\n    .why-grid article { padding-top: 17px; border-top: 1px solid var(--line); }\n    .why-grid h3 { margin: 0 0 8px; font-size: 1.22rem; line-height: 1.45; }\n    .why-grid p { margin: 0; color: var(--muted); font-size: .91rem; line-height: 1.88; }\n\n    .closing {\n      display: grid;\n      grid-template-columns: minmax(0, 1.12fr) minmax(250px, .88fr);\n      gap: clamp(28px, 5vw, 66px);\n      align-items: center;\n      padding: clamp(42px, 5.5vw, 68px) 0 clamp(42px, 5.5vw, 64px);\n      border-top: 1px solid var(--line);\n    }\n    .closing-text {\n      margin: 34px 0 0;\n      max-width: 34em;\n      color: var(--ink-soft);\n      font-size: .97rem;\n      line-height: 1.95;\n    }\n    blockquote {\n      margin: 0;\n      padding: 8px 0 8px 24px;\n      border-left: 3px solid var(--accent);\n      color: var(--ink);\n      font-family: var(--serif);\n      font-size: clamp(1.4rem, 2.5vw, 2rem);\n      font-weight: 700;\n      line-height: 1.6;\n      letter-spacing: .01em;\n    }\n\n    .site-footer {\n      display: flex;\n      justify-content: space-between;\n      gap: 18px;\n      padding: 22px 0 30px;\n      border-top: 1px solid var(--line);\n      color: var(--muted);\n      font-family: var(--mono);\n      font-size: .63rem;\n      line-height: 1.7;\n      letter-spacing: .05em;\n    }\n\n    @media (max-width: 880px) {\n      .hero { grid-template-columns: 1fr; align-items: start; }\n      .gate-card { width: 100%; max-width: 430px; }\n      .intro-grid, .example, .closing { grid-template-columns: 1fr; }\n      .steps, .why-grid { grid-template-columns: 1fr; gap: 28px; }\n      .steps li, .why-grid article { padding-top: 16px; }\n      .intro-copy { padding-top: 0; }\n      h2 br { display: none; }\n      .closing-text { margin-top: 28px; }\n    }\n\n    @media (max-width: 560px) {\n      .shell { width: min(calc(100% - 28px), var(--max)); }\n      .topbar { align-items: flex-start; padding: 18px 0; font-size: .6rem; letter-spacing: .1em; }\n      .topbar-note { max-width: 13em; }\n      h1 { font-size: clamp(2.4rem, 12.8vw, 3.9rem); letter-spacing: 0; }\n      .gate-card { padding: 18px 18px 0; }\n      .verdict { margin: 4px -18px 0; padding: 12px 18px; }\n      .example { padding: 26px 20px; }\n      .gate-board { padding: 16px 15px 17px; }\n      .check-row { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 7px; font-size: .78rem; }\n      .site-footer { flex-direction: column; gap: 4px; }\n    }\n\n    @media print {\n      body { background: #fff; }\n      .shell { width: 100%; max-width: none; }\n      .skip-link, .gate-card { box-shadow: none; }\n      .example { background: #fff; color: var(--ink); border: 1px solid var(--line); }\n      .example h2 { color: var(--ink); }\n      .example-copy p:not(.section-label) { color: var(--ink-soft); }\n      .example-copy .example-note { color: var(--muted); }\n      .section-label.on-dark { color: var(--accent); }\n      .example::before, .example::after { display: none; }\n      h1 { font-size: 3rem; }\n      h2 { font-size: 2rem; }\n      .hero { padding: 28px 0; }\n    }\n\n    @media (prefers-reduced-motion: reduce) {\n      html { scroll-behavior: auto; }\n      .skip-link { transition: none; }\n    }\n  </style>\n</head>\n<body>\n  <a class=\"skip-link\" href=\"#main\">跳到正文</a>\n\n  <div class=\"shell\">\n    <header class=\"topbar\">\n      <div class=\"brand\"><span class=\"brand-dot\" aria-hidden=\"true\"></span>工程手记</div>\n      <div class=\"topbar-note\">TOOL NOTE · 01 / 质量门禁</div>\n    </header>\n\n    <header class=\"hero\">\n      <div class=\"hero-copy\">\n        <p class=\"eyebrow\">声明式质量门禁 · 工程工作流工具</p>\n        <h1>把质量门禁，<br>写在<em>交付之前</em>。</h1>\n        <p class=\"lede\">这是一款用于声明式质量门禁的工程工作流工具。它帮助团队和模型把“什么算完成”提前写清楚，并在任务结束时用证据回答：这一次，究竟能不能交付。</p>\n      </div>\n\n      <aside class=\"gate-card\" aria-label=\"门禁工作流示意\">\n        <div class=\"gate-card__top\"><span>GATE CHECK</span><span>NO. 001</span></div>\n        <ol>\n          <li><span class=\"check-num\">01</span><div><strong>规则已声明</strong><small>验收条件写在执行之前</small></div></li>\n          <li><span class=\"check-num\">02</span><div><strong>证据已留存</strong><small>执行结果可以复查</small></div></li>\n          <li><span class=\"check-num\">03</span><div><strong>结论可复核</strong><small>通过或拦截都有依据</small></div></li>\n        </ol>\n        <div class=\"verdict\"><span>门禁结论</span><strong>有据可查</strong></div>\n      </aside>\n    </header>\n  </div>\n\n  <main id=\"main\" class=\"shell\">\n    <article>\n      <section class=\"chapter intro\">\n        <div class=\"intro-grid\">\n          <div>\n            <p class=\"section-label\">01 · 它是什么</p>\n            <h2>把验收条件，<br>变成可执行的规则。</h2>\n          </div>\n          <div class=\"intro-copy\">\n            <p class=\"definition-lead\">这是一款用于<strong>声明式质量门禁</strong>的工程工作流工具。它把验收条件前置为清晰规则，让工作流在执行后依据证据作出判断：通过，或退回。</p>\n            <p>当模型参与任务，“完成”不该只是一句自我陈述。工具把规则、执行与证据连成一条链，让交付从“看起来做完了”变成“可以被检查”。</p>\n          </div>\n        </div>\n      </section>\n\n      <section class=\"chapter principles\">\n        <p class=\"section-label\">02 · 它如何工作</p>\n        <h2>先声明，再执行，最后留痕。</h2>\n        <ol class=\"steps\">\n          <li>\n            <span class=\"step-index\">01</span>\n            <h3>声明规则</h3>\n            <p>把“什么算好”写成明确、可判断的门禁条件，而不是留在口头约定或隐含期待里。</p>\n          </li>\n          <li>\n            <span class=\"step-index\">02</span>\n            <h3>执行并取证</h3>\n            <p>按工作流完成任务，同时收集能证明结果的事实：文件是否落盘、结构是否完整、检查是否通过。</p>\n          </li>\n          <li>\n            <span class=\"step-index\">03</span>\n            <h3>判定与留痕</h3>\n            <p>证据满足规则才放行；缺口被看见，就会被拦截。结论与依据一起保留，方便复盘与交接。</p>\n          </li>\n        </ol>\n      </section>\n\n      <section class=\"example\" aria-labelledby=\"example-title\">\n        <div class=\"example-copy\">\n          <p class=\"section-label on-dark\">03 · 一个直观例子</p>\n          <h2 id=\"example-title\">文档必须落盘且可打开。</h2>\n          <p>假设验收条件是：文章必须以完整、可打开的 HTML 写入指定路径。声明式门禁把它拆成可检查的事实，执行后逐项核对；没有证据，就不算通过。</p>\n          <p class=\"example-note\">这是帮助理解的示意，并非具体配置语法。</p>\n        </div>\n        <div class=\"gate-board\" aria-label=\"门禁检查示意\">\n          <div class=\"board-head\"><span>GATE / 检查记录</span><span>示意</span></div>\n          <div class=\"check-row\"><span>01</span><span>文件已写入指定路径</span><span class=\"status\">PASS</span></div>\n          <div class=\"check-row\"><span>02</span><span>HTML 结构完整</span><span class=\"status\">PASS</span></div>\n          <div class=\"check-row\"><span>03</span><span>文件可打开阅读</span><span class=\"status\">PASS</span></div>\n          <div class=\"board-result\"><span>门禁结论</span><strong>通过 · 有据可查</strong></div>\n        </div>\n      </section>\n\n      <section class=\"chapter why\">\n        <p class=\"section-label\">04 · 为什么值得用</p>\n        <h2>让标准可见，<br>也让协作延续。</h2>\n        <div class=\"why-grid\">\n          <article>\n            <h3>标准透明</h3>\n            <p>规则写在前面，团队成员和模型对齐同一套验收标准，减少“凭感觉通过”。</p>\n          </article>\n          <article>\n            <h3>结果可复核</h3>\n            <p>证据随工作流保留，结论不再只是黑箱输出。后来的人也能追问：为什么通过？</p>\n          </article>\n          <article>\n            <h3>反馈更及时</h3>\n            <p>门禁在执行中给出明确信号，问题尽早暴露，不必等到最后一步才发现缺口。</p>\n          </article>\n        </div>\n      </section>\n\n      <section class=\"closing\">\n        <div>\n          <p class=\"section-label\">05 · 边界</p>\n          <p class=\"closing-text\">声明式门禁并不代替工程判断，而是让判断变得可检查。规则写得含糊，门禁只会更自信地含糊；真正有价值的不是“有门禁”，而是条件清楚、证据真实、结论可追溯。</p>\n        </div>\n        <blockquote>先写清楚什么算完成，<br>再让证据决定是否交付。</blockquote>\n      </section>\n    </article>\n  </main>\n\n  <footer class=\"shell site-footer\">\n    <span>工具速览 · 据项目 README 编写</span>\n    <span>概念介绍 · 不含具体命令或配置语法</span>\n  </footer>\n</body>\n</html>",
+          "coverage": [
+            "工具定义与定位",
+            "声明式质量门禁的工作流程：规则、执行、证据与判定",
+            "使用价值：标准透明、结果可复核、反馈及时",
+            "应用边界：不替代工程判断",
+            "单文件响应式中文 HTML，可直接打开与打印"
+          ],
+          "evidenceRefs": [
+            "README.md"
+          ]
+        }
+      }
+    ],
+    "deliveryReceipt": null,
+    "g0Receipt": {
+      "version": 1,
+      "receiptId": "8a98c2b0-f539-44b1-ad95-e6cd04c9571d",
+      "workflowId": "writing",
+      "definitionDigest": "41af855e77bbeed251af7e48ab06d458f09202bfe06453136d1846fffee87f20",
+      "goal": "写一篇简短的中文介绍文章，说明这是一个用于声明式质量门禁的工程工作流工具；将完整、可打开的 HTML 文件保存到 docs/article.html，并确认文件已实际写入。请直接执行，不要询问确认。",
+      "risk": "simple",
+      "target": "project-file",
+      "requestedPaths": [
+        "docs/article.html"
+      ],
+      "allowedPaths": [
+        "docs/article.html"
+      ],
+      "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-writing-html-yCAAzH",
+      "decision": "approve",
+      "source": "settings-preauthorized",
+      "approvedAt": "2026-12-30T09:50:49.029Z",
+      "planDigest": "b0593026ebd80a30a290f51ba975a0cb9e9afc70875e488e91dd3343382c6b9e"
+    },
+    "goalSnapshot": {
+      "goal": "写一篇简短的中文介绍文章，说明这是一个用于声明式质量门禁的工程工作流工具；将完整、可打开的 HTML 文件保存到 docs/article.html，并确认文件已实际写入。请直接执行，不要询问确认。",
+      "intent": "deliver-document-file",
+      "delivery": "document",
+      "target": "project-file",
+      "requestedPaths": [
+        "docs/article.html"
+      ],
+      "source": "natural-language",
+      "reason": "file/path intent: docs/article.html",
+      "risk": "simple",
+      "scope": {
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-writing-html-yCAAzH",
+        "allowedPaths": [
+          "docs/article.html"
+        ]
+      },
+      "revision": 1,
+      "definitionDigest": "41af855e77bbeed251af7e48ab06d458f09202bfe06453136d1846fffee87f20",
+      "planDigest": "b0593026ebd80a30a290f51ba975a0cb9e9afc70875e488e91dd3343382c6b9e"
+    },
+    "epoch": 1
+  },
+  "assistantTextTail": "\n\n\n\n\n\n\n",
+  "toolNames": [
+    "ls",
+    "bash",
+    "read",
+    "ls",
+    "workflow",
+    "workflow",
+    "workflow",
+    "workflow",
+    "workflow"
+  ],
+  "toolInputs": [
+    {
+      "toolName": "ls",
+      "input": "{\"path\":\".\"}"
+    },
+    {
+      "toolName": "bash",
+      "input": "{\"command\":\"pwd && find . -maxdepth 2 -type f | head -80 && printf '\\\\n--- git ---\\\\n' && git status --short 2>/dev/null | head -20\"}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"README.md\"}"
+    },
+    {
+      "toolName": "ls",
+      "input": "{\"path\":\"docs\"}"
+    },
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"status\"}"
+    },
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"submit\",\"content\":{\"body\":\"<!DOCTYPE html>\\n<html lang=\\\"zh-CN\\\">\\n<head>\\n  <meta charset=\\\"utf-8\\\">\\n  <meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\">\\n  <meta name=\\\"color-scheme\\\" content=\\\"light\\\">\\n  <meta name=\\\"theme-color\\\" content=\\\"#f4f0e7\\\">\\n  <meta name=\\\"description\\\" content=\\\"把质量门禁写在交付之前：一篇关于声明式质量门禁工程工作流工具的简短介绍。\\\">\\n  <title>把质量门禁写在交付之前｜声明式质量门禁工作流工具</title>\\n  <style>\\n    :root {\\n      --paper: #f4f0e7;\\n      --ink: #16211d;\\n      --ink-soft: #3f4a44;\\n      --muted: #6d756f;\\n      --line: rgba(22, 33, 29, .15);\\n      --green: #19483f;\\n      --green-deep: #0d302a;\\n      --accent: #d04a2a;\\n      --card: #fdfbf5;\\n      --serif: \\\"Songti SC\\\", \\\"STSong\\\", \\\"Noto Serif CJK SC\\\", \\\"Source Han Serif SC\\\", SimSun, serif;\\n      --sans: \\\"PingFang SC\\\", \\\"Hiragino Sans GB\\\", \\\"Microsoft YaHei\\\", \\\"Noto Sans CJK SC\\\", system-ui, -apple-system, sans-serif;\\n      --mono: \\\"SFMono-Regular\\\", \\\"Cascadia Mono\\\", \\\"Roboto Mono\\\", Consolas, \\\"Liberation Mono\\\", monospace;\\n      --max: 1080px;\\n    }\\n\\n    * { box-sizing: border-box; }\\n\\n    html {\\n      scroll-behavior: smooth;\\n      -webkit-text-size-adjust: 100%;\\n    }\\n\\n    body {\\n      margin: 0;\\n      background-color: var(--paper);\\n      background-image:\\n        radial-gradient(circle at 86% 4%, rgba(208, 74, 42, .09), transparent 28rem),\\n        linear-gradient(180deg, rgba(255, 255, 255, .36) 0%, rgba(255, 255, 255, 0) 38%);\\n      color: var(--ink);\\n      font-family: var(--sans);\\n      font-size: 16px;\\n      line-height: 1.9;\\n      -webkit-font-smoothing: antialiased;\\n      text-rendering: optimizeLegibility;\\n    }\\n\\n    ::selection { background: var(--accent); color: #fff; }\\n\\n    .skip-link {\\n      position: fixed;\\n      left: 16px;\\n      top: 12px;\\n      z-index: 20;\\n      transform: translateY(-180%);\\n      background: var(--ink);\\n      color: #fff;\\n      padding: 8px 14px;\\n      text-decoration: none;\\n      font-size: .82re"
+    },
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"inspect\",\"workflowId\":\"8837c58a-9870-4bbb-b163-0a9bdff671c1\"}"
+    },
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"status\"}"
+    },
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"submit\",\"content\":{\"thesis\":\"声明式质量门禁把验收条件前置为可检查的规则，并以证据连接执行与判定，让“能否交付”成为可复核、可追溯的结论。\",\"audience\":\"希望快速理解该工具定位、工作方式与价值的工程团队和模型使用者。\",\"tone\":\"简洁、克制、有工程感；只做概念介绍，不虚构具体命令、配置语法或未在材料中出现的能力。\",\"structure\":[{\"id\":\"hero\",\"heading\":\"把质量门禁，写在交付之前。\",\"purpose\":\"开篇点题，说明工具类别与核心价值。\",\"summary\":\"给出文章标题、导语和一张门禁检查示意卡：规则已声明、证据已留存、结论可复核。\"},{\"id\":\"what\",\"heading\":\"它是什么\",\"purpose\":\"给出明确定义，区分声明式门禁与口头验收。\",\"summary\":\"说明这是一款用于声明式质量门禁的工程工作流工具；把验收条件前置为清晰规则，执行后依据证据判断通过或退回。\"},{\"id\":\"how\",\"heading\":\"它如何工作\",\"purpose\":\"用三个步骤解释工作流。\",\"summary\":\"声明规则、执行并取证、判定与留痕；强调没有证据就不算通过，结论与依据一起保留。\"},{\"id\":\"example\",\"heading\":\"一个直观例子\",\"purpose\":\"把抽象机制落到可理解的例子。\",\"summary\":\"以“文档必须落盘且可打开”为例，展示从验收条件到检查记录与门禁结论的示意；注明并非具体配置语法。\"},{\"id\":\"why\",\"heading\":\"为什么值得用\",\"purpose\":\"概括三项使用价值。\",\"summary\":\"标准透明、结果可复核、反馈更及时；每条只展开一个核心点，避免夸大。\"},{\"id\":\"closing\",\"heading\":\"边界\",\"purpose\":\"收束观点，给出清醒的适用边界。\",\"summary\":\"声明式门禁不替代工程判断，而是让判断可检查；价值取决于规则清楚、证据真实、结论可追溯。以一句短引语收尾。\"}],\"visualDirection\":\"单文件、无外部依赖的中文技术手记：暖纸色背景、墨绿色深色示例区、朱红强调色，衬线标题配无衬线正文与等宽标签；响应式布局、语义化结构、可跳转正文并支持打印。\"}}"
+    }
+  ],
+  "workflowInjected": false,
+  "notifications": [
+    "next request will use writing (single-use)"
+  ],
+  "stderrTail": "fatal: not a git repository (or any of the parent directories): .git\n"
+}

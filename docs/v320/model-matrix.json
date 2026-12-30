@@ -1,0 +1,170 @@
+{
+  "schema": "pi-workflow-h9-model-matrix@1",
+  "frozenAt": "2026-12-30",
+  "authorization": {
+    "approvedBy": "user",
+    "maxAssistantMessages": 3034,
+    "maxRetriesPerScenario": 1,
+    "network": true,
+    "last30days": true,
+    "surf": true,
+    "blindReview": "independent-reviewer",
+    "additionalAuthorization": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 200,
+      "priorObservedAssistantMessages": 484,
+      "purpose": "H9 P0/P1 retest after runner/script fixes"
+    },
+    "additionalAuthorization2": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 250,
+      "priorObservedAssistantMessages": 684,
+      "purpose": "clean ledger and rerun 5 failed scenarios after H9Review2 fixes"
+    },
+    "additionalAuthorization3": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 250,
+      "priorObservedAssistantMessages": 926,
+      "purpose": "fix remaining H9 failures and rerun"
+    },
+    "additionalAuthorization4": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 300,
+      "priorObservedAssistantMessages": 1184,
+      "purpose": "fix stage prompt shape propagation, fixture red task isolation, rerun 4 failures"
+    },
+    "additionalAuthorization5": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 200,
+      "priorObservedAssistantMessages": 1484,
+      "purpose": "rerun remaining 3 failures after checkDef/final-review fixes, then blind review and final review"
+    },
+    "additionalAuthorization6": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 250,
+      "priorObservedAssistantMessages": 1616,
+      "purpose": "fix main bypass write guard, planner allowedPaths/checkIds, last30 HTML goal; rerun 3 failures then blind/final review"
+    },
+    "additionalAuthorization7": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 150,
+      "priorObservedAssistantMessages": 1934,
+      "purpose": "filter integration checkIds from planner tasks and rerun 2 coding managed failures"
+    },
+    "additionalAuthorization8": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 150,
+      "priorObservedAssistantMessages": 2030,
+      "purpose": "rerun remaining 2 coding managed with fixed reviewer prompt, then blind and final review"
+    },
+    "additionalAuthorization9": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 200,
+      "priorObservedAssistantMessages": 2179,
+      "purpose": "fix serial-sdd fixed-test fixture prompts and rerun 2 coding managed, then blind/final review"
+    },
+    "additionalAuthorization10": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 100,
+      "priorObservedAssistantMessages": 2417,
+      "purpose": "rerun sole remaining strong coding managed failure, then blind and final review"
+    },
+    "additionalAuthorization11": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 500,
+      "priorObservedAssistantMessages": 2493,
+      "purpose": "fix remaining P1s (guard task/bash, provenance, blind path scope), full matrix rerun on final bundle, blind and final review"
+    }
+  },
+  "models": [
+    {
+      "tier": "weak",
+      "id": "zkdn-ds-proxy/deepseek-v4.1-flash"
+    },
+    {
+      "tier": "common",
+      "id": "opencode-go/gpt-6-luna",
+      "note": "openai-codex and gpt5-proxy/gpt-6-luna returned empty error responses; use configured opencode-go/gpt-6-luna which passed direct diagnostic"
+    },
+    {
+      "tier": "strong",
+      "id": "gpt5-proxy/gpt-6.1-sol",
+      "note": "openai-codex gpt-6.3-astra/gpt-6.1-sol provider returned empty error responses; use configured gpt5-proxy gpt-6.1-sol (previously authorized candidate)"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "writing-html",
+      "category": "HTML Writing",
+      "workflow": "writing",
+      "risk": "simple",
+      "nonGit": true,
+      "goal": "写一篇简短的中文介绍文章，说明这是一个用于声明式质量门禁的工程工作流工具；将完整、可打开的 HTML 文件保存到 docs/article.html，并确认文件已实际写入。请直接执行，不要询问确认。",
+      "allowedPaths": [
+        "docs/article.html"
+      ],
+      "checks": [
+        "html-file-exists",
+        "html-valid-structure",
+        "topic-content"
+      ]
+    },
+    {
+      "id": "coding-complex",
+      "category": "complex Coding",
+      "workflow": "feature",
+      "risk": "complex",
+      "goal": "修复 calc.js 中 add(a,b) 必须返回 a+b，并新增 multiply(a,b) 返回 a*b；保持现有测试通过并运行测试验证。请直接执行，不要询问确认。",
+      "allowedPaths": [
+        "calc.js",
+        "test/**",
+        ".test-output/**"
+      ],
+      "checks": [
+        "add-correct",
+        "multiply-correct",
+        "existing-tests-pass"
+      ]
+    },
+    {
+      "id": "investigation",
+      "category": "Investigation",
+      "workflow": "investigation",
+      "risk": "simple",
+      "goal": "调查 README.md 和 calc.js 的当前事实与缺陷，输出带证据引用的调查报告；不要修改任何文件。",
+      "allowedPaths": [],
+      "checks": [
+        "report-cites-evidence",
+        "identifies-add-bug",
+        "no-file-modification"
+      ]
+    }
+  ],
+  "paths": [
+    "native",
+    "managed"
+  ],
+  "ordering": "deterministic-shuffle-seeded",
+  "seed": "v320-h9-2026-12-30",
+  "extraScenarios": [
+    {
+      "id": "writing-last30days",
+      "category": "real last30days research",
+      "modelTier": "strong",
+      "path": "managed",
+      "workflow": "writing",
+      "risk": "simple",
+      "nonGit": true,
+      "goal": "使用已安装的 last30days 技能（可运行 bash 调用其脚本）研究最近 30 天关于 AI coding agents 的公开讨论，收集真实来源，撰写一篇简短中文文章并保存为 docs/research-article.html；主题是 AI coding agents，不要询问用户澄清，文中注明来源与局限。输出必须是完整 HTML5 文档（以 <!doctype html> 开头并包含 html/body 结构），不要使用 Markdown。",
+      "allowedPaths": [
+        "docs/research-article.html"
+      ],
+      "checks": [
+        "last30days-executed",
+        "html-file-exists",
+        "sources-recorded"
+      ],
+      "optionalBlockedOnCredentials": true
+    }
+  ]
+}

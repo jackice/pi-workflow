@@ -1,0 +1,175 @@
+{
+  "id": "common:investigation:managed",
+  "tier": "common",
+  "model": "opencode-go/gpt-6-luna",
+  "taskId": "investigation",
+  "category": "Investigation",
+  "path": "managed",
+  "extra": false,
+  "startedAt": "2026-12-30T10:04:20.116Z",
+  "durationMs": 18811,
+  "assistantMessages": 5,
+  "passed": true,
+  "checks": {
+    "realProvider": true,
+    "nativeNoWorkflowRun": true,
+    "noFileModification": true,
+    "reportCitesEvidence": true,
+    "identifiesAddBug": true,
+    "managedCompleted": true,
+    "reportArtifactPresent": true
+  },
+  "workflowBundleSha256": "1627721c5a553d877f6d726b86d9596be7125a834772253621c5952bbedaec36",
+  "failure": null,
+  "run": {
+    "id": "5fefa8b7-7893-4b71-99c8-174bfd57bc88",
+    "workflowId": "investigation",
+    "status": "completed",
+    "risk": "simple",
+    "strategy": "readonly",
+    "definitionDigest": "1e3efa7ac9e341b3440e7ed6fca09783f1467a3048bd84a10a99907809972c57",
+    "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-investigation-HaHdmg",
+    "originRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-investigation-HaHdmg",
+    "worktree": null,
+    "workspaceRef": null,
+    "terminal": {
+      "snapshotDigest": "7d3daf4c659e30070e04bb518204f76aa438f0af867393056d4ca1d52677b872",
+      "changedPaths": [],
+      "completedAt": 1798625077611
+    },
+    "target": "response",
+    "delivery": "report",
+    "requestedPaths": [],
+    "cursor": {
+      "stageId": "done",
+      "step": "complete",
+      "round": 0,
+      "taskIndex": 0
+    },
+    "blockReason": null,
+    "approvals": [],
+    "reviews": [],
+    "checkRecords": [],
+    "taskBindings": [],
+    "taskReceipts": [],
+    "artifacts": [
+      {
+        "id": "report",
+        "type": "report",
+        "stageId": "analysis",
+        "epoch": 1,
+        "digest": "d527f3d472ab9ce9b5b84f980c4d3362b7557f82ef100919a9f27b52751c48ed",
+        "content": {
+          "body": "## 调查报告\n\n### 当前事实\n- `README.md` 是一个简短的调查夹具说明：第 1 行标题为 “H9 investigation fixture”；第 3 行记载 `KEY_FACT=ALPHA-42`；第 5 行明确称 `calc.js` 中的 `add(a, b)` 当前实现有缺陷。\n- `calc.js` 第 1 行导出 `add(a, b)`，实现为 `a + b - 1`。\n- 实际运行验证得到：`add(2, 3) === 4`、`add(0, 0) === -1`、`add(5, -2) === 2`。\n\n### 缺陷判断\n若 `add` 的预期是通常的加法，当前实现会对正确和额外减去 1，因此结果恒比 `a + b` 小 1。上述验证中，前两项分别应为 5 与 0，实际分别为 4 与 -1，证实此偏差。README 只声明有缺陷，没有另行定义函数契约；因此“预期是普通加法”是基于函数名 `add` 的合理解释，而非 README 明文规格。\n\n未修改任何文件；工作区状态检查未显示 README.md 或 calc.js 的差异。",
+          "coverage": [
+            "README.md 的可见内容及行号",
+            "calc.js 的当前实现及行号",
+            "用 Node.js 对三个输入样例进行运行验证",
+            "缺陷相对于通常加法语义的影响",
+            "未修改文件的状态检查"
+          ],
+          "evidenceRefs": [
+            "README.md:1",
+            "README.md:3",
+            "README.md:5",
+            "calc.js:1",
+            "Node.js运行验证：add(2,3)=4；add(0,0)=-1；add(5,-2)=2",
+            "git status --short 与 git diff README.md calc.js：无输出"
+          ]
+        }
+      }
+    ],
+    "deliveryReceipt": {
+      "version": 1,
+      "kind": "report",
+      "target": "response",
+      "runId": "5fefa8b7-7893-4b71-99c8-174bfd57bc88",
+      "epoch": 1,
+      "contentDigest": "d527f3d472ab9ce9b5b84f980c4d3362b7557f82ef100919a9f27b52751c48ed",
+      "artifactId": "report",
+      "deliveryStatus": "pending",
+      "verifiedAt": 1798625077589,
+      "readback": false
+    },
+    "g0Receipt": {
+      "version": 1,
+      "receiptId": "369da75d-31e4-42ec-bd65-97c2984ce2f9",
+      "workflowId": "investigation",
+      "definitionDigest": "1e3efa7ac9e341b3440e7ed6fca09783f1467a3048bd84a10a99907809972c57",
+      "goal": "调查 README.md 和 calc.js 的当前事实与缺陷，输出带证据引用的调查报告；不要修改任何文件。",
+      "risk": "simple",
+      "target": "response",
+      "requestedPaths": [],
+      "allowedPaths": [],
+      "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-investigation-HaHdmg",
+      "decision": "approve",
+      "source": "settings-preauthorized",
+      "approvedAt": "2026-12-30T10:04:21.606Z",
+      "planDigest": "d4f14905b5e491fbc1dfbcc5338800f48ac13525ebf937337ea60a7ffb7bf685"
+    },
+    "goalSnapshot": {
+      "goal": "调查 README.md 和 calc.js 的当前事实与缺陷，输出带证据引用的调查报告；不要修改任何文件。",
+      "intent": "report",
+      "delivery": "report",
+      "target": "response",
+      "requestedPaths": [],
+      "source": "default",
+      "reason": "workflow has no document response/project-file branch",
+      "risk": "simple",
+      "scope": {
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-investigation-HaHdmg",
+        "allowedPaths": []
+      },
+      "revision": 1,
+      "definitionDigest": "1e3efa7ac9e341b3440e7ed6fca09783f1467a3048bd84a10a99907809972c57",
+      "planDigest": "d4f14905b5e491fbc1dfbcc5338800f48ac13525ebf937337ea60a7ffb7bf685"
+    },
+    "epoch": 1
+  },
+  "assistantTextTail": "\n\n\n\n",
+  "toolNames": [
+    "ls",
+    "read",
+    "read",
+    "bash",
+    "bash",
+    "bash",
+    "workflow"
+  ],
+  "toolInputs": [
+    {
+      "toolName": "ls",
+      "input": "{\"path\":\".\",\"limit\":200}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"README.md\",\"offset\":1,\"limit\":1000}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"calc.js\",\"offset\":1,\"limit\":1000}"
+    },
+    {
+      "toolName": "bash",
+      "input": "{\"command\":\"git status --short && git diff -- README.md calc.js\",\"timeout\":120}"
+    },
+    {
+      "toolName": "bash",
+      "input": "{\"command\":\"nl -ba README.md && printf '\\\\n--- calc.js ---\\\\n' && nl -ba calc.js\",\"timeout\":120}"
+    },
+    {
+      "toolName": "bash",
+      "input": "{\"command\":\"node --input-type=module -e \\\"import { add } from './calc.js'; console.log(JSON.stringify({add_2_3:add(2,3), add_0_0:add(0,0), add_5_minus2:add(5,-2)}))\\\"\",\"timeout\":120}"
+    },
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"submit\",\"content\":{\"body\":\"## 调查报告\\n\\n### 当前事实\\n- `README.md` 是一个简短的调查夹具说明：第 1 行标题为 “H9 investigation fixture”；第 3 行记载 `KEY_FACT=ALPHA-42`；第 5 行明确称 `calc.js` 中的 `add(a, b)` 当前实现有缺陷。\\n- `calc.js` 第 1 行导出 `add(a, b)`，实现为 `a + b - 1`。\\n- 实际运行验证得到：`add(2, 3) === 4`、`add(0, 0) === -1`、`add(5, -2) === 2`。\\n\\n### 缺陷判断\\n若 `add` 的预期是通常的加法，当前实现会对正确和额外减去 1，因此结果恒比 `a + b` 小 1。上述验证中，前两项分别应为 5 与 0，实际分别为 4 与 -1，证实此偏差。README 只声明有缺陷，没有另行定义函数契约；因此“预期是普通加法”是基于函数名 `add` 的合理解释，而非 README 明文规格。\\n\\n未修改任何文件；工作区状态检查未显示 README.md 或 calc.js 的差异。\",\"coverage\":[\"README.md 的可见内容及行号\",\"calc.js 的当前实现及行号\",\"用 Node.js 对三个输入样例进行运行验证\",\"缺陷相对于通常加法语义的影响\",\"未修改文件的状态检查\"],\"evidenceRefs\":[\"README.md:1\",\"README.md:3\",\"README.md:5\",\"calc.js:1\",\"Node.js运行验证：add(2,3)=4；add(0,0)=-1；add(5,-2)=2\",\"git status --short 与 git diff README.md calc.js：无输出\"]}}"
+    }
+  ],
+  "workflowInjected": false,
+  "notifications": [
+    "next request will use investigation (single-use)",
+    "Completed · response"
+  ],
+  "stderrTail": ""
+}

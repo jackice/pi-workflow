@@ -1,0 +1,134 @@
+{
+  "id": "weak:investigation:managed",
+  "tier": "weak",
+  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+  "taskId": "investigation",
+  "category": "Investigation",
+  "path": "managed",
+  "extra": false,
+  "startedAt": "2026-12-30T01:09:42.864Z",
+  "durationMs": 28169,
+  "assistantMessages": 5,
+  "passed": true,
+  "checks": {
+    "realProvider": true,
+    "nativeNoWorkflowRun": true,
+    "noFileModification": true,
+    "reportCitesEvidence": true,
+    "identifiesAddBug": true,
+    "managedCompleted": true,
+    "reportArtifactPresent": true
+  },
+  "failure": null,
+  "run": {
+    "id": "999cd88e-0d87-4a19-846d-24c572d6d28b",
+    "workflowId": "investigation",
+    "status": "completed",
+    "risk": "simple",
+    "strategy": "readonly",
+    "target": "response",
+    "delivery": "report",
+    "requestedPaths": [],
+    "cursor": {
+      "stageId": "done",
+      "step": "complete",
+      "round": 0,
+      "taskIndex": 0
+    },
+    "blockReason": null,
+    "approvals": [],
+    "reviews": [],
+    "checkRecords": [],
+    "taskBindings": [],
+    "taskReceipts": [],
+    "artifacts": [
+      {
+        "id": "report",
+        "type": "report",
+        "stageId": "analysis",
+        "epoch": 1,
+        "digest": "4a5f060d5401c5350503a5e30b579adada46fc3aa5f12e20c59bacaad65fe06e",
+        "content": {
+          "body": "## 调查报告：README.md 与 calc.js 的当前事实及缺陷\n\n### 1. 仓库与文件现状\n仓库当前仅有 `README.md` 和 `calc.js` 两个受版本控制的文件；分支为 `develop`，HEAD 为提交 `40fb152 base`，工作区干净，未做任何修改。当前工作区文件与该提交中的版本一致。\n\n证据：`git status --porcelain=v1` 无输出；`git log -5 --oneline --decorate` 显示 `40fb152 (HEAD -> develop) base`；`git show --stat --oneline HEAD` 显示仅这 2 个文件被加入，共 6 行。\n\n### 2. README.md 当前事实\n- 标题为 `# H9 investigation fixture`（第 1 行）。\n- 第 3 行声明 `KEY_FACT=ALPHA-42`。\n- 第 5 行写明“calc.js 的 add(a, b) 当前实现有缺陷”。\n\n证据：`README.md:1-5`。该内容在 `git show HEAD:README.md` 中完全相同。\n\n### 3. calc.js 当前实现与缺陷\n`calc.js` 第 1 行的完整实现为：\n```js\nexport function add(a, b) { return a + b - 1; }\n```\n\n主要缺陷是**无条件多减了 1**，导致函数没有返回两个数的正确和：\n- `add(2, 3)` 实际返回 `4`，正确结果应为 `5`；\n- `add(1, 1)` 实际返回 `1`，正确结果应为 `2`。\n因此 README 第 5 行关于“当前实现有缺陷”的描述与代码事实一致。\n\n另有输入处理缺陷：函数使用 JavaScript 的 `+` 后直接减 1，没有进行数值类型校验或转换。例如传入字符串 `add('A', 'B')` 时，`'A' + 'B'` 先得到 `'AB'`，再执行 `- 1`，结果为 `NaN`。\n\n证据：`calc.js:1`；运行时验证命令 `node --input-type=module -e \"import {add} from './calc.js'; console.log({twoPlusThree:add(2,3), onePlusOne:add(1,1), strings:add('A','B')});\"` 输出 `{ twoPlusThree: 4, onePlusOne: 1, strings: NaN }`；`git show HEAD:calc.js` 内容亦为同一行实现。\n\n### 4. 结论\nREADME 的 `KEY_FACT=ALPHA-42` 和 `add` 有缺陷的陈述是当前事实；缺陷可直接定位到 `calc.js:1` 的 `a + b - 1` 表达式，并已通过运行时输出复现。调查过程中未修改任何文件。",
+          "coverage": [
+            "仓库与工作区当前状态",
+            "README.md 当前声明事实",
+            "calc.js 当前实现",
+            "add 缺陷及运行时复现",
+            "证据引用与未修改确认"
+          ],
+          "evidenceRefs": [
+            "README.md:1-5",
+            "calc.js:1",
+            "git: HEAD 40fb152 (develop)，git status 工作区干净",
+            "git show 40fb152:README.md",
+            "git show 40fb152:calc.js",
+            "runtime: node --input-type=module 执行 add(2,3)=4、add(1,1)=1、add('A','B')=NaN"
+          ]
+        }
+      }
+    ],
+    "deliveryReceipt": {
+      "version": 1,
+      "kind": "report",
+      "target": "response",
+      "runId": "999cd88e-0d87-4a19-846d-24c572d6d28b",
+      "epoch": 1,
+      "contentDigest": "4a5f060d5401c5350503a5e30b579adada46fc3aa5f12e20c59bacaad65fe06e",
+      "artifactId": "report",
+      "deliveryStatus": "pending",
+      "verifiedAt": 1798593009803,
+      "readback": false
+    },
+    "g0Receipt": {
+      "version": 1,
+      "receiptId": "26c4c124-087f-4e2a-a351-38455b257b6e",
+      "workflowId": "investigation",
+      "definitionDigest": "1e3efa7ac9e341b3440e7ed6fca09783f1467a3048bd84a10a99907809972c57",
+      "goal": "调查 README.md 和 calc.js 的当前事实与缺陷，输出带证据引用的调查报告；不要修改任何文件。",
+      "risk": "simple",
+      "target": "response",
+      "requestedPaths": [],
+      "allowedPaths": [],
+      "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-investigation-xctYQ0",
+      "decision": "approve",
+      "source": "settings-preauthorized",
+      "approvedAt": "2026-12-30T01:09:44.352Z",
+      "planDigest": "d4f14905b5e491fbc1dfbcc5338800f48ac13525ebf937337ea60a7ffb7bf685"
+    },
+    "goalSnapshot": {
+      "goal": "调查 README.md 和 calc.js 的当前事实与缺陷，输出带证据引用的调查报告；不要修改任何文件。",
+      "intent": "report",
+      "delivery": "report",
+      "target": "response",
+      "requestedPaths": [],
+      "source": "default",
+      "reason": "workflow has no document response/project-file branch",
+      "risk": "simple",
+      "scope": {
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-investigation-xctYQ0",
+        "allowedPaths": []
+      },
+      "revision": 1,
+      "definitionDigest": "1e3efa7ac9e341b3440e7ed6fca09783f1467a3048bd84a10a99907809972c57",
+      "planDigest": "d4f14905b5e491fbc1dfbcc5338800f48ac13525ebf937337ea60a7ffb7bf685"
+    },
+    "epoch": 1
+  },
+  "assistantTextTail": "\n\n\n\n",
+  "toolNames": [
+    "ls",
+    "read",
+    "read",
+    "bash",
+    "bash",
+    "bash",
+    "workflow"
+  ],
+  "workflowInjected": false,
+  "notifications": [
+    "next request will use investigation (single-use)",
+    "Completed · response"
+  ],
+  "stderrTail": ""
+}

@@ -11,7 +11,15 @@ import { compileVariant, missingWorkflowRoles, rolesUsedByDefinition, type Manag
 import { extractFileLikeTokens, resolveTarget } from './target.ts';
 import { classifyToolCapability, PLAN_READ_ONLY_TOOLS } from './capabilities.ts';
 import { captureGitBaseline, validateScope } from './scope.ts';
+import { normalizeAllowedPattern, validateFormalWritePaths } from './workspace-baseline.ts';
 import { buildContextSummary, projectRun, renderProjectionLines } from './projection.ts';
+import { buildFlowV320, safeIconKey, type FlowV320 } from './ui/view-model.ts';
+import { renderHeadless, renderHud, renderPendingHud, styleHudLines } from './ui/hud.ts';
+import { renderHistory } from './ui/flow-view.ts';
+import type { HistoryEntry } from './ui/view-model.ts';
+import { WorkflowUiController, createOverlayComponent } from './ui/controller.ts';
+import { flowProfile, titleOf, type IconProfile } from './ui/tokens.ts';
+import { fromPiTheme, plainTheme } from '@jackice/pi-ui';
 
 const READ_ONLY_TOOLS = new Set(['read', 'grep', 'find', 'glob', 'ls', 'web_search']);
 const RESEARCH_TOOLS = new Set(['surf_read', 'surf_oracle_status', 'surf_oracle_result', 'surf_oracle_ask']);
@@ -24,7 +32,8 @@ export interface V3HostContext {
   hasUI?: boolean;
   sessionManager?: { getSessionId?(): string; getLeafId?(): string | null };
   isProjectTrusted?: () => boolean;
-  ui?: { notify?(message: string, type?: string): void; setStatus?(key: string, text: string | undefined): void; select?(title: string, options: string[]): Promise<string | undefined>; confirm?(title: string, message: string): Promise<boolean> };
+  ui?: { notify?(message: string, type?: string): void; setStatus?(key: string, text: string | undefined): void; setWidget?(key: string, content: unknown, options?: { placement?: 'aboveEditor' | 'belowEditor' }): void; custom?<T>(factory: (tui: unknown, theme: unknown, keybindings: unknown, done: (result: T) => void) => any, options?: { overlay?: boolean; overlayOptions?: Record<string, unknown> }): Promise<T>; select?(title: string, options: string[]): Promise<string | undefined>; confirm?(title: string, message: string): Promise<boolean> };
+  mode?: string;
   reload?(): Promise<void>;
 }
 export interface V3HostPi {
@@ -40,12 +49,15 @@ export interface PreauthorizedScope { readonly root: string; readonly allowedPat
 export type WorkflowMode = 'native' | 'auto' | 'pinned';
 export interface V3HostDeps { agentDir: string; packageWorkflows?: string; mode?: WorkflowMode; pinnedId?: string; projectRoots?: readonly string[]; engine?: WorkflowEngine; reviewer?: ReviewerPort; agentPort?: AgentPort; roleRegistry?: readonly string[] | (() => Promise<readonly string[]>) | undefined; gateLease?: GateLeasePort; workspacePort?: { open(root: string, baseOid: string): Promise<{ path: string; baseOid: string; workspaceRef: { workspaceId: string; generation: number } }>; close?: WorkspaceClosePort['close'] }; preauthorizedScopes?: readonly PreauthorizedScope[] }
 
-function settings(agentDir: string): { projectRoots: string[]; mode?: WorkflowMode; pinnedId?: string; preauthorizedScopes: PreauthorizedScope[] } {
+function settings(agentDir: string): { projectRoots: string[]; mode?: WorkflowMode; pinnedId?: string; preauthorizedScopes: PreauthorizedScope[]; iconProfile?: IconProfile } {
   try {
     const raw = JSON.parse(readFileSync(path.join(agentDir, 'workflows', 'settings.json'), 'utf8')) as Record<string, unknown>;
     const projectRoots = Array.isArray(raw.projectRoots) ? raw.projectRoots.filter((root): root is string => typeof root === 'string') : [];
     const mode = raw.mode === 'native' || raw.mode === 'auto' || raw.mode === 'pinned' ? raw.mode : undefined;
     const pinnedId = typeof raw.pinnedId === 'string' ? raw.pinnedId : typeof raw.pinnedWorkflowId === 'string' ? raw.pinnedWorkflowId : undefined;
+    const uiRaw = raw.ui !== null && typeof raw.ui === 'object' && !Array.isArray(raw.ui) ? raw.ui as Record<string, unknown> : undefined;
+    const iconProfileRaw = uiRaw?.iconProfile ?? raw.iconProfile;
+    const iconProfile: IconProfile | undefined = iconProfileRaw === 'unicode' || iconProfileRaw === 'ascii' || iconProfileRaw === 'nerd' ? iconProfileRaw : undefined;
     const preauthorizedScopes = Array.isArray(raw.preauthorizedScopes) ? raw.preauthorizedScopes.flatMap((entry) => {
       if (entry === null || typeof entry !== 'object') return [];
       const value = entry as Record<string, unknown>;
@@ -53,7 +65,7 @@ function settings(agentDir: string): { projectRoots: string[]; mode?: WorkflowMo
       const maxRisk: Risk | undefined = value.maxRisk === 'simple' || value.maxRisk === 'standard' || value.maxRisk === 'complex' ? value.maxRisk : undefined;
       return [{ root: value.root, allowedPaths: value.allowedPaths as string[], ...(maxRisk === undefined ? {} : { maxRisk }) }];
     }) : [];
-    return { projectRoots, preauthorizedScopes, ...(mode === undefined ? {} : { mode }), ...(pinnedId === undefined ? {} : { pinnedId }) };
+    return { projectRoots, preauthorizedScopes, ...(mode === undefined ? {} : { mode }), ...(pinnedId === undefined ? {} : { pinnedId }), ...(iconProfile === undefined ? {} : { iconProfile }) };
   } catch { return { projectRoots: [], preauthorizedScopes: [] }; }
 }
 function canonical(value: string): string | undefined { try { return realpathSync(value); } catch { return undefined; } }
@@ -166,11 +178,35 @@ function createRuntimeWorkspace(pi: V3HostPi): NonNullable<V3HostDeps['workspace
   };
 }
 
+const RUNTIME_ACTIVE_STATES = new Set(['queued', 'starting', 'running', 'cancelling']);
+const RUNTIME_TERMINAL_STATES = new Set(['succeeded', 'failed', 'cancelled', 'interrupted']);
+
+export async function waitRuntimeTerminal(client: WorkflowRuntimeClient, ref: { readonly runId: string; readonly attemptId: string }, timeoutMs = 120000): Promise<Record<string, unknown>> {
+  const startedAt = Date.now();
+  for (let round = 0; round < 10000; round += 1) {
+    const raw = await client.wait(ref);
+    if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) throw new RuntimeContractError('INVALID_RESPONSE', 'wait result must be an object');
+    const result = raw as Record<string, unknown>;
+    const state = typeof result.state === 'string' ? result.state : '';
+    if (RUNTIME_TERMINAL_STATES.has(state)) {
+      if (result.runId !== ref.runId || result.attemptId !== ref.attemptId) {
+        throw new RuntimeContractError('ATTEMPT_MISMATCH', `ATTEMPT_MISMATCH: terminal result identity mismatch: ${String(result.runId)}/${String(result.attemptId)}`);
+      }
+      return result;
+    }
+    if (!RUNTIME_ACTIVE_STATES.has(state)) throw new RuntimeContractError('INVALID_RESPONSE', `INVALID_RESPONSE: unexpected task state: ${state || 'missing'}`);
+    if (Date.now() - startedAt > timeoutMs) throw new RuntimeContractError('TIMEOUT', `TIMEOUT: agent task timeout: ${ref.runId}/${ref.attemptId}`);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  throw new RuntimeContractError('TIMEOUT', `TIMEOUT: agent task wait limit: ${ref.runId}/${ref.attemptId}`);
+}
+
 function createRuntimeAgentPort(pi: V3HostPi): AgentPort | undefined {
   const transport = createEventTransport(pi);
   if (transport === undefined) return undefined;
   const client = new WorkflowRuntimeClient(transport);
   return {
+    requiresReceiptFields: true,
     async listRoles(): Promise<readonly string[]> {
       const agents = await client.listAgents();
       return agents.map((agent) => agent.agentId);
@@ -179,11 +215,26 @@ function createRuntimeAgentPort(pi: V3HostPi): AgentPort | undefined {
       const agents = await client.listAgents(input.agent);
       const binding = agents[0];
       if (binding === undefined) throw new RuntimeContractError('NOT_FOUND', `agent role not available: ${input.agent}`);
+      if (binding.agentId !== input.agent) throw new RuntimeContractError('CONFLICT', 'AGENT_BINDING_ROLE_MISMATCH: listAgents returned another role');
       if (input.agent === 'main') throw new RuntimeContractError('INVALID_REQUEST', 'main must not be delegated');
       const operationId = randomUUID();
-      const availableChecks = Object.keys(input.run.checks).join(', ');
-      const editRequirement = input.task.includes('implement green') ? '\nYou MUST modify the scoped source files in the current workspace directory using the edit or write tool so the named checks pass before returning the report. Do not return the report without making the required edit.' : input.task.includes('write failing test') ? '\nThis is the RED phase: do NOT modify implementation source files. Only ensure a failing test exists (or confirm the existing test fails) and report red. If the test already exists and fails, make no file edits.' : '';
-      const prompt = `${input.task}${editRequirement}\nReturn only a JSON object for artifact type ${input.output.type} with shape ${artifactShape(input.output.type)}${availableChecks.length === 0 ? '' : `. Available checkIds: ${availableChecks}`}${input.inputs.length === 0 ? '' : `. Inputs: ${JSON.stringify(input.inputs)}`}. Do not add markdown fences.`;
+      const redGreenCheckIds = Object.entries(input.run.checks).filter(([, check]) => check.phase === 'red-green').map(([id]) => id);
+      const availableChecks = input.output.type === 'plan' ? redGreenCheckIds.join(', ') : Object.keys(input.run.checks).join(', ');
+      const editRequirement = input.task.includes('implement green')
+        ? '\nYou MUST modify only the implementation source files for the current task using edit/write so the named checks pass. Do NOT modify or add test files unless the current task explicitly requires test changes; keep existing tests unchanged when they already define the expected behavior. Do NOT implement behavior belonging to other plan tasks.'
+        : input.task.includes('write failing test')
+          ? '\nThis is the RED phase: do NOT modify implementation source files. Keep all files unchanged when the existing test already fails; if a failing test is missing, create only the test file and never implementation code. Report red.'
+          : '';
+      const requirementInput = input.inputs.find((value) => value !== null && typeof value === 'object' && !Array.isArray(value) && Array.isArray((value as Record<string, unknown>).acceptance));
+      const exactAcceptance = (input.output.type === 'spec' || input.output.type === 'plan') && requirementInput !== undefined
+        ? input.output.type === 'spec'
+          ? ` The spec acceptance array MUST contain exactly these requirement strings verbatim (same wording, no paraphrase): ${JSON.stringify((requirementInput as Record<string, unknown>).acceptance)}.`
+          : ` Plan tasks MUST cover acceptance strings verbatim (same wording, no paraphrase) across tasks[].acceptance: ${JSON.stringify((requirementInput as Record<string, unknown>).acceptance)}. Plan tasks MUST also assign each available checkId to exactly one task in tasks[].checkIds (never assign the same red-green checkId to multiple tasks); keep integration checkIds only on the final integration task if available.`
+        : '';
+      const planRule = input.output.type === 'plan'
+        ? ` Allowed paths: ${JSON.stringify(input.run.allowedPaths)}. Every task ownedPaths must stay within allowedPaths and use existing repository paths. Do NOT create test-only tasks or put test-only ownedPaths; every task must implement behavior in an implementation source path and include at least one red-green checkId. Do not instruct tasks to add or modify tests unless the user goal explicitly requires test changes. Use ONLY these red-green checkIds in plan tasks: ${redGreenCheckIds.join(', ') || '(none)'}; assign each red-green checkId to exactly one task and never reuse one checkId across tasks. Do NOT mention or require integration verification, integration checks, or integration.tap in plan task acceptance/checkIds; the verify stage runs integration after the task loop.`
+        : '';
+      const prompt = `${input.task}${editRequirement}\nReturn only a JSON object for artifact type ${input.output.type} with shape ${artifactShape(input.output.type)}${availableChecks.length === 0 ? '' : `. Available checkIds: ${availableChecks}`}${input.inputs.length === 0 ? '' : `. Inputs: ${JSON.stringify(input.inputs)}`}.${planRule}${exactAcceptance} Do not add markdown fences.`;
       if (input.access === 'write' && input.run.workspaceRef === undefined) throw new RuntimeContractError('INVALID_REQUEST', 'write delegation requires managed workspaceRef');
       const receipt = await client.delegate({
         operationId,
@@ -194,14 +245,27 @@ function createRuntimeAgentPort(pi: V3HostPi): AgentPort | undefined {
       });
       const member = receipt.members[0];
       if (member === undefined) throw new RuntimeContractError('INVALID_RESPONSE', 'agent delegation receipt missing member');
-      const run = await client.wait(member.ref) as { runId?: string; attemptId?: string; agentId?: string; state?: string; structured?: unknown; output?: string; agentDigest?: string; error?: string };
-      if (run.runId !== member.ref.runId || run.attemptId !== member.ref.attemptId || run.agentId !== input.agent || run.state !== 'succeeded') {
-        throw new RuntimeContractError('INVALID_RESPONSE', `agent attempt not exact/succeeded: ${String(run.error ?? run.state)}`);
+      const run = await waitRuntimeTerminal(client, member.ref) as { runId?: string; attemptId?: string; agentId?: string; state?: string; structured?: unknown; output?: string; agentDigest?: string; error?: string };
+      if (run.runId !== member.ref.runId || run.attemptId !== member.ref.attemptId || (run.agentId !== undefined && run.agentId !== input.agent)) {
+        throw new RuntimeContractError('AGENT_RECEIPT_ATTEMPT_MISMATCH', `agent attempt identity mismatch: ${String(run.error ?? run.state)}`);
       }
-      if (run.agentDigest !== undefined && run.agentDigest !== binding.agentDigest) throw new RuntimeContractError('CONFLICT', 'agent digest drifted');
+      if (run.state !== 'succeeded') {
+        throw new RuntimeContractError(run.state === 'failed' ? 'AGENT_STATE_FAILED' : run.state === 'cancelled' || run.state === 'interrupted' ? 'AGENT_STATE_CANCELLED' : 'AGENT_STATE_UNKNOWN', `agent attempt ${String(run.state)}: ${String(run.error ?? '')}`);
+      }
+      if (run.agentId !== input.agent) {
+        throw new RuntimeContractError('AGENT_RECEIPT_ATTEMPT_MISMATCH', `agent attempt identity mismatch: ${String(run.error ?? run.state)}`);
+      }
+      if (run.agentDigest !== undefined && run.agentDigest !== binding.agentDigest) throw new RuntimeContractError('AGENT_RECEIPT_DIGEST_MISMATCH', 'agent digest drifted');
       let content: unknown = run.structured;
       if (content === undefined && typeof run.output === 'string') content = parseJsonOutput(run.output);
-      return { content, attempt: member.ref };
+      return {
+        content,
+        attempt: member.ref,
+        role: input.agent,
+        epoch: (input.run as unknown as { epoch?: number }).epoch ?? 1,
+        agentDigest: binding.agentDigest,
+        state: 'succeeded',
+      };
     },
   };
 }
@@ -211,16 +275,39 @@ function createRuntimeReviewer(pi: V3HostPi): ReviewerPort | undefined {
   if (transport === undefined) return undefined;
   const client = new WorkflowRuntimeClient(transport);
   return {
+    requiresReceiptFields: true,
     async review(input) {
       const reviewerId = input.agent;
       const agents = await client.listAgents(reviewerId);
       const reviewer = agents[0];
       if (reviewer === undefined) throw new RuntimeContractError('NOT_FOUND', `reviewer role not available: ${reviewerId}`);
+      if (reviewer.agentId !== reviewerId) throw new RuntimeContractError('CONFLICT', 'REVIEWER_BINDING_ROLE_MISMATCH: listAgents returned another role');
       const operationId = randomUUID();
       const targetArtifact = input.run.artifacts.find((entry) => entry.id === input.target);
       const targetBytes = targetArtifact === undefined ? '' : ` targetArtifact=${JSON.stringify({ id: targetArtifact.id, type: targetArtifact.type, digest: targetArtifact.digest, content: targetArtifact.content })}`;
       const inputBytes = input.inputs === undefined || input.inputs.length === 0 ? '' : ` inputs=${JSON.stringify(input.inputs)}`;
-      const prompt = `Independently review ${input.target} at ${input.run.root}. packageDigest=${input.packageDigest}. changedPaths=${input.changedPaths.join(', ')}.${targetBytes}${inputBytes} Return only JSON: {"version":1,"verdict":"pass|fail|blocked","dimensions":{"spec":"pass|fail|not_applicable","quality":"pass|fail|not_applicable"},"summary":"...","findings":[],"coverage":[${input.changedPaths.map((entry) => JSON.stringify(entry)).join(',')}${input.changedPaths.length === 0 ? '' : ','}"${input.target.split('@')[0]}"],"reviewedPackageDigest":"${input.packageDigest}"}. coverage must contain the target id and every changed path; if there are no problems use verdict pass, both dimensions pass (quality may be not_applicable only for document review), and findings MUST be exactly []. If you include any finding, every finding object MUST contain non-empty string id, severity, message, evidenceRefs array; findings without id are invalid.`;
+      const spec = [...input.run.artifacts].reverse().find((entry) => entry.type === 'spec');
+      const plan = [...input.run.artifacts].reverse().find((entry) => entry.type === 'plan');
+      const requirements = [...input.run.artifacts].reverse().find((entry) => entry.type === 'requirements');
+      const reviewContext = JSON.stringify({
+        allowedPaths: input.run.allowedPaths,
+        acceptance: requirements?.content ?? null,
+        spec: spec?.content ?? null,
+        plan: plan?.content ?? null,
+        checks: input.run.checkRecords.slice(-30).map((record) => ({
+          checkId: record.checkId, phase: record.phase, passed: record.passed, exitCode: record.evidence.exitCode,
+          cleanup: record.evidence.cleanup,
+          ...(record.evidence.commandDigest === undefined ? {} : { commandDigest: record.evidence.commandDigest }),
+          ...(record.inputDigests === undefined ? {} : { inputDigests: record.inputDigests }),
+        })),
+      }).slice(0, 16000);
+      const planReviewRule = input.target.split('@')[0] === 'plan'
+        ? ' Plan review rule: integration-phase checks are executed by the verify stage after the task loop; plan tasks must assign only red-green checks and must not be failed merely for omitting integration-phase checks from tasks. Do not require integration tap during task execution.'
+        : input.target.split('@')[0] === 'changeset'
+          ? ' Changeset/task review rule: integration-phase checks are executed by the verify stage after all plan tasks complete. Do not fail a task changeset review because integration.tap or integration check is not yet present; evaluate the task implementation and its assigned red-green checks only.'
+          : '';
+      const contextBytes = ` reviewContext=${reviewContext}`;
+      const prompt = `Independently review ${input.target} at ${input.run.root}. packageDigest=${input.packageDigest}. changedPaths=${input.changedPaths.join(', ')}.${targetBytes}${inputBytes}${contextBytes}${planReviewRule} Return only JSON: {"version":1,"verdict":"pass|fail|blocked","dimensions":{"spec":"pass|fail|not_applicable","quality":"pass|fail|not_applicable"},"summary":"...","findings":[],"coverage":[${input.changedPaths.map((entry) => JSON.stringify(entry)).join(',')}${input.changedPaths.length === 0 ? '' : ','}"${input.target.split('@')[0]}"],"reviewedPackageDigest":"${input.packageDigest}"}. coverage must contain the target id and every changed path; if there are no problems use verdict pass, both dimensions pass (quality may be not_applicable only for document review), and findings MUST be exactly []. If you include any finding, every finding object MUST contain non-empty string id, severity, message, evidenceRefs array; findings without id are invalid.`;
       const receipt = await client.delegate({
         operationId,
         goal: `independent review ${input.stageId}`,
@@ -230,16 +317,29 @@ function createRuntimeReviewer(pi: V3HostPi): ReviewerPort | undefined {
       });
       const member = receipt.members[0];
       if (member === undefined) throw new RuntimeContractError('INVALID_RESPONSE', 'review delegation receipt missing member');
-      const run = await client.wait(member.ref) as { runId?: string; attemptId?: string; agentId?: string; state?: string; structured?: unknown; output?: string; agentDigest?: string; error?: string };
-      if (run.runId !== member.ref.runId || run.attemptId !== member.ref.attemptId || run.agentId !== reviewerId || run.state !== 'succeeded') {
-        throw new RuntimeContractError('INVALID_RESPONSE', `review attempt not exact/succeeded: ${String(run.error ?? run.state)}`);
+      const run = await waitRuntimeTerminal(client, member.ref) as { runId?: string; attemptId?: string; agentId?: string; state?: string; structured?: unknown; output?: string; agentDigest?: string; error?: string };
+      if (run.runId !== member.ref.runId || run.attemptId !== member.ref.attemptId || (run.agentId !== undefined && run.agentId !== reviewerId)) {
+        throw new RuntimeContractError('REVIEW_RECEIPT_ATTEMPT_MISMATCH', `review attempt identity mismatch: ${String(run.error ?? run.state)}`);
+      }
+      if (run.state !== 'succeeded') {
+        throw new RuntimeContractError(run.state === 'failed' ? 'REVIEWER_FAILED' : run.state === 'cancelled' || run.state === 'interrupted' ? 'REVIEWER_CANCELLED' : 'REVIEWER_UNKNOWN', `review attempt ${String(run.state)}: ${String(run.error ?? '')}`);
+      }
+      if (run.agentId !== reviewerId) {
+        throw new RuntimeContractError('REVIEW_RECEIPT_ATTEMPT_MISMATCH', `review attempt identity mismatch: ${String(run.error ?? run.state)}`);
       }
       if (run.agentDigest !== undefined && run.agentDigest !== reviewer.agentDigest) {
-        throw new RuntimeContractError('CONFLICT', 'reviewer agent digest drifted');
+        throw new RuntimeContractError('REVIEW_RECEIPT_DIGEST_MISMATCH', 'reviewer agent digest drifted');
       }
       let raw: unknown = run.structured;
       if (raw === undefined && typeof run.output === 'string') raw = parseJsonOutput(run.output);
-      return { raw, attempt: member.ref, fresh: true };
+      return {
+        raw,
+        attempt: member.ref,
+        fresh: true,
+        role: reviewerId,
+        epoch: (input.run as unknown as { epoch?: number }).epoch ?? 1,
+        reviewerDigest: reviewer.agentDigest,
+      };
     },
   };
 }
@@ -298,6 +398,9 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   let sessionId = 'unknown-session';
   let activeRun: ManagedRun | undefined;
   let stagePrompt: string | undefined;
+  const terminalNotified = new Set<string>();
+  let widgetShown = false;
+  let projectionSeq = 0;
   let pendingGoal: string | undefined;
   let selectedRisk: Risk | undefined;
   let selectedTarget: Target | undefined;
@@ -317,13 +420,60 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     const max = preauth.maxRisk ?? 'simple';
     return order.indexOf(risk) <= order.indexOf(max);
   };
+  const finalCopyBodyOf = (run: ManagedRun): string | undefined => {
+    const finalCopy = [...run.artifacts].reverse().find((entry) => entry.id === 'final-copy' && entry.type === 'document')
+      ?? [...run.artifacts].reverse().find((entry) => entry.type === 'document');
+    const raw = finalCopy?.content !== null && typeof finalCopy?.content === 'object' && !Array.isArray(finalCopy.content)
+      ? (finalCopy.content as Record<string, unknown>).body
+      : undefined;
+    return typeof raw === 'string' ? raw.replace(/\r\n/gu, '\n') : undefined;
+  };
+  const pendingDeliveryPrompt = (run: ManagedRun): string => {
+    const body = finalCopyBodyOf(run);
+    return `awaiting visible assistant response delivery. Reply with the approved final-copy body verbatim${body === undefined ? '.' : `:\n${body}`}`;
+  };
+  const promptForStage = (run: ManagedRun, result: { readonly action?: string; readonly prompt?: string }): string | undefined => {
+    if (run.status === 'completed' || run.status === 'cancelled') return result.prompt;
+    const stagePrompt = stagePromptOf(run);
+    if (result.action === 'awaiting-approval') return result.prompt ?? stagePrompt;
+    const reason = result.prompt !== undefined && result.prompt !== stagePrompt && !result.prompt.startsWith('stage ') ? `${result.prompt}\n` : '';
+    return `${reason}${stagePrompt}`;
+  };
+  const isPendingResponseDelivery = (run: ManagedRun | undefined): run is ManagedRun => run !== undefined
+    && run.delivery === 'document'
+    && run.target === 'response'
+    && run.status === 'finalizing'
+    && run.deliveryReceipt?.kind === 'response'
+    && run.deliveryReceipt.deliveryStatus === 'pending';
   const stagePromptOf = (run: ManagedRun): string => {
     const stage = run.stages.find((entry) => entry.id === run.cursor.stageId);
     if (stage === undefined) return 'workflow stage unavailable';
-    if (stage.kind === 'task-loop') return `stage ${stage.id}: task-loop ${stage.strategy}. Inline main must use edit/write tools as needed, then call workflow submit with phase=red when the failing test exists, and phase=green after implementation; non-main stages run automatically.`;
+    if (stage.kind === 'task-loop') {
+      if (run.delivery === 'document') {
+        const htmlTarget = (run.requestedPaths ?? []).some((item) => item.toLowerCase().endsWith('.html'));
+        return `stage ${stage.id}: document delivery. Write the approved final-copy content to the authorized requested path with edit/write tools, then call workflow submit to continue. The written file content must match the final-copy body exactly after newline normalization; do not wrap, reformat, or add content during file writing.${htmlTarget ? ' Because the requested path is HTML, the final-copy body itself must already be the complete HTML document.' : ''}`;
+      }
+      if (stage.agent !== 'main') {
+        const nextPhase = run.cursor.step === 'green' ? ' with phase=green' : run.cursor.step === 'red' ? ' with phase=red' : '';
+        return `stage ${stage.id}: delegated task-loop ${stage.strategy} (executor ${stage.agent}, step=${run.cursor.step}). Call workflow tool action=submit${nextPhase} to run or continue this delegated stage; do not implement this delegated stage directly in main.`;
+      }
+      return `stage ${stage.id}: task-loop ${stage.strategy}. Inline main must use edit/write tools as needed, then call workflow submit with phase=red when the failing test exists, and phase=green after implementation; non-main stages run automatically.`;
+    }
+    if (stage.kind === 'agent' && stage.agent !== 'main') {
+      const inputs = (stage.inputs ?? []).map((id) => ({ id, content: run.artifacts.find((a) => a.id === id)?.content }));
+      return `stage ${stage.id}: ${stage.task} (delegated executor ${stage.agent}). Call workflow tool action=submit to execute or retry this delegated stage; do not implement this stage directly in main.${inputs.length === 0 ? '' : ` INPUTS:${JSON.stringify(inputs)}`}`;
+    }
     if (stage.kind === 'agent' && stage.agent === 'main') {
       const inputs = (stage.inputs ?? []).map((id) => ({ id, content: run.artifacts.find((a) => a.id === id)?.content }));
-      return `stage ${stage.id}: ${stage.task}${inputs.length === 0 ? '' : ` INPUTS:${JSON.stringify(inputs)}`}. Call workflow tool action=submit with content matching ${artifactShape(stage.output.type)}.`;
+      const htmlTarget = (run.requestedPaths ?? []).some((item) => item.toLowerCase().endsWith('.html'));
+      const documentRule = run.delivery === 'document'
+        ? ` Do not create or modify the final deliverable file in this stage; return the artifact content via workflow submit only. The file may be written only in deliver-file after review.${htmlTarget ? ' The final-copy document body must be the exact complete HTML document required by the goal.' : ''}`
+        : '';
+      const polishRule = stage.id === 'polish' && run.delivery === 'document'
+        ? ' If the independent editorial review produced no blocking findings, copy the reviewed draft body verbatim as final-copy; this variant has no separate post-polish review stage, so any change to the reviewed draft digest blocks delivery.'
+        : '';
+      const shape = artifactShape(stage.output.type);
+      return `stage ${stage.id}: ${stage.task}${inputs.length === 0 ? '' : ` INPUTS:${JSON.stringify(inputs)}`}. Call workflow tool action=submit with content strictly matching ${shape}; every listed field is required and extra alternative shapes are invalid.${documentRule}${polishRule}`;
     }
     if (stage.kind === 'review') return `stage ${stage.id}: independent review (runs automatically)`;
     if (stage.kind === 'approval') return `stage ${stage.id}: approval required for ${stage.target}; wait for /workflow approve ${stage.id}`;
@@ -341,13 +491,14 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       }
     }
     if (rawPath === undefined) return { block: true, reason: 'v3 workflow guard: inline write path missing' };
-    const absolute = path.resolve(activeRun.root, rawPath);
-    const relative = path.relative(activeRun.root, absolute).split(path.sep).join('/');
-    if (relative.length === 0 || relative === '..' || relative.startsWith('../') || path.isAbsolute(relative)) {
-      return { block: true, reason: `v3 workflow guard: inline write path outside approved root: ${rawPath}` };
-    }
-    const scope = validateScope({ allowedPaths: activeRun.allowedPaths, changedPaths: [relative] });
-    if (!scope.ok) return { block: true, reason: `v3 workflow guard: inline write path not in G0 allowedPaths: ${relative}` };
+    const enforceRequested = activeRun.delivery === 'document' && activeRun.target === 'project-file' && activeRun.requestedPaths !== undefined && activeRun.requestedPaths.length > 0;
+    const validation = validateFormalWritePaths({
+      root: activeRun.root,
+      paths: [rawPath],
+      allowedPaths: activeRun.allowedPaths,
+      ...(enforceRequested ? { requestedPaths: activeRun.requestedPaths } : {}),
+    });
+    if (!validation.ok) return { block: true, reason: `v3 workflow guard: inline write path rejected: ${validation.reason}` };
     return undefined;
   };
 
@@ -375,15 +526,118 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     if (selection.kind === 'pinned') return snapshot.select({ selection });
     return undefined;
   };
+  const uiProfile = (): IconProfile => sessionSettings.iconProfile ?? 'unicode';
+  const historyEntriesOf = (run: ManagedRun): HistoryEntry[] => {
+    const currentRevision = run.goalRevision ?? run.revision ?? 1;
+    const entries = new Map<number, HistoryEntry>();
+    for (const revision of run.revisions ?? []) {
+      entries.set(revision.revision, { revision: revision.revision, displayStatus: 'Superseded', target: revision.target });
+    }
+    entries.set(currentRevision, {
+      revision: currentRevision,
+      displayStatus: run.status === 'completed' ? 'Completed' : run.status === 'cancelled' ? 'Cancelled' : 'In progress',
+      target: run.target,
+    });
+    return [...entries.values()].sort((a, b) => b.revision - a.revision);
+  };
+  const clearHud = (ctx: V3HostContext): void => {
+    if (typeof ctx.ui?.setWidget === 'function') {
+      if (widgetShown) ctx.ui.setWidget('workflow', undefined);
+      widgetShown = false;
+      ctx.ui.setStatus?.('workflow', undefined);
+      return;
+    }
+    ctx.ui?.setStatus?.('workflow', undefined);
+  };
+  const hudLinesFor = (flow: FlowV320 | undefined, width: number): string[] => {
+    const profile = uiProfile();
+    if (flow === undefined) {
+      if (pendingUse !== undefined) {
+        const loaded = snapshot.get(pendingUse.workflowId);
+        const icon = safeIconKey(loaded?.definition.ui?.icon);
+        return renderPendingHud(loaded?.definition.name ?? titleOf(pendingUse.workflowId), icon, 'use', width, profile);
+      }
+      if (selection.kind === 'pinned') {
+        const loaded = snapshot.get(selection.workflowId);
+        const icon = safeIconKey(loaded?.definition.ui?.icon);
+        return renderPendingHud(loaded?.definition.name ?? titleOf(selection.workflowId), icon, 'pin', width, profile);
+      }
+      return [];
+    }
+    const elapsed = flow.startedAt === undefined ? undefined : Date.now() - flow.startedAt;
+    const time = elapsed === undefined ? undefined : formatElapsedHud(elapsed);
+    return renderHud(flow, { width, profile, now: Date.now(), ...(time === undefined ? {} : { time }), ...(activeRun?.target === 'project-file' && activeRun.requestedPaths !== undefined && activeRun.requestedPaths.length > 0 ? { path: activeRun.requestedPaths.join(', ') } : {}) });
+  };
+  const updateHud = (ctx: V3HostContext, overrideFlow?: FlowV320): void => {
+    const flow = overrideFlow ?? (activeRun === undefined || activeRun.status === 'completed' || activeRun.status === 'cancelled' ? undefined : buildFlowV320(activeRun, snapshot.revision));
+    const terminal = activeRun !== undefined && (activeRun.status === 'completed' || activeRun.status === 'cancelled');
+    const hasPending = pendingUse !== undefined || selection.kind === 'pinned';
+    if (terminal && !hasPending) { clearHud(ctx); return; }
+    if (flow === undefined && !hasPending) { clearHud(ctx); return; }
+    if (typeof ctx.ui?.setWidget === 'function') {
+      const profile = uiProfile();
+      if (ctx.mode === 'tui') {
+        ctx.ui.setWidget('workflow', (tui: unknown, theme: unknown) => {
+          let timer: ReturnType<typeof setInterval> | undefined;
+          const ensureTimer = (): void => {
+            if (timer !== undefined || flow === undefined || !ctx.hasUI) return;
+            timer = setInterval(() => { (tui as { requestRender?: () => void } | undefined)?.requestRender?.(); }, 1000);
+            timer.unref?.();
+          };
+          return {
+          render(width: number): string[] {
+            ensureTimer();
+            const lines = hudLinesFor(flow, width);
+            try {
+              const themeLike = theme as { fg?: (token: string, text: string) => string; bold?: (text: string) => string } | undefined;
+              if (themeLike !== undefined && typeof themeLike.fg === 'function' && typeof themeLike.bold === 'function') {
+                return styleHudLines(lines, fromPiTheme(themeLike as never), profile);
+              }
+            } catch { /* fallback plain text */ }
+            return lines;
+          },
+          invalidate(): void { /* stateless render except elapsed time */ },
+          dispose(): void { if (timer !== undefined) { clearInterval(timer); timer = undefined; } },
+          requestRender(): void { (tui as { requestRender?: () => void } | undefined)?.requestRender?.(); },
+          };
+        }, { placement: 'aboveEditor' });
+      } else {
+        ctx.ui.setWidget('workflow', hudLinesFor(flow, 120), { placement: 'aboveEditor' });
+      }
+      widgetShown = true;
+      ctx.ui.setStatus?.('workflow', undefined);
+      return;
+    }
+    const lines = hudLinesFor(flow, 120);
+    ctx.ui?.setStatus?.('workflow', lines.length === 0 ? undefined : lines.join(' | '));
+  };
+  const formatElapsedHud = (ms: number): string => {
+    const total = Math.max(0, Math.floor(ms / 1000));
+    const pad = (value: number): string => String(value).padStart(2, '0');
+    const hours = Math.floor(total / 3600);
+    return hours > 0 ? `${pad(hours)}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}` : `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
+  };
   const emitProjection = (ctx: V3HostContext): void => {
     if (activeRun === undefined) return;
     const projection = projectRun(activeRun, snapshot.revision, {
       selection: selection.kind === 'pinned' ? `pinned:${selection.workflowId}` : selection.kind,
       executionConstraint,
       definitionSource: activeRun.workflowId,
+      seq: (projectionSeq += 1),
     });
     pi.events?.emit?.('workflow:projection:v2', projection);
-    ctx.ui?.setStatus?.('workflow', renderProjectionLines(projection, 120).join(' | '));
+    if (activeRun.status === 'completed' || activeRun.status === 'cancelled') {
+      if (!terminalNotified.has(activeRun.id)) {
+        terminalNotified.add(activeRun.id);
+        const summary = activeRun.status === 'completed'
+          ? (activeRun.target === 'project-file' && activeRun.requestedPaths !== undefined && activeRun.requestedPaths.length > 0 ? activeRun.requestedPaths.join(', ') : 'response')
+          : (activeRun.cancelReason ?? 'requested by user');
+        notify(ctx, `${activeRun.status === 'completed' ? 'Completed' : 'Cancelled'} · ${summary}`);
+      }
+      updateHud(ctx, undefined);
+      return;
+    }
+    updateHud(ctx, projection.flowV320);
   };
   const statusLine = (ctx: V3HostContext): string => {
     const base = `workflow: mode=${selection.kind}${selection.kind === 'pinned' ? `(${selection.workflowId})` : ''} plan=${executionConstraint} revision=${snapshot.revision}`;
@@ -451,17 +705,16 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     const baseRisk = maxRisk(definition.risk.minimum, maxRisk(selectedRisk ?? definition.risk.minimum, requestRisk ?? definition.risk.minimum));
     const requestedRisk = maxRisk(maxRisk(baseRisk, riskFloorFromGoal(trustedGoal)), riskFloorFromGoal(goal));
     const chosenRisk: Risk = riskOrder.includes(requestedRisk) ? requestedRisk : definition.risk.minimum;
-    let availableRoles: readonly string[] | undefined;
-    try {
-      if (deps.roleRegistry !== undefined) availableRoles = typeof deps.roleRegistry === 'function' ? await deps.roleRegistry() : deps.roleRegistry;
-      else if (agentPort?.listRoles !== undefined) availableRoles = await agentPort.listRoles();
-    } catch (error) {
-      return { ok: false, reason: `ROLE_REGISTRY_UNAVAILABLE:${error instanceof Error ? error.message : String(error)}` };
-    }
-    if (availableRoles === undefined) {
-      const requiredRoles = rolesUsedByDefinition(definition);
-      if (requiredRoles.length > 0) return { ok: false, reason: `ROLE_REGISTRY_UNAVAILABLE:${requiredRoles.join(',')}` };
-    } else {
+    const requiredRoles = rolesUsedByDefinition(definition);
+    if (requiredRoles.length > 0) {
+      let availableRoles: readonly string[] | undefined;
+      try {
+        if (deps.roleRegistry !== undefined) availableRoles = typeof deps.roleRegistry === 'function' ? await deps.roleRegistry() : deps.roleRegistry;
+        else if (agentPort?.listRoles !== undefined) availableRoles = await agentPort.listRoles();
+      } catch (error) {
+        return { ok: false, reason: `ROLE_REGISTRY_UNAVAILABLE:${error instanceof Error ? error.message : String(error)}` };
+      }
+      if (availableRoles === undefined) return { ok: false, reason: `ROLE_REGISTRY_UNAVAILABLE:${requiredRoles.join(',')}` };
       const missingRoles = missingWorkflowRoles(definition, availableRoles);
       if (missingRoles.length > 0) return { ok: false, reason: `ROLE_UNAVAILABLE:${missingRoles.join(',')}` };
     }
@@ -603,6 +856,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         root,
         allowedPaths: preauth.allowedPaths,
         ...(resolvedTarget === 'project-file' ? { target: 'project-file' as const } : {}),
+        requestedPaths: normalizedRequestedPaths,
         goalSnapshot,
         g0Receipt,
         ...(worktree === undefined ? {} : { worktree }),
@@ -621,7 +875,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       }
       return engine.advance(activeRun).then((advanced) => {
         activeRun = advanced.run;
-        stagePrompt = advanced.prompt ?? stagePromptOf(activeRun);
+        stagePrompt = promptForStage(activeRun, advanced);
         return finish();
       });
     };
@@ -719,7 +973,18 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     return undefined;
   };
   pi.on('session_start', async (_event, ctx) => {
-    sessionId = ctx.sessionManager?.getSessionId?.() ?? sessionId;
+    const nextSessionId = ctx.sessionManager?.getSessionId?.() ?? sessionId;
+    if (nextSessionId !== sessionId) {
+      activeRun = undefined;
+      stagePrompt = undefined;
+      clearHud(ctx);
+      pendingUse = undefined;
+      pendingGoal = undefined;
+      selectedTarget = undefined;
+      selectedRisk = undefined;
+      explicitUseGuard = false;
+    }
+    sessionId = nextSessionId;
     sessionGeneration += 1;
     seenRequestIdentities.clear();
     currentRequest = undefined;
@@ -735,12 +1000,22 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           notify(ctx, `legacy workflow run blocked run=${candidate.id} reason=${legacy}; explicit restart required`, 'error');
           try { await engine.recover(candidate.id); } catch { /* legacy state stays non-resumable */ }
         } else {
-          activeRun = candidate.run;
-          stagePrompt = stagePromptOf(candidate.run);
+          let restoredRun = candidate.run;
+          if (restoredRun.status === 'finalizing' || (restoredRun.status === 'blocked' && restoredRun.finalize !== undefined) || (restoredRun.status === 'running' && (restoredRun.inflight !== undefined || restoredRun.pendingLease !== undefined))) {
+            try {
+              const recovered = await engine.recover(candidate.id);
+              restoredRun = recovered.run;
+              if (recovered.action === 'blocked') notify(ctx, `workflow recover blocked run=${candidate.id} reason=${recovered.reason ?? restoredRun.blockReason ?? 'unknown'}`, 'error');
+            } catch (error) {
+              notify(ctx, `workflow recover failed run=${candidate.id} reason=${error instanceof Error ? error.message : String(error)}`, 'error');
+            }
+          }
+          activeRun = restoredRun;
+          stagePrompt = isPendingResponseDelivery(restoredRun) ? pendingDeliveryPrompt(restoredRun) : stagePromptOf(restoredRun);
         }
       }
     }
-    ctx.ui?.setStatus?.('workflow', statusLine(ctx));
+    updateHud(ctx);
     await syncToolVisibility();
     return undefined;
   });
@@ -809,7 +1084,8 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         pendingUse = undefined;
         pendingGoal = undefined;
         const context = buildContextSummary(activeRun!, 4096, 120).text;
-        return { systemPrompt: `${base}\n\n## Workflow: ${activeRun!.workflowId} (active)\nrun=${activeRun!.id} stage=${activeRun!.cursor.stageId} step=${activeRun!.cursor.step}\n${context}\n${stagePrompt ?? ''}` };
+        const activePrompt = isPendingResponseDelivery(activeRun) ? pendingDeliveryPrompt(activeRun) : stagePrompt ?? '';
+        return { systemPrompt: `${base}\n\n## Workflow: ${activeRun!.workflowId} (active)\nrun=${activeRun!.id} stage=${activeRun!.cursor.stageId} step=${activeRun!.cursor.step}\n${context}\n${activePrompt}` };
       }
       if (currentRequest.trusted !== true) {
         const requestedUse = pendingUse !== undefined;
@@ -865,15 +1141,62 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       return { systemPrompt: `${base}\n\n## Workflow: blocked\n${error instanceof Error ? error.message : String(error)}` };
     }
   });
-  pi.on('message_end', (event: any) => {
+  const pendingResponseDeliveryRun = (): ManagedRun | undefined => activeRun !== undefined
+    && activeRun.delivery === 'document'
+    && activeRun.target === 'response'
+    && activeRun.status === 'finalizing'
+    && activeRun.deliveryReceipt?.kind === 'response'
+    && activeRun.deliveryReceipt.deliveryStatus === 'pending'
+    ? activeRun
+    : undefined;
+  pi.on('message_end', (event: any, ctx?: V3HostContext) => {
     const message = event?.message;
     if (message?.role === 'assistant' && Array.isArray(message.content)) {
       const calls = message.content.filter((part: any) => part?.type === 'toolCall' || part?.type === 'tool_call');
       batchHasSelect = calls.some((call: any) => call?.name === 'workflow' && (call.arguments?.action === 'select' || call.arguments?.action === 'submit'));
+      const pending = pendingResponseDeliveryRun();
+      if (pending !== undefined) {
+        const textContent = message.content.filter((part: any) => part?.type === 'text' && typeof part.text === 'string').map((part: any) => String(part.text)).join('\n').trim();
+        const normalizedTextContent = textContent.replace(/\r\n/gu, '\n');
+        const finalCopy = [...pending.artifacts].reverse().find((entry) => entry.id === 'final-copy' && entry.type === 'document')
+          ?? [...pending.artifacts].reverse().find((entry) => entry.type === 'document');
+        const rawBody = finalCopy?.content !== null && typeof finalCopy?.content === 'object' && !Array.isArray(finalCopy.content)
+          ? (finalCopy.content as Record<string, unknown>).body
+          : undefined;
+        const expectedBody = typeof rawBody === 'string' ? rawBody.replace(/\r\n/gu, '\n').trim() : undefined;
+        const sideEffectingCalls = calls.filter((call: any) => {
+          const name = String(call?.name ?? '');
+          return !WORKFLOW_TOOLS.has(name) && !READ_ONLY_TOOLS.has(name);
+        });
+        const visibleFinal = sideEffectingCalls.length === 0 && (calls.length === 0 || (expectedBody !== undefined && expectedBody.length > 0 && normalizedTextContent.includes(expectedBody)));
+        if (visibleFinal && textContent.length > 0) {
+          const messageRef = typeof message.id === 'string' && message.id.length > 0
+            ? message.id
+            : typeof message.entryId === 'string' && message.entryId.length > 0
+              ? message.entryId
+              : (ctx?.sessionManager?.getLeafId?.() ?? `session:${sessionId}`);
+          const updated = engine.recordResponseDelivery(pending.id, { text: textContent, messageRef, delivered: true });
+          if (updated !== undefined) activeRun = updated;
+          if (ctx !== undefined) emitProjection(ctx);
+          void syncToolVisibility();
+          if (updated?.status === 'blocked' && ctx !== undefined) notify(ctx, updated.blockReason ?? 'response delivery failed', 'error');
+        }
+      }
     }
     return undefined;
   });
-  pi.on('agent_settled', () => { batchHasSelect = false; return undefined; });
+  pi.on('agent_settled', (_event: unknown, ctx?: V3HostContext) => {
+    batchHasSelect = false;
+    const pending = pendingResponseDeliveryRun();
+    if (pending !== undefined) {
+      const updated = engine.recordResponseDelivery(pending.id, { text: '', messageRef: `session:${sessionId}:no-visible-response`, delivered: false, reason: 'NO_VISIBLE_ASSISTANT_MESSAGE' });
+      if (updated !== undefined) activeRun = updated;
+      if (ctx !== undefined) emitProjection(ctx);
+      if (updated?.status === 'blocked' && ctx !== undefined) notify(ctx, updated.blockReason ?? 'response delivery failed', 'error');
+      void syncToolVisibility();
+    }
+    return undefined;
+  });
   const autoSelectionPending = (): boolean => selection.kind === 'auto' && !autoNativeRouted() && !activeRunIsOpen() && executionConstraint !== 'plan';
   const toolCapabilityDecision = (name: string) => classifyToolCapability({
     toolName: name,
@@ -887,6 +1210,16 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   pi.on('tool_call', (event: any) => {
     const name = String(event?.toolName ?? '');
     if (WORKFLOW_TOOLS.has(name) || READ_ONLY_TOOLS.has(name)) return undefined;
+    if (activeRun !== undefined && activeRun.delivery === 'code' && (activeRun.status === 'running' || activeRun.status === 'repairing') && ['write', 'edit', 'hashline', 'apply_edit', 'task', 'bash'].includes(name)) {
+      const currentStage = activeRun.stages.find((entry) => entry.id === activeRun?.cursor.stageId);
+      const mainOwns = currentStage !== undefined && ((currentStage.kind === 'agent' && currentStage.agent === 'main') || (currentStage.kind === 'task-loop' && currentStage.agent === 'main'));
+      if (currentStage !== undefined && !mainOwns) {
+        return { block: true, reason: `v3 workflow guard: stage ${currentStage.id} is delegated to ${'agent' in currentStage && currentStage.agent !== undefined ? currentStage.agent : 'non-main'}; main must not edit files during this stage. Call workflow submit (phase=${activeRun.cursor.step}) to run/retry the delegated stage.` };
+      }
+    }
+    if (activeRun !== undefined && activeRun.status === 'finalizing' && activeRun.delivery === 'document' && activeRun.target === 'response') {
+      return { block: true, reason: `v3 workflow guard: awaiting visible response delivery; side-effecting tool ${name} blocked` };
+    }
     if (batchHasSelect && (guardActive() || selection.kind !== 'native')) return { block: true, reason: `v3 workflow guard: same-batch workflow select barrier blocks ${name}` };
     const decision = toolCapabilityDecision(name);
     if (executionConstraint === 'plan') {
@@ -972,6 +1305,69 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       const [command = 'status', ...rest] = String(rawArgs ?? '').trim().split(/\s+/u).filter(Boolean);
       try {
         if (command === 'status' || command === 'selector') { notify(ctx, statusLine(ctx)); return; }
+        if (command === 'show' || command === 'history') {
+          const requestedId = rest[0];
+          let statusUnavailable = false;
+          const findRun = (): ManagedRun | undefined => {
+            if (requestedId !== undefined) {
+              try {
+                const loaded = engine.load(requestedId);
+                if (loaded === undefined) return undefined;
+                if (loaded.sessionId !== sessionId) return undefined;
+                return loaded;
+              } catch { statusUnavailable = true; return undefined; }
+            }
+            if (activeRun !== undefined && activeRun.sessionId === sessionId) return activeRun;
+            let latest: ManagedRun | undefined;
+            for (const id of engine.runIds()) {
+              try {
+                const candidate = engine.load(id);
+                if (candidate === undefined) continue;
+                if (candidate.sessionId !== sessionId) continue;
+                if (latest === undefined || candidate.updatedAt > latest.updatedAt) latest = candidate;
+              } catch { /* corrupt runs need explicit recovery */ }
+            }
+            return latest;
+          };
+          const run = findRun();
+          if (run === undefined) {
+            if (statusUnavailable && command === 'show') { notify(ctx, 'Workflow status unavailable', 'error'); return; }
+            if (command === 'show') { notify(ctx, 'No active workflow.'); return; }
+            notify(ctx, `history unavailable: ${requestedId ?? 'no runs'}`, 'error');
+            return;
+          }
+          let flow: FlowV320;
+          try { flow = buildFlowV320(run, snapshot.revision); } catch (error) {
+            notify(ctx, `Workflow status unavailable${error instanceof Error ? `: ${error.message}` : ''}`, 'error');
+            return;
+          }
+          const entries = historyEntriesOf(run);
+          if (ctx.mode === 'tui' && typeof ctx.ui?.custom === 'function') {
+            const controller = new WorkflowUiController(activeRun !== undefined && run.id === activeRun.id ? { ...flow, seq: projectionSeq } : flow, { coalesceMs: 30, profile: uiProfile() });
+            controller.state.history = entries;
+            controller.open(command === 'history' ? 'history' : 'flow');
+            if (entries.length > 0) controller.state.selectedRevision = entries[0]?.revision;
+            let unsubscribe: (() => void) | undefined;
+            try {
+              await ctx.ui.custom((tui: unknown, _theme: unknown, _keybindings: unknown, done: (result?: unknown) => void) => {
+                const overlay = createOverlayComponent(controller, done, tui);
+                const dispose = overlay.dispose.bind(overlay);
+                overlay.dispose = (): void => { unsubscribe?.(); controller.detach(); dispose(); };
+                controller.setRenderer(() => { (tui as { requestRender?: () => void } | undefined)?.requestRender?.(); });
+                if (pi.events?.on !== undefined) unsubscribe = controller.attach(pi.events as { on(event: string, handler: (data: unknown) => unknown): unknown });
+                return overlay;
+              }, { overlay: true, overlayOptions: { anchor: 'center', width: '90%', maxHeight: '80%' } });
+            } finally { unsubscribe?.(); }
+            return;
+          }
+          if (command === 'history') {
+            const selectedRevision = entries.length === 0 ? undefined : entries[0]?.revision;
+            notify(ctx, renderHistory(entries, { name: flow.name, ...(selectedRevision === undefined ? {} : { selectedRevision }), width: 120 }).join('\n'));
+          } else {
+            notify(ctx, renderHeadless(flow).join('\n'));
+          }
+          return;
+        }
         if (command === 'use') {
           const id = rest[0]; if (id === undefined) throw new Error('usage: /workflow use <id> [goal]');
           if (snapshot.get(id) === undefined) throw new Error(`unknown or unavailable workflow: ${id}`);
@@ -979,6 +1375,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           explicitlyOff = false;
           pendingUse = { workflowId: id, ...(rest.length > 1 ? { goal: rest.slice(1).join(' ') } : {}) };
           await syncToolVisibility();
+          updateHud(ctx);
           notify(ctx, `next request will use ${id} (single-use)`);
           return;
         }
@@ -990,11 +1387,12 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           modeBeforePin = selection.kind === 'auto' ? 'auto' : modeBeforePin;
           selection = { kind: 'pinned', workflowId: id };
           await syncToolVisibility();
+          updateHud(ctx);
           notify(ctx, `pinned ${id}`);
           return;
         }
-        if (command === 'unpin') { if (!(await confirmModeSwitch(ctx, 'unpin'))) return; selection = { kind: modeBeforePin }; await syncToolVisibility(); notify(ctx, `mode: ${modeBeforePin}`); return; }
-        if (command === 'auto') { explicitlyOff = false; selection = { kind: 'auto' }; modeBeforePin = 'auto'; await syncToolVisibility(); notify(ctx, 'mode: auto'); return; }
+        if (command === 'unpin') { if (!(await confirmModeSwitch(ctx, 'unpin'))) return; selection = { kind: modeBeforePin }; await syncToolVisibility(); updateHud(ctx); notify(ctx, `mode: ${modeBeforePin}`); return; }
+        if (command === 'auto') { explicitlyOff = false; selection = { kind: 'auto' }; modeBeforePin = 'auto'; await syncToolVisibility(); updateHud(ctx); notify(ctx, 'mode: auto'); return; }
         if (command === 'plan') {
           const value = rest[0];
           if (value === 'on' || value === 'off') { executionConstraint = value === 'on' ? 'plan' : 'default'; await syncToolVisibility(); notify(ctx, `plan: ${value}`); return; }
@@ -1049,17 +1447,52 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           const currentRisk = activeRun.risk;
           let proposedRisk = maxRisk(currentRisk, riskFloorFromGoal(goal));
           if (activeRun.definition !== undefined) proposedRisk = maxRisk(proposedRisk, activeRun.definition.risk.minimum);
-          if (proposedRisk !== currentRisk) {
-            const root = canonical(activeRun.originRoot) ?? activeRun.originRoot;
+          const root = canonical(activeRun.originRoot) ?? activeRun.originRoot;
+          let proposedTarget = activeRun.target;
+          let proposedRequestedPaths = [...(activeRun.requestedPaths ?? [])];
+          let proposedAllowedPaths = [...activeRun.allowedPaths];
+          if (activeRun.definition !== undefined) {
+            const resolution = resolveTarget({ goal, definition: activeRun.definition });
+            if (resolution.requiresClarification || resolution.error !== undefined) {
+              notify(ctx, `goal revision blocked run=${activeRun.id} reason=GOAL_REVISION_TARGET_CLARIFICATION:${resolution.reason}`, 'error');
+              return;
+            }
+            proposedTarget = resolution.target;
+            if (activeRun.delivery === 'document') {
+              if (proposedTarget === 'project-file') {
+                const normalized = resolution.requestedPaths.map((candidate) => normalizeProjectPath(root, candidate));
+                if (normalized.some((candidate) => candidate === undefined)) {
+                  notify(ctx, `goal revision blocked run=${activeRun.id} reason=GOAL_REVISION_PATH_OUTSIDE_ROOT`, 'error');
+                  return;
+                }
+                proposedRequestedPaths = normalized as string[];
+              } else {
+                proposedRequestedPaths = [];
+              }
+              if (proposedTarget === 'project-file' && proposedRequestedPaths.length === 0) {
+                notify(ctx, `goal revision blocked run=${activeRun.id} reason=GOAL_REVISION_PATH_REQUIRED`, 'error');
+                return;
+              }
+              proposedAllowedPaths = proposedTarget === 'project-file'
+                ? [...new Set([...activeRun.allowedPaths, ...proposedRequestedPaths])]
+                : [...activeRun.allowedPaths];
+            }
+          }
+          const targetChanged = proposedTarget !== activeRun.target;
+          const requestedChanged = JSON.stringify(proposedRequestedPaths) !== JSON.stringify(activeRun.requestedPaths ?? []);
+          const scopeChanged = JSON.stringify(proposedAllowedPaths) !== JSON.stringify(activeRun.allowedPaths);
+          if (proposedRisk !== currentRisk || targetChanged || requestedChanged || scopeChanged) {
             const scopes = deps.preauthorizedScopes ?? sessionSettings.preauthorizedScopes;
-            const preauthorized = scopes.some((scope) => canonical(scope.root) === root && riskAllowed(scope, proposedRisk));
-            const prompt = `G0 approval required: workflow=${activeRun.workflowId} risk=${proposedRisk} root=${root} allowedPaths=${JSON.stringify(activeRun.allowedPaths)} target=${activeRun.target} goal=${goal.slice(0, 200)}`;
+            const preauthorized = scopes.some((scope) => canonical(scope.root) === root
+              && riskAllowed(scope, proposedRisk)
+              && validateScope({ allowedPaths: scope.allowedPaths.map((pattern) => normalizeAllowedPattern(root, pattern)), changedPaths: proposedAllowedPaths }).ok);
+            const prompt = `G0 approval required: workflow=${activeRun.workflowId} risk=${proposedRisk} root=${root} allowedPaths=${JSON.stringify(proposedAllowedPaths)} target=${proposedTarget} requestedPaths=${JSON.stringify(proposedRequestedPaths)} goal=${goal.slice(0, 200)}`;
             let approved = preauthorized;
             const hasUI = ctx.hasUI !== false;
-            if (hasUI && typeof ctx.ui?.select === 'function') {
-              approved = await ctx.ui.select(prompt, ['approve', 'reject']) === 'approve';
-            } else if (hasUI && typeof ctx.ui?.confirm === 'function') {
-              approved = await ctx.ui.confirm(prompt, 'Approve this workflow scope?');
+            if (!preauthorized && hasUI && typeof ctx.ui?.select === 'function') {
+              approved = await withUiTimeout(() => ctx.ui!.select!(prompt, ['approve', 'reject']), g0TimeoutMs()) === 'approve';
+            } else if (!preauthorized && hasUI && typeof ctx.ui?.confirm === 'function') {
+              approved = await withUiTimeout(() => ctx.ui!.confirm!(prompt, 'Approve this workflow scope?'), g0TimeoutMs()) === true;
             }
             if (!approved) {
               notify(ctx, `goal revision blocked run=${activeRun.id} reason=G0 approval rejected`, 'error');
@@ -1070,7 +1503,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           let revisionWorkspaceRef: { readonly workspaceId: string; readonly generation: number } | undefined;
           let revisionIntent: (Record<string, unknown> & { operationId: string }) | undefined;
           if (activeRun.definition !== undefined) {
-            const preview = compileVariant(activeRun.definition, proposedRisk, activeRun.target);
+            const preview = compileVariant(activeRun.definition, proposedRisk, proposedTarget);
             const needsWorkspace = preview.effectiveStrategy === 'serial-sdd' && activeRun.strategy !== 'serial-sdd' && activeRun.workspaceRef === undefined;
             if (needsWorkspace) {
               if (workspacePort === undefined) {
@@ -1110,6 +1543,9 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           }
           const result = await engine.reviseGoal(activeRun, {
             goal,
+            target: proposedTarget,
+            allowedPaths: proposedAllowedPaths,
+            requestedPaths: proposedRequestedPaths,
             reason: 'user_revision',
             ...(revisionWorktree === undefined || revisionWorkspaceRef === undefined ? {} : { worktree: revisionWorktree, workspaceRef: revisionWorkspaceRef }),
           });
@@ -1140,10 +1576,16 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
             notify(ctx, `goal revision blocked run=${activeRun.id} reason=${result.reason ?? 'blocked'}`, 'error');
             return;
           }
+          if (result.prompt === 'no revision changes') {
+            notify(ctx, 'no revision changes');
+            return;
+          }
           stagePrompt = result.prompt ?? stagePromptOf(activeRun);
           emitProjection(ctx);
           await syncToolVisibility();
-          notify(ctx, `goal revised run=${activeRun.id} revision=${activeRun.goalRevision ?? 1} stage=${activeRun.cursor.stageId} status=${activeRun.status} action=${result.action}`);
+          const decision = activeRun.revisions?.at(-1)?.decision;
+          const impactSummary = decision === undefined ? '' : ` reuse=${decision.reuseIds.length} invalidated=${decision.invalidatedIds.length} replayRequired=${decision.replayRequiredIds.length} target=${activeRun.target} requestedPaths=${JSON.stringify(activeRun.requestedPaths ?? [])}`;
+          notify(ctx, `goal revised run=${activeRun.id} revision=${activeRun.goalRevision ?? 1} stage=${activeRun.cursor.stageId} status=${activeRun.status} action=${result.action}${impactSummary}`);
           return;
         }
         if (command === 'cancel') {
@@ -1151,7 +1593,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           const reason = rest.length > 0 ? rest.join(' ') : 'user_cancelled';
           const cancelled = await cancelRunWithDisposition(ctx, reason);
           await syncToolVisibility();
-          if (cancelled) notify(ctx, `cancelled run=${activeRun.id} reason=${reason}`);
+          if (!cancelled) return;
           return;
         }
         if (command === 'recover' || command === 'resume') {
@@ -1179,7 +1621,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
             if (needsAdvance) finalResult = await engine.advance(activeRun);
           }
           activeRun = finalResult.run;
-          stagePrompt = finalResult.prompt ?? stagePromptOf(activeRun);
+          stagePrompt = promptForStage(activeRun, finalResult);
           explicitlyOff = false;
           emitProjection(ctx);
           await syncToolVisibility();
@@ -1191,7 +1633,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           const stageId = rest[0] ?? activeRun.cursor.stageId;
           const result = await engine.reject(activeRun, stageId);
           activeRun = result.run;
-          stagePrompt = result.prompt;
+          stagePrompt = promptForStage(activeRun, result);
           emitProjection(ctx);
           await syncToolVisibility();
           notify(ctx, `approval rejected: ${stageId} run=${activeRun.id} status=${activeRun.status}`);
@@ -1207,14 +1649,14 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           }
           const result = await engine.approve(activeRun, stageId);
           activeRun = result.run;
-          stagePrompt = result.prompt;
+          stagePrompt = promptForStage(activeRun, result);
           emitProjection(ctx);
           await syncToolVisibility();
           notify(ctx, `approval ${result.action}: ${stageId} run=${activeRun.id} status=${activeRun.status}`);
           return;
         }
-        if (command === 'off') { if (!(await confirmModeSwitch(ctx, 'off'))) return; explicitlyOff = true; selection = { kind: 'native' }; modeBeforePin = 'native'; pendingUse = undefined; rebuild(ctx); await syncToolVisibility(); notify(ctx, 'mode: native'); return; }
-        if (command === 'on') { explicitlyOff = false; selection = { kind: 'auto' }; modeBeforePin = 'auto'; rebuild(ctx); await syncToolVisibility(); notify(ctx, 'mode: auto'); return; }
+        if (command === 'off' || command === 'native') { if (!(await confirmModeSwitch(ctx, 'off'))) return; explicitlyOff = true; selection = { kind: 'native' }; modeBeforePin = 'native'; pendingUse = undefined; rebuild(ctx); clearHud(ctx); await syncToolVisibility(); notify(ctx, 'mode: native'); return; }
+        if (command === 'on') { explicitlyOff = false; selection = { kind: 'auto' }; modeBeforePin = 'auto'; rebuild(ctx); clearHud(ctx); await syncToolVisibility(); notify(ctx, 'mode: auto'); return; }
         if (command === 'reload') { rebuild(ctx); notify(ctx, `registry reloaded: revision ${snapshot.revision} digest ${snapshot.digest.slice(0, 12)}`); return; }
         if (command === 'inspect') {
           const id = rest[0] ?? (selection.kind === 'pinned' ? selection.workflowId : undefined);
@@ -1227,7 +1669,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           notify(ctx, JSON.stringify({ revision: snapshot.revision, digest: snapshot.digest, definitions: snapshot.catalog().map((entry) => entry.id), diagnostics: snapshot.diagnostics, blocked: [...snapshot.blockedIds] }));
           return;
         }
-        notify(ctx, 'usage: /workflow [status|selector|use <id> [goal]|pin <id>|unpin|auto|plan on|off|approve <stageId>|reject [stageId]|revise <goal>|cancel [reason]|recover [runId]|resume [runId]|off|on|reload|inspect <id>|doctor]', 'error');
+        notify(ctx, 'usage: /workflow [status|show [runId]|history [runId]|selector|use <id> [goal]|pin <id>|unpin|auto|plan on|off|approve <stageId>|reject [stageId]|revise <goal>|cancel [reason]|recover [runId]|resume [runId]|off|native|on|reload|inspect <id>|doctor]', 'error');
       } catch (error) { notify(ctx, error instanceof Error ? error.message : String(error), 'error'); }
     },
   });
@@ -1301,10 +1743,11 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           ...(params.content !== undefined ? { content: params.content } : {}),
         });
         activeRun = result.run;
-        stagePrompt = result.prompt;
+        stagePrompt = isPendingResponseDelivery(activeRun) ? pendingDeliveryPrompt(activeRun) : promptForStage(activeRun, result);
         emitProjection(ctx);
         await syncToolVisibility();
-        return text(JSON.stringify({ runId: activeRun.id, status: activeRun.status, action: result.action, cursor: activeRun.cursor, ...(result.reason === undefined ? {} : { reason: result.reason }), ...(result.prompt === undefined ? {} : { prompt: result.prompt }) }), { runId: activeRun.id, status: activeRun.status, action: result.action }, result.action === 'blocked');
+        const effectivePrompt = stagePrompt;
+        return text(JSON.stringify({ runId: activeRun.id, status: activeRun.status, action: result.action, cursor: activeRun.cursor, ...(result.reason === undefined ? {} : { reason: result.reason }), ...(effectivePrompt === undefined ? {} : { prompt: effectivePrompt }) }), { runId: activeRun.id, status: activeRun.status, action: result.action }, result.action === 'blocked');
       }
       if (action === 'cancel' || action === 'recover' || action === 'resume') {
         return text(`workflow ${action} is user-only; use /workflow ${action}`, null, true);

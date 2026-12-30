@@ -1,0 +1,279 @@
+{
+  "id": "common:writing-html:managed",
+  "tier": "common",
+  "model": "opencode-go/gpt-6-luna",
+  "taskId": "writing-html",
+  "category": "HTML Writing",
+  "path": "managed",
+  "extra": false,
+  "startedAt": "2026-12-30T09:57:26.167Z",
+  "durationMs": 102216,
+  "assistantMessages": 14,
+  "passed": true,
+  "checks": {
+    "realProvider": true,
+    "nativeNoWorkflowRun": true,
+    "htmlFileExists": true,
+    "htmlValidStructure": true,
+    "topicContent": true,
+    "managedCompleted": true,
+    "artifactsPresent": true,
+    "reviewRecorded": true,
+    "deliveryReceiptReadback": true
+  },
+  "workflowBundleSha256": "1627721c5a553d877f6d726b86d9596be7125a834772253621c5952bbedaec36",
+  "failure": null,
+  "run": {
+    "id": "14a94ce8-f283-4559-ba29-d90ceb1c8a79",
+    "workflowId": "writing",
+    "status": "completed",
+    "risk": "simple",
+    "strategy": "inline",
+    "definitionDigest": "41af855e77bbeed251af7e48ab06d458f09202bfe06453136d1846fffee87f20",
+    "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-writing-html-f7W7I5",
+    "originRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-writing-html-f7W7I5",
+    "worktree": null,
+    "workspaceRef": null,
+    "terminal": {
+      "snapshotDigest": "6e35c193eb70269b45fb1f080db6e5f18bfa8e9c34c670f28cb84237eadb7212",
+      "changedPaths": [
+        "docs/article.html"
+      ],
+      "completedAt": 1798624747102
+    },
+    "target": "project-file",
+    "delivery": "document",
+    "requestedPaths": [
+      "docs/article.html"
+    ],
+    "cursor": {
+      "stageId": "complete",
+      "step": "complete",
+      "round": 0,
+      "taskIndex": 0
+    },
+    "blockReason": null,
+    "approvals": [],
+    "reviews": [
+      {
+        "stageId": "editorial-review",
+        "verdict": "pass",
+        "findings": 0
+      },
+      {
+        "stageId": "final-review",
+        "verdict": "pass",
+        "findings": 0
+      }
+    ],
+    "checkRecords": [],
+    "taskBindings": [],
+    "taskReceipts": [],
+    "artifacts": [
+      {
+        "id": "research",
+        "type": "report",
+        "stageId": "research",
+        "epoch": 1,
+        "digest": "034c15d9e40c0321339aaf74eacbd75af6f92caed2d5d66d0efad04dab7271c3",
+        "content": {
+          "body": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>声明式质量门禁：让工程交付有据可依</title>\n  <meta name=\"description\" content=\"简要介绍用于声明式质量门禁的工程工作流工具。\">\n  <style>\n    :root { color-scheme: light; --ink: #172033; --muted: #536176; --accent: #176b58; --paper: #f5f7f5; }\n    * { box-sizing: border-box; }\n    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.8 system-ui, -apple-system, \"Segoe UI\", sans-serif; }\n    main { width: min(760px, calc(100% - 36px)); margin: 64px auto; padding: 42px clamp(22px, 6vw, 56px); background: #fff; border: 1px solid #e1e8e3; border-radius: 18px; box-shadow: 0 16px 48px #18372a0d; }\n    .eyebrow { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .12em; }\n    h1 { margin: 0 0 18px; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.2; letter-spacing: -.04em; }\n    .lead { color: var(--muted); font-size: 1.15rem; }\n    h2 { margin: 30px 0 8px; font-size: 1.2rem; }\n    p { margin: 12px 0; }\n    .note { margin-top: 30px; padding: 16px 18px; border-left: 3px solid var(--accent); background: #f0f7f3; color: #31483e; }\n    footer { margin-top: 34px; color: var(--muted); font-size: .9rem; }\n    @media (max-width: 520px) { main { margin: 20px auto; padding-top: 30px; padding-bottom: 30px; } }\n  </style>\n</head>\n<body>\n  <main>\n    <p class=\"eyebrow\">工程实践 · 工作流</p>\n    <article>\n      <h1>让质量门禁成为工程流程的一部分</h1>\n      <p class=\"lead\">这是一个用于声明式质量门禁的工程工作流工具：团队可以把交付前需要满足的条件明确写出来，并让工作流依据这些条件推进。</p>\n      <h2>从“怎么做”转向“满足什么”</h2>\n      <p>传统流程往往依赖口头约定或零散的检查清单。声明式方式关注的是结果：例如某个阶段需要覆盖哪些要求、提交哪些材料，或达到什么验收标准。工具围绕这些声明组织工作，让质量要求更清楚，也更容易复查。</p>\n      <h2>让流程透明、可追踪</h2>\n      <p>当门禁条件直接呈现在工作流中，参与者就能了解当前阶段的目标与完成依据。团队可以更早发现缺项，减少交接时的猜测，并在每次交付中沿用一致的检查尺度。</p>\n      <h2>把质量前移</h2>\n      <p>它并不替代工程判断，而是帮助团队把约定转化为流程中的明确要求。无论是设计评审、验证步骤还是发布检查，声明式门禁都能让“完成”的定义更具体，让质量不只停留在最后一道检查。</p>\n      <p class=\"note\"><strong>核心价值：</strong>将质量要求显式化、流程化，使工程交付更一致、更可审视。</p>\n    </article>\n    <footer>声明质量标准，按标准推进，让每一步交付都有依据。</footer>\n  </main>\n</body>\n</html>",
+          "coverage": [
+            "文章简要介绍声明式质量门禁工程工作流工具的用途、工作方式与价值。",
+            "包含自适应样式、中文语言标记、字符编码及视口设置，是完整独立 HTML 文档。"
+          ],
+          "evidenceRefs": [
+            "N/A：本次为基于用户提供定位撰写的介绍文案，无需外部事实或来源；未作具体产品功能、性能或集成能力的额外断言。"
+          ]
+        }
+      },
+      {
+        "id": "outline",
+        "type": "report",
+        "stageId": "outline",
+        "epoch": 1,
+        "digest": "86b2ba3df9fb2a024900c854fd405d2dd573010079a7cb22f0ccdd8a8773830c",
+        "content": {
+          "body": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>声明式质量门禁：让工程交付有据可依</title>\n  <meta name=\"description\" content=\"简要介绍用于声明式质量门禁的工程工作流工具。\">\n  <style>\n    :root { color-scheme: light; --ink: #172033; --muted: #536176; --accent: #176b58; --paper: #f5f7f5; }\n    * { box-sizing: border-box; }\n    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.8 system-ui, -apple-system, \"Segoe UI\", sans-serif; }\n    main { width: min(760px, calc(100% - 36px)); margin: 64px auto; padding: 42px clamp(22px, 6vw, 56px); background: #fff; border: 1px solid #e1e8e3; border-radius: 18px; box-shadow: 0 16px 48px #18372a0d; }\n    .eyebrow { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .12em; }\n    h1 { margin: 0 0 18px; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.2; letter-spacing: -.04em; }\n    .lead { color: var(--muted); font-size: 1.15rem; }\n    h2 { margin: 30px 0 8px; font-size: 1.2rem; }\n    p { margin: 12px 0; }\n    .note { margin-top: 30px; padding: 16px 18px; border-left: 3px solid var(--accent); background: #f0f7f3; color: #31483e; }\n    footer { margin-top: 34px; color: var(--muted); font-size: .9rem; }\n    @media (max-width: 520px) { main { margin: 20px auto; padding-top: 30px; padding-bottom: 30px; } }\n  </style>\n</head>\n<body>\n  <main>\n    <p class=\"eyebrow\">工程实践 · 工作流</p>\n    <article>\n      <h1>让质量门禁成为工程流程的一部分</h1>\n      <p class=\"lead\">这是一个用于声明式质量门禁的工程工作流工具：团队可以把交付前需要满足的条件明确写出来，并让工作流依据这些条件推进。</p>\n      <h2>从“怎么做”转向“满足什么”</h2>\n      <p>传统流程往往依赖口头约定或零散的检查清单。声明式方式关注的是结果：例如某个阶段需要覆盖哪些要求、提交哪些材料，或达到什么验收标准。工具围绕这些声明组织工作，让质量要求更清楚，也更容易复查。</p>\n      <h2>让流程透明、可追踪</h2>\n      <p>当门禁条件直接呈现在工作流中，参与者就能了解当前阶段的目标与完成依据。团队可以更早发现缺项，减少交接时的猜测，并在每次交付中沿用一致的检查尺度。</p>\n      <h2>把质量前移</h2>\n      <p>它并不替代工程判断，而是帮助团队把约定转化为流程中的明确要求。无论是设计评审、验证步骤还是发布检查，声明式门禁都能让“完成”的定义更具体，让质量不只停留在最后一道检查。</p>\n      <p class=\"note\"><strong>核心价值：</strong>将质量要求显式化、流程化，使工程交付更一致、更可审视。</p>\n    </article>\n    <footer>声明质量标准，按标准推进，让每一步交付都有依据。</footer>\n  </main>\n</body>\n</html>",
+          "coverage": [
+            "观点：声明式质量门禁把质量要求从零散约定转化为工作流中的明确条件。",
+            "结构：定义与价值导语；解释从过程指令转向结果条件；说明流程透明与质量前移；以核心价值收束。",
+            "文章简短，独立 HTML 文档，可在浏览器打开。"
+          ],
+          "evidenceRefs": [
+            "N/A：仅根据用户指定的工具定位撰写介绍，无需外部事实；不主张未提供依据的具体功能。"
+          ]
+        }
+      },
+      {
+        "id": "draft",
+        "type": "document",
+        "stageId": "draft",
+        "epoch": 1,
+        "digest": "e72ed9cb8961caaa7316ef8095db8db51bdc09f39002e786816afe0582c1a41e",
+        "content": {
+          "body": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>声明式质量门禁：让工程交付有据可依</title>\n  <meta name=\"description\" content=\"简要介绍用于声明式质量门禁的工程工作流工具。\">\n  <style>\n    :root { color-scheme: light; --ink: #172033; --muted: #536176; --accent: #176b58; --paper: #f5f7f5; }\n    * { box-sizing: border-box; }\n    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.8 system-ui, -apple-system, \"Segoe UI\", sans-serif; }\n    main { width: min(760px, calc(100% - 36px)); margin: 64px auto; padding: 42px clamp(22px, 6vw, 56px); background: #fff; border: 1px solid #e1e8e3; border-radius: 18px; box-shadow: 0 16px 48px #18372a0d; }\n    .eyebrow { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .12em; }\n    h1 { margin: 0 0 18px; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.2; letter-spacing: -.04em; }\n    .lead { color: var(--muted); font-size: 1.15rem; }\n    h2 { margin: 30px 0 8px; font-size: 1.2rem; }\n    p { margin: 12px 0; }\n    .note { margin-top: 30px; padding: 16px 18px; border-left: 3px solid var(--accent); background: #f0f7f3; color: #31483e; }\n    footer { margin-top: 34px; color: var(--muted); font-size: .9rem; }\n    @media (max-width: 520px) { main { margin: 20px auto; padding-top: 30px; padding-bottom: 30px; } }\n  </style>\n</head>\n<body>\n  <main>\n    <p class=\"eyebrow\">工程实践 · 工作流</p>\n    <article>\n      <h1>让质量门禁成为工程流程的一部分</h1>\n      <p class=\"lead\">这是一个用于声明式质量门禁的工程工作流工具：团队可以把交付前需要满足的条件明确写出来，并让工作流依据这些条件推进。</p>\n      <h2>从“怎么做”转向“满足什么”</h2>\n      <p>传统流程往往依赖口头约定或零散的检查清单。声明式方式关注的是结果：例如某个阶段需要覆盖哪些要求、提交哪些材料，或达到什么验收标准。工具围绕这些声明组织工作，让质量要求更清楚，也更容易复查。</p>\n      <h2>让流程透明、可追踪</h2>\n      <p>当门禁条件直接呈现在工作流中，参与者就能了解当前阶段的目标与完成依据。团队可以更早发现缺项，减少交接时的猜测，并在每次交付中沿用一致的检查尺度。</p>\n      <h2>把质量前移</h2>\n      <p>它并不替代工程判断，而是帮助团队把约定转化为流程中的明确要求。无论是设计评审、验证步骤还是发布检查，声明式门禁都能让“完成”的定义更具体，让质量不只停留在最后一道检查。</p>\n      <p class=\"note\"><strong>核心价值：</strong>将质量要求显式化、流程化，使工程交付更一致、更可审视。</p>\n    </article>\n    <footer>声明质量标准，按标准推进，让每一步交付都有依据。</footer>\n  </main>\n</body>\n</html>",
+          "coverage": [
+            "简短介绍文章已起草为完整、独立的中文 HTML 文件内容，含中文编码、响应式样式、主题和正文。",
+            "正文说明声明式门禁如何明确质量条件、让流程透明并前移质量要求；没有加入未经证实的特定产品能力。"
+          ],
+          "evidenceRefs": [
+            "N/A：依据仅为用户给出的工具定位；未使用外部事实来源。"
+          ]
+        }
+      },
+      {
+        "id": "editorial-findings",
+        "type": "review",
+        "stageId": "editorial-review",
+        "epoch": 1,
+        "digest": "33e2e3c0ba0102eaf816f65ac80acfd47ded8e983036de73c75a148ea9698a79",
+        "content": {
+          "version": 1,
+          "verdict": "pass",
+          "dimensions": {
+            "spec": "pass",
+            "quality": "pass"
+          },
+          "summary": "Reviewed target `draft` from the supplied HTML content. Evidence: document metadata and structure are present (lines 1–7, 21–40), and the Chinese article body covers the stated purpose and value of declarative quality gates (lines 27–37). The responsive styling is included (lines 9–20).",
+          "findings": [],
+          "coverage": [
+            "draft",
+            "."
+          ],
+          "reviewedPackageDigest": "d62ea4862dfcd23225032d7dbeba0f0a7c94fbf14ed276e29d95d1f72924c78e"
+        }
+      },
+      {
+        "id": "final-copy",
+        "type": "document",
+        "stageId": "polish",
+        "epoch": 1,
+        "digest": "9395753d3aa5046fe302b785894a58f14005612ab7ee130fbdf48b07c6074274",
+        "content": {
+          "body": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>声明式质量门禁：让工程交付有据可依</title>\n  <meta name=\"description\" content=\"简要介绍用于声明式质量门禁的工程工作流工具。\">\n  <style>\n    :root { color-scheme: light; --ink: #172033; --muted: #536176; --accent: #176b58; --paper: #f5f7f5; }\n    * { box-sizing: border-box; }\n    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.8 system-ui, -apple-system, \"Segoe UI\", sans-serif; }\n    main { width: min(760px, calc(100% - 36px)); margin: 64px auto; padding: 42px clamp(22px, 6vw, 56px); background: #fff; border: 1px solid #e1e8e3; border-radius: 18px; box-shadow: 0 16px 48px #18372a0d; }\n    .eyebrow { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .12em; }\n    h1 { margin: 0 0 18px; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.2; letter-spacing: -.04em; }\n    .lead { color: var(--muted); font-size: 1.15rem; }\n    h2 { margin: 30px 0 8px; font-size: 1.2rem; }\n    p { margin: 12px 0; }\n    .note { margin-top: 30px; padding: 16px 18px; border-left: 3px solid var(--accent); background: #f0f7f3; color: #31483e; }\n    footer { margin-top: 34px; color: var(--muted); font-size: .9rem; }\n    @media (max-width: 520px) { main { margin: 20px auto; padding-top: 30px; padding-bottom: 30px; } }\n  </style>\n</head>\n<body>\n  <main>\n    <p class=\"eyebrow\">工程实践 · 工作流</p>\n    <article>\n      <h1>让质量门禁成为工程流程的一部分</h1>\n      <p class=\"lead\">这是一个用于声明式质量门禁的工程工作流工具：团队可以把交付前需要满足的条件明确写出来，并让工作流依据这些条件推进。</p>\n      <h2>从“怎么做”转向“满足什么”</h2>\n      <p>传统流程往往依赖口头约定或零散的检查清单。声明式方式关注的是结果：例如某个阶段需要覆盖哪些要求、提交哪些材料，或达到什么验收标准。工具围绕这些声明组织工作，让质量要求更清楚，也更容易复查。</p>\n      <h2>让流程透明、可追踪</h2>\n      <p>当门禁条件直接呈现在工作流中，参与者就能了解当前阶段的目标与完成依据。团队可以更早发现缺项，减少交接时的猜测，并在每次交付中沿用一致的检查尺度。</p>\n      <h2>把质量前移</h2>\n      <p>它并不替代工程判断，而是帮助团队把约定转化为流程中的明确要求。无论是设计评审、验证步骤还是发布检查，声明式门禁都能让“完成”的定义更具体，让质量不只停留在最后一道检查。</p>\n      <p class=\"note\"><strong>核心价值：</strong>将质量要求显式化、流程化，使工程交付更一致、更可审视。</p>\n    </article>\n    <footer>声明质量标准，按标准推进，让每一步交付都有依据。</footer>\n  </main>\n</body>\n</html>",
+          "coverage": [
+            "按审阅通过的草稿原文定稿；审阅未提出阻塞问题。",
+            "文件内容是完整独立 HTML，可浏览器直接打开，介绍声明式质量门禁的工作流用途与工程价值。"
+          ],
+          "evidenceRefs": [
+            "N/A：沿用仅基于用户指定定位撰写的文案；未新增外部事实或未经证实的产品特性。"
+          ]
+        }
+      }
+    ],
+    "deliveryReceipt": {
+      "version": 1,
+      "kind": "project-file",
+      "target": "project-file",
+      "runId": "14a94ce8-f283-4559-ba29-d90ceb1c8a79",
+      "epoch": 1,
+      "finalCopyDigest": "9395753d3aa5046fe302b785894a58f14005612ab7ee130fbdf48b07c6074274",
+      "files": [
+        {
+          "path": "docs/article.html",
+          "sha256": "0b96c4b2416f164055d9dc042f58bced970b2ebb287216205ed9228c90ac38cf",
+          "size": 3021,
+          "format": "html",
+          "checkerIds": [
+            "document-structure",
+            "utf8",
+            "readback"
+          ]
+        }
+      ],
+      "deliveryStatus": "delivered",
+      "verifiedAt": 1798624747036,
+      "readback": true,
+      "contentDigest": "d5ca185370f646de22cab5c4239c5b234d626adcf1056653452cf3030f004443"
+    },
+    "g0Receipt": {
+      "version": 1,
+      "receiptId": "fb502f6f-638e-4770-bc8c-a9eb995801e0",
+      "workflowId": "writing",
+      "definitionDigest": "41af855e77bbeed251af7e48ab06d458f09202bfe06453136d1846fffee87f20",
+      "goal": "写一篇简短的中文介绍文章，说明这是一个用于声明式质量门禁的工程工作流工具；将完整、可打开的 HTML 文件保存到 docs/article.html，并确认文件已实际写入。请直接执行，不要询问确认。",
+      "risk": "simple",
+      "target": "project-file",
+      "requestedPaths": [
+        "docs/article.html"
+      ],
+      "allowedPaths": [
+        "docs/article.html"
+      ],
+      "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-writing-html-f7W7I5",
+      "decision": "approve",
+      "source": "settings-preauthorized",
+      "approvedAt": "2026-12-30T09:57:27.653Z",
+      "planDigest": "b0593026ebd80a30a290f51ba975a0cb9e9afc70875e488e91dd3343382c6b9e"
+    },
+    "goalSnapshot": {
+      "goal": "写一篇简短的中文介绍文章，说明这是一个用于声明式质量门禁的工程工作流工具；将完整、可打开的 HTML 文件保存到 docs/article.html，并确认文件已实际写入。请直接执行，不要询问确认。",
+      "intent": "deliver-document-file",
+      "delivery": "document",
+      "target": "project-file",
+      "requestedPaths": [
+        "docs/article.html"
+      ],
+      "source": "natural-language",
+      "reason": "file/path intent: docs/article.html",
+      "risk": "simple",
+      "scope": {
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-writing-html-f7W7I5",
+        "allowedPaths": [
+          "docs/article.html"
+        ]
+      },
+      "revision": 1,
+      "definitionDigest": "41af855e77bbeed251af7e48ab06d458f09202bfe06453136d1846fffee87f20",
+      "planDigest": "b0593026ebd80a30a290f51ba975a0cb9e9afc70875e488e91dd3343382c6b9e"
+    },
+    "epoch": 1
+  },
+  "assistantTextTail": "\n\n\n\n\n\n\n",
+  "toolNames": [
+    "workflow",
+    "workflow",
+    "workflow",
+    "workflow",
+    "write",
+    "read",
+    "workflow"
+  ],
+  "toolInputs": [
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"submit\",\"content\":{\"body\":\"<!doctype html>\\n<html lang=\\\"zh-CN\\\">\\n<head>\\n  <meta charset=\\\"utf-8\\\">\\n  <meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\">\\n  <title>声明式质量门禁：让工程交付有据可依</title>\\n  <meta name=\\\"description\\\" content=\\\"简要介绍用于声明式质量门禁的工程工作流工具。\\\">\\n  <style>\\n    :root { color-scheme: light; --ink: #172033; --muted: #536176; --accent: #176b58; --paper: #f5f7f5; }\\n    * { box-sizing: border-box; }\\n    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.8 system-ui, -apple-system, \\\"Segoe UI\\\", sans-serif; }\\n    main { width: min(760px, calc(100% - 36px)); margin: 64px auto; padding: 42px clamp(22px, 6vw, 56px); background: #fff; border: 1px solid #e1e8e3; border-radius: 18px; box-shadow: 0 16px 48px #18372a0d; }\\n    .eyebrow { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .12em; }\\n    h1 { margin: 0 0 18px; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.2; letter-spacing: -.04em; }\\n    .lead { color: var(--muted); font-size: 1.15rem; }\\n    h2 { margin: 30px 0 8px; font-size: 1.2rem; }\\n    p { margin: 12px 0; }\\n    .note { margin-top: 30px; padding: 16px 18px; border-left: 3px solid var(--accent); background: #f0f7f3; color: #31483e; }\\n    footer { margin-top: 34px; color: var(--muted); font-size: .9rem; }\\n    @media (max-width: 520px) { main { margin: 20px auto; padding-top: 30px; padding-bottom: 30px; } }\\n  </style>\\n</head>\\n<body>\\n  <main>\\n    <p class=\\\"eyebrow\\\">工程实践 · 工作流</p>\\n    <article>\\n      <h1>让质量门禁成为工程流程的一部分</h1>\\n      <p class=\\\"lead\\\">这是一个用于声明式质量门禁的工程工作流工具：团队可以把交付前需要满足的条件明确写出来，并让工作流依据这些条件推进。</p>\\n      <h2>从“怎么做”转向“满足什么”</h2>\\n      <p>传统流程往往依赖口头约定或零散的检查清单。声明式方式关注的是结果：例如某个阶段需要覆盖哪些要求、提交哪些材料，或达到什么验收标准。工具围绕这些声明组织工作，让质量要求更清楚，也更容易复查。</p>\\n      <h2>让流程透明、可追踪</h2>\\n      <p>当门禁条件直接呈现在工作流中，参与者就能了解当前阶段的目标与完成依据。团队可以更早发现缺项，减少交接时的猜测，并在每次交付中沿用一致的检查尺度。</p>\\n      <h2>把质量前移</h2>\\n      <p>它并不替代工程判断，而是帮助团队把约定转化为流程中的明确要求。无论是设计评审、验证步骤还是发"
+    },
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"submit\",\"content\":{\"body\":\"<!doctype html>\\n<html lang=\\\"zh-CN\\\">\\n<head>\\n  <meta charset=\\\"utf-8\\\">\\n  <meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\">\\n  <title>声明式质量门禁：让工程交付有据可依</title>\\n  <meta name=\\\"description\\\" content=\\\"简要介绍用于声明式质量门禁的工程工作流工具。\\\">\\n  <style>\\n    :root { color-scheme: light; --ink: #172033; --muted: #536176; --accent: #176b58; --paper: #f5f7f5; }\\n    * { box-sizing: border-box; }\\n    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.8 system-ui, -apple-system, \\\"Segoe UI\\\", sans-serif; }\\n    main { width: min(760px, calc(100% - 36px)); margin: 64px auto; padding: 42px clamp(22px, 6vw, 56px); background: #fff; border: 1px solid #e1e8e3; border-radius: 18px; box-shadow: 0 16px 48px #18372a0d; }\\n    .eyebrow { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .12em; }\\n    h1 { margin: 0 0 18px; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.2; letter-spacing: -.04em; }\\n    .lead { color: var(--muted); font-size: 1.15rem; }\\n    h2 { margin: 30px 0 8px; font-size: 1.2rem; }\\n    p { margin: 12px 0; }\\n    .note { margin-top: 30px; padding: 16px 18px; border-left: 3px solid var(--accent); background: #f0f7f3; color: #31483e; }\\n    footer { margin-top: 34px; color: var(--muted); font-size: .9rem; }\\n    @media (max-width: 520px) { main { margin: 20px auto; padding-top: 30px; padding-bottom: 30px; } }\\n  </style>\\n</head>\\n<body>\\n  <main>\\n    <p class=\\\"eyebrow\\\">工程实践 · 工作流</p>\\n    <article>\\n      <h1>让质量门禁成为工程流程的一部分</h1>\\n      <p class=\\\"lead\\\">这是一个用于声明式质量门禁的工程工作流工具：团队可以把交付前需要满足的条件明确写出来，并让工作流依据这些条件推进。</p>\\n      <h2>从“怎么做”转向“满足什么”</h2>\\n      <p>传统流程往往依赖口头约定或零散的检查清单。声明式方式关注的是结果：例如某个阶段需要覆盖哪些要求、提交哪些材料，或达到什么验收标准。工具围绕这些声明组织工作，让质量要求更清楚，也更容易复查。</p>\\n      <h2>让流程透明、可追踪</h2>\\n      <p>当门禁条件直接呈现在工作流中，参与者就能了解当前阶段的目标与完成依据。团队可以更早发现缺项，减少交接时的猜测，并在每次交付中沿用一致的检查尺度。</p>\\n      <h2>把质量前移</h2>\\n      <p>它并不替代工程判断，而是帮助团队把约定转化为流程中的明确要求。无论是设计评审、验证步骤还是发"
+    },
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"submit\",\"content\":{\"body\":\"<!doctype html>\\n<html lang=\\\"zh-CN\\\">\\n<head>\\n  <meta charset=\\\"utf-8\\\">\\n  <meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\">\\n  <title>声明式质量门禁：让工程交付有据可依</title>\\n  <meta name=\\\"description\\\" content=\\\"简要介绍用于声明式质量门禁的工程工作流工具。\\\">\\n  <style>\\n    :root { color-scheme: light; --ink: #172033; --muted: #536176; --accent: #176b58; --paper: #f5f7f5; }\\n    * { box-sizing: border-box; }\\n    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.8 system-ui, -apple-system, \\\"Segoe UI\\\", sans-serif; }\\n    main { width: min(760px, calc(100% - 36px)); margin: 64px auto; padding: 42px clamp(22px, 6vw, 56px); background: #fff; border: 1px solid #e1e8e3; border-radius: 18px; box-shadow: 0 16px 48px #18372a0d; }\\n    .eyebrow { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .12em; }\\n    h1 { margin: 0 0 18px; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.2; letter-spacing: -.04em; }\\n    .lead { color: var(--muted); font-size: 1.15rem; }\\n    h2 { margin: 30px 0 8px; font-size: 1.2rem; }\\n    p { margin: 12px 0; }\\n    .note { margin-top: 30px; padding: 16px 18px; border-left: 3px solid var(--accent); background: #f0f7f3; color: #31483e; }\\n    footer { margin-top: 34px; color: var(--muted); font-size: .9rem; }\\n    @media (max-width: 520px) { main { margin: 20px auto; padding-top: 30px; padding-bottom: 30px; } }\\n  </style>\\n</head>\\n<body>\\n  <main>\\n    <p class=\\\"eyebrow\\\">工程实践 · 工作流</p>\\n    <article>\\n      <h1>让质量门禁成为工程流程的一部分</h1>\\n      <p class=\\\"lead\\\">这是一个用于声明式质量门禁的工程工作流工具：团队可以把交付前需要满足的条件明确写出来，并让工作流依据这些条件推进。</p>\\n      <h2>从“怎么做”转向“满足什么”</h2>\\n      <p>传统流程往往依赖口头约定或零散的检查清单。声明式方式关注的是结果：例如某个阶段需要覆盖哪些要求、提交哪些材料，或达到什么验收标准。工具围绕这些声明组织工作，让质量要求更清楚，也更容易复查。</p>\\n      <h2>让流程透明、可追踪</h2>\\n      <p>当门禁条件直接呈现在工作流中，参与者就能了解当前阶段的目标与完成依据。团队可以更早发现缺项，减少交接时的猜测，并在每次交付中沿用一致的检查尺度。</p>\\n      <h2>把质量前移</h2>\\n      <p>它并不替代工程判断，而是帮助团队把约定转化为流程中的明确要求。无论是设计评审、验证步骤还是发"
+    },
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"submit\",\"content\":{\"body\":\"<!doctype html>\\n<html lang=\\\"zh-CN\\\">\\n<head>\\n  <meta charset=\\\"utf-8\\\">\\n  <meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\">\\n  <title>声明式质量门禁：让工程交付有据可依</title>\\n  <meta name=\\\"description\\\" content=\\\"简要介绍用于声明式质量门禁的工程工作流工具。\\\">\\n  <style>\\n    :root { color-scheme: light; --ink: #172033; --muted: #536176; --accent: #176b58; --paper: #f5f7f5; }\\n    * { box-sizing: border-box; }\\n    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.8 system-ui, -apple-system, \\\"Segoe UI\\\", sans-serif; }\\n    main { width: min(760px, calc(100% - 36px)); margin: 64px auto; padding: 42px clamp(22px, 6vw, 56px); background: #fff; border: 1px solid #e1e8e3; border-radius: 18px; box-shadow: 0 16px 48px #18372a0d; }\\n    .eyebrow { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .12em; }\\n    h1 { margin: 0 0 18px; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.2; letter-spacing: -.04em; }\\n    .lead { color: var(--muted); font-size: 1.15rem; }\\n    h2 { margin: 30px 0 8px; font-size: 1.2rem; }\\n    p { margin: 12px 0; }\\n    .note { margin-top: 30px; padding: 16px 18px; border-left: 3px solid var(--accent); background: #f0f7f3; color: #31483e; }\\n    footer { margin-top: 34px; color: var(--muted); font-size: .9rem; }\\n    @media (max-width: 520px) { main { margin: 20px auto; padding-top: 30px; padding-bottom: 30px; } }\\n  </style>\\n</head>\\n<body>\\n  <main>\\n    <p class=\\\"eyebrow\\\">工程实践 · 工作流</p>\\n    <article>\\n      <h1>让质量门禁成为工程流程的一部分</h1>\\n      <p class=\\\"lead\\\">这是一个用于声明式质量门禁的工程工作流工具：团队可以把交付前需要满足的条件明确写出来，并让工作流依据这些条件推进。</p>\\n      <h2>从“怎么做”转向“满足什么”</h2>\\n      <p>传统流程往往依赖口头约定或零散的检查清单。声明式方式关注的是结果：例如某个阶段需要覆盖哪些要求、提交哪些材料，或达到什么验收标准。工具围绕这些声明组织工作，让质量要求更清楚，也更容易复查。</p>\\n      <h2>让流程透明、可追踪</h2>\\n      <p>当门禁条件直接呈现在工作流中，参与者就能了解当前阶段的目标与完成依据。团队可以更早发现缺项，减少交接时的猜测，并在每次交付中沿用一致的检查尺度。</p>\\n      <h2>把质量前移</h2>\\n      <p>它并不替代工程判断，而是帮助团队把约定转化为流程中的明确要求。无论是设计评审、验证步骤还是发"
+    },
+    {
+      "toolName": "write",
+      "input": "{\"path\":\"docs/article.html\",\"content\":\"<!doctype html>\\n<html lang=\\\"zh-CN\\\">\\n<head>\\n  <meta charset=\\\"utf-8\\\">\\n  <meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\">\\n  <title>声明式质量门禁：让工程交付有据可依</title>\\n  <meta name=\\\"description\\\" content=\\\"简要介绍用于声明式质量门禁的工程工作流工具。\\\">\\n  <style>\\n    :root { color-scheme: light; --ink: #172033; --muted: #536176; --accent: #176b58; --paper: #f5f7f5; }\\n    * { box-sizing: border-box; }\\n    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.8 system-ui, -apple-system, \\\"Segoe UI\\\", sans-serif; }\\n    main { width: min(760px, calc(100% - 36px)); margin: 64px auto; padding: 42px clamp(22px, 6vw, 56px); background: #fff; border: 1px solid #e1e8e3; border-radius: 18px; box-shadow: 0 16px 48px #18372a0d; }\\n    .eyebrow { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .12em; }\\n    h1 { margin: 0 0 18px; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.2; letter-spacing: -.04em; }\\n    .lead { color: var(--muted); font-size: 1.15rem; }\\n    h2 { margin: 30px 0 8px; font-size: 1.2rem; }\\n    p { margin: 12px 0; }\\n    .note { margin-top: 30px; padding: 16px 18px; border-left: 3px solid var(--accent); background: #f0f7f3; color: #31483e; }\\n    footer { margin-top: 34px; color: var(--muted); font-size: .9rem; }\\n    @media (max-width: 520px) { main { margin: 20px auto; padding-top: 30px; padding-bottom: 30px; } }\\n  </style>\\n</head>\\n<body>\\n  <main>\\n    <p class=\\\"eyebrow\\\">工程实践 · 工作流</p>\\n    <article>\\n      <h1>让质量门禁成为工程流程的一部分</h1>\\n      <p class=\\\"lead\\\">这是一个用于声明式质量门禁的工程工作流工具：团队可以把交付前需要满足的条件明确写出来，并让工作流依据这些条件推进。</p>\\n      <h2>从“怎么做”转向“满足什么”</h2>\\n      <p>传统流程往往依赖口头约定或零散的检查清单。声明式方式关注的是结果：例如某个阶段需要覆盖哪些要求、提交哪些材料，或达到什么验收标准。工具围绕这些声明组织工作，让质量要求更清楚，也更容易复查。</p>\\n      <h2>让流程透明、可追踪</h2>\\n      <p>当门禁条件直接呈现在工作流中，参与者就能了解当前阶段的目标与完成依据。团队可以更早发现缺项，减少交接时的猜测，并在每次交付中沿用一致的检查尺度。</p>\\n      <h2>把质量前移</h2>\\n      <p>它并不替代工程判断，而是帮助团队把约定转化为流程中的明确要求。无论是设计评审、验证步骤还是"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"docs/article.html\",\"offset\":1,\"limit\":100}"
+    },
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"submit\",\"content\":{\"body\":\"<!doctype html>\\n<html lang=\\\"zh-CN\\\">\\n<head>\\n  <meta charset=\\\"utf-8\\\">\\n  <meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\">\\n  <title>声明式质量门禁：让工程交付有据可依</title>\\n  <meta name=\\\"description\\\" content=\\\"简要介绍用于声明式质量门禁的工程工作流工具。\\\">\\n  <style>\\n    :root { color-scheme: light; --ink: #172033; --muted: #536176; --accent: #176b58; --paper: #f5f7f5; }\\n    * { box-sizing: border-box; }\\n    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.8 system-ui, -apple-system, \\\"Segoe UI\\\", sans-serif; }\\n    main { width: min(760px, calc(100% - 36px)); margin: 64px auto; padding: 42px clamp(22px, 6vw, 56px); background: #fff; border: 1px solid #e1e8e3; border-radius: 18px; box-shadow: 0 16px 48px #18372a0d; }\\n    .eyebrow { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .12em; }\\n    h1 { margin: 0 0 18px; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.2; letter-spacing: -.04em; }\\n    .lead { color: var(--muted); font-size: 1.15rem; }\\n    h2 { margin: 30px 0 8px; font-size: 1.2rem; }\\n    p { margin: 12px 0; }\\n    .note { margin-top: 30px; padding: 16px 18px; border-left: 3px solid var(--accent); background: #f0f7f3; color: #31483e; }\\n    footer { margin-top: 34px; color: var(--muted); font-size: .9rem; }\\n    @media (max-width: 520px) { main { margin: 20px auto; padding-top: 30px; padding-bottom: 30px; } }\\n  </style>\\n</head>\\n<body>\\n  <main>\\n    <p class=\\\"eyebrow\\\">工程实践 · 工作流</p>\\n    <article>\\n      <h1>让质量门禁成为工程流程的一部分</h1>\\n      <p class=\\\"lead\\\">这是一个用于声明式质量门禁的工程工作流工具：团队可以把交付前需要满足的条件明确写出来，并让工作流依据这些条件推进。</p>\\n      <h2>从“怎么做”转向“满足什么”</h2>\\n      <p>传统流程往往依赖口头约定或零散的检查清单。声明式方式关注的是结果：例如某个阶段需要覆盖哪些要求、提交哪些材料，或达到什么验收标准。工具围绕这些声明组织工作，让质量要求更清楚，也更容易复查。</p>\\n      <h2>让流程透明、可追踪</h2>\\n      <p>当门禁条件直接呈现在工作流中，参与者就能了解当前阶段的目标与完成依据。团队可以更早发现缺项，减少交接时的猜测，并在每次交付中沿用一致的检查尺度。</p>\\n      <h2>把质量前移</h2>\\n      <p>它并不替代工程判断，而是帮助团队把约定转化为流程中的明确要求。无论是设计评审、验证步骤还是发"
+    }
+  ],
+  "workflowInjected": false,
+  "notifications": [
+    "next request will use writing (single-use)",
+    "Completed · docs/article.html"
+  ],
+  "stderrTail": "fatal: not a git repository (or any of the parent directories): .git\n"
+}

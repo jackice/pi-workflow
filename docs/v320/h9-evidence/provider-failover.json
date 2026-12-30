@@ -1,0 +1,49 @@
+{
+  "schema": "pi-workflow-h9-provider-failover@1",
+  "recordedAt": "2026-12-30",
+  "failures": [
+    {
+      "model": "openai-codex/gpt-6.3-astra",
+      "stage": "strong:writing-html:managed",
+      "assistantMessages": 12,
+      "symptom": "empty assistant messages stopReason=error usage=0 repeated"
+    },
+    {
+      "model": "openai-codex/gpt-6.1-sol",
+      "stage": "strong:investigation:native",
+      "assistantMessages": 4,
+      "symptom": "empty assistant messages stopReason=error usage=0 repeated"
+    },
+    {
+      "model": "openai-codex/gpt-6-luna",
+      "stage": "direct diagnostic",
+      "assistantMessages": 0,
+      "symptom": "no response within 45s timeout"
+    },
+    {
+      "model": "gpt5-proxy/gpt-6-luna",
+      "stage": "common matrix initial batch (6 scenarios)",
+      "assistantMessages": 47,
+      "symptom": "empty assistant messages with usage=0 (all 6 common scenarios failed; preserved under h9-evidence/provider-failures/ and counted toward budget)"
+    }
+  ],
+  "diagnostics": [
+    {
+      "model": "opencode-go/gpt-6-luna",
+      "result": "OK",
+      "assistantMessages": 1
+    },
+    {
+      "model": "gpt5-proxy/gpt-6.1-sol",
+      "result": "OK",
+      "assistantMessages": 1
+    },
+    {
+      "model": "opencode-go/gpt-6-luna",
+      "result": "OK",
+      "assistantMessages": 1
+    }
+  ],
+  "resolution": "common tier switched to configured opencode-go/gpt-6-luna; strong tier remains configured gpt5-proxy/gpt-6.1-sol; all failures preserved and counted",
+  "countedPriorAssistantMessages": 91
+}

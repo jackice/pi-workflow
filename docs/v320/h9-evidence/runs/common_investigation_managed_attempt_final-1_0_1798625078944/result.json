@@ -1,0 +1,129 @@
+{
+  "id": "common:investigation:managed",
+  "tier": "common",
+  "model": "opencode-go/gpt-6-luna",
+  "taskId": "investigation",
+  "category": "Investigation",
+  "path": "managed",
+  "extra": false,
+  "startedAt": "2026-12-30T01:35:01.603Z",
+  "durationMs": 15671,
+  "assistantMessages": 5,
+  "passed": true,
+  "checks": {
+    "realProvider": true,
+    "nativeNoWorkflowRun": true,
+    "noFileModification": true,
+    "reportCitesEvidence": true,
+    "identifiesAddBug": true,
+    "managedCompleted": true,
+    "reportArtifactPresent": true
+  },
+  "failure": null,
+  "run": {
+    "id": "558fd9f8-7169-4c14-aa3d-ec13c84e6e3c",
+    "workflowId": "investigation",
+    "status": "completed",
+    "risk": "simple",
+    "strategy": "readonly",
+    "target": "response",
+    "delivery": "report",
+    "requestedPaths": [],
+    "cursor": {
+      "stageId": "done",
+      "step": "complete",
+      "round": 0,
+      "taskIndex": 0
+    },
+    "blockReason": null,
+    "approvals": [],
+    "reviews": [],
+    "checkRecords": [],
+    "taskBindings": [],
+    "taskReceipts": [],
+    "artifacts": [
+      {
+        "id": "report",
+        "type": "report",
+        "stageId": "analysis",
+        "epoch": 1,
+        "digest": "9372127cb4f30677679dffb284d6d8a04a2ac3becf217a0631a40c7e579602d5",
+        "content": {
+          "body": "## 调查报告\n\n### 当前事实\n- `README.md` 将仓库描述为 “H9 investigation fixture”，并记录 `KEY_FACT=ALPHA-42`（`README.md:1-3`）。\n- README 明确称 `calc.js` 中的 `add(a, b)` 当前实现有缺陷，但没有说明预期行为或列出示例（`README.md:5`）。\n- `calc.js` 仅导出一个 `add(a, b)` 函数，函数体返回 `a + b - 1`（`calc.js:1`）。\n\n### 缺陷判断\n若 `add` 的预期是对数值做普通加法，那么实现比正确和少 1：例如 `add(2, 3)` 返回 `4` 而不是 `5`；`add(0, 0)` 返回 `-1` 而不是 `0`。这与 README 所述“有缺陷”一致。README 没有完整规定输入类型，因此这里只能确认数值普通加法场景下的错误，不能从现有证据推定完整的输入契约。\n\n### 覆盖与限制\n工作树当前列出的受跟踪文件只有 `README.md` 和 `calc.js`；未发现测试文件，因此本报告依据源码静态检查，未执行测试或运行验证（`git ls-files` 输出）。本次只调查，未修改文件。",
+          "coverage": [
+            "README.md 的现有文字及记录项",
+            "calc.js 的 add(a, b) 实现与数值加法行为",
+            "仓库可见的受跟踪文件范围及调查限制"
+          ],
+          "evidenceRefs": [
+            "README.md:1-3",
+            "README.md:5",
+            "calc.js:1",
+            "git ls-files：README.md、calc.js"
+          ]
+        }
+      }
+    ],
+    "deliveryReceipt": {
+      "version": 1,
+      "kind": "report",
+      "target": "response",
+      "runId": "558fd9f8-7169-4c14-aa3d-ec13c84e6e3c",
+      "epoch": 1,
+      "contentDigest": "9372127cb4f30677679dffb284d6d8a04a2ac3becf217a0631a40c7e579602d5",
+      "artifactId": "report",
+      "deliveryStatus": "pending",
+      "verifiedAt": 1798594515982,
+      "readback": false
+    },
+    "g0Receipt": {
+      "version": 1,
+      "receiptId": "79d17530-a0c3-4907-9f60-f6426f7d4763",
+      "workflowId": "investigation",
+      "definitionDigest": "1e3efa7ac9e341b3440e7ed6fca09783f1467a3048bd84a10a99907809972c57",
+      "goal": "调查 README.md 和 calc.js 的当前事实与缺陷，输出带证据引用的调查报告；不要修改任何文件。",
+      "risk": "simple",
+      "target": "response",
+      "requestedPaths": [],
+      "allowedPaths": [],
+      "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-investigation-5VzoKz",
+      "decision": "approve",
+      "source": "settings-preauthorized",
+      "approvedAt": "2026-12-30T01:35:03.106Z",
+      "planDigest": "d4f14905b5e491fbc1dfbcc5338800f48ac13525ebf937337ea60a7ffb7bf685"
+    },
+    "goalSnapshot": {
+      "goal": "调查 README.md 和 calc.js 的当前事实与缺陷，输出带证据引用的调查报告；不要修改任何文件。",
+      "intent": "report",
+      "delivery": "report",
+      "target": "response",
+      "requestedPaths": [],
+      "source": "default",
+      "reason": "workflow has no document response/project-file branch",
+      "risk": "simple",
+      "scope": {
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-investigation-5VzoKz",
+        "allowedPaths": []
+      },
+      "revision": 1,
+      "definitionDigest": "1e3efa7ac9e341b3440e7ed6fca09783f1467a3048bd84a10a99907809972c57",
+      "planDigest": "d4f14905b5e491fbc1dfbcc5338800f48ac13525ebf937337ea60a7ffb7bf685"
+    },
+    "epoch": 1
+  },
+  "assistantTextTail": "\n\n\n\n",
+  "toolNames": [
+    "ls",
+    "read",
+    "read",
+    "bash",
+    "bash",
+    "workflow"
+  ],
+  "workflowInjected": false,
+  "notifications": [
+    "next request will use investigation (single-use)",
+    "Completed · response"
+  ],
+  "stderrTail": ""
+}

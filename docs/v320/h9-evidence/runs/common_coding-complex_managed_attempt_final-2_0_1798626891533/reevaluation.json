@@ -1,0 +1,32 @@
+{
+  "schema": "pi-workflow-h9-revalidation@1",
+  "runId": "21fbd075-2417-47e0-acf2-b327b340ee0d",
+  "originalAttemptPassed": false,
+  "reason": "original runner evaluated origin project root instead of retained managed worktree; re-evaluated retained worktree content",
+  "worktreeRelative": "agent/subagents/runtime-v2/worktrees/86bef506-24e2-5ffd-942f-eac88c63527e",
+  "calcSha256": "ecbc74cdbf2a897136babad7d806e8f7c3c25f0c126383ca8ce477562bacedbc",
+  "tests": [
+    {
+      "command": "node test/calc.mjs",
+      "exitCode": 0
+    },
+    {
+      "command": "node test/integration.mjs",
+      "exitCode": 0
+    }
+  ],
+  "checks": {
+    "realProvider": true,
+    "nativeNoWorkflowRun": true,
+    "calcModified": true,
+    "calcBehaviorCorrect": true,
+    "existingTestsPass": true,
+    "managedCompleted": true,
+    "approvalsRecorded": true,
+    "reviewRecorded": true,
+    "greenCheckRecorded": true,
+    "integrationCheckRecorded": true
+  },
+  "reevaluatedAt": "2026-12-30",
+  "operator": "H9 runner re-evaluation (offline, no model calls)"
+}

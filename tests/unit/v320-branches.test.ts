@@ -41,10 +41,10 @@ test('[v320-H2 A07/H2-4] all 7 built-in YAML match generator source and validate
 test('[v320-H2 A07/ADR-0002] writing exposes six effective risk×target paths with exact stage IDs and inputs', () => {
   const writing = loadWorkflowFile(path.join(workflows, 'writing.yaml')).definition!.definition;
   const expected = {
-    'simple/response': ['research', 'outline', 'draft', 'editorial-review', 'polish', 'verify', 'complete'],
-    'simple/project-file': ['research', 'outline', 'draft', 'editorial-review', 'polish', 'deliver-file', 'verify', 'complete'],
-    'standard/response': ['research', 'outline', 'outline-approval', 'draft', 'editorial-review', 'polish', 'verify', 'complete'],
-    'standard/project-file': ['research', 'outline', 'outline-approval', 'draft', 'editorial-review', 'polish', 'deliver-file', 'verify', 'complete'],
+    'simple/response': ['research', 'outline', 'draft', 'editorial-review', 'polish', 'verify', 'final-review', 'complete'],
+    'simple/project-file': ['research', 'outline', 'draft', 'editorial-review', 'polish', 'deliver-file', 'verify', 'final-review', 'complete'],
+    'standard/response': ['research', 'outline', 'outline-approval', 'draft', 'editorial-review', 'polish', 'verify', 'final-review', 'complete'],
+    'standard/project-file': ['research', 'outline', 'outline-approval', 'draft', 'editorial-review', 'polish', 'deliver-file', 'verify', 'final-review', 'complete'],
     'complex/response': ['research', 'outline', 'outline-approval', 'draft', 'editorial-review', 'spec', 'spec-review', 'spec-approval', 'polish', 'verify', 'final-review', 'complete'],
     'complex/project-file': ['research', 'outline', 'outline-approval', 'draft', 'editorial-review', 'spec', 'spec-review', 'spec-approval', 'plan', 'plan-review', 'plan-approval', 'polish', 'deliver-file', 'verify', 'final-review', 'complete'],
   } as const;
@@ -52,7 +52,7 @@ test('[v320-H2 A07/ADR-0002] writing exposes six effective risk×target paths wi
     for (const target of ['response', 'project-file'] as const) {
       const compiled = compileVariant(writing, risk, target);
       assert.deepEqual(compiled.stages.map((stage) => stage.id), expected[`${risk}/${target}`], `${risk}/${target}`);
-      assert.equal(compiled.effectiveStrategy, target === 'response' ? 'readonly' : (risk === 'complex' ? 'serial-sdd' : 'inline'), `${risk}/${target} strategy`);
+      assert.equal(compiled.effectiveStrategy, target === 'response' ? 'readonly' : 'inline', `${risk}/${target} strategy`);
       const editorial = compiled.stages.find((stage) => stage.id === 'editorial-review');
       assert.ok(editorial && editorial.kind === 'review' && editorial.agent === 'reviewer');
       assert.deepEqual(editorial.inputs, ['research', 'outline']);

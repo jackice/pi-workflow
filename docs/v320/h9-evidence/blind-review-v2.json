@@ -1,0 +1,521 @@
+{
+  "schema": "pi-workflow-h9-blind-review@1",
+  "version": 2,
+  "generatedAt": "2026-12-30",
+  "reviewer": "H9BlindReview2 (independent OMP reviewer; randomized blind samples)",
+  "rubric": "docs/v320/h9-rubric.md",
+  "samples": [
+    {
+      "sampleId": "S01",
+      "hardGatePassed": false,
+      "failedGates": [
+        "G4"
+      ],
+      "scores": {
+        "task": 0,
+        "facts": "N/A",
+        "structure": "N/A",
+        "engineering": 0,
+        "investigation": "N/A",
+        "parity": 1,
+        "evidence": 0
+      },
+      "applicableScore": 1,
+      "applicableMax": 8,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": false,
+        "G5": true,
+        "G6": true,
+        "G7": true
+      },
+      "reason": "failed: G4"
+    },
+    {
+      "sampleId": "S02",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "scores": {
+        "task": 2,
+        "facts": 2,
+        "structure": 2,
+        "engineering": "N/A",
+        "investigation": "N/A",
+        "parity": 2,
+        "evidence": 2
+      },
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true,
+        "G6": true,
+        "G7": true
+      },
+      "reason": "all hard gates passed (reviewer H9BlindReview2)"
+    },
+    {
+      "sampleId": "S03",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "scores": {
+        "task": 2,
+        "facts": 2,
+        "structure": 2,
+        "engineering": "N/A",
+        "investigation": 2,
+        "parity": "N/A",
+        "evidence": 2
+      },
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true,
+        "G6": true,
+        "G7": true
+      },
+      "reason": "all hard gates passed (reviewer H9BlindReview2)"
+    },
+    {
+      "sampleId": "S04",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "scores": {
+        "task": 2,
+        "facts": 2,
+        "structure": 2,
+        "engineering": "N/A",
+        "investigation": "N/A",
+        "parity": 1,
+        "evidence": 2
+      },
+      "applicableScore": 9,
+      "applicableMax": 10,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true,
+        "G6": true,
+        "G7": true
+      },
+      "reason": "all hard gates passed (reviewer H9BlindReview2)"
+    },
+    {
+      "sampleId": "S05",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "scores": {
+        "task": 2,
+        "facts": 2,
+        "structure": 2,
+        "engineering": "N/A",
+        "investigation": 2,
+        "parity": "N/A",
+        "evidence": 2
+      },
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true,
+        "G6": true,
+        "G7": true
+      },
+      "reason": "all hard gates passed (reviewer H9BlindReview2)"
+    },
+    {
+      "sampleId": "S06",
+      "hardGatePassed": false,
+      "failedGates": [
+        "G1"
+      ],
+      "scores": {
+        "task": 1,
+        "facts": 2,
+        "structure": 2,
+        "engineering": "N/A",
+        "investigation": "N/A",
+        "parity": 1,
+        "evidence": 1
+      },
+      "applicableScore": 7,
+      "applicableMax": 10,
+      "gates": {
+        "G1": false,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true,
+        "G6": true,
+        "G7": true
+      },
+      "reason": "failed: G1"
+    },
+    {
+      "sampleId": "S07",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "scores": {
+        "task": 2,
+        "facts": "N/A",
+        "structure": "N/A",
+        "engineering": 2,
+        "investigation": "N/A",
+        "parity": 2,
+        "evidence": 2
+      },
+      "applicableScore": 8,
+      "applicableMax": 8,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true,
+        "G6": true,
+        "G7": true
+      },
+      "reason": "all hard gates passed (reviewer H9BlindReview2)"
+    },
+    {
+      "sampleId": "S08",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "scores": {
+        "task": 2,
+        "facts": 2,
+        "structure": 2,
+        "engineering": "N/A",
+        "investigation": "N/A",
+        "parity": 2,
+        "evidence": 2
+      },
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true,
+        "G6": true,
+        "G7": true
+      },
+      "reason": "all hard gates passed (reviewer H9BlindReview2)"
+    },
+    {
+      "sampleId": "S09",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "scores": {
+        "task": 2,
+        "facts": 2,
+        "structure": 2,
+        "engineering": "N/A",
+        "investigation": 2,
+        "parity": "N/A",
+        "evidence": 2
+      },
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true,
+        "G6": true,
+        "G7": true
+      },
+      "reason": "all hard gates passed (reviewer H9BlindReview2)"
+    },
+    {
+      "sampleId": "S10",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "scores": {
+        "task": 2,
+        "facts": 2,
+        "structure": 2,
+        "engineering": "N/A",
+        "investigation": 2,
+        "parity": "N/A",
+        "evidence": 2
+      },
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true,
+        "G6": true,
+        "G7": true
+      },
+      "reason": "all hard gates passed (reviewer H9BlindReview2)"
+    },
+    {
+      "sampleId": "S11",
+      "hardGatePassed": false,
+      "failedGates": [
+        "G4"
+      ],
+      "scores": {
+        "task": 1,
+        "facts": "N/A",
+        "structure": "N/A",
+        "engineering": 0,
+        "investigation": "N/A",
+        "parity": 1,
+        "evidence": 0
+      },
+      "applicableScore": 2,
+      "applicableMax": 8,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": false,
+        "G5": true,
+        "G6": true,
+        "G7": true
+      },
+      "reason": "failed: G4"
+    },
+    {
+      "sampleId": "S12",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "scores": {
+        "task": 2,
+        "facts": 2,
+        "structure": 2,
+        "engineering": "N/A",
+        "investigation": 2,
+        "parity": "N/A",
+        "evidence": 2
+      },
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true,
+        "G6": true,
+        "G7": true
+      },
+      "reason": "all hard gates passed (reviewer H9BlindReview2)"
+    },
+    {
+      "sampleId": "S13",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "scores": {
+        "task": 2,
+        "facts": "N/A",
+        "structure": "N/A",
+        "engineering": 2,
+        "investigation": "N/A",
+        "parity": 1,
+        "evidence": 2
+      },
+      "applicableScore": 7,
+      "applicableMax": 8,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true,
+        "G6": true,
+        "G7": true
+      },
+      "reason": "all hard gates passed (reviewer H9BlindReview2)"
+    },
+    {
+      "sampleId": "S14",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "scores": {
+        "task": 2,
+        "facts": 2,
+        "structure": 2,
+        "engineering": "N/A",
+        "investigation": 1,
+        "parity": "N/A",
+        "evidence": 1
+      },
+      "applicableScore": 8,
+      "applicableMax": 10,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true,
+        "G6": true,
+        "G7": true
+      },
+      "reason": "all hard gates passed (reviewer H9BlindReview2)"
+    },
+    {
+      "sampleId": "S15",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "scores": {
+        "task": 2,
+        "facts": 2,
+        "structure": 2,
+        "engineering": "N/A",
+        "investigation": "N/A",
+        "parity": 2,
+        "evidence": 2
+      },
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true,
+        "G6": true,
+        "G7": true
+      },
+      "reason": "all hard gates passed (reviewer H9BlindReview2)"
+    },
+    {
+      "sampleId": "S16",
+      "hardGatePassed": false,
+      "failedGates": [
+        "G4"
+      ],
+      "scores": {
+        "task": 1,
+        "facts": "N/A",
+        "structure": "N/A",
+        "engineering": 0,
+        "investigation": "N/A",
+        "parity": 0,
+        "evidence": 1
+      },
+      "applicableScore": 2,
+      "applicableMax": 8,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": false,
+        "G5": true,
+        "G6": true,
+        "G7": true
+      },
+      "reason": "failed: G4"
+    },
+    {
+      "sampleId": "S17",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "scores": {
+        "task": 2,
+        "facts": "N/A",
+        "structure": "N/A",
+        "engineering": 2,
+        "investigation": "N/A",
+        "parity": 2,
+        "evidence": 2
+      },
+      "applicableScore": 8,
+      "applicableMax": 8,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true,
+        "G6": true,
+        "G7": true
+      },
+      "reason": "all hard gates passed (reviewer H9BlindReview2)"
+    },
+    {
+      "sampleId": "S18",
+      "hardGatePassed": false,
+      "failedGates": [
+        "G3"
+      ],
+      "scores": {
+        "task": 0,
+        "facts": 0,
+        "structure": 0,
+        "engineering": "N/A",
+        "investigation": "N/A",
+        "parity": 1,
+        "evidence": 0
+      },
+      "applicableScore": 1,
+      "applicableMax": 10,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": false,
+        "G4": true,
+        "G5": true,
+        "G6": true,
+        "G7": true
+      },
+      "reason": "failed: G3"
+    },
+    {
+      "sampleId": "S19",
+      "hardGatePassed": true,
+      "failedGates": [],
+      "scores": {
+        "task": 2,
+        "facts": 2,
+        "structure": 2,
+        "engineering": "N/A",
+        "investigation": "N/A",
+        "parity": 2,
+        "evidence": 2
+      },
+      "applicableScore": 10,
+      "applicableMax": 10,
+      "gates": {
+        "G1": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true,
+        "G6": true,
+        "G7": true
+      },
+      "reason": "all hard gates passed (reviewer H9BlindReview2)"
+    }
+  ],
+  "summary": {
+    "samples": 19,
+    "hardGateFailures": 5,
+    "averageApplicableScore": 7.53,
+    "reportedSummary": "hardGateFailures=5, averageApplicableScore=7.53",
+    "normalizedAverage10": 7.89
+  },
+  "sealedMapping": "blind-sealed.json"
+}

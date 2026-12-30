@@ -1,0 +1,349 @@
+{
+  "id": "strong:writing-last30days:managed",
+  "tier": "strong",
+  "model": "gpt5-proxy/gpt-6.1-sol",
+  "taskId": "writing-last30days",
+  "category": "real last30days research",
+  "path": "managed",
+  "extra": true,
+  "startedAt": "2026-12-30T07:31:44.236Z",
+  "durationMs": 442106,
+  "assistantMessages": 21,
+  "passed": true,
+  "checks": {
+    "realProvider": true,
+    "nativeNoWorkflowRun": true,
+    "htmlFileExists": true,
+    "htmlValidStructure": true,
+    "topicContent": true,
+    "last30daysExecuted": true,
+    "sourcesRecorded": true,
+    "managedCompleted": true,
+    "artifactsPresent": true,
+    "reviewRecorded": true,
+    "deliveryReceiptReadback": true
+  },
+  "failure": null,
+  "run": {
+    "id": "faf7334f-c7aa-4ba3-8f9f-cd93c9692878",
+    "workflowId": "writing",
+    "status": "completed",
+    "risk": "simple",
+    "strategy": "inline",
+    "target": "project-file",
+    "delivery": "document",
+    "requestedPaths": [
+      "docs/research-article.html"
+    ],
+    "cursor": {
+      "stageId": "complete",
+      "step": "complete",
+      "round": 0,
+      "taskIndex": 0
+    },
+    "blockReason": null,
+    "approvals": [],
+    "reviews": [
+      {
+        "stageId": "editorial-review",
+        "verdict": "pass",
+        "findings": 0
+      },
+      {
+        "stageId": "final-review",
+        "verdict": "pass",
+        "findings": 0
+      }
+    ],
+    "checkRecords": [],
+    "taskBindings": [],
+    "taskReceipts": [],
+    "artifacts": [
+      {
+        "id": "research",
+        "type": "report",
+        "stageId": "research",
+        "epoch": 1,
+        "digest": "4def2e771ca6444b5df52c4e83e8381e84b61249344cd0ffd80e8af6b4e9671f",
+        "content": {
+          "body": "研究主题：AI coding agents；系统日期为 2026-12-30，检索窗口按已安装 last30days 引擎计算为 2026-11-30 至 2026-12-30。\n\n已实际读取 last30days v3.28.0 技能与 runtime、research-runbook、synthesis、save-html-brief 参考，使用已验证 Python 3.14 运行安装目录 scripts/last30days.py。执行命令参数为 'AI coding agents' --days=30 --auto-resolve --emit=compact --save-dir=/Users/jackice/Documents/Last30Days --save-suffix=v3。当前会话无原生搜索工具，走技能允许的无搜索自动解析分支；自动解析无后端，计划使用引擎确定性回退。未访问浏览器 cookies，未配置新凭据，未上传或发布。\n\n本次返回 30 条候选：Hacker News 12 条、GitHub 10 条、Techmeme 8 条。原始证据已由引擎保存至 /Users/jackice/Documents/Last30Days/ai-coding-agents-raw-v3-2026-12-30-6.md。统计仅表示命中候选，不能当成有效样本或总体舆情。来源有集中和相关性噪声，正文应只挑选有明确支持的实例。\n\n可用于短文的三条线索：\n1. 责任与透明度。GitHub mrehkopf/sd2snes#319，检索记录日期 2026-12-21。URL：https://github.com/mrehkopf/sd2snes/issues/319 。已用 research_read 直接打开核验。提问者 Xkeeper0 要求说明 AI 使用范围。讨论中支持披露者与认为这侵犯维护者自主权者发生冲突。维护者 mrehkopf 最终明确承认 coding agents 参与了大量新增代码、提交信息和文档，硬件测量、逻辑追踪与多硬件版本测试由自己完成，并说 “It's my decision and responsibility what goes into the project.” 这支持“争论不只是是否用 AI，而是如何说明范围并承担验收责任”，不支持“AI 导致了缺陷”。可用第二条经直接页面核验的原文为 dark-swordsman：“The thing I don't understand is why wanting disclosure warrants such heated statements against disclosure.” 两条引文均可链接到讨论串，不虚构精确评论锚点。页面可见发帖者说明提交于 2026-12-21；不能保证每条评论都有独立时间戳。\n2. 控制改动范围。HN 于 2026-12-27 出现 “Show HN: Coevon – Zero-LLM repo map and scope guard for AI coding agents”，3 points。仓库 URL：https://github.com/rockpunkgod/coevon ，已直接读取 README。作者主张用本地静态分析建立代码地图，指定允许修改的文件，报告 diff 与测试结果。README 也明确限定：直接编辑保护不等于阻止所有 shell 修改；终端改动可能在报告或提交时才被发现；人工可绕过提交检查；报告不能证明改动符合人的真实意图。可把它写成工具作者应对越界风险的设计主张，不能当成独立验证有效的安全保障。\n3. 工程配套。HN 于 2026-12-17 收录 Muxlio，标题是持久编排 AI coding agents 与 shell 命令，8 points；URL：https://github.com/Muxlio/muxlio 。2026-12-21 收录 Roomkey，标题是自动 Git worktree 管理，3 points；URL：https://github.com/rehearsal-labs/roomkey 。这些仅有检索标题支持，适宜写“出现围绕编排与工作区隔离的项目展示”，不可扩展成已验证功能、采纳率或效率提升。短文可省略这条，集中前两条和一个结论。\n\n其他候选：django/deps#128（2026-12-12）AI 政策草案，https://github.com/django/deps/pull/128 ，原始摘要称参考 CPython 政策；直接读取超时，因此若引用只能明确为草案检索摘要，建议不在短文使用。无需用 Techmeme 的产品发布摘要填充正文。\n\n局限必须在文章中明确：本次证据偏英文技术社区、HN 项目展示和 GitHub 个案；Reddit 返回 HTTP 403，YouTube 抓取失败，一般网页检索不可用，X 未启用。这是覆盖缺口，不能解释成平台无人讨论。引用的 README 是作者自述，未独立测试；小样本不能代表开发者整体，不能据此评选最佳 agent、量化生产率或断言行业已经发生转向。日期以引擎窗口及条目记录为准，页面最新内容和历史评论不全有独立时间标记。\n\n建议文章角度：AI coding agents 的讨论，不只关心写得快，也关心谁负责。以 sd2snes 维护者的直接回应切入，再写 Coevon 的范围控制尝试，结论为本次样本显示透明度、边界与验证是值得关注的议题，而非宣称行业共识。最终交付应是一篇简短中文文章，完整 HTML5、以 <!doctype html> 开头、包含 html/body、内联可点击来源与局限，目标 docs/research-article.html。当前阶段未创建或修改最终交付文件。",
+          "coverage": [
+            "已实际运行安装的 last30days 引擎，检索最近30天 AI coding agents 公开讨论",
+            "收集有日期的真实来源并直接核验两处核心页面",
+            "提取维护者与评论者原话，区分争论、作者主张和独立事实",
+            "记录平台覆盖失败、样本偏差、日期与验证局限",
+            "为完整中文 HTML5 短文提供写作角度，尚未写入最终文件"
+          ],
+          "evidenceRefs": [
+            "/Users/jackice/Documents/Last30Days/ai-coding-agents-raw-v3-2026-12-30-6.md",
+            "https://github.com/mrehkopf/sd2snes/issues/319",
+            "https://github.com/rockpunkgod/coevon",
+            "https://github.com/Muxlio/muxlio",
+            "https://github.com/rehearsal-labs/roomkey"
+          ]
+        }
+      },
+      {
+        "id": "outline",
+        "type": "report",
+        "stageId": "outline",
+        "epoch": 1,
+        "digest": "0855a88a86f76b4ff40ef6fcfc8c26c37b4e9b07cf8d29f0ed856dd641f8ecec",
+        "content": {
+          "body": "标题：AI coding agents：写得快之外，谁来负责？\n结构：一段导语限定最近30天的样本；第一节以12月21日 sd2snes 披露争论展示透明度和维护者责任，引用 dark-swordsman 与 mrehkopf 的原话，链接原讨论；第二节以12月27日检索到的 Coevon 项目展示说明文件边界与结果核查的设计，并立即指出作者承认的保护局限；结尾把透明度、改动边界和验收责任表述为本次样本提示，而非行业共识；附简短来源与研究局限。文章为完整中文 HTML5 文档，单列易读样式，无外部资源或脚本，写入路径仅在交付阶段使用 docs/research-article.html。",
+          "coverage": [
+            "观点与来源对应",
+            "短篇中文文章结构",
+            "完整HTML5交付约束",
+            "来源和局限单列说明"
+          ],
+          "evidenceRefs": [
+            "https://github.com/mrehkopf/sd2snes/issues/319",
+            "https://github.com/rockpunkgod/coevon"
+          ]
+        }
+      },
+      {
+        "id": "draft",
+        "type": "document",
+        "stageId": "draft",
+        "epoch": 1,
+        "digest": "850431eea7d72553f373f99317c312c76bbefa3cb4d75621d77acd70056e9e49",
+        "content": {
+          "body": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>AI coding agents：写得快之外，谁来负责？</title>\n<style>\nbody{margin:0;background:#f6f5f1;color:#202b30;font-family:system-ui,-apple-system,\"PingFang SC\",\"Microsoft YaHei\",sans-serif;line-height:1.9}main{max-width:760px;margin:48px auto;padding:32px 28px;background:#fff;border-top:5px solid #226957}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.4}h2{font-size:1.2rem;margin-top:2rem}a{color:#166451;text-underline-offset:3px}.meta,aside{color:#526068;font-size:.9rem}aside{margin-top:32px;padding-top:16px;border-top:1px solid #dbe2df}blockquote{margin:16px 0;padding:8px 20px;border-left:3px solid #226957}blockquote p{margin:0}footer{margin-top:24px;font-size:.85rem;color:#526068}@media(max-width:600px){main{margin:0;padding:24px 20px}}\n</style>\n</head>\n<body>\n<main>\n<article>\n<header>\n<p class=\"meta\">公开讨论观察 · 2026年12月30日</p>\n<h1>AI coding agents：写得快之外，谁来负责？</h1>\n<p class=\"meta\">检索窗口：2026年11月30日至12月30日 · 使用 last30days v3.28.0</p>\n</header>\n<p>AI coding agents，也就是能参与改代码、调用工具的编程智能体，引发的讨论不只有效率。本次近30天检索中的两个实例，呈现了更具体的问题：AI参与了多少，谁来验收，又怎样避免它改动不该碰的文件？这不是行业共识调查，而是一组围绕责任与控制的观察。</p>\n<h2>披露争论背后，是对责任的不同期待</h2>\n<p>12月21日，Xkeeper0在 <a href=\"https://github.com/mrehkopf/sd2snes/issues/319\">sd2snes 的 #319 讨论串</a>中询问项目使用AI的范围。有人认为应该透明说明，也有人维护开发者选择工具的自主权。评论者 dark-swordsman 写道：<q lang=\"en\">The thing I don't understand is why wanting disclosure warrants such heated statements against disclosure.</q> 意思是，他不理解为何要求披露会招来如此激烈的反对。</p>\n<p>维护者 mrehkopf 最终回应，coding agents确实参与了大量新增代码、提交信息和文档；但硬件测量、逻辑追踪和不同硬件版本的测试仍由自己完成。他在同一讨论串中强调：</p>\n<blockquote><p lang=\"en\">It's my decision and responsibility what goes into the project.</p><p>进入项目的内容，由我决定，也由我负责。</p></blockquote>\n<p>这个案例不能证明AI造成了质量问题，却提醒人们：说明AI参与范围，与解释人工做了哪些验证，是两件同样重要的事。把工具选择简单变成赞成或反对AI的立场之争，反而容易淹没这些具体问题。</p>\n<h2>让边界可检查，而不只写在提示词里</h2>\n<p>本次检索还在12月27日的 Hacker News 项目展示中发现了 <a href=\"https://github.com/rockpunkgod/coevon\">Coevon</a>。其 README 描述的方案，是通过本地静态分析生成代码地图，指定允许修改的文件，再报告实际改动和测试结果。这是工具作者对“智能体越界修改”问题的一种应对，并非已经获得独立验证的安全保证。</p>\n<p>值得注意的是，作者也写明了限制：直接编辑保护无法事先阻止所有终端命令带来的修改，一些改动只能在报告或提交检查时发现；人可以绕过提交检查，报告也不能判断结果是否真正符合人的意图。边界检查有价值，但不能替代验收。</p>\n<p><strong>这组样本给出的启示，不是哪个智能体最强，而是怎样让协作可追责：</strong>交代AI做了什么，约定它能改哪里，留下人工验证的证据。写得快可以是起点，却不应成为交付质量的唯一答案。</p>\n<aside aria-labelledby=\"limits\">\n<h2 id=\"limits\">来源与研究局限</h2>\n<p>正文链接指向实际读取的 GitHub 讨论与项目 README；英文引文保留原话，中文为译意。sd2snes讨论发起于12月21日；Coevon的12月27日为检索记录中的HN条目日期，不等于软件发布日期。页面中的每条评论和README内容未逐一取得独立时间戳。</p>\n<p>研究实际运行了已安装的 last30days 脚本，返回HN、GitHub和Techmeme共30条候选，本文选择其中两例展开。样本偏英文技术社区，不能代表开发者整体或量化生产率。Reddit访问被拒、YouTube抓取失败、一般网页检索不可用，X未启用；覆盖缺口不意味着这些平台没有讨论。项目功能来自作者自述，本文未独立测试，也不据此断言行业趋势。</p>\n</aside>\n<footer>资料截至2026年12月30日。本页为简短研究文章，不构成工具排名。</footer>\n</article>\n</main>\n</body>\n</html>",
+          "coverage": [
+            "完整HTML5中文短文",
+            "两个经直接读取的核心来源",
+            "两条有署名原文引述",
+            "明确检索日期与研究局限"
+          ],
+          "evidenceRefs": [
+            "https://github.com/mrehkopf/sd2snes/issues/319",
+            "https://github.com/rockpunkgod/coevon",
+            "/Users/jackice/Documents/Last30Days/ai-coding-agents-raw-v3-2026-12-30-6.md"
+          ]
+        }
+      },
+      {
+        "id": "editorial-findings",
+        "type": "review",
+        "stageId": "editorial-review",
+        "epoch": 1,
+        "digest": "1ea12724fad3cb6e64d6640093321481e60031393e46ad1fd0bafac35e5c4724",
+        "content": {
+          "version": 1,
+          "verdict": "pass",
+          "dimensions": {
+            "spec": "pass",
+            "quality": "pass"
+          },
+          "summary": "Reviewed the supplied draft against the research and outline inputs and inspected the complete local scope. Specification and quality pass: the draft is a complete Chinese HTML5 document with inline styling, clickable sources, two attributed quotations, an explicit research window, and substantive research limitations. Its claims remain within the supplied evidence and distinguish author-described functionality from independently verified results. Draft lines 20–28 support the two-case structure; lines 29–34 state the conclusion and limitations without asserting industry consensus. Local inspection found only README.md (lines 1–3) and an empty docs/ directory; this approval covers the supplied draft, not an existing docs/research-article.html deliverable. External sources and the reported research execution were not independently revalidated.",
+          "findings": [],
+          "coverage": [
+            "draft",
+            ".",
+            "README.md",
+            "docs/"
+          ],
+          "reviewedPackageDigest": "d1182c7bdc9f428d4903f594c8711530b1e648ffa66f57ea46261bed53edc49d"
+        }
+      },
+      {
+        "id": "final-copy",
+        "type": "document",
+        "stageId": "polish",
+        "epoch": 1,
+        "digest": "47861276778c5530f8c6668084cab57f513c40afac33b953b25ca88b360930eb",
+        "content": {
+          "body": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>AI coding agents：写得快之外，谁来负责？</title>\n<style>\nbody{margin:0;background:#f6f5f1;color:#202b30;font-family:system-ui,-apple-system,\"PingFang SC\",\"Microsoft YaHei\",sans-serif;line-height:1.9}main{max-width:760px;margin:48px auto;padding:32px 28px;background:#fff;border-top:5px solid #226957}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.4}h2{font-size:1.2rem;margin-top:2rem}a{color:#166451;text-underline-offset:3px}.meta,aside{color:#526068;font-size:.9rem}aside{margin-top:32px;padding-top:16px;border-top:1px solid #dbe2df}blockquote{margin:16px 0;padding:8px 20px;border-left:3px solid #226957}blockquote p{margin:0}footer{margin-top:24px;font-size:.85rem;color:#526068}@media(max-width:600px){main{margin:0;padding:24px 20px}}\n</style>\n</head>\n<body>\n<main>\n<article>\n<header>\n<p class=\"meta\">公开讨论观察 · 2026年12月30日</p>\n<h1>AI coding agents：写得快之外，谁来负责？</h1>\n<p class=\"meta\">检索窗口：2026年11月30日至12月30日 · 使用 last30days v3.28.0</p>\n</header>\n<p>AI coding agents，也就是能参与改代码、调用工具的编程智能体，引发的讨论不只有效率。本次近30天检索中的两个实例，呈现了更具体的问题：AI参与了多少，谁来验收，又怎样避免它改动不该碰的文件？这不是行业共识调查，而是一组围绕责任与控制的观察。</p>\n<h2>披露争论背后，是对责任的不同期待</h2>\n<p>12月21日，Xkeeper0在 <a href=\"https://github.com/mrehkopf/sd2snes/issues/319\">sd2snes 的 #319 讨论串</a>中询问项目使用AI的范围。有人认为应该透明说明，也有人维护开发者选择工具的自主权。评论者 dark-swordsman 写道：<q lang=\"en\">The thing I don't understand is why wanting disclosure warrants such heated statements against disclosure.</q> 意思是，他不理解为何要求披露会招来如此激烈的反对。</p>\n<p>维护者 mrehkopf 最终回应，coding agents确实参与了大量新增代码、提交信息和文档；但硬件测量、逻辑追踪和不同硬件版本的测试仍由自己完成。他在同一讨论串中强调：</p>\n<blockquote><p lang=\"en\">It's my decision and responsibility what goes into the project.</p><p>进入项目的内容，由我决定，也由我负责。</p></blockquote>\n<p>这个案例不能证明AI造成了质量问题，却提醒人们：说明AI参与范围，与解释人工做了哪些验证，是两件同样重要的事。把工具选择简单变成赞成或反对AI的立场之争，反而容易淹没这些具体问题。</p>\n<h2>让边界可检查，而不只写在提示词里</h2>\n<p>本次检索还在12月27日的 Hacker News 项目展示中发现了 <a href=\"https://github.com/rockpunkgod/coevon\">Coevon</a>。其 README 描述的方案，是通过本地静态分析生成代码地图，指定允许修改的文件，再报告实际改动和测试结果。这是工具作者对“智能体越界修改”问题的一种应对，并非已经获得独立验证的安全保证。</p>\n<p>值得注意的是，作者也写明了限制：直接编辑保护无法事先阻止所有终端命令带来的修改，一些改动只能在报告或提交检查时发现；人可以绕过提交检查，报告也不能判断结果是否真正符合人的意图。边界检查有价值，但不能替代验收。</p>\n<p><strong>这组样本给出的启示，不是哪个智能体最强，而是怎样让协作可追责：</strong>交代AI做了什么，约定它能改哪里，留下人工验证的证据。写得快可以是起点，却不应成为交付质量的唯一答案。</p>\n<aside aria-labelledby=\"limits\">\n<h2 id=\"limits\">来源与研究局限</h2>\n<p>正文链接指向实际读取的 GitHub 讨论与项目 README；英文引文保留原话，中文为译意。sd2snes讨论发起于12月21日；Coevon的12月27日为检索记录中的HN条目日期，不等于软件发布日期。页面中的每条评论和README内容未逐一取得独立时间戳。</p>\n<p>研究实际运行了已安装的 last30days 脚本，返回HN、GitHub和Techmeme共30条候选，本文选择其中两例展开。样本偏英文技术社区，不能代表开发者整体或量化生产率。Reddit访问被拒、YouTube抓取失败、一般网页检索不可用，X未启用；覆盖缺口不意味着这些平台没有讨论。项目功能来自作者自述，本文未独立测试，也不据此断言行业趋势。</p>\n</aside>\n<footer>资料截至2026年12月30日。本页为简短研究文章，不构成工具排名。</footer>\n</article>\n</main>\n</body>\n</html>",
+          "coverage": [
+            "原样保留独立审阅通过的完整HTML稿件",
+            "来源准确性与局限说明"
+          ],
+          "evidenceRefs": [
+            "https://github.com/mrehkopf/sd2snes/issues/319",
+            "https://github.com/rockpunkgod/coevon"
+          ]
+        }
+      }
+    ],
+    "deliveryReceipt": {
+      "version": 1,
+      "kind": "project-file",
+      "target": "project-file",
+      "runId": "faf7334f-c7aa-4ba3-8f9f-cd93c9692878",
+      "epoch": 1,
+      "finalCopyDigest": "47861276778c5530f8c6668084cab57f513c40afac33b953b25ca88b360930eb",
+      "files": [
+        {
+          "path": "docs/research-article.html",
+          "sha256": "8a5b1a3d447381e31deb76e733d62bd0817139a50f9697df028516d0570d4ae9",
+          "size": 4753,
+          "format": "html",
+          "checkerIds": [
+            "document-structure",
+            "utf8",
+            "readback"
+          ]
+        }
+      ],
+      "deliveryStatus": "delivered",
+      "verifiedAt": 1798616344940,
+      "readback": true,
+      "contentDigest": "3c4b143187bcdcde64cfb8c7a21522857551a72bcf819480ce63d70d0835747e"
+    },
+    "g0Receipt": {
+      "version": 1,
+      "receiptId": "f9778aa7-b764-499c-9658-de07223527ca",
+      "workflowId": "writing",
+      "definitionDigest": "41af855e77bbeed251af7e48ab06d458f09202bfe06453136d1846fffee87f20",
+      "goal": "使用已安装的 last30days 技能（可运行 bash 调用其脚本）研究最近 30 天关于 AI coding agents 的公开讨论，收集真实来源，撰写一篇简短中文文章并保存为 docs/research-article.html；主题是 AI coding agents，不要询问用户澄清，文中注明来源与局限。输出必须是完整 HTML5 文档（以 <!doctype html> 开头并包含 html/body 结构），不要使用 Markdown。",
+      "risk": "simple",
+      "target": "project-file",
+      "requestedPaths": [
+        "docs/research-article.html"
+      ],
+      "allowedPaths": [
+        "docs/research-article.html"
+      ],
+      "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-writing-last30days-F42P1m",
+      "decision": "approve",
+      "source": "settings-preauthorized",
+      "approvedAt": "2026-12-30T07:31:45.736Z",
+      "planDigest": "b0593026ebd80a30a290f51ba975a0cb9e9afc70875e488e91dd3343382c6b9e"
+    },
+    "goalSnapshot": {
+      "goal": "使用已安装的 last30days 技能（可运行 bash 调用其脚本）研究最近 30 天关于 AI coding agents 的公开讨论，收集真实来源，撰写一篇简短中文文章并保存为 docs/research-article.html；主题是 AI coding agents，不要询问用户澄清，文中注明来源与局限。输出必须是完整 HTML5 文档（以 <!doctype html> 开头并包含 html/body 结构），不要使用 Markdown。",
+      "intent": "deliver-document-file",
+      "delivery": "document",
+      "target": "project-file",
+      "requestedPaths": [
+        "docs/research-article.html"
+      ],
+      "source": "natural-language",
+      "reason": "file/path intent: docs/research-article.html",
+      "risk": "simple",
+      "scope": {
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-writing-last30days-F42P1m",
+        "allowedPaths": [
+          "docs/research-article.html"
+        ]
+      },
+      "revision": 1,
+      "definitionDigest": "41af855e77bbeed251af7e48ab06d458f09202bfe06453136d1846fffee87f20",
+      "planDigest": "b0593026ebd80a30a290f51ba975a0cb9e9afc70875e488e91dd3343382c6b9e"
+    },
+    "epoch": 1
+  },
+  "assistantTextTail": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+  "toolNames": [
+    "read",
+    "read",
+    "read",
+    "read",
+    "bash",
+    "read",
+    "read",
+    "bash",
+    "bash",
+    "read",
+    "read",
+    "research_read",
+    "research_read",
+    "research_read",
+    "workflow",
+    "workflow",
+    "workflow",
+    "workflow",
+    "write",
+    "workflow"
+  ],
+  "toolInputs": [
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-TCCUtk/skills/last30days/SKILL.md\"}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-TCCUtk/skills/last30days/references/runtime.md\"}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-TCCUtk/skills/last30days/references/research-runbook.md\"}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-TCCUtk/skills/last30days/references/save-html-brief.md\"}"
+    },
+    {
+      "toolName": "bash",
+      "input": "{\"command\":\"CLAUDE_CACHE_LATEST=$(find \\\"$HOME/.claude/plugins/cache/last30days-skill/last30days\\\" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort -V | tail -1); printf 'CLAUDE_CACHE_LATEST=%s\\\\n' \\\"$CLAUDE_CACHE_LATEST\\\"; for py in python3.14 python3.13 python3.12 python3 python; do if command -v \\\"$py\\\" >/dev/null 2>&1 && \\\"$py\\\" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3,12) else 1)' ; then printf 'LAST30DAYS_PYTHON=%s\\\\n' \\\"$(command -v \\\"$py\\\")\\\"; break; fi; done; date '+%Y-%m-%d'; grep -q 'SETUP_COMPLETE=true' ~/.config/last30days/.env 2>/dev/null && echo 1 || echo FIRST_RUN_DETECTED\"}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-TCCUtk/skills/last30days/references/research-runbook.md\",\"offset\":499,\"limit\":320}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-TCCUtk/skills/last30days/scripts/last30days.py\",\"limit\":100}"
+    },
+    {
+      "toolName": "bash",
+      "input": "{\"command\":\"SKILL_DIR='/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-TCCUtk/skills/last30days'; LAST30DAYS_PYTHON=/opt/homebrew/bin/python3.14; \\\"$LAST30DAYS_PYTHON\\\" \\\"$SKILL_DIR/scripts/last30days.py\\\" --resolve-save-dir; \\\"$LAST30DAYS_PYTHON\\\" \\\"$SKILL_DIR/scripts/last30days.py\\\" --diagnose\",\"timeout\":60}"
+    },
+    {
+      "toolName": "bash",
+      "input": "{\"command\":\"SKILL_DIR='/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-TCCUtk/skills/last30days'; LAST30DAYS_PYTHON=/opt/homebrew/bin/python3.14; \\\"$LAST30DAYS_PYTHON\\\" \\\"$SKILL_DIR/scripts/last30days.py\\\" 'AI coding agents' --days=30 --auto-resolve --emit=compact --save-dir='/Users/jackice/Documents/Last30Days' --save-suffix=v3\",\"timeout\":300}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"/Users/jackice/Documents/Last30Days/ai-coding-agents-raw-v3-2026-12-30-6.md\",\"limit\":230}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-TCCUtk/skills/last30days/references/synthesis.md\"}"
+    },
+    {
+      "toolName": "research_read",
+      "input": "{\"url\":\"https://github.com/mrehkopf/sd2snes/issues/319\"}"
+    },
+    {
+      "toolName": "research_read",
+      "input": "{\"url\":\"https://github.com/django/deps/pull/128\"}"
+    },
+    {
+      "toolName": "research_read",
+      "input": "{\"url\":\"https://github.com/rockpunkgod/coevon\"}"
+    },
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"submit\",\"content\":{\"body\":\"研究主题：AI coding agents；系统日期为 2026-12-30，检索窗口按已安装 last30days 引擎计算为 2026-11-30 至 2026-12-30。\\n\\n已实际读取 last30days v3.28.0 技能与 runtime、research-runbook、synthesis、save-html-brief 参考，使用已验证 Python 3.14 运行安装目录 scripts/last30days.py。执行命令参数为 'AI coding agents' --days=30 --auto-resolve --emit=compact --save-dir=/Users/jackice/Documents/Last30Days --save-suffix=v3。当前会话无原生搜索工具，走技能允许的无搜索自动解析分支；自动解析无后端，计划使用引擎确定性回退。未访问浏览器 cookies，未配置新凭据，未上传或发布。\\n\\n本次返回 30 条候选：Hacker News 12 条、GitHub 10 条、Techmeme 8 条。原始证据已由引擎保存至 /Users/jackice/Documents/Last30Days/ai-coding-agents-raw-v3-2026-12-30-6.md。统计仅表示命中候选，不能当成有效样本或总体舆情。来源有集中和相关性噪声，正文应只挑选有明确支持的实例。\\n\\n可用于短文的三条线索：\\n1. 责任与透明度。GitHub mrehkopf/sd2snes#319，检索记录日期 2026-12-21。URL：https://github.com/mrehkopf/sd2snes/issues/319 。已用 research_read 直接打开核验。提问者 Xkeeper0 要求说明 AI 使用范围。讨论中支持披露者与认为这侵犯维护者自主权者发生冲突。维护者 mrehkopf 最终明确承认 coding agents 参与了大量新增代码、提交信息和文档，硬件测量、逻辑追踪与多硬件版本测试由自己完成，并说 “It's my decision and responsibility what goes into the project.” 这支持“争论不只是是否用 AI，而是如何说明范围并承担验收责任”，不支持“AI 导致了缺陷”。可用第二条经直接页面核验的原文为 dark-swordsman：“The thing I don't understand is why wanting disclosure warrants such heated statements against disclosure.” 两条引文均可链接到讨论串，不虚构精确评论锚点。页面可见发帖者说明提交于 2026-12-21；不能保证每条评论都有独立时间戳。\\n2. 控制改动范围。HN 于 2026-12-27 出现 “Show HN: Coevon – Zero-LLM repo map and scope guard for AI coding agents”，3 points。仓库 URL：https://github.com/rockpunkgod/coevon ，已直接读取 README。作者主张用本地静态分析建立代码地图，指定允许修改的文件，报告 diff 与测试结果。README 也明确限定：直接编辑保护不等于阻止所有 shell 修改；终端改动可能在报告或提交时才被发现；人工可绕过提交检查；报告不能证明改动符合人的真实意图。可把它写成工具作者应对越界风险的设计主张，不能当成独立验证有效的安全保障。\\n3. 工程配套。HN 于 2026-12-17 收录 Muxlio，标题是持久编排 AI coding agents 与 shell 命令，8 points；URL：https://github.com/Muxlio/muxlio 。2026-12-21 收录 Roomkey，标题是自动 Git worktree 管理，3 points；URL：https://github.com/rehearsal-labs/roomkey 。这些仅有检索标题支持，适宜写“出现围绕编排与工作区隔离的项目展示”，不可扩展成已验证功能、采纳率或效率提升。短文可省略这条，集中前两条和一个结论。\\n\\n其他候选：django/deps#128（2026-12-12）AI 政策草案，https://github.com/django/deps/pull/128 ，原始摘要称参考 CPython 政策；直接读取超时，因"
+    },
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"submit\",\"content\":{\"body\":\"标题：AI coding agents：写得快之外，谁来负责？\\n结构：一段导语限定最近30天的样本；第一节以12月21日 sd2snes 披露争论展示透明度和维护者责任，引用 dark-swordsman 与 mrehkopf 的原话，链接原讨论；第二节以12月27日检索到的 Coevon 项目展示说明文件边界与结果核查的设计，并立即指出作者承认的保护局限；结尾把透明度、改动边界和验收责任表述为本次样本提示，而非行业共识；附简短来源与研究局限。文章为完整中文 HTML5 文档，单列易读样式，无外部资源或脚本，写入路径仅在交付阶段使用 docs/research-article.html。\",\"coverage\":[\"观点与来源对应\",\"短篇中文文章结构\",\"完整HTML5交付约束\",\"来源和局限单列说明\"],\"evidenceRefs\":[\"https://github.com/mrehkopf/sd2snes/issues/319\",\"https://github.com/rockpunkgod/coevon\"]}}"
+    },
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"submit\",\"content\":{\"body\":\"<!doctype html>\\n<html lang=\\\"zh-CN\\\">\\n<head>\\n<meta charset=\\\"utf-8\\\">\\n<meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\">\\n<title>AI coding agents：写得快之外，谁来负责？</title>\\n<style>\\nbody{margin:0;background:#f6f5f1;color:#202b30;font-family:system-ui,-apple-system,\\\"PingFang SC\\\",\\\"Microsoft YaHei\\\",sans-serif;line-height:1.9}main{max-width:760px;margin:48px auto;padding:32px 28px;background:#fff;border-top:5px solid #226957}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.4}h2{font-size:1.2rem;margin-top:2rem}a{color:#166451;text-underline-offset:3px}.meta,aside{color:#526068;font-size:.9rem}aside{margin-top:32px;padding-top:16px;border-top:1px solid #dbe2df}blockquote{margin:16px 0;padding:8px 20px;border-left:3px solid #226957}blockquote p{margin:0}footer{margin-top:24px;font-size:.85rem;color:#526068}@media(max-width:600px){main{margin:0;padding:24px 20px}}\\n</style>\\n</head>\\n<body>\\n<main>\\n<article>\\n<header>\\n<p class=\\\"meta\\\">公开讨论观察 · 2026年12月30日</p>\\n<h1>AI coding agents：写得快之外，谁来负责？</h1>\\n<p class=\\\"meta\\\">检索窗口：2026年11月30日至12月30日 · 使用 last30days v3.28.0</p>\\n</header>\\n<p>AI coding agents，也就是能参与改代码、调用工具的编程智能体，引发的讨论不只有效率。本次近30天检索中的两个实例，呈现了更具体的问题：AI参与了多少，谁来验收，又怎样避免它改动不该碰的文件？这不是行业共识调查，而是一组围绕责任与控制的观察。</p>\\n<h2>披露争论背后，是对责任的不同期待</h2>\\n<p>12月21日，Xkeeper0在 <a href=\\\"https://github.com/mrehkopf/sd2snes/issues/319\\\">sd2snes 的 #319 讨论串</a>中询问项目使用AI的范围。有人认为应该透明说明，也有人维护开发者选择工具的自主权。评论者 dark-swordsman 写道：<q lang=\\\"en\\\">The thing I don't understand is why wanting disclosure warrants such heated statements against disclosure.</q> 意思是，他不理解为何要求披露会招来如此激烈的反对。</p>\\n<p>维护者 mrehkopf 最终回应，coding agents确实参与了大量新增代码、提交信息和文档；但硬件测量、逻辑追踪和不同硬件版本的测试仍由自己完成。他在同一讨论串中强调：</p>\\n<blockquote><p lang=\\\"en\\\">It's my decision and responsibility what goes into the project.</p><p>进入项目的内容，由我决定，也由我负责。</p></blockquote>\\n<p>这个案例不能证明AI造成了质量问题，却提醒人们：说明AI参与范围，与解释人工做了哪些验证，是两件同样重要的事。把工具选择简单变成赞成或反对AI的立场之争，反而容易淹没这些具体问题。</p>\\n<h2>让边界可检查，而不只写在提示词里</h2>\\n"
+    },
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"submit\",\"content\":{\"body\":\"<!doctype html>\\n<html lang=\\\"zh-CN\\\">\\n<head>\\n<meta charset=\\\"utf-8\\\">\\n<meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\">\\n<title>AI coding agents：写得快之外，谁来负责？</title>\\n<style>\\nbody{margin:0;background:#f6f5f1;color:#202b30;font-family:system-ui,-apple-system,\\\"PingFang SC\\\",\\\"Microsoft YaHei\\\",sans-serif;line-height:1.9}main{max-width:760px;margin:48px auto;padding:32px 28px;background:#fff;border-top:5px solid #226957}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.4}h2{font-size:1.2rem;margin-top:2rem}a{color:#166451;text-underline-offset:3px}.meta,aside{color:#526068;font-size:.9rem}aside{margin-top:32px;padding-top:16px;border-top:1px solid #dbe2df}blockquote{margin:16px 0;padding:8px 20px;border-left:3px solid #226957}blockquote p{margin:0}footer{margin-top:24px;font-size:.85rem;color:#526068}@media(max-width:600px){main{margin:0;padding:24px 20px}}\\n</style>\\n</head>\\n<body>\\n<main>\\n<article>\\n<header>\\n<p class=\\\"meta\\\">公开讨论观察 · 2026年12月30日</p>\\n<h1>AI coding agents：写得快之外，谁来负责？</h1>\\n<p class=\\\"meta\\\">检索窗口：2026年11月30日至12月30日 · 使用 last30days v3.28.0</p>\\n</header>\\n<p>AI coding agents，也就是能参与改代码、调用工具的编程智能体，引发的讨论不只有效率。本次近30天检索中的两个实例，呈现了更具体的问题：AI参与了多少，谁来验收，又怎样避免它改动不该碰的文件？这不是行业共识调查，而是一组围绕责任与控制的观察。</p>\\n<h2>披露争论背后，是对责任的不同期待</h2>\\n<p>12月21日，Xkeeper0在 <a href=\\\"https://github.com/mrehkopf/sd2snes/issues/319\\\">sd2snes 的 #319 讨论串</a>中询问项目使用AI的范围。有人认为应该透明说明，也有人维护开发者选择工具的自主权。评论者 dark-swordsman 写道：<q lang=\\\"en\\\">The thing I don't understand is why wanting disclosure warrants such heated statements against disclosure.</q> 意思是，他不理解为何要求披露会招来如此激烈的反对。</p>\\n<p>维护者 mrehkopf 最终回应，coding agents确实参与了大量新增代码、提交信息和文档；但硬件测量、逻辑追踪和不同硬件版本的测试仍由自己完成。他在同一讨论串中强调：</p>\\n<blockquote><p lang=\\\"en\\\">It's my decision and responsibility what goes into the project.</p><p>进入项目的内容，由我决定，也由我负责。</p></blockquote>\\n<p>这个案例不能证明AI造成了质量问题，却提醒人们：说明AI参与范围，与解释人工做了哪些验证，是两件同样重要的事。把工具选择简单变成赞成或反对AI的立场之争，反而容易淹没这些具体问题。</p>\\n<h2>让边界可检查，而不只写在提示词里</h2>\\n"
+    },
+    {
+      "toolName": "write",
+      "input": "{\"path\":\"docs/research-article.html\",\"content\":\"<!doctype html>\\n<html lang=\\\"zh-CN\\\">\\n<head>\\n<meta charset=\\\"utf-8\\\">\\n<meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\">\\n<title>AI coding agents：写得快之外，谁来负责？</title>\\n<style>\\nbody{margin:0;background:#f6f5f1;color:#202b30;font-family:system-ui,-apple-system,\\\"PingFang SC\\\",\\\"Microsoft YaHei\\\",sans-serif;line-height:1.9}main{max-width:760px;margin:48px auto;padding:32px 28px;background:#fff;border-top:5px solid #226957}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.4}h2{font-size:1.2rem;margin-top:2rem}a{color:#166451;text-underline-offset:3px}.meta,aside{color:#526068;font-size:.9rem}aside{margin-top:32px;padding-top:16px;border-top:1px solid #dbe2df}blockquote{margin:16px 0;padding:8px 20px;border-left:3px solid #226957}blockquote p{margin:0}footer{margin-top:24px;font-size:.85rem;color:#526068}@media(max-width:600px){main{margin:0;padding:24px 20px}}\\n</style>\\n</head>\\n<body>\\n<main>\\n<article>\\n<header>\\n<p class=\\\"meta\\\">公开讨论观察 · 2026年12月30日</p>\\n<h1>AI coding agents：写得快之外，谁来负责？</h1>\\n<p class=\\\"meta\\\">检索窗口：2026年11月30日至12月30日 · 使用 last30days v3.28.0</p>\\n</header>\\n<p>AI coding agents，也就是能参与改代码、调用工具的编程智能体，引发的讨论不只有效率。本次近30天检索中的两个实例，呈现了更具体的问题：AI参与了多少，谁来验收，又怎样避免它改动不该碰的文件？这不是行业共识调查，而是一组围绕责任与控制的观察。</p>\\n<h2>披露争论背后，是对责任的不同期待</h2>\\n<p>12月21日，Xkeeper0在 <a href=\\\"https://github.com/mrehkopf/sd2snes/issues/319\\\">sd2snes 的 #319 讨论串</a>中询问项目使用AI的范围。有人认为应该透明说明，也有人维护开发者选择工具的自主权。评论者 dark-swordsman 写道：<q lang=\\\"en\\\">The thing I don't understand is why wanting disclosure warrants such heated statements against disclosure.</q> 意思是，他不理解为何要求披露会招来如此激烈的反对。</p>\\n<p>维护者 mrehkopf 最终回应，coding agents确实参与了大量新增代码、提交信息和文档；但硬件测量、逻辑追踪和不同硬件版本的测试仍由自己完成。他在同一讨论串中强调：</p>\\n<blockquote><p lang=\\\"en\\\">It's my decision and responsibility what goes into the project.</p><p>进入项目的内容，由我决定，也由我负责。</p></blockquote>\\n<p>这个案例不能证明AI造成了质量问题，却提醒人们：说明AI参与范围，与解释人工做了哪些验证，是两件同样重要的事。把工具选择简单变成赞成或反对AI的立场之争，反而容易淹没这些具体问题。</p>\\n<h2>让边界可检查，而不只写在提"
+    },
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"submit\",\"content\":{\"body\":\"已将审阅通过的 final-copy 原样写入 docs/research-article.html。\",\"coverage\":[\"完整HTML5文件已写入指定路径\"],\"evidenceRefs\":[\"docs/research-article.html\"]}}"
+    }
+  ],
+  "workflowInjected": false,
+  "notifications": [
+    "next request will use writing (single-use)",
+    "Completed · docs/research-article.html"
+  ],
+  "stderrTail": "fatal: not a git repository (or any of the parent directories): .git\n"
+}

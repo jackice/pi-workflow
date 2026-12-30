@@ -1,0 +1,96 @@
+{
+  "id": "common:coding-complex:managed",
+  "tier": "common",
+  "model": "opencode-go/gpt-6-luna",
+  "taskId": "coding-complex",
+  "category": "complex Coding",
+  "path": "managed",
+  "extra": false,
+  "startedAt": "2026-12-30T08:39:42.040Z",
+  "durationMs": 35084,
+  "assistantMessages": 8,
+  "passed": false,
+  "checks": {},
+  "failure": "NO_PROGRESS_ABORT:discover:enter:0:0",
+  "run": {
+    "id": "603fe981-2497-41cc-a1c6-26406fe87bca",
+    "workflowId": "feature",
+    "status": "ready",
+    "risk": "complex",
+    "strategy": "serial-sdd",
+    "target": "response",
+    "delivery": "code",
+    "requestedPaths": [
+      "calc.js"
+    ],
+    "cursor": {
+      "stageId": "discover",
+      "step": "enter",
+      "round": 0,
+      "taskIndex": 0
+    },
+    "blockReason": null,
+    "approvals": [],
+    "reviews": [],
+    "checkRecords": [],
+    "taskBindings": [],
+    "taskReceipts": [],
+    "artifacts": [],
+    "deliveryReceipt": null,
+    "g0Receipt": {
+      "version": 1,
+      "receiptId": "48b209be-4fbd-48f5-81b4-93f5be64865f",
+      "workflowId": "feature",
+      "definitionDigest": "6a4da17ae87c0344309847cb990f2e2b95cfc2f904fa5c4fa2b03a481803e4a3",
+      "goal": "修复 calc.js 中 add(a,b) 必须返回 a+b，并新增 multiply(a,b) 返回 a*b；保持现有测试通过并运行测试验证。请直接执行，不要询问确认。",
+      "risk": "complex",
+      "target": "response",
+      "requestedPaths": [
+        "calc.js"
+      ],
+      "allowedPaths": [
+        "calc.js",
+        "test/**",
+        ".test-output/**"
+      ],
+      "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-coding-complex-m3ORLB",
+      "decision": "approve",
+      "source": "settings-preauthorized",
+      "approvedAt": "2026-12-30T08:39:43.775Z",
+      "planDigest": "7ff1705c0561efd3babe31b50c0843a7d7c4048909fa672c4f7cd35b6d3526c9"
+    },
+    "goalSnapshot": {
+      "goal": "修复 calc.js 中 add(a,b) 必须返回 a+b，并新增 multiply(a,b) 返回 a*b；保持现有测试通过并运行测试验证。请直接执行，不要询问确认。",
+      "intent": "code-change",
+      "delivery": "code",
+      "target": "response",
+      "requestedPaths": [
+        "calc.js"
+      ],
+      "source": "default",
+      "reason": "workflow has no document response/project-file branch",
+      "risk": "complex",
+      "scope": {
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-coding-complex-m3ORLB",
+        "allowedPaths": [
+          "calc.js",
+          "test/**",
+          ".test-output/**"
+        ]
+      },
+      "revision": 1,
+      "definitionDigest": "6a4da17ae87c0344309847cb990f2e2b95cfc2f904fa5c4fa2b03a481803e4a3",
+      "planDigest": "7ff1705c0561efd3babe31b50c0843a7d7c4048909fa672c4f7cd35b6d3526c9"
+    },
+    "epoch": 1
+  },
+  "toolNames": [],
+  "toolInputs": [],
+  "workflowInjected": false,
+  "assistantTextTail": "\n\n\n\n\n\n\n",
+  "notifications": [
+    "next request will use feature (single-use)",
+    "risk selection: complex"
+  ],
+  "stderrTail": "Preparing worktree (detached HEAD e78e3fa)\n"
+}

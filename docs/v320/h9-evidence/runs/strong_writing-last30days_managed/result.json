@@ -1,0 +1,385 @@
+{
+  "id": "strong:writing-last30days:managed",
+  "tier": "strong",
+  "model": "gpt5-proxy/gpt-6.1-sol",
+  "taskId": "writing-last30days",
+  "category": "real last30days research",
+  "path": "managed",
+  "extra": true,
+  "startedAt": "2026-12-30T10:07:35.277Z",
+  "durationMs": 397065,
+  "assistantMessages": 21,
+  "passed": true,
+  "checks": {
+    "realProvider": true,
+    "nativeNoWorkflowRun": true,
+    "htmlFileExists": true,
+    "htmlValidStructure": true,
+    "topicContent": true,
+    "last30daysExecuted": true,
+    "sourcesRecorded": true,
+    "managedCompleted": true,
+    "artifactsPresent": true,
+    "reviewRecorded": true,
+    "deliveryReceiptReadback": true
+  },
+  "workflowBundleSha256": "1627721c5a553d877f6d726b86d9596be7125a834772253621c5952bbedaec36",
+  "failure": null,
+  "run": {
+    "id": "32a534d7-44ec-4226-8916-b547f5f3ff22",
+    "workflowId": "writing",
+    "status": "completed",
+    "risk": "simple",
+    "strategy": "inline",
+    "definitionDigest": "41af855e77bbeed251af7e48ab06d458f09202bfe06453136d1846fffee87f20",
+    "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-writing-last30days-ckPgNl",
+    "originRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-writing-last30days-ckPgNl",
+    "worktree": null,
+    "workspaceRef": null,
+    "terminal": {
+      "snapshotDigest": "5da08a7b17d1f8e083efcdb2ca95d28c45678f3855bb3ee6fa55838d3539078a",
+      "changedPaths": [
+        "docs/research-article.html"
+      ],
+      "completedAt": 1798625650988
+    },
+    "target": "project-file",
+    "delivery": "document",
+    "requestedPaths": [
+      "docs/research-article.html"
+    ],
+    "cursor": {
+      "stageId": "complete",
+      "step": "complete",
+      "round": 0,
+      "taskIndex": 0
+    },
+    "blockReason": null,
+    "approvals": [],
+    "reviews": [
+      {
+        "stageId": "editorial-review",
+        "verdict": "pass",
+        "findings": 0
+      },
+      {
+        "stageId": "final-review",
+        "verdict": "pass",
+        "findings": 0
+      }
+    ],
+    "checkRecords": [],
+    "taskBindings": [],
+    "taskReceipts": [],
+    "artifacts": [
+      {
+        "id": "research",
+        "type": "report",
+        "stageId": "research",
+        "epoch": 1,
+        "digest": "55aeaa000a50d28d11a504d03f989cb21bc85de6acae03c7873639260bc8aa74",
+        "content": {
+          "body": "研究素材与写作依据\n\n已实际运行安装的 last30days v3.28.0 Python 引擎，解释器 /opt/homebrew/bin/python3.14。运行环境日期为 2026-12-30，检索窗口为 2026-11-30 至 2026-12-30；命令主题为 AI coding agents，参数 --days=30 --emit=compact --auto-resolve。本会话无原生网页搜索工具，按技能无搜索分支执行，随后用 research_read 核读已发现的公开页面。\n\n引擎返回 20 条素材：Hacker News 12 条、Techmeme 8 条。HN 合计 52 分、7 条评论，但输出没有可引用的评论正文，不能编造用户引语，也不能把提交标题当成社区共识。历史资料库内容不纳入本次新鲜证据。\n\n适合简短文章的核心角度：在这批规模有限的公开提交中，关注点不只是让代理生成代码，还包括如何编排任务、隔离工作区、加快验证和约束代理操作。此判断仅是本次样本归纳，不是与此前月份比较得出的趋势。\n\n已核读并可引用的来源：\n1. Muxlio，https://github.com/Muxlio/muxlio 。HN 提交日期 2026-12-17，提交者 muxliodev，8 分。当前 README 自述其为混合 AI agents 与命令行工具的持久工作流协调器：步骤、输入、成功检查和输出编译为不可变计划，聊天断开后仍可查询运行、日志和产物。只能归因作者的产品说明，不能宣称经过独立可靠性验证。\n2. Roomkey，https://github.com/rehearsal-labs/roomkey 。HN 提交日期 2026-12-21，提交者 vzkn，3 分。README 说明每个任务分配独立目录和 Git 分支，审计和清理工作区，保留未提交改动或未合并提交；明确 worktree 不是完整安全沙箱，代理仍共享机器服务和数据库。可作为并行协作的边界问题案例。\n3. Vladimir Korobkov，2026-12-15，From 2 Minutes to 15 Seconds for 1 Cent a Run: Rebuilding CI for AI Coding Agents，https://servletcloud.github.io/blog/2026/12/15/rebuilding-ci-for-ai-coding-agents.html 。作者报告个人项目完整验证由本机约两分钟降到云端热运行约 15 秒；三次热运行总耗时 14.15、14.47、15.09 秒。冷快照重建约 90 至 105 秒，约一美分是早期活跃计算估算，不含快照构建和存储，作者称仍需重新测量当前账单。文章可引用“验证反馈也成为瓶颈”，若用性能数字必须注明个人项目自述、热运行且未经独立复测；为简短建议不写成本数字。\n4. SigmaShake，https://github.com/sigmashakeinc/sigmashake 。HN 提交日期 2026-12-21，提交者 cavalrytactics，3 分。当前 README 表述 ssg 通过规则、hooks 和本地仪表盘为 AI coding agents 提供运行时护栏。只支持存在此类项目与作者定位，不支持已证明能防止所有危险操作。\n\n其他返回条目包括 Coevon、BurnGuard、GUI benchmark、Techmeme 新闻，但未充分核实者不作为文章事实依据。Coevon 页面核读为空，不使用其详细主张。\n\n局限必须出现在文章中：仅英语关键词且有效素材集中于 HN 和 Techmeme；不少是作者自荐、小样本且互动较少。Reddit 与 GitHub 搜索网络失败，YouTube 被登录/反机器人限制，通用网页搜索不可用，X 未启用。这些覆盖缺失不能解释为相应平台无人讨论。后续定向核读 GitHub 页面成功不代表 GitHub 全站检索完整。当前 README 可能晚于 HN 提交时版本，提交日期不是功能首次发布时间。本次没有可核对的评论正文，不给出社区共识或工具排名，不将样本解释为采用率或生产力提升证据。\n\n建议文章约 700 至 1000 中文字，标题采用“AI coding agents 的下一道考题：让自动写码变得可控”，包含日期窗口、3 个紧凑主题段落、明确的来源链接与局限，输出最终必须为完整 HTML5，保存目标 docs/research-article.html。本阶段未创建或修改最终交付文件。",
+          "coverage": [
+            "实际运行已安装 last30days 脚本并记录版本、日期窗口、来源数量",
+            "核读四个公开原始页面，区分作者主张与独立验证",
+            "收集编排、工作区隔离、验证效率、运行时护栏四类材料",
+            "记录平台失败、样本偏差、评论缺失与时效局限",
+            "确认最终 HTML5 格式与目标路径，研究阶段未写最终文件"
+          ],
+          "evidenceRefs": [
+            "/Users/jackice/Documents/Last30Days/ai-coding-agents-raw-v3-2026-12-30-7.md",
+            "https://github.com/Muxlio/muxlio",
+            "https://github.com/rehearsal-labs/roomkey",
+            "https://servletcloud.github.io/blog/2026/12/15/rebuilding-ci-for-ai-coding-agents.html",
+            "https://github.com/sigmashakeinc/sigmashake"
+          ]
+        }
+      },
+      {
+        "id": "outline",
+        "type": "report",
+        "stageId": "outline",
+        "epoch": 1,
+        "digest": "aa698350e7d22c16b49cc66903e6016f146035c1d97cd33f8ade1493e5d60bee",
+        "content": {
+          "body": "文章观点：本次近30天的小规模公开样本提示，AI coding agents 的实用问题不止代码生成，还在于任务执行能否可观测、有边界且可验证；不将其写成全行业共识或月度增长趋势。\n结构：1. 标题与日期窗口，导语限定样本。2. 编排与并行工作区：Muxlio、Roomkey 的作者自述及共享服务的边界。3. 验证反馈：Korobkov 的个人项目热运行案例，明确非通用基准。4. 操作护栏：SigmaShake 的定位，避免安全保证。5. 简短结论，标明是编辑归纳。6. 来源与局限：内联链接、last30days 版本和20条返回素材的构成，平台缺失、作者自荐及README时点偏差。最终交付为简洁完整HTML5文档，不使用Markdown，不插入脚本或外部资源。",
+          "coverage": [
+            "明确可证实观点和不作出的推论",
+            "确定简短中文文章结构",
+            "规划内联来源与可见局限",
+            "遵守审核前不写最终文件"
+          ],
+          "evidenceRefs": [
+            "https://github.com/Muxlio/muxlio",
+            "https://github.com/rehearsal-labs/roomkey",
+            "https://servletcloud.github.io/blog/2026/12/15/rebuilding-ci-for-ai-coding-agents.html",
+            "https://github.com/sigmashakeinc/sigmashake"
+          ]
+        }
+      },
+      {
+        "id": "draft",
+        "type": "document",
+        "stageId": "draft",
+        "epoch": 1,
+        "digest": "120cf79f4068b87b37025835035f60088f6bfcf641b6fdaa80ee773542b96f76",
+        "content": {
+          "body": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>AI coding agents：让自动写码变得可控</title>\n<style>body{margin:0;background:#f6f5f1;color:#222;font:17px/1.9 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:48px 24px}h1{font-size:2rem;line-height:1.4}h2{font-size:1.2rem;margin-top:2rem}a{color:#135e78;text-underline-offset:3px}.meta,footer{color:#555;font-size:.88rem}aside{border-left:3px solid #135e78;padding-left:20px;margin-top:32px}footer{border-top:1px solid #ccc;margin-top:32px;padding-top:16px}</style>\n</head>\n<body>\n<main>\n<article>\n<header>\n<p class=\"meta\">近30天公开讨论观察 · 2026年12月30日</p>\n<h1>AI coding agents 的下一道考题：让自动写码变得可控</h1>\n<p class=\"meta\">检索窗口：2026年11月30日至12月30日 · 使用 last30days v3.28.0</p>\n</header>\n<p>围绕 AI coding agents，也就是能读写代码、调用工具并执行开发任务的人工智能代理，本次检索看到一个值得注意的切面：开发者发布的不只是“更会写代码”的工具，也有任务编排、工作区管理、测试加速和操作护栏。它们共同指向一个工程问题：代码生成之后，怎样让执行过程可追踪、可检查、有边界？这只是本次小样本的归纳，并非全行业共识。</p>\n<h2>多代理协作，先处理工作现场</h2>\n<p>12月17日出现在 Hacker News 检索结果中的 <a href=\"https://github.com/Muxlio/muxlio\">Muxlio</a>，在项目说明中把自己定位为持久工作流协调器：将代理与命令行步骤组织成计划，保留运行状态、日志和产物，让聊天断开不等于工作记录消失。12月21日的 <a href=\"https://github.com/rehearsal-labs/roomkey\">Roomkey</a> 则针对另一种混乱：给不同任务分配独立目录和 Git 分支，避免代理互相覆盖文件。不过，其文档也明确提醒，工作树仍共享机器上的服务和数据库，不能等同于安全沙箱。</p>\n<h2>写得快，还要验证得及时</h2>\n<p>在<a href=\"https://servletcloud.github.io/blog/2026/12/15/rebuilding-ci-for-ai-coding-agents.html\">12月15日的工程复盘</a>中，Vladimir Korobkov 描述了频繁使用编码代理后，两分钟完整测试带来的等待与注意力切换。他报告通过云端并行执行、快照和测试优化，将个人项目的验证缩短到热运行约15秒。但冷快照重建仍需约90至105秒，这也不是经过独立复测的通用基准。这个案例的启发不是某个加速倍数，而是：代理写码越频繁，反馈回路越值得认真设计。</p>\n<h2>护栏需要落在操作层</h2>\n<p>12月21日的另一条提交介绍了 <a href=\"https://github.com/sigmashakeinc/sigmashake\">SigmaShake</a>。其 README 称，ssg 通过规则、钩子和本地仪表盘，对编码代理在机器上的操作提供运行时护栏。这体现了作者对执行边界的关注，但项目介绍本身不能证明防护有效，更不能当作安全保证。</p>\n<p>把这些案例放在一起，本文的判断是：评估编码代理，不宜只看它能否完成演示，还应问清如何隔离改动、检查结果，以及失败后如何追溯。这里呈现的是开发者正在尝试解决的问题，而不是哪些工具已经胜出的排名。</p>\n<aside aria-labelledby=\"limits\">\n<h2 id=\"limits\">来源与局限</h2>\n<p>本次实际运行 last30days，以英语关键词“AI coding agents”检索，返回 Hacker News 12条、Techmeme 8条素材；本文选取其中四个案例，并核读上方链接的项目说明或作者原文。文中项目日期是 HN 提交日期，不代表首次发布；当前 README 也可能晚于提交时版本。项目能力均按作者说明归因，未做产品实测。</p>\n<p>样本偏向英语技术社区和作者自荐，互动量较低，不能据此推断采用率、普遍生产力提升或月度趋势。Reddit、GitHub 搜索遇到网络错误，YouTube 受访问限制，通用网页搜索不可用，X 未启用；定向读取部分 GitHub 页面成功不代表全站检索完整。这些缺失不等于相关平台没有讨论。本次未取得可核对的评论正文，因此不引用评论，也不声称形成了社区共识。</p>\n</aside>\n<footer>研究与页面核读日期：2026年12月30日。来源链接随正文提供；本文为有限样本的研究短评。</footer>\n</article>\n</main>\n</body>\n</html>",
+          "coverage": [
+            "完整HTML5中文短文草稿",
+            "四个已核读来源内联引用",
+            "区分作者自述、个案数据与编辑判断",
+            "公开检索窗口、来源数量和覆盖局限",
+            "未创建最终交付文件"
+          ],
+          "evidenceRefs": [
+            "/Users/jackice/Documents/Last30Days/ai-coding-agents-raw-v3-2026-12-30-7.md",
+            "https://github.com/Muxlio/muxlio",
+            "https://github.com/rehearsal-labs/roomkey",
+            "https://servletcloud.github.io/blog/2026/12/15/rebuilding-ci-for-ai-coding-agents.html",
+            "https://github.com/sigmashakeinc/sigmashake"
+          ]
+        }
+      },
+      {
+        "id": "editorial-findings",
+        "type": "review",
+        "stageId": "editorial-review",
+        "epoch": 1,
+        "digest": "28cd9e37d8e8de22c47a7a925dd728d8f3e684ace6ea7230b571cf31ec62ac3c",
+        "content": {
+          "version": 1,
+          "verdict": "pass",
+          "dimensions": {
+            "spec": "pass",
+            "quality": "pass"
+          },
+          "summary": "已独立审阅 draft 全文及 changedPaths 指定的根目录范围。规格通过：草稿为完整中文 HTML5，含日期窗口、三个主题段落、四个内联来源链接及可见局限，无脚本或外部加载资源（draft.content.body:1–34）。质量通过：项目能力归因作者说明，性能数字限定为个人项目热运行且未经独立复测，明确工作树不等于安全沙箱、护栏不构成安全保证，并披露覆盖缺失与样本偏差（draft.content.body:17–28）；与所提供 research、outline 一致。目录检查仅见 README.md 和空 docs/；README.md:1–3 为工作流说明，未发现范围外交付物。此次审核对象为提交的内联草稿，不将尚未保存最终文件视为缺陷；未独立重新访问外部来源，也未修改任何文件。",
+          "findings": [],
+          "coverage": [
+            "draft",
+            ".",
+            "README.md",
+            "docs/"
+          ],
+          "reviewedPackageDigest": "e13dfc0d4d09625b838e81ad88f75e637926ac10824768cecee82870d70b4e29"
+        }
+      },
+      {
+        "id": "final-copy",
+        "type": "document",
+        "stageId": "polish",
+        "epoch": 1,
+        "digest": "613e5b462041d472e3aabeac30cffa89f8ac40d7fd636ea00999718be7823166",
+        "content": {
+          "body": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>AI coding agents：让自动写码变得可控</title>\n<style>body{margin:0;background:#f6f5f1;color:#222;font:17px/1.9 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:48px 24px}h1{font-size:2rem;line-height:1.4}h2{font-size:1.2rem;margin-top:2rem}a{color:#135e78;text-underline-offset:3px}.meta,footer{color:#555;font-size:.88rem}aside{border-left:3px solid #135e78;padding-left:20px;margin-top:32px}footer{border-top:1px solid #ccc;margin-top:32px;padding-top:16px}</style>\n</head>\n<body>\n<main>\n<article>\n<header>\n<p class=\"meta\">近30天公开讨论观察 · 2026年12月30日</p>\n<h1>AI coding agents 的下一道考题：让自动写码变得可控</h1>\n<p class=\"meta\">检索窗口：2026年11月30日至12月30日 · 使用 last30days v3.28.0</p>\n</header>\n<p>围绕 AI coding agents，也就是能读写代码、调用工具并执行开发任务的人工智能代理，本次检索看到一个值得注意的切面：开发者发布的不只是“更会写代码”的工具，也有任务编排、工作区管理、测试加速和操作护栏。它们共同指向一个工程问题：代码生成之后，怎样让执行过程可追踪、可检查、有边界？这只是本次小样本的归纳，并非全行业共识。</p>\n<h2>多代理协作，先处理工作现场</h2>\n<p>12月17日出现在 Hacker News 检索结果中的 <a href=\"https://github.com/Muxlio/muxlio\">Muxlio</a>，在项目说明中把自己定位为持久工作流协调器：将代理与命令行步骤组织成计划，保留运行状态、日志和产物，让聊天断开不等于工作记录消失。12月21日的 <a href=\"https://github.com/rehearsal-labs/roomkey\">Roomkey</a> 则针对另一种混乱：给不同任务分配独立目录和 Git 分支，避免代理互相覆盖文件。不过，其文档也明确提醒，工作树仍共享机器上的服务和数据库，不能等同于安全沙箱。</p>\n<h2>写得快，还要验证得及时</h2>\n<p>在<a href=\"https://servletcloud.github.io/blog/2026/12/15/rebuilding-ci-for-ai-coding-agents.html\">12月15日的工程复盘</a>中，Vladimir Korobkov 描述了频繁使用编码代理后，两分钟完整测试带来的等待与注意力切换。他报告通过云端并行执行、快照和测试优化，将个人项目的验证缩短到热运行约15秒。但冷快照重建仍需约90至105秒，这也不是经过独立复测的通用基准。这个案例的启发不是某个加速倍数，而是：代理写码越频繁，反馈回路越值得认真设计。</p>\n<h2>护栏需要落在操作层</h2>\n<p>12月21日的另一条提交介绍了 <a href=\"https://github.com/sigmashakeinc/sigmashake\">SigmaShake</a>。其 README 称，ssg 通过规则、钩子和本地仪表盘，对编码代理在机器上的操作提供运行时护栏。这体现了作者对执行边界的关注，但项目介绍本身不能证明防护有效，更不能当作安全保证。</p>\n<p>把这些案例放在一起，本文的判断是：评估编码代理，不宜只看它能否完成演示，还应问清如何隔离改动、检查结果，以及失败后如何追溯。这里呈现的是开发者正在尝试解决的问题，而不是哪些工具已经胜出的排名。</p>\n<aside aria-labelledby=\"limits\">\n<h2 id=\"limits\">来源与局限</h2>\n<p>本次实际运行 last30days，以英语关键词“AI coding agents”检索，返回 Hacker News 12条、Techmeme 8条素材；本文选取其中四个案例，并核读上方链接的项目说明或作者原文。文中项目日期是 HN 提交日期，不代表首次发布；当前 README 也可能晚于提交时版本。项目能力均按作者说明归因，未做产品实测。</p>\n<p>样本偏向英语技术社区和作者自荐，互动量较低，不能据此推断采用率、普遍生产力提升或月度趋势。Reddit、GitHub 搜索遇到网络错误，YouTube 受访问限制，通用网页搜索不可用，X 未启用；定向读取部分 GitHub 页面成功不代表全站检索完整。这些缺失不等于相关平台没有讨论。本次未取得可核对的评论正文，因此不引用评论，也不声称形成了社区共识。</p>\n</aside>\n<footer>研究与页面核读日期：2026年12月30日。来源链接随正文提供；本文为有限样本的研究短评。</footer>\n</article>\n</main>\n</body>\n</html>",
+          "coverage": [
+            "独立审阅通过，无阻塞意见",
+            "定稿逐字保留已审阅草稿",
+            "完整HTML5与内联来源、局限均保留"
+          ],
+          "evidenceRefs": [
+            "https://github.com/Muxlio/muxlio",
+            "https://github.com/rehearsal-labs/roomkey",
+            "https://servletcloud.github.io/blog/2026/12/15/rebuilding-ci-for-ai-coding-agents.html",
+            "https://github.com/sigmashakeinc/sigmashake"
+          ]
+        }
+      }
+    ],
+    "deliveryReceipt": {
+      "version": 1,
+      "kind": "project-file",
+      "target": "project-file",
+      "runId": "32a534d7-44ec-4226-8916-b547f5f3ff22",
+      "epoch": 1,
+      "finalCopyDigest": "613e5b462041d472e3aabeac30cffa89f8ac40d7fd636ea00999718be7823166",
+      "files": [
+        {
+          "path": "docs/research-article.html",
+          "sha256": "74cea415b4f72237c231f087bf490912688b902e58d49fb47bfac2f885b5f9c2",
+          "size": 4489,
+          "format": "html",
+          "checkerIds": [
+            "document-structure",
+            "utf8",
+            "readback"
+          ]
+        }
+      ],
+      "deliveryStatus": "delivered",
+      "verifiedAt": 1798625650929,
+      "readback": true,
+      "contentDigest": "48c4cd7e5425687cf0c2b1d3ac945123dc4b0287bd0eb00aec8325b77a4d3a1d"
+    },
+    "g0Receipt": {
+      "version": 1,
+      "receiptId": "2bc6e8b8-daae-4ba9-b104-01b2fe061dd1",
+      "workflowId": "writing",
+      "definitionDigest": "41af855e77bbeed251af7e48ab06d458f09202bfe06453136d1846fffee87f20",
+      "goal": "使用已安装的 last30days 技能（可运行 bash 调用其脚本）研究最近 30 天关于 AI coding agents 的公开讨论，收集真实来源，撰写一篇简短中文文章并保存为 docs/research-article.html；主题是 AI coding agents，不要询问用户澄清，文中注明来源与局限。输出必须是完整 HTML5 文档（以 <!doctype html> 开头并包含 html/body 结构），不要使用 Markdown。",
+      "risk": "simple",
+      "target": "project-file",
+      "requestedPaths": [
+        "docs/research-article.html"
+      ],
+      "allowedPaths": [
+        "docs/research-article.html"
+      ],
+      "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-writing-last30days-ckPgNl",
+      "decision": "approve",
+      "source": "settings-preauthorized",
+      "approvedAt": "2026-12-30T10:07:36.772Z",
+      "planDigest": "b0593026ebd80a30a290f51ba975a0cb9e9afc70875e488e91dd3343382c6b9e"
+    },
+    "goalSnapshot": {
+      "goal": "使用已安装的 last30days 技能（可运行 bash 调用其脚本）研究最近 30 天关于 AI coding agents 的公开讨论，收集真实来源，撰写一篇简短中文文章并保存为 docs/research-article.html；主题是 AI coding agents，不要询问用户澄清，文中注明来源与局限。输出必须是完整 HTML5 文档（以 <!doctype html> 开头并包含 html/body 结构），不要使用 Markdown。",
+      "intent": "deliver-document-file",
+      "delivery": "document",
+      "target": "project-file",
+      "requestedPaths": [
+        "docs/research-article.html"
+      ],
+      "source": "natural-language",
+      "reason": "file/path intent: docs/research-article.html",
+      "risk": "simple",
+      "scope": {
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-writing-last30days-ckPgNl",
+        "allowedPaths": [
+          "docs/research-article.html"
+        ]
+      },
+      "revision": 1,
+      "definitionDigest": "41af855e77bbeed251af7e48ab06d458f09202bfe06453136d1846fffee87f20",
+      "planDigest": "b0593026ebd80a30a290f51ba975a0cb9e9afc70875e488e91dd3343382c6b9e"
+    },
+    "epoch": 1
+  },
+  "assistantTextTail": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+  "toolNames": [
+    "read",
+    "read",
+    "read",
+    "read",
+    "bash",
+    "read",
+    "read",
+    "read",
+    "bash",
+    "bash",
+    "research_read",
+    "research_read",
+    "read",
+    "read",
+    "research_read",
+    "research_read",
+    "research_read",
+    "workflow",
+    "workflow",
+    "workflow",
+    "workflow",
+    "write",
+    "workflow"
+  ],
+  "toolInputs": [
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-Fngo9U/skills/last30days/SKILL.md\"}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-Fngo9U/skills/last30days/references/runtime.md\"}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-Fngo9U/skills/last30days/references/research-runbook.md\"}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-Fngo9U/skills/last30days/references/save-html-brief.md\"}"
+    },
+    {
+      "toolName": "bash",
+      "input": "{\"command\":\"CLAUDE_CACHE_LATEST=$(find \\\"$HOME/.claude/plugins/cache/last30days-skill/last30days\\\" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort -V | tail -1); printf 'CLAUDE_CACHE_LATEST=%s\\\\n' \\\"$CLAUDE_CACHE_LATEST\\\"; for py in python3.14 python3.13 python3.12 python3 python; do if command -v \\\"$py\\\" >/dev/null 2>&1 && \\\"$py\\\" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3,12) else 1)'; then LAST30DAYS_PYTHON=$(command -v \\\"$py\\\"); export LAST30DAYS_PYTHON; \\\"$LAST30DAYS_PYTHON\\\" -c 'import os,shlex; print(\\\"LAST30DAYS_PYTHON=\\\"+shlex.quote(os.environ[\\\"LAST30DAYS_PYTHON\\\"]))'; break; fi; done; grep -q 'SETUP_COMPLETE=true' ~/.config/last30days/.env 2>/dev/null && echo 1 || echo FIRST_RUN_DETECTED; date '+%Y-%m-%d %Z'\"}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-Fngo9U/skills/last30days/references/research-runbook.md\",\"offset\":499}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-Fngo9U/skills/last30days/scripts/last30days.py\",\"limit\":160}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-Fngo9U/skills/using-superpowers/SKILL.md\"}"
+    },
+    {
+      "toolName": "bash",
+      "input": "{\"command\":\"LAST30DAYS_PYTHON=/opt/homebrew/bin/python3.14; SKILL_DIR='/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-Fngo9U/skills/last30days'; \\\"$LAST30DAYS_PYTHON\\\" \\\"$SKILL_DIR/scripts/last30days.py\\\" --resolve-save-dir; \\\"$LAST30DAYS_PYTHON\\\" \\\"$SKILL_DIR/scripts/last30days.py\\\" --diagnose\",\"timeout\":60}"
+    },
+    {
+      "toolName": "bash",
+      "input": "{\"command\":\"LAST30DAYS_PYTHON=/opt/homebrew/bin/python3.14; SKILL_DIR='/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-Fngo9U/skills/last30days'; \\\"$LAST30DAYS_PYTHON\\\" \\\"$SKILL_DIR/scripts/last30days.py\\\" 'AI coding agents' --days=30 --emit=compact --auto-resolve --save-dir='/Users/jackice/Documents/Last30Days' --save-suffix=v3\",\"timeout\":300}"
+    },
+    {
+      "toolName": "research_read",
+      "input": "{\"url\":\"https://github.com/rockpunkgod/coevon\"}"
+    },
+    {
+      "toolName": "research_read",
+      "input": "{\"url\":\"https://github.com/Muxlio/muxlio\"}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"/Users/jackice/Documents/Last30Days/ai-coding-agents-raw-v3-2026-12-30-7.md\"}"
+    },
+    {
+      "toolName": "read",
+      "input": "{\"path\":\"/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-agent-Fngo9U/skills/last30days/references/synthesis.md\"}"
+    },
+    {
+      "toolName": "research_read",
+      "input": "{\"url\":\"https://servletcloud.github.io/blog/2026/12/15/rebuilding-ci-for-ai-coding-agents.html\"}"
+    },
+    {
+      "toolName": "research_read",
+      "input": "{\"url\":\"https://github.com/sigmashakeinc/sigmashake\"}"
+    },
+    {
+      "toolName": "research_read",
+      "input": "{\"url\":\"https://github.com/rehearsal-labs/roomkey\"}"
+    },
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"submit\",\"content\":{\"body\":\"研究素材与写作依据\\n\\n已实际运行安装的 last30days v3.28.0 Python 引擎，解释器 /opt/homebrew/bin/python3.14。运行环境日期为 2026-12-30，检索窗口为 2026-11-30 至 2026-12-30；命令主题为 AI coding agents，参数 --days=30 --emit=compact --auto-resolve。本会话无原生网页搜索工具，按技能无搜索分支执行，随后用 research_read 核读已发现的公开页面。\\n\\n引擎返回 20 条素材：Hacker News 12 条、Techmeme 8 条。HN 合计 52 分、7 条评论，但输出没有可引用的评论正文，不能编造用户引语，也不能把提交标题当成社区共识。历史资料库内容不纳入本次新鲜证据。\\n\\n适合简短文章的核心角度：在这批规模有限的公开提交中，关注点不只是让代理生成代码，还包括如何编排任务、隔离工作区、加快验证和约束代理操作。此判断仅是本次样本归纳，不是与此前月份比较得出的趋势。\\n\\n已核读并可引用的来源：\\n1. Muxlio，https://github.com/Muxlio/muxlio 。HN 提交日期 2026-12-17，提交者 muxliodev，8 分。当前 README 自述其为混合 AI agents 与命令行工具的持久工作流协调器：步骤、输入、成功检查和输出编译为不可变计划，聊天断开后仍可查询运行、日志和产物。只能归因作者的产品说明，不能宣称经过独立可靠性验证。\\n2. Roomkey，https://github.com/rehearsal-labs/roomkey 。HN 提交日期 2026-12-21，提交者 vzkn，3 分。README 说明每个任务分配独立目录和 Git 分支，审计和清理工作区，保留未提交改动或未合并提交；明确 worktree 不是完整安全沙箱，代理仍共享机器服务和数据库。可作为并行协作的边界问题案例。\\n3. Vladimir Korobkov，2026-12-15，From 2 Minutes to 15 Seconds for 1 Cent a Run: Rebuilding CI for AI Coding Agents，https://servletcloud.github.io/blog/2026/12/15/rebuilding-ci-for-ai-coding-agents.html 。作者报告个人项目完整验证由本机约两分钟降到云端热运行约 15 秒；三次热运行总耗时 14.15、14.47、15.09 秒。冷快照重建约 90 至 105 秒，约一美分是早期活跃计算估算，不含快照构建和存储，作者称仍需重新测量当前账单。文章可引用“验证反馈也成为瓶颈”，若用性能数字必须注明个人项目自述、热运行且未经独立复测；为简短建议不写成本数字。\\n4. SigmaShake，https://github.com/sigmashakeinc/sigmashake 。HN 提交日期 2026-12-21，提交者 cavalrytactics，3 分。当前 README 表述 ssg 通过规则、hooks 和本地仪表盘为 AI coding agents 提供运行时护栏。只支持存在此类项目与作者定位，不支持已证明能防止所有危险操作。\\n\\n其他返回条目包括 Coevon、BurnGuard、GUI benchmark、Techmeme 新闻，但未充分核实者不作为文章事实依据。Coevon 页面核读为空，不使用其详细主张。\\n\\n局限必须出现在文章中：仅英语关键词且有效素材集中于 HN 和 Techmeme；不少是作者自荐、小样本且互动较少。Reddit 与 GitHub 搜索网络失败，YouTube 被登录/反机器人限制，通用网页搜索不可用，X 未启用。这些覆盖缺失不能解释为相应平台无人讨论。后续定向核读 GitHub 页面成功不代表 GitHub 全站检索完整。当前 README 可能晚于 HN 提交时版本，提交日期不是功能首次发布时间。本次没有可核对的评论正文，不给出社区共识或工具排名，不将样本解释为采用率或生产力提升证据。\\n\\n建议文章约 700 至 1000 中文字，标题采用“AI coding agents 的下一道考题：让自动写码变得可控”，包含日期窗口、3 个紧凑主题段落、明确的来源链接与局限，输出最终必须为完整 HTML5，保存目标 docs/research-article.html。本阶段未创建或修改最终交付文件。\",\"coverage"
+    },
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"submit\",\"content\":{\"body\":\"文章观点：本次近30天的小规模公开样本提示，AI coding agents 的实用问题不止代码生成，还在于任务执行能否可观测、有边界且可验证；不将其写成全行业共识或月度增长趋势。\\n结构：1. 标题与日期窗口，导语限定样本。2. 编排与并行工作区：Muxlio、Roomkey 的作者自述及共享服务的边界。3. 验证反馈：Korobkov 的个人项目热运行案例，明确非通用基准。4. 操作护栏：SigmaShake 的定位，避免安全保证。5. 简短结论，标明是编辑归纳。6. 来源与局限：内联链接、last30days 版本和20条返回素材的构成，平台缺失、作者自荐及README时点偏差。最终交付为简洁完整HTML5文档，不使用Markdown，不插入脚本或外部资源。\",\"coverage\":[\"明确可证实观点和不作出的推论\",\"确定简短中文文章结构\",\"规划内联来源与可见局限\",\"遵守审核前不写最终文件\"],\"evidenceRefs\":[\"https://github.com/Muxlio/muxlio\",\"https://github.com/rehearsal-labs/roomkey\",\"https://servletcloud.github.io/blog/2026/12/15/rebuilding-ci-for-ai-coding-agents.html\",\"https://github.com/sigmashakeinc/sigmashake\"]}}"
+    },
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"submit\",\"content\":{\"body\":\"<!doctype html>\\n<html lang=\\\"zh-CN\\\">\\n<head>\\n<meta charset=\\\"utf-8\\\">\\n<meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\">\\n<title>AI coding agents：让自动写码变得可控</title>\\n<style>body{margin:0;background:#f6f5f1;color:#222;font:17px/1.9 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:48px 24px}h1{font-size:2rem;line-height:1.4}h2{font-size:1.2rem;margin-top:2rem}a{color:#135e78;text-underline-offset:3px}.meta,footer{color:#555;font-size:.88rem}aside{border-left:3px solid #135e78;padding-left:20px;margin-top:32px}footer{border-top:1px solid #ccc;margin-top:32px;padding-top:16px}</style>\\n</head>\\n<body>\\n<main>\\n<article>\\n<header>\\n<p class=\\\"meta\\\">近30天公开讨论观察 · 2026年12月30日</p>\\n<h1>AI coding agents 的下一道考题：让自动写码变得可控</h1>\\n<p class=\\\"meta\\\">检索窗口：2026年11月30日至12月30日 · 使用 last30days v3.28.0</p>\\n</header>\\n<p>围绕 AI coding agents，也就是能读写代码、调用工具并执行开发任务的人工智能代理，本次检索看到一个值得注意的切面：开发者发布的不只是“更会写代码”的工具，也有任务编排、工作区管理、测试加速和操作护栏。它们共同指向一个工程问题：代码生成之后，怎样让执行过程可追踪、可检查、有边界？这只是本次小样本的归纳，并非全行业共识。</p>\\n<h2>多代理协作，先处理工作现场</h2>\\n<p>12月17日出现在 Hacker News 检索结果中的 <a href=\\\"https://github.com/Muxlio/muxlio\\\">Muxlio</a>，在项目说明中把自己定位为持久工作流协调器：将代理与命令行步骤组织成计划，保留运行状态、日志和产物，让聊天断开不等于工作记录消失。12月21日的 <a href=\\\"https://github.com/rehearsal-labs/roomkey\\\">Roomkey</a> 则针对另一种混乱：给不同任务分配独立目录和 Git 分支，避免代理互相覆盖文件。不过，其文档也明确提醒，工作树仍共享机器上的服务和数据库，不能等同于安全沙箱。</p>\\n<h2>写得快，还要验证得及时</h2>\\n<p>在<a href=\\\"https://servletcloud.github.io/blog/2026/12/15/rebuilding-ci-for-ai-coding-agents.html\\\">12月15日的工程复盘</a>中，Vladimir Korobkov 描述了频繁使用编码代理后，两分钟完整测试带来的等待与注意力切换。他报告通过云端并行执行、快照和测试优化，将个人项目的验证缩短到热运行约15秒。但冷快照重建仍需约90至105秒，这也不是经过独立复测的通用基准。这个案例的启发不是某个加速倍数，而是：代理写码越频繁，反馈回路越值得认真设计。</p>\\n<h2>护栏需要落在操作层</h2>\\n<p>12月21日的另一条提交介绍了 <a href=\\\"https://github.com/sigmashakeinc/sigmashake\\\">SigmaShake</a>。其 README 称，ssg 通过规则、钩子和本地仪表盘，对编码代理在机器上的操作提供运行时护栏。这体现了作者对执行边界的关注，但项目介绍本身不能证明防护有效，更不能当作安全保证。</p>\\n<p>把这些案例放在一起，本文的判断是：评估编码代理，不宜只看它能否完成演示，还应问清如何隔离改动、检查结果，以及失败后如何追溯。这里呈现的是开发者正在尝试解决的问题，而不是哪些工"
+    },
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"submit\",\"content\":{\"body\":\"<!doctype html>\\n<html lang=\\\"zh-CN\\\">\\n<head>\\n<meta charset=\\\"utf-8\\\">\\n<meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\">\\n<title>AI coding agents：让自动写码变得可控</title>\\n<style>body{margin:0;background:#f6f5f1;color:#222;font:17px/1.9 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:48px 24px}h1{font-size:2rem;line-height:1.4}h2{font-size:1.2rem;margin-top:2rem}a{color:#135e78;text-underline-offset:3px}.meta,footer{color:#555;font-size:.88rem}aside{border-left:3px solid #135e78;padding-left:20px;margin-top:32px}footer{border-top:1px solid #ccc;margin-top:32px;padding-top:16px}</style>\\n</head>\\n<body>\\n<main>\\n<article>\\n<header>\\n<p class=\\\"meta\\\">近30天公开讨论观察 · 2026年12月30日</p>\\n<h1>AI coding agents 的下一道考题：让自动写码变得可控</h1>\\n<p class=\\\"meta\\\">检索窗口：2026年11月30日至12月30日 · 使用 last30days v3.28.0</p>\\n</header>\\n<p>围绕 AI coding agents，也就是能读写代码、调用工具并执行开发任务的人工智能代理，本次检索看到一个值得注意的切面：开发者发布的不只是“更会写代码”的工具，也有任务编排、工作区管理、测试加速和操作护栏。它们共同指向一个工程问题：代码生成之后，怎样让执行过程可追踪、可检查、有边界？这只是本次小样本的归纳，并非全行业共识。</p>\\n<h2>多代理协作，先处理工作现场</h2>\\n<p>12月17日出现在 Hacker News 检索结果中的 <a href=\\\"https://github.com/Muxlio/muxlio\\\">Muxlio</a>，在项目说明中把自己定位为持久工作流协调器：将代理与命令行步骤组织成计划，保留运行状态、日志和产物，让聊天断开不等于工作记录消失。12月21日的 <a href=\\\"https://github.com/rehearsal-labs/roomkey\\\">Roomkey</a> 则针对另一种混乱：给不同任务分配独立目录和 Git 分支，避免代理互相覆盖文件。不过，其文档也明确提醒，工作树仍共享机器上的服务和数据库，不能等同于安全沙箱。</p>\\n<h2>写得快，还要验证得及时</h2>\\n<p>在<a href=\\\"https://servletcloud.github.io/blog/2026/12/15/rebuilding-ci-for-ai-coding-agents.html\\\">12月15日的工程复盘</a>中，Vladimir Korobkov 描述了频繁使用编码代理后，两分钟完整测试带来的等待与注意力切换。他报告通过云端并行执行、快照和测试优化，将个人项目的验证缩短到热运行约15秒。但冷快照重建仍需约90至105秒，这也不是经过独立复测的通用基准。这个案例的启发不是某个加速倍数，而是：代理写码越频繁，反馈回路越值得认真设计。</p>\\n<h2>护栏需要落在操作层</h2>\\n<p>12月21日的另一条提交介绍了 <a href=\\\"https://github.com/sigmashakeinc/sigmashake\\\">SigmaShake</a>。其 README 称，ssg 通过规则、钩子和本地仪表盘，对编码代理在机器上的操作提供运行时护栏。这体现了作者对执行边界的关注，但项目介绍本身不能证明防护有效，更不能当作安全保证。</p>\\n<p>把这些案例放在一起，本文的判断是：评估编码代理，不宜只看它能否完成演示，还应问清如何隔离改动、检查结果，以及失败后如何追溯。这里呈现的是开发者正在尝试解决的问题，而不是哪些工"
+    },
+    {
+      "toolName": "write",
+      "input": "{\"path\":\"docs/research-article.html\",\"content\":\"<!doctype html>\\n<html lang=\\\"zh-CN\\\">\\n<head>\\n<meta charset=\\\"utf-8\\\">\\n<meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\">\\n<title>AI coding agents：让自动写码变得可控</title>\\n<style>body{margin:0;background:#f6f5f1;color:#222;font:17px/1.9 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:48px 24px}h1{font-size:2rem;line-height:1.4}h2{font-size:1.2rem;margin-top:2rem}a{color:#135e78;text-underline-offset:3px}.meta,footer{color:#555;font-size:.88rem}aside{border-left:3px solid #135e78;padding-left:20px;margin-top:32px}footer{border-top:1px solid #ccc;margin-top:32px;padding-top:16px}</style>\\n</head>\\n<body>\\n<main>\\n<article>\\n<header>\\n<p class=\\\"meta\\\">近30天公开讨论观察 · 2026年12月30日</p>\\n<h1>AI coding agents 的下一道考题：让自动写码变得可控</h1>\\n<p class=\\\"meta\\\">检索窗口：2026年11月30日至12月30日 · 使用 last30days v3.28.0</p>\\n</header>\\n<p>围绕 AI coding agents，也就是能读写代码、调用工具并执行开发任务的人工智能代理，本次检索看到一个值得注意的切面：开发者发布的不只是“更会写代码”的工具，也有任务编排、工作区管理、测试加速和操作护栏。它们共同指向一个工程问题：代码生成之后，怎样让执行过程可追踪、可检查、有边界？这只是本次小样本的归纳，并非全行业共识。</p>\\n<h2>多代理协作，先处理工作现场</h2>\\n<p>12月17日出现在 Hacker News 检索结果中的 <a href=\\\"https://github.com/Muxlio/muxlio\\\">Muxlio</a>，在项目说明中把自己定位为持久工作流协调器：将代理与命令行步骤组织成计划，保留运行状态、日志和产物，让聊天断开不等于工作记录消失。12月21日的 <a href=\\\"https://github.com/rehearsal-labs/roomkey\\\">Roomkey</a> 则针对另一种混乱：给不同任务分配独立目录和 Git 分支，避免代理互相覆盖文件。不过，其文档也明确提醒，工作树仍共享机器上的服务和数据库，不能等同于安全沙箱。</p>\\n<h2>写得快，还要验证得及时</h2>\\n<p>在<a href=\\\"https://servletcloud.github.io/blog/2026/12/15/rebuilding-ci-for-ai-coding-agents.html\\\">12月15日的工程复盘</a>中，Vladimir Korobkov 描述了频繁使用编码代理后，两分钟完整测试带来的等待与注意力切换。他报告通过云端并行执行、快照和测试优化，将个人项目的验证缩短到热运行约15秒。但冷快照重建仍需约90至105秒，这也不是经过独立复测的通用基准。这个案例的启发不是某个加速倍数，而是：代理写码越频繁，反馈回路越值得认真设计。</p>\\n<h2>护栏需要落在操作层</h2>\\n<p>12月21日的另一条提交介绍了 <a href=\\\"https://github.com/sigmashakeinc/sigmashake\\\">SigmaShake</a>。其 README 称，ssg 通过规则、钩子和本地仪表盘，对编码代理在机器上的操作提供运行时护栏。这体现了作者对执行边界的关注，但项目介绍本身不能证明防护有效，更不能当作安全保证。</p>\\n<p>把这些案例放在一起，本文的判断是：评估编码代理，不宜只看它能否完成演示，还应问清如何隔离改动、检查结果，以及失败后如何追溯。这里呈现的是开发者正在尝试解决"
+    },
+    {
+      "toolName": "workflow",
+      "input": "{\"action\":\"submit\",\"content\":{\"body\":\"已将审阅通过的 final-copy 原样写入 docs/research-article.html。\",\"coverage\":[\"按授权路径写入完整HTML5定稿\"],\"evidenceRefs\":[\"docs/research-article.html\"]}}"
+    }
+  ],
+  "workflowInjected": false,
+  "notifications": [
+    "next request will use writing (single-use)",
+    "Completed · docs/research-article.html"
+  ],
+  "stderrTail": "fatal: not a git repository (or any of the parent directories): .git\n"
+}
