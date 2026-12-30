@@ -153,8 +153,13 @@ export function extractRequestedPaths(goal: string): string[] {
 const NEGATED_FILE = /(?:(?:不要|别|不用|不需要|无需|禁止|不必|切勿|勿)[^。；;！!\n]{0,20}(?:保存|写入|写到|存到|存为|生成文件|输出文件|落盘|另存|save|write|export|output|dump)|(?:(?:don't|do not|never|without|no need to|not need to)\b[^.;!\n]{0,30}\b(?:save|write|export|output|dump)\b)|\b(?:no|not)\s+(?:save|write|export|output)\b)/iu;
 
 function positiveClauses(goal: string): string {
-  const clauses = goal.split(/(?<=[。；;！!，,])|\b(?:and|then)\b|(?=不要|别|不用|不需要|无需|禁止|不必|切勿|勿)|(?=\b(?:don't|do not|never|without|no need to|not need to)\b)/iu);
-  return clauses.map((clause) => NEGATED_FILE.test(clause) ? ' ' : clause).join(' ');
+  const quoted: string[] = [];
+  const masked = goal.replace(QUOTED_PATH_TOKEN, (match) => {
+    quoted.push(match);
+    return `\u0000${quoted.length - 1}\u0000`;
+  });
+  const clauses = masked.split(/(?<=[。；;！!，,])|\b(?:and|then)\b|(?=不要|别|不用|不需要|无需|禁止|不必|切勿|勿)|(?=\b(?:don't|do not|never|without|no need to|not need to)\b)/iu);
+  return clauses.map((clause) => NEGATED_FILE.test(clause) ? ' ' : clause).join(' ').replace(/\u0000(\d+)\u0000/gu, (_match, index: string) => quoted[Number(index)] ?? '');
 }
 const SAVE_ACTION = /(?:保存到|保存进|保存|存入|存到|存为|存进|写到|写入|写进|输出到|输出进|导出到|生成到|落盘|另存|放入|放进|放在|保存在|save\b|export\b|write\s+to\b|store\b|dump\b|output\s+to)/iu;
 const WRITE_ACTION = /(?:\b(?:write|draft|create|generate|output|produce|put)\b|写|撰写|起草|编写|生成|输出|产出)/iu;

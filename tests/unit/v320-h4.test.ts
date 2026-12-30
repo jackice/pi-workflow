@@ -682,6 +682,44 @@ test('[v320-H4 P2-1] empty Git repository remains kind git with null head', () =
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
+test('[v320-H4 P1-01/P1-02] dirty workspace baseline ignores pre-existing changes and detects second modification', async () => {
+  const f = fixture({ git: true, name: 'dirty-baseline' });
+  try {
+    writeFileSync(path.join(f.project, 'README.md'), 'pre-existing dirty edit\n');
+    const reportEngine = new WorkflowEngine({ agentDir: f.agentDir });
+    const reportDef = definitionOf('investigation');
+    const reportRun = reportEngine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: reportDef }, risk: 'simple', root: f.project, allowedPaths: ['README.md'] });
+    let reportStep = await reportEngine.advance(reportRun);
+    assert.equal(reportStep.action, 'awaiting-submit');
+    reportStep = await reportEngine.submit(reportStep.run, { content: { body: 'report body', coverage: [], evidenceRefs: [] } });
+    assert.equal(reportStep.action, 'awaiting-delivery');
+    const delivered = reportEngine.recordResponseDelivery(reportStep.run.id, { text: 'report body', messageRef: 'm1', delivered: true });
+    assert.equal(delivered?.status, 'completed', delivered?.blockReason);
+
+    writeFileSync(path.join(f.agentDir, 'workflows', 'checks.json'), JSON.stringify({
+      unit: {
+        id: 'unit', argv: ['node', 'test/unit.mjs'], cwd: '.', timeoutMs: 1000, expectedExitCodes: [0], redExpectedExitCodes: [1],
+        purpose: 'local-test', phase: 'red-green', dispatchInputs: ['test/unit.mjs'],
+        report: { format: 'tap', path: '.test-output/unit.tap', expectedCase: 'unit' },
+        regression: { id: 'unit', expectedFailure: 'unit broken', testInputs: ['test/unit.mjs'] },
+      },
+    }));
+    const codeDef = definitionOf('feature');
+    const codeEngine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run(input) { return { content: input.output.type === 'spec' ? { summary: 's', design: 'd', acceptance: ['a'], risks: [] } : { tasks: [{ id: 't1', title: 't1', brief: 't1', dependencies: [], ownedPaths: [], acceptance: ['a'], checkIds: ['unit'] }] } }; } } });
+    mkdirSync(path.join(f.project, 'src'), { recursive: true });
+    writeFileSync(path.join(f.project, 'src', 'app.ts'), 'export const x = 0;\n');
+    const codeRun = codeEngine.create({ sessionId: 's1', goal: 'change code', loaded: { id: 'feature', definition: codeDef }, risk: 'complex', root: f.project, allowedPaths: ['README.md', 'src/**', 'test/**'] });
+    let codeStep = await codeEngine.advance(codeRun);
+    assert.equal(codeStep.action, 'awaiting-submit', codeStep.run.blockReason);
+    codeStep = await codeEngine.submit(codeStep.run, { content: { goal: 'change code', acceptance: ['a'], scopeProposal: ['src/app.ts'] } });
+    assert.equal(codeStep.action, 'awaiting-approval', codeStep.run.blockReason);
+    writeFileSync(path.join(f.project, 'src', 'app.ts'), 'export const x = 2;\n');
+    const blocked = await codeEngine.approve(codeStep.run, 'spec-approve');
+    assert.equal(blocked.action, 'blocked');
+    assert.match(blocked.run.blockReason ?? '', /PREMATURE_CODE_CHANGE/u);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
 test('[v320-H4 P1-03/P1-04] report delivery requires visible response and code boundary blocks premature edits', async () => {
   const f = fixture({ git: true, name: 'report-boundary' });
   try {

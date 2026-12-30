@@ -498,3 +498,23 @@ test('[H7-UI/P1-05] V08 child navigation, small-height current visibility and Pa
   const afterPage = controller.render(100, 7).join('\n');
   assert.notEqual(afterPage, beforePage, 'PageDown must visibly scroll the flow view');
 });
+
+test('[H7-UI/P1-05] Task Graph 100x12 scrolls, highlights selected subcheck and Tab opens details', () => {
+  const fixture = JSON.parse(readFileSync(path.join(fixtureDir, 'v08.json'), 'utf8'));
+  const flow = flowFromFixture(fixture as FixtureLike);
+  const controller = new WorkflowUiController(flow);
+  controller.open();
+  const before = controller.render(100, 12).join('\n');
+  controller.handleKey('PageDown');
+  const after = controller.render(100, 12).join('\n');
+  assert.notEqual(after, before, 'PageDown must scroll Task Graph when content exceeds height');
+  controller.handleKey('ArrowDown');
+  controller.handleKey('ArrowDown');
+  assert.equal(controller.state.selectedId, 'task-01/red-green');
+  const selected = controller.render(100, 30);
+  assert.ok(selected.some((line) => line.includes('Red Green') && line.includes('›')), 'selected subcheck must have visual marker');
+  controller.handleKey('\t');
+  assert.equal(controller.state.view, 'details');
+  assert.match(controller.render(100, 12).join('\n'), /Details/u);
+  assert.match(controller.render(100, 12).join('\n'), /Stage \//u);
+});

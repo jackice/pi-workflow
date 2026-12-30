@@ -8,7 +8,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { WorkflowEngine, legacyRunProblem, type AgentPort, type AgentResult, type G0Receipt, type GateLeasePort, type GoalSnapshot, type ManagedRun, type ReviewerPort, type ReviewerResult, type WorkspaceClosePort } from './engine.ts';
 import { WorkflowRuntimeClient, RuntimeContractError, type RuntimeTransport } from './runtime.ts';
 import { compileVariant, missingWorkflowRoles, rolesUsedByDefinition, type ManagedDefinition, type Risk, type Target } from './schema.ts';
-import { extractFileLikeTokens, resolveTarget } from './target.ts';
+import { extractFileLikeTokens, resolveTarget, type TargetResolution } from './target.ts';
 import { classifyToolCapability, PLAN_READ_ONLY_TOOLS } from './capabilities.ts';
 import { captureGitBaseline, validateScope } from './scope.ts';
 import { normalizeAllowedPattern, validateFormalWritePaths } from './workspace-baseline.ts';
@@ -385,7 +385,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     ? { kind: 'pinned', workflowId: initialPinned ?? '' }
     : initialMode === 'auto' ? { kind: 'auto' } : { kind: 'native' };
   let modeBeforePin: 'native' | 'auto' = initialMode === 'auto' ? 'auto' : 'native';
-  let pendingUse: { workflowId: string; goal?: string } | undefined;
+  let pendingUse: { workflowId: string; goal?: string; awaitingClarification?: boolean } | undefined;
   let autoNativeRequest: number | undefined;
   let explicitUseGuard = false;
   let pinnedMismatchGuard = false;
@@ -493,7 +493,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         if (typeof value === 'string' && value.trim().length > 0) { rawPath = value; break; }
       }
     }
-    if (rawPath === undefined) return { block: true, reason: 'v3 workflow guard: inline write path missing' };
+    if (rawPath === undefined) return undefined;
     const enforceRequested = activeRun.delivery === 'document' && activeRun.target === 'project-file' && activeRun.requestedPaths !== undefined && activeRun.requestedPaths.length > 0;
     const validation = validateFormalWritePaths({
       root: activeRun.root,
@@ -698,6 +698,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     ctx: V3HostContext,
     trustedGoal: string = goal,
     requestRisk?: Risk,
+    targetOverride?: TargetResolution,
   ): Promise<ActivationResult> => {
     const root = canonical(ctx.cwd) ?? ctx.cwd;
     const definition = chosen.loaded.definition;
@@ -722,7 +723,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       if (missingRoles.length > 0) return { ok: false, reason: `ROLE_UNAVAILABLE:${missingRoles.join(',')}` };
     }
     const frozenGoal = trustedGoal.trim().length > 0 ? trustedGoal : goal;
-    const targetResolution = resolveTarget({
+    const targetResolution = targetOverride ?? resolveTarget({
       goal: frozenGoal,
       definition,
       ...(explicitUserTarget === undefined ? {} : { explicitTarget: explicitUserTarget }),
@@ -1098,9 +1099,12 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         if (selection.kind === 'native' && !requestedUse) return undefined;
         return { systemPrompt: `${base}\n\n## Workflow identity unavailable\nHost request identity is unavailable; workflow activation is blocked for this request. No run or write was started.` };
       }
-      if (pendingUse?.goal !== undefined) {
-        const clarification = currentRequest.text !== undefined && !currentRequest.text.startsWith('/') ? currentRequest.text.trim() : '';
-        pendingGoal = clarification.length > 0 && !pendingUse.goal.includes(clarification) ? `${pendingUse.goal}\n${clarification}` : pendingUse.goal;
+      const clarificationText = currentRequest.text !== undefined && !currentRequest.text.startsWith('/') ? currentRequest.text.trim() : '';
+      const awaitingClarification = pendingUse?.awaitingClarification === true && pendingUse.goal !== undefined;
+      if (awaitingClarification) {
+        pendingGoal = pendingUse!.goal;
+      } else if (pendingUse?.goal !== undefined) {
+        pendingGoal = clarificationText.length > 0 && !pendingUse.goal.includes(clarificationText) ? `${pendingUse.goal}\n${clarificationText}` : pendingUse.goal;
       } else if (currentRequest.text !== undefined && !currentRequest.text.startsWith('/')) pendingGoal = currentRequest.text;
       if (selection.kind === 'pinned' && pendingUse === undefined) {
         const pinned = snapshot.get(selection.workflowId);
@@ -1125,11 +1129,24 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         if (selection.kind !== 'auto') { selectionBlockedGuard = true; pendingGoal = undefined; return { systemPrompt: `${base}\n\n## Workflow: ${selection.kind}\nNo runnable selection; no managed workflow started.` }; }
         const catalog = snapshot.catalog().map((entry) => `${entry.id}:${entry.access}:${entry.name}:${entry.description}`).join(', ').slice(0, 2000);
         pendingGoal = undefined;
-        return { systemPrompt: `${base}\n\n## Workflow Auto routing\nRead-only inspection may proceed before selection. Before any write, bash, task, debug, or external side effect, select a managed workflow with workflow.select. Only explicit ordinary non-write requests may select workflowId=native; complex or write-intent goals must select a managed workflow. Available workflows: ${catalog}` };
+        return { systemPrompt: `${base}\n\n## Workflow Auto routing\nNative tools (read/bash/write/task/skills/MCP) remain available and are governed by Pi and external permission extensions. Use workflow.select when you want to enter a managed workflow; before advancing a managed workflow deliverable, select the appropriate managed workflow. Only explicit ordinary non-write requests may select workflowId=native; complex or write-intent goals must select a managed workflow. Available workflows: ${catalog}` };
       }
       const goal = pendingGoal ?? String((event as { prompt?: string }).prompt ?? 'workflow goal');
       pendingGoal = undefined;
-      const outcome = activateManagedSelection(chosen, goal, ctx, trustedGoal ?? goal);
+      let targetOverride: TargetResolution | undefined;
+      let activationGoal = goal;
+      if (awaitingClarification && clarificationText.length > 0) {
+        const clarificationResolution = resolveTarget({
+          goal: clarificationText,
+          definition: chosen.definition,
+          ...(selectedTarget === undefined ? {} : { explicitTarget: selectedTarget }),
+        });
+        if (clarificationResolution.error === undefined && !clarificationResolution.ambiguous && !clarificationResolution.requiresClarification) {
+          targetOverride = clarificationResolution;
+          activationGoal = pendingUse?.goal ?? clarificationText;
+        }
+      }
+      const outcome = activateManagedSelection(chosen, activationGoal, ctx, trustedGoal ?? activationGoal, undefined, targetOverride);
       const render = async (result: ActivationResult): Promise<{ systemPrompt: string }> => {
         if (result.ok) {
           pendingUse = undefined;
@@ -1138,7 +1155,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id} (${chosen.source})\nrun=${result.run.id} stage=${result.run.cursor.stageId} step=${result.run.cursor.step}\n${result.stagePrompt}` };
         }
         if (result.reason.startsWith('TARGET_CLARIFICATION_REQUIRED:') || result.reason.startsWith('REQUESTED_PATH_OUTSIDE_ROOT:')) {
-          pendingUse = { workflowId: pendingUse?.workflowId ?? chosen.loaded.id, goal };
+          pendingUse = { workflowId: pendingUse?.workflowId ?? chosen.loaded.id, goal: pendingUse?.goal ?? activationGoal, awaitingClarification: true };
         } else {
           pendingUse = undefined;
         }

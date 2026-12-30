@@ -725,7 +725,6 @@ test('[v320-H3 use-clarify] Writing clarification preserves pending use and nati
     assert.equal(host.toolCall('bash', { command: 'git log --oneline -5' }), undefined);
     assert.equal(host.toolCall('last30days'), undefined);
     assert.equal(stateFiles(host.agentDir).length, 0);
-
     host.input('rpc', '保存到 docs/article.html');
     const started = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
     assert.match(String(started.systemPrompt), /Workflow: writing \(explicit\)/u);
@@ -737,5 +736,41 @@ test('[v320-H3 use-clarify] Writing clarification preserves pending use and nati
     assert.deepEqual(state.goalSnapshot.requestedPaths, ['docs/article.html']);
   } finally {
     rmSync(path.dirname(host.agentDir), { recursive: true, force: true });
+  }
+});
+
+test('[v320-H3 clarify-override] clarification can replace unresolved multi-file paths', async () => {
+  const host = makeTestHost({ noUI: true });
+  try {
+    gitFixture(host.project);
+    writeFileSync(path.join(host.agentDir, 'workflows', 'settings.json'), JSON.stringify({
+      preauthorizedScopes: [{ root: host.project, allowedPaths: ['README.md', 'docs/**'], maxRisk: 'complex' }],
+    }));
+    host.start(true, host.project);
+    await host.command('use', 'writing');
+    host.input('rpc', '把结果写入 docs/a.md 和 docs/b.html');
+    const clarified = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    assert.match(String(clarified.systemPrompt), /TARGET_CLARIFICATION_REQUIRED/u);
+    host.input('rpc', '只保存到 docs/b.html');
+    const started = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    assert.match(String(started.systemPrompt), /Workflow: writing \(explicit\)/u);
+    const files = stateFiles(host.agentDir);
+    assert.equal(files.length, 1);
+    const state = JSON.parse(readFileSync(files[0]!, 'utf8')).state as Record<string, any>;
+    assert.equal(state.target, 'project-file');
+    assert.deepEqual(state.goalSnapshot.requestedPaths, ['docs/b.html']);
+  } finally {
+    rmSync(path.dirname(host.agentDir), { recursive: true, force: true });
+  }
+});
+
+test('[v320-H3 target P1] quoted paths preserve spaces, commas and connectors', () => {
+  for (const [goal, expected] of [
+    ['write article to "docs/research and development.html"', 'docs/research and development.html'],
+    ['write article to "docs/a,b.html"', 'docs/a,b.html'],
+  ] as const) {
+    const resolved = resolveTarget({ goal, definition: writingDefinition });
+    assert.equal(resolved.target, 'project-file', goal);
+    assert.deepEqual(resolved.requestedPaths, [expected], goal);
   }
 });

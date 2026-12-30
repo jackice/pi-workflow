@@ -245,7 +245,7 @@ test('[T07/R3] host managed Simple flow: preauth G0, guarded writes, submit Red/
     const outsideRootWrite = h.toolCall('write', { path: path.join(path.dirname(project), 'outside.txt'), content: 'x' });
     assert.equal(outsideRootWrite?.block, true);
     const missingPathWrite = h.toolCall('write', { content: 'x' });
-    assert.equal(missingPathWrite?.block, true);
+    assert.equal(missingPathWrite, undefined);
     const nativeBash = h.toolCall('bash', { command: 'echo x > calc.js' });
     assert.equal(nativeBash, undefined);
     const red = await h.tool({ action: 'submit', phase: 'red' });

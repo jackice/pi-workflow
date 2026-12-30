@@ -220,7 +220,7 @@ export class WorkflowUiController {
         this.state.focusPane = 'flow';
       } else {
         this.state.focusPane = this.state.focusPane === 'flow' ? 'details' : 'flow';
-        this.state.view = this.lastWidth < 100 && this.state.focusPane === 'details' ? 'details' : 'flow';
+        this.state.view = this.state.focusPane === 'details' ? 'details' : 'flow';
       }
       this.state.scrollOffset = 0;
       return { handled: true, view: this.state.view };

@@ -157,7 +157,8 @@ function renderTaskGraph(flow: FlowV320, options: DashboardOptions, profile: Ico
         const subLast = subIndex === (task.children?.length ?? 0) - 1;
         const indent = profile === 'ascii' ? (last ? '   ' : '  |') : (last ? '   ' : '  │');
         const connector = profile === 'ascii' ? (subLast ? '`- ' : '|- ') : (subLast ? '└─ ' : '├─ ');
-        lines.push(`${indent}  ${connector}${theme.fg(stateTone(subtask.state), statusGlyph(subtask.state, profile))} ${subtask.label}`);
+        const subSelected = options.selection === subtask.id || options.selection === subtask.id.split('/').at(-1) ? (profile === 'ascii' ? '> ' : '› ') : '';
+        lines.push(`${subSelected}${indent}  ${connector}${theme.fg(stateTone(subtask.state), statusGlyph(subtask.state, profile))} ${subtask.label}`);
       }
     });
     const passed = tasks.filter((task) => task.state === 'passed').length;
@@ -167,8 +168,12 @@ function renderTaskGraph(flow: FlowV320, options: DashboardOptions, profile: Ico
   for (const stage of stages.slice(activeIndex + 1)) lines.push(`${theme.fg(stateTone(stage.state), statusGlyph(stage.state, profile))} ${stage.label}`);
   const capped = Math.max(1, height);
   if (lines.length <= capped) return lines.map((line) => truncateTo(line, width, profile));
+  const maxStart = Math.max(0, lines.length - capped);
+  const requestedOffset = Math.max(0, Math.floor(options.scrollOffset ?? 0));
   const activeLine = Math.max(0, lines.findIndex((line) => line.includes(activeStage.label)));
-  const start = Math.max(0, Math.min(lines.length - capped, activeLine - Math.floor(capped / 2)));
+  const start = requestedOffset > 0
+    ? Math.min(maxStart, requestedOffset)
+    : Math.max(0, Math.min(maxStart, activeLine - Math.floor(capped / 2)));
   return lines.slice(start, start + capped).map((line) => truncateTo(line, width, profile));
 }
 

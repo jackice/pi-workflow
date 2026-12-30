@@ -194,6 +194,7 @@ export interface ManagedRun {
   stages: readonly WorkflowStage[];
   readonly checks: Readonly<Record<string, CheckDefinition>>;
   base: GitBaseline;
+  originBase?: GitBaseline;
   status: RunStatus;
   cursor: { stageId: string; step: CursorStep; round: number; taskIndex: number };
   artifacts: ArtifactRecord[];
@@ -487,13 +488,14 @@ export class WorkflowEngine {
       const reportPath = checkReportPath(check);
       return reportPath === undefined ? [] : [reportPath];
     });
-    const base = captureGitBaseline(input.root, {
-      includeEntries: input.loaded.definition.delivery === 'document',
+    let base = captureGitBaseline(input.root, {
+      includeEntries: true,
       entryPaths: input.loaded.definition.delivery === 'document' && target === 'response'
         ? ['**']
         : [...input.allowedPaths, ...requestedPaths],
       excludePaths: reportPaths,
     });
+    let originBase: GitBaseline | undefined;
     if (input.loaded.definition.delivery === 'code' && base.kind === 'non-git') throw new Error('G0_GIT_REQUIRED');
     const first = compiled.stages[0];
     if (first === undefined) throw new Error('EMPTY_WORKFLOW');
@@ -511,6 +513,14 @@ export class WorkflowEngine {
         execFileSync('git', ['-C', input.root, 'worktree', 'add', '--detach', wt, base.head], { stdio: 'ignore' });
         root = wt;
         worktree = { path: wt, baseOid: base.head };
+      }
+      if (root !== input.root) {
+        originBase = base;
+        base = captureGitBaseline(root, {
+          includeEntries: true,
+          entryPaths: [...input.allowedPaths, ...requestedPaths],
+          excludePaths: reportPaths,
+        });
       }
     }
     const now = Date.now();
@@ -539,6 +549,7 @@ export class WorkflowEngine {
       stages: compiled.stages,
       checks,
       base,
+      ...(originBase === undefined ? {} : { originBase }),
       status: 'ready',
       cursor: { stageId: first.id, step: 'enter', round: 0, taskIndex: 0 },
       artifacts: [],
@@ -595,7 +606,7 @@ export class WorkflowEngine {
 
   private captureRunBaseline(run: ManagedRun): GitBaseline {
     return captureGitBaseline(run.root, {
-      includeEntries: run.delivery === 'document',
+      includeEntries: true,
       entryPaths: run.delivery === 'document' && run.target === 'response'
         ? ['**']
         : [...run.allowedPaths, ...(run.requestedPaths ?? [])],
@@ -605,11 +616,13 @@ export class WorkflowEngine {
 
   private changedPathsFrom(run: ManagedRun, after: GitBaseline): string[] {
     const reportFiles = this.reportPaths(run);
-    if (run.delivery === 'document' || run.base.kind === 'non-git' || after.kind === 'non-git') {
-      return diffWorkspaceBaseline(run.base, after).filter((entry) => !reportFiles.includes(entry));
-    }
-    const committed = run.base.head === null ? [] : committedChangedPaths(run.root, run.base.head);
-    return [...new Set([...run.base.changedPaths, ...after.changedPaths, ...committed])].filter((entry) => !reportFiles.includes(entry)).sort();
+    const delta = run.base.entries !== undefined && after.entries !== undefined
+      ? diffWorkspaceBaseline(run.base, after)
+      : run.delivery === 'document' || run.base.kind === 'non-git' || after.kind === 'non-git'
+        ? diffWorkspaceBaseline(run.base, after)
+        : [...new Set([...run.base.changedPaths, ...after.changedPaths])];
+    const committed = run.base.kind === 'git' && run.base.head !== null ? committedChangedPaths(run.root, run.base.head) : [];
+    return [...new Set([...delta, ...committed])].filter((entry) => !reportFiles.includes(entry)).sort();
   }
 
   private currentChangedPaths(run: ManagedRun): string[] {
@@ -1403,9 +1416,10 @@ export class WorkflowEngine {
         return this.block(run, `GOAL_REVISION_VARIANT_UNAVAILABLE:${error instanceof Error ? error.message : String(error)}`);
       }
       if (compiled.effectiveStrategy === 'serial-sdd' && run.strategy !== 'serial-sdd' && run.worktree === undefined) {
-        const base = captureGitBaseline(run.originRoot, { includeEntries: run.delivery === 'document' });
+        const base = captureGitBaseline(run.originRoot, { includeEntries: true });
         if (base.head === null) return this.block(run, 'GOAL_REVISION_GIT_REQUIRED');
         if (base.statusZ.length > 0) return this.block(run, 'GOAL_REVISION_ORIGIN_DIRTY');
+        run.originBase = base;
         if (input.worktree !== undefined && input.workspaceRef !== undefined) {
           run.root = input.worktree.path;
           run.worktree = { path: input.worktree.path, baseOid: input.worktree.baseOid };
@@ -2065,13 +2079,16 @@ export class WorkflowEngine {
     const after = this.captureRunBaseline(run);
     const changedPaths = [...this.changedPathsFrom(run, after)];
     if (run.root !== run.originRoot) {
+      const originBefore = run.originBase ?? run.base;
       const originAfter = captureGitBaseline(run.originRoot, {
+        includeEntries: true,
         entryPaths: [...run.allowedPaths, ...(run.requestedPaths ?? [])],
         excludePaths: this.reportPaths(run),
       });
-      if (originAfter.digest !== run.base.digest) {
-        const newOriginPaths = originAfter.changedPaths.filter((entry) => !run.base.changedPaths.includes(entry));
-        const originChanges = newOriginPaths.length > 0 ? newOriginPaths : originAfter.changedPaths;
+      const originChanges = originBefore.entries !== undefined && originAfter.entries !== undefined
+        ? diffWorkspaceBaseline(originBefore, originAfter)
+        : originAfter.changedPaths.filter((entry) => !originBefore.changedPaths.includes(entry));
+      if (originChanges.length > 0) {
         const originIndex = this.stageIndex(run, run.cursor.stageId);
         const taskLoopIndex = run.stages.findIndex((entry) => entry.kind === 'task-loop');
         if (originIndex >= 0 && taskLoopIndex >= 0 && originIndex < taskLoopIndex) return `PREMATURE_CODE_CHANGE:${originChanges.join(',')}`;
