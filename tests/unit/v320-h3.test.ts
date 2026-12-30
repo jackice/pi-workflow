@@ -865,6 +865,47 @@ test('[v320-H3 clarify-priority] negated/reference paths do not become targets a
   } finally { rmSync(path.dirname(final.agentDir), { recursive: true, force: true }); }
 });
 
+test('[v320-H3 clarify-p2] path-only README/about and bare no-save clarifications resolve', async () => {
+  const makeHost = async () => {
+    const host = makeTestHost({ noUI: true });
+    gitFixture(host.project);
+    writeFileSync(path.join(host.agentDir, 'workflows', 'settings.json'), JSON.stringify({
+      preauthorizedScopes: [{ root: host.project, allowedPaths: ['README.md', 'docs/**'], maxRisk: 'complex' }],
+    }));
+    host.start(true, host.project);
+    await host.command('use', 'writing');
+    host.input('rpc', '把结果写入 docs/a.md 和 docs/b.html');
+    await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    return host;
+  };
+  for (const pathInput of ['docs/README.md', 'docs/about.html']) {
+    const host = await makeHost();
+    try {
+      host.input('rpc', pathInput);
+      const started = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+      assert.match(String(started.systemPrompt), /Workflow: writing \(explicit\)/u, pathInput);
+      const files = stateFiles(host.agentDir);
+      assert.equal(files.length, 1, pathInput);
+      const state = JSON.parse(readFileSync(files[0]!, 'utf8')).state as Record<string, any>;
+      assert.equal(state.target, 'project-file', pathInput);
+      assert.deepEqual(state.goalSnapshot.requestedPaths, [pathInput], pathInput);
+    } finally { rmSync(path.dirname(host.agentDir), { recursive: true, force: true }); }
+  }
+  for (const reply of ['不要保存', '不需要保存']) {
+    const host = await makeHost();
+    try {
+      host.input('rpc', reply);
+      const started = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+      assert.match(String(started.systemPrompt), /Workflow: writing \(explicit\)/u, reply);
+      const files = stateFiles(host.agentDir);
+      assert.equal(files.length, 1, reply);
+      const state = JSON.parse(readFileSync(files[0]!, 'utf8')).state as Record<string, any>;
+      assert.equal(state.target, 'response', reply);
+      assert.deepEqual(state.goalSnapshot.requestedPaths, [], reply);
+    } finally { rmSync(path.dirname(host.agentDir), { recursive: true, force: true }); }
+  }
+});
+
 test('[v320-H3 target P1] quoted paths preserve spaces, commas and connectors', () => {
   for (const [goal, expected] of [
     ['write article to "docs/research and development.html"', 'docs/research and development.html'],

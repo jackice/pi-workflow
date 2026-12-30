@@ -1147,11 +1147,9 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         });
         const projectFileDeclared = chosen.definition.targets?.includes('project-file') === true;
         const standalonePaths = extractFileLikeTokens(clarificationText);
-        const referenceOnly = /(?:参考|参照|阅读|查看|查阅|基于|根据|解释|说明|介绍|分析|讲解|提及|讲述|讨论|关于|针对|提到|说到|谈到|涉及|read|explain|describe|mention|about|regarding|refer|based\s+on)/iu.test(clarificationText);
-        const explicitResponseIntent = /(?:直接回复|不用保存|仅回复|只在对话|不落盘|不生成文件|^\s*response\s*$|no\s+file|without\s+saving|do\s+not\s+save|don't\s+save)/iu.test(clarificationText);
+        const explicitResponseIntent = /(?:直接回复|不用保存|不要保存|不需要保存|仅回复|只在对话|不落盘|不生成文件|^\s*response\s*$|no\s+file|without\s+saving|do\s+not\s+save|don't\s+save)/iu.test(clarificationText);
         const cleanedClarification = clarificationText.trim().replace(/^[\s"'`]+|[\s"'`、，。；;！!]+$/gu, '');
         const standalonePathOnly = standalonePaths.length === 1
-          && !referenceOnly
           && cleanedClarification === standalonePaths[0]
           && projectFileDeclared
           && /(?:\.[A-Za-z][A-Za-z0-9]{0,7}$|\/)/u.test(standalonePaths[0]!);
