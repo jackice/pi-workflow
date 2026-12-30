@@ -147,14 +147,18 @@ export function captureFileState(root: string, relative: string): ScopedFileStat
   if (!resolved.ok) return { exists: false, size: 0, sha256: 'MISSING', regular: false, symlink: false };
   try {
     const stat = lstatSync(resolved.value.absolute);
-    if (stat.isSymbolicLink()) return { exists: false, size: 0, sha256: 'MISSING', regular: false, symlink: true };
+    const mode = stat.mode & 0o777;
+    if (stat.isSymbolicLink()) return { exists: false, type: 'symlink', mode, size: 0, sha256: 'MISSING', regular: false, symlink: true };
+    if (!stat.isFile()) return { exists: false, type: 'other', mode, size: stat.size, sha256: `SPECIAL:${stat.mode}`, regular: false, symlink: false };
     const content = readFileSync(resolved.value.absolute);
     return {
       exists: true,
+      type: 'file',
+      mode,
       size: content.length,
       sha256: createHash('sha256').update(content).digest('hex'),
       ...(resolved.value.realpath === undefined ? {} : { realpath: resolved.value.realpath }),
-      regular: stat.isFile(),
+      regular: true,
       symlink: false,
     };
   } catch {
@@ -170,7 +174,7 @@ export function diffWorkspaceBaseline(before: GitBaseline, after: GitBaseline): 
     for (const key of new Set([...Object.keys(left), ...Object.keys(right)])) {
       const a = left[key];
       const b = right[key];
-      if (a === undefined || b === undefined || a.exists !== b.exists || a.size !== b.size || a.sha256 !== b.sha256 || a.realpath !== b.realpath) changed.add(key);
+      if (a === undefined || b === undefined || a.exists !== b.exists || a.type !== b.type || a.mode !== b.mode || a.size !== b.size || a.sha256 !== b.sha256 || a.realpath !== b.realpath) changed.add(key);
     }
     return [...changed].sort();
   }
@@ -191,7 +195,7 @@ export function captureScopedFiles(root: string, scopedPaths: readonly string[])
     const resolved = resolveProjectPathStrict(root, raw);
     if (!resolved.ok) continue;
     const state = captureFileState(root, resolved.value.relative);
-    result[resolved.value.relative] = { exists: state.exists, size: state.size, sha256: state.sha256, ...(state.realpath === undefined ? {} : { realpath: state.realpath }) };
+    result[resolved.value.relative] = { exists: state.exists, ...(state.type === undefined ? {} : { type: state.type }), ...(state.mode === undefined ? {} : { mode: state.mode }), size: state.size, sha256: state.sha256, ...(state.realpath === undefined ? {} : { realpath: state.realpath }) };
   }
   return result;
 }

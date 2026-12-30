@@ -518,3 +518,19 @@ test('[H7-UI/P1-05] Task Graph 100x12 scrolls, highlights selected subcheck and 
   assert.match(controller.render(100, 12).join('\n'), /Details/u);
   assert.match(controller.render(100, 12).join('\n'), /Stage \//u);
 });
+
+test('[H7-UI/P2-01] Task Graph collapse hides child checks consistently with navigation', () => {
+  const fixture = JSON.parse(readFileSync(path.join(fixtureDir, 'v08.json'), 'utf8'));
+  const flow = flowFromFixture(fixture as FixtureLike);
+  const controller = new WorkflowUiController(flow);
+  controller.open();
+  controller.handleKey('ArrowDown');
+  assert.equal(controller.state.selectedId, 'implement/task-01');
+  controller.handleKey('ArrowLeft');
+  assert.equal(controller.state.collapsed.has('implement/task-01'), true);
+  const rendered = controller.render(100, 30).join('\n');
+  assert.match(rendered, /checks hidden/u);
+  assert.equal(rendered.includes('Red Green'), false);
+  controller.handleKey('ArrowDown');
+  assert.equal(controller.state.selectedId, 'implement/task-02', 'collapsed task children must be skipped by navigation');
+});

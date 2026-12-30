@@ -622,7 +622,26 @@ export class WorkflowEngine {
         ? diffWorkspaceBaseline(run.base, after)
         : [...new Set([...run.base.changedPaths, ...after.changedPaths])];
     const committed = run.base.kind === 'git' && run.base.head !== null ? committedChangedPaths(run.root, run.base.head) : [];
-    return [...new Set([...delta, ...committed])].filter((entry) => !reportFiles.includes(entry)).sort();
+    const statusDelta: string[] = [];
+    if (run.base.kind === 'git' && after.kind === 'git') {
+      const parse = (statusZ: string): Map<string, string> => {
+        const map = new Map<string, string>();
+        const records = statusZ.split('\0').filter((record) => record.length > 0);
+        for (let index = 0; index < records.length; index += 1) {
+          const record = records[index]!;
+          const code = record.slice(0, 2);
+          const target = record.slice(3);
+          if (target.length > 0) map.set(target, code);
+          if (code.includes('R') || code.includes('C')) index += 1;
+        }
+        return map;
+      };
+      const beforeStatus = parse(run.base.statusZ);
+      const afterStatus = parse(after.statusZ);
+      for (const [pathKey, code] of afterStatus) if (beforeStatus.get(pathKey) !== code) statusDelta.push(pathKey);
+      for (const pathKey of beforeStatus.keys()) if (!afterStatus.has(pathKey)) statusDelta.push(pathKey);
+    }
+    return [...new Set([...delta, ...committed, ...statusDelta])].filter((entry) => !reportFiles.includes(entry)).sort();
   }
 
   private currentChangedPaths(run: ManagedRun): string[] {

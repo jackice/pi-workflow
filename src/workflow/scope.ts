@@ -1,10 +1,12 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 
 export interface ScopedFileState {
   readonly exists: boolean;
+  readonly type?: 'file' | 'symlink' | 'other';
+  readonly mode?: number;
   readonly size: number;
   readonly sha256: string;
   readonly realpath?: string;
@@ -24,6 +26,42 @@ function git(root: string, args: readonly string[]): string {
   return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
+function safeEntryState(absolute: string): ScopedFileState {
+  try {
+    const stat = lstatSync(absolute);
+    const mode = stat.mode & 0o777;
+    if (stat.isSymbolicLink()) {
+      const link = readlinkSync(absolute);
+      let realpath: string | undefined;
+      try { realpath = realpathSync(absolute); } catch { realpath = undefined; }
+      return {
+        exists: true,
+        type: 'symlink',
+        mode,
+        size: Buffer.byteLength(link),
+        sha256: createHash('sha256').update(link).digest('hex'),
+        ...(realpath === undefined ? {} : { realpath }),
+      };
+    }
+    if (stat.isFile()) {
+      const content = readFileSync(absolute);
+      let realpath: string | undefined;
+      try { realpath = realpathSync(absolute); } catch { realpath = undefined; }
+      return {
+        exists: true,
+        type: 'file',
+        mode,
+        size: content.length,
+        sha256: createHash('sha256').update(content).digest('hex'),
+        ...(realpath === undefined ? {} : { realpath }),
+      };
+    }
+    return { exists: true, type: 'other', mode, size: stat.size, sha256: `SPECIAL:${stat.mode}` };
+  } catch {
+    return { exists: false, size: 0, sha256: 'MISSING' };
+  }
+}
+
 function untrackedContentDigest(root: string, statusZ: string): Array<{ readonly path: string; readonly sha256: string }> {
   const records = statusZ.split('\0').filter((entry) => entry.length > 0);
   const files = records
@@ -31,13 +69,7 @@ function untrackedContentDigest(root: string, statusZ: string): Array<{ readonly
     .map((record) => record.slice(3))
     .filter((relative) => relative.length > 0)
     .sort();
-  return files.map((relative) => {
-    try {
-      return { path: relative, sha256: createHash('sha256').update(readFileSync(path.join(root, relative))).digest('hex') };
-    } catch {
-      return { path: relative, sha256: 'MISSING' };
-    }
-  });
+  return files.map((relative) => ({ path: relative, sha256: safeEntryState(path.join(root, relative)).sha256 }));
 }
 
 function parseStatus(statusZ: string): string[] {
@@ -53,13 +85,15 @@ function parseStatus(statusZ: string): string[] {
   return [...new Set(paths)].sort();
 }
 
+const SKIP_DIRS = new Set(['.git', 'node_modules', '.pnpm-store', '.cache']);
+
 function listScopedFiles(root: string, relative = ''): string[] {
   const dir = path.join(root, relative);
   const entries = readdirSync(dir, { withFileTypes: true });
   const files: string[] = [];
   for (const entry of entries) {
     const rel = relative.length === 0 ? entry.name : `${relative}/${entry.name}`;
-    if (rel === '.git' || rel.startsWith('.git/')) continue;
+    if (SKIP_DIRS.has(entry.name)) continue;
     if (entry.isDirectory()) {
       files.push(...listScopedFiles(root, rel));
     } else if (entry.isFile() || entry.isSymbolicLink()) {
@@ -73,16 +107,7 @@ function captureFileEntries(root: string, listedFiles?: readonly string[]): Reco
   const files = [...(listedFiles ?? listScopedFiles(root))].sort();
   const entries: Record<string, ScopedFileState> = {};
   for (const rel of files) {
-    const absolute = path.join(root, rel);
-    try {
-      const stat = lstatSync(absolute);
-      const realpath = realpathSync(absolute);
-      if (!stat.isFile() && !stat.isSymbolicLink()) continue;
-      const content = readFileSync(absolute);
-      entries[rel] = { exists: true, size: content.length, sha256: createHash('sha256').update(content).digest('hex'), realpath };
-    } catch {
-      entries[rel] = { exists: false, size: 0, sha256: 'MISSING' };
-    }
+    entries[rel] = safeEntryState(path.join(root, rel));
   }
   return entries;
 }

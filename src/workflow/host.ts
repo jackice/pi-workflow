@@ -1135,15 +1135,33 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       pendingGoal = undefined;
       let targetOverride: TargetResolution | undefined;
       let activationGoal = goal;
-      if (awaitingClarification && clarificationText.length > 0) {
+      if (awaitingClarification && clarificationText.length > 0 && pendingUse?.goal !== undefined) {
+        const mergedGoal = pendingUse.goal.includes(clarificationText) ? pendingUse.goal : `${pendingUse.goal}\n${clarificationText}`;
+        pendingUse = { ...pendingUse, goal: mergedGoal };
+        activationGoal = mergedGoal;
         const clarificationResolution = resolveTarget({
           goal: clarificationText,
           definition: chosen.definition,
           ...(selectedTarget === undefined ? {} : { explicitTarget: selectedTarget }),
         });
-        if (clarificationResolution.error === undefined && !clarificationResolution.ambiguous && !clarificationResolution.requiresClarification) {
+        const projectFileDeclared = chosen.definition.targets?.includes('project-file') === true;
+        const standalonePaths = extractFileLikeTokens(clarificationText);
+        if (selectedTarget !== undefined) {
           targetOverride = clarificationResolution;
-          activationGoal = pendingUse?.goal ?? clarificationText;
+        } else if (clarificationResolution.target === 'project-file' && clarificationResolution.error === undefined && !clarificationResolution.requiresClarification && !clarificationResolution.ambiguous && clarificationResolution.requestedPaths.length > 0) {
+          targetOverride = clarificationResolution;
+        } else if (standalonePaths.length === 1 && projectFileDeclared && /(?:\.[A-Za-z][A-Za-z0-9]{0,7}$|\/)/u.test(standalonePaths[0]!)) {
+          targetOverride = {
+            target: 'project-file',
+            source: 'natural-language',
+            reason: `clarification path: ${standalonePaths[0]}`,
+            requestedPaths: [standalonePaths[0]!],
+            ambiguous: false,
+            requiresClarification: false,
+            candidates: ['response', 'project-file'],
+          };
+        } else if (/(?:直接回复|不用保存|不要保存|不需要保存|仅回复|只在对话|不落盘|不生成文件|^\s*response\s*$|no\s+file|without\s+saving|do\s+not\s+save|don't\s+save)/iu.test(clarificationText) && clarificationResolution.target === 'response' && !clarificationResolution.requiresClarification) {
+          targetOverride = clarificationResolution;
         }
       }
       const outcome = activateManagedSelection(chosen, activationGoal, ctx, trustedGoal ?? activationGoal, undefined, targetOverride);

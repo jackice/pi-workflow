@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { WorkflowEngine, type AgentPort, type ManagedRun, type ReviewerPort } from '../../src/workflow/engine.ts';
@@ -717,6 +717,26 @@ test('[v320-H4 P1-01/P1-02] dirty workspace baseline ignores pre-existing change
     const blocked = await codeEngine.approve(codeStep.run, 'spec-approve');
     assert.equal(blocked.action, 'blocked');
     assert.match(blocked.run.blockReason ?? '', /PREMATURE_CODE_CHANGE/u);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[v320-H4 P1-02/P1-03] baseline tracks file mode and reads symlink/FIFO safely', () => {
+  const f = fixture({ git: true, name: 'mode-fifo' });
+  try {
+    const git = (...args: string[]) => execFileSync('git', ['-C', f.project, ...args], { encoding: 'utf8' });
+    writeFileSync(path.join(f.project, 'app.sh'), '#!/bin/sh\necho hi\n');
+    git('add', '.'); git('commit', '-q', '-m', 'script');
+    const base = captureGitBaseline(f.project, { includeEntries: true, entryPaths: ['**'] });
+    chmodSync(path.join(f.project, 'app.sh'), 0o755);
+    assert.deepEqual(captureWorkspaceDelta(base, f.project).changedPaths, ['app.sh']);
+
+    const fifo = path.join(f.root, 'fifo');
+    execFileSync('mkfifo', [fifo]);
+    symlinkSync(fifo, path.join(f.project, 'link-to-fifo'));
+    const started = Date.now();
+    const captured = captureGitBaseline(f.project, { includeEntries: true, entryPaths: ['**'] });
+    assert.ok(Date.now() - started < 1500, 'baseline capture must not block on FIFO symlink');
+    assert.equal(captured.entries?.['link-to-fifo']?.type, 'symlink');
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
 

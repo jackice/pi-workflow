@@ -764,6 +764,59 @@ test('[v320-H3 clarify-override] clarification can replace unresolved multi-file
   }
 });
 
+test('[v320-H3 clarify-no-downgrade] style clarification stays pending and merges into goal; path-only overrides', async () => {
+  const host = makeTestHost({ noUI: true });
+  try {
+    gitFixture(host.project);
+    writeFileSync(path.join(host.agentDir, 'workflows', 'settings.json'), JSON.stringify({
+      preauthorizedScopes: [{ root: host.project, allowedPaths: ['README.md', 'docs/**'], maxRisk: 'complex' }],
+    }));
+    host.start(true, host.project);
+    await host.command('use', 'writing');
+    host.input('rpc', '把结果写入 docs/a.md 和 docs/b.html');
+    await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    host.input('rpc', '用中文，面向开发者');
+    const still = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    assert.match(String(still.systemPrompt), /TARGET_CLARIFICATION_REQUIRED/u);
+    assert.equal(stateFiles(host.agentDir).length, 0);
+    host.input('rpc', 'docs/b.html');
+    const started = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    assert.match(String(started.systemPrompt), /Workflow: writing \(explicit\)/u);
+    const files = stateFiles(host.agentDir);
+    assert.equal(files.length, 1);
+    const state = JSON.parse(readFileSync(files[0]!, 'utf8')).state as Record<string, any>;
+    assert.equal(state.target, 'project-file');
+    assert.deepEqual(state.goalSnapshot.requestedPaths, ['docs/b.html']);
+    assert.match(state.goal, /用中文，面向开发者/u);
+  } finally {
+    rmSync(path.dirname(host.agentDir), { recursive: true, force: true });
+  }
+});
+
+test('[v320-H3 clarify-explicit-response] explicit response clarification still activates response', async () => {
+  const host = makeTestHost({ noUI: true });
+  try {
+    gitFixture(host.project);
+    writeFileSync(path.join(host.agentDir, 'workflows', 'settings.json'), JSON.stringify({
+      preauthorizedScopes: [{ root: host.project, allowedPaths: ['README.md', 'docs/**'], maxRisk: 'complex' }],
+    }));
+    host.start(true, host.project);
+    await host.command('use', 'writing');
+    host.input('rpc', '把结果写入 docs/a.md 和 docs/b.html');
+    await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    host.input('rpc', '直接回复，不用保存');
+    const started = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    assert.match(String(started.systemPrompt), /Workflow: writing \(explicit\)/u);
+    const files = stateFiles(host.agentDir);
+    assert.equal(files.length, 1);
+    const state = JSON.parse(readFileSync(files[0]!, 'utf8')).state as Record<string, any>;
+    assert.equal(state.target, 'response');
+    assert.deepEqual(state.goalSnapshot.requestedPaths, []);
+  } finally {
+    rmSync(path.dirname(host.agentDir), { recursive: true, force: true });
+  }
+});
+
 test('[v320-H3 target P1] quoted paths preserve spaces, commas and connectors', () => {
   for (const [goal, expected] of [
     ['write article to "docs/research and development.html"', 'docs/research and development.html'],

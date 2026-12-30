@@ -152,7 +152,13 @@ function renderTaskGraph(flow: FlowV320, options: DashboardOptions, profile: Ico
       const prefix = profile === 'ascii' ? (last ? '`- ' : '|- ') : (last ? '└─ ' : '├─ ');
       const label = hasSubtasks ? `Task ${String(index + 1).padStart(2, '0')} · ${task.label}` : task.label;
       const selectedMark = options.selection === task.id || options.selection === task.id.split('/').at(-1) ? (profile === 'ascii' ? '> ' : '› ') : '  ';
-      lines.push(`${selectedMark}${prefix}${theme.fg(stateTone(task.state), statusGlyph(task.state, profile))} ${label}${hasSubtasks ? '        ' : '     '}${task.taskId ?? task.id}`);
+      const taskCollapsed = collapsed.has(task.id) && (task.children?.length ?? 0) > 0;
+      const collapseMark = taskCollapsed ? (profile === 'ascii' ? 'v ' : '▸ ') : '';
+      lines.push(`${selectedMark}${collapseMark}${prefix}${theme.fg(stateTone(task.state), statusGlyph(task.state, profile))} ${label}${hasSubtasks ? '        ' : '     '}${task.taskId ?? task.id}`);
+      if (taskCollapsed) {
+        lines.push(`    … ${task.children?.length ?? 0} checks hidden`);
+        return;
+      }
       for (const [subIndex, subtask] of (task.children ?? []).entries()) {
         const subLast = subIndex === (task.children?.length ?? 0) - 1;
         const indent = profile === 'ascii' ? (last ? '   ' : '  |') : (last ? '   ' : '  │');
@@ -164,6 +170,8 @@ function renderTaskGraph(flow: FlowV320, options: DashboardOptions, profile: Ico
     const passed = tasks.filter((task) => task.state === 'passed').length;
     const join = options.join ?? { waiting: passed, total: tasks.length };
     lines.push(`  Join waiting ${join.waiting}/${join.total}`);
+  } else {
+    lines.push(`  … ${tasks.length} tasks hidden`);
   }
   for (const stage of stages.slice(activeIndex + 1)) lines.push(`${theme.fg(stateTone(stage.state), statusGlyph(stage.state, profile))} ${stage.label}`);
   const capped = Math.max(1, height);
