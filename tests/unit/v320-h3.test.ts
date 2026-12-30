@@ -697,6 +697,19 @@ test('[v320-H3 target P1] clause negation, quoted paths and multi-file clarifica
   assert.equal(multi.ambiguous, true);
 });
 
+test('[v320-H3 target P1] colon and full-width colon path segments stay one path', () => {
+  for (const [goal, expected] of [
+    ['保存到 docs/bottom/:article.html', 'docs/bottom/:article.html'],
+    ['保存到 docs/bottom/：article.html', 'docs/bottom/：article.html'],
+    ['保存到 bottom/：article.html、', 'bottom/：article.html'],
+  ] as const) {
+    const resolved = resolveTarget({ goal, definition: writingDefinition });
+    assert.equal(resolved.target, 'project-file', goal);
+    assert.deepEqual(resolved.requestedPaths, [expected], goal);
+    assert.equal(resolved.requiresClarification, false, goal);
+  }
+});
+
 test('[v320-H3 use-clarify] Writing clarification preserves pending use and native tools', async () => {
   const host = makeTestHost({ noUI: true });
   try {
