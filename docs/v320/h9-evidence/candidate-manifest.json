@@ -1,0 +1,1099 @@
+{
+  "schema": "pi-workflow-acceptance-v320",
+  "phase": "H9",
+  "candidate": {
+    "version": "3.2.0",
+    "commit": "38dec6dfd60acb6ab1b00335c85941ab3ae57a86",
+    "worktreeDirty": false,
+    "tarball": {
+      "path": "pack/jackice-pi-workflow-3.2.0.tgz",
+      "sha256": "2a02456404bb1d8e95d5753ab7129e1213175a46d71117852b185c9d7f34c86c"
+    },
+    "tarballSha256": "2a02456404bb1d8e95d5753ab7129e1213175a46d71117852b185c9d7f34c86c",
+    "bundleSha256": "1627721c5a553d877f6d726b86d9596be7125a834772253621c5952bbedaec36",
+    "tarballBundleSha256": "1627721c5a553d877f6d726b86d9596be7125a834772253621c5952bbedaec36"
+  },
+  "environment": {
+    "platform": "darwin-arm64",
+    "node": "v25.9.0",
+    "bun": "1.3.14",
+    "pi": "1.9.1",
+    "extensions": {
+      "pi-workflow": "3.2.0",
+      "pi-subagents": "external-installed-or-workspace",
+      "pi-ui": "0.11.8"
+    },
+    "linuxTested": false
+  },
+  "releaseAuthorization": null,
+  "acceptance": [
+    {
+      "id": "A01",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        },
+        {
+          "path": "real-model.json",
+          "sha256": "de73396241e30926d62dd14f93ef949ae01ba3b201d153e774dcf9b74b25a8d2",
+          "kind": "real-model"
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        }
+      ]
+    },
+    {
+      "id": "A05",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        }
+      ]
+    },
+    {
+      "id": "A06",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        }
+      ]
+    },
+    {
+      "id": "A07",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        }
+      ]
+    },
+    {
+      "id": "A08",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        }
+      ]
+    },
+    {
+      "id": "A09",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        }
+      ]
+    },
+    {
+      "id": "A10",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        }
+      ]
+    },
+    {
+      "id": "A11",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        }
+      ]
+    },
+    {
+      "id": "A12",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        }
+      ]
+    },
+    {
+      "id": "A13",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        },
+        {
+          "path": "real-model.json",
+          "sha256": "de73396241e30926d62dd14f93ef949ae01ba3b201d153e774dcf9b74b25a8d2",
+          "kind": "real-model"
+        }
+      ]
+    },
+    {
+      "id": "A14",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        }
+      ]
+    },
+    {
+      "id": "A15",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        }
+      ]
+    },
+    {
+      "id": "A16",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        }
+      ]
+    },
+    {
+      "id": "A17",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        }
+      ]
+    },
+    {
+      "id": "A18",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        }
+      ]
+    },
+    {
+      "id": "A19",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        }
+      ]
+    },
+    {
+      "id": "A20",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/h7-ui-probe.log",
+          "sha256": "1c8f58df4c614bb4dde7bfd0e89abe7ecd3a08cf16db1b1d9a5d61eb13cd5979",
+          "kind": "log",
+          "command": "node scripts/v320-h7-ui-probe.mjs"
+        },
+        {
+          "path": "../h7-evidence/probe.json",
+          "sha256": "1c8f58df4c614bb4dde7bfd0e89abe7ecd3a08cf16db1b1d9a5d61eb13cd5979",
+          "kind": "json",
+          "command": "node scripts/v320-h7-ui-probe.mjs"
+        }
+      ]
+    },
+    {
+      "id": "A21",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/h7-ui-probe.log",
+          "sha256": "1c8f58df4c614bb4dde7bfd0e89abe7ecd3a08cf16db1b1d9a5d61eb13cd5979",
+          "kind": "log",
+          "command": "node scripts/v320-h7-ui-probe.mjs"
+        },
+        {
+          "path": "../h7-evidence/probe.json",
+          "sha256": "1c8f58df4c614bb4dde7bfd0e89abe7ecd3a08cf16db1b1d9a5d61eb13cd5979",
+          "kind": "json",
+          "command": "node scripts/v320-h7-ui-probe.mjs"
+        }
+      ]
+    },
+    {
+      "id": "A22",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/h7-ui-probe.log",
+          "sha256": "1c8f58df4c614bb4dde7bfd0e89abe7ecd3a08cf16db1b1d9a5d61eb13cd5979",
+          "kind": "log",
+          "command": "node scripts/v320-h7-ui-probe.mjs"
+        },
+        {
+          "path": "../h7-evidence/probe.json",
+          "sha256": "1c8f58df4c614bb4dde7bfd0e89abe7ecd3a08cf16db1b1d9a5d61eb13cd5979",
+          "kind": "json",
+          "command": "node scripts/v320-h7-ui-probe.mjs"
+        }
+      ]
+    },
+    {
+      "id": "A23",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/h7-ui-probe.log",
+          "sha256": "1c8f58df4c614bb4dde7bfd0e89abe7ecd3a08cf16db1b1d9a5d61eb13cd5979",
+          "kind": "log",
+          "command": "node scripts/v320-h7-ui-probe.mjs"
+        },
+        {
+          "path": "../h7-evidence/probe.json",
+          "sha256": "1c8f58df4c614bb4dde7bfd0e89abe7ecd3a08cf16db1b1d9a5d61eb13cd5979",
+          "kind": "json",
+          "command": "node scripts/v320-h7-ui-probe.mjs"
+        }
+      ]
+    },
+    {
+      "id": "A24",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        }
+      ]
+    },
+    {
+      "id": "A25",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/packed.json",
+          "sha256": "d3b7999663648b462e4c847b7ee0ecbb81467bed6e20f971a5cf0b1ce3fbcad4",
+          "kind": "json",
+          "command": "node scripts/v320-packed.mjs"
+        }
+      ]
+    },
+    {
+      "id": "A26",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "typecheck.log",
+          "sha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4",
+          "kind": "log",
+          "command": "typecheck"
+        },
+        {
+          "path": "tests.log",
+          "sha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0",
+          "kind": "log",
+          "command": "tests"
+        },
+        {
+          "path": "build.log",
+          "sha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5",
+          "kind": "log",
+          "command": "build"
+        },
+        {
+          "path": "test-packed.log",
+          "sha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c",
+          "kind": "log",
+          "command": "test-packed"
+        },
+        {
+          "path": "../h8-evidence/h7-ui-probe.log",
+          "sha256": "1c8f58df4c614bb4dde7bfd0e89abe7ecd3a08cf16db1b1d9a5d61eb13cd5979",
+          "kind": "log",
+          "command": "node scripts/v320-h7-ui-probe.mjs"
+        },
+        {
+          "path": "../h7-evidence/probe.json",
+          "sha256": "1c8f58df4c614bb4dde7bfd0e89abe7ecd3a08cf16db1b1d9a5d61eb13cd5979",
+          "kind": "json",
+          "command": "node scripts/v320-h7-ui-probe.mjs"
+        },
+        {
+          "path": "../h8-evidence/benchmark.log",
+          "sha256": "53f383ffd06720dda914ac1f4f818d514382f0656745ca7be69b1c5ef0216334",
+          "kind": "log",
+          "command": "npm run benchmark"
+        },
+        {
+          "path": "../h8-evidence/tests.log",
+          "sha256": "639b5b2611b584e02f32afbdf092713405eb8ab45d6885d71988c8e0fced7992",
+          "kind": "log",
+          "command": "npm test"
+        }
+      ]
+    },
+    {
+      "id": "A27",
+      "status": "PASS",
+      "evidence": [
+        {
+          "path": "real-model.json",
+          "sha256": "de73396241e30926d62dd14f93ef949ae01ba3b201d153e774dcf9b74b25a8d2",
+          "kind": "real-model"
+        },
+        {
+          "path": "blind-review.json",
+          "sha256": "a4c640c106e7a5107ec1fc9a0ae6bfc05db23968463224ceef30a7dc3511f0d7",
+          "kind": "blind-review"
+        }
+      ]
+    },
+    {
+      "id": "A28",
+      "status": "PASS",
+      "scope": "candidate",
+      "evidence": [
+        {
+          "path": "candidate-freeze.json",
+          "sha256": "c9edc340f552e6217ac4a575d44834bc8d8fb50c8c589be75517288852b0b7c2",
+          "kind": "candidate-freeze"
+        },
+        {
+          "path": "independent-review.md",
+          "sha256": "3f65032756eb52d9d152838bdf778799efe2875360e737a6628461d7bce15744",
+          "kind": "independent-review"
+        }
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "id": "h9-typecheck",
+      "ok": true,
+      "exitCode": 0,
+      "log": "typecheck.log",
+      "logSha256": "a07abc377a83599d65f7259842ffbe8f7b60402e2e7fe4b9e60e50817425c9b4"
+    },
+    {
+      "id": "h9-tests",
+      "ok": true,
+      "exitCode": 0,
+      "log": "tests.log",
+      "logSha256": "267e7031bf386e3ca4b895fd47000fb3c9dedcf824da1d763c4e72bace30f3e0"
+    },
+    {
+      "id": "h9-build",
+      "ok": true,
+      "exitCode": 0,
+      "log": "build.log",
+      "logSha256": "18cb6c827b818bbe86410804a8fe2f4261d3f0dec69504eb406e8bed3d586bd5"
+    },
+    {
+      "id": "h9-test-packed",
+      "ok": true,
+      "exitCode": 0,
+      "log": "test-packed.log",
+      "logSha256": "0b143b5a453fee9b829e72c1dd00027692c25eb5f852580d7d824ea43c51043c"
+    },
+    {
+      "id": "h9-real-model",
+      "ok": true,
+      "exitCode": 0,
+      "log": "real-model.json",
+      "logSha256": "de73396241e30926d62dd14f93ef949ae01ba3b201d153e774dcf9b74b25a8d2"
+    }
+  ],
+  "gate": {
+    "allSourceOk": true,
+    "packedOk": true,
+    "probeOk": true,
+    "benchmarkOk": true,
+    "realModelOk": true,
+    "blindReviewOk": true,
+    "independentReviewOk": true,
+    "candidateFrozen": true
+  }
+}

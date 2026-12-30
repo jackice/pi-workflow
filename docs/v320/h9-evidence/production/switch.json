@@ -1,0 +1,53 @@
+{
+  "schema": "pi-workflow-v320-production-switch@1",
+  "generatedAt": "2026-12-30T13:55:00Z",
+  "authorized": true,
+  "candidateCommit": "38dec6dfd60acb6ab1b00335c85941ab3ae57a86",
+  "version": "3.2.0",
+  "tarball": {
+    "path": "docs/v320/h9-evidence/pack/jackice-pi-workflow-3.2.0.tgz",
+    "sha256": "2a02456404bb1d8e95d5753ab7129e1213175a46d71117852b185c9d7f34c86c"
+  },
+  "npm": {
+    "version": "3.2.0",
+    "registry": "https://registry.npmjs.org/",
+    "publishedTarballSha256": "2a02456404bb1d8e95d5753ab7129e1213175a46d71117852b185c9d7f34c86c",
+    "matchesFrozen": true
+  },
+  "production": {
+    "agentDir": "/Users/jackice/.pi/agent",
+    "installedVersion": "3.2.0",
+    "bundleSha256": "1627721c5a553d877f6d726b86d9596be7125a834772253621c5952bbedaec36",
+    "settingsPackage": "npm:@jackice/pi-workflow@3.2.0",
+    "settingsSha256": "392290c40c077146017ddebcd1034bef4c9705686a082f1869b11669e5016fc0",
+    "npmPackageSpec": "^3.2.0"
+  },
+  "backup": {
+    "dir": "/Users/jackice/.pi/agent/backups/v320-pre-switch-20261230-214848",
+    "manifestSha256": "466900604bb6941ee945ad6c52cf705a5faf4dcc4f535122acda727d91e2970e"
+  },
+  "smoke": {
+    "path": "docs/v320/h9-evidence/production/production-smoke.json",
+    "sha256": "a2d17b225c265fb5611fa48d9ffdf1651131d92691267eb4a2524b77c6ae05e0",
+    "allPassed": true,
+    "checks": {
+      "backupCreated": true,
+      "installedVersionMatches": true,
+      "installedBundleMatches": true,
+      "workflowLoaded": true,
+      "nativePromptSettled": true,
+      "noUsageError": true
+    },
+    "model": "zkdn-ds-proxy/deepseek-v4.1-flash"
+  },
+  "checks": {
+    "candidateFrozen": true,
+    "npmPublished": true,
+    "npmTarballMatchesFrozen": true,
+    "installedVersionMatches": true,
+    "installedBundleMatches": true,
+    "settingsUpdated": true,
+    "smokeAllPassed": true
+  },
+  "allPassed": true
+}

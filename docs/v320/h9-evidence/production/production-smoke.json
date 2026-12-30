@@ -1,0 +1,30 @@
+{
+  "schema": "pi-workflow-v320-production-smoke@1",
+  "generatedAt": "2026-12-30T13:51:35.669Z",
+  "authorized": true,
+  "tarball": {
+    "path": "docs/v320/h9-evidence/pack/jackice-pi-workflow-3.2.0.tgz",
+    "sha256": "2a02456404bb1d8e95d5753ab7129e1213175a46d71117852b185c9d7f34c86c"
+  },
+  "expectedVersion": "3.2.0",
+  "expectedBundleSha256": "1627721c5a553d877f6d726b86d9596be7125a834772253621c5952bbedaec36",
+  "installed": {
+    "packageExists": true,
+    "bundleExists": true,
+    "version": "3.2.0",
+    "bundleSha256": "1627721c5a553d877f6d726b86d9596be7125a834772253621c5952bbedaec36"
+  },
+  "checks": {
+    "backupCreated": true,
+    "installedVersionMatches": true,
+    "installedBundleMatches": true,
+    "workflowLoaded": true,
+    "nativePromptSettled": true,
+    "noUsageError": true
+  },
+  "model": "zkdn-ds-proxy/deepseek-v4.1-flash",
+  "notifications": [
+    "{\"id\":\"writing\",\"execution\":\"managed\",\"access\":\"write\",\"sourcePath\":\"/Users/jackice/dev/src/github.com/jackice/dotfiles/pi/.pi/agent/npm/node_modules/@jackice/pi-workflow/workflows/writing.yaml\",\"digest\":\"41af855e77bbeed251af7e48ab06d458f09202bfe06453136d1846fffee87f20\"}"
+  ],
+  "stderrTail": "fatal: not a git repository (or any of the parent directories): .git\n"
+}
