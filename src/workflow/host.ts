@@ -1610,6 +1610,28 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     }
     return undefined;
   });
+  const verifyPendingCustomReport = (ctx?: V3HostContext): boolean => {
+    if (pendingCustomReport === undefined || activeRun?.id !== pendingCustomReport.runId) return false;
+    const report = pendingCustomReport;
+    let entryId: string | undefined;
+    try {
+      const manager = ctx?.sessionManager;
+      const entries = typeof manager?.getBranch === 'function' ? manager.getBranch() : typeof manager?.getEntries === 'function' ? manager.getEntries() : [];
+      const boundary = report.beforeLeaf === undefined ? -1 : entries.findIndex((entry: any) => entry?.id === report.beforeLeaf);
+      for (const entry of entries.slice(boundary + 1) as any[]) {
+        const content = typeof entry?.content === 'string' ? entry.content : Array.isArray(entry?.content) ? entry.content.map((part: any) => typeof part?.text === 'string' ? part.text : '').join('') : '';
+        if (entry?.customType === 'workflow-report-delivery' && content === report.body && typeof entry?.id === 'string') entryId = entry.id;
+      }
+    } catch { entryId = undefined; }
+    if (entryId === undefined) return false;
+    const updated = engine.recordResponseDelivery(activeRun.id, { text: report.body, messageRef: entryId, delivered: true, stopReason: 'stop' });
+    if (updated !== undefined) activeRun = updated;
+    pendingCustomReport = undefined;
+    if (ctx !== undefined) emitProjection(ctx);
+    void syncToolVisibility();
+    return true;
+  };
+  pi.on('turn_end', (_event: unknown, ctx?: V3HostContext) => { verifyPendingCustomReport(ctx); });
   pi.on('agent_settled', (_event: unknown, ctx?: V3HostContext) => {
     if (ctx !== undefined) activeCtx = ctx;
     batchHasSelect = false;
@@ -1635,8 +1657,6 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         pendingCustomReport = undefined;
         if (ctx !== undefined) emitProjection(ctx);
         void syncToolVisibility();
-      } else {
-        pendingCustomReport = undefined;
       }
     }
     if (managedObligation !== undefined && !activeRunIsOpen()) {
@@ -1649,7 +1669,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       }
     }
     const pending = pendingResponseDeliveryRun();
-    if (pending !== undefined) {
+    if (pending !== undefined && pendingCustomReport === undefined) {
       const candidate = pendingDeliveryCandidate !== undefined && pendingDeliveryCandidate.runId === pending.id ? pendingDeliveryCandidate : undefined;
       pendingDeliveryCandidate = undefined;
       let updated: ManagedRun | undefined;
