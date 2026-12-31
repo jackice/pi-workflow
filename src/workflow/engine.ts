@@ -317,8 +317,17 @@ export interface WorkspaceClosePort {
   close(input: { readonly operationId: string; readonly ref: { readonly workspaceId: string; readonly generation: number }; readonly disposition: 'retain' | 'remove_clean' }): Promise<{ readonly workspaceId: string; readonly generation: number; readonly state: string }>;
 }
 
+const RUNTIME_TERMINAL_STATES = new Set(['succeeded', 'failed', 'cancelled', 'interrupted']);
+
 export interface OperationLookupPort {
-  getByOperation(operationId: string, ownerRef?: string): Promise<{ readonly state?: string; readonly reason?: string }>;
+  getByOperation(operationId: string, ownerRef?: string): Promise<{
+    readonly state?: string;
+    readonly reason?: string;
+    readonly receipt?: { readonly members?: readonly { readonly index?: number; readonly ref: { readonly runId: string; readonly attemptId: string } }[] };
+  }>;
+  cancel?(ref: { readonly runId: string; readonly attemptId: string }, commandId: string): Promise<Record<string, unknown>>;
+  wait?(ref: { readonly runId: string; readonly attemptId: string }): Promise<Record<string, unknown>>;
+  confirmCleanup?(ref: { readonly runId: string; readonly attemptId: string }): Promise<Record<string, unknown>>;
 }
 
 export interface EngineDeps {
@@ -471,10 +480,6 @@ export class WorkflowEngine {
     return new Journal(dir).restore().state as ManagedRun | undefined;
   }
 
-  private sleepSync(ms: number): void {
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-  }
-
   private isPidAlive(pid: number): boolean {
     try { process.kill(pid, 0); return true; } catch (error) { return (error as NodeJS.ErrnoException).code !== 'ESRCH'; }
   }
@@ -508,6 +513,7 @@ export class WorkflowEngine {
             const ownerToken = typeof owner.token === 'string' ? owner.token : `pid-${owner.pid}`;
             const reapPath = path.join(dir, `.commit.reap.${ownerToken}`);
             let reaperOwned = false;
+            let reaperProgress = false;
             try {
               const fd = openSync(reapPath, 'wx', 0o600);
               try { writeFileSync(fd, JSON.stringify({ pid: process.pid, startedAt: Date.now() })); } finally { closeSync(fd); }
@@ -518,7 +524,7 @@ export class WorkflowEngine {
               try {
                 const reaper = JSON.parse(readFileSync(reapPath, 'utf8')) as { pid?: number };
                 if (typeof reaper.pid === 'number' && !this.isPidAlive(reaper.pid)) {
-                  try { unlinkSync(reapPath); } catch { /* raced */ }
+                  try { unlinkSync(reapPath); reaperProgress = true; } catch { /* raced */ }
                 }
               } catch { /* reaper file may still be initializing */ }
             }
@@ -533,9 +539,11 @@ export class WorkflowEngine {
               }
               continue;
             }
+            if (reaperProgress) continue;
           }
           if (Date.now() >= deadline) throw new Error(`RUN_COMMIT_LOCK_TIMEOUT:${runId}`);
-          this.sleepSync(10);
+          // 活进程持有锁时立即返回 busy，不阻塞 Pi 主事件循环；调用方可重试或进入对账。
+          throw new Error(`RUN_COMMIT_LOCK_TIMEOUT:${runId}`);
         }
       }
     } finally {
@@ -2522,29 +2530,81 @@ export class WorkflowEngine {
             targets = [{ operationId: inflight.operationId, kind: inflight.kind }];
           }
           const states: Array<{ operationId: string; kind: string; state: string }> = [];
+          let allConverged = true;
           for (const target of targets) {
             const status = await this.operationLookup.getByOperation(target.operationId, run.sessionId);
-            states.push({ ...target, state: status.state ?? 'unknown' });
+            const state = status.state ?? 'unknown';
+            if (state === 'proven_absent') {
+              states.push({ ...target, state });
+              allConverged = false;
+              continue;
+            }
+            if (state !== 'found') {
+              states.push({ ...target, state });
+              allConverged = false;
+              continue;
+            }
+            const members = status.receipt?.members ?? [];
+            if (members.length === 0) {
+              states.push({ ...target, state: 'found' });
+              allConverged = false;
+              continue;
+            }
+            let targetConverged = true;
+            for (const [memberIndex, member] of members.entries()) {
+              const ref = member.ref;
+              if (this.operationLookup.cancel !== undefined && run.cancelIntent !== undefined) {
+                await this.operationLookup.cancel(ref, `${run.id}:cancel:${target.operationId}:${memberIndex}`);
+              }
+              if (this.operationLookup.wait === undefined || this.operationLookup.confirmCleanup === undefined) {
+                targetConverged = false;
+                continue;
+              }
+              const finalResult = await this.operationLookup.wait(ref);
+              const finalState = typeof finalResult.state === 'string' ? finalResult.state : 'unknown';
+              if (!RUNTIME_TERMINAL_STATES.has(finalState)) {
+                targetConverged = false;
+                continue;
+              }
+              const cleanupResult = await this.operationLookup.confirmCleanup(ref);
+              const cleanup = typeof cleanupResult.cleanup === 'string' ? cleanupResult.cleanup : 'unknown';
+              if (cleanup !== 'confirmed') {
+                targetConverged = false;
+              }
+            }
+            states.push({ ...target, state: targetConverged ? 'terminal_cleaned' : 'found' });
+            if (!targetConverged) allConverged = false;
           }
           for (const entry of states) {
             this.persist(run, { type: 'OPERATION_RECONCILED', runId: run.id, operationId: entry.operationId, kind: entry.kind, state: entry.state, ownerRef: run.sessionId });
           }
-          const active = states.find((entry) => entry.state !== 'proven_absent');
-          if (active !== undefined) {
-            return this.block(run, `RECONCILE_REQUIRED:${inflight.kind}:${active.operationId}:${active.state}`);
+          if (!allConverged) {
+            const active = states.find((entry) => entry.state !== 'proven_absent');
+            if (active !== undefined && active.state !== 'terminal_cleaned') {
+              return this.block(run, `RECONCILE_REQUIRED:${inflight.kind}:${active.operationId}:${active.state}`);
+            }
+            // 查询不到操作只证明当前尚未登记，不能证明调用方未来不会继续提交；保持 blocked 与 inflight。
+            return this.block(run, `RECONCILE_REQUIRED:${inflight.kind}:${inflight.operationId}:absent_unconfirmed`);
           }
-          // 查询不到操作只证明当前尚未登记，不能证明调用方未来不会继续提交；保持 blocked 与 inflight。
-          return this.block(run, `RECONCILE_REQUIRED:${inflight.kind}:${inflight.operationId}:absent_unconfirmed`);
+          delete run.inflight;
+          this.persist(run, { type: 'OPERATION_RECONCILED', runId: run.id, operationId: inflight.operationId, kind: inflight.kind, state: 'terminal_cleaned', ownerRef: run.sessionId });
+          if (run.cancelIntent === undefined) {
+            delete run.blockReason;
+            this.persist(run, { type: 'RECOVERED', runId: run.id, cursor: run.cursor, status: run.status });
+            return { run, action: 'awaiting-submit', prompt: `recovered run=${run.id} stage=${run.cursor.stageId} step=${run.cursor.step}` };
+          }
         } catch (error) {
           return this.block(run, `RECONCILE_REQUIRED:${inflight.kind}:${inflight.operationId}:lookup_failed:${error instanceof Error ? error.message : String(error)}`);
         }
+      } else {
+        return this.block(run, `RECONCILE_REQUIRED:${run.inflight.kind}:${run.inflight.operationId}`);
       }
-      return this.block(run, `RECONCILE_REQUIRED:${run.inflight.kind}:${run.inflight.operationId}`);
     }
     if (run.pendingLease !== undefined) {
       const leaseError = await this.reconcilePendingLease(run);
       if (leaseError !== undefined) return this.block(run, leaseError);
     }
+    if (run.cancelIntent !== undefined) return this.cancelWithWorkspace(run, run.cancelIntent.reason);
     if (run.status === 'blocked' && run.finalize === undefined) return { run, action: 'blocked', ...(run.blockReason === undefined ? {} : { reason: run.blockReason }) };
     if (run.status === 'running' || run.status === 'repairing') {
       if (run.cursor.step === 'review' || run.cursor.step === 'integration') return this.block(run, `RECONCILE_REQUIRED:phase_${run.cursor.step}`);

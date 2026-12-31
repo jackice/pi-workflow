@@ -201,7 +201,27 @@ function createRuntimeOperationLookup(pi: V3HostPi): OperationLookupPort | undef
   return {
     async getByOperation(operationId, ownerRef) {
       const result = await client.getByOperation(operationId, ownerRef);
-      return result as { readonly state?: string; readonly reason?: string };
+      if (result.state === 'found') {
+        return {
+          state: result.state,
+          receipt: {
+            members: result.receipt.members.map((entry) => ({ index: entry.index, ref: entry.ref })),
+          },
+        };
+      }
+      return { state: result.state, ...(result.state === 'unknown' && result.reason !== undefined ? { reason: result.reason } : {}) };
+    },
+    async cancel(ref, commandId) {
+      const result = await client.cancel(ref, commandId);
+      return result !== null && typeof result === 'object' && !Array.isArray(result) ? result as Record<string, unknown> : {};
+    },
+    async wait(ref) {
+      const result = await client.wait(ref);
+      return result !== null && typeof result === 'object' && !Array.isArray(result) ? result as Record<string, unknown> : {};
+    },
+    async confirmCleanup(ref) {
+      const result = await client.confirmCleanup(ref);
+      return result !== null && typeof result === 'object' && !Array.isArray(result) ? result as Record<string, unknown> : {};
     },
   };
 }

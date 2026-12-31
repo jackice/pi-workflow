@@ -616,6 +616,21 @@ test('[v321-r4 P0-01] live lock is never reclaimed by age and lock release is ow
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
 
+test('[v321-r5 P0-03] live commit lock fails fast without blocking the event loop', () => {
+  const f = projectFixture();
+  try {
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, commitLockTimeoutMs: 30000 });
+    const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
+    const dir = path.join(f.agentDir, 'workflows', 'v3', 'runs', run.id);
+    const lockPath = path.join(dir, 'commit.lock');
+    writeFileSync(lockPath, JSON.stringify({ pid: process.pid, token: 'other-owner', startedAt: Date.now() }));
+    const startedAt = Date.now();
+    assert.throws(() => engine.cancel(engine.load(run.id)!, 'user_cancel'), /RUN_COMMIT_LOCK_TIMEOUT/u);
+    assert.ok(Date.now() - startedAt < 1000);
+    assert.equal(existsSync(lockPath), true);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
 test('[v321-r4 P0-02] cancel/recover does not confirm cancellation before delayed Runtime admission, and gate blocks late delegate', async () => {
   const f = projectFixture();
   try {
@@ -647,6 +662,36 @@ test('[v321-r4 P0-02] cancel/recover does not confirm cancellation before delaye
     const finalState = engineB.load(run.id)!;
     assert.equal(finalState.status, 'cancelled');
     assert.equal(finalState.inflight, undefined);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[v321-r5 P1-02] found operation converges through cancel, wait, and cleanup receipts', async () => {
+  const f = projectFixture();
+  try {
+    const calls: string[] = [];
+    const engine = new WorkflowEngine({
+      agentDir: f.agentDir,
+      operationLookup: {
+        async getByOperation(operationId) {
+          calls.push(`lookup:${operationId}`);
+          return { state: 'found', receipt: { members: [{ index: 0, ref: { runId: 'run-1', attemptId: 'attempt-1' } }] } };
+        },
+        async cancel(ref, commandId) { calls.push(`cancel:${ref.runId}:${commandId.length > 0}`); return { state: 'cancelling' }; },
+        async wait(ref) { calls.push(`wait:${ref.runId}/${ref.attemptId}`); return { state: 'cancelled', runId: ref.runId, attemptId: ref.attemptId }; },
+        async confirmCleanup(ref) { calls.push(`cleanup:${ref.runId}/${ref.attemptId}`); return { cleanup: 'confirmed' }; },
+      },
+    });
+    const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
+    const state = engine.load(run.id)!;
+    state.status = 'blocked';
+    state.cancelIntent = { reason: 'user_cancel', requestedAt: Date.now() };
+    state.inflight = { kind: 'agent', operationId: 'op-found-clean', stageId: 'analysis', startedAt: Date.now() };
+    new Journal(path.join(f.agentDir, 'workflows', 'v3', 'runs', run.id)).append({ type: 'SIMULATE_CLEANABLE_INFLIGHT' }, state);
+    const recovered = await engine.recover(run.id);
+    assert.equal(recovered.action, 'cancelled');
+    assert.equal(engine.load(run.id)?.status, 'cancelled');
+    assert.equal(engine.load(run.id)?.inflight, undefined);
+    assert.deepEqual(calls, ['lookup:op-found-clean', 'cancel:run-1:true', 'wait:run-1/attempt-1', 'cleanup:run-1/attempt-1']);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
 

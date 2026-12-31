@@ -194,6 +194,18 @@ export class WorkflowRuntimeClient {
     return reply.result;
   }
 
+  async cancel(ref: { readonly runId: string; readonly attemptId: string }, commandId: string): Promise<unknown> {
+    const reply = await this.transport.request('cancel', { runId: ref.runId, attemptId: ref.attemptId, commandId });
+    if (!reply.ok) throw new RuntimeContractError(reply.error?.code ?? 'UNAVAILABLE', reply.error?.message ?? 'cancel failed');
+    return reply.result;
+  }
+
+  async confirmCleanup(ref: { readonly runId: string; readonly attemptId: string }): Promise<unknown> {
+    const reply = await this.transport.request('confirmCleanup', { runId: ref.runId, attemptId: ref.attemptId });
+    if (!reply.ok) throw new RuntimeContractError(reply.error?.code ?? 'UNAVAILABLE', reply.error?.message ?? 'confirmCleanup failed');
+    return reply.result;
+  }
+
   async getByOperation(operationId: string, ownerRef?: string): Promise<RuntimeOperationStatus> {
     const reply = await this.transport.request('getByOperation', { operationId, ...(ownerRef === undefined ? {} : { ownerRef }) });
     if (!reply.ok) throw new RuntimeContractError(reply.error?.code ?? 'UNAVAILABLE', reply.error?.message ?? 'getByOperation failed');
