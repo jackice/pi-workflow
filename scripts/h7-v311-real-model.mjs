@@ -509,6 +509,9 @@ function scenarioPrompt(scenario, state, finalRun) {
     return `Call workflow tool action=submit with content {"body":"Reconciled review report; all findings retained with evidence.","coverage":${JSON.stringify(coverage)},"evidenceRefs":[]}. Coverage must contain every review input id and every finding id.`;
   }
   if (scenario.kind === 'investigation') {
+    if (state.stageId === 'analysis' && state.step === 'enter' && state.risk === 'standard') {
+      return `${base} Call workflow tool action=submit with no content to run the delegated investigator stage.`;
+    }
     const body = (finalRun?.artifacts ?? []).map((artifact) => artifact.content).find((content) => typeof content === 'object' && content !== null && typeof content.body === 'string')?.body;
     if (typeof body === 'string' && (finalRun?.status === 'finalizing' || finalRun?.status === 'running' || finalRun?.cursor?.stageId === 'done' || finalRun?.deliveryReceipt !== undefined)) {
       return `Reply with exactly the following text and nothing else:\n${body}`;
