@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { makeTestHost } from './host-helpers.ts';
+import { Journal } from '../../src/workflow/journal.ts';
 
 function gitInit(dir: string): void {
   execFileSync('git', ['init', '-q'], { cwd: dir });
@@ -366,7 +367,7 @@ test('[H3/N06] startup restores reconcile-blocked/inflight run and keeps Native 
   stored.state.blockReason = 'RECONCILE_REQUIRED:check:op-inflight';
   stored.state.inflight = { kind: 'check', operationId: 'op-inflight', stageId: 'analysis', startedAt: Date.now() };
   stored.state.updatedAt = Date.now() + 1000;
-  writeFileSync(stateFile, JSON.stringify(stored, null, 2));
+  new Journal(path.dirname(stateFile)).append({ type: 'BLOCKED', runId, reason: 'RECONCILE_REQUIRED:check:op-inflight' }, stored.state);
 
   const second = makeTestHost({ deps: { agentDir: first.agentDir } });
   second.start(true, first.project);

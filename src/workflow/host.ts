@@ -7,7 +7,7 @@ import { buildRegistrySnapshot, type RegistrySnapshot, type SelectedWorkflow, ty
 import { createHash, randomUUID } from 'node:crypto';
 import { WorkflowEngine, legacyRunProblem, type AgentPort, type AgentResult, type G0Receipt, type GateLeasePort, type GoalSnapshot, type ManagedRun, type ReviewerPort, type ReviewerResult, type WorkspaceClosePort } from './engine.ts';
 import { WorkflowRuntimeClient, RuntimeContractError, type RuntimeTransport } from './runtime.ts';
-import { compileVariant, missingWorkflowRoles, rolesUsedByDefinition, type ManagedDefinition, type Risk, type Target } from './schema.ts';
+import { compileVariant, rolesUsedByStages, type ManagedDefinition, type Risk, type Target } from './schema.ts';
 import { extractFileLikeTokens, resolveTarget, type TargetResolution } from './target.ts';
 import { classifyToolCapability, PLAN_READ_ONLY_TOOLS } from './capabilities.ts';
 import { captureGitBaseline, validateScope } from './scope.ts';
@@ -96,7 +96,7 @@ function writeWorkspaceIntent(agentDir: string, intent: Record<string, unknown> 
   writeFileSync(path.join(dir, `${intent.operationId}.json`), `${JSON.stringify(intent, null, 2)}\n`, { mode: 0o600 });
 }
 
-function createEventTransport(pi: V3HostPi): RuntimeTransport | undefined {
+export function createEventTransport(pi: V3HostPi): RuntimeTransport | undefined {
   if (pi.events?.emit === undefined || pi.events?.on === undefined) return undefined;
   let epoch = '';
   return {
@@ -105,9 +105,17 @@ function createEventTransport(pi: V3HostPi): RuntimeTransport | undefined {
         const callId = randomUUID();
         const topic = `jackice:subagents:v2:reply:${callId}`;
         let settled = false;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        let unsubscribe: unknown;
+        const cleanup = (): void => {
+          if (timer !== undefined) { clearTimeout(timer); timer = undefined; }
+          if (typeof unsubscribe === 'function') (unsubscribe as () => void)();
+          unsubscribe = undefined;
+        };
         const finish = (reply: unknown) => {
           if (settled) return;
           settled = true;
+          cleanup();
           const value = reply as { v?: number; callId?: string; epoch?: string; ok?: boolean; result?: unknown; error?: { code?: string; message?: string } };
           if (typeof value.epoch === 'string' && value.epoch.length > 0) epoch = value.epoch;
           resolve({
@@ -116,8 +124,8 @@ function createEventTransport(pi: V3HostPi): RuntimeTransport | undefined {
             ...(value.error === undefined ? {} : { error: { code: value.error.code ?? 'UNKNOWN', message: value.error.message ?? 'runtime error' } }),
           });
         };
-        pi.events!.on!(topic, (data: unknown) => finish(data));
-        const timer = setTimeout(() => finish({ ok: false, error: { code: 'UNAVAILABLE', message: `runtime timeout: ${method}` } }), 120000);
+        unsubscribe = pi.events!.on!(topic, (data: unknown) => finish(data));
+        timer = setTimeout(() => finish({ ok: false, error: { code: 'UNAVAILABLE', message: `runtime timeout: ${method}` } }), 120000);
         timer.unref?.();
         const envelope = {
           v: 2, callId,
@@ -136,16 +144,24 @@ function createGateLeasePort(pi: V3HostPi): GateLeasePort | undefined {
     const id = randomUUID();
     let settled = false;
     const finish = (done: () => void) => { if (settled) return; settled = true; done(); };
-    pi.events!.on!(`jackice:approval-gate:activity:v1:reply:${id}`, (data: unknown) => {
-      finish(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let unsubscribe: unknown;
+    const cleanup = (): void => {
+      if (timer !== undefined) { clearTimeout(timer); timer = undefined; }
+      if (typeof unsubscribe === 'function') (unsubscribe as () => void)();
+      unsubscribe = undefined;
+    };
+    const finishOnce = (done: () => void): void => { cleanup(); finish(done); };
+    unsubscribe = pi.events!.on!(`jackice:approval-gate:activity:v1:reply:${id}`, (data: unknown) => {
+      finishOnce(() => {
         const reply = data as { ok?: boolean; result?: unknown; error?: { code?: string; message?: string } };
         if (reply.ok === true) resolve(reply.result);
         else reject(new Error(`${reply.error?.code ?? 'GATE_LEASE_ERROR'}: ${reply.error?.message ?? method}`));
       });
     });
-    const timer = setTimeout(() => finish(() => reject(new Error('GATE_LEASE_TIMEOUT'))), 10000);
+    timer = setTimeout(() => finishOnce(() => reject(new Error('GATE_LEASE_TIMEOUT'))), 10000);
     timer.unref?.();
-    try { pi.events!.emit!('jackice:approval-gate:activity:v1:request', { v: 1, id, method, params }); } catch (error) { finish(() => reject(error instanceof Error ? error : new Error(String(error)))); }
+    try { pi.events!.emit!('jackice:approval-gate:activity:v1:request', { v: 1, id, method, params }); } catch (error) { finishOnce(() => reject(error instanceof Error ? error : new Error(String(error)))); }
   });
   return {
     async tryAcquire(input) {
@@ -217,7 +233,7 @@ function createRuntimeAgentPort(pi: V3HostPi): AgentPort | undefined {
       if (binding === undefined) throw new RuntimeContractError('NOT_FOUND', `agent role not available: ${input.agent}`);
       if (binding.agentId !== input.agent) throw new RuntimeContractError('CONFLICT', 'AGENT_BINDING_ROLE_MISMATCH: listAgents returned another role');
       if (input.agent === 'main') throw new RuntimeContractError('INVALID_REQUEST', 'main must not be delegated');
-      const operationId = randomUUID();
+      const operationId = input.operationId ?? randomUUID();
       const redGreenCheckIds = Object.entries(input.run.checks).filter(([, check]) => check.phase === 'red-green').map(([id]) => id);
       const availableChecks = input.output.type === 'plan' ? redGreenCheckIds.join(', ') : Object.keys(input.run.checks).join(', ');
       const editRequirement = input.task.includes('implement green')
@@ -229,10 +245,12 @@ function createRuntimeAgentPort(pi: V3HostPi): AgentPort | undefined {
       const exactAcceptance = (input.output.type === 'spec' || input.output.type === 'plan') && requirementInput !== undefined
         ? input.output.type === 'spec'
           ? ` The spec acceptance array MUST contain exactly these requirement strings verbatim (same wording, no paraphrase): ${JSON.stringify((requirementInput as Record<string, unknown>).acceptance)}.`
-          : ` Plan tasks MUST cover acceptance strings verbatim (same wording, no paraphrase) across tasks[].acceptance: ${JSON.stringify((requirementInput as Record<string, unknown>).acceptance)}. Plan tasks MUST also assign each available checkId to exactly one task in tasks[].checkIds (never assign the same red-green checkId to multiple tasks); keep integration checkIds only on the final integration task if available.`
+          : ` Plan tasks MUST cover acceptance strings verbatim (same wording, no paraphrase) across tasks[].acceptance: ${JSON.stringify((requirementInput as Record<string, unknown>).acceptance)}.${input.run.delivery === 'code' ? ' Plan tasks MUST also assign each available checkId to exactly one task in tasks[].checkIds (never assign the same red-green checkId to multiple tasks); keep integration checkIds only on the final integration task if available.' : ''}`
         : '';
       const planRule = input.output.type === 'plan'
-        ? ` Allowed paths: ${JSON.stringify(input.run.allowedPaths)}. Every task ownedPaths must stay within allowedPaths and use existing repository paths. Do NOT create test-only tasks or put test-only ownedPaths; every task must implement behavior in an implementation source path and include at least one red-green checkId. Do not instruct tasks to add or modify tests unless the user goal explicitly requires test changes. Use ONLY these red-green checkIds in plan tasks: ${redGreenCheckIds.join(', ') || '(none)'}; assign each red-green checkId to exactly one task and never reuse one checkId across tasks. Do NOT mention or require integration verification, integration checks, or integration.tap in plan task acceptance/checkIds; the verify stage runs integration after the task loop.`
+        ? (input.run.delivery === 'code'
+          ? ` Allowed paths: ${JSON.stringify(input.run.allowedPaths)}. Every task ownedPaths must stay within allowedPaths and use existing repository paths. Do NOT create test-only tasks or put test-only ownedPaths; every task must implement behavior in an implementation source path and include at least one red-green checkId. Do not instruct tasks to add or modify tests unless the user goal explicitly requires test changes. Use ONLY these red-green checkIds in plan tasks: ${redGreenCheckIds.join(', ') || '(none)'}; assign each red-green checkId to exactly one task and never reuse one checkId across tasks. Do NOT mention or require integration verification, integration checks, or integration.tap in plan task acceptance/checkIds; the verify stage runs integration checks.`
+          : ` Allowed paths: ${JSON.stringify(input.run.allowedPaths)}. This is a document delivery plan; list concrete document delivery tasks with acceptance criteria and keep ownedPaths within allowedPaths. Do not invent code test checkIds for document delivery.`)
         : '';
       const prompt = `${input.task}${editRequirement}\nReturn only a JSON object for artifact type ${input.output.type} with shape ${artifactShape(input.output.type)}${availableChecks.length === 0 ? '' : `. Available checkIds: ${availableChecks}`}${input.inputs.length === 0 ? '' : `. Inputs: ${JSON.stringify(input.inputs)}`}.${planRule}${exactAcceptance} Do not add markdown fences.`;
       if (input.access === 'write' && input.run.workspaceRef === undefined) throw new RuntimeContractError('INVALID_REQUEST', 'write delegation requires managed workspaceRef');
@@ -386,6 +404,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     : initialMode === 'auto' ? { kind: 'auto' } : { kind: 'native' };
   let modeBeforePin: 'native' | 'auto' = initialMode === 'auto' ? 'auto' : 'native';
   let pendingUse: { workflowId: string; goal?: string; awaitingClarification?: boolean } | undefined;
+  let activeAdmission: { readonly sessionId: string; readonly generation: number; readonly requestId: number; readonly admissionId: string } | undefined;
   let autoNativeRequest: number | undefined;
   let explicitUseGuard = false;
   let pinnedMismatchGuard = false;
@@ -473,13 +492,13 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         ? ` Do not create or modify the final deliverable file in this stage; return the artifact content via workflow submit only. The file may be written only in deliver-file after review.${htmlTarget ? ' The final-copy document body must be the exact complete HTML document required by the goal.' : ''}`
         : '';
       const polishRule = stage.id === 'polish' && run.delivery === 'document'
-        ? ' If the independent editorial review produced no blocking findings, copy the reviewed draft body verbatim as final-copy; this variant has no separate post-polish review stage, so any change to the reviewed draft digest blocks delivery.'
+        ? ' If the independent editorial review produced no blocking findings, copy the reviewed draft body verbatim as final-copy; the subsequent review/final-review stage verifies the final-copy digest before delivery, so changes after polish cannot bypass review.'
         : '';
       const shape = artifactShape(stage.output.type);
       return `stage ${stage.id}: ${stage.task}${inputs.length === 0 ? '' : ` INPUTS:${JSON.stringify(inputs)}`}. Call workflow tool action=submit with content strictly matching ${shape}; every listed field is required and extra alternative shapes are invalid.${documentRule}${polishRule}`;
     }
     if (stage.kind === 'review') return `stage ${stage.id}: independent review (runs automatically)`;
-    if (stage.kind === 'approval') return `stage ${stage.id}: approval required for ${stage.target}; STOP_AND_WAIT_FOR_APPROVAL: end your turn now without calling tools or editing files; wait for /workflow approve ${stage.id}`;
+    if (stage.kind === 'approval') return `stage ${stage.id}: approval required for ${stage.target} approvalDigest=${run.approvalChallenge?.digest ?? 'missing'}; STOP_AND_WAIT_FOR_APPROVAL: end your turn now without calling tools or editing files; wait for /workflow approve ${stage.id}`;
     return `stage ${stage.id}: ${stage.kind}`;
   };
   const canWriteInline = (): boolean => activeRun !== undefined && activeRun.strategy === 'inline' && (activeRun.status === 'running' || activeRun.status === 'repairing') && activeRun.stages.find((stage) => stage.id === activeRun?.cursor.stageId)?.kind === 'task-loop' && executionConstraint !== 'plan';
@@ -679,7 +698,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     const risk = riskFloorFromGoal(goal);
     if (risk !== 'simple') return `risk=${risk}`;
     if (selectedRisk !== undefined && selectedRisk !== 'simple') return `selected_risk=${selectedRisk}`;
-    const readOnlyIntent = /^\s*(?:(?:please|请帮我|麻烦你|可以帮我|请问|请|麻烦|你能|能否|可以|帮我)\s*)*(?:(?:(?:can|could|would|will)\s+you\s+)?(?:what|why|how|explain|describe|summari[sz]e|compare|clarify|answer|question|hello|hi|thanks?|thank\s+you|ordinary|tell|show|list|read|is|are|does|do|can|could|should|would|who|when|where|which)\b|(?:问|解释|说明|介绍|总结|分析|查看|看看|什么|为什么|怎么|如何|是否|能否|你好|谢谢|回答|列出|比较|多少|哪里|哪个|是什么))/iu;
+    const readOnlyIntent = /^\s*(?:(?:please|请帮我|麻烦你|可以帮我|请问|请|麻烦|你能|能否|可以|帮我)\s*)*(?:(?:(?:can|could|would|will)\s+you\s+)?(?:what|why|how|explain|describe|summari[sz]e|compare|clarify|answer|question|hello|hi|thanks?|thank\s+you|ordinary|tell|show|list|read|is|are|does|do|should|would|who|when|where|which)\b|(?:问|解释|说明|介绍|总结|分析|查看|看看|什么|为什么|怎么|如何|是否|你好|谢谢|回答|列出|比较|多少|哪里|哪个|是什么))/iu;
     const writeIntent = /(?:\b(?:add|update|remove|change|improve|modify|rename|patch|build|configure|deploy|install|upgrade|downgrade|setup|create|delete|implement|fix|refactor|optimi[sz]e|feature|api|endpoint|component|page|script|config|file|test|code|write|edit|migrate|replace|integrate|support|draft|generate|develop|enhance|extend|make|adjust|tweak|insert|move|copy|put|set|apply|run|execute|launch|rewrite|rework|restructure|simplify|cleanup|clean\s+up|tidy|organize|organise|polish)\b)|(?:添加|新增|更新|修改|删除|移除|创建|写入|实现|修复|重构|迁移|改造|优化|配置|部署|安装|升级|接入|替换|支持|构建|开发|增强|扩展|生成|起草|编写|补丁|功能|接口|端点|页面|组件|脚本|测试|代码|文件|写|加|改|删|做|画|建|移|装|修|跑|调整|去掉|清理|补充|完善|合并|拆分|改写|整理|简化|格式化|复制|重命名|减少|导入|导出)/iu;
     const saveIntent = /(?:\b(?:save|export|store|dump|write\s+(?:to|into)|output\s+to)\b|保存到|保存|存入|存到|存为|写到|写入|落盘|另存)/iu;
     const clauseParts = goal.split(/(?:并(?:且)?|然后|同时|接着|顺便|再|[,，;；]|\b(?:and|then)\b)/iu);
@@ -692,6 +711,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     if (!readOnlyIntent.test(goal)) return 'uncertain_intent_requires_managed_workflow';
     return undefined;
   };
+  type HostAdmission = { readonly sessionId: string; readonly generation: number; readonly requestId: number; readonly admissionId: string };
   const activateManagedSelection = async (
     chosen: SelectedWorkflow,
     goal: string,
@@ -700,6 +720,33 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     requestRisk?: Risk,
     targetOverride?: TargetResolution,
   ): Promise<ActivationResult> => {
+    if (activeAdmission !== undefined) return { ok: false, reason: 'ACTIVATION_IN_PROGRESS' };
+    if (activeRun !== undefined && activeRun.status !== 'completed' && activeRun.status !== 'cancelled') return { ok: false, reason: `ACTIVE_RUN_EXISTS:${activeRun.id}` };
+    const admission: HostAdmission = { sessionId, generation: sessionGeneration, requestId: currentRequest?.id ?? 0, admissionId: randomUUID() };
+    activeAdmission = admission;
+    try {
+      return await activateManagedSelectionWithAdmission(admission, chosen, goal, ctx, trustedGoal, requestRisk, targetOverride);
+    } finally {
+      if (activeAdmission === admission) activeAdmission = undefined;
+    }
+  };
+  const activateManagedSelectionWithAdmission = async (
+    admission: HostAdmission,
+    chosen: SelectedWorkflow,
+    goal: string,
+    ctx: V3HostContext,
+    trustedGoal: string = goal,
+    requestRisk?: Risk,
+    targetOverride?: TargetResolution,
+  ): Promise<ActivationResult> => {
+    const ownershipError = (): string | undefined => {
+      if (sessionId !== admission.sessionId || sessionGeneration !== admission.generation) return 'SESSION_CHANGED';
+      if ((currentRequest?.id ?? 0) !== admission.requestId) return 'REQUEST_CHANGED';
+      if (activeRun !== undefined && activeRun.status !== 'completed' && activeRun.status !== 'cancelled') return `ACTIVE_RUN_EXISTS:${activeRun.id}`;
+      return undefined;
+    };
+    const initialOwnership = ownershipError();
+    if (initialOwnership !== undefined) return { ok: false, reason: initialOwnership };
     const root = canonical(ctx.cwd) ?? ctx.cwd;
     const definition = chosen.loaded.definition;
     const isDocumentWrite = definition.delivery === 'document' && definition.access === 'write';
@@ -709,19 +756,6 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     const baseRisk = maxRisk(definition.risk.minimum, maxRisk(selectedRisk ?? definition.risk.minimum, requestRisk ?? definition.risk.minimum));
     const requestedRisk = maxRisk(maxRisk(baseRisk, riskFloorFromGoal(trustedGoal)), riskFloorFromGoal(goal));
     const chosenRisk: Risk = riskOrder.includes(requestedRisk) ? requestedRisk : definition.risk.minimum;
-    const requiredRoles = rolesUsedByDefinition(definition);
-    if (requiredRoles.length > 0) {
-      let availableRoles: readonly string[] | undefined;
-      try {
-        if (deps.roleRegistry !== undefined) availableRoles = typeof deps.roleRegistry === 'function' ? await deps.roleRegistry() : deps.roleRegistry;
-        else if (agentPort?.listRoles !== undefined) availableRoles = await agentPort.listRoles();
-      } catch (error) {
-        return { ok: false, reason: `ROLE_REGISTRY_UNAVAILABLE:${error instanceof Error ? error.message : String(error)}` };
-      }
-      if (availableRoles === undefined) return { ok: false, reason: `ROLE_REGISTRY_UNAVAILABLE:${requiredRoles.join(',')}` };
-      const missingRoles = missingWorkflowRoles(definition, availableRoles);
-      if (missingRoles.length > 0) return { ok: false, reason: `ROLE_UNAVAILABLE:${missingRoles.join(',')}` };
-    }
     const frozenGoal = trustedGoal.trim().length > 0 ? trustedGoal : goal;
     const targetResolution = targetOverride ?? resolveTarget({
       goal: frozenGoal,
@@ -760,6 +794,22 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       }
     }
     const compiledPreview = compileVariant(definition, chosenRisk, resolvedTarget);
+    const requiredRoles = rolesUsedByStages(compiledPreview.stages);
+    if (requiredRoles.length > 0) {
+      let availableRoles: readonly string[] | undefined;
+      try {
+        if (deps.roleRegistry !== undefined) availableRoles = typeof deps.roleRegistry === 'function' ? await deps.roleRegistry() : deps.roleRegistry;
+        else if (agentPort?.listRoles !== undefined) availableRoles = await agentPort.listRoles();
+      } catch (error) {
+        return { ok: false, reason: `ROLE_REGISTRY_UNAVAILABLE:${error instanceof Error ? error.message : String(error)}` };
+      }
+      const ownership = ownershipError();
+      if (ownership !== undefined) return { ok: false, reason: ownership };
+      if (availableRoles === undefined) return { ok: false, reason: `ROLE_REGISTRY_UNAVAILABLE:${requiredRoles.join(',')}` };
+      const available = new Set(availableRoles);
+      const missingRoles = requiredRoles.filter((role) => !available.has(role));
+      if (missingRoles.length > 0) return { ok: false, reason: `ROLE_UNAVAILABLE:${missingRoles.join(',')}` };
+    }
     const planDigest = createHash('sha256').update(JSON.stringify({
       definitionDigest: chosen.loaded.definitionDigest,
       risk: chosenRisk,
@@ -797,12 +847,16 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       if (hasUI && typeof ctx.ui?.select === 'function') {
         interactionAttempted = true;
         const answer = await withUiTimeout(() => ctx.ui!.select!(prompt, ['approve', 'reject']), g0TimeoutMs());
+        const ownership = ownershipError();
+        if (ownership !== undefined) return { ok: false, reason: ownership };
         if (answer === 'reject') return { ok: false, reason: 'G0 approval rejected' };
         if (answer !== 'approve') return { ok: false, reason: 'G0 approval cancelled or timed out' };
         approved = true;
       } else if (hasUI && typeof ctx.ui?.confirm === 'function') {
         interactionAttempted = true;
         const confirmed = await withUiTimeout(() => ctx.ui!.confirm!(prompt, 'Approve this workflow scope?'), g0TimeoutMs());
+        const ownership = ownershipError();
+        if (ownership !== undefined) return { ok: false, reason: ownership };
         if (confirmed !== true) return { ok: false, reason: 'G0 approval rejected' };
         approved = true;
       }
@@ -852,8 +906,10 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       worktree?: { path: string; baseOid: string },
       workspaceRef?: { workspaceId: string; generation: number },
     ): ActivationResult | Promise<ActivationResult> => {
+      const ownership = ownershipError();
+      if (ownership !== undefined) return { ok: false, reason: ownership };
       activeRun = engine.create({
-        sessionId,
+        sessionId: admission.sessionId,
         goal: frozenGoal,
         loaded: { id: chosen.loaded.id, definition },
         risk: chosenRisk,
@@ -893,6 +949,11 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       writeWorkspaceIntent(deps.agentDir, intent);
       if (process.env.R4_WORKSPACE_DEBUG) appendDebug(`${JSON.stringify({ opening: root, head, operationId })}\n`);
       return workspacePort.open(root, head).then(async (ws) => {
+        const ownership = ownershipError();
+        if (ownership !== undefined) {
+          try { await workspacePort.close?.({ operationId: randomUUID(), ref: ws.workspaceRef, disposition: 'retain' }); } catch { /* best effort cleanup for superseded activation */ }
+          return { ok: false as const, reason: ownership };
+        }
         intent.state = 'opened';
         intent.path = ws.path;
         intent.workspaceRef = ws.workspaceRef;
@@ -1019,7 +1080,8 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         }
       }
     }
-    updateHud(ctx);
+    if (activeRun !== undefined) emitProjection(ctx);
+    else updateHud(ctx);
     await syncToolVisibility();
     return undefined;
   });
@@ -1214,14 +1276,20 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           const name = String(call?.name ?? '');
           return !WORKFLOW_TOOLS.has(name) && !READ_ONLY_TOOLS.has(name);
         });
-        const visibleFinal = sideEffectingCalls.length === 0 && (calls.length === 0 || (expectedBody !== undefined && expectedBody.length > 0 && normalizedTextContent.includes(expectedBody)));
+        const stopReason = typeof message.stopReason === 'string' ? message.stopReason : undefined;
+        const aborted = message.aborted === true || stopReason === 'aborted' || stopReason === 'error';
+        const contentMatches = expectedBody === undefined || normalizedTextContent === expectedBody;
+        const visibleFinal = sideEffectingCalls.length === 0;
         if (visibleFinal && textContent.length > 0) {
           const messageRef = typeof message.id === 'string' && message.id.length > 0
             ? message.id
             : typeof message.entryId === 'string' && message.entryId.length > 0
               ? message.entryId
-              : (ctx?.sessionManager?.getLeafId?.() ?? `session:${sessionId}`);
-          const updated = engine.recordResponseDelivery(pending.id, { text: textContent, messageRef, delivered: true });
+              : undefined;
+          const failureReason = aborted ? 'DELIVERY_ABORTED' : !contentMatches ? 'RESPONSE_CONTENT_MISMATCH' : messageRef === undefined ? 'DELIVERY_MESSAGE_REF_MISSING' : undefined;
+          const updated = failureReason !== undefined
+            ? engine.recordResponseDelivery(pending.id, { text: textContent, messageRef: messageRef ?? '', delivered: false, reason: failureReason, ...(stopReason === undefined ? {} : { stopReason }) })
+            : engine.recordResponseDelivery(pending.id, { text: textContent, messageRef: messageRef!, delivered: true, ...(stopReason === undefined ? {} : { stopReason }) });
           if (updated !== undefined) activeRun = updated;
           if (ctx !== undefined) emitProjection(ctx);
           void syncToolVisibility();
@@ -1636,7 +1704,17 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           const requested = rest[0];
           const runId = requested ?? engine.latestRunId(sessionId, true) ?? (activeRun === undefined ? undefined : activeRun.id);
           if (runId === undefined) throw new Error('no run to recover');
+          let requestedRun: ManagedRun | undefined;
+          try { requestedRun = engine.load(runId); } catch { requestedRun = undefined; }
+          if (requestedRun !== undefined && requestedRun.sessionId !== sessionId) {
+            notify(ctx, `recover blocked run=${runId} reason=RUN_SESSION_MISMATCH`, 'error');
+            return;
+          }
           const recovered = await engine.recover(runId, { repairTail: true });
+          if (recovered.run.sessionId !== sessionId) {
+            notify(ctx, `recover blocked run=${runId} reason=RUN_SESSION_MISMATCH`, 'error');
+            return;
+          }
           const legacyRecovered = legacyRunProblem(recovered.run);
           if (legacyRecovered !== undefined) {
             activeRun = undefined;

@@ -77,15 +77,15 @@ test('[T10] fanout unresolved is partial non-complete; refuted findings are not 
       const run = engine.create({ sessionId: 's', goal: 'inv', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'complex', root: f.project, allowedPaths: ['README.md'] });
       return drive(engine, run, () => report);
     };
-    const unresolved = await runWith({ 'm0:f1': 'unresolved' }, { body: 'partial', coverage: ['m0:f1', 'm1:f1'], evidenceRefs: [] });
+    const unresolved = await runWith({ 'm0:f1': 'unresolved' }, { body: 'partial', coverage: ['m0:f1', 'm1:f1'], evidenceRefs: ['README.md'] });
     assert.equal(unresolved.status, 'blocked');
     assert.match(unresolved.blockReason ?? '', /FANOUT_UNRESOLVED/u);
 
-    const refutedButBodyOnly = await runWith({ 'm0:f1': 'refuted' }, { body: 'report mentions m1:f1 but coverage omits it', coverage: ['README.md'], evidenceRefs: [] });
+    const refutedButBodyOnly = await runWith({ 'm0:f1': 'refuted' }, { body: 'report mentions m1:f1 but coverage omits it', coverage: ['README.md'], evidenceRefs: ['README.md'] });
     assert.equal(refutedButBodyOnly.status, 'blocked');
     assert.match(refutedButBodyOnly.blockReason ?? '', /FINDING_RETENTION_MISSING:m1:f1/u);
 
-    const refutedCovered = await runWith({ 'm0:f1': 'refuted' }, { body: 'report', coverage: ['README.md', 'm1:f1'], evidenceRefs: [] });
+    const refutedCovered = await runWith({ 'm0:f1': 'refuted' }, { body: 'report', coverage: ['README.md', 'm1:f1'], evidenceRefs: ['README.md'] });
     assert.equal(refutedCovered.status, 'completed', refutedCovered.blockReason);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });

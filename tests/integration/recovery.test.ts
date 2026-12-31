@@ -189,7 +189,7 @@ test('[T12] stage advance is committed before effect receipt, so post-receipt cr
   const f = fixture();
   try {
     let calls = 0;
-    const engine = new WorkflowEngine({ agentDir: f.agentDir, agentPort: { async run() { calls += 1; return { content: { body: 'report', coverage: [], evidenceRefs: [] } }; } } });
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, agentPort: { async run() { calls += 1; return { content: { body: 'report', coverage: ['README.md'], evidenceRefs: ['README.md'] } }; } } });
     const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'standard', root: f.project, allowedPaths: [] });
     const completed = await engine.advance(run);
     assert.equal(completed.action, 'awaiting-delivery', completed.reason);

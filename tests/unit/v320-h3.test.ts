@@ -618,7 +618,8 @@ test('[v320-H3 blocked-native] blocked non-reconcile run remains visible and gua
   stored.state.status = 'blocked';
   stored.state.blockReason = 'REPAIR_LIMIT:fixture';
   delete stored.state.inflight;
-  writeFileSync(files[0]!, JSON.stringify(stored, null, 2));
+  const { Journal } = await import('../../src/workflow/journal.ts');
+  new Journal(path.dirname(files[0]!)).append({ type: 'BLOCKED', runId: stored.state.id, reason: 'REPAIR_LIMIT:fixture' }, stored.state);
 
   const second = makeTestHost({ noUI: true, deps: { agentDir: first.agentDir } });
   try {

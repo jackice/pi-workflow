@@ -121,7 +121,7 @@ test('[H4/Q11] user goal revision invalidates approvals/evidence and restarts fr
     const engine = new WorkflowEngine({ agentDir: done.agentDir });
     let run = engine.create({ sessionId: 's', goal: 'investigate', loaded: { id: 'investigation', definition: def }, risk: 'simple', root: done.project, allowedPaths: ['README.md'] });
     let step = await engine.advance(run);
-    step = await engine.submit(step.run, { content: { body: 'report', coverage: [], evidenceRefs: [] } });
+    step = await engine.submit(step.run, { content: { body: 'report', coverage: ['README.md'], evidenceRefs: ['README.md'] } });
     assert.equal(step.action, 'awaiting-delivery');
     const delivered = engine.recordResponseDelivery(step.run.id, { text: 'report', messageRef: 'test-delivery', delivered: true });
     assert.equal(delivered?.status, 'completed');

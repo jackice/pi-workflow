@@ -691,7 +691,7 @@ test('[v320-H4 P1-01/P1-02] dirty workspace baseline ignores pre-existing change
     const reportRun = reportEngine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: reportDef }, risk: 'simple', root: f.project, allowedPaths: ['README.md'] });
     let reportStep = await reportEngine.advance(reportRun);
     assert.equal(reportStep.action, 'awaiting-submit');
-    reportStep = await reportEngine.submit(reportStep.run, { content: { body: 'report body', coverage: [], evidenceRefs: [] } });
+    reportStep = await reportEngine.submit(reportStep.run, { content: { body: 'report body', coverage: ['README.md'], evidenceRefs: ['README.md'] } });
     assert.equal(reportStep.action, 'awaiting-delivery');
     const delivered = reportEngine.recordResponseDelivery(reportStep.run.id, { text: 'report body', messageRef: 'm1', delivered: true });
     assert.equal(delivered?.status, 'completed', delivered?.blockReason);
@@ -748,7 +748,7 @@ test('[v320-H4 P1-03/P1-04] report delivery requires visible response and code b
     const reportRun = reportEngine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: reportDef }, risk: 'simple', root: f.project, allowedPaths: ['README.md'] });
     let step = await reportEngine.advance(reportRun);
     assert.equal(step.action, 'awaiting-submit');
-    step = await reportEngine.submit(step.run, { content: { body: 'report body', coverage: [], evidenceRefs: [] } });
+    step = await reportEngine.submit(step.run, { content: { body: 'report body', coverage: ['README.md'], evidenceRefs: ['README.md'] } });
     assert.equal(step.action, 'awaiting-delivery');
     assert.equal(step.run.status, 'finalizing');
     assert.equal(step.run.deliveryReceipt?.deliveryStatus, 'pending');

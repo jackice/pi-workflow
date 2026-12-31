@@ -122,7 +122,7 @@ function mainContent(stage: any, _run: ManagedRun, planTasks?: unknown): unknown
       }
       return [];
     });
-    return { body: 'report body m0:f1 m1:f1', coverage: ['covered', ...ids], evidenceRefs: [] };
+    return { body: 'report body m0:f1 m1:f1', coverage: ['covered', ...ids], evidenceRefs: ['README.md'] };
   }
   if (stage.output.type === 'document') return { body: 'document body', coverage: [], evidenceRefs: [] };
   return {};

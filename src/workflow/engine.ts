@@ -10,7 +10,7 @@ import { captureGitBaseline, committedChangedPaths, validateScope, type GitBasel
 import { parseReviewReport, type ReviewReport } from './review-schema.ts';
 import { canonicalJson } from './digest.ts';
 import type { Delivery, Target } from './schema.ts';
-import { compileVariant, digestWorkflowDefinition, type ManagedDefinition, type Risk, type WorkflowStage } from './schema.ts';
+import { compileVariant, digestWorkflowDefinition, variantRequires, type ManagedDefinition, type Risk, type WorkflowStage } from './schema.ts';
 import { diffWorkspaceBaseline, normalizeProjectPath, validateFormalWritePaths } from './workspace-baseline.ts';
 import { validateDocumentDelivery, extractDocumentBody } from './document-validator.ts';
 import { buildReportDeliveryReceipt, sha256Text, verifyFileDeliveryReceipt, type DeliveryReceipt } from './delivery-receipt.ts';
@@ -219,6 +219,8 @@ export interface ManagedRun {
   inflight?: { readonly kind: 'agent' | 'review' | 'check' | 'fanout'; readonly operationId: string; readonly stageId: string; readonly taskId?: string; readonly startedAt: number };
   pendingLease?: { readonly leaseId: string; readonly requestId: string };
   finalize?: { readonly snapshotDigest: string; readonly changedPaths: readonly string[]; readonly beganAt: number };
+  approvalChallenge?: { readonly stageId: string; readonly target: string; readonly digest: string; readonly epoch: number; readonly createdAt: number };
+  cancelIntent?: { readonly reason: string; readonly requestedAt: number; readonly operationId?: string };
   createdAt: number;
   updatedAt: number;
   terminal?: { readonly snapshotDigest: string; readonly changedPaths: readonly string[]; readonly completedAt: number };
@@ -277,6 +279,7 @@ export interface AgentPort {
     readonly output: { readonly id: string; readonly type: string };
     readonly inputs: readonly unknown[];
     readonly access: 'read' | 'write';
+    readonly operationId?: string;
   }): Promise<AgentResult>;
 }
 
@@ -410,8 +413,8 @@ export class WorkflowEngine {
     const dir = this.runDir(run.id);
     mkdirSync(dir, { recursive: true, mode: 0o700 });
     const journal = new Journal(dir);
-    journal.append(event, run);
     run.updatedAt = Date.now();
+    journal.append(event, run);
     journal.checkpoint(run, { durable: false });
   }
 
@@ -442,19 +445,53 @@ export class WorkflowEngine {
     return latest?.id;
   }
 
-  private async withEffect<T>(run: ManagedRun, effect: { kind: 'agent' | 'review' | 'check' | 'fanout'; stageId: string; taskId?: string }, action: () => Promise<T>, after?: (value: T) => void): Promise<T> {
-    const operationId = randomUUID();
-    run.inflight = { ...effect, operationId, ...(effect.taskId === undefined ? {} : { taskId: effect.taskId }), startedAt: Date.now() };
+  private finishCancelAfterEffect(run: ManagedRun): void {
+    const intent = run.cancelIntent;
+    if (intent === undefined) return;
+    if (run.pendingLease !== undefined) {
+      run.status = 'blocked';
+      run.blockReason = `CANCEL_RECONCILE_REQUIRED:lease:${run.pendingLease.leaseId}`;
+      this.persist(run, { type: 'BLOCKED', runId: run.id, reason: run.blockReason });
+      return;
+    }
+    if (run.workspaceRef !== undefined && (run.workspaceClosed === undefined || run.workspaceClosed.workspaceId !== run.workspaceRef.workspaceId || run.workspaceClosed.generation !== run.workspaceRef.generation)) {
+      run.status = 'blocked';
+      run.blockReason = `CANCEL_RECONCILE_REQUIRED:workspace:${run.workspaceRef.workspaceId}`;
+      this.persist(run, { type: 'BLOCKED', runId: run.id, reason: run.blockReason });
+      return;
+    }
+    this.finalizeCancel(run, intent.reason);
+  }
+
+  private async withEffect<T>(run: ManagedRun, effect: { kind: 'agent' | 'review' | 'check' | 'fanout'; stageId: string; taskId?: string; operationId?: string }, action: () => Promise<T>, after?: (value: T) => void): Promise<T> {
+    const operationId = effect.operationId ?? randomUUID();
+    run.inflight = { kind: effect.kind, operationId, stageId: effect.stageId, ...(effect.taskId === undefined ? {} : { taskId: effect.taskId }), startedAt: Date.now() };
     this.persist(run, { type: 'EFFECT_INTENT', runId: run.id, effectKind: effect.kind, operationId, stageId: effect.stageId });
+    let settledCancel = false;
+    const settleCancelled = (outcome: 'cancelled_late' | 'cancelled_error', error?: unknown): void => {
+      delete run.inflight;
+      this.persist(run, { type: 'EFFECT_RECEIPT', runId: run.id, effectKind: effect.kind, operationId, stageId: effect.stageId, outcome, ...(error === undefined ? {} : { error: error instanceof Error ? error.message : String(error) }) });
+      this.finishCancelAfterEffect(run);
+    };
     try {
       const value = await action();
+      if (run.cancelIntent !== undefined) {
+        settledCancel = true;
+        settleCancelled('cancelled_late');
+        throw new Error('CANCELLED_BY_USER');
+      }
       if (after !== undefined) after(value);
       delete run.inflight;
       this.persist(run, { type: 'EFFECT_RECEIPT', runId: run.id, effectKind: effect.kind, operationId, stageId: effect.stageId, outcome: 'completed' });
       return value;
     } catch (error) {
-      delete run.inflight;
-      this.persist(run, { type: 'EFFECT_RECEIPT', runId: run.id, effectKind: effect.kind, operationId, stageId: effect.stageId, outcome: 'failed', error: error instanceof Error ? error.message : String(error) });
+      if (!settledCancel) {
+        if (run.cancelIntent !== undefined) settleCancelled('cancelled_error', error);
+        else {
+          delete run.inflight;
+          this.persist(run, { type: 'EFFECT_RECEIPT', runId: run.id, effectKind: effect.kind, operationId, stageId: effect.stageId, outcome: 'failed', error: error instanceof Error ? error.message : String(error) });
+        }
+      }
       throw error;
     }
   }
@@ -1034,6 +1071,7 @@ export class WorkflowEngine {
 
   private repairOrBlock(run: ManagedRun, reason: string, step: 'red' | 'green' = 'green'): EngineResult {
     if (run.status === 'cancelled') return { run, action: 'cancelled', ...(run.cancelReason === undefined ? {} : { reason: run.cancelReason }) };
+    if (run.cancelIntent !== undefined && run.status === 'blocked') return { run, action: 'blocked', ...(run.blockReason === undefined ? {} : { reason: run.blockReason }) };
     if (reason.includes('DELEGATION_BUDGET_EXHAUSTED')) return this.block(run, reason);
     run.repairs += 1;
     if (run.repairs > run.maxRepairs) {
@@ -1083,6 +1121,9 @@ export class WorkflowEngine {
       return { ...content, tasks: parsePlanTasks(content, run?.delivery !== 'document') };
     } else if (output.type === 'report' || output.type === 'document') {
       if (typeof content.body !== 'string' || content.body.trim().length === 0 || !Array.isArray(content.coverage) || !Array.isArray(content.evidenceRefs)) throw new Error(`INVALID_ARTIFACT:${output.type} shape`);
+      if (run?.workflowId === 'investigation' && output.type === 'report') {
+        if (content.coverage.length === 0 || content.evidenceRefs.length === 0) throw new Error('INVALID_ARTIFACT:report EVIDENCE_MISSING: coverage and evidenceRefs required');
+      }
     } else if (output.type === 'review') {
       parseReviewReport(content, { kind: options.reviewKind ?? 'code' });
     } else if (output.type === 'findings') {
@@ -1156,6 +1197,32 @@ export class WorkflowEngine {
     });
     if (!validation.ok) return validation;
     return { ok: true, receipt: validation.receipt, contentDigest: validation.contentDigest };
+  }
+
+  private verifyRequirements(run: ManagedRun): { readonly ok: true } | { readonly ok: false; readonly reason: string } {
+    if (run.definition === undefined) return { ok: true };
+    const required = variantRequires(run.definition, run.risk);
+    if (required.length === 0) return { ok: true };
+    const epoch = this.runEpoch(run);
+    const fresh = run.reviews.filter((entry) => entry.fresh && (entry.epoch === undefined || entry.epoch === epoch));
+    const accepted = run.delivery === 'report' && run.workflowId === 'review'
+      ? fresh
+      : fresh.filter((entry) => entry.report.verdict === 'pass' && entry.report.dimensions.spec === 'pass');
+    for (const requirement of required) {
+      if (requirement === 'independent-review') {
+        if (accepted.length === 0) return { ok: false, reason: 'REQUIREMENT_EVIDENCE_MISSING:independent-review' };
+      } else if (requirement === 'dual-pass-review') {
+        const counts = new Map<string, number>();
+        for (const review of accepted) counts.set(review.target, (counts.get(review.target) ?? 0) + 1);
+        if (![...counts.values()].some((count) => count >= 2)) return { ok: false, reason: 'REQUIREMENT_EVIDENCE_MISSING:dual-pass-review' };
+      } else {
+        const hasRed = run.checkRecords.some((record) => record.passed && record.phase === 'red' && (record.epoch === undefined || record.epoch === epoch));
+        const hasGreen = run.checkRecords.some((record) => record.passed && record.phase === 'green' && (record.epoch === undefined || record.epoch === epoch));
+        const hasIntegration = run.checkRecords.some((record) => record.passed && record.phase === 'integration' && (record.epoch === undefined || record.epoch === epoch));
+        if (!hasRed || !hasGreen || !hasIntegration) return { ok: false, reason: `REQUIREMENT_EVIDENCE_MISSING:${requirement}` };
+      }
+    }
+    return { ok: true };
   }
 
   private verifyAcceptanceEvidence(run: ManagedRun, snapshotDigest: string): { readonly ok: true; readonly records: AcceptanceEvidenceRecord[] } | { readonly ok: false; readonly reason: string } {
@@ -1606,6 +1673,11 @@ export class WorkflowEngine {
     if (artifact === undefined) return { run, action: 'blocked', reason: `APPROVAL_TARGET_MISSING:${stage.target}` };
     const digest = contentDigest(artifact.content);
     if (digest !== artifact.digest) return this.block(run, `APPROVAL_ARTIFACT_DRIFT:${stage.target}`);
+    const challenge = run.approvalChallenge;
+    if (challenge === undefined || challenge.stageId !== stageId || challenge.target !== stage.target || challenge.epoch !== this.runEpoch(run) || challenge.digest !== digest) {
+      return this.block(run, `APPROVAL_CHALLENGE_MISMATCH:${stage.target}`);
+    }
+    delete run.approvalChallenge;
     run.approvals.push({ stageId, target: stage.target, digest, approvedAt: Date.now(), epoch: this.runEpoch(run) });
     this.persist(run, { type: 'APPROVED', runId: run.id, stageId, target: stage.target, digest, epoch: this.runEpoch(run) });
     this.nextStage(run);
@@ -1753,8 +1825,9 @@ export class WorkflowEngine {
           run.taskPhase = 'red-agent';
           this.persist(run, { type: 'TASK_ENTER', runId: run.id, stageId: stage.id, taskId: task.id, round: run.cursor.round, phase: 'red-agent' });
           const redStartedAt = Date.now();
+          const operationId = randomUUID();
           try {
-            await this.withEffect(run, { kind: 'agent', stageId: stage.id, taskId: task.id }, () => this.invokeAgent({ run, stageId: stage.id, agent: stage.agent, task: `[${task.id}] write failing test and report red: ${task.brief}`, output: { id: `task-${task.id}`, type: 'report' }, inputs: [], access: 'write' }), (result) => {
+            await this.withEffect(run, { kind: 'agent', stageId: stage.id, taskId: task.id, operationId }, () => this.invokeAgent({ run, stageId: stage.id, agent: stage.agent, task: `[${task.id}] write failing test and report red: ${task.brief}`, output: { id: `task-${task.id}`, type: 'report' }, inputs: [], access: 'write', operationId }), (result) => {
               this.recordTaskReceipt(run, stage.id, stage.agent, result, redStartedAt, task.id, 'red');
               run.taskPhase = 'red-check';
               this.persist(run, { type: 'TASK_PHASE', runId: run.id, phase: 'red-check', taskIndex });
@@ -1780,8 +1853,9 @@ export class WorkflowEngine {
         run.taskPhase = 'green-agent';
         this.persist(run, { type: 'TASK_PHASE', runId: run.id, phase: 'green-agent', taskIndex });
         const greenStartedAt = Date.now();
+        const operationId = randomUUID();
         try {
-          await this.withEffect(run, { kind: 'agent', stageId: stage.id, taskId: task.id }, () => this.invokeAgent({ run, stageId: stage.id, agent: stage.agent, task: `[${task.id}] implement green: ${task.brief}`, output: { id: `task-${task.id}`, type: 'report' }, inputs: [], access: 'write' }), (result) => {
+          await this.withEffect(run, { kind: 'agent', stageId: stage.id, taskId: task.id, operationId }, () => this.invokeAgent({ run, stageId: stage.id, agent: stage.agent, task: `[${task.id}] implement green: ${task.brief}`, output: { id: `task-${task.id}`, type: 'report' }, inputs: [], access: 'write', operationId }), (result) => {
             greenAgentResult = result;
             this.recordTaskReceipt(run, stage.id, stage.agent, result, greenStartedAt, task.id, 'green');
             run.taskPhase = 'green-check';
@@ -1878,6 +1952,7 @@ export class WorkflowEngine {
   }
 
   private block(run: ManagedRun, reason: string): EngineResult {
+    if (run.status === 'cancelled') return { run, action: 'cancelled', ...(run.cancelReason === undefined ? {} : { reason: run.cancelReason }) };
     run.status = 'blocked';
     run.blockReason = reason;
     this.persist(run, { type: 'BLOCKED', runId: run.id, reason });
@@ -1899,23 +1974,29 @@ export class WorkflowEngine {
     return { run, action: 'cancelled', reason };
   }
 
+  private recordCancelIntent(run: ManagedRun, reason: string): void {
+    if (run.cancelIntent !== undefined) return;
+    run.cancelIntent = { reason, requestedAt: Date.now(), ...(run.inflight === undefined ? {} : { operationId: run.inflight.operationId }) };
+    this.persist(run, { type: 'CANCEL_REQUESTED', runId: run.id, reason, ...(run.inflight === undefined ? {} : { operationId: run.inflight.operationId }) });
+  }
+
   cancel(run: ManagedRun, reason = 'user_cancelled'): EngineResult {
     if (run.status === 'completed' || run.status === 'cancelled') return { run, action: 'cancelled', reason };
-    if (run.inflight !== undefined) return this.block(run, `CANCEL_RECONCILE_REQUIRED:inflight:${run.inflight.kind}:${run.inflight.operationId}`);
-    if (run.pendingLease !== undefined) return this.block(run, `CANCEL_RECONCILE_REQUIRED:lease:${run.pendingLease.leaseId}`);
-    if (run.workspaceRef !== undefined && run.workspaceClosed === undefined) return this.block(run, `WORKSPACE_RECONCILE_REQUIRED:cancel:${run.workspaceRef.workspaceId}`);
+    if (run.inflight !== undefined) { this.recordCancelIntent(run, reason); return this.block(run, `CANCEL_RECONCILE_REQUIRED:inflight:${run.inflight.kind}:${run.inflight.operationId}`); }
+    if (run.pendingLease !== undefined) { this.recordCancelIntent(run, reason); return this.block(run, `CANCEL_RECONCILE_REQUIRED:lease:${run.pendingLease.leaseId}`); }
+    if (run.workspaceRef !== undefined && run.workspaceClosed === undefined) { this.recordCancelIntent(run, reason); return this.block(run, `WORKSPACE_RECONCILE_REQUIRED:cancel:${run.workspaceRef.workspaceId}`); }
     return this.finalizeCancel(run, reason);
   }
 
   async cancelWithWorkspace(run: ManagedRun, reason = 'user_cancelled'): Promise<EngineResult> {
     if (run.status === 'completed' || run.status === 'cancelled') return { run, action: 'cancelled', reason };
-    if (run.inflight !== undefined) return this.block(run, `CANCEL_RECONCILE_REQUIRED:inflight:${run.inflight.kind}:${run.inflight.operationId}`);
-    if (run.pendingLease !== undefined) return this.block(run, `CANCEL_RECONCILE_REQUIRED:lease:${run.pendingLease.leaseId}`);
+    if (run.inflight !== undefined) { this.recordCancelIntent(run, reason); return this.block(run, `CANCEL_RECONCILE_REQUIRED:inflight:${run.inflight.kind}:${run.inflight.operationId}`); }
+    if (run.pendingLease !== undefined) { this.recordCancelIntent(run, reason); return this.block(run, `CANCEL_RECONCILE_REQUIRED:lease:${run.pendingLease.leaseId}`); }
     if (run.workspaceRef !== undefined && run.workspaceClosed === undefined) {
       const closed = await this.closeWorkspace(run, 'cancel');
-      if (!closed.ok) return this.block(run, closed.reason);
+      if (!closed.ok) { this.recordCancelIntent(run, reason); return this.block(run, closed.reason); }
     }
-    return this.finalizeCancel(run, reason);
+    return this.finalizeCancel(run, run.cancelIntent?.reason ?? reason);
   }
 
   private async closeWorkspace(run: ManagedRun, reason: 'finalize' | 'cancel'): Promise<{ readonly ok: true } | { readonly ok: false; readonly reason: string }> {
@@ -1937,16 +2018,17 @@ export class WorkflowEngine {
     }
   }
 
-  recordResponseDelivery(runId: string, input: { readonly text: string; readonly messageRef: string; readonly delivered: boolean; readonly reason?: string }): ManagedRun | undefined {
+  recordResponseDelivery(runId: string, input: { readonly text: string; readonly messageRef: string; readonly delivered: boolean; readonly reason?: string; readonly stopReason?: string }): ManagedRun | undefined {
     const run = this.load(runId);
     if (run === undefined || (run.deliveryReceipt?.kind !== 'response' && run.deliveryReceipt?.kind !== 'report')) return run;
     if (run.status === 'completed' || run.status === 'cancelled' || run.status === 'blocked' || run.deliveryReceipt.deliveryStatus !== 'pending') return run;
     const receipt = run.deliveryReceipt;
     const normalizeText = (value: string): string => value.replace(/\r\n/gu, '\n').trim();
-    if (!input.delivered) {
-      run.deliveryReceipt = { ...receipt, deliveryStatus: 'failed', deliveryReason: input.reason ?? 'RESPONSE_DELIVERY_FAILED', ...(input.messageRef.length === 0 ? {} : { messageRef: input.messageRef }), verifiedAt: Date.now() };
+    if (!input.delivered || input.stopReason === 'aborted' || input.stopReason === 'error' || input.messageRef.length === 0) {
+      const reason = input.reason ?? (input.stopReason === 'aborted' || input.stopReason === 'error' ? 'DELIVERY_ABORTED' : input.messageRef.length === 0 ? 'DELIVERY_MESSAGE_REF_MISSING' : 'RESPONSE_DELIVERY_FAILED');
+      run.deliveryReceipt = { ...receipt, deliveryStatus: 'failed', deliveryReason: reason, ...(input.messageRef.length === 0 ? {} : { messageRef: input.messageRef }), verifiedAt: Date.now() };
       run.status = 'blocked';
-      run.blockReason = `RESPONSE_DELIVERY_FAILED:${input.reason ?? 'send failed'}`;
+      run.blockReason = `RESPONSE_DELIVERY_FAILED:${reason}`;
       delete run.finalize;
       this.persist(run, { type: 'RESPONSE_DELIVERY_FAILED', runId: run.id, reason: run.blockReason, receipt: run.deliveryReceipt });
       return run;
@@ -1959,7 +2041,7 @@ export class WorkflowEngine {
       : undefined;
     const deliveryBody = finalCopy !== undefined ? extractDocumentBody(finalCopy.content) : reportArtifact === undefined ? undefined : extractDocumentBody(reportArtifact.content);
     const expectedBody = deliveryBody === undefined ? undefined : normalizeText(deliveryBody);
-    if (deliveredText.length === 0 || (expectedBody !== undefined && expectedBody.length > 0 && !deliveredText.includes(expectedBody))) {
+    if (deliveredText.length === 0 || (expectedBody !== undefined && expectedBody.length > 0 && deliveredText !== expectedBody)) {
       run.deliveryReceipt = { ...receipt, deliveryStatus: 'failed', deliveryReason: 'RESPONSE_CONTENT_MISMATCH', messageRef: input.messageRef, verifiedAt: Date.now() };
       run.status = 'blocked';
       run.blockReason = 'RESPONSE_DELIVERY_FAILED:RESPONSE_CONTENT_MISMATCH';
@@ -2200,8 +2282,9 @@ export class WorkflowEngine {
           const inputs = (stage.inputs ?? []).map((id) => this.findArtifact(run, id)?.content).filter((value) => value !== undefined);
           let blockReason: string | undefined;
           const agentStartedAt = Date.now();
+          const operationId = randomUUID();
           try {
-            await this.withEffect(run, { kind: 'agent', stageId: stage.id }, () => this.invokeAgent({ run, stageId: stage.id, agent: stage.agent, task: stage.task, output: stage.output, inputs, access: 'read' }), (result) => {
+            await this.withEffect(run, { kind: 'agent', stageId: stage.id, operationId }, () => this.invokeAgent({ run, stageId: stage.id, agent: stage.agent, task: stage.task, output: stage.output, inputs, access: 'read', operationId }), (result) => {
               this.recordTaskReceipt(run, stage.id, stage.agent, result, agentStartedAt);
               try {
                 this.storeArtifact(run, stage.id, stage.output, result.content);
@@ -2222,7 +2305,9 @@ export class WorkflowEngine {
         }
         if (stage.kind === 'approval') {
           run.cursor = { ...run.cursor, step: 'await-approval' };
-          this.persist(run, { type: 'AWAIT_APPROVAL', runId: run.id, stageId: stage.id, target: stage.target });
+          const targetArtifact = this.findArtifact(run, stage.target);
+          if (targetArtifact !== undefined) run.approvalChallenge = { stageId: stage.id, target: stage.target, digest: targetArtifact.digest, epoch: this.runEpoch(run), createdAt: Date.now() };
+          this.persist(run, { type: 'AWAIT_APPROVAL', runId: run.id, stageId: stage.id, target: stage.target, ...(run.approvalChallenge === undefined ? {} : { challengeDigest: run.approvalChallenge.digest }) });
           return { run, action: 'awaiting-approval', prompt: `approval required for ${stage.target}` };
         }
         if (stage.kind === 'fanout') {
@@ -2413,6 +2498,8 @@ export class WorkflowEngine {
             if (!acceptanceResult.ok) return this.repairOrBlock(run, acceptanceResult.reason);
             run.acceptanceEvidence = acceptanceResult.records;
             this.persist(run, { type: 'ACCEPTANCE_VERIFIED', runId: run.id, acceptanceIds: acceptanceResult.records.map((entry) => entry.acceptanceId), snapshotDigest: after.digest });
+            const requirementResult = this.verifyRequirements(run);
+            if (!requirementResult.ok) return this.repairOrBlock(run, requirementResult.reason);
             const reviewStages = run.stages.filter((entry): entry is Extract<WorkflowStage, { kind: 'review' }> => entry.kind === 'review');
             const snapshotReviews = reviewStages.filter((entry) => entry.target === 'changeset' || entry.target === 'review-input');
             const finalReview = snapshotReviews[snapshotReviews.length - 1]

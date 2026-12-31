@@ -274,6 +274,21 @@ function validateBranch(definition: ManagedDefinition, risk: Risk, variant: Vari
       if (reviews.length < 2 || !reviews.every((stage) => stage.target === reviews[0]!.target)) fail(`${where}: complex report with dual-pass-review requires two blind reviews on the same target`);
     }
   }
+  // 声明式 requires 必须对任意自定义 Workflow 生效，而不是只对内置发布契约生效。
+  const reviewStages = effectiveStages.filter((stage): stage is ReviewStage => stage.kind === 'review' && stage.agent !== 'main');
+  for (const requirement of variant.requires) {
+    if (requirement === 'independent-review') {
+      if (reviewStages.length === 0) fail(`${where}: requirement independent-review requires a review stage`);
+    } else if (requirement === 'dual-pass-review') {
+      const counts = new Map<string, number>();
+      for (const stage of reviewStages) counts.set(stage.target, (counts.get(stage.target) ?? 0) + 1);
+      if (![...counts.values()].some((count) => count >= 2)) fail(`${where}: requirement dual-pass-review requires two reviews on the same target`);
+    } else if (requirement === 'regression' || requirement === 'equivalence' || requirement === 'benchmark') {
+      const hasLoop = effectiveStages.some((stage) => stage.kind === 'task-loop');
+      const hasVerify = effectiveStages.some((stage) => stage.kind === 'verify' && stage.scope === 'integration');
+      if (!hasLoop || !hasVerify) fail(`${where}: requirement ${requirement} requires task-loop and integration verify`);
+    }
+  }
 }
 
 const PUBLISHED_SHAPES: Readonly<Record<string, { readonly delivery: Delivery; readonly access: Access }>> = {
@@ -402,19 +417,25 @@ export function variantRequires(definition: ManagedDefinition, risk: Risk): read
   return definition.variants[risk]?.requires ?? [];
 }
 
-export function rolesUsedByDefinition(definition: ManagedDefinition): string[] {
+export function rolesUsedByStages(stages: readonly WorkflowStage[]): string[] {
   const roles = new Set<string>();
   const add = (role: string | undefined): void => { if (role !== undefined && role !== 'main') roles.add(role); };
+  for (const stage of stages) {
+    if (stage.kind === 'agent' || stage.kind === 'review' || stage.kind === 'task-loop') add(stage.agent);
+    if (stage.kind === 'task-loop') add(stage.reviewer);
+    if (stage.kind === 'fanout') {
+      for (const agent of stage.agents) add(agent);
+      add(stage.verifier);
+    }
+  }
+  return [...roles].sort();
+}
+
+export function rolesUsedByDefinition(definition: ManagedDefinition): string[] {
+  const roles = new Set<string>();
   for (const variant of Object.values(definition.variants)) {
     if (variant === undefined) continue;
-    for (const stage of variant.stages) {
-      if (stage.kind === 'agent' || stage.kind === 'review' || stage.kind === 'task-loop') add(stage.agent);
-      if (stage.kind === 'task-loop') add(stage.reviewer);
-      if (stage.kind === 'fanout') {
-        for (const agent of stage.agents) add(agent);
-        add(stage.verifier);
-      }
-    }
+    for (const role of rolesUsedByStages(variant.stages)) roles.add(role);
   }
   return [...roles].sort();
 }

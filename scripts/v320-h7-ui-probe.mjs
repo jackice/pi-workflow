@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '..');
-const outDir = path.join(repo, 'docs', 'v320', 'h7-evidence');
+const outDir = process.env.V320_UI_OUT_DIR ? path.resolve(process.env.V320_UI_OUT_DIR) : path.join(repo, 'docs', 'v320', 'h7-evidence');
 const piBin = process.env.V320_PI_BIN ?? '/Users/jackice/.bun/bin/pi';
 const piAi = process.env.V320_PI_AI ?? '/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-ai/dist/index.js';
 const workflowBundle = path.join(repo, 'bundle', 'index.js');
