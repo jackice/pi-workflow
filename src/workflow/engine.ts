@@ -198,6 +198,7 @@ export interface ManagedRun {
   strategy: 'readonly' | 'inline' | 'serial-sdd';
   readonly delivery: Delivery;
   roleDigests?: Readonly<Record<string, string>>;
+  observedEvidence?: readonly string[];
   target: Target;
   goal: string;
   goalRevision?: number;
@@ -646,6 +647,17 @@ export class WorkflowEngine {
     }
   }
 
+  recordObservedEvidence(run: ManagedRun, refs: readonly string[]): void {
+    if (refs.length === 0) return;
+    const normalized = refs.map((ref) => ref.trim()).filter((ref) => ref.length > 0);
+    if (normalized.length === 0) return;
+    const existing = new Set(run.observedEvidence ?? []);
+    const added = normalized.filter((ref) => !existing.has(ref));
+    if (added.length === 0) return;
+    run.observedEvidence = [...(run.observedEvidence ?? []), ...added];
+    this.persist(run, { type: 'EVIDENCE_OBSERVED', runId: run.id, refs: added });
+  }
+
   private async withEffect<T>(run: ManagedRun, effect: { kind: 'agent' | 'review' | 'check' | 'fanout'; stageId: string; taskId?: string; operationId?: string; childOperations?: readonly EffectChildOperation[] }, action: (gate: () => Promise<boolean>) => Promise<T>, after?: (value: T) => void): Promise<T> {
     const operationId = effect.operationId ?? randomUUID();
     run.inflight = { kind: effect.kind, operationId, stageId: effect.stageId, ...(effect.taskId === undefined ? {} : { taskId: effect.taskId }), ...(effect.childOperations === undefined || effect.childOperations.length === 0 ? {} : { childOperations: effect.childOperations }), startedAt: Date.now() };
@@ -747,7 +759,7 @@ export class WorkflowEngine {
     });
     let base = captureGitBaseline(input.root, {
       includeEntries: true,
-      entryPaths: input.loaded.definition.delivery === 'document' && target === 'response'
+      entryPaths: input.loaded.definition.access === 'read-only' || (input.loaded.definition.delivery === 'document' && target === 'response')
         ? ['**']
         : [...input.allowedPaths, ...requestedPaths],
       excludePaths: reportPaths,
@@ -865,7 +877,7 @@ export class WorkflowEngine {
   private captureRunBaseline(run: ManagedRun): GitBaseline {
     return captureGitBaseline(run.root, {
       includeEntries: true,
-      entryPaths: run.delivery === 'document' && run.target === 'response'
+      entryPaths: run.strategy === 'readonly' || (run.delivery === 'document' && run.target === 'response')
         ? ['**']
         : [...run.allowedPaths, ...(run.requestedPaths ?? [])],
       excludePaths: this.reportPaths(run),
@@ -1411,6 +1423,8 @@ export class WorkflowEngine {
             const host = parsed.hostname.toLowerCase().replace(/\.$/u, '');
             const reserved = host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.invalid') || host.endsWith('.example') || host.endsWith('.test') || host === 'example.com' || host === 'example.org' || host === 'example.net';
             if (reserved || !host.includes('.')) throw new Error(`INVALID_ARTIFACT:report EVIDENCE_REF_UNVERIFIED:${ref}`);
+            const observed = new Set((run.observedEvidence ?? []).map((entry) => { try { return new URL(entry).href; } catch { return entry; } }));
+            if (!observed.has(parsed.href)) throw new Error(`INVALID_ARTIFACT:report EVIDENCE_REF_UNOBSERVED:${ref}`);
             continue;
           }
           const normalized = normalizeProjectPath(run.root, ref);

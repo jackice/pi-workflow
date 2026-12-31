@@ -842,3 +842,34 @@ test('[v321-r6 P1-10] G0 freezes role digest and executions must match it', asyn
   const state = JSON.parse(readFileSync(path.join(host.agentDir, 'workflows', 'v3', 'runs', runs[0]!, 'state.json'), 'utf8')).state as Record<string, any>;
   assert.equal(state.g0Receipt?.roleDigests?.investigator, 'a'.repeat(64));
 });
+
+test('[v321-r7 P1-07] ignored project files written during read-only investigation are detected as scope violations', async () => {
+  const f = projectFixture();
+  try {
+    writeFileSync(path.join(f.project, '.gitignore'), 'ignored.txt\n');
+    const engine = new WorkflowEngine({ agentDir: f.agentDir });
+    const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: ['README.md'] });
+    let step = await engine.advance(run);
+    writeFileSync(path.join(f.project, 'ignored.txt'), 'scratch\n');
+    step = await engine.submit(step.run, { content: reportContent });
+    assert.equal(step.action, 'blocked');
+    assert.match(step.run.blockReason ?? '', /SCOPE_VIOLATION:ignored\.txt/u);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[v321-r8 P1-01] URL evidence must come from an observed tool result', async () => {
+  const f = projectFixture();
+  try {
+    const engine = new WorkflowEngine({ agentDir: f.agentDir });
+    const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
+    let step = await engine.advance(run);
+    const rejected = await engine.submit(step.run, { content: { body: 'All claims verified.', coverage: ['x'], evidenceRefs: ['https://docs.example.org/not-visited'] } });
+    assert.equal(rejected.action, 'blocked');
+    assert.match(rejected.run.blockReason ?? '', /EVIDENCE_REF_UNOBSERVED/u);
+    const run2 = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
+    let step2 = await engine.advance(run2);
+    engine.recordObservedEvidence(step2.run, ['https://docs.example.org/visited']);
+    const accepted = await engine.submit(step2.run, { content: { body: 'All claims verified.', coverage: ['x'], evidenceRefs: ['https://docs.example.org/visited'] } });
+    assert.equal(accepted.action, 'awaiting-delivery', accepted.run.blockReason);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});

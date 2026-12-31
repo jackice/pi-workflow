@@ -518,6 +518,29 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     readonly sessionId: string;
     readonly createdAt: number;
   } | undefined;
+  const recordUrlsFromToolResult = (event: any): void => {
+    if (activeRun === undefined) return;
+    const urls = new Set<string>();
+    const collect = (value: unknown): void => {
+      if (typeof value === 'string') {
+        for (const match of value.matchAll(/https?:\/\/[^\s"'<>]+/giu)) urls.add(match[0].replace(/[),.;]+$/u, ''));
+      } else if (Array.isArray(value)) {
+        for (const entry of value) collect(entry);
+      } else if (value !== null && typeof value === 'object') {
+        for (const entry of Object.values(value as Record<string, unknown>)) collect(entry);
+      }
+    };
+    if (event?.input !== undefined) collect(event.input);
+    if (event?.content !== undefined) collect(event.content);
+    if (urls.size > 0) {
+      const valid: string[] = [];
+      for (const candidate of urls) {
+        try { valid.push(new URL(candidate).href); } catch { /* ignore malformed URL */ }
+      }
+      if (valid.length > 0) engine.recordObservedEvidence(activeRun, valid);
+    }
+  };
+
   const assistantTextOf = (message: any): string => {
     if (message === null || typeof message !== 'object') return '';
     const content = Array.isArray(message.content) ? message.content : [];
@@ -1639,6 +1662,11 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     }
     return undefined;
   });
+  pi.on('tool_result', (event: any, ctx?: V3HostContext) => {
+    if (ctx !== undefined) activeCtx = ctx;
+    if (event?.isError !== true) recordUrlsFromToolResult(event);
+    return undefined;
+  });
   pi.on('user_bash', (event: any, ctx?: V3HostContext) => {
     if (ctx !== undefined) activeCtx = ctx;
     if (managedObligation !== undefined && !activeRunIsOpen()) managedObligation.sideEffect = true;
@@ -2231,6 +2259,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         const data = payload.data ?? {};
         const content = String(data.content ?? '');
         const resolvedUrl = typeof data.url === 'string' ? data.url : url;
+        if (activeRun !== undefined) { try { engine.recordObservedEvidence(activeRun, [new URL(resolvedUrl).href]); } catch { /* ignore */ } }
         return text(JSON.stringify({
           url: resolvedUrl,
           title: typeof data.title === 'string' ? data.title : null,
