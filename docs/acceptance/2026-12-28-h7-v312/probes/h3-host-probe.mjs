@@ -169,7 +169,7 @@ variants:
   const mismatch = await host.before();
   result.checks.pinnedMismatch = {
     blocked: /Workflow pinned mismatch/u.test(String(mismatch?.systemPrompt ?? '')),
-    writeBlocked: host.toolCall('write')?.block === true,
+    nativeWriteAllowed: host.toolCall('write') === undefined,
   };
 
   await host.command('off');

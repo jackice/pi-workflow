@@ -302,7 +302,7 @@ function scenarioDefinitions() {
     managed('feature-complex', 'feature', { kind: 'complex', risk: 'complex', goal: 'Fix add and add multiply in calc.js' }),
     managed('bug-fix', 'bug-fix', { kind: 'simple', goal: 'Fix the bug in calc.js so add(a,b) returns a+b. The regression test test/calc.mjs already exists; do not modify it.' }),
     managed('writing', 'writing', { risk: 'simple', kind: 'writing', goal: 'Write a concise README section titled Installation explaining that the package is installed from a frozen local tarball and verified with npm run test:packed.' }),
-    managed('investigation', 'investigation', { risk: 'simple', kind: 'investigation', goal: 'Investigate README.md and calc.js and report the current behavior with evidence; cite only README.md and calc.js as evidence refs. When delivering the final report, your assistant message must contain exactly the submitted report body and nothing else.' }),
+    managed('investigation', 'investigation', { risk: 'standard', kind: 'investigation', goal: 'Investigate README.md and calc.js and report the current behavior with evidence; cite only README.md and calc.js as evidence refs. When delivering the final report, your assistant message must contain exactly the submitted report body and nothing else.' }),
     managed('review', 'review', { risk: 'simple', kind: 'review', goal: 'Independently review the fixture repository for correctness and report your findings. When delivering the final report, your assistant message must contain exactly the submitted report body and nothing else.' }),
   ];
 }
@@ -369,6 +369,10 @@ async function runScenario(scenario) {
         budgetCheck();
         continue;
       }
+      if (scenario.kind === 'investigation' && finalRun.status === 'running' && stage?.kind === 'agent' && stage.agent !== 'main') {
+        await sleep(500);
+        continue;
+      }
       const prompt = scenarioPrompt(scenario, { stageId: finalRun.cursor.stageId, step: finalRun.cursor.step, stageKind: stage?.kind, risk: finalRun.risk }, finalRun);
       await rpc.prompt(prompt, promptTimeout, true, runsDir, budgetCheck);
     }
@@ -417,7 +421,7 @@ async function runScenario(scenario) {
           worktreeUsed: finalRun?.worktree !== undefined,
         } : {}),
         ...(scenario.kind === 'writing' ? { writerChildRun: finalRun?.strategy !== 'serial-sdd' ? true : childRuns.some((run) => run.agentId === 'writer') } : {}),
-        ...(scenario.kind === 'investigation' ? { investigatorChildRun: finalRun?.risk === 'simple' ? true : childRuns.some((run) => run.agentId === 'investigator') } : {}),
+        ...(scenario.kind === 'investigation' ? { investigatorChildRun: childRuns.some((run) => run.agentId === 'investigator') } : {}),
         ...(scenario.kind === 'review' ? { reviewerChildRun: childRuns.some((run) => run.agentId === 'reviewer') && (finalRun?.reviews ?? []).length >= 1 } : {}),
       };
     const passed = Object.values(checksResult).every(Boolean);
@@ -505,9 +509,9 @@ function scenarioPrompt(scenario, state, finalRun) {
     return `Call workflow tool action=submit with content {"body":"Reconciled review report; all findings retained with evidence.","coverage":${JSON.stringify(coverage)},"evidenceRefs":[]}. Coverage must contain every review input id and every finding id.`;
   }
   if (scenario.kind === 'investigation') {
-    if (finalRun?.deliveryReceipt?.deliveryStatus === 'pending' || finalRun?.status === 'finalizing') {
-      const body = (finalRun.artifacts ?? []).map((artifact) => artifact.content).find((content) => typeof content === 'object' && content !== null && typeof content.body === 'string')?.body;
-      if (typeof body === 'string') return `Reply with exactly the following text and nothing else:\n${body}`;
+    const body = (finalRun?.artifacts ?? []).map((artifact) => artifact.content).find((content) => typeof content === 'object' && content !== null && typeof content.body === 'string')?.body;
+    if (typeof body === 'string' && (finalRun?.status === 'finalizing' || finalRun?.status === 'running' || finalRun?.cursor?.stageId === 'done' || finalRun?.deliveryReceipt !== undefined)) {
+      return `Reply with exactly the following text and nothing else:\n${body}`;
     }
     return base;
   }

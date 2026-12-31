@@ -35,6 +35,13 @@ function hasSkippedMarker(value) {
 }
 
 const FAILED_MARKERS = new Set(['FAIL', 'FAILED', 'ERROR', 'BLOCKED', 'NOT_RUN', 'CANCELLED']);
+function containsFalse(value, depth = 0) {
+  if (depth > 8) return false;
+  if (value === false) return true;
+  if (Array.isArray(value)) return value.some((entry) => containsFalse(entry, depth + 1));
+  if (value !== null && typeof value === 'object') return Object.values(value).some((entry) => containsFalse(entry, depth + 1));
+  return false;
+}
 
 function hasFailedResult(value, depth = 0) {
   if (depth > 6) return false;
@@ -47,6 +54,7 @@ function hasFailedResult(value, depth = 0) {
   }
   if (value === null || typeof value !== 'object') return false;
   if (value.ok === false || value.passed === false || value.allPassed === false) return true;
+  if (typeof value.verdict === 'string' && value.verdict.trim().toUpperCase() === 'FAIL') return true;
   if (value.expectedOk === false && value.passed === true) return false;
   const result = typeof value.result === 'string' ? value.result.trim().toUpperCase() : '';
   if (FAILED_MARKERS.has(result)) return true;
@@ -56,10 +64,10 @@ function hasFailedResult(value, depth = 0) {
   for (const key of ['checks', 'cases', 'results']) {
     const container = value[key];
     if (Array.isArray(container)) {
-      if (container.some((entry) => entry === false || (typeof entry === 'string' && FAILED_MARKERS.has(entry.trim().toUpperCase())) || hasFailedResult(entry, depth + 1))) return true;
+      if (container.some((entry) => entry === false || (typeof entry === 'string' && FAILED_MARKERS.has(entry.trim().toUpperCase())) || hasFailedResult(entry, depth + 1) || containsFalse(entry))) return true;
     } else if (container !== null && typeof container === 'object') {
       if (hasFailedResult(container, depth + 1)) return true;
-      if (Object.values(container).some((entry) => entry === false || (typeof entry === 'string' && FAILED_MARKERS.has(entry.trim().toUpperCase())))) return true;
+      if (Object.values(container).some((entry) => entry === false || (typeof entry === 'string' && FAILED_MARKERS.has(entry.trim().toUpperCase())) || containsFalse(entry))) return true;
     }
   }
   return false;
