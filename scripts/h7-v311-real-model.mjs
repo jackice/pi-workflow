@@ -301,8 +301,8 @@ function scenarioDefinitions() {
     managed('feature-simple', 'feature', { kind: 'simple', goal: 'Fix add in calc.js. The failing test test/calc.mjs already exists; do not modify test/calc.mjs.' }),
     managed('feature-complex', 'feature', { kind: 'complex', risk: 'complex', goal: 'Fix add and add multiply in calc.js' }),
     managed('bug-fix', 'bug-fix', { kind: 'simple', goal: 'Fix the bug in calc.js so add(a,b) returns a+b. The regression test test/calc.mjs already exists; do not modify it.' }),
-    managed('writing', 'writing', { risk: 'standard', kind: 'writing', goal: 'Write a concise README section titled Installation explaining that the package is installed from a frozen local tarball and verified with npm run test:packed.' }),
-    managed('investigation', 'investigation', { risk: 'standard', kind: 'investigation', goal: 'Investigate README.md and calc.js and report the current behavior with evidence.' }),
+    managed('writing', 'writing', { risk: 'simple', kind: 'writing', goal: 'Write a concise README section titled Installation explaining that the package is installed from a frozen local tarball and verified with npm run test:packed.' }),
+    managed('investigation', 'investigation', { risk: 'standard', kind: 'investigation', goal: 'Investigate README.md and calc.js and report the current behavior with evidence; cite only README.md and calc.js as evidence refs.' }),
     managed('review', 'review', { risk: 'complex', kind: 'review', goal: 'Independently review the fixture repository for correctness and report your findings.' }),
   ];
 }
