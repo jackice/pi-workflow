@@ -346,7 +346,8 @@ async function runScenario(scenario) {
       if (scenario.risk !== undefined && scenario.risk !== 'simple') await rpc.prompt(`/workflow risk ${scenario.risk}`, 60000, false);
       if (scenario.target !== undefined && scenario.target !== 'response') await rpc.prompt(`/workflow target ${scenario.target}`, 60000, false);
     }
-    const initial = scenario.direct ? scenario.prompt : scenarioPrompt(scenario, { stageId: 'discover', step: 'enter', risk: scenario.risk });
+    const initialStage = scenario.workflow === 'investigation' ? 'analysis' : 'discover';
+    const initial = scenario.direct ? scenario.prompt : scenarioPrompt(scenario, { stageId: initialStage, step: 'enter', risk: scenario.risk });
     const runsDir = path.join(agentDir, 'workflows', 'v3', 'runs');
     await rpc.prompt(initial, promptTimeout, true, runsDir, budgetCheck);
     let finalRun;
