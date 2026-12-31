@@ -221,8 +221,7 @@ export class Journal {
   }
 
   checkpoint(state: unknown, options: { durable?: boolean } = {}): CheckpointRecord {
-    const records = this.replay();
-    const last = records.at(-1);
+    const last = this.last ?? (() => { const records = this.replay(); const tail = records.at(-1); return tail === undefined ? undefined : { seq: tail.seq, hash: tail.hash }; })();
     if (last === undefined) throw new JournalError('JOURNAL_CORRUPT', 'cannot checkpoint an empty journal');
     const stateHash = createHash('sha256').update(canonicalJson(state)).digest('hex');
     const record: CheckpointRecord = { v: 1, lastSeq: last.seq, lastHash: last.hash, state, stateHash };

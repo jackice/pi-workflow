@@ -159,7 +159,7 @@ test('[T12] cancel is durable and pending Gate lease recovers through recoverRel
     assert.equal(engine.load(run.id)?.status, 'cancelled');
     assert.equal((await engine.advance(engine.load(run.id)!)).action, 'cancelled');
     assert.equal((await engine.submit(engine.load(run.id)!, { content: { body: 'x', coverage: [], evidenceRefs: [] } })).action, 'cancelled');
-    assert.equal((await engine.approve(engine.load(run.id)!, 'approve-x')).action, 'cancelled');
+    assert.equal((await engine.approve(engine.load(run.id)!, 'approve-x', engine.load(run.id)!.approvalChallenge?.challengeId)).action, 'cancelled');
     assert.equal((await engine.reject(engine.load(run.id)!, 'approve-x')).action, 'cancelled');
     assert.equal(existsSync(path.join(f.agentDir, 'workflows', 'v3', 'runs', run.id, 'finalize.lock')), false);
   } finally { rmSync(f.root, { recursive: true, force: true }); }

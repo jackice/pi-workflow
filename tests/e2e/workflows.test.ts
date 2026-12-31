@@ -87,7 +87,7 @@ async function drive(engine: WorkflowEngine, run: ManagedRun, contentFor: (stage
       continue;
     }
     if (result.action === 'awaiting-approval') {
-      result = await engine.approve(result.run, stage.id);
+      result = await engine.approve(result.run, stage.id, result.run.approvalChallenge?.challengeId);
       continue;
     }
     if (result.action === 'awaiting-submit') {
@@ -266,9 +266,9 @@ test('[R4] approval blocks progress until explicit approve and reset plan/scope 
     let result = await engine.advance(run);
     result = await engine.submit(result.run, { content: { goal: 'approval', acceptance: ['a'], scopeProposal: [] } });
     assert.equal(result.action, 'awaiting-approval');
-    const wrong = await engine.approve(result.run, 'plan-approve');
+    const wrong = await engine.approve(result.run, 'plan-approve', result.run.approvalChallenge?.challengeId);
     assert.equal(wrong.action, 'blocked');
-    const approved = await engine.approve(result.run, 'spec-approve');
+    const approved = await engine.approve(result.run, 'spec-approve', result.run.approvalChallenge?.challengeId);
     assert.equal(approved.action, 'awaiting-approval');
     assert.equal(approved.run.approvals.length, 1);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
@@ -517,12 +517,12 @@ test('[R4] approval target and plan task negatives are durable', async () => {
     let result = await engine.advance(run);
     result = await engine.submit(result.run, { content: { goal: 'neg', acceptance: ['a'], scopeProposal: [] } });
     assert.equal(result.action, 'awaiting-approval');
-    const wrong = await engine.approve(result.run, 'plan-approve');
+    const wrong = await engine.approve(result.run, 'plan-approve', result.run.approvalChallenge?.challengeId);
     assert.equal(wrong.action, 'blocked');
-    const approved = await engine.approve(result.run, 'spec-approve');
+    const approved = await engine.approve(result.run, 'spec-approve', result.run.approvalChallenge?.challengeId);
     assert.equal(approved.run.approvals.length, 1);
     // Plan agent returns tasks: [] -> storeArtifact parsePlanTasks rejects and durably blocks.
-    const next = await engine.approve(approved.run, 'plan-approve');
+    const next = await engine.approve(approved.run, 'plan-approve', approved.run.approvalChallenge?.challengeId);
     assert.notEqual(next.action, 'completed');
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
@@ -563,7 +563,7 @@ test('[R4] review FAIL report delivers truthfully, document not_applicable accep
     let depRes = await depEngine.advance(depRun);
     depRes = await depEngine.submit(depRes.run, { content: { goal: 'dep', acceptance: ['a'], scopeProposal: [] } });
     assert.equal(depRes.action, 'awaiting-approval');
-    depRes = await depEngine.approve(depRes.run, 'spec-approve');
+    depRes = await depEngine.approve(depRes.run, 'spec-approve', depRes.run.approvalChallenge?.challengeId);
     assert.equal(depRes.action, 'blocked', JSON.stringify(depRes));
     assert.match(depRes.run.blockReason ?? '', /TASK_DEPENDENCY_INVALID/u);
   } finally { rmSync(f.root, { recursive: true, force: true }); }

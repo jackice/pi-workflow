@@ -282,7 +282,7 @@ test('[H6-1/A16] reuse across goal revision does not skip required approval gate
     result = await engine.submit(result.run, { content: { body: 'outline', coverage: [], evidenceRefs: [] } });
     assert.equal(result.action, 'awaiting-approval');
     assert.equal(result.run.cursor.stageId, 'outline-approval');
-    result = await engine.approve(result.run, 'outline-approval');
+    result = await engine.approve(result.run, 'outline-approval', result.run.approvalChallenge?.challengeId);
     result = await engine.submit(result.run, { content: { body: 'draft body', coverage: [], evidenceRefs: [] } });
     assert.equal(result.action, 'awaiting-submit', result.run.blockReason);
     assert.ok(result.run.artifacts.some((artifact) => artifact.id === 'draft'));
@@ -293,7 +293,7 @@ test('[H6-1/A16] reuse across goal revision does not skip required approval gate
     assert.equal(back.action, 'awaiting-approval', back.run.blockReason);
     assert.equal(back.run.cursor.stageId, 'outline-approval');
     assert.equal(back.run.approvals.length, 0);
-    const approved = await engine.approve(back.run, 'outline-approval');
+    const approved = await engine.approve(back.run, 'outline-approval', back.run.approvalChallenge?.challengeId);
     assert.equal(approved.action, 'awaiting-submit', approved.run.blockReason);
     assert.equal(approved.run.cursor.stageId, 'polish');
     assert.equal(approved.run.approvals.length, 1);

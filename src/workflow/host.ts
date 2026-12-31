@@ -239,11 +239,16 @@ function createRuntimeAgentPort(pi: V3HostPi): AgentPort | undefined {
       const agents = await client.listAgents();
       return agents.map((agent) => agent.agentId);
     },
+    async listBindings(): Promise<readonly { readonly agentId: string; readonly agentDigest: string; readonly resourceManifestDigest?: string }[]> {
+      const agents = await client.listAgents();
+      return agents.map((agent) => ({ agentId: agent.agentId, agentDigest: agent.agentDigest, ...(agent.resourceManifestDigest === undefined ? {} : { resourceManifestDigest: agent.resourceManifestDigest }) }));
+    },
     async run(input): Promise<AgentResult> {
       const agents = await client.listAgents(input.agent);
       const binding = agents[0];
       if (binding === undefined) throw new RuntimeContractError('NOT_FOUND', `agent role not available: ${input.agent}`);
       if (binding.agentId !== input.agent) throw new RuntimeContractError('CONFLICT', 'AGENT_BINDING_ROLE_MISMATCH: listAgents returned another role');
+      if (input.expectedAgentDigest !== undefined && binding.agentDigest !== input.expectedAgentDigest) throw new RuntimeContractError('ROLE_DIGEST_DRIFT', `agent digest drifted for ${input.agent}`);
       if (input.agent === 'main') throw new RuntimeContractError('INVALID_REQUEST', 'main must not be delegated');
       const operationId = input.operationId ?? randomUUID();
       const redGreenCheckIds = Object.entries(input.run.checks).filter(([, check]) => check.phase === 'red-green').map(([id]) => id);
@@ -274,7 +279,7 @@ function createRuntimeAgentPort(pi: V3HostPi): AgentPort | undefined {
         goal: `${input.run.workflowId} ${input.stageId}`,
         mode: 'foreground',
         ...(input.run.workspaceRef === undefined ? {} : { workspace: input.run.workspaceRef }),
-        tasks: [{ agent: input.agent, task: prompt, access: input.access, expectedAgentDigest: binding.agentDigest }],
+        tasks: [{ agent: input.agent, task: prompt, access: input.access, expectedAgentDigest: input.expectedAgentDigest ?? binding.agentDigest }],
       });
       const member = receipt.members[0];
       if (member === undefined) throw new RuntimeContractError('INVALID_RESPONSE', 'agent delegation receipt missing member');
@@ -315,6 +320,7 @@ function createRuntimeReviewer(pi: V3HostPi): ReviewerPort | undefined {
       const reviewer = agents[0];
       if (reviewer === undefined) throw new RuntimeContractError('NOT_FOUND', `reviewer role not available: ${reviewerId}`);
       if (reviewer.agentId !== reviewerId) throw new RuntimeContractError('CONFLICT', 'REVIEWER_BINDING_ROLE_MISMATCH: listAgents returned another role');
+      if (input.expectedAgentDigest !== undefined && reviewer.agentDigest !== input.expectedAgentDigest) throw new RuntimeContractError('ROLE_DIGEST_DRIFT', `reviewer digest drifted for ${reviewerId}`);
       const operationId = input.operationId ?? randomUUID();
       const targetArtifact = input.run.artifacts.find((entry) => entry.id === input.target);
       const targetBytes = targetArtifact === undefined ? '' : ` targetArtifact=${JSON.stringify({ id: targetArtifact.id, type: targetArtifact.type, digest: targetArtifact.digest, content: targetArtifact.content })}`;
@@ -349,7 +355,7 @@ function createRuntimeReviewer(pi: V3HostPi): ReviewerPort | undefined {
         goal: `independent review ${input.stageId}`,
         mode: 'foreground',
         ...(input.run.workspaceRef === undefined ? {} : { workspace: input.run.workspaceRef }),
-        tasks: [{ agent: reviewerId, task: prompt, access: 'read', expectedAgentDigest: reviewer.agentDigest }],
+        tasks: [{ agent: reviewerId, task: prompt, access: 'read', expectedAgentDigest: input.expectedAgentDigest ?? reviewer.agentDigest }],
       });
       const member = receipt.members[0];
       if (member === undefined) throw new RuntimeContractError('INVALID_RESPONSE', 'review delegation receipt missing member');
@@ -982,12 +988,28 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       const missingRoles = requiredRoles.filter((role) => !available.has(role));
       if (missingRoles.length > 0) return { ok: false, reason: `ROLE_UNAVAILABLE:${missingRoles.join(',')}` };
     }
+    let roleDigests: Record<string, string> | undefined;
+    if (requiredRoles.length > 0 && agentPort?.listBindings !== undefined) {
+      let bindings: readonly { readonly agentId: string; readonly agentDigest: string }[];
+      try { bindings = await agentPort.listBindings(); } catch (error) { return { ok: false, reason: `ROLE_BINDING_UNAVAILABLE:${error instanceof Error ? error.message : String(error)}` }; }
+      const ownership = ownershipError();
+      if (ownership !== undefined) return { ok: false, reason: ownership };
+      const byRole = new Map(bindings.map((entry) => [entry.agentId, entry.agentDigest]));
+      const frozen: Record<string, string> = {};
+      for (const role of requiredRoles) {
+        const digest = byRole.get(role);
+        if (digest === undefined || !/^[0-9a-f]{64}$/u.test(digest)) return { ok: false, reason: `ROLE_BINDING_MISSING:${role}` };
+        frozen[role] = digest;
+      }
+      roleDigests = frozen;
+    }
     const planDigest = createHash('sha256').update(JSON.stringify({
       definitionDigest: chosen.loaded.definitionDigest,
       risk: chosenRisk,
       target: resolvedTarget,
       effectiveStrategy: compiledPreview.effectiveStrategy,
       stages: compiledPreview.stages.map((stage) => ({ id: stage.id, kind: stage.kind })),
+      ...(roleDigests === undefined ? {} : { roleDigests }),
     })).digest('hex');
     const scopes = deps.preauthorizedScopes ?? sessionSettings.preauthorizedScopes;
     const rootScopes = scopes.filter((scope) => canonical(scope.root) === root);
@@ -1054,6 +1076,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       source: g0Source,
       approvedAt: new Date().toISOString(),
       planDigest,
+      ...(roleDigests === undefined ? {} : { roleDigests }),
     };
     const intent = definition.delivery === 'code'
       ? 'code-change'
@@ -1091,6 +1114,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         requestedPaths: normalizedRequestedPaths,
         goalSnapshot,
         g0Receipt,
+        ...(roleDigests === undefined ? {} : { roleDigests }),
         ...(worktree === undefined ? {} : { worktree }),
         ...(workspaceRef === undefined ? {} : { workspaceRef }),
       });
@@ -2049,7 +2073,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           const approveGuard = currentSessionSnapshot();
           const approveRunId = activeRun.id;
           const stageId = rest[0] ?? activeRun.cursor.stageId;
-          const expectedChallengeId = rest[1] ?? presentedApprovals.get(`${activeRun.id}:${stageId}`);
+          const expectedChallengeId = rest[1];
           const stage = activeRun.stages.find((entry) => entry.id === stageId);
           if (stage?.kind === 'approval') {
             const artifact = [...activeRun.artifacts].reverse().find((entry) => entry.id === stage.target);

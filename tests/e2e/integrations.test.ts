@@ -133,7 +133,7 @@ test('[T13] approval without UI never auto-approves and requires explicit comman
     const again = await host.tool({ action: 'submit', content: {} }, host.ctx);
     assert.equal(again.isError, false);
     assert.equal(JSON.parse(again.content[0].text).action, 'awaiting-approval');
-    await host.command('approve', 'approve-report');
+    await host.command('approve', `approve-report ${pendingState.approvalChallenge.challengeId}`);
     host.handlers.get('message_end')?.({ message: { role: 'assistant', id: 'm-approve', content: [{ type: 'text', text: 'report body' }] } }, host.ctx);
     const after = JSON.parse(readFileSync(runFile, 'utf8')).state;
     assert.equal(after.status, 'completed');
@@ -169,7 +169,8 @@ test('[T13] reload restores active run from durable journal and continues same c
     assert.match(recoveredNotice, /action=awaiting-submit/u);
     assert.match(recoveredNotice, /stage=approve-report/u);
     assert.match(recoveredNotice, /step=await-approval/u);
-    const approve = await second.command('approve', 'approve-report');
+    const recoveredState = JSON.parse(readFileSync(path.join(first.agentDir, 'workflows', 'v3', 'runs', runId, 'state.json'), 'utf8')).state;
+    const approve = await second.command('approve', `approve-report ${recoveredState.approvalChallenge.challengeId}`);
     void approve;
     second.handlers.get('message_end')?.({ message: { role: 'assistant', id: 'm-reload', content: [{ type: 'text', text: 'report body' }] } }, second.ctx);
     const finalState = JSON.parse(readFileSync(path.join(first.agentDir, 'workflows', 'v3', 'runs', runId, 'state.json'), 'utf8')).state;
@@ -214,7 +215,8 @@ test('[T13/Q14] compaction/reload/model switch re-injects goal acceptance approv
     const runIds = readdirSync(path.join(first.agentDir, 'workflows', 'v3', 'runs'));
     assert.deepEqual(runIds, [payload.runId]);
 
-    await second.command('approve', 'approve-report');
+    const compactState = JSON.parse(readFileSync(path.join(first.agentDir, 'workflows', 'v3', 'runs', payload.runId, 'state.json'), 'utf8')).state;
+    await second.command('approve', `approve-report ${compactState.approvalChallenge.challengeId}`);
     second.handlers.get('message_end')?.({ message: { role: 'assistant', id: 'm-compact', content: [{ type: 'text', text: 'report body' }] } }, second.ctx);
     const state = JSON.parse(readFileSync(path.join(first.agentDir, 'workflows', 'v3', 'runs', payload.runId, 'state.json'), 'utf8')).state;
     assert.equal(state.status, 'completed');
@@ -270,7 +272,9 @@ test('[T03/V10] active run consumes single-use use instead of leaking after comp
     assert.match(String(active.systemPrompt), /Workflow: custom-approval \(active\)/u);
     const submitted = await host.tool({ action: 'submit', content: { body: 'report body', coverage: ['README.md'], evidenceRefs: ['README.md'] } }, host.ctx);
     assert.equal(submitted.isError, false);
-    await host.command('approve', 'approve-report');
+    const submittedRunId = JSON.parse(submitted.content[0].text).runId;
+    const v10State = JSON.parse(readFileSync(path.join(host.agentDir, 'workflows', 'v3', 'runs', submittedRunId, 'state.json'), 'utf8')).state;
+    await host.command('approve', `approve-report ${v10State.approvalChallenge.challengeId}`);
     host.handlers.get('message_end')?.({ message: { role: 'assistant', id: 'm-v10', content: [{ type: 'text', text: 'report body' }] } }, host.ctx);
     host.input('rpc', 'normal chat after completion');
     assert.equal(await host.before({ messageType: 'user', systemPrompt: 'BASE' }), undefined);

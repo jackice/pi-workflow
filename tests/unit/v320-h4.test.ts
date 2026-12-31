@@ -80,7 +80,7 @@ async function drive(engine: WorkflowEngine, run: ManagedRun, contentFor: (stage
       continue;
     }
     if (result.action === 'awaiting-approval') {
-      result = await engine.approve(result.run, stage.id);
+      result = await engine.approve(result.run, stage.id, result.run.approvalChallenge?.challengeId);
       continue;
     }
     if (result.action !== 'awaiting-submit') throw new Error(`unexpected state ${result.action} at ${stage.id}/${result.run.cursor.step}`);
@@ -714,7 +714,7 @@ test('[v320-H4 P1-01/P1-02] dirty workspace baseline ignores pre-existing change
     codeStep = await codeEngine.submit(codeStep.run, { content: { goal: 'change code', acceptance: ['a'], scopeProposal: ['src/app.ts'] } });
     assert.equal(codeStep.action, 'awaiting-approval', codeStep.run.blockReason);
     writeFileSync(path.join(f.project, 'src', 'app.ts'), 'export const x = 2;\n');
-    const blocked = await codeEngine.approve(codeStep.run, 'spec-approve');
+    const blocked = await codeEngine.approve(codeStep.run, 'spec-approve', codeStep.run.approvalChallenge?.challengeId);
     assert.equal(blocked.action, 'blocked');
     assert.match(blocked.run.blockReason ?? '', /PREMATURE_CODE_CHANGE/u);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
@@ -772,7 +772,7 @@ test('[v320-H4 P1-03/P1-04] report delivery requires visible response and code b
     assert.equal(codeStep.action, 'awaiting-approval');
     mkdirSync(path.join(f.project, 'src'), { recursive: true });
     writeFileSync(path.join(f.project, 'src', 'app.ts'), 'export const x = 1;\n');
-    const blocked = await codeEngine.approve(codeStep.run, 'spec-approve');
+    const blocked = await codeEngine.approve(codeStep.run, 'spec-approve', codeStep.run.approvalChallenge?.challengeId);
     assert.equal(blocked.action, 'blocked');
     assert.match(blocked.run.blockReason ?? '', /PREMATURE_CODE_CHANGE/u);
   } finally { rmSync(f.root, { recursive: true, force: true }); }

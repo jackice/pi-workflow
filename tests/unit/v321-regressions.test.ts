@@ -222,7 +222,7 @@ test('[v321 P1-08] approval is bound to the challenge digest shown when stage en
     const raw = step.run as unknown as { artifacts: Array<Record<string, unknown>> };
     const idx = raw.artifacts.findIndex((entry) => entry.id === 'outline');
     raw.artifacts[idx] = { ...raw.artifacts[idx], content: tamperedContent, digest: tamperedDigest };
-    const approved = await engine.approve(step.run, 'outline-approval');
+    const approved = await engine.approve(step.run, 'outline-approval', step.run.approvalChallenge?.challengeId);
     assert.equal(approved.action, 'blocked');
     assert.match(approved.run.blockReason ?? '', /APPROVAL_CHALLENGE_MISMATCH|APPROVAL_ARTIFACT_DRIFT/u);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
@@ -803,4 +803,42 @@ test('[v321-r5 P0-07] delivery completes only after persisted assistant entry ma
   const bad = await runCase('DIFFERENT_PERSISTED_FIXTURE');
   assert.equal(bad.state.status, 'blocked');
   assert.match(bad.state.blockReason ?? '', /PERSISTED_ENTRY_MISMATCH/u);
+});
+
+test('[v321-r6 P1-08] new checkpoint updatedAt tampering is rejected by stateHash', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'v321-journal-hash-'));
+  try {
+    const journal = new Journal(root);
+    const state = { id: 'run-new', status: 'running', updatedAt: 10 };
+    journal.append({ type: 'RUN_CREATED', runId: 'run-new' }, state);
+    journal.checkpoint(state, { durable: false });
+    const file = path.join(root, 'state.json');
+    const parsed = JSON.parse(readFileSync(file, 'utf8')) as Record<string, any>;
+    parsed.state.updatedAt = Date.now() + 999999;
+    writeFileSync(file, JSON.stringify(parsed));
+    assert.throws(() => new Journal(root).restore(), /JOURNAL_CHECKPOINT_MISMATCH/u);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('[v321-r6 P1-10] G0 freezes role digest and executions must match it', async () => {
+  const host = makeTestHost({ deps: { roleRegistry: undefined, agentPort: {
+    requiresReceiptFields: true,
+    async listRoles() { return ['investigator']; },
+    async listBindings() { return [{ agentId: 'investigator', agentDigest: 'a'.repeat(64) }]; },
+    async run(input) {
+      assert.equal(input.expectedAgentDigest, 'a'.repeat(64));
+      return { content: reportContent, role: 'investigator', epoch: 1, agentDigest: 'a'.repeat(64), state: 'succeeded' as const, attempt: { runId: 'r1', attemptId: 'a1' } };
+    },
+  } } });
+  writeFileSync(path.join(host.project, 'README.md'), 'fixture\n');
+  writeFileSync(path.join(host.agentDir, 'workflows', 'settings.json'), JSON.stringify({ mode: 'native', preauthorizedScopes: [{ root: host.project, allowedPaths: ['.'], maxRisk: 'complex' }] }));
+  host.start(true);
+  await host.command('risk', 'standard');
+  await host.command('use', 'investigation');
+  host.input('rpc', 'investigate standard');
+  const result = await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+  assert.match(String(result?.systemPrompt ?? ''), /Workflow: investigation \(explicit\)/u);
+  const runs = runDirs(host.agentDir);
+  const state = JSON.parse(readFileSync(path.join(host.agentDir, 'workflows', 'v3', 'runs', runs[0]!, 'state.json'), 'utf8')).state as Record<string, any>;
+  assert.equal(state.g0Receipt?.roleDigests?.investigator, 'a'.repeat(64));
 });

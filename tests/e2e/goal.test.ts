@@ -87,7 +87,7 @@ test('[H4/Q10] missing/duplicate acceptance IDs, unknown spec IDs and uncovered 
     let step = await uncovered.advance(u);
     step = await uncovered.submit(step.run, { content: { goal: 'goal', acceptance: ['a'], scopeProposal: ['README.md'] } });
     assert.equal(step.action, 'awaiting-approval', JSON.stringify(step));
-    step = await uncovered.approve(step.run, 'spec-approve');
+    step = await uncovered.approve(step.run, 'spec-approve', step.run.approvalChallenge?.challengeId);
     assert.equal(step.action, 'blocked');
     assert.match(step.run.blockReason ?? '', /TASK_ACCEPTANCE_INVALID|ACCEPTANCE_UNCOVERED/u);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
@@ -102,7 +102,7 @@ test('[H4/Q11] user goal revision invalidates approvals/evidence and restarts fr
     let step = await engine.advance(run);
     step = await engine.submit(step.run, { content: { goal: 'old goal', acceptance: ['a'], scopeProposal: ['README.md'] } });
     assert.equal(step.action, 'awaiting-approval');
-    step = await engine.approve(step.run, 'spec-approve');
+    step = await engine.approve(step.run, 'spec-approve', step.run.approvalChallenge?.challengeId);
     assert.ok(step.run.approvals.length >= 1);
     const revised = await engine.reviseGoal(step.run, { goal: 'new goal', reason: 'user_revision' });
     assert.equal(revised.run.goal, 'new goal');
@@ -162,7 +162,7 @@ test('[H4/Q10] plan acceptance IDs must cover all trimmed requirements and rejec
     let step = await partial.advance(run);
     step = await partial.submit(step.run, { content: { goal: 'goal', acceptance: ['a', 'b'], scopeProposal: ['README.md'] } });
     assert.equal(step.action, 'awaiting-approval');
-    step = await partial.approve(step.run, 'spec-approve');
+    step = await partial.approve(step.run, 'spec-approve', step.run.approvalChallenge?.challengeId);
     assert.equal(step.action, 'blocked');
     assert.match(step.run.blockReason ?? '', /ACCEPTANCE_UNCOVERED:b/u);
 
@@ -171,7 +171,7 @@ test('[H4/Q10] plan acceptance IDs must cover all trimmed requirements and rejec
     step = await duplicated.advance(run);
     step = await duplicated.submit(step.run, { content: { goal: 'goal', acceptance: ['A1'], scopeProposal: ['README.md'] } });
     assert.equal(step.action, 'awaiting-approval');
-    step = await duplicated.approve(step.run, 'spec-approve');
+    step = await duplicated.approve(step.run, 'spec-approve', step.run.approvalChallenge?.challengeId);
     assert.equal(step.action, 'blocked');
     assert.match(step.run.blockReason ?? '', /TASK_ACCEPTANCE_INVALID:t1: duplicate acceptance id/u);
 
@@ -180,7 +180,7 @@ test('[H4/Q10] plan acceptance IDs must cover all trimmed requirements and rejec
     step = await normalized.advance(run);
     step = await normalized.submit(step.run, { content: { goal: 'goal', acceptance: ['A1'], scopeProposal: ['README.md'] } });
     assert.equal(step.action, 'awaiting-approval');
-    step = await normalized.approve(step.run, 'spec-approve');
+    step = await normalized.approve(step.run, 'spec-approve', step.run.approvalChallenge?.challengeId);
     assert.equal(step.action, 'awaiting-approval', JSON.stringify(step));
     const plan = [...step.run.artifacts].reverse().find((artifact) => artifact.type === 'plan');
     assert.deepEqual((plan?.content as { tasks?: { acceptance?: string[] }[] }).tasks?.[0]?.acceptance, ['A1']);

@@ -46,7 +46,7 @@ async function drive(engine: WorkflowEngine, run: ManagedRun, contentFor: (stage
       continue;
     }
     if (result.action === 'awaiting-approval') {
-      result = await engine.approve(result.run, stage.id);
+      result = await engine.approve(result.run, stage.id, result.run.approvalChallenge?.challengeId);
       continue;
     }
     if (result.action === 'awaiting-submit' && stage.kind === 'agent' && stage.agent === 'main') {

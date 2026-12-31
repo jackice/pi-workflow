@@ -167,6 +167,7 @@ export interface G0Receipt {
   readonly source: 'interactive-user' | 'settings-preauthorized';
   readonly approvedAt: string;
   readonly planDigest: string;
+  readonly roleDigests?: Readonly<Record<string, string>>;
 }
 
 export interface EffectChildOperation {
@@ -196,6 +197,7 @@ export interface ManagedRun {
   risk: Risk;
   strategy: 'readonly' | 'inline' | 'serial-sdd';
   readonly delivery: Delivery;
+  roleDigests?: Readonly<Record<string, string>>;
   target: Target;
   goal: string;
   goalRevision?: number;
@@ -273,6 +275,7 @@ export interface ReviewerPort {
     readonly inputs?: readonly { readonly id: string; readonly digest: string; readonly content: unknown }[];
     readonly operationId?: string;
     readonly authorizeOperation?: () => Promise<boolean>;
+    readonly expectedAgentDigest?: string;
   }): Promise<ReviewerResult>;
 }
 
@@ -288,6 +291,7 @@ export interface AgentResult {
 export interface AgentPort {
   readonly requiresReceiptFields?: boolean;
   listRoles?(): Promise<readonly string[]>;
+  listBindings?(): Promise<readonly { readonly agentId: string; readonly agentDigest: string; readonly resourceManifestDigest?: string }[]>;
   run(input: {
     readonly run: ManagedRun;
     readonly stageId: string;
@@ -298,6 +302,7 @@ export interface AgentPort {
     readonly access: 'read' | 'write';
     readonly operationId?: string;
     readonly authorizeOperation?: () => Promise<boolean>;
+    readonly expectedAgentDigest?: string;
   }): Promise<AgentResult>;
 }
 
@@ -451,7 +456,17 @@ export class WorkflowEngine {
 
   private persistedState(runId: string): ManagedRun | undefined {
     const dir = this.runDir(runId);
-    if (!existsSync(path.join(dir, 'state.json')) && !existsSync(path.join(dir, 'events.jsonl'))) return undefined;
+    const checkpointPath = path.join(dir, 'state.json');
+    if (!existsSync(checkpointPath) && !existsSync(path.join(dir, 'events.jsonl'))) return undefined;
+    if (existsSync(checkpointPath)) {
+      try {
+        const parsed = JSON.parse(readFileSync(checkpointPath, 'utf8')) as { v?: unknown; state?: unknown; stateHash?: unknown };
+        if (parsed.v === 1 && 'state' in parsed && typeof parsed.stateHash === 'string') {
+          const actual = createHash('sha256').update(canonicalJson(parsed.state)).digest('hex');
+          if (actual === parsed.stateHash) return parsed.state as ManagedRun;
+        }
+      } catch { /* fall back to full journal validation */ }
+    }
     return new Journal(dir).restore().state as ManagedRun | undefined;
   }
 
@@ -713,6 +728,7 @@ export class WorkflowEngine {
     workspaceRef?: { readonly workspaceId: string; readonly generation: number };
     goalSnapshot?: GoalSnapshot;
     g0Receipt?: G0Receipt;
+    roleDigests?: Readonly<Record<string, string>>;
     requestedPaths?: readonly string[];
   }): ManagedRun {
     if (input.goal.trim().length === 0) throw new Error('GOAL_REQUIRED');
@@ -774,6 +790,7 @@ export class WorkflowEngine {
       definition: input.loaded.definition,
       ...(input.goalSnapshot === undefined ? {} : { goalSnapshot: input.goalSnapshot }),
       ...(input.g0Receipt === undefined ? {} : { g0Receipt: input.g0Receipt }),
+      ...(input.roleDigests === undefined ? {} : { roleDigests: input.roleDigests }),
       variant: input.risk,
       risk: input.risk,
       strategy: compiled.effectiveStrategy,
@@ -915,7 +932,8 @@ export class WorkflowEngine {
     if (this.agentPort === undefined) throw new Error('AGENT_PORT_UNAVAILABLE');
     if (input.run.delegations >= input.run.maxDelegations) throw new Error('DELEGATION_BUDGET_EXHAUSTED');
     input.run.delegations += 1;
-    const result = await this.agentPort.run(input);
+    const expectedAgentDigest = input.expectedAgentDigest ?? input.run.roleDigests?.[input.agent];
+    const result = await this.agentPort.run({ ...input, ...(expectedAgentDigest === undefined ? {} : { expectedAgentDigest }) });
     this.validateAgentResult(input.run, input.agent, result);
     return result;
   }
@@ -1108,7 +1126,8 @@ export class WorkflowEngine {
     let outcome: { ok: boolean; reason?: string; failed?: boolean } = { ok: false, reason: 'REVIEW_NOT_COMPLETED' };
     const operationId = randomUUID();
     try {
-      await this.withEffect(run, { kind: 'review', stageId, operationId }, (gate) => this.reviewer!.review({ run, stageId, agent, target: effectiveTarget, packageDigest, changedPaths, ...(inputArtifacts.length === 0 ? {} : { inputs: inputArtifacts }), operationId, authorizeOperation: gate }), (result) => {
+      const expectedReviewerDigest = run.roleDigests?.[agent];
+      await this.withEffect(run, { kind: 'review', stageId, operationId }, (gate) => this.reviewer!.review({ run, stageId, agent, target: effectiveTarget, packageDigest, changedPaths, ...(inputArtifacts.length === 0 ? {} : { inputs: inputArtifacts }), operationId, authorizeOperation: gate, ...(expectedReviewerDigest === undefined ? {} : { expectedAgentDigest: expectedReviewerDigest }) }), (result) => {
         if (this.reviewer?.requiresReceiptFields === true && (result.role === undefined || result.epoch === undefined || result.reviewerDigest === undefined)) {
           outcome = { ok: false, reason: 'REVIEW_RECEIPT_FIELDS_MISSING' };
           return;
@@ -1976,7 +1995,13 @@ export class WorkflowEngine {
       challenge = { challengeId: randomUUID(), stageId, target: stage.target, digest, epoch: this.runEpoch(run), createdAt: Date.now() };
       run.approvalChallenge = challenge;
     }
-    if (challenge === undefined || challenge.stageId !== stageId || challenge.target !== stage.target || challenge.epoch !== this.runEpoch(run) || challenge.digest !== digest || (expectedChallengeId !== undefined && expectedChallengeId !== challenge.challengeId)) {
+    if (challenge === undefined || challenge.stageId !== stageId || challenge.target !== stage.target || challenge.epoch !== this.runEpoch(run) || challenge.digest !== digest) {
+      return this.block(run, `APPROVAL_CHALLENGE_MISMATCH:${stage.target}`);
+    }
+    if (expectedChallengeId === undefined) {
+      return this.block(run, `APPROVAL_CHALLENGE_REQUIRED:${stage.target}:${challenge.challengeId}`);
+    }
+    if (expectedChallengeId !== challenge.challengeId) {
       return this.block(run, `APPROVAL_CHALLENGE_MISMATCH:${stage.target}`);
     }
     delete run.approvalChallenge;

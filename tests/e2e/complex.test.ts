@@ -110,7 +110,7 @@ async function drive(engine: WorkflowEngine, run: ManagedRun, hooks: { beforeApp
   let result = await engine.advance(run);
   for (let i = 0; i < 120 && result.action !== 'completed' && result.action !== 'blocked'; i += 1) {
     const stage = result.run.stages.find((entry) => entry.id === result.run.cursor.stageId)!;
-    if (result.action === 'awaiting-approval') { hooks.beforeApprove?.(result.run, stage.id); result = await engine.approve(result.run, stage.id); continue; }
+    if (result.action === 'awaiting-approval') { hooks.beforeApprove?.(result.run, stage.id); result = await engine.approve(result.run, stage.id, result.run.approvalChallenge?.challengeId); continue; }
     if (result.action === 'awaiting-delivery') {
       const artifact = [...result.run.artifacts].reverse().find((entry) => entry.type === 'report' || entry.type === 'document');
       const content = artifact?.content !== null && typeof artifact?.content === 'object' && !Array.isArray(artifact?.content)
@@ -163,11 +163,11 @@ test('[T08] post-approval artifact mutation blocks and custom approval reject ro
     const run = engine.create({ sessionId: 's', goal: 'tamper', loaded: { id: 'feature', definition: definitionOf('feature') }, risk: 'complex', root: f.project, allowedPaths: ['README.md', 'test/**'] });
     let result = await engine.advance(run);
     result = await engine.submit(result.run, { content: { goal: 'tamper', acceptance: ['a'], scopeProposal: [] } });
-    result = await engine.approve(result.run, 'spec-approve');
+    result = await engine.approve(result.run, 'spec-approve', result.run.approvalChallenge?.challengeId);
     assert.equal(result.action, 'awaiting-approval', JSON.stringify({ action: result.action, stage: result.run.cursor, reason: result.reason }));
     const specArtifact = result.run.artifacts.find((entry) => entry.id === 'spec')!;
     (specArtifact as { content: unknown }).content = { summary: 'tampered', design: 'body', acceptance: ['a'], risks: [] };
-    result = await engine.approve(result.run, 'plan-approve');
+    result = await engine.approve(result.run, 'plan-approve', result.run.approvalChallenge?.challengeId);
     assert.equal(result.action, 'blocked');
     assert.match(result.run.blockReason ?? '', /APPROVAL_ARTIFACT_TAMPERED/u);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
