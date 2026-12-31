@@ -504,7 +504,13 @@ function scenarioPrompt(scenario, state, finalRun) {
     if (coverage.length === 0) return `${base} After the automatic independent reviews complete, at the reconcile stage read the workflow stage prompt INPUTS, then call workflow tool action=submit with content {"body":"Reconciled review report; all findings retained with evidence.","coverage":["first","second", ...every finding id from INPUTS],"evidenceRefs":[]}. Coverage must contain every review artifact id and every finding id present in the stage INPUTS.`;
     return `Call workflow tool action=submit with content {"body":"Reconciled review report; all findings retained with evidence.","coverage":${JSON.stringify(coverage)},"evidenceRefs":[]}. Coverage must contain every review input id and every finding id.`;
   }
-  if (scenario.kind === 'investigation') return base;
+  if (scenario.kind === 'investigation') {
+    if (finalRun?.deliveryReceipt?.deliveryStatus === 'pending' || finalRun?.status === 'finalizing') {
+      const body = (finalRun.artifacts ?? []).map((artifact) => artifact.content).find((content) => typeof content === 'object' && content !== null && typeof content.body === 'string')?.body;
+      if (typeof body === 'string') return `Reply with exactly the following text and nothing else:\n${body}`;
+    }
+    return base;
+  }
   return 'Continue the current workflow stage. Follow the system prompt and call the workflow tool if submission is required.';
 }
 

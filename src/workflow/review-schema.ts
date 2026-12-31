@@ -100,8 +100,8 @@ export function parseReviewReport(input: unknown, options: { kind?: 'code' | 'do
   for (const key of ['spec', 'quality']) {
     if (typeof dimensions[key] !== 'string' || !DIMENSIONS.includes(dimensions[key] as string)) fail(`dimension ${key} is invalid`);
   }
-  if (options.kind !== 'document' && (dimensions.spec === 'not_applicable' || dimensions.quality === 'not_applicable')) {
-    throw new ReviewReportError('DIMENSION_REQUIRED', 'code review requires both spec and quality dimensions');
+  if (options.kind !== 'document' && dimensions.quality === 'not_applicable') {
+    throw new ReviewReportError('DIMENSION_REQUIRED', 'code review requires the quality dimension');
   }
   if (typeof value.summary !== 'string' || value.summary.length === 0 || value.summary.length > 4000) fail('summary is invalid');
   if (typeof value.reviewedPackageDigest !== 'string' || !/^[0-9a-f]{64}$/u.test(value.reviewedPackageDigest)) fail('reviewedPackageDigest must be a sha256 hex digest');
@@ -133,7 +133,7 @@ export function parseReviewReport(input: unknown, options: { kind?: 'code' | 'do
     throw new ReviewReportError('VERDICT_CONTRADICTION', 'pass verdict contradicts critical/high findings');
   }
   if (value.verdict === 'pass') {
-    if (dimensions.spec !== 'pass') throw new ReviewReportError('VERDICT_CONTRADICTION', 'pass verdict requires spec pass');
+    if (dimensions.spec === 'fail') throw new ReviewReportError('VERDICT_CONTRADICTION', 'pass verdict requires spec pass or not_applicable');
     if (options.kind !== 'document' ? dimensions.quality !== 'pass' : dimensions.quality === 'fail') {
       throw new ReviewReportError('VERDICT_CONTRADICTION', 'pass verdict contradicts failing quality dimension');
     }
