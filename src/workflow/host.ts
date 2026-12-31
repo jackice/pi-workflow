@@ -518,11 +518,15 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
           let existing: { pid?: number; runId?: string; admissionId?: string } | undefined;
           try { existing = JSON.parse(readFileSync(admissionPath, 'utf8')) as { pid?: number; runId?: string; admissionId?: string }; } catch { existing = undefined; }
+          if (existing?.runId !== undefined) return { ok: false, reason: `REQUEST_ALREADY_ADMITTED:${existing.runId}` };
           if (existing?.pid !== undefined && typeof existing.pid === 'number') {
             let alive = true;
             try { process.kill(existing.pid, 0); } catch (killError) { alive = (killError as NodeJS.ErrnoException).code !== 'ESRCH'; }
             if (!alive && attempt === 0) {
-              try { unlinkSync(admissionPath); } catch { /* raced */ }
+              try {
+                const current = JSON.parse(readFileSync(admissionPath, 'utf8')) as { admissionId?: string; runId?: string };
+                if (current.runId === undefined && current.admissionId === existing.admissionId) unlinkSync(admissionPath);
+              } catch { /* raced */ }
               continue;
             }
           }
@@ -555,12 +559,12 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         for (const entry of Object.values(value as Record<string, unknown>)) collect(entry);
       }
     };
-    if (event?.content !== undefined) collect(event.content);
+    const toolName = String(event?.toolName ?? '');
+    if (toolName === RESEARCH_READ_TOOL && event?.content !== undefined) collect(event.content);
     const refs: string[] = [];
     for (const candidate of urls) {
       try { refs.push(new URL(candidate).href); } catch { /* ignore malformed URL */ }
     }
-    const toolName = String(event?.toolName ?? '');
     if (['read', 'grep', 'find', 'glob', 'ls'].includes(toolName) && event?.input !== null && typeof event?.input === 'object' && !Array.isArray(event.input)) {
       const input = event.input as Record<string, unknown>;
       for (const key of ['path', 'filePath', 'file_path', 'filename', 'file']) {
@@ -576,14 +580,19 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     const content = Array.isArray(message.content) ? message.content : [];
     return content.filter((part: any) => part?.type === 'text' && typeof part.text === 'string').map((part: any) => String(part.text)).join('\n').trim();
   };
-  const persistedAssistantEntry = (ctx: V3HostContext | undefined, expectedNormalized: string): { readonly id?: string; readonly text?: string; readonly stopReason?: string; readonly found: boolean } => {
+  const persistedAssistantEntry = (ctx: V3HostContext | undefined, expectedNormalized: string, afterLeafId?: string): { readonly id?: string; readonly text?: string; readonly stopReason?: string; readonly found: boolean } => {
     const manager = ctx?.sessionManager;
     let entries: unknown[] = [];
     try {
       if (typeof manager?.getBranch === 'function') entries = manager.getBranch();
       else if (typeof manager?.getEntries === 'function') entries = manager.getEntries();
     } catch { entries = []; }
-    const assistants = entries.filter((entry): entry is Record<string, any> => entry !== null && typeof entry === 'object'
+    let searchEntries = entries;
+    if (afterLeafId !== undefined) {
+      const boundary = entries.findIndex((entry) => entry !== null && typeof entry === 'object' && (entry as Record<string, any>).id === afterLeafId);
+      if (boundary >= 0) searchEntries = entries.slice(boundary + 1);
+    }
+    const assistants = searchEntries.filter((entry): entry is Record<string, any> => entry !== null && typeof entry === 'object'
       && ((entry as Record<string, any>).message?.role === 'assistant' || (entry as Record<string, any>).role === 'assistant'));
     if (assistants.length === 0) return { found: true };
     const match = [...assistants].reverse().find((entry) => {
@@ -1604,12 +1613,12 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     if (ctx !== undefined) activeCtx = ctx;
     batchHasSelect = false;
     batchHasNativeSideEffect = false;
-    if (managedObligation !== undefined && managedObligation.sideEffect && !activeRunIsOpen()) {
+    if (managedObligation !== undefined && !activeRunIsOpen()) {
       const reason = managedObligation.reason;
       const obligation = managedObligation;
       managedObligation = undefined;
       if (ctx !== undefined) {
-        notify(ctx, `Workflow UNVERIFIED: managed-required request (${reason}) performed native side effects without selecting a managed workflow: ${obligation.goal.slice(0, 200)}`, 'error');
+        notify(ctx, `Workflow UNVERIFIED: managed-required request (${reason}) completed without selecting a managed workflow: ${obligation.goal.slice(0, 200)}`, 'error');
         ctx.ui?.setStatus?.('workflow', 'UNVERIFIED · managed workflow not selected');
       }
     }
@@ -1623,7 +1632,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         if (eventSessionId !== candidate.sessionId) {
           updated = engine.recordResponseDelivery(pending.id, { text: candidate.text, messageRef: '', delivered: false, reason: 'DELIVERY_FOREIGN_SESSION' });
         } else {
-          const persisted = persistedAssistantEntry(ctx, candidate.normalizedText);
+          const persisted = persistedAssistantEntry(ctx, candidate.normalizedText, candidate.leafId);
           const allowedStop = candidate.stopReason === undefined || ['stop', 'end_turn', 'stop_sequence'].includes(candidate.stopReason);
           const persistedStop = persisted.stopReason;
           const persistedStopAllowed = persistedStop !== undefined && ['stop', 'end_turn', 'stop_sequence'].includes(persistedStop);
