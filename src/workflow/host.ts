@@ -2246,6 +2246,16 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           return text(`workflow submit result ignored: SESSION_CHANGED run=${submitRunId}`, null, true);
         }
         activeRun = result.run;
+        const reportArtifact = activeRun.deliveryReceipt?.kind === 'report' ? [...activeRun.artifacts].reverse().find((entry) => entry.id === activeRun?.deliveryReceipt?.artifactId) : undefined;
+        const reportStage = reportArtifact === undefined ? undefined : activeRun.stages.find((entry) => entry.id === reportArtifact.stageId);
+        if (isPendingResponseDelivery(activeRun) && activeRun.delivery === 'report' && reportStage?.kind === 'agent' && reportStage.agent !== 'main') {
+          const body = finalCopyBodyOf(activeRun);
+          if (body !== undefined) {
+            pi.sendMessage?.({ customType: 'workflow-report-delivery', content: body, display: true }, { triggerTurn: false });
+            const updated = engine.recordResponseDelivery(activeRun.id, { text: body, messageRef: `workflow-report:${activeRun.id}`, delivered: true, stopReason: 'stop' });
+            if (updated !== undefined) activeRun = updated;
+          }
+        }
         stagePrompt = isPendingResponseDelivery(activeRun) ? pendingDeliveryPrompt(activeRun) : promptForStage(activeRun, result);
         emitProjection(ctx);
         await syncToolVisibility();
