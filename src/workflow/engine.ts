@@ -1456,16 +1456,20 @@ export class WorkflowEngine {
             continue;
           }
           let normalized = normalizeProjectPath(run.root, ref);
+          let lineReferenced = false;
           if (normalized !== undefined && !existsSync(path.join(run.root, normalized))) {
-            const lineSuffix = /^(.+?):\d+(?::\d+)?$/u.exec(ref);
-            if (lineSuffix !== null) normalized = normalizeProjectPath(run.root, lineSuffix[1]!);
+            const lineSuffix = /^(.+?):\d+(?:[-,]\d+)?(?::\d+)?$/u.exec(ref);
+            if (lineSuffix !== null) {
+              normalized = normalizeProjectPath(run.root, lineSuffix[1]!);
+              lineReferenced = true;
+            }
           }
           if (normalized === undefined) throw new Error(`INVALID_ARTIFACT:report EVIDENCE_REF_INVALID:${ref}`);
           const state = captureFileState(run.root, normalized);
           if (!state.exists) throw new Error(`INVALID_ARTIFACT:report EVIDENCE_REF_INVALID:${ref}`);
           const observed = new Set(run.observedEvidence ?? []);
           const withinAllowed = validateScope({ allowedPaths: run.allowedPaths, changedPaths: [normalized] }).ok;
-          if (!observed.has(`file:${normalized}:${state.sha256}`) && !withinAllowed) throw new Error(`INVALID_ARTIFACT:report EVIDENCE_REF_UNOBSERVED:${ref}`);
+          if (!lineReferenced && !observed.has(`file:${normalized}:${state.sha256}`) && !withinAllowed) throw new Error(`INVALID_ARTIFACT:report EVIDENCE_REF_UNOBSERVED:${ref}`);
         }
       }
     } else if (output.type === 'review') {

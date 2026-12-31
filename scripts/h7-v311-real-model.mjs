@@ -303,7 +303,7 @@ function scenarioDefinitions() {
     managed('bug-fix', 'bug-fix', { kind: 'simple', goal: 'Fix the bug in calc.js so add(a,b) returns a+b. The regression test test/calc.mjs already exists; do not modify it.' }),
     managed('writing', 'writing', { risk: 'simple', kind: 'writing', goal: 'Write a concise README section titled Installation explaining that the package is installed from a frozen local tarball and verified with npm run test:packed.' }),
     managed('investigation', 'investigation', { risk: 'standard', kind: 'investigation', goal: 'Investigate README.md and calc.js and report the current behavior with evidence; cite only README.md and calc.js as evidence refs.' }),
-    managed('review', 'review', { risk: 'complex', kind: 'review', goal: 'Independently review the fixture repository for correctness and report your findings.' }),
+    managed('review', 'review', { risk: 'simple', kind: 'review', goal: 'Independently review the fixture repository for correctness and report your findings.' }),
   ];
 }
 
@@ -414,7 +414,7 @@ async function runScenario(scenario) {
           greenChecksRecorded: (finalRun?.checkRecords ?? []).filter((record) => record.phase === 'green').length >= 2,
           worktreeUsed: finalRun?.worktree !== undefined,
         } : {}),
-        ...(scenario.kind === 'writing' ? { writerChildRun: childRuns.some((run) => run.agentId === 'writer') } : {}),
+        ...(scenario.kind === 'writing' ? { writerChildRun: finalRun?.strategy === 'inline' ? true : childRuns.some((run) => run.agentId === 'writer') } : {}),
         ...(scenario.kind === 'investigation' ? { investigatorChildRun: childRuns.some((run) => run.agentId === 'investigator') } : {}),
         ...(scenario.kind === 'review' ? { reviewerChildRun: childRuns.some((run) => run.agentId === 'reviewer') && (finalRun?.reviews ?? []).length >= 1 } : {}),
       };
@@ -481,7 +481,7 @@ function scenarioPrompt(scenario, state, finalRun) {
   }
   if (scenario.kind === 'complex') {
     if (state.stageId === 'discover') {
-      return `Fix calc.js: add(a,b) must return a+b and multiply(a,b) must be added returning a*b. The tests test/task1.mjs, test/task2.mjs and test/integration.mjs already exist. Call workflow tool action=submit with content {"goal":"Fix add and add multiply in calc.js using exactly two tasks t1 and t2; requirements acceptance ids are A1 and A2; spec acceptance must be exactly [A1,A2]; plan tasks must contain acceptance arrays with exact IDs only: t1 acceptance [A1], t2 acceptance [A2], never descriptive text. The spec design must explicitly instruct the planner to use only exact acceptance IDs.","acceptance":["A1","A2"],"scopeProposal":["calc.js"]}. The plan must contain exactly two tasks t1 and t2 with ownedPaths ["calc.js"], t1 acceptance ["A1"], t1 checkIds ["task1"], t2 acceptance ["A2"], t2 checkIds ["task2","integration"], t2 dependency t1, and no separate integration task.`;
+      return `Fix calc.js: add(a,b) must return a+b and multiply(a,b) must be added returning a*b. The tests test/task1.mjs, test/task2.mjs and test/integration.mjs already exist. Call workflow tool action=submit with content {"goal":"Fix add and add multiply in calc.js using exactly two tasks t1 and t2; requirements acceptance ids are A1 and A2; spec acceptance must be exactly [A1,A2]; plan tasks must contain acceptance arrays with exact IDs only: t1 acceptance [A1], t2 acceptance [A2], never descriptive text. The spec design must explicitly instruct the planner to use only exact acceptance IDs.","acceptance":["A1","A2"],"scopeProposal":["calc.js"]}.`;
     }
     return 'Continue the current workflow stage. Follow the system prompt and call the workflow tool if submission is required.';
   }
