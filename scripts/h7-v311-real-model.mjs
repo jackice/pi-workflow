@@ -323,6 +323,9 @@ async function runScenario(scenario) {
     : { unit: checkDef('unit', 'red-green', 'calc adds', 'calc broken'), integration: integrationDef('integration', 'integration', 'integration adds') };
   if (scenario.direct) prepareWorkflowSettings(agentDir, project, checks, 'complex');
   else prepareWorkflowSettings(agentDir, project, checks, scenario.risk === 'complex' ? 'complex' : scenario.risk === 'standard' ? 'standard' : 'simple');
+  if (scenario.workflow === 'investigation') {
+    writeFileSync(path.join(agentDir, 'workflows', 'settings.json'), JSON.stringify({ preauthorizedScopes: [{ root: realpathSync(project), allowedPaths: ['calc.js', 'README.md', 'test/**', '.git/logs/**'], maxRisk: scenario.risk === 'complex' ? 'complex' : scenario.risk === 'standard' ? 'standard' : 'simple' }] }, null, 2));
+  }
   if (scenario.direct) writeFileSync(path.join(project, 'README.md'), 'direct fixture\n');
   const logFile = path.join(agentDir, 'r6-real-events.jsonl');
   const driverResult = path.join(agentDir, 'r6-real-driver.json');
