@@ -176,6 +176,16 @@ export interface EffectChildOperation {
   readonly taskIndex?: number;
 }
 
+function parseRecoveredJson(value: string): unknown {
+  try { return JSON.parse(value); } catch { /* fall through */ }
+  const fenced = value.match(/```(?:json)?\s*([\s\S]*?)```/iu);
+  if (fenced !== null) { try { return JSON.parse(fenced[1] ?? ''); } catch { /* ignore */ } }
+  const start = value.indexOf('{');
+  const end = value.lastIndexOf('}');
+  if (start >= 0 && end > start) { try { return JSON.parse(value.slice(start, end + 1)); } catch { /* ignore */ } }
+  return undefined;
+}
+
 interface FanoutCommit {
   readonly startedAt: number;
   readonly verifierStartedAt: number;
@@ -2606,12 +2616,17 @@ export class WorkflowEngine {
           }
           if (run.cancelIntent === undefined && inflight.kind === 'agent' && recoveredAgentResult !== undefined) {
             const stage = run.stages.find((entry) => entry.id === inflight.stageId);
-            if (stage?.kind !== 'agent' || stage.agent === 'main') return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:stage_mismatch`);
+            if (stage?.kind !== 'agent') {
+              delete run.inflight;
+              delete run.blockReason;
+              run.status = 'running';
+              this.persist(run, { type: 'OPERATION_RECONCILED', runId: run.id, operationId: inflight.operationId, kind: inflight.kind, state: 'terminal_result_not_applied', ownerRef: run.sessionId });
+              return this.advance(run);
+            }
+            if (stage.agent === 'main') return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:stage_mismatch`);
             const raw = recoveredAgentResult.result;
             let content: unknown = raw.structured;
-            if (content === undefined && typeof raw.output === 'string') {
-              try { content = JSON.parse(raw.output); } catch { content = undefined; }
-            }
+            if (content === undefined && typeof raw.output === 'string') content = parseRecoveredJson(raw.output);
             if (content === undefined) return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:terminal_result_missing`);
             if (typeof raw.agentId === 'string' && raw.agentId !== stage.agent) return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:role_mismatch`);
             const expectedDigest = run.roleDigests?.[stage.agent];
@@ -2632,6 +2647,7 @@ export class WorkflowEngine {
                 this.persist(run, { type: 'OPERATION_RECONCILED', runId: run.id, operationId: inflight.operationId, kind: inflight.kind, state: 'terminal_result_already_advanced', ownerRef: run.sessionId });
                 return this.advance(run);
               }
+              if (run.delegations < run.maxDelegations) run.delegations += 1;
               this.recordTaskReceipt(run, stage.id, stage.agent, recoveredResult, inflight.startedAt);
               this.storeArtifact(run, stage.id, stage.output, recoveredResult.content);
               this.nextStage(run);
