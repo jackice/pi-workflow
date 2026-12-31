@@ -1259,7 +1259,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   const autoNativeRouted = (): boolean => selection.kind === 'auto' && currentRequest !== undefined && autoNativeRequest === currentRequest.id && !activeRunIsOpen();
   const activeRunBlocked = (): boolean => activeRun !== undefined && activeRun.status === 'blocked';
   const guardActive = (): boolean => executionConstraint === 'plan' || explicitUseGuard || ((selection.kind === 'auto' || selection.kind === 'pinned') && !autoNativeRouted()) || activeRunIsOpen();
-  const needsWorkflowTool = (): boolean => selection.kind !== 'native' || activeRunIsOpen();
+  const needsWorkflowTool = (): boolean => selection.kind !== 'native' || activeRunIsOpen() || pendingUse !== undefined;
   const syncToolVisibility = async (): Promise<void> => {
     if (typeof pi.getActiveTools !== 'function' || typeof pi.setActiveTools !== 'function') return;
     const active = pi.getActiveTools();
