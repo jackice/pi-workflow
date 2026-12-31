@@ -438,7 +438,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   const promptForStage = (run: ManagedRun, result: { readonly action?: string; readonly prompt?: string }): string | undefined => {
     if (run.status === 'completed' || run.status === 'cancelled') return result.prompt;
     const stagePrompt = stagePromptOf(run);
-    if (result.action === 'awaiting-approval') return result.prompt ?? stagePrompt;
+    if (result.action === 'awaiting-approval') return `${result.prompt ?? stagePrompt}\nSTOP_AND_WAIT_FOR_APPROVAL: end your turn now without calling tools or editing files. Wait for /workflow approve ${run.cursor.stageId}.`;
     const reason = result.prompt !== undefined && result.prompt !== stagePrompt && !result.prompt.startsWith('stage ') ? `${result.prompt}\n` : '';
     return `${reason}${stagePrompt}`;
   };
@@ -479,7 +479,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       return `stage ${stage.id}: ${stage.task}${inputs.length === 0 ? '' : ` INPUTS:${JSON.stringify(inputs)}`}. Call workflow tool action=submit with content strictly matching ${shape}; every listed field is required and extra alternative shapes are invalid.${documentRule}${polishRule}`;
     }
     if (stage.kind === 'review') return `stage ${stage.id}: independent review (runs automatically)`;
-    if (stage.kind === 'approval') return `stage ${stage.id}: approval required for ${stage.target}; wait for /workflow approve ${stage.id}`;
+    if (stage.kind === 'approval') return `stage ${stage.id}: approval required for ${stage.target}; STOP_AND_WAIT_FOR_APPROVAL: end your turn now without calling tools or editing files; wait for /workflow approve ${stage.id}`;
     return `stage ${stage.id}: ${stage.kind}`;
   };
   const canWriteInline = (): boolean => activeRun !== undefined && activeRun.strategy === 'inline' && (activeRun.status === 'running' || activeRun.status === 'repairing') && activeRun.stages.find((stage) => stage.id === activeRun?.cursor.stageId)?.kind === 'task-loop' && executionConstraint !== 'plan';
@@ -1785,7 +1785,10 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         emitProjection(ctx);
         await syncToolVisibility();
         const effectivePrompt = stagePrompt;
-        return text(JSON.stringify({ runId: activeRun.id, status: activeRun.status, action: result.action, cursor: activeRun.cursor, ...(result.reason === undefined ? {} : { reason: result.reason }), ...(effectivePrompt === undefined ? {} : { prompt: effectivePrompt }) }), { runId: activeRun.id, status: activeRun.status, action: result.action }, result.action === 'blocked');
+        const approvalStop = result.action === 'awaiting-approval'
+          ? { stop: true, instruction: `STOP_AND_WAIT_FOR_APPROVAL: end your turn now without calling tools or editing files. Wait for /workflow approve ${activeRun.cursor.stageId}.` }
+          : {};
+        return text(JSON.stringify({ runId: activeRun.id, status: activeRun.status, action: result.action, cursor: activeRun.cursor, ...(result.reason === undefined ? {} : { reason: result.reason }), ...(effectivePrompt === undefined ? {} : { prompt: effectivePrompt }), ...approvalStop }), { runId: activeRun.id, status: activeRun.status, action: result.action }, result.action === 'blocked');
       }
       if (action === 'cancel' || action === 'recover' || action === 'resume') {
         return text(`workflow ${action} is user-only; use /workflow ${action}`, null, true);
