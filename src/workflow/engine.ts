@@ -1227,7 +1227,7 @@ export class WorkflowEngine {
           if (outcome.ok) options.onAccepted?.(record);
           return;
         }
-        if (report.dimensions.spec !== 'pass' || (reviewKind === 'code' && report.dimensions.quality !== 'pass') || (reviewKind === 'document' && report.dimensions.quality === 'fail')) { outcome = { ok: false, reason: 'REVIEW_DIMENSIONS_FAILED' }; return; }
+        if ((reviewKind === 'code' && report.dimensions.spec !== 'pass') || (reviewKind === 'document' && report.dimensions.spec === 'fail') || (reviewKind === 'code' && report.dimensions.quality !== 'pass') || (reviewKind === 'document' && report.dimensions.quality === 'fail')) { outcome = { ok: false, reason: 'REVIEW_DIMENSIONS_FAILED' }; return; }
         if (report.findings.some((finding) => finding.severity === 'critical' || finding.severity === 'high')) { outcome = { ok: false, reason: 'REVIEW_HIGH_FINDING' }; return; }
         outcome = { ok: true };
         options.onAccepted?.(record);
