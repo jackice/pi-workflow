@@ -361,7 +361,9 @@ async function runScenario(scenario) {
       if (finalRun.status === 'blocked' || finalRun.status === 'cancelled') break;
       const stage = finalRun.stages.find((entry) => entry.id === finalRun.cursor.stageId);
       if (stage?.kind === 'approval' || finalRun.cursor.step === 'await-approval') {
-        const response = await rpc.commandWithBudget('prompt', { message: `/workflow approve ${finalRun.cursor.stageId}` }, 600000, budgetCheck);
+        const challengeId = finalRun.approvalChallenge?.challengeId;
+        const approvalCommand = `/workflow approve ${finalRun.cursor.stageId}${typeof challengeId === 'string' && challengeId.length > 0 ? ` ${challengeId}` : ''}`;
+        const response = await rpc.commandWithBudget('prompt', { message: approvalCommand }, 600000, budgetCheck);
         if (response?.success !== true) throw new Error(`APPROVE_FAILED:${JSON.stringify(response)}`);
         await sleep(400);
         budgetCheck();
