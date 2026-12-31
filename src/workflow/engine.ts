@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { Journal } from './journal.ts';
 import { readCheckDefinitions, type CheckDefinition } from './check.ts';
@@ -264,6 +264,7 @@ export interface ReviewerPort {
     readonly changedPaths: readonly string[];
     readonly inputs?: readonly { readonly id: string; readonly digest: string; readonly content: unknown }[];
     readonly operationId?: string;
+    readonly authorizeOperation?: () => Promise<{ release(): void } | undefined>;
   }): Promise<ReviewerResult>;
 }
 
@@ -288,6 +289,7 @@ export interface AgentPort {
     readonly inputs: readonly unknown[];
     readonly access: 'read' | 'write';
     readonly operationId?: string;
+    readonly authorizeOperation?: () => Promise<{ release(): void } | undefined>;
   }): Promise<AgentResult>;
 }
 
@@ -313,6 +315,7 @@ export interface EngineDeps {
   readonly workspaceClose?: WorkspaceClosePort;
   readonly operationLookup?: OperationLookupPort;
   readonly onRunChanged?: (run: ManagedRun) => void;
+  readonly commitLockTimeoutMs?: number;
 }
 
 export interface EngineResult {
@@ -414,6 +417,7 @@ export class WorkflowEngine {
   private readonly workspaceClose: WorkspaceClosePort | undefined;
   private readonly operationLookup: OperationLookupPort | undefined;
   private readonly onRunChanged: ((run: ManagedRun) => void) | undefined;
+  private readonly commitLockTimeoutMs: number;
   private readonly conflictedRuns = new Set<string>();
 
   constructor(deps: EngineDeps) {
@@ -424,6 +428,7 @@ export class WorkflowEngine {
     this.workspaceClose = deps.workspaceClose;
     this.operationLookup = deps.operationLookup;
     this.onRunChanged = deps.onRunChanged;
+    this.commitLockTimeoutMs = deps.commitLockTimeoutMs ?? 30000;
   }
 
   private runDir(runId: string): string { return path.join(this.agentDir, 'workflows', 'v3', 'runs', runId); }
@@ -442,20 +447,40 @@ export class WorkflowEngine {
     const dir = this.runDir(runId);
     mkdirSync(dir, { recursive: true, mode: 0o700 });
     const lockPath = path.join(dir, 'commit.lock');
-    const deadline = Date.now() + 5000;
+    const token = randomUUID();
+    const deadline = Date.now() + this.commitLockTimeoutMs;
     for (;;) {
       try {
         const fd = openSync(lockPath, 'wx', 0o600);
-        try { writeFileSync(fd, JSON.stringify({ pid: process.pid, startedAt: Date.now() })); } finally { closeSync(fd); }
-        return { release: () => { try { unlinkSync(lockPath); } catch { /* lock already released */ } } };
+        try { writeFileSync(fd, JSON.stringify({ pid: process.pid, token, startedAt: Date.now() })); } finally { closeSync(fd); }
+        return {
+          release: () => {
+            try {
+              const owner = JSON.parse(readFileSync(lockPath, 'utf8')) as { token?: string };
+              if (owner.token === token) unlinkSync(lockPath);
+            } catch { /* missing/replaced lock is not ours to delete */ }
+          },
+        };
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
-        try {
-          const owner = JSON.parse(readFileSync(lockPath, 'utf8')) as { pid?: number; startedAt?: number };
-          const pidAlive = typeof owner.pid === 'number' && (() => { try { process.kill(owner.pid, 0); return true; } catch { return false; } })();
-          const stale = !pidAlive || (typeof owner.startedAt === 'number' && Date.now() - owner.startedAt > 30000);
-          if (stale) { try { unlinkSync(lockPath); } catch { /* another process may have removed it */ } continue; }
-        } catch { /* lock file may still be initializing */ }
+        let owner: { pid?: number; token?: string } | undefined;
+        try { owner = JSON.parse(readFileSync(lockPath, 'utf8')) as { pid?: number; token?: string }; } catch { owner = undefined; }
+        if (owner !== undefined && typeof owner.pid === 'number') {
+          let pidAlive = true;
+          try { process.kill(owner.pid, 0); } catch (killError) {
+            const code = (killError as NodeJS.ErrnoException).code;
+            pidAlive = code !== 'ESRCH';
+          }
+          if (!pidAlive) {
+            // 只回收死进程锁；通过原子 rename 竞争回收权，避免误删其他竞争者新取得的锁。
+            const stalePath = `${lockPath}.stale.${process.pid}.${randomUUID()}`;
+            try {
+              renameSync(lockPath, stalePath);
+              try { unlinkSync(stalePath); } catch { /* best effort */ }
+            } catch { /* another process reclaimed or replaced it */ }
+            continue;
+          }
+        }
         if (Date.now() >= deadline) throw new Error(`RUN_COMMIT_LOCK_TIMEOUT:${runId}`);
         this.sleepSync(10);
       }
@@ -541,7 +566,28 @@ export class WorkflowEngine {
     this.finalizeCancel(run, intent.reason);
   }
 
-  private async withEffect<T>(run: ManagedRun, effect: { kind: 'agent' | 'review' | 'check' | 'fanout'; stageId: string; taskId?: string; operationId?: string; childOperations?: readonly EffectChildOperation[] }, action: () => Promise<T>, after?: (value: T) => void): Promise<T> {
+  private effectSubmissionGate(run: ManagedRun, operationId: string): () => Promise<{ release(): void } | undefined> {
+    return async () => {
+      const lock = this.acquireRunCommitLock(run.id);
+      try {
+        const authoritative = this.persistedState(run.id);
+        if (authoritative === undefined
+          || authoritative.cancelIntent !== undefined
+          || authoritative.status === 'cancelled'
+          || authoritative.status === 'blocked'
+          || authoritative.inflight?.operationId !== operationId) {
+          lock.release();
+          return undefined;
+        }
+        return lock;
+      } catch (error) {
+        lock.release();
+        throw error;
+      }
+    };
+  }
+
+  private async withEffect<T>(run: ManagedRun, effect: { kind: 'agent' | 'review' | 'check' | 'fanout'; stageId: string; taskId?: string; operationId?: string; childOperations?: readonly EffectChildOperation[] }, action: (gate: () => Promise<{ release(): void } | undefined>) => Promise<T>, after?: (value: T) => void): Promise<T> {
     const operationId = effect.operationId ?? randomUUID();
     run.inflight = { kind: effect.kind, operationId, stageId: effect.stageId, ...(effect.taskId === undefined ? {} : { taskId: effect.taskId }), ...(effect.childOperations === undefined || effect.childOperations.length === 0 ? {} : { childOperations: effect.childOperations }), startedAt: Date.now() };
     this.persist(run, { type: 'EFFECT_INTENT', runId: run.id, effectKind: effect.kind, operationId, stageId: effect.stageId, ...(effect.childOperations === undefined ? {} : { childOperations: effect.childOperations }) });
@@ -551,8 +597,9 @@ export class WorkflowEngine {
       this.persist(run, { type: 'EFFECT_RECEIPT', runId: run.id, effectKind: effect.kind, operationId, stageId: effect.stageId, outcome, ...(error === undefined ? {} : { error: error instanceof Error ? error.message : String(error) }) });
       this.finishCancelAfterEffect(run);
     };
+    const submissionGate = this.effectSubmissionGate(run, operationId);
     try {
-      const value = await action();
+      const value = await action(submissionGate);
       let authoritative: ManagedRun | undefined;
       try {
         authoritative = this.lockedPersistedState(run.id);
@@ -951,7 +998,7 @@ export class WorkflowEngine {
     let outcome: { ok: boolean; reason?: string; failed?: boolean } = { ok: false, reason: 'REVIEW_NOT_COMPLETED' };
     const operationId = randomUUID();
     try {
-      await this.withEffect(run, { kind: 'review', stageId, operationId }, () => this.reviewer!.review({ run, stageId, agent, target: effectiveTarget, packageDigest, changedPaths, ...(inputArtifacts.length === 0 ? {} : { inputs: inputArtifacts }), operationId }), (result) => {
+      await this.withEffect(run, { kind: 'review', stageId, operationId }, (gate) => this.reviewer!.review({ run, stageId, agent, target: effectiveTarget, packageDigest, changedPaths, ...(inputArtifacts.length === 0 ? {} : { inputs: inputArtifacts }), operationId, authorizeOperation: gate }), (result) => {
         if (this.reviewer?.requiresReceiptFields === true && (result.role === undefined || result.epoch === undefined || result.reviewerDigest === undefined)) {
           outcome = { ok: false, reason: 'REVIEW_RECEIPT_FIELDS_MISSING' };
           return;
@@ -1509,7 +1556,7 @@ export class WorkflowEngine {
     this.persist(run, { type: 'ARTIFACT', runId: run.id, stageId, artifactId: output.id, artifactType: output.type, digest, producer: stageId, epoch });
   }
 
-  private async runFanout(run: ManagedRun, stage: Extract<WorkflowStage, { kind: 'fanout' }>, memberOperationIds: readonly string[] = [], verifierOperationId?: string): Promise<{ ok: boolean; reason?: string }> {
+  private async runFanout(run: ManagedRun, stage: Extract<WorkflowStage, { kind: 'fanout' }>, memberOperationIds: readonly string[] = [], verifierOperationId?: string, authorizeOperation?: () => Promise<{ release(): void } | undefined>): Promise<{ ok: boolean; reason?: string }> {
     if (this.agentPort === undefined) return { ok: false, reason: 'AGENT_PORT_UNAVAILABLE' };
     if (run.delegations + stage.agents.length + 1 > run.maxDelegations) return { ok: false, reason: 'DELEGATION_BUDGET_EXHAUSTED' };
     const members: Array<{ content: unknown; attempt?: { runId: string; attemptId: string } }> = [];
@@ -1527,7 +1574,7 @@ export class WorkflowEngine {
         const agent = stage.agents[index]!;
         const task = stage.tasks[index]!;
         try {
-          memberResults[index] = await this.invokeAgent({ run, stageId: stage.id, agent, task, output: { id: `member-${index}`, type: 'findings' }, inputs: [], access: 'read', ...(memberOperationIds[index] === undefined ? {} : { operationId: memberOperationIds[index] }) });
+          memberResults[index] = await this.invokeAgent({ run, stageId: stage.id, agent, task, output: { id: `member-${index}`, type: 'findings' }, inputs: [], access: 'read', ...(memberOperationIds[index] === undefined ? {} : { operationId: memberOperationIds[index] }), ...(authorizeOperation === undefined ? {} : { authorizeOperation }) });
         } catch (error) {
           const fatal = this.fatalAgentReason(error);
           if (fatal !== undefined) fatalReason ??= fatal;
@@ -1558,7 +1605,7 @@ export class WorkflowEngine {
     let verifier: AgentResult;
     const verifierStartedAt = Date.now();
     try {
-      verifier = await this.invokeAgent({ run, stageId: stage.id, agent: stage.verifier, task: `verify findings ${findingIds.join(', ')}`, output: { id: stage.output.id, type: 'findings' }, inputs: members.map((member) => member.content), access: 'read', ...(verifierOperationId === undefined ? {} : { operationId: verifierOperationId }) });
+      verifier = await this.invokeAgent({ run, stageId: stage.id, agent: stage.verifier, task: `verify findings ${findingIds.join(', ')}`, output: { id: stage.output.id, type: 'findings' }, inputs: members.map((member) => member.content), access: 'read', ...(verifierOperationId === undefined ? {} : { operationId: verifierOperationId }), ...(authorizeOperation === undefined ? {} : { authorizeOperation }) });
     } catch (error) {
       const fatal = this.fatalAgentReason(error);
       return { ok: false, reason: fatal ?? `VERIFIER_ERROR:${error instanceof Error ? error.message : String(error)}` };
@@ -1963,7 +2010,7 @@ export class WorkflowEngine {
           const redStartedAt = Date.now();
           const operationId = randomUUID();
           try {
-            await this.withEffect(run, { kind: 'agent', stageId: stage.id, taskId: task.id, operationId }, () => this.invokeAgent({ run, stageId: stage.id, agent: stage.agent, task: `[${task.id}] write failing test and report red: ${task.brief}`, output: { id: `task-${task.id}`, type: 'report' }, inputs: [], access: 'write', operationId }), (result) => {
+            await this.withEffect(run, { kind: 'agent', stageId: stage.id, taskId: task.id, operationId }, (gate) => this.invokeAgent({ run, stageId: stage.id, agent: stage.agent, task: `[${task.id}] write failing test and report red: ${task.brief}`, output: { id: `task-${task.id}`, type: 'report' }, inputs: [], access: 'write', operationId, authorizeOperation: gate }), (result) => {
               this.recordTaskReceipt(run, stage.id, stage.agent, result, redStartedAt, task.id, 'red');
               run.taskPhase = 'red-check';
               this.persist(run, { type: 'TASK_PHASE', runId: run.id, phase: 'red-check', taskIndex });
@@ -1991,7 +2038,7 @@ export class WorkflowEngine {
         const greenStartedAt = Date.now();
         const operationId = randomUUID();
         try {
-          await this.withEffect(run, { kind: 'agent', stageId: stage.id, taskId: task.id, operationId }, () => this.invokeAgent({ run, stageId: stage.id, agent: stage.agent, task: `[${task.id}] implement green: ${task.brief}`, output: { id: `task-${task.id}`, type: 'report' }, inputs: [], access: 'write', operationId }), (result) => {
+          await this.withEffect(run, { kind: 'agent', stageId: stage.id, taskId: task.id, operationId }, (gate) => this.invokeAgent({ run, stageId: stage.id, agent: stage.agent, task: `[${task.id}] implement green: ${task.brief}`, output: { id: `task-${task.id}`, type: 'report' }, inputs: [], access: 'write', operationId, authorizeOperation: gate }), (result) => {
             greenAgentResult = result;
             this.recordTaskReceipt(run, stage.id, stage.agent, result, greenStartedAt, task.id, 'green');
             run.taskPhase = 'green-check';
@@ -2267,9 +2314,24 @@ export class WorkflowEngine {
       const inflight = run.inflight;
       if (this.operationLookup !== undefined) {
         try {
-          const targets = inflight.kind === 'fanout' && inflight.childOperations !== undefined && inflight.childOperations.length > 0
-            ? inflight.childOperations.map((entry) => ({ operationId: entry.operationId, kind: entry.kind }))
-            : [{ operationId: inflight.operationId, kind: inflight.kind }];
+          let targets: Array<{ operationId: string; kind: string }>;
+          if (inflight.kind === 'fanout') {
+            let children = inflight.childOperations;
+            if (children === undefined || children.length === 0) {
+              const stage = run.stages.find((entry) => entry.id === inflight.stageId);
+              if (stage?.kind === 'fanout') {
+                const parent = inflight.operationId;
+                children = [
+                  ...stage.agents.map((_, index) => ({ operationId: `${parent}:member:${index}`, kind: 'fanout-member' as const, taskIndex: index })),
+                  { operationId: `${parent}:verifier`, kind: 'fanout-verifier' as const },
+                ];
+              }
+            }
+            if (children === undefined || children.length === 0) return this.block(run, `RECONCILE_REQUIRED:fanout:${inflight.operationId}:missing_child_operations`);
+            targets = children.map((entry) => ({ operationId: entry.operationId, kind: entry.kind }));
+          } else {
+            targets = [{ operationId: inflight.operationId, kind: inflight.kind }];
+          }
           const states: Array<{ operationId: string; kind: string; state: string }> = [];
           for (const target of targets) {
             const status = await this.operationLookup.getByOperation(target.operationId, run.sessionId);
@@ -2282,10 +2344,8 @@ export class WorkflowEngine {
           if (active !== undefined) {
             return this.block(run, `RECONCILE_REQUIRED:${inflight.kind}:${active.operationId}:${active.state}`);
           }
-          delete run.inflight;
-          this.persist(run, { type: 'EFFECT_RECONCILED_ABSENT', runId: run.id, operationIds: states.map((entry) => entry.operationId) });
-          if (run.cancelIntent !== undefined) return this.finalizeCancel(run, run.cancelIntent.reason);
-          return this.block(run, `RECONCILE_REQUIRED:${inflight.kind}:${inflight.operationId}:absent`);
+          // 查询不到操作只证明当前尚未登记，不能证明调用方未来不会继续提交；保持 blocked 与 inflight。
+          return this.block(run, `RECONCILE_REQUIRED:${inflight.kind}:${inflight.operationId}:absent_unconfirmed`);
         } catch (error) {
           return this.block(run, `RECONCILE_REQUIRED:${inflight.kind}:${inflight.operationId}:lookup_failed:${error instanceof Error ? error.message : String(error)}`);
         }
@@ -2451,7 +2511,7 @@ export class WorkflowEngine {
           const agentStartedAt = Date.now();
           const operationId = randomUUID();
           try {
-            await this.withEffect(run, { kind: 'agent', stageId: stage.id, operationId }, () => this.invokeAgent({ run, stageId: stage.id, agent: stage.agent, task: stage.task, output: stage.output, inputs, access: 'read', operationId }), (result) => {
+            await this.withEffect(run, { kind: 'agent', stageId: stage.id, operationId }, (gate) => this.invokeAgent({ run, stageId: stage.id, agent: stage.agent, task: stage.task, output: stage.output, inputs, access: 'read', operationId, authorizeOperation: gate }), (result) => {
               this.recordTaskReceipt(run, stage.id, stage.agent, result, agentStartedAt);
               try {
                 this.storeArtifact(run, stage.id, stage.output, result.content);
@@ -2487,7 +2547,7 @@ export class WorkflowEngine {
             ];
             const memberOperationIds = childOperations.filter((entry) => entry.kind === 'fanout-member').map((entry) => entry.operationId);
             const verifierOperationId = childOperations.find((entry) => entry.kind === 'fanout-verifier')!.operationId;
-            await this.withEffect(run, { kind: 'fanout', stageId: stage.id, operationId: fanoutOperationId, childOperations }, () => this.runFanout(run, stage, memberOperationIds, verifierOperationId), (result) => {
+            await this.withEffect(run, { kind: 'fanout', stageId: stage.id, operationId: fanoutOperationId, childOperations }, (gate) => this.runFanout(run, stage, memberOperationIds, verifierOperationId, gate), (result) => {
               fanoutResult = result;
               if (result.ok) {
                 this.nextStage(run);

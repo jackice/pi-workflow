@@ -590,3 +590,73 @@ test('[v321-r3 P1-02] failed delivery receipt records readback=false', async () 
     assert.equal(failed?.deliveryReceipt?.readback, false);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
+
+test('[v321-r4 P0-01] live lock is never reclaimed by age and lock release is ownership-checked', () => {
+  const f = projectFixture();
+  try {
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, commitLockTimeoutMs: 60 });
+    const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
+    const dir = path.join(f.agentDir, 'workflows', 'v3', 'runs', run.id);
+    const lockPath = path.join(dir, 'commit.lock');
+    writeFileSync(lockPath, JSON.stringify({ pid: process.pid, token: 'other-owner', startedAt: Date.now() - 120000 }));
+    const latest = engine.load(run.id)!;
+    assert.throws(() => engine.cancel(latest, 'user_cancel'), /RUN_COMMIT_LOCK_TIMEOUT/u);
+    assert.equal(existsSync(lockPath), true);
+    assert.equal(engine.load(run.id)?.status, 'ready');
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[v321-r4 P0-02] cancel/recover does not confirm cancellation before delayed Runtime admission, and gate blocks late delegate', async () => {
+  const f = projectFixture();
+  try {
+    let releaseAgent!: () => void;
+    const agentGate = new Promise<void>((resolve) => { releaseAgent = resolve; });
+    let admissions = 0;
+    const engineA = new WorkflowEngine({ agentDir: f.agentDir, agentPort: {
+      async run(input) {
+        await agentGate;
+        if (input.authorizeOperation === undefined) { admissions += 1; return { content: reportContent }; }
+        const lease = await input.authorizeOperation();
+        if (lease === undefined) throw new Error('OPERATION_CANCELLED');
+        lease.release();
+        admissions += 1;
+        return { content: reportContent };
+      },
+    } });
+    const engineB = new WorkflowEngine({ agentDir: f.agentDir, operationLookup: { async getByOperation() { return { state: 'proven_absent' }; } } });
+    const run = engineA.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'standard', root: f.project, allowedPaths: ['README.md'] });
+    const advancing = engineA.advance(run);
+    await new Promise((resolve) => setTimeout(resolve, 15));
+    const cancelled = await engineB.cancelWithWorkspace(engineB.load(run.id)!, 'user_cancel');
+    assert.equal(cancelled.action, 'blocked');
+    const recovered = await engineB.recover(run.id);
+    assert.equal(recovered.action, 'blocked');
+    assert.match(recovered.reason ?? '', /absent_unconfirmed/u);
+    assert.notEqual(engineB.load(run.id)?.status, 'cancelled');
+    releaseAgent();
+    await advancing;
+    assert.equal(admissions, 0);
+    const finalState = engineB.load(run.id)!;
+    assert.notEqual(finalState.status, 'cancelled');
+    assert.equal(finalState.inflight?.operationId !== undefined, true);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[v321-r4 P1-01] legacy Fanout without childOperations derives and reconciles every child operation', async () => {
+  const f = projectFixture();
+  try {
+    const calls: string[] = [];
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, operationLookup: { async getByOperation(operationId) { calls.push(operationId); return { state: 'proven_absent' }; } } });
+    const run = engine.create({ sessionId: 'pi-legacy', goal: 'fanout', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'complex', root: f.project, allowedPaths: ['README.md'] });
+    const state = engine.load(run.id)!;
+    state.status = 'blocked';
+    state.cancelIntent = { reason: 'user_cancel', requestedAt: Date.now() };
+    state.inflight = { kind: 'fanout', operationId: 'legacy-parent', stageId: 'collect', startedAt: Date.now() };
+    new Journal(path.join(f.agentDir, 'workflows', 'v3', 'runs', run.id)).append({ type: 'SIMULATE_LEGACY_FANOUT_INFLIGHT' }, state);
+    const recovered = await engine.recover(run.id);
+    assert.equal(recovered.action, 'blocked');
+    assert.deepEqual(calls, ['legacy-parent:member:0', 'legacy-parent:member:1', 'legacy-parent:verifier']);
+    assert.match(recovered.reason ?? '', /absent_unconfirmed/u);
+    assert.notEqual(engine.load(run.id)?.status, 'cancelled');
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
