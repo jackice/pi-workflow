@@ -1669,7 +1669,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       }
     }
     const pending = pendingResponseDeliveryRun();
-    if (pending !== undefined && pendingCustomReport === undefined) {
+    if (pending !== undefined) {
       const candidate = pendingDeliveryCandidate !== undefined && pendingDeliveryCandidate.runId === pending.id ? pendingDeliveryCandidate : undefined;
       pendingDeliveryCandidate = undefined;
       let updated: ManagedRun | undefined;
