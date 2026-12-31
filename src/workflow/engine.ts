@@ -2626,6 +2626,7 @@ export class WorkflowEngine {
             try {
               delete run.inflight;
               delete run.blockReason;
+              run.status = 'running';
               this.recordTaskReceipt(run, stage.id, stage.agent, recoveredResult, inflight.startedAt);
               this.storeArtifact(run, stage.id, stage.output, recoveredResult.content);
               this.nextStage(run);
