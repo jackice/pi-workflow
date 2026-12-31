@@ -264,8 +264,18 @@ export class Journal {
     if (last === undefined || checkpointSeq > last.seq) throw new JournalError('JOURNAL_CHECKPOINT_MISMATCH', 'checkpoint is ahead of journal tail');
     const atCheckpoint = records.find((record) => record.seq === checkpointSeq);
     if (atCheckpoint === undefined || atCheckpoint.hash !== checkpoint.lastHash) throw new JournalError('JOURNAL_CHECKPOINT_MISMATCH', 'checkpoint does not match the journal');
-    if (atCheckpoint.state !== undefined && canonicalJson(checkpoint.state) !== canonicalJson(atCheckpoint.state)) {
-      throw new JournalError('JOURNAL_CHECKPOINT_MISMATCH', 'JOURNAL_CHECKPOINT_MISMATCH: checkpoint state does not match journal state');
+    if (atCheckpoint.state !== undefined) {
+      const sameState = canonicalJson(checkpoint.state) === canonicalJson(atCheckpoint.state);
+      // 旧版 persist 顺序下 journal 状态记录的是 updatedAt 更新前的快照，允许仅 updatedAt 漂移。
+      const stateWithoutTime = (value: unknown): unknown => {
+        if (value === null || typeof value !== 'object' || Array.isArray(value)) return value;
+        const { updatedAt: _updatedAt, ...rest } = value as Record<string, unknown>;
+        return rest;
+      };
+      const legacyTimestampOnly = canonicalJson(stateWithoutTime(checkpoint.state)) === canonicalJson(stateWithoutTime(atCheckpoint.state));
+      if (!sameState && !legacyTimestampOnly) {
+        throw new JournalError('JOURNAL_CHECKPOINT_MISMATCH', 'JOURNAL_CHECKPOINT_MISMATCH: checkpoint state does not match journal state');
+      }
     }
     const after = records.filter((record) => record.seq > checkpointSeq);
     const state = after.length > 0 ? lastState ?? checkpoint.state : checkpoint.state;

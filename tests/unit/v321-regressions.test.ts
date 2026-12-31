@@ -301,3 +301,197 @@ variants:
     assert.match(step.run.blockReason ?? '', /REQUIREMENT_EVIDENCE_MISSING:independent-review/u);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
+
+test('[v321-r2 P0-01] session switch while first subagent is running cannot bind run to new session', async () => {
+  const host = makeTestHost({ settings: { mode: 'auto' }, deps: { roleRegistry: ['investigator'], agentPort: { async run() { return await new Promise<AgentResult>((resolve) => { (globalThis as any).__lateAgent = resolve; }); } } } });
+  writeFileSync(path.join(host.project, 'README.md'), 'fixture\n');
+  let currentSession = 'session-a';
+  host.ctx.sessionManager = { getSessionId: () => currentSession, getLeafId: () => 'leaf-1' };
+  writeFileSync(path.join(host.agentDir, 'workflows', 'settings.json'), JSON.stringify({ mode: 'auto', preauthorizedScopes: [{ root: host.project, allowedPaths: ['.'], maxRisk: 'complex' }] }));
+  host.start(true);
+  host.input('rpc', 'investigate long task');
+  const pending = host.tool({ action: 'select', workflowId: 'investigation', risk: 'standard', goal: 'investigate long task' });
+  await new Promise((resolve) => setTimeout(resolve, 15));
+  currentSession = 'session-b';
+  await host.handlers.get('session_start')?.({}, host.ctx);
+  (globalThis as any).__lateAgent({ content: reportContent });
+  const result = await pending;
+  assert.equal(result.isError, true);
+  assert.match(result.content[0].text, /SESSION_CHANGED/u);
+  const submit = await host.tool({ action: 'submit', content: reportContent });
+  assert.equal(submit.isError, true);
+  assert.match(submit.content[0].text, /no active managed workflow run/u);
+  const runs = runDirs(host.agentDir);
+  assert.equal(runs.length, 1);
+  const engine = new WorkflowEngine({ agentDir: host.agentDir });
+  assert.equal(engine.load(runs[0]!)?.sessionId, 'session-a');
+});
+
+test('[v321-r2 P0-02] stale engine instance cannot overwrite persisted cancel intent', async () => {
+  const f = projectFixture();
+  try {
+    let resolveAgent!: (value: AgentResult) => void;
+    const port: AgentPort = { async run() { return await new Promise<AgentResult>((resolve) => { resolveAgent = resolve; }); } };
+    const engineA = new WorkflowEngine({ agentDir: f.agentDir, agentPort: port });
+    const engineB = new WorkflowEngine({ agentDir: f.agentDir });
+    const run = engineA.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'standard', root: f.project, allowedPaths: ['README.md'] });
+    const advance = engineA.advance(run);
+    await new Promise((resolve) => setTimeout(resolve, 15));
+    const latest = engineB.load(run.id)!;
+    const cancelled = await engineB.cancelWithWorkspace(latest, 'user_cancel');
+    assert.ok(cancelled.run.cancelIntent);
+    resolveAgent({ content: reportContent });
+    await advance;
+    const finalState = engineB.load(run.id)!;
+    assert.notEqual(finalState.status, 'completed');
+    assert.equal(finalState.cancelIntent?.reason, 'user_cancel');
+    assert.equal(finalState.artifacts.length, 0);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[v321-r2 P1-01] Auto routing handles polite question frames and Chinese request frames', async () => {
+  const host = makeTestHost({ settings: { mode: 'auto' } });
+  host.start(true);
+  for (const text of ['Would you fix the bug?', 'How about fixing this bug for me?', '请问能不能帮我修改代码']) {
+    host.input('rpc', text);
+    const result = await host.before();
+    assert.match(String(result?.systemPrompt ?? ''), /Workflow Auto routing/u, text);
+  }
+});
+
+test('[v321-r2 P1-04] delivery accepts host messages without id but rejects non-success stop reasons', async () => {
+  const f = projectFixture();
+  try {
+    const engine = new WorkflowEngine({ agentDir: f.agentDir });
+    const prepare = async () => {
+      const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
+      let step = await engine.advance(run);
+      step = await engine.submit(step.run, { content: reportContent });
+      return step.run.id;
+    };
+    const noId = engine.recordResponseDelivery(await prepare(), { text: 'report body', messageRef: 'leaf-fallback', delivered: true });
+    assert.equal(noId?.status, 'completed', noId?.blockReason);
+    for (const stopReason of ['length', 'toolUse']) {
+      const blocked = engine.recordResponseDelivery(await prepare(), { text: 'report body', messageRef: 'm1', delivered: true, stopReason });
+      assert.equal(blocked?.status, 'blocked', stopReason);
+      assert.match(blocked?.blockReason ?? '', /STOP_REASON|DELIVERY/u, stopReason);
+    }
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[v321-r2 P1-05] Investigation rejects evidenceRefs that do not exist or look like bare identifiers', async () => {
+  const f = projectFixture();
+  try {
+    const engine = new WorkflowEngine({ agentDir: f.agentDir });
+    const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
+    let step = await engine.advance(run);
+    step = await engine.submit(step.run, { content: { body: 'All claims verified.', coverage: ['x'], evidenceRefs: ['nonexistent-fake-source'] } });
+    assert.equal(step.action, 'blocked');
+    assert.match(step.run.blockReason ?? '', /EVIDENCE/u);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[v321-r2 P1-06] legacy checkpoint with only updatedAt drift remains readable', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'v321-journal-legacy-'));
+  try {
+    const journal = new Journal(root);
+    const appended = { id: 'run-old', status: 'running', updatedAt: 1 };
+    journal.append({ type: 'RUN_CREATED', runId: 'run-old' }, appended);
+    journal.checkpoint({ ...appended, updatedAt: 2 }, { durable: false });
+    const restored = journal.restore();
+    assert.equal((restored.state as { id?: string }).id, 'run-old');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('[v321-r2 P1-03] review effect operationId is shared with ReviewerPort', async () => {
+  const f = projectFixture();
+  try {
+    let observed: { op?: string; inflight?: string } = {};
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: {
+      async review(input) {
+        observed = { ...(input.operationId === undefined ? {} : { op: input.operationId }), ...(input.run.inflight === undefined ? {} : { inflight: input.run.inflight.operationId }) };
+        return { raw: { version: 1, verdict: 'pass', dimensions: { spec: 'pass', quality: 'pass' }, summary: 'ok', findings: [], coverage: ['review-input'], reviewedPackageDigest: input.packageDigest }, attempt: { runId: 'r', attemptId: 'a1' }, fresh: true };
+      },
+    } });
+    const run = engine.create({ sessionId: 's1', goal: 'review', loaded: { id: 'review', definition: definitionOf('review') }, risk: 'simple', root: f.project, allowedPaths: [] });
+    await engine.advance(run);
+    assert.ok(observed.op);
+    assert.equal(observed.op, observed.inflight);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[v321-r2 P1-03] recover consults Runtime getByOperation for an inflight operation', async () => {
+  const f = projectFixture();
+  try {
+    const calls: string[] = [];
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, operationLookup: { async getByOperation(operationId) { calls.push(operationId); return { state: 'found' }; } } });
+    const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
+    const settled = engine.load(run.id)!;
+    settled.inflight = { kind: 'agent', operationId: 'op-found', stageId: 'analysis', startedAt: Date.now() };
+    new Journal(path.join(f.agentDir, 'workflows', 'v3', 'runs', run.id)).append({ type: 'SIMULATE_INFLIGHT' }, settled);
+    const recovered = await engine.recover(run.id);
+    assert.deepEqual(calls, ['op-found']);
+    assert.equal(recovered.action, 'blocked');
+    assert.match(recovered.reason ?? '', /RECONCILE_REQUIRED:agent:op-found:found/u);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[v321-r2 P1-04] host accepts a normal assistant reply without message id and rejects bad stop reasons', async () => {
+  const host = makeTestHost();
+  writeFileSync(path.join(host.project, 'README.md'), 'fixture\n');
+  writeFileSync(path.join(host.agentDir, 'workflows', 'settings.json'), JSON.stringify({ mode: 'native', preauthorizedScopes: [{ root: host.project, allowedPaths: ['.'], maxRisk: 'complex' }] }));
+  host.start(true);
+  await host.command('use', 'investigation');
+  host.input('rpc', 'investigate facts');
+  await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+  let step = await host.tool({ action: 'submit', content: reportContent });
+  assert.equal(step.isError ?? false, false);
+  const firstRunId = String((JSON.parse(step.content[0].text) as { runId: string }).runId);
+  let state = JSON.parse(readFileSync(path.join(host.agentDir, 'workflows', 'v3', 'runs', firstRunId, 'state.json'), 'utf8')).state as Record<string, any>;
+  assert.equal(state.status, 'finalizing');
+  host.handlers.get('message_end')?.({ message: { role: 'assistant', content: [{ type: 'text', text: 'report body' }] } }, host.ctx);
+  state = JSON.parse(readFileSync(path.join(host.agentDir, 'workflows', 'v3', 'runs', firstRunId, 'state.json'), 'utf8')).state as Record<string, any>;
+  assert.equal(state.status, 'completed', state.blockReason);
+  // A second run with stopReason=length must fail delivery.
+  await host.command('use', 'investigation');
+  host.input('rpc', 'investigate again');
+  await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+  const secondStep = await host.tool({ action: 'submit', content: reportContent });
+  const secondRunId = String((JSON.parse(secondStep.content[0].text) as { runId: string }).runId);
+  host.handlers.get('message_end')?.({ message: { role: 'assistant', content: [{ type: 'text', text: 'report body' }], stopReason: 'length' } }, host.ctx);
+  state = JSON.parse(readFileSync(path.join(host.agentDir, 'workflows', 'v3', 'runs', secondRunId, 'state.json'), 'utf8')).state as Record<string, any>;
+  assert.equal(state.status, 'blocked');
+  assert.match(state.blockReason ?? '', /STOP_REASON|DELIVERY/u);
+});
+
+test('[v321-r2 P1-07] projection is published while a subagent effect is in flight', async () => {
+  let resolveAgent!: (value: AgentResult) => void;
+  const host = makeTestHost({ settings: { mode: 'auto' }, deps: { roleRegistry: ['investigator'], agentPort: { async run() { return await new Promise<AgentResult>((resolve) => { resolveAgent = resolve; }); } } } });
+  writeFileSync(path.join(host.project, 'README.md'), 'fixture\n');
+  writeFileSync(path.join(host.agentDir, 'workflows', 'settings.json'), JSON.stringify({ mode: 'auto', preauthorizedScopes: [{ root: host.project, allowedPaths: ['.'], maxRisk: 'complex' }] }));
+  host.start(true);
+  const projections: Array<Record<string, unknown>> = [];
+  host.pi.events = { emit(name: string, data: unknown) { if (name === 'workflow:projection:v2') projections.push(data as Record<string, unknown>); } };
+  host.input('rpc', 'investigate long task');
+  const pending = host.tool({ action: 'select', workflowId: 'investigation', risk: 'standard', goal: 'investigate long task' });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.ok(projections.some((entry) => entry.status === 'running'), JSON.stringify(projections));
+  resolveAgent({ content: reportContent });
+  await pending;
+});
+
+test('[v321-r2 P1-08] approval rejects a mismatched challenge id', async () => {
+  const f = projectFixture();
+  try {
+    const engine = new WorkflowEngine({ agentDir: f.agentDir });
+    const run = engine.create({ sessionId: 's1', goal: 'write response', loaded: { id: 'writing', definition: definitionOf('writing') }, risk: 'standard', root: f.project, allowedPaths: ['.'], target: 'response' });
+    let step = await engine.advance(run);
+    step = await engine.submit(step.run, { content: { body: 'research', coverage: ['README.md'], evidenceRefs: ['README.md'] } });
+    step = await engine.submit(step.run, { content: { body: 'outline', coverage: ['README.md'], evidenceRefs: ['README.md'] } });
+    assert.equal(step.action, 'awaiting-approval');
+    assert.ok(step.run.approvalChallenge?.challengeId);
+    const wrong = await engine.approve(step.run, 'outline-approval', 'wrong-challenge');
+    assert.equal(wrong.action, 'blocked');
+    assert.match(wrong.run.blockReason ?? '', /APPROVAL_CHALLENGE_MISMATCH/u);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});

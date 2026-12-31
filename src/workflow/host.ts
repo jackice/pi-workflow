@@ -5,7 +5,7 @@ import { homedir, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { buildRegistrySnapshot, type RegistrySnapshot, type SelectedWorkflow, type SelectionPolicy } from './registry.ts';
 import { createHash, randomUUID } from 'node:crypto';
-import { WorkflowEngine, legacyRunProblem, type AgentPort, type AgentResult, type G0Receipt, type GateLeasePort, type GoalSnapshot, type ManagedRun, type ReviewerPort, type ReviewerResult, type WorkspaceClosePort } from './engine.ts';
+import { WorkflowEngine, legacyRunProblem, type AgentPort, type AgentResult, type G0Receipt, type GateLeasePort, type GoalSnapshot, type ManagedRun, type OperationLookupPort, type ReviewerPort, type ReviewerResult, type WorkspaceClosePort } from './engine.ts';
 import { WorkflowRuntimeClient, RuntimeContractError, type RuntimeTransport } from './runtime.ts';
 import { compileVariant, rolesUsedByStages, type ManagedDefinition, type Risk, type Target } from './schema.ts';
 import { extractFileLikeTokens, resolveTarget, type TargetResolution } from './target.ts';
@@ -47,7 +47,7 @@ export interface V3HostPi {
 }
 export interface PreauthorizedScope { readonly root: string; readonly allowedPaths: readonly string[]; readonly maxRisk?: Risk }
 export type WorkflowMode = 'native' | 'auto' | 'pinned';
-export interface V3HostDeps { agentDir: string; packageWorkflows?: string; mode?: WorkflowMode; pinnedId?: string; projectRoots?: readonly string[]; engine?: WorkflowEngine; reviewer?: ReviewerPort; agentPort?: AgentPort; roleRegistry?: readonly string[] | (() => Promise<readonly string[]>) | undefined; gateLease?: GateLeasePort; workspacePort?: { open(root: string, baseOid: string): Promise<{ path: string; baseOid: string; workspaceRef: { workspaceId: string; generation: number } }>; close?: WorkspaceClosePort['close'] }; preauthorizedScopes?: readonly PreauthorizedScope[] }
+export interface V3HostDeps { agentDir: string; packageWorkflows?: string; mode?: WorkflowMode; pinnedId?: string; projectRoots?: readonly string[]; engine?: WorkflowEngine; reviewer?: ReviewerPort; agentPort?: AgentPort; roleRegistry?: readonly string[] | (() => Promise<readonly string[]>) | undefined; gateLease?: GateLeasePort; workspacePort?: { open(root: string, baseOid: string, operationId?: string): Promise<{ path: string; baseOid: string; workspaceRef: { workspaceId: string; generation: number } }>; close?: WorkspaceClosePort['close'] }; preauthorizedScopes?: readonly PreauthorizedScope[] }
 
 function settings(agentDir: string): { projectRoots: string[]; mode?: WorkflowMode; pinnedId?: string; preauthorizedScopes: PreauthorizedScope[]; iconProfile?: IconProfile } {
   try {
@@ -184,12 +184,24 @@ function createRuntimeWorkspace(pi: V3HostPi): NonNullable<V3HostDeps['workspace
   if (transport === undefined) return undefined;
   const client = new WorkflowRuntimeClient(transport);
   return {
-    async open(_root, baseOid) {
-      const opened = await client.workspaceOpen({ operationId: randomUUID(), baseOid });
+    async open(_root, baseOid, operationId) {
+      const opened = await client.workspaceOpen({ operationId: operationId ?? randomUUID(), baseOid });
       return { path: opened.root, baseOid, workspaceRef: opened.workspaceRef };
     },
     async close(input) {
       return client.workspaceClose({ operationId: input.operationId, ref: input.ref, disposition: input.disposition });
+    },
+  };
+}
+
+function createRuntimeOperationLookup(pi: V3HostPi): OperationLookupPort | undefined {
+  const transport = createEventTransport(pi);
+  if (transport === undefined) return undefined;
+  const client = new WorkflowRuntimeClient(transport);
+  return {
+    async getByOperation(operationId, ownerRef) {
+      const result = await client.getByOperation(operationId, ownerRef);
+      return result as { readonly state?: string; readonly reason?: string };
     },
   };
 }
@@ -300,7 +312,7 @@ function createRuntimeReviewer(pi: V3HostPi): ReviewerPort | undefined {
       const reviewer = agents[0];
       if (reviewer === undefined) throw new RuntimeContractError('NOT_FOUND', `reviewer role not available: ${reviewerId}`);
       if (reviewer.agentId !== reviewerId) throw new RuntimeContractError('CONFLICT', 'REVIEWER_BINDING_ROLE_MISMATCH: listAgents returned another role');
-      const operationId = randomUUID();
+      const operationId = input.operationId ?? randomUUID();
       const targetArtifact = input.run.artifacts.find((entry) => entry.id === input.target);
       const targetBytes = targetArtifact === undefined ? '' : ` targetArtifact=${JSON.stringify({ id: targetArtifact.id, type: targetArtifact.type, digest: targetArtifact.digest, content: targetArtifact.content })}`;
       const inputBytes = input.inputs === undefined || input.inputs.length === 0 ? '' : ` inputs=${JSON.stringify(input.inputs)}`;
@@ -424,16 +436,27 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   let pendingGoal: string | undefined;
   let selectedRisk: Risk | undefined;
   let selectedTarget: Target | undefined;
+  let activeCtx: V3HostContext | undefined;
+  const presentedApprovals = new Map<string, string>();
+  const currentSessionSnapshot = (): { readonly sessionId: string; readonly generation: number } => ({ sessionId, generation: sessionGeneration });
+  const sessionStillCurrent = (snapshot: { readonly sessionId: string; readonly generation: number }): boolean => sessionId === snapshot.sessionId && sessionGeneration === snapshot.generation;
   const reviewer = deps.reviewer ?? createRuntimeReviewer(pi);
   const agentPort = deps.agentPort ?? createRuntimeAgentPort(pi);
   const workspacePort = deps.workspacePort ?? createRuntimeWorkspace(pi);
   const gateLease = deps.gateLease ?? createGateLeasePort(pi);
+  const operationLookup = createRuntimeOperationLookup(pi);
   const engine = deps.engine ?? new WorkflowEngine({
     agentDir: deps.agentDir,
     ...(reviewer === undefined ? {} : { reviewer }),
     ...(agentPort === undefined ? {} : { agentPort }),
     ...(gateLease === undefined ? {} : { gateLease }),
     ...(workspacePort?.close === undefined ? {} : { workspaceClose: { close: workspacePort.close.bind(workspacePort) } }),
+    ...(operationLookup === undefined ? {} : { operationLookup }),
+    onRunChanged: (run) => {
+      if (activeCtx === undefined || run.sessionId !== sessionId) return;
+      if (legacyRunProblem(run) !== undefined) return;
+      emitProjection(activeCtx, run);
+    },
   });
   const riskAllowed = (preauth: PreauthorizedScope, risk: Risk): boolean => {
     const order: readonly Risk[] = ['simple', 'standard', 'complex'];
@@ -498,7 +521,11 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       return `stage ${stage.id}: ${stage.task}${inputs.length === 0 ? '' : ` INPUTS:${JSON.stringify(inputs)}`}. Call workflow tool action=submit with content strictly matching ${shape}; every listed field is required and extra alternative shapes are invalid.${documentRule}${polishRule}`;
     }
     if (stage.kind === 'review') return `stage ${stage.id}: independent review (runs automatically)`;
-    if (stage.kind === 'approval') return `stage ${stage.id}: approval required for ${stage.target} approvalDigest=${run.approvalChallenge?.digest ?? 'missing'}; STOP_AND_WAIT_FOR_APPROVAL: end your turn now without calling tools or editing files; wait for /workflow approve ${stage.id}`;
+    if (stage.kind === 'approval') {
+      const challengeId = run.approvalChallenge?.challengeId;
+      if (challengeId !== undefined) presentedApprovals.set(`${run.id}:${stage.id}`, challengeId);
+      return `stage ${stage.id}: approval required for ${stage.target} approvalDigest=${run.approvalChallenge?.digest ?? 'missing'} approvalChallenge=${challengeId ?? 'missing'}; STOP_AND_WAIT_FOR_APPROVAL: end your turn now without calling tools or editing files; wait for /workflow approve ${stage.id} ${challengeId ?? ''}`.trim();
+    }
     return `stage ${stage.id}: ${stage.kind}`;
   };
   const canWriteInline = (): boolean => activeRun !== undefined && activeRun.strategy === 'inline' && (activeRun.status === 'running' || activeRun.status === 'repairing') && activeRun.stages.find((stage) => stage.id === activeRun?.cursor.stageId)?.kind === 'task-loop' && executionConstraint !== 'plan';
@@ -639,22 +666,22 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     const hours = Math.floor(total / 3600);
     return hours > 0 ? `${pad(hours)}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}` : `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
   };
-  const emitProjection = (ctx: V3HostContext): void => {
-    if (activeRun === undefined) return;
-    const projection = projectRun(activeRun, snapshot.revision, {
+  const emitProjection = (ctx: V3HostContext, run: ManagedRun | undefined = activeRun): void => {
+    if (run === undefined) return;
+    const projection = projectRun(run, snapshot.revision, {
       selection: selection.kind === 'pinned' ? `pinned:${selection.workflowId}` : selection.kind,
       executionConstraint,
-      definitionSource: activeRun.workflowId,
+      definitionSource: run.workflowId,
       seq: (projectionSeq += 1),
     });
     pi.events?.emit?.('workflow:projection:v2', projection);
-    if (activeRun.status === 'completed' || activeRun.status === 'cancelled') {
-      if (!terminalNotified.has(activeRun.id)) {
-        terminalNotified.add(activeRun.id);
-        const summary = activeRun.status === 'completed'
-          ? (activeRun.target === 'project-file' && activeRun.requestedPaths !== undefined && activeRun.requestedPaths.length > 0 ? activeRun.requestedPaths.join(', ') : 'response')
-          : (activeRun.cancelReason ?? 'requested by user');
-        notify(ctx, `${activeRun.status === 'completed' ? 'Completed' : 'Cancelled'} · ${summary}`);
+    if (run.status === 'completed' || run.status === 'cancelled') {
+      if (!terminalNotified.has(run.id)) {
+        terminalNotified.add(run.id);
+        const summary = run.status === 'completed'
+          ? (run.target === 'project-file' && run.requestedPaths !== undefined && run.requestedPaths.length > 0 ? run.requestedPaths.join(', ') : 'response')
+          : (run.cancelReason ?? 'requested by user');
+        notify(ctx, `${run.status === 'completed' ? 'Completed' : 'Cancelled'} · ${summary}`);
       }
       updateHud(ctx, undefined);
       return;
@@ -698,17 +725,34 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     const risk = riskFloorFromGoal(goal);
     if (risk !== 'simple') return `risk=${risk}`;
     if (selectedRisk !== undefined && selectedRisk !== 'simple') return `selected_risk=${selectedRisk}`;
-    const readOnlyIntent = /^\s*(?:(?:please|请帮我|麻烦你|可以帮我|请问|请|麻烦|你能|能否|可以|帮我)\s*)*(?:(?:(?:can|could|would|will)\s+you\s+)?(?:what|why|how|explain|describe|summari[sz]e|compare|clarify|answer|question|hello|hi|thanks?|thank\s+you|ordinary|tell|show|list|read|is|are|does|do|should|would|who|when|where|which)\b|(?:问|解释|说明|介绍|总结|分析|查看|看看|什么|为什么|怎么|如何|是否|你好|谢谢|回答|列出|比较|多少|哪里|哪个|是什么))/iu;
-    const writeIntent = /(?:\b(?:add|update|remove|change|improve|modify|rename|patch|build|configure|deploy|install|upgrade|downgrade|setup|create|delete|implement|fix|refactor|optimi[sz]e|feature|api|endpoint|component|page|script|config|file|test|code|write|edit|migrate|replace|integrate|support|draft|generate|develop|enhance|extend|make|adjust|tweak|insert|move|copy|put|set|apply|run|execute|launch|rewrite|rework|restructure|simplify|cleanup|clean\s+up|tidy|organize|organise|polish)\b)|(?:添加|新增|更新|修改|删除|移除|创建|写入|实现|修复|重构|迁移|改造|优化|配置|部署|安装|升级|接入|替换|支持|构建|开发|增强|扩展|生成|起草|编写|补丁|功能|接口|端点|页面|组件|脚本|测试|代码|文件|写|加|改|删|做|画|建|移|装|修|跑|调整|去掉|清理|补充|完善|合并|拆分|改写|整理|简化|格式化|复制|重命名|减少|导入|导出)/iu;
+    let normalizedGoal = goal.trim();
+    const frames = [
+      /^(?:(?:please|kindly)\s+)?(?:(?:can|could|would|will)\s+you(?:\s+please)?)\s+/iu,
+      /^how\s+about\s+/iu,
+      /^what\s+about\s+/iu,
+      /^(?:请问\s*)?(?:能不能|可不可以|能否|可以)(?:帮我|帮忙)?\s*/iu,
+      /^(?:请帮我|请帮忙|麻烦你?|帮我)\s*/iu,
+      /^请问\s*/iu,
+    ];
+    for (let round = 0; round < 4; round += 1) {
+      let changed = false;
+      for (const frame of frames) {
+        const next = normalizedGoal.replace(frame, '');
+        if (next !== normalizedGoal) { normalizedGoal = next; changed = true; }
+      }
+      if (!changed) break;
+    }
+    const readOnlyIntent = /^\s*(?:(?:please|请帮我|麻烦你|可以帮我|请问|请|麻烦|你能|能否|可以|帮我)\s*)*(?:(?:(?:can|could|would|will)\s+you\s+)?(?:what|why|how|explain|describe|summari[sz]e|compare|clarify|answer|question|hello|hi|thanks?|thank\s+you|ordinary|tell|show|list|read|is|are|does|do|who|when|where|which)\b|(?:问|解释|说明|介绍|总结|分析|查看|看看|什么|为什么|怎么|如何|是否|你好|谢谢|回答|列出|比较|多少|哪里|哪个|是什么))/iu;
+    const writeIntent = /(?:\b(?:add|adding|update|updating|remove|change|improve|modify|modifying|rename|patch|build|configure|deploy|install|upgrade|downgrade|setup|create|creating|delete|implement|implementing|fix|fixing|refactor|optimi[sz]e|feature|api|endpoint|component|page|script|config|file|test|code|write|writing|edit|editing|migrate|replace|integrate|support|draft|generate|develop|enhance|extend|make|adjust|tweak|insert|move|copy|put|set|apply|run|execute|launch|rewrite|rework|restructure|simplify|cleanup|clean\s+up|tidy|organize|organise|polish)\b)|(?:添加|新增|更新|修改|删除|移除|创建|写入|实现|修复|重构|迁移|改造|优化|配置|部署|安装|升级|接入|替换|支持|构建|开发|增强|扩展|生成|起草|编写|补丁|功能|接口|端点|页面|组件|脚本|测试|代码|文件|写|加|改|删|做|画|建|移|装|修|跑|调整|去掉|清理|补充|完善|合并|拆分|改写|整理|简化|格式化|复制|重命名|减少|导入|导出)/iu;
     const saveIntent = /(?:\b(?:save|export|store|dump|write\s+(?:to|into)|output\s+to)\b|保存到|保存|存入|存到|存为|写到|写入|落盘|另存)/iu;
-    const clauseParts = goal.split(/(?:并(?:且)?|然后|同时|接着|顺便|再|[,，;；]|\b(?:and|then)\b)/iu);
-    if (readOnlyIntent.test(goal)) {
+    const clauseParts = normalizedGoal.split(/(?:并(?:且)?|然后|同时|接着|顺便|再|[,，;；]|\b(?:and|then)\b)/iu);
+    if (readOnlyIntent.test(normalizedGoal)) {
       if (clauseParts.slice(1).some((part) => writeIntent.test(part) || saveIntent.test(part))) return 'mixed_intent_requires_managed_workflow';
       return undefined;
     }
-    if (writeIntent.test(goal)) return 'write_intent_requires_managed_workflow';
+    if (writeIntent.test(normalizedGoal)) return 'write_intent_requires_managed_workflow';
     if (clauseParts.slice(1).some((part) => writeIntent.test(part))) return 'mixed_intent_requires_managed_workflow';
-    if (!readOnlyIntent.test(goal)) return 'uncertain_intent_requires_managed_workflow';
+    if (!readOnlyIntent.test(normalizedGoal)) return 'uncertain_intent_requires_managed_workflow';
     return undefined;
   };
   type HostAdmission = { readonly sessionId: string; readonly generation: number; readonly requestId: number; readonly admissionId: string };
@@ -739,10 +783,10 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     requestRisk?: Risk,
     targetOverride?: TargetResolution,
   ): Promise<ActivationResult> => {
-    const ownershipError = (): string | undefined => {
+    const ownershipError = (allowActiveRunId?: string): string | undefined => {
       if (sessionId !== admission.sessionId || sessionGeneration !== admission.generation) return 'SESSION_CHANGED';
       if ((currentRequest?.id ?? 0) !== admission.requestId) return 'REQUEST_CHANGED';
-      if (activeRun !== undefined && activeRun.status !== 'completed' && activeRun.status !== 'cancelled') return `ACTIVE_RUN_EXISTS:${activeRun.id}`;
+      if (activeRun !== undefined && activeRun.status !== 'completed' && activeRun.status !== 'cancelled' && activeRun.id !== allowActiveRunId) return `ACTIVE_RUN_EXISTS:${activeRun.id}`;
       return undefined;
     };
     const initialOwnership = ownershipError();
@@ -934,6 +978,8 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         return finish();
       }
       return engine.advance(activeRun).then((advanced) => {
+        const ownership = ownershipError(advanced.run.id);
+        if (ownership !== undefined) return { ok: false as const, reason: ownership };
         activeRun = advanced.run;
         stagePrompt = promptForStage(activeRun, advanced);
         return finish();
@@ -948,7 +994,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       const intent: Record<string, unknown> & { operationId: string } = { operationId, root, head, state: 'opening', createdAt: new Date().toISOString() };
       writeWorkspaceIntent(deps.agentDir, intent);
       if (process.env.R4_WORKSPACE_DEBUG) appendDebug(`${JSON.stringify({ opening: root, head, operationId })}\n`);
-      return workspacePort.open(root, head).then(async (ws) => {
+      return workspacePort.open(root, head, operationId).then(async (ws) => {
         const ownership = ownershipError();
         if (ownership !== undefined) {
           try { await workspacePort.close?.({ operationId: randomUUID(), ref: ws.workspaceRef, disposition: 'retain' }); } catch { /* best effort cleanup for superseded activation */ }
@@ -1038,6 +1084,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     return undefined;
   };
   pi.on('session_start', async (_event, ctx) => {
+    activeCtx = ctx;
     const nextSessionId = ctx.sessionManager?.getSessionId?.() ?? sessionId;
     if (nextSessionId !== sessionId) {
       activeRun = undefined;
@@ -1095,6 +1142,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     return undefined;
   });
   pi.on('input', (event: any, ctx: V3HostContext) => {
+    activeCtx = ctx;
     const source = String(event?.source ?? 'unknown');
     const streaming = event?.streamingBehavior;
     if (source !== 'interactive' && source !== 'rpc') { currentRequest = undefined; return undefined; }
@@ -1135,6 +1183,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     return undefined;
   });
   pi.on('before_agent_start', (event: any, ctx: V3HostContext) => {
+    activeCtx = ctx;
     if (event?.messageType !== 'user') return undefined;
     if (currentRequest === undefined || currentRequest.consumed === true || currentRequest.streaming === true || (currentRequest.source !== 'interactive' && currentRequest.source !== 'rpc')) return undefined;
     if (executionConstraint !== 'plan' && selection.kind === 'native' && pendingUse === undefined && !activeRunIsOpen()) return undefined;
@@ -1258,6 +1307,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   });
   const pendingResponseDeliveryRun = (): ManagedRun | undefined => isPendingResponseDelivery(activeRun) ? activeRun : undefined;
   pi.on('message_end', (event: any, ctx?: V3HostContext) => {
+    if (ctx !== undefined) activeCtx = ctx;
     const message = event?.message;
     if (message?.role === 'assistant' && Array.isArray(message.content)) {
       const calls = message.content.filter((part: any) => part?.type === 'toolCall' || part?.type === 'tool_call');
@@ -1278,18 +1328,25 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         });
         const stopReason = typeof message.stopReason === 'string' ? message.stopReason : undefined;
         const aborted = message.aborted === true || stopReason === 'aborted' || stopReason === 'error';
+        const allowedStop = stopReason === undefined || stopReason === '' || ['stop', 'end_turn', 'stop_sequence'].includes(stopReason);
         const contentMatches = expectedBody === undefined || normalizedTextContent === expectedBody;
         const visibleFinal = sideEffectingCalls.length === 0;
         if (visibleFinal && textContent.length > 0) {
+          let leafId: string | undefined;
+          try { leafId = ctx?.sessionManager?.getLeafId?.() ?? undefined; } catch { leafId = undefined; }
           const messageRef = typeof message.id === 'string' && message.id.length > 0
             ? message.id
             : typeof message.entryId === 'string' && message.entryId.length > 0
               ? message.entryId
-              : undefined;
-          const failureReason = aborted ? 'DELIVERY_ABORTED' : !contentMatches ? 'RESPONSE_CONTENT_MISMATCH' : messageRef === undefined ? 'DELIVERY_MESSAGE_REF_MISSING' : undefined;
+              : leafId !== undefined && leafId.length > 0 ? `leaf:${leafId}` : `session:${sessionId}:assistant`;
+          const failureReason = aborted
+            ? 'DELIVERY_ABORTED'
+            : !allowedStop ? `DELIVERY_STOP_REASON:${stopReason}`
+              : !contentMatches ? 'RESPONSE_CONTENT_MISMATCH'
+                : undefined;
           const updated = failureReason !== undefined
-            ? engine.recordResponseDelivery(pending.id, { text: textContent, messageRef: messageRef ?? '', delivered: false, reason: failureReason, ...(stopReason === undefined ? {} : { stopReason }) })
-            : engine.recordResponseDelivery(pending.id, { text: textContent, messageRef: messageRef!, delivered: true, ...(stopReason === undefined ? {} : { stopReason }) });
+            ? engine.recordResponseDelivery(pending.id, { text: textContent, messageRef, delivered: false, reason: failureReason, ...(stopReason === undefined ? {} : { stopReason }) })
+            : engine.recordResponseDelivery(pending.id, { text: textContent, messageRef, delivered: true, ...(stopReason === undefined ? {} : { stopReason }) });
           if (updated !== undefined) activeRun = updated;
           if (ctx !== undefined) emitProjection(ctx);
           void syncToolVisibility();
@@ -1300,6 +1357,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     return undefined;
   });
   pi.on('agent_settled', (_event: unknown, ctx?: V3HostContext) => {
+    if (ctx !== undefined) activeCtx = ctx;
     batchHasSelect = false;
     batchHasNativeSideEffect = false;
     const pending = pendingResponseDeliveryRun();
@@ -1363,7 +1421,13 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   const notify = (ctx: V3HostContext, message: string, type: 'info' | 'error' = 'info') => { ctx.ui?.notify?.(message, type); };
   const cancelRunWithDisposition = async (ctx: V3HostContext, reason: string): Promise<boolean> => {
     if (activeRun === undefined) return false;
+    const guard = currentSessionSnapshot();
+    const runId = activeRun.id;
     const result = await engine.cancelWithWorkspace(activeRun, reason);
+    if (!sessionStillCurrent(guard) || activeRun?.id !== runId) {
+      notify(ctx, `cancel result ignored run=${runId} reason=SESSION_CHANGED`, 'error');
+      return false;
+    }
     activeRun = result.run;
     stagePrompt = undefined;
     if (result.action !== 'cancelled') {
@@ -1405,6 +1469,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   pi.registerCommand('workflow', {
     description: 'v3 workflow selector/status/use/pin/auto/plan/off/on/reload/inspect/doctor',
     async handler(rawArgs, ctx) {
+      activeCtx = ctx;
       const [command = 'status', ...rest] = String(rawArgs ?? '').trim().split(/\s+/u).filter(Boolean);
       try {
         if (command === 'status' || command === 'selector') { notify(ctx, statusLine(ctx)); return; }
@@ -1534,6 +1599,8 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
             activeRun = latest;
           }
           if (activeRun === undefined) throw new Error('no active managed workflow run');
+          const revisionGuard = currentSessionSnapshot();
+          const revisionRunId = activeRun.id;
           const goal = rest.join(' ').trim();
           if (goal.length === 0) throw new Error('usage: /workflow revise <new goal>');
           if (activeRun.status === 'completed' || activeRun.status === 'cancelled') {
@@ -1603,6 +1670,10 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
               return;
             }
           }
+          if (!sessionStillCurrent(revisionGuard) || activeRun?.id !== revisionRunId) {
+            notify(ctx, `goal revision blocked run=${revisionRunId} reason=SESSION_CHANGED`, 'error');
+            return;
+          }
           let revisionWorktree: { readonly path: string; readonly baseOid: string } | undefined;
           let revisionWorkspaceRef: { readonly workspaceId: string; readonly generation: number } | undefined;
           let revisionIntent: (Record<string, unknown> & { operationId: string }) | undefined;
@@ -1629,7 +1700,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
                 const operationId = randomUUID();
                 const intent: Record<string, unknown> & { operationId: string } = { operationId, root, head, state: 'opening', createdAt: new Date().toISOString(), runId: activeRun.id };
                 writeWorkspaceIntent(deps.agentDir, intent);
-                const ws = await workspacePort.open(root, head);
+                const ws = await workspacePort.open(root, head, operationId);
                 revisionWorktree = { path: ws.path, baseOid: ws.baseOid };
                 revisionWorkspaceRef = ws.workspaceRef;
                 revisionIntent = intent;
@@ -1653,6 +1724,10 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
             reason: 'user_revision',
             ...(revisionWorktree === undefined || revisionWorkspaceRef === undefined ? {} : { worktree: revisionWorktree, workspaceRef: revisionWorkspaceRef }),
           });
+          if (!sessionStillCurrent(revisionGuard) || activeRun?.id !== revisionRunId) {
+            notify(ctx, `goal revision result ignored run=${revisionRunId} reason=SESSION_CHANGED`, 'error');
+            return;
+          }
           activeRun = result.run;
           if (result.action === 'blocked') {
             if (revisionWorkspaceRef !== undefined) {
@@ -1701,6 +1776,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           return;
         }
         if (command === 'recover' || command === 'resume') {
+          const recoverGuard = currentSessionSnapshot();
           const requested = rest[0];
           const runId = requested ?? engine.latestRunId(sessionId, true) ?? (activeRun === undefined ? undefined : activeRun.id);
           if (runId === undefined) throw new Error('no run to recover');
@@ -1711,7 +1787,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
             return;
           }
           const recovered = await engine.recover(runId, { repairTail: true });
-          if (recovered.run.sessionId !== sessionId) {
+          if (!sessionStillCurrent(recoverGuard) || recovered.run.sessionId !== sessionId) {
             notify(ctx, `recover blocked run=${runId} reason=RUN_SESSION_MISMATCH`, 'error');
             return;
           }
@@ -1734,6 +1810,10 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
             const needsAdvance = stage !== undefined && !(stage.kind === 'agent' && stage.agent === 'main') && !(stage.kind === 'task-loop' && stage.strategy === 'inline') && !(stage.kind === 'approval');
             if (needsAdvance) finalResult = await engine.advance(activeRun);
           }
+          if (!sessionStillCurrent(recoverGuard) || finalResult.run.sessionId !== sessionId) {
+            notify(ctx, `recover result ignored run=${runId} reason=SESSION_CHANGED`, 'error');
+            return;
+          }
           activeRun = finalResult.run;
           stagePrompt = promptForStage(activeRun, finalResult);
           explicitlyOff = false;
@@ -1744,8 +1824,14 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         }
         if (command === 'reject') {
           if (activeRun === undefined) throw new Error('no active managed workflow run');
+          const rejectGuard = currentSessionSnapshot();
+          const rejectRunId = activeRun.id;
           const stageId = rest[0] ?? activeRun.cursor.stageId;
           const result = await engine.reject(activeRun, stageId);
+          if (!sessionStillCurrent(rejectGuard) || activeRun?.id !== rejectRunId) {
+            notify(ctx, `approval reject result ignored run=${rejectRunId} reason=SESSION_CHANGED`, 'error');
+            return;
+          }
           activeRun = result.run;
           stagePrompt = promptForStage(activeRun, result);
           emitProjection(ctx);
@@ -1755,13 +1841,20 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         }
         if (command === 'approve') {
           if (activeRun === undefined) throw new Error('no active managed workflow run');
+          const approveGuard = currentSessionSnapshot();
+          const approveRunId = activeRun.id;
           const stageId = rest[0] ?? activeRun.cursor.stageId;
+          const expectedChallengeId = rest[1] ?? presentedApprovals.get(`${activeRun.id}:${stageId}`);
           const stage = activeRun.stages.find((entry) => entry.id === stageId);
           if (stage?.kind === 'approval') {
             const artifact = [...activeRun.artifacts].reverse().find((entry) => entry.id === stage.target);
-            notify(ctx, `approval ${stageId} target=${stage.target} digest=${artifact?.digest ?? 'missing'} bytes=${JSON.stringify(artifact?.content ?? null)}`);
+            notify(ctx, `approval ${stageId} target=${stage.target} digest=${artifact?.digest ?? 'missing'} challenge=${activeRun.approvalChallenge?.challengeId ?? 'missing'} bytes=${JSON.stringify(artifact?.content ?? null)}`);
           }
-          const result = await engine.approve(activeRun, stageId);
+          const result = await engine.approve(activeRun, stageId, expectedChallengeId);
+          if (!sessionStillCurrent(approveGuard) || activeRun?.id !== approveRunId) {
+            notify(ctx, `approval result ignored run=${approveRunId} reason=SESSION_CHANGED`, 'error');
+            return;
+          }
           activeRun = result.run;
           stagePrompt = promptForStage(activeRun, result);
           emitProjection(ctx);
@@ -1783,7 +1876,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           notify(ctx, JSON.stringify({ revision: snapshot.revision, digest: snapshot.digest, definitions: snapshot.catalog().map((entry) => entry.id), diagnostics: snapshot.diagnostics, blocked: [...snapshot.blockedIds] }));
           return;
         }
-        notify(ctx, 'usage: /workflow [status|show [runId]|history [runId]|selector|use <id> [goal]|pin <id>|unpin|auto|plan on|off|approve <stageId>|reject [stageId]|revise <goal>|cancel [reason]|recover [runId]|resume [runId]|off|native|on|reload|inspect <id>|doctor]', 'error');
+        notify(ctx, 'usage: /workflow [status|show [runId]|history [runId]|selector|use <id> [goal]|pin <id>|unpin|auto|plan on|off|approve <stageId> [challengeId]|reject [stageId]|revise <goal>|cancel [reason]|recover [runId]|resume [runId]|off|native|on|reload|inspect <id>|doctor]', 'error');
       } catch (error) { notify(ctx, error instanceof Error ? error.message : String(error), 'error'); }
     },
   });
@@ -1803,6 +1896,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       required: ['action'], additionalProperties: false,
     },
     async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
+      activeCtx = ctx;
       const action = String(params.action ?? '');
       if (Object.prototype.hasOwnProperty.call(params, 'approved')) return text('approved is user-only; model cannot authorize G0', null, true);
       if (action === 'catalog') return text(JSON.stringify({ revision: snapshot.revision, digest: snapshot.digest, workflows: snapshot.catalog() }), { workflows: snapshot.catalog() });
@@ -1854,10 +1948,15 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         if (executionConstraint === 'plan') return text('workflow plan mode is read-only; submit is blocked', null, true);
         if (explicitlyOff && activeRunIsOpen()) return text('workflow is off; active run submit is blocked until explicit resume', null, true);
         if (activeRun === undefined) return text('no active managed workflow run', null, true);
+        const submitGuard = currentSessionSnapshot();
+        const submitRunId = activeRun.id;
         const result = await engine.submit(activeRun, {
           ...(typeof params.phase === 'string' ? { phase: params.phase } : {}),
           ...(params.content !== undefined ? { content: params.content } : {}),
         });
+        if (!sessionStillCurrent(submitGuard) || activeRun?.id !== submitRunId) {
+          return text(`workflow submit result ignored: SESSION_CHANGED run=${submitRunId}`, null, true);
+        }
         activeRun = result.run;
         stagePrompt = isPendingResponseDelivery(activeRun) ? pendingDeliveryPrompt(activeRun) : promptForStage(activeRun, result);
         emitProjection(ctx);

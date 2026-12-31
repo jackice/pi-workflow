@@ -294,6 +294,13 @@ test('[R4] bug-fix, refactoring, and performance default variants compile and ru
       },
     };
     for (const id of ['bug-fix', 'refactoring', 'performance']) {
+      const scopedChecks = id === 'performance'
+        ? {
+            unit: { ...checks.unit, purpose: 'benchmark' },
+            integration: { ...checks.integration, purpose: 'benchmark' },
+          }
+        : checks;
+      writeFileSync(path.join(f.agentDir, 'workflows', 'checks.json'), JSON.stringify(scopedChecks, null, 2));
       for (const risk of ['simple', 'standard', 'complex'] as Risk[]) {
         const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort });
         const run = engine.create({ sessionId: 's1', goal: `${id} ${risk}`, loaded: { id, definition: definitionOf(id) }, risk, root: f.project, allowedPaths: ['README.md', 'test/**'] });
@@ -587,5 +594,31 @@ test('[R4] fanout report must retain confirmed finding IDs', async () => {
     res = await engine.submit(res.run, { content: { body: 'report without ids', coverage: [], evidenceRefs: [] } });
     assert.equal(res.action, 'blocked');
     assert.match(res.run.blockReason ?? '', /FINDING_RETENTION_MISSING/u);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[v321 P1-02] benchmark requirement requires an actual benchmark-purpose check', async () => {
+  const checks = {
+    unit: scriptCheck('unit', 'red-green', 'calc adds'),
+    integration: scriptCheck('integration', 'integration', 'integration adds'),
+  };
+  const f = projectFixture(checks);
+  try {
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort: { async run() { return { content: { body: 'ok' } }; } } });
+    const run = engine.create({ sessionId: 's1', goal: 'performance simple', loaded: { id: 'performance', definition: definitionOf('performance') }, risk: 'simple', root: f.project, allowedPaths: ['README.md', 'test/**'] });
+    const result = await drive(engine, run, (stage, current) => {
+      if (current.cursor.stageId === 'implement' && current.cursor.step === 'red') {
+        writeTapCheck(current.root, 'unit', 'calc adds', false);
+        writeTapCheck(current.root, 'integration', 'integration adds', true);
+        return undefined;
+      }
+      if (current.cursor.stageId === 'implement' && current.cursor.step === 'green') {
+        writeTapCheck(current.root, 'unit', 'calc adds', true);
+        return undefined;
+      }
+      return mainContent(stage, current);
+    });
+    assert.equal(result.status, 'blocked');
+    assert.match(result.blockReason ?? '', /REQUIREMENT_EVIDENCE_MISSING:benchmark/u);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });

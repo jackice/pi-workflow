@@ -105,7 +105,7 @@ test('[T11] finalize lease competition blocks second finalizer and cancel record
     assert.equal(blocked.action, 'blocked');
     assert.match(blocked.run.blockReason ?? '', /FINALIZE_LEASE_BUSY/u);
     // Cancel releases stale lock only if owned by this run path; disposition is host-level tested elsewhere.
-    const cancelled = engine.cancel(run, 'finalize_conflict');
+    const cancelled = engine.cancel(engine.load(run.id)!, 'finalize_conflict');
     assert.equal(cancelled.action, 'cancelled');
     assert.equal(existsSync(path.join(dir, 'finalize.lock')), false);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
