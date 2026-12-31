@@ -15,6 +15,14 @@ export interface RegressionContract {
   readonly testInputs: readonly string[];
 }
 
+export interface BenchmarkContract {
+  readonly metric: string;
+  readonly unit: string;
+  readonly direction: 'lower' | 'higher';
+  readonly threshold: number;
+  readonly baseline?: number;
+}
+
 export interface CheckDefinition {
   readonly id: string;
   readonly argv: readonly string[];
@@ -27,6 +35,7 @@ export interface CheckDefinition {
   readonly dispatchInputs: readonly string[];
   readonly report?: CheckReportContract;
   readonly regression?: RegressionContract;
+  readonly benchmark?: BenchmarkContract;
 }
 
 const PURPOSES: readonly string[] = ['local-test', 'build', 'lint', 'benchmark', 'smoke'];
@@ -85,6 +94,18 @@ export function validateCheckDefinition(input: CheckDefinition): CheckDefinition
   if (input.report !== undefined) {
     if (!['junit', 'tap', 'json'].includes(input.report.format)) fail('report format is invalid');
     relativePath(input.report.path, 'report path');
+  }
+  if (input.purpose === 'benchmark') {
+    if (input.benchmark === undefined) fail('benchmark checks require benchmark metric contract');
+    const benchmark = input.benchmark;
+    if (typeof benchmark.metric !== 'string' || benchmark.metric.trim().length === 0) fail('benchmark.metric is required');
+    if (typeof benchmark.unit !== 'string' || benchmark.unit.trim().length === 0) fail('benchmark.unit is required');
+    if (benchmark.direction !== 'lower' && benchmark.direction !== 'higher') fail('benchmark.direction must be lower or higher');
+    if (typeof benchmark.threshold !== 'number' || !Number.isFinite(benchmark.threshold)) fail('benchmark.threshold must be finite');
+    if (benchmark.baseline !== undefined && (typeof benchmark.baseline !== 'number' || !Number.isFinite(benchmark.baseline))) fail('benchmark.baseline must be finite');
+    if (input.report?.format !== 'json') fail('benchmark checks require a json report');
+  } else if (input.benchmark !== undefined) {
+    fail('benchmark contract only allowed for benchmark purpose');
   }
   return input;
 }

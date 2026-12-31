@@ -118,7 +118,7 @@ test('[T11] cleanup unknown lease cannot be recovered and remains protected', as
     const engine = new WorkflowEngine({ agentDir: f.agentDir, gateLease: gate.port });
     const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
     const snapshot = engine.load(run.id)!;
-    snapshot.pendingLease = { leaseId: 'lease-1', requestId: 'req-1' };
+    snapshot.pendingLease = { leaseId: 'lease-1', requestId: 'req-1', state: 'cleanup_confirmed' };
     const dir = path.join(f.agentDir, 'workflows', 'v3', 'runs', run.id);
     const { Journal } = await import('../../src/workflow/journal.ts');
     new Journal(dir).append({ type: 'CHECK_LEASE_ACQUIRED', runId: run.id }, snapshot);
@@ -161,9 +161,44 @@ test('[T11] pending lease with inflight check reconciles lease before blocking r
     const { Journal } = await import('../../src/workflow/journal.ts');
     new Journal(dir).append({ type: 'EFFECT_INTENT', runId: run.id }, snapshot);
     const recovered = await engine.recover(run.id);
-    assert.equal(gate.state.recovered, 1);
+    assert.equal(gate.state.recovered, 0);
     assert.equal(recovered.action, 'blocked');
     assert.match(recovered.run.blockReason ?? '', /RECONCILE_REQUIRED:check:chk-1/u);
-    assert.equal(recovered.run.pendingLease, undefined);
+    assert.equal(recovered.run.pendingLease?.leaseId, 'lease-1');
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[v321-r5 P0-06] cancel while Gate tryAcquire is pending never spawns a check after late grant', async () => {
+  const f = fixture();
+  try {
+    let resolveGrant!: (value: { granted: boolean; leaseId?: string; token?: string }) => void;
+    const grantPromise = new Promise<{ granted: boolean; leaseId?: string; token?: string }>((resolve) => { resolveGrant = resolve; });
+    const calls = { acquire: 0, release: 0, recover: 0 };
+    const gate: GateLeasePort = {
+      async tryAcquire() { calls.acquire += 1; return await grantPromise; },
+      async release() { calls.release += 1; return { released: true }; },
+      async recoverRelease() { calls.recover += 1; return { state: 'released' }; },
+    };
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, gateLease: gate });
+    const run = engine.create({ sessionId: 's1', goal: 'fix add', loaded: { id: 'feature', definition: definitionOf('feature') }, risk: 'simple', root: f.project, allowedPaths: ['calc.js', 'test/**'] });
+    await engine.advance(run);
+    const req = await engine.submit(run, { content: { goal: 'fix add', acceptance: ['add(1,2) is 3'], scopeProposal: ['calc.js'] } });
+    assert.equal(req.action, 'awaiting-submit', req.reason);
+    writeFileSync(path.join(f.project, 'test', 'calc.mjs'), `import { mkdirSync, writeFileSync } from 'node:fs';\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/unit.tap', 'TAP version 13\\nnot ok 1 - calc adds\\n# calc broken\\n1..1\\n');\nprocess.exit(1);\n`);
+    const pendingRed = engine.submit(run, { phase: 'red' });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const cancel = await engine.cancelWithWorkspace(run, 'user_cancel');
+    assert.equal(cancel.action, 'blocked');
+    resolveGrant({ granted: true, leaseId: 'lease-late', token: 'token-late' });
+    const result = await pendingRed;
+    assert.equal(result.action, 'cancelled', result.reason);
+    const saved = engine.load(run.id)!;
+    assert.equal(saved.status, 'cancelled');
+    assert.equal(saved.checkRecords.length, 0);
+    assert.equal(saved.pendingLease, undefined);
+    assert.equal(existsSync(path.join(f.project, '.test-output', 'unit.tap')), false);
+    assert.equal(calls.acquire, 1);
+    assert.equal(calls.release, 1);
+    assert.equal(calls.recover, 0);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });

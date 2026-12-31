@@ -17,6 +17,7 @@ export interface CheckReportSummary {
   readonly digest: string;
   readonly stale: boolean;
   readonly cases: readonly CheckReportCase[];
+  readonly metrics?: Readonly<Record<string, number>>;
   readonly parseError?: string;
 }
 
@@ -154,8 +155,24 @@ export function parseCheckReport(input: {
       : input.contract.format === 'tap'
         ? parseTap(input.content)
         : parseJsonReport(input.content);
-    if (cases.length === 0) return { ...base, cases, parseError: 'REPORT_EMPTY' };
-    return { ...base, cases };
+    let metrics: Record<string, number> | undefined;
+    if (input.contract.format === 'json') {
+      try {
+        const parsed = JSON.parse(input.content) as unknown;
+        if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          const rawMetrics = (parsed as Record<string, unknown>).metrics ?? (parsed as Record<string, unknown>).measurements;
+          if (rawMetrics !== null && typeof rawMetrics === 'object' && !Array.isArray(rawMetrics)) {
+            const values: Record<string, number> = {};
+            for (const [key, value] of Object.entries(rawMetrics as Record<string, unknown>)) {
+              if (typeof value === 'number' && Number.isFinite(value)) values[key] = value;
+            }
+            if (Object.keys(values).length > 0) metrics = values;
+          }
+        }
+      } catch { /* parse error handled by cases */ }
+    }
+    if (cases.length === 0 && metrics === undefined) return { ...base, cases, parseError: 'REPORT_EMPTY' };
+    return { ...base, cases, ...(metrics === undefined ? {} : { metrics }) };
   } catch (error) {
     return { ...base, cases: [], parseError: `REPORT_PARSE_FAILED:${error instanceof Error ? error.message : String(error)}` };
   }

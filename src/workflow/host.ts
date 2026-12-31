@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, realpathSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, linkSync, mkdirSync, mkdtempSync, realpathSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { homedir, tmpdir } from 'node:os';
@@ -30,7 +30,7 @@ const SURF_ORACLE_ALLOWED_KEYS = new Set(['prompt', 'model', 'effort', 'follow']
 export interface V3HostContext {
   cwd: string;
   hasUI?: boolean;
-  sessionManager?: { getSessionId?(): string; getLeafId?(): string | null };
+  sessionManager?: { getSessionId?(): string; getLeafId?(): string | null; getBranch?(): unknown[]; getEntries?(): unknown[] };
   isProjectTrusted?: () => boolean;
   ui?: { notify?(message: string, type?: string): void; setStatus?(key: string, text: string | undefined): void; setWidget?(key: string, content: unknown, options?: { placement?: 'aboveEditor' | 'belowEditor' }): void; custom?<T>(factory: (tui: unknown, theme: unknown, keybindings: unknown, done: (result: T) => void) => any, options?: { overlay?: boolean; overlayOptions?: Record<string, unknown> }): Promise<T>; select?(title: string, options: string[]): Promise<string | undefined>; confirm?(title: string, message: string): Promise<boolean> };
   mode?: string;
@@ -444,6 +444,111 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   let selectedTarget: Target | undefined;
   let activeCtx: V3HostContext | undefined;
   const presentedApprovals = new Map<string, string>();
+  let managedObligation: { readonly requestId: number; readonly goal: string; readonly reason: string; sideEffect: boolean } | undefined;
+  type DurableAdmissionHandle = { readonly key: string; readonly token: string; complete(runId: string): void; release(): void };
+  const acquireDurableRequestAdmission = (): { readonly ok: true; readonly handle: DurableAdmissionHandle } | { readonly ok: false; readonly reason: string } => {
+    const identity = currentRequest?.identity;
+    if (identity === undefined) return { ok: false, reason: 'REQUEST_IDENTITY_UNAVAILABLE' };
+    const key = createHash('sha256').update(`${sessionId}\u0000${identity}`).digest('hex');
+    const dir = path.join(deps.agentDir, 'workflows', 'v3', 'admissions');
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+    const admissionPath = path.join(dir, `${key}.json`);
+    const token = randomUUID();
+    const tempPath = path.join(dir, `.${key}.${process.pid}.${token}.tmp`);
+    writeFileSync(tempPath, JSON.stringify({ schema: 1, key, sessionId, identity, admissionId: token, pid: process.pid, status: 'pending', createdAt: Date.now() }), { mode: 0o600 });
+    try {
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          linkSync(tempPath, admissionPath);
+          return {
+            ok: true,
+            handle: {
+              key,
+              token,
+              complete: (runId: string) => {
+                try {
+                  const raw = JSON.parse(readFileSync(admissionPath, 'utf8')) as Record<string, unknown>;
+                  if (raw.admissionId !== token) return;
+                  const next = { ...raw, status: 'active', runId, updatedAt: Date.now() };
+                  const tmp = `${admissionPath}.${process.pid}.${token}.tmp`;
+                  writeFileSync(tmp, JSON.stringify(next), { mode: 0o600 });
+                  renameSync(tmp, admissionPath);
+                } catch { /* record remains pending; duplicate still blocked */ }
+              },
+              release: () => {
+                try {
+                  const raw = JSON.parse(readFileSync(admissionPath, 'utf8')) as { admissionId?: string };
+                  if (raw.admissionId === token) unlinkSync(admissionPath);
+                } catch { /* already released */ }
+              },
+            },
+          };
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+          let existing: { pid?: number; runId?: string; admissionId?: string } | undefined;
+          try { existing = JSON.parse(readFileSync(admissionPath, 'utf8')) as { pid?: number; runId?: string; admissionId?: string }; } catch { existing = undefined; }
+          if (existing?.pid !== undefined && typeof existing.pid === 'number') {
+            let alive = true;
+            try { process.kill(existing.pid, 0); } catch (killError) { alive = (killError as NodeJS.ErrnoException).code !== 'ESRCH'; }
+            if (!alive && attempt === 0) {
+              try { unlinkSync(admissionPath); } catch { /* raced */ }
+              continue;
+            }
+          }
+          return { ok: false, reason: existing?.runId !== undefined ? `REQUEST_ALREADY_ADMITTED:${existing.runId}` : 'REQUEST_ALREADY_ADMITTED:pending' };
+        }
+      }
+      return { ok: false, reason: 'REQUEST_ALREADY_ADMITTED:pending' };
+    } finally {
+      try { unlinkSync(tempPath); } catch { /* temp already removed */ }
+    }
+  };
+  let pendingDeliveryCandidate: {
+    readonly runId: string;
+    readonly text: string;
+    readonly normalizedText: string;
+    readonly stopReason?: string;
+    readonly leafId?: string;
+    readonly sessionId: string;
+    readonly createdAt: number;
+  } | undefined;
+  const assistantTextOf = (message: any): string => {
+    if (message === null || typeof message !== 'object') return '';
+    const content = Array.isArray(message.content) ? message.content : [];
+    return content.filter((part: any) => part?.type === 'text' && typeof part.text === 'string').map((part: any) => String(part.text)).join('\n').trim();
+  };
+  const persistedAssistantEntry = (ctx: V3HostContext | undefined, expectedNormalized: string): { readonly id?: string; readonly text?: string; readonly stopReason?: string; readonly found: boolean } => {
+    const manager = ctx?.sessionManager;
+    let entries: unknown[] = [];
+    try {
+      if (typeof manager?.getBranch === 'function') entries = manager.getBranch();
+      else if (typeof manager?.getEntries === 'function') entries = manager.getEntries();
+    } catch { entries = []; }
+    const assistants = entries.filter((entry): entry is Record<string, any> => entry !== null && typeof entry === 'object'
+      && ((entry as Record<string, any>).message?.role === 'assistant' || (entry as Record<string, any>).role === 'assistant'));
+    if (assistants.length === 0) return { found: true };
+    const match = [...assistants].reverse().find((entry) => {
+      const message = entry.message ?? entry;
+      return assistantTextOf(message).replace(/\r\n/gu, '\n') === expectedNormalized;
+    });
+    if (match !== undefined) {
+      const message = match.message ?? match;
+      return {
+        found: true,
+        ...(typeof match.id === 'string' && match.id.length > 0 ? { id: match.id } : {}),
+        text: assistantTextOf(message),
+        ...(typeof message.stopReason === 'string' ? { stopReason: message.stopReason } : {}),
+      };
+    }
+    const latest = assistants[assistants.length - 1]!;
+    const latestMessage = latest.message ?? latest;
+    return {
+      found: true,
+      ...(typeof latest.id === 'string' && latest.id.length > 0 ? { id: latest.id } : {}),
+      text: assistantTextOf(latestMessage),
+      ...(typeof latestMessage.stopReason === 'string' ? { stopReason: latestMessage.stopReason } : {}),
+    };
+  };
   const currentSessionSnapshot = (): { readonly sessionId: string; readonly generation: number } => ({ sessionId, generation: sessionGeneration });
   const sessionStillCurrent = (snapshot: { readonly sessionId: string; readonly generation: number }): boolean => sessionId === snapshot.sessionId && sessionGeneration === snapshot.generation;
   const reviewer = deps.reviewer ?? createRuntimeReviewer(pi);
@@ -748,7 +853,9 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       }
       if (!changed) break;
     }
-    const readOnlyIntent = /^\s*(?:(?:please|请帮我|麻烦你|可以帮我|请问|请|麻烦|你能|能否|可以|帮我)\s*)*(?:(?:(?:can|could|would|will)\s+you\s+)?(?:what|why|how|explain|describe|summari[sz]e|compare|clarify|answer|question|hello|hi|thanks?|thank\s+you|ordinary|tell|show|list|read|is|are|does|do|who|when|where|which)\b|(?:问|解释|说明|介绍|总结|分析|查看|看看|什么|为什么|怎么|如何|是否|你好|谢谢|回答|列出|比较|多少|哪里|哪个|是什么))/iu;
+    const actionAfterReadOnly = /(?:\bafter|\bfollowing)\s+(?:fixing|modifying|updating|implementing|refactoring|changing|editing|optimizing|writing)\b|(?:修改|修复|重构|优化|实现|改造).{0,8}(?:后|之后)|(?:整个项目|项目).{0,8}代码质量|\b(?:codebase|project)\s+code\s+quality\b/iu.test(normalizedGoal);
+    if (actionAfterReadOnly) return 'write_intent_requires_managed_workflow';
+    const readOnlyIntent = /^\s*(?:(?:please|请帮我|麻烦你|可以帮我|请问|请|麻烦|你能|能否|可以|帮我)\s*)*(?:(?:(?:can|could|would|will)\s+you\s+)?(?:what|why|how|explain|describe|summari[sz]e|compare|clarify|answer|question|hello|hi|thanks?|thank\s+you|ordinary|tell|show|list|read|is|are|does|do|who|when|where|which)\b|(?:问|解释|说明|介绍|总结|分析|查看|看看|什么|为什么|怎么|如何|是否|你好|谢谢|回答|列举|列出|比较|多少|哪里|哪个|是什么))/iu;
     const writeIntent = /(?:\b(?:add|adding|update|updating|remove|change|improve|modify|modifying|rename|patch|build|configure|deploy|install|upgrade|downgrade|setup|create|creating|delete|implement|implementing|fix|fixing|refactor|optimi[sz]e|feature|api|endpoint|component|page|script|config|file|test|code|write|writing|edit|editing|migrate|replace|integrate|support|draft|generate|develop|enhance|extend|make|adjust|tweak|insert|move|copy|put|set|apply|run|execute|launch|rewrite|rework|restructure|simplify|cleanup|clean\s+up|tidy|organize|organise|polish)\b)|(?:添加|新增|更新|修改|删除|移除|创建|写入|实现|修复|重构|迁移|改造|优化|配置|部署|安装|升级|接入|替换|支持|构建|开发|增强|扩展|生成|起草|编写|补丁|功能|接口|端点|页面|组件|脚本|测试|代码|文件|写|加|改|删|做|画|建|移|装|修|跑|调整|去掉|清理|补充|完善|合并|拆分|改写|整理|简化|格式化|复制|重命名|减少|导入|导出)/iu;
     const saveIntent = /(?:\b(?:save|export|store|dump|write\s+(?:to|into)|output\s+to)\b|保存到|保存|存入|存到|存为|写到|写入|落盘|另存)/iu;
     const clauseParts = normalizedGoal.split(/(?:并(?:且)?|然后|同时|接着|顺便|再|[,，;；]|\b(?:and|then)\b)/iu);
@@ -772,10 +879,25 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   ): Promise<ActivationResult> => {
     if (activeAdmission !== undefined) return { ok: false, reason: 'ACTIVATION_IN_PROGRESS' };
     if (activeRun !== undefined && activeRun.status !== 'completed' && activeRun.status !== 'cancelled') return { ok: false, reason: `ACTIVE_RUN_EXISTS:${activeRun.id}` };
+    let durableAdmission: ReturnType<typeof acquireDurableRequestAdmission>;
+    if (currentRequest?.identity !== undefined) {
+      try { durableAdmission = acquireDurableRequestAdmission(); } catch (error) { return { ok: false, reason: `REQUEST_ADMISSION_ERROR:${error instanceof Error ? error.message : String(error)}` }; }
+      if (!durableAdmission.ok) return { ok: false, reason: durableAdmission.reason };
+    } else {
+      durableAdmission = { ok: false, reason: 'REQUEST_IDENTITY_UNAVAILABLE' };
+    }
     const admission: HostAdmission = { sessionId, generation: sessionGeneration, requestId: currentRequest?.id ?? 0, admissionId: randomUUID() };
     activeAdmission = admission;
     try {
-      return await activateManagedSelectionWithAdmission(admission, chosen, goal, ctx, trustedGoal, requestRisk, targetOverride);
+      const result = await activateManagedSelectionWithAdmission(admission, chosen, goal, ctx, trustedGoal, requestRisk, targetOverride);
+      if (durableAdmission.ok) {
+        if (result.ok) durableAdmission.handle.complete(result.run.id);
+        else durableAdmission.handle.release();
+      }
+      return result;
+    } catch (error) {
+      if (durableAdmission.ok) durableAdmission.handle.release();
+      throw error;
     } finally {
       if (activeAdmission === admission) activeAdmission = undefined;
     }
@@ -1143,12 +1265,19 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     await syncToolVisibility();
     return undefined;
   });
-  pi.on('session_tree', async () => {
+  pi.on('session_tree', async (_event: unknown, ctx?: V3HostContext) => {
+    if (ctx !== undefined) activeCtx = ctx;
     sessionGeneration += 1;
     currentRequest = undefined;
     autoNativeRequest = undefined;
     pendingGoal = undefined;
     explicitUseGuard = false;
+    managedObligation = undefined;
+    // 切换分支后不把旧分支 Run 自动注入新分支；需要恢复时由用户显式 recover。
+    activeRun = undefined;
+    stagePrompt = undefined;
+    pendingDeliveryCandidate = undefined;
+    if (ctx !== undefined) clearHud(ctx);
     await syncToolVisibility();
     return undefined;
   });
@@ -1185,11 +1314,13 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       if (seenRequestIdentities.size > 256) { const first = seenRequestIdentities.values().next().value; if (first !== undefined) seenRequestIdentities.delete(first); }
     }
     requestSequence += 1;
+    managedObligation = undefined;
     autoNativeRequest = undefined;
     explicitUseGuard = false;
     pinnedMismatchGuard = false;
     selectionBlockedGuard = false;
     pendingGoal = undefined;
+    pendingDeliveryCandidate = undefined;
     currentRequest = { id: requestSequence, ...(identity === undefined ? {} : { identity }), source, consumed: false, trusted: identity !== undefined, text: typeof event?.text === 'string' ? event.text : undefined };
     return undefined;
   });
@@ -1238,10 +1369,15 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       }
       if (selection.kind === 'auto' && pendingUse === undefined && !activeRunIsOpen()) {
         const autoGoalText = pendingGoal ?? currentRequest.text ?? String((event as { prompt?: string }).prompt ?? '');
-        if (autoGoalText.length > 0 && autoNativeBlockReason(autoGoalText) === undefined) {
+        const obligationReason = autoGoalText.length > 0 ? autoNativeBlockReason(autoGoalText) : undefined;
+        if (autoGoalText.length > 0 && obligationReason === undefined) {
           autoNativeRequest = currentRequest.id;
           pendingGoal = undefined;
+          managedObligation = undefined;
           return undefined;
+        }
+        if (autoGoalText.length > 0 && obligationReason !== undefined) {
+          managedObligation = { requestId: currentRequest.id, goal: autoGoalText, reason: obligationReason, sideEffect: false };
         }
       }
       if (pendingUse !== undefined) explicitUseGuard = true;
@@ -1298,6 +1434,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         if (result.ok) {
           pendingUse = undefined;
           explicitUseGuard = false;
+          managedObligation = undefined;
           await syncToolVisibility();
           return { systemPrompt: `${base}\n\n## Workflow: ${chosen.definition.id} (${chosen.source})\nrun=${result.run.id} stage=${result.run.cursor.stageId} step=${result.run.cursor.step}\n${result.stagePrompt}` };
         }
@@ -1345,23 +1482,42 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         if (visibleFinal && textContent.length > 0) {
           let leafId: string | undefined;
           try { leafId = ctx?.sessionManager?.getLeafId?.() ?? undefined; } catch { leafId = undefined; }
-          const messageRef = typeof message.id === 'string' && message.id.length > 0
-            ? message.id
-            : typeof message.entryId === 'string' && message.entryId.length > 0
-              ? message.entryId
-              : leafId !== undefined && leafId.length > 0 ? `leaf:${leafId}` : `session:${sessionId}:assistant`;
           const failureReason = aborted
             ? 'DELIVERY_ABORTED'
             : !allowedStop ? `DELIVERY_STOP_REASON:${stopReason}`
               : !contentMatches ? 'RESPONSE_CONTENT_MISMATCH'
                 : undefined;
-          const updated = failureReason !== undefined
-            ? engine.recordResponseDelivery(pending.id, { text: textContent, messageRef, delivered: false, reason: failureReason, ...(stopReason === undefined ? {} : { stopReason }) })
-            : engine.recordResponseDelivery(pending.id, { text: textContent, messageRef, delivered: true, ...(stopReason === undefined ? {} : { stopReason }) });
-          if (updated !== undefined) activeRun = updated;
-          if (ctx !== undefined) emitProjection(ctx);
-          void syncToolVisibility();
-          if (updated?.status === 'blocked' && ctx !== undefined) notify(ctx, updated.blockReason ?? 'response delivery failed', 'error');
+          const hasSessionPersistenceApi = typeof ctx?.sessionManager?.getBranch === 'function' || typeof ctx?.sessionManager?.getEntries === 'function';
+          if (failureReason !== undefined) {
+            const messageRef = typeof message.id === 'string' && message.id.length > 0 ? message.id : leafId !== undefined ? `leaf:${leafId}` : `session:${sessionId}:assistant`;
+            const updated = engine.recordResponseDelivery(pending.id, { text: textContent, messageRef, delivered: false, reason: failureReason, ...(stopReason === undefined ? {} : { stopReason }) });
+            if (updated !== undefined) activeRun = updated;
+            if (ctx !== undefined) emitProjection(ctx);
+            void syncToolVisibility();
+            if (updated?.status === 'blocked' && ctx !== undefined) notify(ctx, updated.blockReason ?? 'response delivery failed', 'error');
+          } else if (hasSessionPersistenceApi) {
+            // 真实 Pi 宿主：message_end 只是候选，等 assistant entry 真正持久化后再封存交付。
+            pendingDeliveryCandidate = {
+              runId: pending.id,
+              text: textContent,
+              normalizedText: normalizedTextContent,
+              ...(stopReason === undefined ? {} : { stopReason }),
+              ...(leafId === undefined ? {} : { leafId }),
+              sessionId,
+              createdAt: Date.now(),
+            };
+          } else {
+            const messageRef = typeof message.id === 'string' && message.id.length > 0
+              ? message.id
+              : typeof message.entryId === 'string' && message.entryId.length > 0
+                ? message.entryId
+                : leafId !== undefined && leafId.length > 0 ? `leaf:${leafId}` : `session:${sessionId}:assistant`;
+            const updated = engine.recordResponseDelivery(pending.id, { text: textContent, messageRef, delivered: true, ...(stopReason === undefined ? {} : { stopReason }) });
+            if (updated !== undefined) activeRun = updated;
+            if (ctx !== undefined) emitProjection(ctx);
+            void syncToolVisibility();
+            if (updated?.status === 'blocked' && ctx !== undefined) notify(ctx, updated.blockReason ?? 'response delivery failed', 'error');
+          }
         }
       }
     }
@@ -1371,9 +1527,43 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     if (ctx !== undefined) activeCtx = ctx;
     batchHasSelect = false;
     batchHasNativeSideEffect = false;
+    if (managedObligation !== undefined && managedObligation.sideEffect && !activeRunIsOpen()) {
+      const reason = managedObligation.reason;
+      const obligation = managedObligation;
+      managedObligation = undefined;
+      if (ctx !== undefined) {
+        notify(ctx, `Workflow UNVERIFIED: managed-required request (${reason}) performed native side effects without selecting a managed workflow: ${obligation.goal.slice(0, 200)}`, 'error');
+        ctx.ui?.setStatus?.('workflow', 'UNVERIFIED · managed workflow not selected');
+      }
+    }
     const pending = pendingResponseDeliveryRun();
     if (pending !== undefined) {
-      const updated = engine.recordResponseDelivery(pending.id, { text: '', messageRef: `session:${sessionId}:no-visible-response`, delivered: false, reason: 'NO_VISIBLE_ASSISTANT_MESSAGE' });
+      const candidate = pendingDeliveryCandidate !== undefined && pendingDeliveryCandidate.runId === pending.id ? pendingDeliveryCandidate : undefined;
+      pendingDeliveryCandidate = undefined;
+      let updated: ManagedRun | undefined;
+      if (candidate !== undefined) {
+        const eventSessionId = (() => { try { return ctx?.sessionManager?.getSessionId?.() ?? sessionId; } catch { return sessionId; } })();
+        if (eventSessionId !== candidate.sessionId) {
+          updated = engine.recordResponseDelivery(pending.id, { text: candidate.text, messageRef: '', delivered: false, reason: 'DELIVERY_FOREIGN_SESSION' });
+        } else {
+          const persisted = persistedAssistantEntry(ctx, candidate.normalizedText);
+          const allowedStop = candidate.stopReason === undefined || ['stop', 'end_turn', 'stop_sequence'].includes(candidate.stopReason);
+          const persistedStop = persisted.stopReason;
+          const persistedStopAllowed = persistedStop !== undefined && ['stop', 'end_turn', 'stop_sequence'].includes(persistedStop);
+          const persistedText = persisted.text?.replace(/\r\n/gu, '\n');
+          if (persisted.id === undefined) {
+            updated = engine.recordResponseDelivery(pending.id, { text: candidate.text, messageRef: '', delivered: false, reason: 'DELIVERY_PERSISTED_ENTRY_MISSING' });
+          } else if (persistedText !== candidate.normalizedText) {
+            updated = engine.recordResponseDelivery(pending.id, { text: candidate.text, messageRef: persisted.id, delivered: false, reason: 'DELIVERY_PERSISTED_ENTRY_MISMATCH' });
+          } else if (!allowedStop || !persistedStopAllowed) {
+            updated = engine.recordResponseDelivery(pending.id, { text: candidate.text, messageRef: persisted.id, delivered: false, reason: 'DELIVERY_PERSISTED_STOP_REASON_INVALID', ...(persistedStop === undefined ? {} : { stopReason: persistedStop }) });
+          } else {
+            updated = engine.recordResponseDelivery(pending.id, { text: persistedText, messageRef: persisted.id, delivered: true, stopReason: persistedStop });
+          }
+        }
+      } else {
+        updated = engine.recordResponseDelivery(pending.id, { text: '', messageRef: `session:${sessionId}:no-visible-response`, delivered: false, reason: 'NO_VISIBLE_ASSISTANT_MESSAGE' });
+      }
       if (updated !== undefined) activeRun = updated;
       if (ctx !== undefined) emitProjection(ctx);
       if (updated?.status === 'blocked' && ctx !== undefined) notify(ctx, updated.blockReason ?? 'response delivery failed', 'error');
@@ -1391,9 +1581,11 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     readOnlyTools: READ_ONLY_TOOLS,
     planReadOnlyTools: PLAN_READ_ONLY_TOOLS,
   });
-  pi.on('tool_call', (event: any) => {
+  pi.on('tool_call', (event: any, ctx?: V3HostContext) => {
+    if (ctx !== undefined) activeCtx = ctx;
     const name = String(event?.toolName ?? '');
     if (WORKFLOW_TOOLS.has(name) || READ_ONLY_TOOLS.has(name)) return undefined;
+    if (managedObligation !== undefined && !activeRunIsOpen()) managedObligation.sideEffect = true;
     const decision = toolCapabilityDecision(name);
     if (executionConstraint === 'plan') {
       if (!decision.allowed) return { block: true, reason: `v3 workflow guard: ${decision.reason ?? `tool ${name} is not allowed in current workflow state`}` };
@@ -1423,7 +1615,9 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     }
     return undefined;
   });
-  pi.on('user_bash', (event: any) => {
+  pi.on('user_bash', (event: any, ctx?: V3HostContext) => {
+    if (ctx !== undefined) activeCtx = ctx;
+    if (managedObligation !== undefined && !activeRunIsOpen()) managedObligation.sideEffect = true;
     const decision = toolCapabilityDecision('bash');
     if (decision.allowed) return undefined;
     return { result: { output: `Blocked: ${decision.reason ?? 'workflow guard is active'}`, exitCode: 1, cancelled: true, truncated: false } };
@@ -1873,7 +2067,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           notify(ctx, `approval ${result.action}: ${stageId} run=${activeRun.id} status=${activeRun.status}`);
           return;
         }
-        if (command === 'off' || command === 'native') { if (!(await confirmModeSwitch(ctx, 'off'))) return; explicitlyOff = true; selection = { kind: 'native' }; modeBeforePin = 'native'; pendingUse = undefined; rebuild(ctx); clearHud(ctx); await syncToolVisibility(); notify(ctx, 'mode: native'); return; }
+        if (command === 'off' || command === 'native') { if (!(await confirmModeSwitch(ctx, 'off'))) return; explicitlyOff = true; selection = { kind: 'native' }; modeBeforePin = 'native'; pendingUse = undefined; managedObligation = undefined; rebuild(ctx); clearHud(ctx); await syncToolVisibility(); notify(ctx, 'mode: native'); return; }
         if (command === 'on') { explicitlyOff = false; selection = { kind: 'auto' }; modeBeforePin = 'auto'; rebuild(ctx); clearHud(ctx); await syncToolVisibility(); notify(ctx, 'mode: auto'); return; }
         if (command === 'reload') { rebuild(ctx); notify(ctx, `registry reloaded: revision ${snapshot.revision} digest ${snapshot.digest.slice(0, 12)}`); return; }
         if (command === 'inspect') {
@@ -1951,6 +2145,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
           return text(`workflow ${workflowId} could not start: ${error instanceof Error ? error.message : String(error)}`, null, true);
         }
         if (!outcome.ok) return text(`workflow ${workflowId} could not start: ${outcome.reason}`, null, true);
+        managedObligation = undefined;
         await syncToolVisibility();
         return text(JSON.stringify({ action: 'started', workflowId, runId: outcome.run.id, status: outcome.run.status, risk: outcome.run.risk, cursor: outcome.run.cursor, prompt: outcome.stagePrompt }), { workflowId, runId: outcome.run.id, status: outcome.run.status, risk: outcome.run.risk, action: 'started' });
       }

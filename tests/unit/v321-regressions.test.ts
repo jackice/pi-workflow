@@ -398,6 +398,11 @@ test('[v321-r2 P1-06] legacy checkpoint with only updatedAt drift remains readab
     const appended = { id: 'run-old', status: 'running', updatedAt: 1 };
     journal.append({ type: 'RUN_CREATED', runId: 'run-old' }, appended);
     journal.checkpoint({ ...appended, updatedAt: 2 }, { durable: false });
+    // 模拟旧版本 checkpoint（无 stateHash）仅时间戳更新的历史格式。
+    const checkpointFile = path.join(root, 'state.json');
+    const legacy = JSON.parse(readFileSync(checkpointFile, 'utf8')) as Record<string, unknown>;
+    delete legacy.stateHash;
+    writeFileSync(checkpointFile, JSON.stringify(legacy));
     const restored = journal.restore();
     assert.equal((restored.state as { id?: string }).id, 'run-old');
   } finally { rmSync(root, { recursive: true, force: true }); }
@@ -666,8 +671,10 @@ test('[v321-r4 P0-01] two fanout members can pass admission and run in parallel'
     let maxActive = 0;
     let releaseMembers!: () => void;
     const bothStarted = new Promise<void>((resolve) => { releaseMembers = resolve; });
+    const seenOperationIds: string[] = [];
     const engine = new WorkflowEngine({ agentDir: f.agentDir, agentPort: {
       async run(input) {
+        if (input.operationId !== undefined) seenOperationIds.push(input.operationId);
         if (input.authorizeOperation !== undefined && !(await input.authorizeOperation())) throw new Error('OPERATION_CANCELLED');
         if (input.task.startsWith('verify findings')) {
           const ids = input.task.replace('verify findings ', '').split(',').map((entry) => entry.trim()).filter(Boolean);
@@ -686,6 +693,8 @@ test('[v321-r4 P0-01] two fanout members can pass admission and run in parallel'
     assert.equal(maxActive, 2);
     assert.equal(result.action, 'awaiting-submit');
     assert.equal(result.run.blockReason, undefined);
+    assert.equal(seenOperationIds.length, 3);
+    for (const id of seenOperationIds) assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
 
@@ -711,4 +720,87 @@ test('[v321-r4 P0-03] Runtime timeout retains inflight and cancellation stays bl
     assert.notEqual(engine.load(run.id)?.status, 'cancelled');
     assert.ok(engine.load(run.id)?.inflight !== undefined);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[v321-r5 P0-02] two hosts sharing agentDir cannot admit the same real request twice', async () => {
+  const a = makeTestHost({ settings: { mode: 'auto' } });
+  writeFileSync(path.join(a.project, 'README.md'), 'fixture\n');
+  writeFileSync(path.join(a.agentDir, 'workflows', 'settings.json'), JSON.stringify({ mode: 'auto', preauthorizedScopes: [{ root: a.project, allowedPaths: ['.'], maxRisk: 'complex' }] }));
+  const b = makeTestHost({ settings: { mode: 'auto' }, deps: { agentDir: a.agentDir, roleRegistry: ['reviewer', 'editorial-reviewer', 'investigator'] } });
+  const sessions = { getSessionId: () => 'session-shared', getLeafId: () => 'leaf-shared' };
+  a.ctx.sessionManager = sessions;
+  b.ctx.sessionManager = sessions;
+  a.start(true, a.project);
+  b.start(true, a.project);
+  a.input('rpc', 'investigate shared request', undefined, false, 'leaf-shared', 'req-shared');
+  b.input('rpc', 'investigate shared request', undefined, false, 'leaf-shared', 'req-shared');
+  const [first, second] = await Promise.all([
+    a.tool({ action: 'select', workflowId: 'investigation', goal: 'investigate shared request' }),
+    b.tool({ action: 'select', workflowId: 'investigation', goal: 'investigate shared request' }),
+  ]);
+  const ok = [first, second].filter((entry) => entry.isError !== true);
+  assert.equal(ok.length, 1, JSON.stringify([first.content[0].text, second.content[0].text]));
+  const rejected = [first, second].find((entry) => entry.isError === true)!;
+  assert.match(rejected.content[0].text, /REQUEST_ALREADY_ADMITTED/u);
+  assert.equal(runDirs(a.agentDir).length, 1);
+});
+
+test('[v321-r5 P0-01] Auto managed-required native side effect is marked unverified on settle', async () => {
+  const host = makeTestHost({ settings: { mode: 'auto' } });
+  host.start(true);
+  host.input('rpc', 'Fix the bug in fixture.txt and test it');
+  assert.match(String((await host.before())?.systemPrompt ?? ''), /Workflow Auto routing/u);
+  host.toolCall('write', { path: 'fixture.txt', content: 'x' });
+  host.handlers.get('agent_settled')?.({}, host.ctx);
+  assert.ok(host.notifications.some((entry) => /Workflow UNVERIFIED/u.test(entry)), host.notifications.join('\n'));
+  assert.equal(runDirs(host.agentDir).length, 0);
+});
+
+test('[v321-r5 P1-04] session_tree does not inject the old branch active run into a new branch', async () => {
+  const host = makeTestHost();
+  writeFileSync(path.join(host.project, 'README.md'), 'fixture\n');
+  writeFileSync(path.join(host.agentDir, 'workflows', 'settings.json'), JSON.stringify({ mode: 'native', preauthorizedScopes: [{ root: host.project, allowedPaths: ['.'], maxRisk: 'complex' }] }));
+  host.start(true);
+  await host.command('use', 'investigation');
+  host.input('rpc', 'investigate branch');
+  await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+  await host.handlers.get('session_tree')?.({ type: 'session_tree', newLeafId: 'branch-b' }, host.ctx);
+  host.input('rpc', 'new branch question');
+  assert.equal(await host.before({ messageType: 'user', systemPrompt: 'BASE' }), undefined);
+  const submit = await host.tool({ action: 'submit', content: reportContent });
+  assert.equal(submit.isError, true);
+  assert.match(submit.content[0].text, /no active managed workflow run/u);
+});
+
+test('[v321-r5 P0-07] delivery completes only after persisted assistant entry matches; extension rewrite blocks', async () => {
+  const runCase = async (persistedText: string): Promise<{ state: Record<string, any>; notifications: string[] }> => {
+    const host = makeTestHost();
+    writeFileSync(path.join(host.project, 'README.md'), 'fixture\n');
+    writeFileSync(path.join(host.agentDir, 'workflows', 'settings.json'), JSON.stringify({ mode: 'native', preauthorizedScopes: [{ root: host.project, allowedPaths: ['.'], maxRisk: 'complex' }] }));
+    let entries: Array<Record<string, unknown>> = [];
+    host.ctx.sessionManager = {
+      getSessionId: () => 'session-test',
+      getLeafId: () => 'leaf-tool',
+      getBranch: () => entries,
+    };
+    host.start(true);
+    await host.command('use', 'investigation');
+    host.input('rpc', 'investigate persisted delivery');
+    await host.before({ messageType: 'user', systemPrompt: 'BASE' });
+    const step = await host.tool({ action: 'submit', content: reportContent });
+    const runId = String((JSON.parse(step.content[0].text) as { runId: string }).runId);
+    host.handlers.get('message_end')?.({ message: { role: 'assistant', content: [{ type: 'text', text: 'report body' }] } }, host.ctx);
+    let state = JSON.parse(readFileSync(path.join(host.agentDir, 'workflows', 'v3', 'runs', runId, 'state.json'), 'utf8')).state as Record<string, any>;
+    assert.equal(state.status, 'finalizing');
+    entries = [{ id: 'assistant-entry-9', type: 'message', message: { role: 'assistant', content: [{ type: 'text', text: persistedText }], stopReason: 'stop' } }];
+    host.handlers.get('agent_settled')?.({}, host.ctx);
+    state = JSON.parse(readFileSync(path.join(host.agentDir, 'workflows', 'v3', 'runs', runId, 'state.json'), 'utf8')).state as Record<string, any>;
+    return { state, notifications: host.notifications };
+  };
+  const good = await runCase('report body');
+  assert.equal(good.state.status, 'completed', good.state.blockReason);
+  assert.equal(good.state.deliveryReceipt.messageRef, 'assistant-entry-9');
+  const bad = await runCase('DIFFERENT_PERSISTED_FIXTURE');
+  assert.equal(bad.state.status, 'blocked');
+  assert.match(bad.state.blockReason ?? '', /PERSISTED_ENTRY_MISMATCH/u);
 });

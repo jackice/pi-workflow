@@ -47,6 +47,12 @@ function writeTapCheck(root: string, id: string, caseName: string, ok: boolean):
   writeFileSync(path.join(dir, `${id}.mjs`), tapScript(id, caseName));
   writeFileSync(path.join(dir, `${id}.impl`), ok ? 'ok' : 'fail');
 }
+function writeBenchmarkCheck(root: string, id: string, value = 0.5): void {
+  const dir = path.join(root, 'test');
+  mkdirSync(dir, { recursive: true });
+  const script = `import { mkdirSync, writeFileSync } from 'node:fs';\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/${id}.json', JSON.stringify({ metrics: { p95: ${value} }, cases: [{ name: '${id} benchmark', status: 'passed' }] }));\n`;
+  writeFileSync(path.join(dir, `${id}.mjs`), script);
+}
 
 
 function reviewCoverage(input: { target: string; changedPaths: readonly string[] }): string[] {
@@ -275,6 +281,7 @@ test('[R4] bug-fix, refactoring, and performance default variants compile and ru
   };
   const f = projectFixture(checks);
   try {
+    let currentWorkflowId = 'bug-fix';
     const agentPort: AgentPort = {
       async run(input) {
         if (input.output.type === 'spec') return { content: { summary: 's', design: 'd', acceptance: ['a'], risks: [] } };
@@ -282,7 +289,8 @@ test('[R4] bug-fix, refactoring, and performance default variants compile and ru
         for (const taskId of ['t1']) {
           if (input.task.includes(`[${taskId}] write failing test`)) {
             writeTapCheck(input.run.root, 'unit', 'calc adds', false);
-            writeTapCheck(input.run.root, 'integration', 'integration adds', true);
+            if (currentWorkflowId === 'performance') writeBenchmarkCheck(input.run.root, 'integration', 0.5);
+            else writeTapCheck(input.run.root, 'integration', 'integration adds', true);
             return { content: { body: 'red' } };
           }
           if (input.task.includes(`[${taskId}] implement green`)) {
@@ -294,21 +302,32 @@ test('[R4] bug-fix, refactoring, and performance default variants compile and ru
       },
     };
     for (const id of ['bug-fix', 'refactoring', 'performance']) {
+      currentWorkflowId = id;
       const scopedChecks = id === 'performance'
         ? {
-            unit: { ...checks.unit, purpose: 'benchmark' },
-            integration: { ...checks.integration, purpose: 'benchmark' },
+            unit: checks.unit,
+            integration: {
+              id: 'integration', argv: ['node', 'test/integration.mjs'], cwd: '.', timeoutMs: 10000, expectedExitCodes: [0],
+              purpose: 'benchmark', phase: 'integration', dispatchInputs: ['test/integration.mjs'],
+              report: { format: 'json', path: '.test-output/integration.json' },
+              benchmark: { metric: 'p95', unit: 'ms', direction: 'lower', threshold: 1 },
+            },
           }
         : checks;
       writeFileSync(path.join(f.agentDir, 'workflows', 'checks.json'), JSON.stringify(scopedChecks, null, 2));
       for (const risk of ['simple', 'standard', 'complex'] as Risk[]) {
+        rmSync(path.join(f.project, '.test-output'), { recursive: true, force: true });
         const engine = new WorkflowEngine({ agentDir: f.agentDir, reviewer: passReviewer(), agentPort });
         const run = engine.create({ sessionId: 's1', goal: `${id} ${risk}`, loaded: { id, definition: definitionOf(id) }, risk, root: f.project, allowedPaths: ['README.md', 'test/**'] });
+        const writeIntegration = (root: string, ok: boolean): void => {
+          if (id === 'performance') writeBenchmarkCheck(root, 'integration', ok ? 0.5 : 2);
+          else writeTapCheck(root, 'integration', 'integration adds', ok);
+        };
         const result = await drive(engine, run, (stage, current) => {
           if (stage.output === undefined) {
             if (current.cursor.step === 'red') {
               writeTapCheck(current.root, 'unit', 'calc adds', false);
-              writeTapCheck(current.root, 'integration', 'integration adds', true);
+              writeIntegration(current.root, true);
             } else if (current.cursor.step === 'green') {
               writeTapCheck(current.root, 'unit', 'calc adds', true);
             }
@@ -318,7 +337,7 @@ test('[R4] bug-fix, refactoring, and performance default variants compile and ru
           if (stage.output.type === 'plan') return { tasks: [{ id: 't1', title: 't1', brief: 't1', dependencies: [], ownedPaths: [], acceptance: ['a'], checkIds: ['unit'] }] };
           if (current.cursor.stageId === 'implement' && current.cursor.step === 'red') {
             writeTapCheck(current.root, 'unit', 'calc adds', false);
-            writeTapCheck(current.root, 'integration', 'integration adds', true);
+            writeIntegration(current.root, true);
             return mainContent(stage, current);
           }
           if (current.cursor.stageId === 'implement' && current.cursor.step === 'green') {

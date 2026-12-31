@@ -38,7 +38,7 @@ variants:
       - { id: "final-review", kind: "review", agent: "editorial-reviewer", target: "review-input", inputs: ["final-copy", "draft", "editorial-findings"] }
       - { id: "complete", kind: "complete" }
   complex:
-    strategy: "serial-sdd"
+    strategy: "inline"
     requires: ["independent-review"]
     budget: { maxDelegations: 8, maxRepairRounds: 2, maxParallel: 2 }
     stages:
@@ -54,7 +54,7 @@ variants:
       - { id: "plan-review", kind: "review", agent: "design-reviewer", target: "plan", inputs: ["spec"], when: "project-output" }
       - { id: "plan-approval", kind: "approval", target: "plan", when: "project-output" }
       - { id: "polish", kind: "agent", agent: "main", task: "根据审阅意见定稿并保留来源准确性", inputs: ["draft", "editorial-findings", "research"], output: { id: "final-copy", type: "document" } }
-      - { id: "deliver-file", kind: "task-loop", agent: "main", strategy: "serial-sdd", reviewer: "editorial-reviewer", when: "project-output" }
+      - { id: "deliver-file", kind: "task-loop", agent: "main", strategy: "inline", reviewer: "editorial-reviewer", when: "project-output" }
       - { id: "verify", kind: "verify", scope: "integration" }
       - { id: "final-review", kind: "review", agent: "editorial-reviewer", target: "review-input", inputs: ["final-copy", "draft", "editorial-findings"] }
       - { id: "complete", kind: "complete" }

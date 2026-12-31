@@ -29,6 +29,7 @@ export interface CheckpointRecord {
   readonly lastSeq: number;
   readonly lastHash: string;
   readonly state: unknown;
+  readonly stateHash?: string;
 }
 
 function fsyncDir(dir: string): void {
@@ -223,7 +224,8 @@ export class Journal {
     const records = this.replay();
     const last = records.at(-1);
     if (last === undefined) throw new JournalError('JOURNAL_CORRUPT', 'cannot checkpoint an empty journal');
-    const record: CheckpointRecord = { v: 1, lastSeq: last.seq, lastHash: last.hash, state };
+    const stateHash = createHash('sha256').update(canonicalJson(state)).digest('hex');
+    const record: CheckpointRecord = { v: 1, lastSeq: last.seq, lastHash: last.hash, state, stateHash };
     mkdirSync(this.dir, { recursive: true, mode: 0o700 });
     const temp = `${this.checkpointFile}.${process.pid}.tmp`;
     try {
@@ -264,6 +266,11 @@ export class Journal {
     if (last === undefined || checkpointSeq > last.seq) throw new JournalError('JOURNAL_CHECKPOINT_MISMATCH', 'checkpoint is ahead of journal tail');
     const atCheckpoint = records.find((record) => record.seq === checkpointSeq);
     if (atCheckpoint === undefined || atCheckpoint.hash !== checkpoint.lastHash) throw new JournalError('JOURNAL_CHECKPOINT_MISMATCH', 'checkpoint does not match the journal');
+    if (checkpoint.stateHash !== undefined) {
+      if (typeof checkpoint.stateHash !== 'string' || !/^[0-9a-f]{64}$/u.test(checkpoint.stateHash)) throw new JournalError('JOURNAL_CHECKPOINT_MISMATCH', 'JOURNAL_CHECKPOINT_MISMATCH: checkpoint stateHash invalid');
+      const actualHash = createHash('sha256').update(canonicalJson(checkpoint.state)).digest('hex');
+      if (actualHash !== checkpoint.stateHash) throw new JournalError('JOURNAL_CHECKPOINT_MISMATCH', 'JOURNAL_CHECKPOINT_MISMATCH: checkpoint stateHash mismatch');
+    }
     if (atCheckpoint.state !== undefined) {
       const sameState = canonicalJson(checkpoint.state) === canonicalJson(atCheckpoint.state);
       // 旧版 persist 顺序下 journal 状态记录的是 updatedAt 更新前的快照，允许仅 updatedAt 漂移。
@@ -272,7 +279,7 @@ export class Journal {
         const { updatedAt: _updatedAt, ...rest } = value as Record<string, unknown>;
         return rest;
       };
-      const legacyTimestampOnly = canonicalJson(stateWithoutTime(checkpoint.state)) === canonicalJson(stateWithoutTime(atCheckpoint.state));
+      const legacyTimestampOnly = checkpoint.stateHash === undefined && canonicalJson(stateWithoutTime(checkpoint.state)) === canonicalJson(stateWithoutTime(atCheckpoint.state));
       if (!sameState && !legacyTimestampOnly) {
         throw new JournalError('JOURNAL_CHECKPOINT_MISMATCH', 'JOURNAL_CHECKPOINT_MISMATCH: checkpoint state does not match journal state');
       }

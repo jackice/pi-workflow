@@ -28,6 +28,6 @@ variants:
     requires: ["independent-review", "dual-pass-review"]
     stages:
       - { id: "first", kind: "review", agent: "reviewer", target: "review-input", output: { id: "first", type: "review" } }
-      - { id: "second", kind: "review", agent: "reviewer", target: "review-input", inputs: ["first"], output: { id: "second", type: "review" } }
+      - { id: "second", kind: "review", agent: "reviewer", target: "review-input", output: { id: "second", type: "review" } }
       - { id: "reconcile", kind: "agent", agent: "main", task: "逐项核实两个独立审查的发现", inputs: ["first", "second"], output: { id: "report", type: "report" } }
       - { id: "done", kind: "complete" }

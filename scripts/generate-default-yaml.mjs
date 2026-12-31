@@ -130,7 +130,7 @@ const writingVariants = {
     ],
   },
   complex: {
-    strategy: 'serial-sdd',
+    strategy: 'inline',
     requires: ['independent-review'],
     budget: { maxDelegations: 8, maxRepairRounds: 2, maxParallel: 2 },
     stages: [
@@ -146,7 +146,7 @@ const writingVariants = {
       review('plan-review', 'design-reviewer', 'plan', { inputs: ['spec'], when: 'project-output' }),
       approval('plan-approval', 'plan', { when: 'project-output' }),
       agent('polish', 'main', '根据审阅意见定稿并保留来源准确性', { id: 'final-copy', type: 'document' }, { inputs: ['draft', 'editorial-findings', 'research'] }),
-      taskLoop('deliver-file', 'main', 'serial-sdd', { reviewer: 'editorial-reviewer', when: 'project-output' }),
+      taskLoop('deliver-file', 'main', 'inline', { reviewer: 'editorial-reviewer', when: 'project-output' }),
       verify('verify'),
       review('final-review', 'editorial-reviewer', 'review-input', { inputs: ['final-copy', 'draft', 'editorial-findings'] }),
       complete('complete'),
@@ -227,7 +227,7 @@ export const DEFAULT_WORKFLOWS = [
         strategy: 'readonly', requires: ['independent-review', 'dual-pass-review'],
         stages: [
           review('first', 'reviewer', 'review-input', { output: { id: 'first', type: 'review' } }),
-          review('second', 'reviewer', 'review-input', { inputs: ['first'], output: { id: 'second', type: 'review' } }),
+          review('second', 'reviewer', 'review-input', { output: { id: 'second', type: 'review' } }),
           agent('reconcile', 'main', '逐项核实两个独立审查的发现', { id: 'report', type: 'report' }, { inputs: ['first', 'second'] }),
           complete(),
         ],

@@ -147,7 +147,7 @@ test('[T12] cancel is durable and pending Gate lease recovers through recoverRel
     const engine = new WorkflowEngine({ agentDir: f.agentDir, gateLease: { async tryAcquire() { return { granted: true, leaseId: 'lease-1', token: 'tok' }; }, async release() { return { released: true }; }, async recoverRelease(input) { recoveredLeases.push(input.leaseId); return { state: 'released' }; } } });
     const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
     const snapshot = engine.load(run.id)!;
-    snapshot.pendingLease = { leaseId: 'lease-1', requestId: 'req-1' };
+    snapshot.pendingLease = { leaseId: 'lease-1', requestId: 'req-1', state: 'cleanup_confirmed' };
     appendStateSnapshot(engine, snapshot, { type: 'CHECK_LEASE_ACQUIRED', runId: run.id, leaseId: 'lease-1' });
     const recovered = await engine.recover(run.id);
     assert.equal(recovered.action, 'awaiting-submit');
@@ -220,7 +220,7 @@ test('[T12] repair clears taskPhase; cancelled run reconciles pending lease; bin
     const engine = new WorkflowEngine({ agentDir: f.agentDir, gateLease: gate });
     const cancelledRun = engine.create({ sessionId: 's2', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
     const snapshot = engine.load(cancelledRun.id)!;
-    snapshot.pendingLease = { leaseId: 'l1', requestId: 'req1' };
+    snapshot.pendingLease = { leaseId: 'l1', requestId: 'req1', state: 'cleanup_confirmed' };
     snapshot.status = 'cancelled';
     appendStateSnapshot(engine, snapshot, { type: 'CANCEL_WITH_PENDING_LEASE' });
     const recovered = await engine.recover(cancelledRun.id);
