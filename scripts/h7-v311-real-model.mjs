@@ -302,7 +302,7 @@ function scenarioDefinitions() {
     managed('feature-complex', 'feature', { kind: 'complex', risk: 'complex', goal: 'Fix add and add multiply in calc.js' }),
     managed('bug-fix', 'bug-fix', { kind: 'simple', goal: 'Fix the bug in calc.js so add(a,b) returns a+b. The regression test test/calc.mjs already exists; do not modify it.' }),
     managed('writing', 'writing', { risk: 'simple', kind: 'writing', goal: 'Write a concise README section titled Installation explaining that the package is installed from a frozen local tarball and verified with npm run test:packed.' }),
-    managed('investigation', 'investigation', { risk: 'standard', kind: 'investigation', goal: 'Investigate README.md and calc.js and report the current behavior with evidence; do not cite .git logs. When delivering the final report, your assistant message must contain exactly the submitted report body and nothing else.' }),
+    managed('investigation', 'investigation', { risk: 'standard', kind: 'investigation', goal: 'Investigate README.md and calc.js and report the current behavior with evidence. When delivering the final report, your assistant message must contain exactly the submitted report body and nothing else.' }),
     managed('review', 'review', { risk: 'simple', kind: 'review', goal: 'Independently review the fixture repository for correctness and report your findings. When delivering the final report, your assistant message must contain exactly the submitted report body and nothing else.' }),
   ];
 }
