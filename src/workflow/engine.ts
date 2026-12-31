@@ -1455,7 +1455,11 @@ export class WorkflowEngine {
             if (!observed.has(parsed.href)) throw new Error(`INVALID_ARTIFACT:report EVIDENCE_REF_UNOBSERVED:${ref}`);
             continue;
           }
-          const normalized = normalizeProjectPath(run.root, ref);
+          let normalized = normalizeProjectPath(run.root, ref);
+          if (normalized !== undefined && !existsSync(path.join(run.root, normalized))) {
+            const lineSuffix = /^(.+?):\d+(?::\d+)?$/u.exec(ref);
+            if (lineSuffix !== null) normalized = normalizeProjectPath(run.root, lineSuffix[1]!);
+          }
           if (normalized === undefined) throw new Error(`INVALID_ARTIFACT:report EVIDENCE_REF_INVALID:${ref}`);
           const state = captureFileState(run.root, normalized);
           if (!state.exists) throw new Error(`INVALID_ARTIFACT:report EVIDENCE_REF_INVALID:${ref}`);
