@@ -2260,9 +2260,25 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         if (isPendingResponseDelivery(activeRun) && activeRun.delivery === 'report' && reportStage?.kind === 'agent' && reportStage.agent !== 'main') {
           const body = finalCopyBodyOf(activeRun);
           if (body !== undefined) {
+            let beforeLeaf: string | undefined;
+            try { beforeLeaf = ctx?.sessionManager?.getLeafId?.() ?? undefined; } catch { beforeLeaf = undefined; }
             pi.sendMessage?.({ customType: 'workflow-report-delivery', content: body, display: true }, { triggerTurn: false });
-            const updated = engine.recordResponseDelivery(activeRun.id, { text: body, messageRef: `workflow-report:${activeRun.id}`, delivered: true, stopReason: 'stop' });
-            if (updated !== undefined) activeRun = updated;
+            let messageRef: string | undefined;
+            try {
+              const manager = ctx?.sessionManager;
+              const entries = typeof manager?.getBranch === 'function' ? manager.getBranch() : typeof manager?.getEntries === 'function' ? manager.getEntries() : [];
+              const boundary = beforeLeaf === undefined ? -1 : entries.findIndex((entry: any) => entry?.id === beforeLeaf);
+              for (const entry of entries.slice(boundary + 1) as any[]) {
+                const msg = entry?.message ?? entry;
+                if ((entry?.customType === 'workflow-report-delivery' || msg?.customType === 'workflow-report-delivery') && String(msg?.content ?? entry?.content ?? '') === body && typeof entry?.id === 'string') {
+                  messageRef = entry.id;
+                }
+              }
+            } catch { messageRef = undefined; }
+            if (messageRef !== undefined) {
+              const updated = engine.recordResponseDelivery(activeRun.id, { text: body, messageRef, delivered: true, stopReason: 'stop' });
+              if (updated !== undefined) activeRun = updated;
+            }
           }
         }
         stagePrompt = isPendingResponseDelivery(activeRun) ? pendingDeliveryPrompt(activeRun) : promptForStage(activeRun, result);

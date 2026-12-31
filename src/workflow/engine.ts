@@ -2546,6 +2546,7 @@ export class WorkflowEngine {
             targets = [{ operationId: inflight.operationId, kind: inflight.kind }];
           }
           const states: Array<{ operationId: string; kind: string; state: string }> = [];
+          let recoveredAgentResult: { readonly ref: { readonly runId: string; readonly attemptId: string }; readonly result: Record<string, unknown> } | undefined;
           let allConverged = true;
           for (const target of targets) {
             const status = await this.operationLookup.getByOperation(target.operationId, run.sessionId);
@@ -2578,6 +2579,7 @@ export class WorkflowEngine {
               }
               const finalResult = await this.operationLookup.wait(ref);
               const finalState = typeof finalResult.state === 'string' ? finalResult.state : 'unknown';
+              if (target.kind === 'agent' && finalState === 'succeeded') recoveredAgentResult = { ref, result: finalResult };
               if (!RUNTIME_TERMINAL_STATES.has(finalState)) {
                 targetConverged = false;
                 continue;
@@ -2602,12 +2604,44 @@ export class WorkflowEngine {
             // 查询不到操作只证明当前尚未登记，不能证明调用方未来不会继续提交；保持 blocked 与 inflight。
             return this.block(run, `RECONCILE_REQUIRED:${inflight.kind}:${inflight.operationId}:absent_unconfirmed`);
           }
+          if (run.cancelIntent === undefined && inflight.kind === 'agent' && recoveredAgentResult !== undefined) {
+            const stage = run.stages.find((entry) => entry.id === inflight.stageId);
+            if (stage?.kind !== 'agent' || stage.agent === 'main') return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:stage_mismatch`);
+            const raw = recoveredAgentResult.result;
+            let content: unknown = raw.structured;
+            if (content === undefined && typeof raw.output === 'string') {
+              try { content = JSON.parse(raw.output); } catch { content = undefined; }
+            }
+            if (content === undefined) return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:terminal_result_missing`);
+            if (typeof raw.agentId === 'string' && raw.agentId !== stage.agent) return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:role_mismatch`);
+            const expectedDigest = run.roleDigests?.[stage.agent];
+            if (expectedDigest !== undefined && typeof raw.agentDigest === 'string' && raw.agentDigest !== expectedDigest) return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:digest_mismatch`);
+            const recoveredResult: AgentResult = {
+              content,
+              attempt: recoveredAgentResult.ref,
+              role: stage.agent,
+              state: 'succeeded',
+              ...(typeof raw.agentDigest === 'string' ? { agentDigest: raw.agentDigest } : {}),
+            };
+            try {
+              delete run.inflight;
+              delete run.blockReason;
+              this.recordTaskReceipt(run, stage.id, stage.agent, recoveredResult, inflight.startedAt);
+              this.storeArtifact(run, stage.id, stage.output, recoveredResult.content);
+              this.nextStage(run);
+              this.persist(run, { type: 'OPERATION_RECONCILED', runId: run.id, operationId: inflight.operationId, kind: inflight.kind, state: 'terminal_result_applied', ownerRef: run.sessionId });
+              this.persist(run, { type: 'ADVANCE', runId: run.id, stageId: run.cursor.stageId });
+              return this.advance(run);
+            } catch (error) {
+              return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:result_invalid:${error instanceof Error ? error.message : String(error)}`);
+            }
+          }
           delete run.inflight;
           this.persist(run, { type: 'OPERATION_RECONCILED', runId: run.id, operationId: inflight.operationId, kind: inflight.kind, state: 'terminal_cleaned', ownerRef: run.sessionId });
           if (run.cancelIntent === undefined) {
             delete run.blockReason;
             this.persist(run, { type: 'RECOVERED', runId: run.id, cursor: run.cursor, status: run.status });
-            return { run, action: 'awaiting-submit', prompt: `recovered run=${run.id} stage=${run.cursor.stageId} step=${run.cursor.step}` };
+            return this.block(run, `RECONCILE_REQUIRED:${inflight.kind}:${inflight.operationId}:result_not_applied`);
           }
         } catch (error) {
           return this.block(run, `RECONCILE_REQUIRED:${inflight.kind}:${inflight.operationId}:lookup_failed:${error instanceof Error ? error.message : String(error)}`);
