@@ -873,3 +873,18 @@ test('[v321-r8 P1-01] URL evidence must come from an observed tool result', asyn
     assert.equal(accepted.action, 'awaiting-delivery', accepted.run.blockReason);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
+
+test('[v321-r9 P0-03] dead reaper lock does not permanently block stale lock recovery', () => {
+  const f = projectFixture();
+  try {
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, commitLockTimeoutMs: 200 });
+    const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
+    const dir = path.join(f.agentDir, 'workflows', 'v3', 'runs', run.id);
+    writeFileSync(path.join(dir, 'commit.lock'), JSON.stringify({ pid: 9999999, token: 'dead-owner', startedAt: Date.now() }));
+    writeFileSync(path.join(dir, '.commit.reap.dead-owner'), JSON.stringify({ pid: 9999998, startedAt: Date.now() }));
+    const result = engine.cancel(engine.load(run.id)!, 'user_cancel');
+    assert.equal(result.action, 'cancelled');
+    assert.equal(existsSync(path.join(dir, 'commit.lock')), false);
+    assert.equal(existsSync(path.join(dir, '.commit.reap.dead-owner')), false);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});

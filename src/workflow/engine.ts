@@ -514,6 +514,13 @@ export class WorkflowEngine {
               reaperOwned = true;
             } catch (reapError) {
               if ((reapError as NodeJS.ErrnoException).code !== 'EEXIST') throw reapError;
+              // 回收崩溃 reaper 残留；仅在记录 PID 确认死亡后清理。
+              try {
+                const reaper = JSON.parse(readFileSync(reapPath, 'utf8')) as { pid?: number };
+                if (typeof reaper.pid === 'number' && !this.isPidAlive(reaper.pid)) {
+                  try { unlinkSync(reapPath); } catch { /* raced */ }
+                }
+              } catch { /* reaper file may still be initializing */ }
             }
             if (reaperOwned) {
               try {
