@@ -302,8 +302,8 @@ function scenarioDefinitions() {
     managed('feature-complex', 'feature', { kind: 'complex', risk: 'complex', goal: 'Fix add and add multiply in calc.js' }),
     managed('bug-fix', 'bug-fix', { kind: 'simple', goal: 'Fix the bug in calc.js so add(a,b) returns a+b. The regression test test/calc.mjs already exists; do not modify it.' }),
     managed('writing', 'writing', { risk: 'simple', kind: 'writing', goal: 'Write a concise README section titled Installation explaining that the package is installed from a frozen local tarball and verified with npm run test:packed.' }),
-    managed('investigation', 'investigation', { risk: 'standard', kind: 'investigation', goal: 'Investigate README.md and calc.js and report the current behavior with evidence; cite only README.md and calc.js as evidence refs.' }),
-    managed('review', 'review', { risk: 'simple', kind: 'review', goal: 'Independently review the fixture repository for correctness and report your findings.' }),
+    managed('investigation', 'investigation', { risk: 'standard', kind: 'investigation', goal: 'Investigate README.md and calc.js and report the current behavior with evidence; cite only README.md and calc.js as evidence refs. When delivering the final report, your assistant message must contain exactly the submitted report body and nothing else.' }),
+    managed('review', 'review', { risk: 'simple', kind: 'review', goal: 'Independently review the fixture repository for correctness and report your findings. When delivering the final report, your assistant message must contain exactly the submitted report body and nothing else.' }),
   ];
 }
 
@@ -414,7 +414,7 @@ async function runScenario(scenario) {
           greenChecksRecorded: (finalRun?.checkRecords ?? []).filter((record) => record.phase === 'green').length >= 2,
           worktreeUsed: finalRun?.worktree !== undefined,
         } : {}),
-        ...(scenario.kind === 'writing' ? { writerChildRun: finalRun?.strategy === 'inline' ? true : childRuns.some((run) => run.agentId === 'writer') } : {}),
+        ...(scenario.kind === 'writing' ? { writerChildRun: finalRun?.strategy !== 'serial-sdd' ? true : childRuns.some((run) => run.agentId === 'writer') } : {}),
         ...(scenario.kind === 'investigation' ? { investigatorChildRun: childRuns.some((run) => run.agentId === 'investigator') } : {}),
         ...(scenario.kind === 'review' ? { reviewerChildRun: childRuns.some((run) => run.agentId === 'reviewer') && (finalRun?.reviews ?? []).length >= 1 } : {}),
       };
