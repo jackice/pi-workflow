@@ -1561,7 +1561,9 @@ export class WorkflowEngine {
     const fresh = run.reviews.filter((entry) => entry.fresh && (entry.epoch === undefined || entry.epoch === epoch));
     const accepted = run.delivery === 'report' && run.workflowId === 'review'
       ? fresh
-      : fresh.filter((entry) => entry.report.verdict === 'pass' && entry.report.dimensions.spec === 'pass');
+      : run.delivery === 'document'
+        ? fresh.filter((entry) => entry.report.verdict === 'pass' && entry.report.dimensions.quality === 'pass')
+        : fresh.filter((entry) => entry.report.verdict === 'pass' && entry.report.dimensions.spec === 'pass');
     const currentRecords = run.checkRecords.filter((record) => record.passed && (record.epoch === undefined || record.epoch === epoch) && record.evidence.cleanup === 'confirmed');
     for (const requirement of required) {
       if (requirement === 'independent-review') {

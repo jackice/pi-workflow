@@ -324,7 +324,7 @@ async function runScenario(scenario) {
   if (scenario.direct) prepareWorkflowSettings(agentDir, project, checks, 'complex');
   else prepareWorkflowSettings(agentDir, project, checks, scenario.risk === 'complex' ? 'complex' : scenario.risk === 'standard' ? 'standard' : 'simple');
   if (scenario.workflow === 'investigation') {
-    writeFileSync(path.join(agentDir, 'workflows', 'settings.json'), JSON.stringify({ preauthorizedScopes: [{ root: realpathSync(project), allowedPaths: ['calc.js', 'README.md', 'test/**', '.git/logs/**'], maxRisk: scenario.risk === 'complex' ? 'complex' : scenario.risk === 'standard' ? 'standard' : 'simple' }] }, null, 2));
+    writeFileSync(path.join(agentDir, 'workflows', 'settings.json'), JSON.stringify({ preauthorizedScopes: [{ root: realpathSync(project), allowedPaths: ['calc.js', 'README.md', 'test/**', '.git/**'], maxRisk: scenario.risk === 'complex' ? 'complex' : scenario.risk === 'standard' ? 'standard' : 'simple' }] }, null, 2));
   }
   if (scenario.direct) writeFileSync(path.join(project, 'README.md'), 'direct fixture\n');
   const logFile = path.join(agentDir, 'r6-real-events.jsonl');
