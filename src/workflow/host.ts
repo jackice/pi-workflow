@@ -532,13 +532,19 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     };
     if (event?.input !== undefined) collect(event.input);
     if (event?.content !== undefined) collect(event.content);
-    if (urls.size > 0) {
-      const valid: string[] = [];
-      for (const candidate of urls) {
-        try { valid.push(new URL(candidate).href); } catch { /* ignore malformed URL */ }
-      }
-      if (valid.length > 0) engine.recordObservedEvidence(activeRun, valid);
+    const refs: string[] = [];
+    for (const candidate of urls) {
+      try { refs.push(new URL(candidate).href); } catch { /* ignore malformed URL */ }
     }
+    const toolName = String(event?.toolName ?? '');
+    if (['read', 'grep', 'find', 'glob', 'ls'].includes(toolName) && event?.input !== null && typeof event?.input === 'object' && !Array.isArray(event.input)) {
+      const input = event.input as Record<string, unknown>;
+      for (const key of ['path', 'filePath', 'file_path', 'filename', 'file']) {
+        const value = input[key];
+        if (typeof value === 'string' && value.trim().length > 0) refs.push(value);
+      }
+    }
+    if (refs.length > 0) engine.recordObservedEvidence(activeRun, refs);
   };
 
   const assistantTextOf = (message: any): string => {

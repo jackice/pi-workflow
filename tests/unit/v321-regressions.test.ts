@@ -154,6 +154,7 @@ test('[v321 P1-03] response delivery rejects appended content and aborted messag
     const engine = new WorkflowEngine({ agentDir: f.agentDir });
     const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
     let step = await engine.advance(run);
+    engine.recordObservedEvidence(step.run, ['README.md']);
     step = await engine.submit(step.run, { content: reportContent });
     assert.equal(step.action, 'awaiting-delivery');
     const appended = engine.recordResponseDelivery(step.run.id, { text: 'report body\ncontradictory appendix', messageRef: 'm1', delivered: true });
@@ -162,6 +163,7 @@ test('[v321 P1-03] response delivery rejects appended content and aborted messag
 
     const run2 = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
     let step2 = await engine.advance(run2);
+    engine.recordObservedEvidence(step2.run, ['README.md']);
     step2 = await engine.submit(step2.run, { content: reportContent });
     const aborted = engine.recordResponseDelivery(step2.run.id, { text: 'report body', messageRef: 'm2', delivered: true, stopReason: 'aborted' });
     assert.equal(aborted?.status, 'blocked');
@@ -296,6 +298,7 @@ variants:
     const raw = run as unknown as { stages: unknown[] };
     raw.stages = raw.stages.filter((stage) => (stage as { kind?: string }).kind !== 'review');
     let step = await engine.advance(run);
+    engine.recordObservedEvidence(step.run, ['README.md']);
     step = await engine.submit(step.run, { content: reportContent });
     assert.equal(step.action, 'blocked');
     assert.match(step.run.blockReason ?? '', /REQUIREMENT_EVIDENCE_MISSING:independent-review/u);
@@ -366,7 +369,8 @@ test('[v321-r2 P1-04] delivery accepts host messages without id but rejects non-
     const prepare = async () => {
       const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
       let step = await engine.advance(run);
-      step = await engine.submit(step.run, { content: reportContent });
+      engine.recordObservedEvidence(step.run, ['README.md']);
+    step = await engine.submit(step.run, { content: reportContent });
       return step.run.id;
     };
     const noId = engine.recordResponseDelivery(await prepare(), { text: 'report body', messageRef: 'leaf-fallback', delivered: true });
@@ -589,6 +593,7 @@ test('[v321-r3 P1-02] failed delivery receipt records readback=false', async () 
     const engine = new WorkflowEngine({ agentDir: f.agentDir });
     const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
     let step = await engine.advance(run);
+    engine.recordObservedEvidence(step.run, ['README.md']);
     step = await engine.submit(step.run, { content: reportContent });
     const failed = engine.recordResponseDelivery(step.run.id, { text: 'wrong', messageRef: 'm1', delivered: true });
     assert.equal(failed?.status, 'blocked');
@@ -851,6 +856,7 @@ test('[v321-r7 P1-07] ignored project files written during read-only investigati
     const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: ['README.md'] });
     let step = await engine.advance(run);
     writeFileSync(path.join(f.project, 'ignored.txt'), 'scratch\n');
+    engine.recordObservedEvidence(step.run, ['README.md']);
     step = await engine.submit(step.run, { content: reportContent });
     assert.equal(step.action, 'blocked');
     assert.match(step.run.blockReason ?? '', /SCOPE_VIOLATION:ignored\.txt/u);

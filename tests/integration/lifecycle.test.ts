@@ -30,11 +30,13 @@ function fixture() {
 }
 
 function makeEngine(agentDir: string, workspaceClose?: WorkspaceClosePort): WorkflowEngine {
-  return new WorkflowEngine({
+  let engine: WorkflowEngine;
+  engine = new WorkflowEngine({
     agentDir,
-    agentPort: { async run() { return { content: { body: 'report', coverage: ['README.md'], evidenceRefs: ['README.md'] } }; } },
+    agentPort: { async run(input) { engine.recordObservedEvidence(input.run, ['README.md']); return { content: { body: 'report', coverage: ['README.md'], evidenceRefs: ['README.md'] } }; } },
     ...(workspaceClose === undefined ? {} : { workspaceClose }),
   });
+  return engine;
 }
 
 function investigationRun(engine: WorkflowEngine, project: string, workspaceRef?: { workspaceId: string; generation: number }) {

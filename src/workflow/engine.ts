@@ -11,7 +11,7 @@ import { parseReviewReport, type ReviewReport } from './review-schema.ts';
 import { canonicalJson } from './digest.ts';
 import type { Delivery, Target } from './schema.ts';
 import { compileVariant, digestWorkflowDefinition, variantRequires, type ManagedDefinition, type Risk, type WorkflowStage } from './schema.ts';
-import { diffWorkspaceBaseline, normalizeProjectPath, validateFormalWritePaths } from './workspace-baseline.ts';
+import { captureFileState, diffWorkspaceBaseline, normalizeProjectPath, validateFormalWritePaths } from './workspace-baseline.ts';
 import { validateDocumentDelivery, extractDocumentBody } from './document-validator.ts';
 import { buildReportDeliveryReceipt, sha256Text, verifyFileDeliveryReceipt, type DeliveryReceipt } from './delivery-receipt.ts';
 import { extractRequestedPaths } from './target.ts';
@@ -656,10 +656,23 @@ export class WorkflowEngine {
 
   recordObservedEvidence(run: ManagedRun, refs: readonly string[]): void {
     if (refs.length === 0) return;
-    const normalized = refs.map((ref) => ref.trim()).filter((ref) => ref.length > 0);
-    if (normalized.length === 0) return;
+    const normalizedRefs: string[] = [];
+    for (const raw of refs) {
+      const ref = raw.trim();
+      if (ref.length === 0) continue;
+      if (/^https?:\/\//iu.test(ref)) {
+        try { normalizedRefs.push(new URL(ref).href); } catch { /* ignore malformed */ }
+        continue;
+      }
+      const pathRef = normalizeProjectPath(run.root, ref);
+      if (pathRef === undefined) continue;
+      const state = captureFileState(run.root, pathRef);
+      if (!state.exists) continue;
+      normalizedRefs.push(`file:${pathRef}:${state.sha256}`);
+    }
+    if (normalizedRefs.length === 0) return;
     const existing = new Set(run.observedEvidence ?? []);
-    const added = normalized.filter((ref) => !existing.has(ref));
+    const added = normalizedRefs.filter((ref) => !existing.has(ref));
     if (added.length === 0) return;
     run.observedEvidence = [...(run.observedEvidence ?? []), ...added];
     this.persist(run, { type: 'EVIDENCE_OBSERVED', runId: run.id, refs: added });
@@ -1435,7 +1448,12 @@ export class WorkflowEngine {
             continue;
           }
           const normalized = normalizeProjectPath(run.root, ref);
-          if (normalized === undefined || !existsSync(path.join(run.root, normalized))) throw new Error(`INVALID_ARTIFACT:report EVIDENCE_REF_INVALID:${ref}`);
+          if (normalized === undefined) throw new Error(`INVALID_ARTIFACT:report EVIDENCE_REF_INVALID:${ref}`);
+          const state = captureFileState(run.root, normalized);
+          if (!state.exists) throw new Error(`INVALID_ARTIFACT:report EVIDENCE_REF_INVALID:${ref}`);
+          const observed = new Set(run.observedEvidence ?? []);
+          const withinAllowed = validateScope({ allowedPaths: run.allowedPaths, changedPaths: [normalized] }).ok;
+          if (!observed.has(`file:${normalized}:${state.sha256}`) && !withinAllowed) throw new Error(`INVALID_ARTIFACT:report EVIDENCE_REF_UNOBSERVED:${ref}`);
         }
       }
     } else if (output.type === 'review') {
