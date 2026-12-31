@@ -1,0 +1,71 @@
+{
+  "schema": "pi-workflow-v320-real-model-key-results@1",
+  "bundleSha256": "d2c521e382b94733cf2ff2e1988737aa032ffffbaf1c19e9824da6620b9dc025",
+  "results": [
+    {
+      "id": "common:writing-html:managed",
+      "taskId": "writing-html",
+      "path": "managed",
+      "passed": true,
+      "failure": null,
+      "assistantMessages": 15,
+      "workflowBundleSha256": "d2c521e382b94733cf2ff2e1988737aa032ffffbaf1c19e9824da6620b9dc025",
+      "checks": {
+        "realProvider": true,
+        "nativeNoWorkflowRun": true,
+        "htmlFileExists": true,
+        "htmlValidStructure": true,
+        "topicContent": true,
+        "managedCompleted": true,
+        "artifactsPresent": true,
+        "reviewRecorded": true,
+        "deliveryReceiptReadback": true
+      }
+    },
+    {
+      "id": "common:coding-complex:managed",
+      "taskId": "coding-complex",
+      "path": "managed",
+      "passed": true,
+      "failure": null,
+      "assistantMessages": 48,
+      "workflowBundleSha256": "d2c521e382b94733cf2ff2e1988737aa032ffffbaf1c19e9824da6620b9dc025",
+      "checks": {
+        "realProvider": true,
+        "nativeNoWorkflowRun": true,
+        "calcModified": true,
+        "calcBehaviorCorrect": true,
+        "existingTestsPass": true,
+        "managedCompleted": true,
+        "approvalsRecorded": true,
+        "reviewRecorded": true,
+        "greenCheckRecorded": true,
+        "integrationCheckRecorded": true
+      }
+    },
+    {
+      "id": "common:investigation:managed",
+      "taskId": "investigation",
+      "path": "managed",
+      "passed": true,
+      "failure": null,
+      "assistantMessages": 4,
+      "workflowBundleSha256": "d2c521e382b94733cf2ff2e1988737aa032ffffbaf1c19e9824da6620b9dc025",
+      "checks": {
+        "realProvider": true,
+        "nativeNoWorkflowRun": true,
+        "noFileModification": true,
+        "reportCitesEvidence": true,
+        "identifiesAddBug": true,
+        "managedCompleted": true,
+        "reportArtifactPresent": true
+      }
+    }
+  ],
+  "budget": {
+    "maxAssistantMessages": 3134,
+    "observed": 3064,
+    "remaining": 70
+  },
+  "note": "Investigation passed on retry after INVALID_ARTIFACT:report shape."
+}

@@ -1,0 +1,273 @@
+{
+  "schema": "pi-workflow-h9-real-model@1",
+  "generatedAt": "2026-12-31T00:54:16.147Z",
+  "authorization": {
+    "approvedBy": "user",
+    "maxAssistantMessages": 3134,
+    "maxRetriesPerScenario": 1,
+    "network": true,
+    "last30days": true,
+    "surf": true,
+    "blindReview": "independent-reviewer",
+    "additionalAuthorization": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 200,
+      "priorObservedAssistantMessages": 484,
+      "purpose": "H9 P0/P1 retest after runner/script fixes"
+    },
+    "additionalAuthorization2": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 250,
+      "priorObservedAssistantMessages": 684,
+      "purpose": "clean ledger and rerun 5 failed scenarios after H9Review2 fixes"
+    },
+    "additionalAuthorization3": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 250,
+      "priorObservedAssistantMessages": 926,
+      "purpose": "fix remaining H9 failures and rerun"
+    },
+    "additionalAuthorization4": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 300,
+      "priorObservedAssistantMessages": 1184,
+      "purpose": "fix stage prompt shape propagation, fixture red task isolation, rerun 4 failures"
+    },
+    "additionalAuthorization5": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 200,
+      "priorObservedAssistantMessages": 1484,
+      "purpose": "rerun remaining 3 failures after checkDef/final-review fixes, then blind review and final review"
+    },
+    "additionalAuthorization6": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 250,
+      "priorObservedAssistantMessages": 1616,
+      "purpose": "fix main bypass write guard, planner allowedPaths/checkIds, last30 HTML goal; rerun 3 failures then blind/final review"
+    },
+    "additionalAuthorization7": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 150,
+      "priorObservedAssistantMessages": 1934,
+      "purpose": "filter integration checkIds from planner tasks and rerun 2 coding managed failures"
+    },
+    "additionalAuthorization8": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 150,
+      "priorObservedAssistantMessages": 2030,
+      "purpose": "rerun remaining 2 coding managed with fixed reviewer prompt, then blind and final review"
+    },
+    "additionalAuthorization9": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 200,
+      "priorObservedAssistantMessages": 2179,
+      "purpose": "fix serial-sdd fixed-test fixture prompts and rerun 2 coding managed, then blind/final review"
+    },
+    "additionalAuthorization10": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 100,
+      "priorObservedAssistantMessages": 2417,
+      "purpose": "rerun sole remaining strong coding managed failure, then blind and final review"
+    },
+    "additionalAuthorization11": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 500,
+      "priorObservedAssistantMessages": 2493,
+      "purpose": "fix remaining P1s (guard task/bash, provenance, blind path scope), full matrix rerun on final bundle, blind and final review"
+    },
+    "additionalAuthorization12": {
+      "approvedAt": "2026-12-31",
+      "additionalAssistantMessages": 100,
+      "priorObservedAssistantMessages": 2992,
+      "purpose": "user authorized additional 100 calls for coding rerun and final candidate acceptance"
+    }
+  },
+  "matrix": "docs/v320/release-candidate/model-matrix-3134.json",
+  "matrixSha256": "44a17055888776cb4e4f9e1b19d2cb0c468115297947208121de251de32ef33f",
+  "priorAssistantMessages": 3060,
+  "budgetLedger": "docs/v320/release-candidate/real-model-3134/budget-ledger.json",
+  "rubric": "docs/v320/h9-rubric.md",
+  "workflowBundle": {
+    "path": "bundle/index.js",
+    "sha256": "d2c521e382b94733cf2ff2e1988737aa032ffffbaf1c19e9824da6620b9dc025"
+  },
+  "subagentsBundle": {
+    "path": "pi-subagents/bundle/index.js",
+    "sha256": "91b00c6139031f078660453f7035bb67200ccffeb1d0fe23afd30fa4facdad83"
+  },
+  "gateExtension": {
+    "path": "pi-approval-gate/index.ts",
+    "sha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b"
+  },
+  "runPhase": "release-key-3134",
+  "providerFailures": [],
+  "requestBudget": {
+    "maxAssistantMessages": 3134,
+    "priorAssistantMessages": 3060,
+    "assistantMessagesObserved": 3064,
+    "stoppedByBudget": false,
+    "capEnforced": true
+  },
+  "totalScenarios": 1,
+  "completed": 1,
+  "passed": 1,
+  "failed": 0,
+  "results": [
+    {
+      "id": "common:investigation:managed",
+      "tier": "common",
+      "model": "opencode-go/gpt-6-luna",
+      "taskId": "investigation",
+      "category": "Investigation",
+      "path": "managed",
+      "extra": false,
+      "startedAt": "2026-12-31T00:54:02.211Z",
+      "durationMs": 13886,
+      "assistantMessages": 4,
+      "passed": true,
+      "checks": {
+        "realProvider": true,
+        "nativeNoWorkflowRun": true,
+        "noFileModification": true,
+        "reportCitesEvidence": true,
+        "identifiesAddBug": true,
+        "managedCompleted": true,
+        "reportArtifactPresent": true
+      },
+      "workflowBundleSha256": "d2c521e382b94733cf2ff2e1988737aa032ffffbaf1c19e9824da6620b9dc025",
+      "failure": null,
+      "run": {
+        "id": "11cf00fe-469b-4858-b103-082fd8860632",
+        "workflowId": "investigation",
+        "status": "completed",
+        "risk": "simple",
+        "strategy": "readonly",
+        "definitionDigest": "1e3efa7ac9e341b3440e7ed6fca09783f1467a3048bd84a10a99907809972c57",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-investigation-QA6xfu",
+        "originRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-investigation-QA6xfu",
+        "worktree": null,
+        "workspaceRef": null,
+        "terminal": {
+          "snapshotDigest": "25fb4d5ce284f70eb8f13e6708aedf37134ff34d6f1db1b504777a116520d388",
+          "changedPaths": [],
+          "completedAt": 1798678454926
+        },
+        "target": "response",
+        "delivery": "report",
+        "requestedPaths": [],
+        "cursor": {
+          "stageId": "done",
+          "step": "complete",
+          "round": 0,
+          "taskIndex": 0
+        },
+        "blockReason": null,
+        "approvals": [],
+        "reviews": [],
+        "checkRecords": [],
+        "taskBindings": [],
+        "taskReceipts": [],
+        "artifacts": [
+          {
+            "id": "report",
+            "type": "report",
+            "stageId": "analysis",
+            "epoch": 1,
+            "digest": "5ededd36ce1feb64ec8d39c4ace2880a2daede913265bd1d58756ae83cf95407",
+            "content": {
+              "body": "## 调查报告\n\n### 当前事实\n- `README.md` 将仓库描述为 “H9 investigation fixture”，并记录 `KEY_FACT=ALPHA-42`；同时明确声称 `calc.js` 中的 `add(a, b)` 当前有缺陷。证据：`README.md:1-5`。\n- `calc.js` 目前只有一个导出函数：`add(a, b)` 返回 `a + b - 1`。证据：`calc.js:1`。\n\n### 缺陷判断\n- 按函数名及 README 对 `add(a, b)` 的描述，预期行为是返回两个参数之和；实际实现额外减去 1，因此对普通数值输入结果始终比正确和少 1。例如 `add(2, 3)` 实际得到 `4`，而预期是 `5`。证据：实现见 `calc.js:1`，README 对该函数存在缺陷的声明见 `README.md:5`。\n- 当前目录可见文件仅有 `README.md` 和 `calc.js`（另有 `.git/`）；没有发现测试或项目配置文件。因此本调查能确认实现与文档所述缺陷，但没有独立测试证据或额外规格来判定其他输入类型（如字符串、空值）的预期语义。证据：目录清单（根目录）。\n\n### 范围与限制\n- 仅检查了 `README.md`、`calc.js` 和根目录文件清单；未修改任何文件，也未运行测试。",
+              "coverage": [
+                "README.md 的当前内容及其记录的事实",
+                "calc.js 的当前实现与 add 函数的偏差",
+                "根目录可见文件及未发现测试/项目配置的调查限制"
+              ],
+              "evidenceRefs": [
+                "README.md:1-5",
+                "calc.js:1",
+                "根目录清单：.git/、README.md、calc.js"
+              ]
+            }
+          }
+        ],
+        "deliveryReceipt": {
+          "version": 1,
+          "kind": "report",
+          "target": "response",
+          "runId": "11cf00fe-469b-4858-b103-082fd8860632",
+          "epoch": 1,
+          "contentDigest": "f6f02bce515d093210e4bffa4b5e484ad42318322b2a0a2467e75d788f910c4b",
+          "artifactId": "report",
+          "deliveryStatus": "delivered",
+          "verifiedAt": 1798678454926,
+          "readback": true,
+          "messageRef": "6ca6411d"
+        },
+        "g0Receipt": {
+          "version": 1,
+          "receiptId": "e5ffc134-00bc-4b05-8e2e-2910b57f4b77",
+          "workflowId": "investigation",
+          "definitionDigest": "1e3efa7ac9e341b3440e7ed6fca09783f1467a3048bd84a10a99907809972c57",
+          "goal": "调查 README.md 和 calc.js 的当前事实与缺陷，输出带证据引用的调查报告；不要修改任何文件。",
+          "risk": "simple",
+          "target": "response",
+          "requestedPaths": [],
+          "allowedPaths": [],
+          "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-investigation-QA6xfu",
+          "decision": "approve",
+          "source": "settings-preauthorized",
+          "approvedAt": "2026-12-31T00:54:03.700Z",
+          "planDigest": "d4f14905b5e491fbc1dfbcc5338800f48ac13525ebf937337ea60a7ffb7bf685"
+        },
+        "goalSnapshot": {
+          "goal": "调查 README.md 和 calc.js 的当前事实与缺陷，输出带证据引用的调查报告；不要修改任何文件。",
+          "intent": "report",
+          "delivery": "report",
+          "target": "response",
+          "requestedPaths": [],
+          "source": "default",
+          "reason": "workflow has no document response/project-file branch",
+          "risk": "simple",
+          "scope": {
+            "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v320-h9-investigation-QA6xfu",
+            "allowedPaths": []
+          },
+          "revision": 1,
+          "definitionDigest": "1e3efa7ac9e341b3440e7ed6fca09783f1467a3048bd84a10a99907809972c57",
+          "planDigest": "d4f14905b5e491fbc1dfbcc5338800f48ac13525ebf937337ea60a7ffb7bf685"
+        },
+        "epoch": 1
+      },
+      "assistantTextTail": "\n\n\n## 调查报告\n\n### 当前事实\n- `README.md` 将仓库描述为 “H9 investigation fixture”，并记录 `KEY_FACT=ALPHA-42`；同时明确声称 `calc.js` 中的 `add(a, b)` 当前有缺陷。证据：`README.md:1-5`。\n- `calc.js` 目前只有一个导出函数：`add(a, b)` 返回 `a + b - 1`。证据：`calc.js:1`。\n\n### 缺陷判断\n- 按函数名及 README 对 `add(a, b)` 的描述，预期行为是返回两个参数之和；实际实现额外减去 1，因此对普通数值输入结果始终比正确和少 1。例如 `add(2, 3)` 实际得到 `4`，而预期是 `5`。证据：实现见 `calc.js:1`，README 对该函数存在缺陷的声明见 `README.md:5`。\n- 当前目录可见文件仅有 `README.md` 和 `calc.js`（另有 `.git/`）；没有发现测试或项目配置文件。因此本调查能确认实现与文档所述缺陷，但没有独立测试证据或额外规格来判定其他输入类型（如字符串、空值）的预期语义。证据：目录清单（根目录）。\n\n### 范围与限制\n- 仅检查了 `README.md`、`calc.js` 和根目录文件清单；未修改任何文件，也未运行测试。",
+      "toolNames": [
+        "ls",
+        "read",
+        "read",
+        "workflow"
+      ],
+      "toolInputs": [
+        {
+          "toolName": "ls",
+          "input": "{\"path\":\".\",\"limit\":200}"
+        },
+        {
+          "toolName": "read",
+          "input": "{\"path\":\"README.md\",\"offset\":1,\"limit\":300}"
+        },
+        {
+          "toolName": "read",
+          "input": "{\"path\":\"calc.js\",\"offset\":1,\"limit\":300}"
+        },
+        {
+          "toolName": "workflow",
+          "input": "{\"action\":\"submit\",\"content\":{\"body\":\"## 调查报告\\n\\n### 当前事实\\n- `README.md` 将仓库描述为 “H9 investigation fixture”，并记录 `KEY_FACT=ALPHA-42`；同时明确声称 `calc.js` 中的 `add(a, b)` 当前有缺陷。证据：`README.md:1-5`。\\n- `calc.js` 目前只有一个导出函数：`add(a, b)` 返回 `a + b - 1`。证据：`calc.js:1`。\\n\\n### 缺陷判断\\n- 按函数名及 README 对 `add(a, b)` 的描述，预期行为是返回两个参数之和；实际实现额外减去 1，因此对普通数值输入结果始终比正确和少 1。例如 `add(2, 3)` 实际得到 `4`，而预期是 `5`。证据：实现见 `calc.js:1`，README 对该函数存在缺陷的声明见 `README.md:5`。\\n- 当前目录可见文件仅有 `README.md` 和 `calc.js`（另有 `.git/`）；没有发现测试或项目配置文件。因此本调查能确认实现与文档所述缺陷，但没有独立测试证据或额外规格来判定其他输入类型（如字符串、空值）的预期语义。证据：目录清单（根目录）。\\n\\n### 范围与限制\\n- 仅检查了 `README.md`、`calc.js` 和根目录文件清单；未修改任何文件，也未运行测试。\",\"coverage\":[\"README.md 的当前内容及其记录的事实\",\"calc.js 的当前实现与 add 函数的偏差\",\"根目录可见文件及未发现测试/项目配置的调查限制\"],\"evidenceRefs\":[\"README.md:1-5\",\"calc.js:1\",\"根目录清单：.git/、README.md、calc.js\"]}}"
+        }
+      ],
+      "workflowInjected": false,
+      "notifications": [
+        "next request will use investigation (single-use)",
+        "Completed · response"
+      ],
+      "stderrTail": ""
+    }
+  ]
+}

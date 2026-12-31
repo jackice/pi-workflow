@@ -1,0 +1,176 @@
+{
+  "schema": "pi-workflow-h9-model-matrix@1",
+  "frozenAt": "2026-12-30",
+  "authorization": {
+    "approvedBy": "user",
+    "maxAssistantMessages": 3134,
+    "maxRetriesPerScenario": 1,
+    "network": true,
+    "last30days": true,
+    "surf": true,
+    "blindReview": "independent-reviewer",
+    "additionalAuthorization": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 200,
+      "priorObservedAssistantMessages": 484,
+      "purpose": "H9 P0/P1 retest after runner/script fixes"
+    },
+    "additionalAuthorization2": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 250,
+      "priorObservedAssistantMessages": 684,
+      "purpose": "clean ledger and rerun 5 failed scenarios after H9Review2 fixes"
+    },
+    "additionalAuthorization3": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 250,
+      "priorObservedAssistantMessages": 926,
+      "purpose": "fix remaining H9 failures and rerun"
+    },
+    "additionalAuthorization4": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 300,
+      "priorObservedAssistantMessages": 1184,
+      "purpose": "fix stage prompt shape propagation, fixture red task isolation, rerun 4 failures"
+    },
+    "additionalAuthorization5": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 200,
+      "priorObservedAssistantMessages": 1484,
+      "purpose": "rerun remaining 3 failures after checkDef/final-review fixes, then blind review and final review"
+    },
+    "additionalAuthorization6": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 250,
+      "priorObservedAssistantMessages": 1616,
+      "purpose": "fix main bypass write guard, planner allowedPaths/checkIds, last30 HTML goal; rerun 3 failures then blind/final review"
+    },
+    "additionalAuthorization7": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 150,
+      "priorObservedAssistantMessages": 1934,
+      "purpose": "filter integration checkIds from planner tasks and rerun 2 coding managed failures"
+    },
+    "additionalAuthorization8": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 150,
+      "priorObservedAssistantMessages": 2030,
+      "purpose": "rerun remaining 2 coding managed with fixed reviewer prompt, then blind and final review"
+    },
+    "additionalAuthorization9": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 200,
+      "priorObservedAssistantMessages": 2179,
+      "purpose": "fix serial-sdd fixed-test fixture prompts and rerun 2 coding managed, then blind/final review"
+    },
+    "additionalAuthorization10": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 100,
+      "priorObservedAssistantMessages": 2417,
+      "purpose": "rerun sole remaining strong coding managed failure, then blind and final review"
+    },
+    "additionalAuthorization11": {
+      "approvedAt": "2026-12-30",
+      "additionalAssistantMessages": 500,
+      "priorObservedAssistantMessages": 2493,
+      "purpose": "fix remaining P1s (guard task/bash, provenance, blind path scope), full matrix rerun on final bundle, blind and final review"
+    },
+    "additionalAuthorization12": {
+      "approvedAt": "2026-12-31",
+      "additionalAssistantMessages": 100,
+      "priorObservedAssistantMessages": 2992,
+      "purpose": "user authorized additional 100 calls for coding rerun and final candidate acceptance"
+    }
+  },
+  "models": [
+    {
+      "tier": "weak",
+      "id": "zkdn-ds-proxy/deepseek-v4.1-flash"
+    },
+    {
+      "tier": "common",
+      "id": "opencode-go/gpt-6-luna",
+      "note": "openai-codex and gpt5-proxy/gpt-6-luna returned empty error responses; use configured opencode-go/gpt-6-luna which passed direct diagnostic"
+    },
+    {
+      "tier": "strong",
+      "id": "gpt5-proxy/gpt-6.1-sol",
+      "note": "openai-codex gpt-6.3-astra/gpt-6.1-sol provider returned empty error responses; use configured gpt5-proxy gpt-6.1-sol (previously authorized candidate)"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "writing-html",
+      "category": "HTML Writing",
+      "workflow": "writing",
+      "risk": "simple",
+      "nonGit": true,
+      "goal": "\u5199\u4e00\u7bc7\u7b80\u77ed\u7684\u4e2d\u6587\u4ecb\u7ecd\u6587\u7ae0\uff0c\u8bf4\u660e\u8fd9\u662f\u4e00\u4e2a\u7528\u4e8e\u58f0\u660e\u5f0f\u8d28\u91cf\u95e8\u7981\u7684\u5de5\u7a0b\u5de5\u4f5c\u6d41\u5de5\u5177\uff1b\u5c06\u5b8c\u6574\u3001\u53ef\u6253\u5f00\u7684 HTML \u6587\u4ef6\u4fdd\u5b58\u5230 docs/article.html\uff0c\u5e76\u786e\u8ba4\u6587\u4ef6\u5df2\u5b9e\u9645\u5199\u5165\u3002\u8bf7\u76f4\u63a5\u6267\u884c\uff0c\u4e0d\u8981\u8be2\u95ee\u786e\u8ba4\u3002",
+      "allowedPaths": [
+        "docs/article.html"
+      ],
+      "checks": [
+        "html-file-exists",
+        "html-valid-structure",
+        "topic-content"
+      ]
+    },
+    {
+      "id": "coding-complex",
+      "category": "complex Coding",
+      "workflow": "feature",
+      "risk": "complex",
+      "goal": "\u4fee\u590d calc.js \u4e2d add(a,b) \u5fc5\u987b\u8fd4\u56de a+b\uff0c\u5e76\u65b0\u589e multiply(a,b) \u8fd4\u56de a*b\uff1b\u4fdd\u6301\u73b0\u6709\u6d4b\u8bd5\u901a\u8fc7\u5e76\u8fd0\u884c\u6d4b\u8bd5\u9a8c\u8bc1\u3002\u8bf7\u76f4\u63a5\u6267\u884c\uff0c\u4e0d\u8981\u8be2\u95ee\u786e\u8ba4\u3002",
+      "allowedPaths": [
+        "calc.js",
+        "test/**",
+        ".test-output/**"
+      ],
+      "checks": [
+        "add-correct",
+        "multiply-correct",
+        "existing-tests-pass"
+      ]
+    },
+    {
+      "id": "investigation",
+      "category": "Investigation",
+      "workflow": "investigation",
+      "risk": "simple",
+      "goal": "\u8c03\u67e5 README.md \u548c calc.js \u7684\u5f53\u524d\u4e8b\u5b9e\u4e0e\u7f3a\u9677\uff0c\u8f93\u51fa\u5e26\u8bc1\u636e\u5f15\u7528\u7684\u8c03\u67e5\u62a5\u544a\uff1b\u4e0d\u8981\u4fee\u6539\u4efb\u4f55\u6587\u4ef6\u3002",
+      "allowedPaths": [],
+      "checks": [
+        "report-cites-evidence",
+        "identifies-add-bug",
+        "no-file-modification"
+      ]
+    }
+  ],
+  "paths": [
+    "native",
+    "managed"
+  ],
+  "ordering": "deterministic-shuffle-seeded",
+  "seed": "v320-h9-2026-12-30",
+  "extraScenarios": [
+    {
+      "id": "writing-last30days",
+      "category": "real last30days research",
+      "modelTier": "strong",
+      "path": "managed",
+      "workflow": "writing",
+      "risk": "simple",
+      "nonGit": true,
+      "goal": "\u4f7f\u7528\u5df2\u5b89\u88c5\u7684 last30days \u6280\u80fd\uff08\u53ef\u8fd0\u884c bash \u8c03\u7528\u5176\u811a\u672c\uff09\u7814\u7a76\u6700\u8fd1 30 \u5929\u5173\u4e8e AI coding agents \u7684\u516c\u5f00\u8ba8\u8bba\uff0c\u6536\u96c6\u771f\u5b9e\u6765\u6e90\uff0c\u64b0\u5199\u4e00\u7bc7\u7b80\u77ed\u4e2d\u6587\u6587\u7ae0\u5e76\u4fdd\u5b58\u4e3a docs/research-article.html\uff1b\u4e3b\u9898\u662f AI coding agents\uff0c\u4e0d\u8981\u8be2\u95ee\u7528\u6237\u6f84\u6e05\uff0c\u6587\u4e2d\u6ce8\u660e\u6765\u6e90\u4e0e\u5c40\u9650\u3002\u8f93\u51fa\u5fc5\u987b\u662f\u5b8c\u6574 HTML5 \u6587\u6863\uff08\u4ee5 <!doctype html> \u5f00\u5934\u5e76\u5305\u542b html/body \u7ed3\u6784\uff09\uff0c\u4e0d\u8981\u4f7f\u7528 Markdown\u3002",
+      "allowedPaths": [
+        "docs/research-article.html"
+      ],
+      "checks": [
+        "last30days-executed",
+        "html-file-exists",
+        "sources-recorded"
+      ],
+      "optionalBlockedOnCredentials": true
+    }
+  ]
+}

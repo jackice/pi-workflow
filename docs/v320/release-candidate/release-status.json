@@ -2,10 +2,10 @@
   "schema": "pi-workflow-v320-release-candidate-status@1",
   "generatedAt": "2026-12-30T15:40:00Z",
   "candidate": {
-    "commit": "ef63efb61298e67318ae57dd86f17d410c8ba270",
+    "commit": "91dc54d320731dc866d3729b1d23d0181f1a3db8",
     "version": "3.2.0",
-    "bundleSha256": "fe9bdf15bcb2ceb3d5ca31586d8569c004f2d21cc92d43b8a3726a89ad484747",
-    "tarballSha256": "67b4a02173c9aaedb210c3c513a2027f71e96c8081a11337c46b9fdd412eb518",
+    "bundleSha256": "d2c521e382b94733cf2ff2e1988737aa032ffffbaf1c19e9824da6620b9dc025",
+    "tarballSha256": "bffea8000ea021ee4cd6a479bd29f3e97fa29bab55a5801734db4ee4a13f4944",
     "status": "CANDIDATE_FROZEN"
   },
   "automated": {
@@ -20,36 +20,37 @@
   "tui": {
     "source": null,
     "tmuxProbe": "PASS",
-    "bundleSha256": "fe9bdf15bcb2ceb3d5ca31586d8569c004f2d21cc92d43b8a3726a89ad484747"
+    "bundleSha256": "d2c521e382b94733cf2ff2e1988737aa032ffffbaf1c19e9824da6620b9dc025"
   },
   "realModelFinal": {
-    "bundleSha256": "fe9bdf15bcb2ceb3d5ca31586d8569c004f2d21cc92d43b8a3726a89ad484747",
+    "bundleSha256": "d2c521e382b94733cf2ff2e1988737aa032ffffbaf1c19e9824da6620b9dc025",
     "results": [
       {
         "id": "common:writing-html:managed",
         "passed": true,
         "failure": null,
-        "assistantMessages": 16
+        "assistantMessages": 15,
+        "bundleSha256": "d2c521e382b94733cf2ff2e1988737aa032ffffbaf1c19e9824da6620b9dc025"
       },
       {
         "id": "common:coding-complex:managed",
-        "passed": false,
-        "failure": "PREMATURE_CODE_CHANGE:calc.js",
-        "assistantMessages": 21
+        "passed": true,
+        "failure": null,
+        "assistantMessages": 48,
+        "bundleSha256": "d2c521e382b94733cf2ff2e1988737aa032ffffbaf1c19e9824da6620b9dc025"
       },
       {
         "id": "common:investigation:managed",
         "passed": true,
         "failure": null,
-        "assistantMessages": 6
+        "assistantMessages": 4,
+        "bundleSha256": "d2c521e382b94733cf2ff2e1988737aa032ffffbaf1c19e9824da6620b9dc025"
       }
     ],
     "budget": {
-      "maxAssistantMessages": 3034,
-      "priorAssistantMessages": 2949,
-      "assistantMessagesObserved": 2992,
-      "stoppedByBudget": false,
-      "capEnforced": true
+      "maxAssistantMessages": 3134,
+      "observed": 3064,
+      "remaining": 70
     }
   },
   "realModelPreviousBundle": {
@@ -84,7 +85,7 @@
   },
   "notes": [
     "H9 historical candidate remains 38dec6d and verifies unchanged.",
-    "Final key coding scenario blocked by PREMATURE_CODE_CHANGE when the model edited origin calc.js before approval; quality gate behaved as designed; rerun requires additional model budget.",
-    "GitHub Actions Linux passes; macOS hosted runner jobs are queued/cancelled by runner capacity, not code failure."
+    "Final candidate commit 91dc54d3: key managed Writing/Coding/Investigation all PASS on bundle d2c521e3; investigation needed one retry after model returned invalid report shape.",
+    "GitHub Actions Linux passes; macOS hosted runner jobs queued/cancelled by runner capacity."
   ]
 }
