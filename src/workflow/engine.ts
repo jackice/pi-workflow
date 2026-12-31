@@ -2627,6 +2627,11 @@ export class WorkflowEngine {
               delete run.inflight;
               delete run.blockReason;
               run.status = 'running';
+              const artifactRecorded = run.artifacts?.some((entry) => entry.stageId === stage.id && entry.id === stage.output.id) === true;
+              if (run.cursor.stageId !== inflight.stageId || artifactRecorded) {
+                this.persist(run, { type: 'OPERATION_RECONCILED', runId: run.id, operationId: inflight.operationId, kind: inflight.kind, state: 'terminal_result_already_advanced', ownerRef: run.sessionId });
+                return this.advance(run);
+              }
               this.recordTaskReceipt(run, stage.id, stage.agent, recoveredResult, inflight.startedAt);
               this.storeArtifact(run, stage.id, stage.output, recoveredResult.content);
               this.nextStage(run);
