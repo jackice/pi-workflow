@@ -47,7 +47,7 @@ export interface V3HostPi {
 }
 export interface PreauthorizedScope { readonly root: string; readonly allowedPaths: readonly string[]; readonly maxRisk?: Risk }
 export type WorkflowMode = 'native' | 'auto' | 'pinned';
-export interface V3HostDeps { agentDir: string; packageWorkflows?: string; mode?: WorkflowMode; pinnedId?: string; projectRoots?: readonly string[]; engine?: WorkflowEngine; reviewer?: ReviewerPort; agentPort?: AgentPort; roleRegistry?: readonly string[] | (() => Promise<readonly string[]>) | undefined; gateLease?: GateLeasePort; workspacePort?: { open(root: string, baseOid: string, operationId?: string): Promise<{ path: string; baseOid: string; workspaceRef: { workspaceId: string; generation: number } }>; close?: WorkspaceClosePort['close'] }; preauthorizedScopes?: readonly PreauthorizedScope[] }
+export interface V3HostDeps { agentDir: string; packageWorkflows?: string; mode?: WorkflowMode; pinnedId?: string; projectRoots?: readonly string[]; engine?: WorkflowEngine; reviewer?: ReviewerPort; agentPort?: AgentPort; roleRegistry?: readonly string[] | (() => Promise<readonly string[]>) | undefined; gateLease?: GateLeasePort; operationLookup?: OperationLookupPort; workspacePort?: { open(root: string, baseOid: string, operationId?: string): Promise<{ path: string; baseOid: string; workspaceRef: { workspaceId: string; generation: number } }>; close?: WorkspaceClosePort['close'] }; preauthorizedScopes?: readonly PreauthorizedScope[] }
 
 function settings(agentDir: string): { projectRoots: string[]; mode?: WorkflowMode; pinnedId?: string; preauthorizedScopes: PreauthorizedScope[]; iconProfile?: IconProfile } {
   try {
@@ -444,7 +444,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   const agentPort = deps.agentPort ?? createRuntimeAgentPort(pi);
   const workspacePort = deps.workspacePort ?? createRuntimeWorkspace(pi);
   const gateLease = deps.gateLease ?? createGateLeasePort(pi);
-  const operationLookup = createRuntimeOperationLookup(pi);
+  const operationLookup = deps.operationLookup ?? createRuntimeOperationLookup(pi);
   const engine = deps.engine ?? new WorkflowEngine({
     agentDir: deps.agentDir,
     ...(reviewer === undefined ? {} : { reviewer }),
@@ -1098,6 +1098,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
     }
     sessionId = nextSessionId;
     sessionGeneration += 1;
+    const recoveryGuard = currentSessionSnapshot();
     seenRequestIdentities.clear();
     currentRequest = undefined;
     autoNativeRequest = undefined;
@@ -1111,17 +1112,21 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         if (legacy !== undefined) {
           notify(ctx, `legacy workflow run blocked run=${candidate.id} reason=${legacy}; explicit restart required`, 'error');
           try { await engine.recover(candidate.id); } catch { /* legacy state stays non-resumable */ }
+          if (!sessionStillCurrent(recoveryGuard)) return undefined;
         } else {
           let restoredRun = candidate.run;
           if (restoredRun.status === 'finalizing' || (restoredRun.status === 'blocked' && restoredRun.finalize !== undefined) || (restoredRun.status === 'running' && (restoredRun.inflight !== undefined || restoredRun.pendingLease !== undefined))) {
             try {
               const recovered = await engine.recover(candidate.id);
+              if (!sessionStillCurrent(recoveryGuard) || recovered.run.sessionId !== sessionId) return undefined;
               restoredRun = recovered.run;
               if (recovered.action === 'blocked') notify(ctx, `workflow recover blocked run=${candidate.id} reason=${recovered.reason ?? restoredRun.blockReason ?? 'unknown'}`, 'error');
             } catch (error) {
+              if (!sessionStillCurrent(recoveryGuard)) return undefined;
               notify(ctx, `workflow recover failed run=${candidate.id} reason=${error instanceof Error ? error.message : String(error)}`, 'error');
             }
           }
+          if (!sessionStillCurrent(recoveryGuard) || restoredRun.sessionId !== sessionId) return undefined;
           activeRun = restoredRun;
           stagePrompt = isPendingResponseDelivery(restoredRun) ? pendingDeliveryPrompt(restoredRun) : stagePromptOf(restoredRun);
         }

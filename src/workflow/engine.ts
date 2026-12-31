@@ -169,6 +169,12 @@ export interface G0Receipt {
   readonly planDigest: string;
 }
 
+export interface EffectChildOperation {
+  readonly operationId: string;
+  readonly kind: 'fanout-member' | 'fanout-verifier';
+  readonly taskIndex?: number;
+}
+
 export interface ManagedRun {
   readonly version: 3;
   readonly id: string;
@@ -216,7 +222,7 @@ export interface ManagedRun {
   cancelReason?: string;
   taskPhase?: 'red-agent' | 'red-check' | 'green-agent' | 'green-check' | 'review';
   taskFailure?: { readonly reason: string; readonly taskIndex: number };
-  inflight?: { readonly kind: 'agent' | 'review' | 'check' | 'fanout'; readonly operationId: string; readonly stageId: string; readonly taskId?: string; readonly startedAt: number };
+  inflight?: { readonly kind: 'agent' | 'review' | 'check' | 'fanout'; readonly operationId: string; readonly stageId: string; readonly taskId?: string; readonly startedAt: number; readonly childOperations?: readonly EffectChildOperation[] };
   pendingLease?: { readonly leaseId: string; readonly requestId: string };
   finalize?: { readonly snapshotDigest: string; readonly changedPaths: readonly string[]; readonly beganAt: number };
   approvalChallenge?: { readonly challengeId: string; readonly stageId: string; readonly target: string; readonly digest: string; readonly epoch: number; readonly createdAt: number };
@@ -425,32 +431,69 @@ export class WorkflowEngine {
   private persistedState(runId: string): ManagedRun | undefined {
     const dir = this.runDir(runId);
     if (!existsSync(path.join(dir, 'state.json')) && !existsSync(path.join(dir, 'events.jsonl'))) return undefined;
+    return new Journal(dir).restore().state as ManagedRun | undefined;
+  }
+
+  private sleepSync(ms: number): void {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+  }
+
+  private acquireRunCommitLock(runId: string): { release(): void } {
+    const dir = this.runDir(runId);
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+    const lockPath = path.join(dir, 'commit.lock');
+    const deadline = Date.now() + 5000;
+    for (;;) {
+      try {
+        const fd = openSync(lockPath, 'wx', 0o600);
+        try { writeFileSync(fd, JSON.stringify({ pid: process.pid, startedAt: Date.now() })); } finally { closeSync(fd); }
+        return { release: () => { try { unlinkSync(lockPath); } catch { /* lock already released */ } } };
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+        try {
+          const owner = JSON.parse(readFileSync(lockPath, 'utf8')) as { pid?: number; startedAt?: number };
+          const pidAlive = typeof owner.pid === 'number' && (() => { try { process.kill(owner.pid, 0); return true; } catch { return false; } })();
+          const stale = !pidAlive || (typeof owner.startedAt === 'number' && Date.now() - owner.startedAt > 30000);
+          if (stale) { try { unlinkSync(lockPath); } catch { /* another process may have removed it */ } continue; }
+        } catch { /* lock file may still be initializing */ }
+        if (Date.now() >= deadline) throw new Error(`RUN_COMMIT_LOCK_TIMEOUT:${runId}`);
+        this.sleepSync(10);
+      }
+    }
+  }
+
+  private lockedPersistedState(runId: string): ManagedRun | undefined {
+    const lock = this.acquireRunCommitLock(runId);
     try {
-      return new Journal(dir).restore().state as ManagedRun | undefined;
-    } catch {
-      return undefined;
+      return this.persistedState(runId);
+    } finally {
+      lock.release();
     }
   }
 
   private persist(run: ManagedRun, event: unknown): void {
     if (this.conflictedRuns.has(run.id)) throw new Error(`RUN_STATE_CONFLICT:${run.id}`);
-    const dir = this.runDir(run.id);
-    const authoritative = this.persistedState(run.id);
-    if (authoritative !== undefined && authoritative.id === run.id) {
-      const persistedVersion = authoritative.stateVersion ?? 0;
-      const localVersion = run.stateVersion ?? 0;
-      if (persistedVersion !== localVersion) {
-        this.conflictedRuns.add(run.id);
-        throw new Error(`RUN_STATE_CONFLICT:${run.id}:expected=${localVersion}:persisted=${persistedVersion}`);
+    const lock = this.acquireRunCommitLock(run.id);
+    try {
+      const dir = this.runDir(run.id);
+      const authoritative = this.persistedState(run.id);
+      if (authoritative !== undefined && authoritative.id === run.id) {
+        const persistedVersion = authoritative.stateVersion ?? 0;
+        const localVersion = run.stateVersion ?? 0;
+        if (persistedVersion !== localVersion) {
+          this.conflictedRuns.add(run.id);
+          throw new Error(`RUN_STATE_CONFLICT:${run.id}:expected=${localVersion}:persisted=${persistedVersion}`);
+        }
       }
+      const journal = new Journal(dir);
+      run.stateVersion = (run.stateVersion ?? 0) + 1;
+      run.updatedAt = Date.now();
+      journal.append(event, run);
+      journal.checkpoint(run, { durable: false });
+      this.onRunChanged?.(run);
+    } finally {
+      lock.release();
     }
-    mkdirSync(dir, { recursive: true, mode: 0o700 });
-    const journal = new Journal(dir);
-    run.stateVersion = (run.stateVersion ?? 0) + 1;
-    run.updatedAt = Date.now();
-    journal.append(event, run);
-    journal.checkpoint(run, { durable: false });
-    this.onRunChanged?.(run);
   }
 
   load(runId: string): ManagedRun | undefined {
@@ -498,10 +541,10 @@ export class WorkflowEngine {
     this.finalizeCancel(run, intent.reason);
   }
 
-  private async withEffect<T>(run: ManagedRun, effect: { kind: 'agent' | 'review' | 'check' | 'fanout'; stageId: string; taskId?: string; operationId?: string }, action: () => Promise<T>, after?: (value: T) => void): Promise<T> {
+  private async withEffect<T>(run: ManagedRun, effect: { kind: 'agent' | 'review' | 'check' | 'fanout'; stageId: string; taskId?: string; operationId?: string; childOperations?: readonly EffectChildOperation[] }, action: () => Promise<T>, after?: (value: T) => void): Promise<T> {
     const operationId = effect.operationId ?? randomUUID();
-    run.inflight = { kind: effect.kind, operationId, stageId: effect.stageId, ...(effect.taskId === undefined ? {} : { taskId: effect.taskId }), startedAt: Date.now() };
-    this.persist(run, { type: 'EFFECT_INTENT', runId: run.id, effectKind: effect.kind, operationId, stageId: effect.stageId });
+    run.inflight = { kind: effect.kind, operationId, stageId: effect.stageId, ...(effect.taskId === undefined ? {} : { taskId: effect.taskId }), ...(effect.childOperations === undefined || effect.childOperations.length === 0 ? {} : { childOperations: effect.childOperations }), startedAt: Date.now() };
+    this.persist(run, { type: 'EFFECT_INTENT', runId: run.id, effectKind: effect.kind, operationId, stageId: effect.stageId, ...(effect.childOperations === undefined ? {} : { childOperations: effect.childOperations }) });
     let settledCancel = false;
     const settleCancelled = (outcome: 'cancelled_late' | 'cancelled_error', error?: unknown): void => {
       delete run.inflight;
@@ -510,7 +553,14 @@ export class WorkflowEngine {
     };
     try {
       const value = await action();
-      const authoritative = this.persistedState(run.id);
+      let authoritative: ManagedRun | undefined;
+      try {
+        authoritative = this.lockedPersistedState(run.id);
+      } catch (error) {
+        this.conflictedRuns.add(run.id);
+        settledCancel = true;
+        throw new Error(`RUN_STATE_UNREADABLE:${run.id}:${error instanceof Error ? error.message : String(error)}`);
+      }
       if (authoritative !== undefined && (authoritative.stateVersion ?? 0) !== (run.stateVersion ?? 0)) {
         this.conflictedRuns.add(run.id);
         run.status = authoritative.status;
@@ -1180,7 +1230,11 @@ export class WorkflowEngine {
           if (typeof rawRef !== 'string' || rawRef.trim().length === 0) throw new Error('INVALID_ARTIFACT:report EVIDENCE_REF_INVALID: empty evidence ref');
           const ref = rawRef.trim();
           if (/^https?:\/\//iu.test(ref)) {
-            try { new URL(ref); } catch { throw new Error(`INVALID_ARTIFACT:report EVIDENCE_REF_INVALID:${ref}`); }
+            let parsed: URL;
+            try { parsed = new URL(ref); } catch { throw new Error(`INVALID_ARTIFACT:report EVIDENCE_REF_INVALID:${ref}`); }
+            const host = parsed.hostname.toLowerCase().replace(/\.$/u, '');
+            const reserved = host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.invalid') || host.endsWith('.example') || host.endsWith('.test') || host === 'example.com' || host === 'example.org' || host === 'example.net';
+            if (reserved || !host.includes('.')) throw new Error(`INVALID_ARTIFACT:report EVIDENCE_REF_UNVERIFIED:${ref}`);
             continue;
           }
           const normalized = normalizeProjectPath(run.root, ref);
@@ -1455,7 +1509,7 @@ export class WorkflowEngine {
     this.persist(run, { type: 'ARTIFACT', runId: run.id, stageId, artifactId: output.id, artifactType: output.type, digest, producer: stageId, epoch });
   }
 
-  private async runFanout(run: ManagedRun, stage: Extract<WorkflowStage, { kind: 'fanout' }>, operationId?: string): Promise<{ ok: boolean; reason?: string }> {
+  private async runFanout(run: ManagedRun, stage: Extract<WorkflowStage, { kind: 'fanout' }>, memberOperationIds: readonly string[] = [], verifierOperationId?: string): Promise<{ ok: boolean; reason?: string }> {
     if (this.agentPort === undefined) return { ok: false, reason: 'AGENT_PORT_UNAVAILABLE' };
     if (run.delegations + stage.agents.length + 1 > run.maxDelegations) return { ok: false, reason: 'DELEGATION_BUDGET_EXHAUSTED' };
     const members: Array<{ content: unknown; attempt?: { runId: string; attemptId: string } }> = [];
@@ -1473,7 +1527,7 @@ export class WorkflowEngine {
         const agent = stage.agents[index]!;
         const task = stage.tasks[index]!;
         try {
-          memberResults[index] = await this.invokeAgent({ run, stageId: stage.id, agent, task, output: { id: `member-${index}`, type: 'findings' }, inputs: [], access: 'read', ...(operationId === undefined ? {} : { operationId: `${operationId}:member:${index}` }) });
+          memberResults[index] = await this.invokeAgent({ run, stageId: stage.id, agent, task, output: { id: `member-${index}`, type: 'findings' }, inputs: [], access: 'read', ...(memberOperationIds[index] === undefined ? {} : { operationId: memberOperationIds[index] }) });
         } catch (error) {
           const fatal = this.fatalAgentReason(error);
           if (fatal !== undefined) fatalReason ??= fatal;
@@ -1504,7 +1558,7 @@ export class WorkflowEngine {
     let verifier: AgentResult;
     const verifierStartedAt = Date.now();
     try {
-      verifier = await this.invokeAgent({ run, stageId: stage.id, agent: stage.verifier, task: `verify findings ${findingIds.join(', ')}`, output: { id: stage.output.id, type: 'findings' }, inputs: members.map((member) => member.content), access: 'read', ...(operationId === undefined ? {} : { operationId: `${operationId}:verifier` }) });
+      verifier = await this.invokeAgent({ run, stageId: stage.id, agent: stage.verifier, task: `verify findings ${findingIds.join(', ')}`, output: { id: stage.output.id, type: 'findings' }, inputs: members.map((member) => member.content), access: 'read', ...(verifierOperationId === undefined ? {} : { operationId: verifierOperationId }) });
     } catch (error) {
       const fatal = this.fatalAgentReason(error);
       return { ok: false, reason: fatal ?? `VERIFIER_ERROR:${error instanceof Error ? error.message : String(error)}` };
@@ -2111,7 +2165,7 @@ export class WorkflowEngine {
     const invalidStopReason = input.stopReason !== undefined && input.stopReason.length > 0 && !allowedStopReasons.has(input.stopReason);
     if (!input.delivered || invalidStopReason) {
       const reason = input.reason ?? (input.stopReason === 'aborted' || input.stopReason === 'error' ? 'DELIVERY_ABORTED' : invalidStopReason ? `DELIVERY_STOP_REASON:${input.stopReason}` : 'RESPONSE_DELIVERY_FAILED');
-      run.deliveryReceipt = { ...receipt, deliveryStatus: 'failed', deliveryReason: reason, ...(input.messageRef.length === 0 ? {} : { messageRef: input.messageRef }), verifiedAt: Date.now() };
+      run.deliveryReceipt = { ...receipt, deliveryStatus: 'failed', deliveryReason: reason, readback: false, ...(input.messageRef.length === 0 ? {} : { messageRef: input.messageRef }), verifiedAt: Date.now() };
       run.status = 'blocked';
       run.blockReason = `RESPONSE_DELIVERY_FAILED:${reason}`;
       delete run.finalize;
@@ -2127,7 +2181,7 @@ export class WorkflowEngine {
     const deliveryBody = finalCopy !== undefined ? extractDocumentBody(finalCopy.content) : reportArtifact === undefined ? undefined : extractDocumentBody(reportArtifact.content);
     const expectedBody = deliveryBody === undefined ? undefined : normalizeText(deliveryBody);
     if (deliveredText.length === 0 || (expectedBody !== undefined && expectedBody.length > 0 && deliveredText !== expectedBody)) {
-      run.deliveryReceipt = { ...receipt, deliveryStatus: 'failed', deliveryReason: 'RESPONSE_CONTENT_MISMATCH', messageRef: input.messageRef, verifiedAt: Date.now() };
+      run.deliveryReceipt = { ...receipt, deliveryStatus: 'failed', deliveryReason: 'RESPONSE_CONTENT_MISMATCH', readback: false, messageRef: input.messageRef, verifiedAt: Date.now() };
       run.status = 'blocked';
       run.blockReason = 'RESPONSE_DELIVERY_FAILED:RESPONSE_CONTENT_MISMATCH';
       delete run.finalize;
@@ -2141,7 +2195,7 @@ export class WorkflowEngine {
       const changedPaths = diffWorkspaceBaseline(run.base, after).filter((entry) => !this.reportPaths(run).includes(entry));
       if (after.digest !== finalize.snapshotDigest || changedPaths.length > 0) {
         const reason = changedPaths.length > 0 ? `RESPONSE_TARGET_FILE_WRITE:${changedPaths.join(',')}` : 'FINALIZE_RECONCILE_REQUIRED:snapshot_drift';
-        run.deliveryReceipt = { ...receipt, deliveryStatus: 'failed', deliveryReason: reason, messageRef: input.messageRef, verifiedAt: completedAt };
+        run.deliveryReceipt = { ...receipt, deliveryStatus: 'failed', deliveryReason: reason, readback: false, messageRef: input.messageRef, verifiedAt: completedAt };
         delete run.finalize;
         this.persist(run, { type: 'RESPONSE_DELIVERY_FAILED', runId: run.id, reason, receipt: run.deliveryReceipt });
         this.block(run, reason);
@@ -2213,16 +2267,25 @@ export class WorkflowEngine {
       const inflight = run.inflight;
       if (this.operationLookup !== undefined) {
         try {
-          const status = await this.operationLookup.getByOperation(inflight.operationId, run.id);
-          const state = status.state ?? 'unknown';
-          this.persist(run, { type: 'OPERATION_RECONCILED', runId: run.id, operationId: inflight.operationId, kind: inflight.kind, state });
-          if (state === 'proven_absent') {
-            delete run.inflight;
-            this.persist(run, { type: 'EFFECT_RECONCILED_ABSENT', runId: run.id, operationId: inflight.operationId });
-            if (run.cancelIntent !== undefined) return this.finalizeCancel(run, run.cancelIntent.reason);
-            return this.block(run, `RECONCILE_REQUIRED:${inflight.kind}:${inflight.operationId}:absent`);
+          const targets = inflight.kind === 'fanout' && inflight.childOperations !== undefined && inflight.childOperations.length > 0
+            ? inflight.childOperations.map((entry) => ({ operationId: entry.operationId, kind: entry.kind }))
+            : [{ operationId: inflight.operationId, kind: inflight.kind }];
+          const states: Array<{ operationId: string; kind: string; state: string }> = [];
+          for (const target of targets) {
+            const status = await this.operationLookup.getByOperation(target.operationId, run.sessionId);
+            states.push({ ...target, state: status.state ?? 'unknown' });
           }
-          return this.block(run, `RECONCILE_REQUIRED:${inflight.kind}:${inflight.operationId}:${state}`);
+          for (const entry of states) {
+            this.persist(run, { type: 'OPERATION_RECONCILED', runId: run.id, operationId: entry.operationId, kind: entry.kind, state: entry.state, ownerRef: run.sessionId });
+          }
+          const active = states.find((entry) => entry.state !== 'proven_absent');
+          if (active !== undefined) {
+            return this.block(run, `RECONCILE_REQUIRED:${inflight.kind}:${active.operationId}:${active.state}`);
+          }
+          delete run.inflight;
+          this.persist(run, { type: 'EFFECT_RECONCILED_ABSENT', runId: run.id, operationIds: states.map((entry) => entry.operationId) });
+          if (run.cancelIntent !== undefined) return this.finalizeCancel(run, run.cancelIntent.reason);
+          return this.block(run, `RECONCILE_REQUIRED:${inflight.kind}:${inflight.operationId}:absent`);
         } catch (error) {
           return this.block(run, `RECONCILE_REQUIRED:${inflight.kind}:${inflight.operationId}:lookup_failed:${error instanceof Error ? error.message : String(error)}`);
         }
@@ -2418,7 +2481,13 @@ export class WorkflowEngine {
           let fanoutResult: { ok: boolean; reason?: string } = { ok: false, reason: 'FANOUT_NOT_COMPLETED' };
           try {
             const fanoutOperationId = randomUUID();
-            await this.withEffect(run, { kind: 'fanout', stageId: stage.id, operationId: fanoutOperationId }, () => this.runFanout(run, stage, fanoutOperationId), (result) => {
+            const childOperations: EffectChildOperation[] = [
+              ...stage.agents.map((_, index) => ({ operationId: `${fanoutOperationId}:member:${index}`, kind: 'fanout-member' as const, taskIndex: index })),
+              { operationId: `${fanoutOperationId}:verifier`, kind: 'fanout-verifier' as const },
+            ];
+            const memberOperationIds = childOperations.filter((entry) => entry.kind === 'fanout-member').map((entry) => entry.operationId);
+            const verifierOperationId = childOperations.find((entry) => entry.kind === 'fanout-verifier')!.operationId;
+            await this.withEffect(run, { kind: 'fanout', stageId: stage.id, operationId: fanoutOperationId, childOperations }, () => this.runFanout(run, stage, memberOperationIds, verifierOperationId), (result) => {
               fanoutResult = result;
               if (result.ok) {
                 this.nextStage(run);

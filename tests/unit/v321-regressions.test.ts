@@ -423,14 +423,14 @@ test('[v321-r2 P1-03] review effect operationId is shared with ReviewerPort', as
 test('[v321-r2 P1-03] recover consults Runtime getByOperation for an inflight operation', async () => {
   const f = projectFixture();
   try {
-    const calls: string[] = [];
-    const engine = new WorkflowEngine({ agentDir: f.agentDir, operationLookup: { async getByOperation(operationId) { calls.push(operationId); return { state: 'found' }; } } });
+    const calls: Array<{ operationId: string; ownerRef?: string }> = [];
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, operationLookup: { async getByOperation(operationId, ownerRef) { calls.push({ operationId, ...(ownerRef === undefined ? {} : { ownerRef }) }); return { state: 'found' }; } } });
     const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
     const settled = engine.load(run.id)!;
     settled.inflight = { kind: 'agent', operationId: 'op-found', stageId: 'analysis', startedAt: Date.now() };
     new Journal(path.join(f.agentDir, 'workflows', 'v3', 'runs', run.id)).append({ type: 'SIMULATE_INFLIGHT' }, settled);
     const recovered = await engine.recover(run.id);
-    assert.deepEqual(calls, ['op-found']);
+    assert.deepEqual(calls, [{ operationId: 'op-found', ownerRef: 's1' }]);
     assert.equal(recovered.action, 'blocked');
     assert.match(recovered.reason ?? '', /RECONCILE_REQUIRED:agent:op-found:found/u);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
@@ -493,5 +493,100 @@ test('[v321-r2 P1-08] approval rejects a mismatched challenge id', async () => {
     const wrong = await engine.approve(step.run, 'outline-approval', 'wrong-challenge');
     assert.equal(wrong.action, 'blocked');
     assert.match(wrong.run.blockReason ?? '', /APPROVAL_CHALLENGE_MISMATCH/u);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[v321-r3 P0-02] session_start auto-recovery result cannot bind to a newer session', async () => {
+  let releaseLookup!: () => void;
+  const lookupGate = new Promise<void>((resolve) => { releaseLookup = resolve; });
+  let lookupStarted!: () => void;
+  const startedGate = new Promise<void>((resolve) => { lookupStarted = resolve; });
+  const host = makeTestHost({ deps: { operationLookup: { async getByOperation() { lookupStarted(); await lookupGate; return { state: 'found' }; } } } });
+  let currentSession = 'session-a';
+  host.ctx.sessionManager = { getSessionId: () => currentSession, getLeafId: () => 'leaf-a' };
+  const setupEngine = new WorkflowEngine({ agentDir: host.agentDir });
+  const run = setupEngine.create({ sessionId: 'session-a', goal: 'recover me', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: host.project, allowedPaths: [] });
+  const settled = setupEngine.load(run.id)!;
+  settled.status = 'running';
+  settled.inflight = { kind: 'agent', operationId: 'op-auto-recover', stageId: 'analysis', startedAt: Date.now() };
+  new Journal(path.join(host.agentDir, 'workflows', 'v3', 'runs', run.id)).append({ type: 'SIMULATE_INFLIGHT' }, settled);
+  const startA = host.start(true);
+  await startedGate;
+  currentSession = 'session-b';
+  await host.handlers.get('session_start')?.({}, host.ctx);
+  releaseLookup();
+  await startA;
+  host.input('rpc', 'new session request');
+  const submit = await host.tool({ action: 'submit', content: reportContent });
+  assert.equal(submit.isError, true);
+  assert.match(submit.content[0].text, /no active managed workflow run/u);
+});
+
+test('[v321-r3 P0-03] fanout recovery reconciles every child operation for the Pi session owner', async () => {
+  const f = projectFixture();
+  try {
+    const calls: Array<{ operationId: string; ownerRef?: string }> = [];
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, operationLookup: { async getByOperation(operationId, ownerRef) {
+      calls.push({ operationId, ...(ownerRef === undefined ? {} : { ownerRef }) });
+      return { state: operationId.endsWith(':member:1') ? 'found' : 'proven_absent' };
+    } } });
+    const run = engine.create({ sessionId: 'pi-session-x', goal: 'fanout', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'complex', root: f.project, allowedPaths: ['README.md'] });
+    const state = engine.load(run.id)!;
+    state.status = 'blocked';
+    state.cancelIntent = { reason: 'user_cancel', requestedAt: Date.now() };
+    state.inflight = { kind: 'fanout', operationId: 'op-parent', stageId: 'collect', startedAt: Date.now(), childOperations: [
+      { operationId: 'op-parent:member:0', kind: 'fanout-member', taskIndex: 0 },
+      { operationId: 'op-parent:member:1', kind: 'fanout-member', taskIndex: 1 },
+      { operationId: 'op-parent:verifier', kind: 'fanout-verifier' },
+    ] };
+    new Journal(path.join(f.agentDir, 'workflows', 'v3', 'runs', run.id)).append({ type: 'SIMULATE_FANOUT_INFLIGHT' }, state);
+    const recovered = await engine.recover(run.id);
+    assert.equal(recovered.action, 'blocked');
+    assert.match(recovered.reason ?? '', /op-parent:member:1:found/u);
+    assert.deepEqual(calls.map((entry) => entry.operationId), ['op-parent:member:0', 'op-parent:member:1', 'op-parent:verifier']);
+    assert.ok(calls.every((entry) => entry.ownerRef === 'pi-session-x'));
+    const saved = engine.load(run.id)!;
+    assert.equal(saved.status, 'blocked');
+    assert.equal(saved.cancelIntent?.reason, 'user_cancel');
+    assert.ok(saved.inflight !== undefined);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[v321-r3 P1-01] Investigation rejects reserved/invalid external evidence URLs', async () => {
+  const f = projectFixture();
+  try {
+    const engine = new WorkflowEngine({ agentDir: f.agentDir });
+    const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
+    let step = await engine.advance(run);
+    step = await engine.submit(step.run, { content: { body: 'All claims verified.', coverage: ['x'], evidenceRefs: ['https://example.invalid/nonexistent'] } });
+    assert.equal(step.action, 'blocked');
+    assert.match(step.run.blockReason ?? '', /EVIDENCE_REF_UNVERIFIED/u);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[v321-r3 P0-01] stale commit lock from a dead process is cleared and persist releases its lock', () => {
+  const f = projectFixture();
+  try {
+    const engine = new WorkflowEngine({ agentDir: f.agentDir });
+    const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
+    const dir = path.join(f.agentDir, 'workflows', 'v3', 'runs', run.id);
+    writeFileSync(path.join(dir, 'commit.lock'), JSON.stringify({ pid: 9999999, startedAt: Date.now() - 60000 }));
+    const latest = engine.load(run.id)!;
+    const result = engine.cancel(latest, 'user_cancel');
+    assert.equal(result.action, 'cancelled');
+    assert.equal(existsSync(path.join(dir, 'commit.lock')), false);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[v321-r3 P1-02] failed delivery receipt records readback=false', async () => {
+  const f = projectFixture();
+  try {
+    const engine = new WorkflowEngine({ agentDir: f.agentDir });
+    const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'simple', root: f.project, allowedPaths: [] });
+    let step = await engine.advance(run);
+    step = await engine.submit(step.run, { content: reportContent });
+    const failed = engine.recordResponseDelivery(step.run.id, { text: 'wrong', messageRef: 'm1', delivered: true });
+    assert.equal(failed?.status, 'blocked');
+    assert.equal(failed?.deliveryReceipt?.readback, false);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
