@@ -111,7 +111,7 @@ const evidence = [
   ...extraEvidence,
 ];
 const observedNew = Number(t19.requestBudget?.assistantMessagesObserved ?? 0);
-const priorObserved = 418 + Number(t19.requestBudget?.priorEvidenceAssistantMessages ?? 0);
+const priorObserved = 418 + 671 + Number(t19.requestBudget?.priorEvidenceAssistantMessages ?? 0);
 const candidate = {
   version: 1,
   phase: 'candidate',
@@ -136,7 +136,7 @@ const candidate = {
       approvedBy: 'user',
       approvedAt: '2026-12-28',
       cumulativeMaxRequests: 1939,
-      note: '用户多轮追加授权后累计上限 1939；T19 用量按历史累计 418 + priorEvidence + 本次 observed 计入。',
+      note: '用户多轮追加授权后累计上限 1939；T19 用量按历史累计 418 + 671 + priorEvidence + 本次 observed 计入。',
     },
   },
   independentReview: {
