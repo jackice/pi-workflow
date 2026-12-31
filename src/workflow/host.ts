@@ -99,41 +99,46 @@ function writeWorkspaceIntent(agentDir: string, intent: Record<string, unknown> 
 export function createEventTransport(pi: V3HostPi): RuntimeTransport | undefined {
   if (pi.events?.emit === undefined || pi.events?.on === undefined) return undefined;
   let epoch = '';
-  return {
-    request(method, params) {
-      return new Promise((resolve) => {
-        const callId = randomUUID();
-        const topic = `jackice:subagents:v2:reply:${callId}`;
-        let settled = false;
-        let timer: ReturnType<typeof setTimeout> | undefined;
-        let unsubscribe: unknown;
-        const cleanup = (): void => {
-          if (timer !== undefined) { clearTimeout(timer); timer = undefined; }
-          if (typeof unsubscribe === 'function') (unsubscribe as () => void)();
-          unsubscribe = undefined;
-        };
-        const finish = (reply: unknown) => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          const value = reply as { v?: number; callId?: string; epoch?: string; ok?: boolean; result?: unknown; error?: { code?: string; message?: string } };
-          if (typeof value.epoch === 'string' && value.epoch.length > 0) epoch = value.epoch;
-          resolve({
-            ok: value.ok === true,
-            ...(value.result === undefined ? {} : { result: value.result }),
-            ...(value.error === undefined ? {} : { error: { code: value.error.code ?? 'UNKNOWN', message: value.error.message ?? 'runtime error' } }),
-          });
-        };
-        unsubscribe = pi.events!.on!(topic, (data: unknown) => finish(data));
-        timer = setTimeout(() => finish({ ok: false, error: { code: 'UNAVAILABLE', message: `runtime timeout: ${method}` } }), 120000);
-        timer.unref?.();
-        const envelope = {
-          v: 2, callId,
-          ...(epoch === '' || method === 'hello' ? {} : { epoch }),
-          method, params,
-        };
-        try { pi.events!.emit!(`jackice:subagents:v2:request`, envelope); } catch (error) { finish({ ok: false, error: { code: 'UNAVAILABLE', message: String(error) } }); }
+  const send = (method: string, params: Record<string, unknown>): Promise<any> => new Promise((resolve) => {
+    const callId = randomUUID();
+    const topic = `jackice:subagents:v2:reply:${callId}`;
+    let settled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let unsubscribe: unknown;
+    const cleanup = (): void => {
+      if (timer !== undefined) { clearTimeout(timer); timer = undefined; }
+      if (typeof unsubscribe === 'function') (unsubscribe as () => void)();
+      unsubscribe = undefined;
+    };
+    const finish = (reply: unknown) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      const value = reply as { v?: number; callId?: string; epoch?: string; ok?: boolean; result?: unknown; error?: { code?: string; message?: string } };
+      if (typeof value.epoch === 'string' && value.epoch.length > 0) epoch = value.epoch;
+      resolve({
+        ok: value.ok === true,
+        ...(value.result === undefined ? {} : { result: value.result }),
+        ...(value.error === undefined ? {} : { error: { code: value.error.code ?? 'UNKNOWN', message: value.error.message ?? 'runtime error' } }),
       });
+    };
+    unsubscribe = pi.events!.on!(topic, (data: unknown) => finish(data));
+    timer = setTimeout(() => finish({ ok: false, error: { code: 'UNAVAILABLE', message: `runtime timeout: ${method}` } }), 120000);
+    timer.unref?.();
+    const envelope = {
+      v: 2, callId,
+      ...(epoch === '' || method === 'hello' ? {} : { epoch }),
+      method, params,
+    };
+    try { pi.events!.emit!(`jackice:subagents:v2:request`, envelope); } catch (error) { finish({ ok: false, error: { code: 'UNAVAILABLE', message: String(error) } }); }
+  });
+  return {
+    async request(method, params) {
+      if (method !== 'hello' && epoch === '') {
+        const hello = await send('hello', {});
+        if (!hello.ok) return hello;
+      }
+      return send(method, params);
     },
   };
 }
