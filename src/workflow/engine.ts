@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { closeSync, existsSync, linkSync, mkdirSync, openSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, linkSync, mkdirSync, openSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { Journal } from './journal.ts';
 import { readCheckDefinitions, type CheckDefinition } from './check.ts';
@@ -515,18 +515,28 @@ export class WorkflowEngine {
             let reaperOwned = false;
             let reaperProgress = false;
             try {
-              const fd = openSync(reapPath, 'wx', 0o600);
-              try { writeFileSync(fd, JSON.stringify({ pid: process.pid, startedAt: Date.now() })); } finally { closeSync(fd); }
-              reaperOwned = true;
+              const reaperTemp = path.join(dir, `.commit.reap.claim.${process.pid}.${token}.tmp`);
+              writeFileSync(reaperTemp, JSON.stringify({ pid: process.pid, startedAt: Date.now() }), { mode: 0o600 });
+              try {
+                linkSync(reaperTemp, reapPath);
+                reaperOwned = true;
+              } finally {
+                try { unlinkSync(reaperTemp); } catch { /* best effort */ }
+              }
             } catch (reapError) {
               if ((reapError as NodeJS.ErrnoException).code !== 'EEXIST') throw reapError;
-              // 回收崩溃 reaper 残留；仅在记录 PID 确认死亡后清理。
+              // 回收崩溃 reaper 残留；损坏或空文件在短暂宽限后清理。
               try {
                 const reaper = JSON.parse(readFileSync(reapPath, 'utf8')) as { pid?: number };
                 if (typeof reaper.pid === 'number' && !this.isPidAlive(reaper.pid)) {
                   try { unlinkSync(reapPath); reaperProgress = true; } catch { /* raced */ }
                 }
-              } catch { /* reaper file may still be initializing */ }
+              } catch {
+                try {
+                  const stat = statSync(reapPath);
+                  if (Date.now() - stat.mtimeMs > 1000) { unlinkSync(reapPath); reaperProgress = true; }
+                } catch { /* raced or still initializing */ }
+              }
             }
             if (reaperOwned) {
               try {
@@ -1227,7 +1237,7 @@ export class WorkflowEngine {
           if (outcome.ok) options.onAccepted?.(record);
           return;
         }
-        if ((reviewKind === 'code' && report.dimensions.spec !== 'pass') || (reviewKind === 'document' && report.dimensions.spec === 'fail') || (reviewKind === 'code' && report.dimensions.quality !== 'pass') || (reviewKind === 'document' && report.dimensions.quality === 'fail')) { outcome = { ok: false, reason: 'REVIEW_DIMENSIONS_FAILED' }; return; }
+        if (report.dimensions.spec === 'fail' || (reviewKind === 'code' && report.dimensions.quality !== 'pass') || (reviewKind === 'document' && report.dimensions.quality === 'fail')) { outcome = { ok: false, reason: 'REVIEW_DIMENSIONS_FAILED' }; return; }
         if (report.findings.some((finding) => finding.severity === 'critical' || finding.severity === 'high')) { outcome = { ok: false, reason: 'REVIEW_HIGH_FINDING' }; return; }
         outcome = { ok: true };
         options.onAccepted?.(record);
@@ -1456,20 +1466,16 @@ export class WorkflowEngine {
             continue;
           }
           let normalized = normalizeProjectPath(run.root, ref);
-          let lineReferenced = false;
           if (normalized !== undefined && !existsSync(path.join(run.root, normalized))) {
             const lineSuffix = /^(.+?):\d+(?:[-,]\d+)?(?::\d+)?$/u.exec(ref);
-            if (lineSuffix !== null) {
-              normalized = normalizeProjectPath(run.root, lineSuffix[1]!);
-              lineReferenced = true;
-            }
+            if (lineSuffix !== null) normalized = normalizeProjectPath(run.root, lineSuffix[1]!);
           }
           if (normalized === undefined) throw new Error(`INVALID_ARTIFACT:report EVIDENCE_REF_INVALID:${ref}`);
           const state = captureFileState(run.root, normalized);
           if (!state.exists) throw new Error(`INVALID_ARTIFACT:report EVIDENCE_REF_INVALID:${ref}`);
           const observed = new Set(run.observedEvidence ?? []);
           const withinAllowed = validateScope({ allowedPaths: run.allowedPaths, changedPaths: [normalized] }).ok;
-          if (!lineReferenced && !observed.has(`file:${normalized}:${state.sha256}`) && !withinAllowed) throw new Error(`INVALID_ARTIFACT:report EVIDENCE_REF_UNOBSERVED:${ref}`);
+          if (!observed.has(`file:${normalized}:${state.sha256}`) && !withinAllowed) throw new Error(`INVALID_ARTIFACT:report EVIDENCE_REF_UNOBSERVED:${ref}`);
         }
       }
     } else if (output.type === 'review') {

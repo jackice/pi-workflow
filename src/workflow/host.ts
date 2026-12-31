@@ -555,7 +555,6 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         for (const entry of Object.values(value as Record<string, unknown>)) collect(entry);
       }
     };
-    if (event?.input !== undefined) collect(event.input);
     if (event?.content !== undefined) collect(event.content);
     const refs: string[] = [];
     for (const candidate of urls) {

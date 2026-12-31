@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -141,6 +141,8 @@ try {
   // Smoke new candidate using actual installed engine/source and fresh v3 state root.
   const runnable = path.join(root, 'runnable');
   mkdirSync(runnable, { recursive: true });
+  const repoNodeModules = path.join(repo, 'node_modules');
+  if (existsSync(repoNodeModules)) symlinkSync(repoNodeModules, path.join(runnable, 'node_modules'), 'dir');
   cpSync(path.join(oldPackage, 'src'), path.join(runnable, 'src'), { recursive: true });
   cpSync(path.join(oldPackage, 'workflows'), path.join(runnable, 'workflows'), { recursive: true });
   const engineModule = await import(pathToFileURL(path.join(runnable, 'src', 'workflow', 'engine.ts')).href);
