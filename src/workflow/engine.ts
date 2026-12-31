@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, linkSync, mkdirSync, openSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { Journal } from './journal.ts';
 import { readCheckDefinitions, type CheckDefinition } from './check.ts';
@@ -264,7 +264,7 @@ export interface ReviewerPort {
     readonly changedPaths: readonly string[];
     readonly inputs?: readonly { readonly id: string; readonly digest: string; readonly content: unknown }[];
     readonly operationId?: string;
-    readonly authorizeOperation?: () => Promise<{ release(): void } | undefined>;
+    readonly authorizeOperation?: () => Promise<boolean>;
   }): Promise<ReviewerResult>;
 }
 
@@ -289,7 +289,7 @@ export interface AgentPort {
     readonly inputs: readonly unknown[];
     readonly access: 'read' | 'write';
     readonly operationId?: string;
-    readonly authorizeOperation?: () => Promise<{ release(): void } | undefined>;
+    readonly authorizeOperation?: () => Promise<boolean>;
   }): Promise<AgentResult>;
 }
 
@@ -443,47 +443,64 @@ export class WorkflowEngine {
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
   }
 
+  private isPidAlive(pid: number): boolean {
+    try { process.kill(pid, 0); return true; } catch (error) { return (error as NodeJS.ErrnoException).code !== 'ESRCH'; }
+  }
+
   private acquireRunCommitLock(runId: string): { release(): void } {
     const dir = this.runDir(runId);
     mkdirSync(dir, { recursive: true, mode: 0o700 });
     const lockPath = path.join(dir, 'commit.lock');
     const token = randomUUID();
+    const tempPath = path.join(dir, `.commit.claim.${process.pid}.${token}.tmp`);
+    writeFileSync(tempPath, JSON.stringify({ pid: process.pid, token, startedAt: Date.now() }), { mode: 0o600 });
     const deadline = Date.now() + this.commitLockTimeoutMs;
-    for (;;) {
-      try {
-        const fd = openSync(lockPath, 'wx', 0o600);
-        try { writeFileSync(fd, JSON.stringify({ pid: process.pid, token, startedAt: Date.now() })); } finally { closeSync(fd); }
-        return {
-          release: () => {
+    try {
+      for (;;) {
+        try {
+          // 通过硬链接原子发布带完整 owner 内容的锁，避免“空锁文件”初始化崩溃。
+          linkSync(tempPath, lockPath);
+          return {
+            release: () => {
+              try {
+                const owner = JSON.parse(readFileSync(lockPath, 'utf8')) as { token?: string };
+                if (owner.token === token) unlinkSync(lockPath);
+              } catch { /* 只删除仍属于自己的锁 */ }
+            },
+          };
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+          let owner: { pid?: number; token?: string } | undefined;
+          try { owner = JSON.parse(readFileSync(lockPath, 'utf8')) as { pid?: number; token?: string }; } catch { owner = undefined; }
+          if (owner !== undefined && typeof owner.pid === 'number' && !this.isPidAlive(owner.pid)) {
+            const ownerToken = typeof owner.token === 'string' ? owner.token : `pid-${owner.pid}`;
+            const reapPath = path.join(dir, `.commit.reap.${ownerToken}`);
+            let reaperOwned = false;
             try {
-              const owner = JSON.parse(readFileSync(lockPath, 'utf8')) as { token?: string };
-              if (owner.token === token) unlinkSync(lockPath);
-            } catch { /* missing/replaced lock is not ours to delete */ }
-          },
-        };
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
-        let owner: { pid?: number; token?: string } | undefined;
-        try { owner = JSON.parse(readFileSync(lockPath, 'utf8')) as { pid?: number; token?: string }; } catch { owner = undefined; }
-        if (owner !== undefined && typeof owner.pid === 'number') {
-          let pidAlive = true;
-          try { process.kill(owner.pid, 0); } catch (killError) {
-            const code = (killError as NodeJS.ErrnoException).code;
-            pidAlive = code !== 'ESRCH';
+              const fd = openSync(reapPath, 'wx', 0o600);
+              try { writeFileSync(fd, JSON.stringify({ pid: process.pid, startedAt: Date.now() })); } finally { closeSync(fd); }
+              reaperOwned = true;
+            } catch (reapError) {
+              if ((reapError as NodeJS.ErrnoException).code !== 'EEXIST') throw reapError;
+            }
+            if (reaperOwned) {
+              try {
+                const current = JSON.parse(readFileSync(lockPath, 'utf8')) as { pid?: number; token?: string };
+                if (current.pid === owner.pid && current.token === owner.token && !this.isPidAlive(current.pid)) {
+                  try { unlinkSync(lockPath); } catch { /* lock may already be gone */ }
+                }
+              } catch { /* lock replaced or removed */ } finally {
+                try { unlinkSync(reapPath); } catch { /* best effort */ }
+              }
+              continue;
+            }
           }
-          if (!pidAlive) {
-            // 只回收死进程锁；通过原子 rename 竞争回收权，避免误删其他竞争者新取得的锁。
-            const stalePath = `${lockPath}.stale.${process.pid}.${randomUUID()}`;
-            try {
-              renameSync(lockPath, stalePath);
-              try { unlinkSync(stalePath); } catch { /* best effort */ }
-            } catch { /* another process reclaimed or replaced it */ }
-            continue;
-          }
+          if (Date.now() >= deadline) throw new Error(`RUN_COMMIT_LOCK_TIMEOUT:${runId}`);
+          this.sleepSync(10);
         }
-        if (Date.now() >= deadline) throw new Error(`RUN_COMMIT_LOCK_TIMEOUT:${runId}`);
-        this.sleepSync(10);
       }
+    } finally {
+      try { unlinkSync(tempPath); } catch { /* temp claim already published or removed */ }
     }
   }
 
@@ -566,40 +583,53 @@ export class WorkflowEngine {
     this.finalizeCancel(run, intent.reason);
   }
 
-  private effectSubmissionGate(run: ManagedRun, operationId: string): () => Promise<{ release(): void } | undefined> {
+  private effectSubmissionGate(run: ManagedRun, operationId: string): () => Promise<boolean> {
     return async () => {
-      const lock = this.acquireRunCommitLock(run.id);
       try {
-        const authoritative = this.persistedState(run.id);
-        if (authoritative === undefined
-          || authoritative.cancelIntent !== undefined
-          || authoritative.status === 'cancelled'
-          || authoritative.status === 'blocked'
-          || authoritative.inflight?.operationId !== operationId) {
-          lock.release();
-          return undefined;
-        }
-        return lock;
-      } catch (error) {
-        lock.release();
-        throw error;
+        const authoritative = this.lockedPersistedState(run.id);
+        if (authoritative === undefined) return false;
+        if (authoritative.cancelIntent !== undefined || authoritative.status === 'cancelled' || authoritative.status === 'blocked') return false;
+        return authoritative.inflight?.operationId === operationId;
+      } catch {
+        return false;
       }
     };
   }
 
-  private async withEffect<T>(run: ManagedRun, effect: { kind: 'agent' | 'review' | 'check' | 'fanout'; stageId: string; taskId?: string; operationId?: string; childOperations?: readonly EffectChildOperation[] }, action: (gate: () => Promise<{ release(): void } | undefined>) => Promise<T>, after?: (value: T) => void): Promise<T> {
+  private settleRevokedOperation(run: ManagedRun, effect: { kind: string; stageId: string }, operationId: string, error: unknown): void {
+    let target = run;
+    let authoritative: ManagedRun | undefined;
+    try { authoritative = this.lockedPersistedState(run.id); } catch { authoritative = undefined; }
+    if (authoritative !== undefined && authoritative.id === run.id) target = authoritative;
+    if (target.inflight?.operationId === operationId) delete target.inflight;
+    this.persist(target, { type: 'EFFECT_RECEIPT', runId: run.id, effectKind: effect.kind, operationId, stageId: effect.stageId, outcome: 'revoked', error: error instanceof Error ? error.message : String(error) });
+    if (target.cancelIntent !== undefined) this.finishCancelAfterEffect(target);
+    if (target !== run) {
+      this.conflictedRuns.add(run.id);
+      run.status = target.status;
+      if (target.blockReason !== undefined) run.blockReason = target.blockReason;
+      if (target.cancelReason !== undefined) run.cancelReason = target.cancelReason;
+      if (target.cancelIntent !== undefined) run.cancelIntent = target.cancelIntent;
+      if (target.stateVersion !== undefined) run.stateVersion = target.stateVersion;
+      delete run.inflight;
+    }
+  }
+
+  private async withEffect<T>(run: ManagedRun, effect: { kind: 'agent' | 'review' | 'check' | 'fanout'; stageId: string; taskId?: string; operationId?: string; childOperations?: readonly EffectChildOperation[] }, action: (gate: () => Promise<boolean>) => Promise<T>, after?: (value: T) => void): Promise<T> {
     const operationId = effect.operationId ?? randomUUID();
     run.inflight = { kind: effect.kind, operationId, stageId: effect.stageId, ...(effect.taskId === undefined ? {} : { taskId: effect.taskId }), ...(effect.childOperations === undefined || effect.childOperations.length === 0 ? {} : { childOperations: effect.childOperations }), startedAt: Date.now() };
     this.persist(run, { type: 'EFFECT_INTENT', runId: run.id, effectKind: effect.kind, operationId, stageId: effect.stageId, ...(effect.childOperations === undefined ? {} : { childOperations: effect.childOperations }) });
+    const submissionGate = this.effectSubmissionGate(run, operationId);
+    let actionReturned = false;
     let settledCancel = false;
     const settleCancelled = (outcome: 'cancelled_late' | 'cancelled_error', error?: unknown): void => {
       delete run.inflight;
       this.persist(run, { type: 'EFFECT_RECEIPT', runId: run.id, effectKind: effect.kind, operationId, stageId: effect.stageId, outcome, ...(error === undefined ? {} : { error: error instanceof Error ? error.message : String(error) }) });
       this.finishCancelAfterEffect(run);
     };
-    const submissionGate = this.effectSubmissionGate(run, operationId);
     try {
       const value = await action(submissionGate);
+      actionReturned = true;
       let authoritative: ManagedRun | undefined;
       try {
         authoritative = this.lockedPersistedState(run.id);
@@ -628,14 +658,27 @@ export class WorkflowEngine {
       this.persist(run, { type: 'EFFECT_RECEIPT', runId: run.id, effectKind: effect.kind, operationId, stageId: effect.stageId, outcome: 'completed' });
       return value;
     } catch (error) {
-      if (!settledCancel) {
-        if (this.conflictedRuns.has(run.id) || (error instanceof Error && error.message.startsWith('RUN_STATE_CONFLICT'))) {
-          this.conflictedRuns.add(run.id);
-        } else if (run.cancelIntent !== undefined) settleCancelled('cancelled_error', error);
-        else {
-          delete run.inflight;
-          this.persist(run, { type: 'EFFECT_RECEIPT', runId: run.id, effectKind: effect.kind, operationId, stageId: effect.stageId, outcome: 'failed', error: error instanceof Error ? error.message : String(error) });
-        }
+      const code = error !== null && typeof error === 'object' && typeof (error as { code?: unknown }).code === 'string' ? (error as { code: string }).code : '';
+      const message = error instanceof Error ? error.message : String(error);
+      const revoked = code === 'OPERATION_CANCELLED' || message.includes('OPERATION_CANCELLED');
+      if (settledCancel) {
+        // 已处理取消/冲突/不可读，不再写状态。
+      } else if (this.conflictedRuns.has(run.id) || message.startsWith('RUN_STATE_CONFLICT') || message.startsWith('RUN_STATE_UNREADABLE')) {
+        this.conflictedRuns.add(run.id);
+      } else if (revoked) {
+        try {
+          this.settleRevokedOperation(run, effect, operationId, error);
+        } catch { /* authoritative state may have moved; caller re-reads/recovers */ }
+      } else if (actionReturned) {
+        delete run.inflight;
+        try {
+          this.persist(run, { type: 'EFFECT_RECEIPT', runId: run.id, effectKind: effect.kind, operationId, stageId: effect.stageId, outcome: 'failed', error: message });
+        } catch { /* conflict is authoritative */ }
+      } else {
+        // 操作结果未知（超时/通信失败）：保留 inflight，等待 Runtime 对账，绝不直接清除或确认取消。
+        try {
+          this.persist(run, { type: 'EFFECT_RECEIPT', runId: run.id, effectKind: effect.kind, operationId, stageId: effect.stageId, outcome: 'unknown', error: message });
+        } catch { /* conflict is authoritative */ }
       }
       throw error;
     }
@@ -1216,8 +1259,8 @@ export class WorkflowEngine {
   }
 
   private repairOrBlock(run: ManagedRun, reason: string, step: 'red' | 'green' = 'green'): EngineResult {
-    if (this.conflictedRuns.has(run.id)) return { run, action: 'blocked', reason: 'RUN_STATE_CONFLICT' };
     if (run.status === 'cancelled') return { run, action: 'cancelled', ...(run.cancelReason === undefined ? {} : { reason: run.cancelReason }) };
+    if (this.conflictedRuns.has(run.id)) return { run, action: 'blocked', reason: 'RUN_STATE_CONFLICT' };
     if (run.cancelIntent !== undefined && run.status === 'blocked') return { run, action: 'blocked', ...(run.blockReason === undefined ? {} : { reason: run.blockReason }) };
     if (reason.includes('DELEGATION_BUDGET_EXHAUSTED')) return this.block(run, reason);
     run.repairs += 1;
@@ -1556,7 +1599,7 @@ export class WorkflowEngine {
     this.persist(run, { type: 'ARTIFACT', runId: run.id, stageId, artifactId: output.id, artifactType: output.type, digest, producer: stageId, epoch });
   }
 
-  private async runFanout(run: ManagedRun, stage: Extract<WorkflowStage, { kind: 'fanout' }>, memberOperationIds: readonly string[] = [], verifierOperationId?: string, authorizeOperation?: () => Promise<{ release(): void } | undefined>): Promise<{ ok: boolean; reason?: string }> {
+  private async runFanout(run: ManagedRun, stage: Extract<WorkflowStage, { kind: 'fanout' }>, memberOperationIds: readonly string[] = [], verifierOperationId?: string, authorizeOperation?: () => Promise<boolean>): Promise<{ ok: boolean; reason?: string }> {
     if (this.agentPort === undefined) return { ok: false, reason: 'AGENT_PORT_UNAVAILABLE' };
     if (run.delegations + stage.agents.length + 1 > run.maxDelegations) return { ok: false, reason: 'DELEGATION_BUDGET_EXHAUSTED' };
     const members: Array<{ content: unknown; attempt?: { runId: string; attemptId: string } }> = [];
@@ -2135,8 +2178,8 @@ export class WorkflowEngine {
   }
 
   private block(run: ManagedRun, reason: string): EngineResult {
-    if (this.conflictedRuns.has(run.id)) return { run, action: 'blocked', reason: 'RUN_STATE_CONFLICT' };
     if (run.status === 'cancelled') return { run, action: 'cancelled', ...(run.cancelReason === undefined ? {} : { reason: run.cancelReason }) };
+    if (this.conflictedRuns.has(run.id)) return { run, action: 'blocked', reason: 'RUN_STATE_CONFLICT' };
     run.status = 'blocked';
     run.blockReason = reason;
     this.persist(run, { type: 'BLOCKED', runId: run.id, reason });

@@ -266,22 +266,16 @@ function createRuntimeAgentPort(pi: V3HostPi): AgentPort | undefined {
         : '';
       const prompt = `${input.task}${editRequirement}\nReturn only a JSON object for artifact type ${input.output.type} with shape ${artifactShape(input.output.type)}${availableChecks.length === 0 ? '' : `. Available checkIds: ${availableChecks}`}${input.inputs.length === 0 ? '' : `. Inputs: ${JSON.stringify(input.inputs)}`}.${planRule}${exactAcceptance} Do not add markdown fences.`;
       if (input.access === 'write' && input.run.workspaceRef === undefined) throw new RuntimeContractError('INVALID_REQUEST', 'write delegation requires managed workspaceRef');
-      const admissionLease = input.authorizeOperation === undefined ? undefined : await input.authorizeOperation();
-      if (input.authorizeOperation !== undefined && admissionLease === undefined) {
+      if (input.authorizeOperation !== undefined && !(await input.authorizeOperation())) {
         throw new RuntimeContractError('OPERATION_CANCELLED', 'operation admission revoked before delegate');
       }
-      let receipt: Awaited<ReturnType<WorkflowRuntimeClient['delegate']>>;
-      try {
-        receipt = await client.delegate({
-          operationId,
-          goal: `${input.run.workflowId} ${input.stageId}`,
-          mode: 'foreground',
-          ...(input.run.workspaceRef === undefined ? {} : { workspace: input.run.workspaceRef }),
-          tasks: [{ agent: input.agent, task: prompt, access: input.access, expectedAgentDigest: binding.agentDigest }],
-        });
-      } finally {
-        admissionLease?.release();
-      }
+      const receipt = await client.delegate({
+        operationId,
+        goal: `${input.run.workflowId} ${input.stageId}`,
+        mode: 'foreground',
+        ...(input.run.workspaceRef === undefined ? {} : { workspace: input.run.workspaceRef }),
+        tasks: [{ agent: input.agent, task: prompt, access: input.access, expectedAgentDigest: binding.agentDigest }],
+      });
       const member = receipt.members[0];
       if (member === undefined) throw new RuntimeContractError('INVALID_RESPONSE', 'agent delegation receipt missing member');
       const run = await waitRuntimeTerminal(client, member.ref) as { runId?: string; attemptId?: string; agentId?: string; state?: string; structured?: unknown; output?: string; agentDigest?: string; error?: string };
@@ -347,22 +341,16 @@ function createRuntimeReviewer(pi: V3HostPi): ReviewerPort | undefined {
           : '';
       const contextBytes = ` reviewContext=${reviewContext}`;
       const prompt = `Independently review ${input.target} at ${input.run.root}. packageDigest=${input.packageDigest}. changedPaths=${input.changedPaths.join(', ')}.${targetBytes}${inputBytes}${contextBytes}${planReviewRule} Return only JSON: {"version":1,"verdict":"pass|fail|blocked","dimensions":{"spec":"pass|fail|not_applicable","quality":"pass|fail|not_applicable"},"summary":"...","findings":[{"id":"string","severity":"low|medium|high|critical","message":"string","evidenceRefs":["string"]}],"coverage":[${input.changedPaths.map((entry) => JSON.stringify(entry)).join(',')}${input.changedPaths.length === 0 ? '' : ','}"${input.target.split('@')[0]}"],"reviewedPackageDigest":"${input.packageDigest}"}. findings severity must be exactly one of low|medium|high|critical; findings must be [] when there are no problems. coverage must contain the target id and every changed path; if there are no problems use verdict pass, both dimensions pass (quality may be not_applicable only for document review), and findings MUST be exactly []. If you include any finding, every finding object MUST contain non-empty string id, severity, message, evidenceRefs array; findings without id are invalid.`;
-      const admissionLease = input.authorizeOperation === undefined ? undefined : await input.authorizeOperation();
-      if (input.authorizeOperation !== undefined && admissionLease === undefined) {
+      if (input.authorizeOperation !== undefined && !(await input.authorizeOperation())) {
         throw new RuntimeContractError('OPERATION_CANCELLED', 'operation admission revoked before delegate');
       }
-      let receipt: Awaited<ReturnType<WorkflowRuntimeClient['delegate']>>;
-      try {
-        receipt = await client.delegate({
-          operationId,
-          goal: `independent review ${input.stageId}`,
-          mode: 'foreground',
-          ...(input.run.workspaceRef === undefined ? {} : { workspace: input.run.workspaceRef }),
-          tasks: [{ agent: reviewerId, task: prompt, access: 'read', expectedAgentDigest: reviewer.agentDigest }],
-        });
-      } finally {
-        admissionLease?.release();
-      }
+      const receipt = await client.delegate({
+        operationId,
+        goal: `independent review ${input.stageId}`,
+        mode: 'foreground',
+        ...(input.run.workspaceRef === undefined ? {} : { workspace: input.run.workspaceRef }),
+        tasks: [{ agent: reviewerId, task: prompt, access: 'read', expectedAgentDigest: reviewer.agentDigest }],
+      });
       const member = receipt.members[0];
       if (member === undefined) throw new RuntimeContractError('INVALID_RESPONSE', 'review delegation receipt missing member');
       const run = await waitRuntimeTerminal(client, member.ref) as { runId?: string; attemptId?: string; agentId?: string; state?: string; structured?: unknown; output?: string; agentDigest?: string; error?: string };

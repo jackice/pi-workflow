@@ -616,9 +616,7 @@ test('[v321-r4 P0-02] cancel/recover does not confirm cancellation before delaye
       async run(input) {
         await agentGate;
         if (input.authorizeOperation === undefined) { admissions += 1; return { content: reportContent }; }
-        const lease = await input.authorizeOperation();
-        if (lease === undefined) throw new Error('OPERATION_CANCELLED');
-        lease.release();
+        if (!(await input.authorizeOperation())) throw Object.assign(new Error('OPERATION_CANCELLED'), { code: 'OPERATION_CANCELLED' });
         admissions += 1;
         return { content: reportContent };
       },
@@ -637,8 +635,8 @@ test('[v321-r4 P0-02] cancel/recover does not confirm cancellation before delaye
     await advancing;
     assert.equal(admissions, 0);
     const finalState = engineB.load(run.id)!;
-    assert.notEqual(finalState.status, 'cancelled');
-    assert.equal(finalState.inflight?.operationId !== undefined, true);
+    assert.equal(finalState.status, 'cancelled');
+    assert.equal(finalState.inflight, undefined);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
 
@@ -658,5 +656,59 @@ test('[v321-r4 P1-01] legacy Fanout without childOperations derives and reconcil
     assert.deepEqual(calls, ['legacy-parent:member:0', 'legacy-parent:member:1', 'legacy-parent:verifier']);
     assert.match(recovered.reason ?? '', /absent_unconfirmed/u);
     assert.notEqual(engine.load(run.id)?.status, 'cancelled');
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[v321-r4 P0-01] two fanout members can pass admission and run in parallel', async () => {
+  const f = projectFixture();
+  try {
+    let active = 0;
+    let maxActive = 0;
+    let releaseMembers!: () => void;
+    const bothStarted = new Promise<void>((resolve) => { releaseMembers = resolve; });
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, agentPort: {
+      async run(input) {
+        if (input.authorizeOperation !== undefined && !(await input.authorizeOperation())) throw new Error('OPERATION_CANCELLED');
+        if (input.task.startsWith('verify findings')) {
+          const ids = input.task.replace('verify findings ', '').split(',').map((entry) => entry.trim()).filter(Boolean);
+          return { content: { results: ids.map((globalId) => ({ globalId, status: 'confirmed' })) } };
+        }
+        active += 1;
+        maxActive = Math.max(maxActive, active);
+        if (active === 2) releaseMembers();
+        await bothStarted;
+        active -= 1;
+        return { content: { findings: [{ id: 'f1', severity: 'low', message: 'finding' }] } };
+      },
+    } });
+    const run = engine.create({ sessionId: 's1', goal: 'fanout', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'complex', root: f.project, allowedPaths: ['README.md'] });
+    const result = await engine.advance(run);
+    assert.equal(maxActive, 2);
+    assert.equal(result.action, 'awaiting-submit');
+    assert.equal(result.run.blockReason, undefined);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('[v321-r4 P0-03] Runtime timeout retains inflight and cancellation stays blocked', async () => {
+  const f = projectFixture();
+  try {
+    let gateCalls = 0;
+    const engine = new WorkflowEngine({ agentDir: f.agentDir, agentPort: {
+      async run(input) {
+        if (input.authorizeOperation !== undefined) { assert.equal(await input.authorizeOperation(), true); gateCalls += 1; }
+        throw Object.assign(new Error('runtime timeout: delegate'), { code: 'UNAVAILABLE' });
+      },
+    } });
+    const run = engine.create({ sessionId: 's1', goal: 'investigate', loaded: { id: 'investigation', definition: definitionOf('investigation') }, risk: 'standard', root: f.project, allowedPaths: ['README.md'] });
+    const result = await engine.advance(run);
+    assert.equal(result.action, 'blocked');
+    assert.equal(gateCalls, 1);
+    const blocked = engine.load(run.id)!;
+    assert.ok(blocked.inflight !== undefined);
+    assert.equal(blocked.status, 'blocked');
+    const cancel = await engine.cancelWithWorkspace(blocked, 'user_cancel');
+    assert.equal(cancel.action, 'blocked');
+    assert.notEqual(engine.load(run.id)?.status, 'cancelled');
+    assert.ok(engine.load(run.id)?.inflight !== undefined);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
 });
