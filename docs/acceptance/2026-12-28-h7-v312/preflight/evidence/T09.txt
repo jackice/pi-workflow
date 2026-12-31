@@ -1,10 +1,10 @@
 ===== variants =====
 $ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/e2e/variants.test.ts
 exit=0
-✔ [T09] Writing complex response FAIL returns to revise and requires fresh document pass; document not_applicable is accepted (1403.509708ms)
-✔ [T09/H6/Q15] Writing insufficient evidence returns to research, invalidates downstream and re-verifies (1207.436041ms)
-✔ [T09] host gates workspace by compiled strategy, clamps below-minimum risk, and supports custom simple serial (345.019209ms)
-✔ [T09] host persists opening intent and records cleanup_pending when run creation fails after workspace open (48.01ms)
+✔ [T09] Writing complex response FAIL returns to revise and requires fresh document pass; document not_applicable is accepted (1401.070375ms)
+✔ [T09/H6/Q15] Writing insufficient evidence returns to research, invalidates downstream and re-verifies (1230.334917ms)
+✔ [T09] host gates workspace by compiled strategy, clamps below-minimum risk, and supports custom simple serial (328.458458ms)
+✔ [T09] host persists opening intent and records cleanup_pending when run creation fails after workspace open (46.032ms)
 ℹ tests 4
 ℹ suites 0
 ℹ pass 4
@@ -12,27 +12,27 @@ exit=0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3085.399959
+ℹ duration_ms 3086.506042
 
 
 ===== workflows =====
 $ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/e2e/workflows.test.ts
 exit=0
-✔ [R4] Complex Feature: spec/plan review+approval, two-task serial SDD in managed worktree, integration and final review (2620.015833ms)
-✔ [R4] Investigation simple/standard/fanout Complex and Review dual-pass readonly workflows (1197.940834ms)
-✔ [R4] Writing response variants complete without project-file stages (2141.063792ms)
-✔ [R4] approval blocks progress until explicit approve and reset plan/scope data cannot bypass (722.578833ms)
-✔ [R4] bug-fix, refactoring, and performance default variants compile and run (9883.523667ms)
-✔ [H4/Q10/P2-3] spec acceptance is canonical without requirements and plan coverage is enforced (266.744959ms)
-✔ [P1-03] report workflow acceptance without review or approval cannot self-certify (122.478125ms)
-✔ [R4] custom workflow and role switch changes actual executor/order without engine changes (159.913291ms)
-✔ [R4] Writing project-file branch executes inline save, verify and final review (651.193084ms)
-✔ [R4] fanout verifier coverage and duplicate/conflict negatives block completion (182.627417ms)
-✔ [R4] approval target and plan task negatives are durable (525.325834ms)
-✔ [R4] review FAIL report delivers truthfully, document not_applicable accepted, malformed artifacts and dependency errors block (1842.882459ms)
-✔ [R4] review output artifacts and stage inputs are persisted and available; approval reject returns to producer (692.502ms)
-✔ [R4] fanout report must retain confirmed finding IDs (90.505792ms)
-✔ [v321 P1-02] benchmark requirement requires an actual benchmark-purpose check (2181.503208ms)
+✔ [R4] Complex Feature: spec/plan review+approval, two-task serial SDD in managed worktree, integration and final review (2596.264917ms)
+✔ [R4] Investigation simple/standard/fanout Complex and Review dual-pass readonly workflows (1162.620917ms)
+✔ [R4] Writing response variants complete without project-file stages (2137.067416ms)
+✔ [R4] approval blocks progress until explicit approve and reset plan/scope data cannot bypass (723.936083ms)
+✔ [R4] bug-fix, refactoring, and performance default variants compile and run (9804.21275ms)
+✔ [H4/Q10/P2-3] spec acceptance is canonical without requirements and plan coverage is enforced (251.033041ms)
+✔ [P1-03] report workflow acceptance without review or approval cannot self-certify (128.951625ms)
+✔ [R4] custom workflow and role switch changes actual executor/order without engine changes (159.841208ms)
+✔ [R4] Writing project-file branch executes inline save, verify and final review (642.609708ms)
+✔ [R4] fanout verifier coverage and duplicate/conflict negatives block completion (169.210459ms)
+✔ [R4] approval target and plan task negatives are durable (560.880958ms)
+✔ [R4] review FAIL report delivers truthfully, document not_applicable accepted, malformed artifacts and dependency errors block (1874.456833ms)
+✔ [R4] review output artifacts and stage inputs are persisted and available; approval reject returns to producer (726.723959ms)
+✔ [R4] fanout report must retain confirmed finding IDs (92.038875ms)
+✔ [v321 P1-02] benchmark requirement requires an actual benchmark-purpose check (2171.992625ms)
 ℹ tests 15
 ℹ suites 0
 ℹ pass 15
@@ -40,4 +40,4 @@ exit=0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 23362.946583
+ℹ duration_ms 23282.491583

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "admissionId": "181c6e86-d74b-54b2-ab90-288fe50d012f",
+  "requestId": "55f853bd-33cc-4bdd-8c21-d151f437c9c0",
+  "requestDigest": "bc2ba735c4541c127e55abf970d6bad581fb8567fb63829efe5b9208ec702426",
+  "resolvedDigest": "330e5b0e726612b3605c16e2f0e2f09a8fea36839dd1971bb6a51dce27eb4cf6",
+  "delegationId": "181c6e86-d74b-54b2-ab90-288fe50d012f",
+  "goal": "investigation analysis",
+  "mode": "foreground",
+  "owner": {
+    "sessionId": "01a2ccbe-1721-70eb-9ef0-79a012173740",
+    "branchId": "73efba85"
+  },
+  "members": [
+    {
+      "index": 0,
+      "agentId": "investigator",
+      "runId": "48973590-2716-527f-a761-5f8de9245e5c",
+      "initialAttemptId": "7a65b2e9-7e73-5064-9e0f-6129b3118065",
+      "task": "调查证据及解释可能原因\nReturn only a JSON object for artifact type report with shape {\"body\":\"string\",\"coverage\":[\"string\"],\"evidenceRefs\":[\"string\"]}. Available checkIds: unit, integration. Do not add markdown fences.",
+      "cwd": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-WyIilN",
+      "tools": [
+        "read",
+        "grep",
+        "find",
+        "ls"
+      ],
+      "access": "read",
+      "agentDigest": "db58a11de578c5998b360fceb1bf862bc0ff6dc815180ff96ef4b1da5ce0a787"
+    }
+  ],
+  "createdAt": 1798731340739
+}

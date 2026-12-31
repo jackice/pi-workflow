@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "admissionId": "ee718071-3568-590d-bb88-0ffb153d7219",
+  "requestId": "19c46abd-3f9b-4eb0-b433-9565942e288f",
+  "requestDigest": "e745d7f65ff798befe8d7b3a2cda831dee619c037f575aa155db50b20f7d4911",
+  "resolvedDigest": "2c6e7bb02921ebb633dc28e39d513a387f3674fbd08b66591d6bee1b312295bb",
+  "delegationId": "ee718071-3568-590d-bb88-0ffb153d7219",
+  "goal": "independent review editorial-review",
+  "mode": "foreground",
+  "owner": {
+    "sessionId": "01a2ccc8-a9cc-729c-bb39-a7e07f0bc289",
+    "branchId": "354defd0"
+  },
+  "members": [
+    {
+      "index": 0,
+      "agentId": "reviewer",
+      "runId": "c607cd8b-bcc0-5874-8645-3854b78e4479",
+      "initialAttemptId": "2cfdbc84-578c-5849-973a-29280328da24",
+      "task": "Independently review draft at /private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-maQNeo. packageDigest=942a0142bc8c10d633642d522877e1c4dfbc40b1ba31067cd823e4bf84f61106. changedPaths=. targetArtifact={\"id\":\"draft\",\"type\":\"document\",\"digest\":\"39a9cc727d0131da7237b42b648fa77974fa63d1d09d9a0e34bcd91a567cc5be\",\"content\":{\"body\":\"# Fixture Readme\\n\\n## Overview\\nA small fixture repository with a single calculator module (`calc.js`) and two TAP-output test scripts.\\n\\n## Usage\\n```js\\nimport { add } from './calc.js';\\n\\nadd(1, 2); // currently returns 2 (implementation computes a + b - 1)\\n```\\n\\n## Tests\\nRun the test scripts directly with Node.js:\\n```sh\\nnode test/calc.mjs\\nnode test/integration.mjs\\n```\\nEach script writes a TAP file under `.test-output/` (`unit.tap` and `integration.tap`) and exits non-zero on failure.\\n\\n## Notes\\n- The repository has no `package.json`, so there are no defined npm scripts or dependencies.\\n- `add(1, 2)` currently returns `2`, so the existing tests fail until the off-by-one implementation is fixed.\\n\\n## Sources\\n- `README.md`\\n- `calc.js`\\n- `test/calc.mjs`\\n- `test/integration.mjs`\",\"coverage\":[\"README.md\",\"calc.js\",\"test/calc.mjs\",\"test/integration.mjs\"],\"evidenceRefs\":[\"README.md\",\"calc.js\",\"test/calc.mjs\",\"test/integration.mjs\"]}} inputs=[{\"id\":\"research\",\"digest\":\"a3afdf5b90067147091d8f6a4c15a79e04870bebe7746993155ace9776234d96\",\"content\":{\"body\":\"Research notes: fixture README.md (content: 'fixture readme') and calc.js (exports add(a,b) returning a+b-1) are the available sources; package.json does not exist in this repository. No external facts required.\",\"coverage\":[\"README.md\",\"calc.js\"],\"evidenceRefs\":[\"README.md\",\"calc.js\"]}},{\"id\":\"outline\",\"digest\":\"fbffd28f9168e5d4bf1fc8e2173a1b00b2e81524d169a8e86555248e4254c24a\",\"content\":{\"body\":\"Outline:\\n1. Project title/overview: fixture repository (README.md currently contains only 'fixture readme').\\n2. Usage: import { add } from './calc.js'; add(a, b) returns a + b - 1.\\n3. Tests: test/calc.mjs and test/integration.mjs\\n4. Note: no package.json present; no install/build scripts documented.\",\"coverage\":[\"README.md\",\"calc.js\",\"test/calc.mjs\",\"test/integration.mjs\"],\"evidenceRefs\":[\"README.md\",\"calc.js\",\"test/calc.mjs\",\"test/integration.mjs\"]}}] reviewContext={\"allowedPaths\":[\"calc.js\",\"README.md\",\"test/**\"],\"acceptance\":null,\"spec\":null,\"plan\":null,\"checks\":[]} Return only JSON: {\"version\":1,\"verdict\":\"pass|fail|blocked\",\"dimensions\":{\"spec\":\"pass|fail|not_applicable\",\"quality\":\"pass|fail|not_applicable\"},\"summary\":\"...\",\"findings\":[{\"id\":\"string\",\"severity\":\"low|medium|high|critical\",\"message\":\"string\",\"evidenceRefs\":[\"string\"]}],\"coverage\":[\"draft\"],\"reviewedPackageDigest\":\"942a0142bc8c10d633642d522877e1c4dfbc40b1ba31067cd823e4bf84f61106\"}. findings severity must be exactly one of low|medium|high|critical; findings must be [] when there are no problems. coverage must contain the target id and every changed path; if there are no problems use verdict pass, both dimensions pass (quality may be not_applicable only for document review), and findings MUST be exactly []. If you include any finding, every finding object MUST contain non-empty string id, severity, message, evidenceRefs array; findings without id are invalid.",
+      "cwd": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-maQNeo",
+      "tools": [
+        "read",
+        "grep",
+        "find",
+        "ls"
+      ],
+      "access": "read",
+      "agentDigest": "50980c0ffd94877579cf56b1eed4c0ac972ebd29c5452b08254fee12f29ac48f"
+    }
+  ],
+  "createdAt": 1798732060828
+}

@@ -1,0 +1,27 @@
+version: 3
+id: translate
+name: Translate
+description: custom managed translation fixture
+execution: managed
+access: read-only
+delivery: report
+risk: { minimum: simple }
+variants:
+  simple:
+    strategy: readonly
+    requires: []
+    stages:
+      - { id: answer, kind: agent, agent: main, task: 'CUSTOM_TRANSLATE_R6_MARKER Translate the user text without modifying project files', output: { id: report, type: report } }
+      - { id: done, kind: complete }
+  standard:
+    strategy: readonly
+    requires: []
+    stages:
+      - { id: answer, kind: agent, agent: main, task: 'CUSTOM_TRANSLATE_R6_MARKER Translate the user text without modifying project files', output: { id: report, type: report } }
+      - { id: done, kind: complete }
+  complex:
+    strategy: readonly
+    requires: []
+    stages:
+      - { id: answer, kind: agent, agent: main, task: 'CUSTOM_TRANSLATE_R6_MARKER Translate the user text without modifying project files', output: { id: report, type: report } }
+      - { id: done, kind: complete }

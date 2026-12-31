@@ -2,8 +2,21 @@
   "verdict": "READY",
   "p0": 0,
   "p1": 0,
-  "p2": 0,
+  "p2": 2,
   "reviewer": "H7V320CandidateEvidenceReview",
-  "summary": "在当前 HEAD 34ed6213、bundle 5005be5e 与干净 pi-subagents 07b922f/bundle 0ac4de44 上独立核验通过：80 项 preflight 证据哈希全部匹配，T17 40/40、T18 全通过，T19 全新 9/9 PASS（observed 125，无 priorReport），H3、packed-simple、full-variants 24/24、q19、T14-LONG、T14-UI 与 h6-packed-matrix 均绑定当前 source/bundle 且通过。授权历史 418+671 加本次 125 累计 1214，未超 1939 上限。",
-  "findings": []
+  "summary": "Independent review passed on HEAD efecf7f9/bundle 67e6ea74 and clean pi-subagents 07b922f/bundle 0ac4de44: preflight 80 evidence hashes match, T17 40/40, T18 allPassed, fresh T19 9/9 PASS (117 observed, no priorReport), T14-LONG/T14-UI/H3/Q19/packed-simple/full-variants 24/24/h6-packed-matrix current and passing. Two non-blocking P2 recovery bookkeeping issues remain.",
+  "findings": [
+    {
+      "id": "P2-1",
+      "severity": "P2",
+      "title": "Account recovered task-loop delegations and avoid duplicate agent re-delegation",
+      "description": "Task-loop recovered inflight clears and advances without applying the succeeded result; repeated crash/recovery can undercount delegations or re-delegate completed work."
+    },
+    {
+      "id": "P2-2",
+      "severity": "P2",
+      "title": "Make recovered agent delegation and receipt accounting idempotent",
+      "description": "Recovery increments delegations and records a receipt without checking whether the recovered attempt was already accounted before crash."
+    }
+  ]
 }

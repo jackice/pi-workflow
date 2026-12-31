@@ -1,24 +1,24 @@
 $ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/e2e/routing.test.ts
 exit=0
-✔ [T03/N03] Native default, Auto selection, Pinned binding, one-shot use and unpin mode restore (185.44675ms)
-✔ [T03/N04] default mode setting can start Auto or pinned; bad pinned configuration is blocked (11.656125ms)
-✔ [T03/Q06] real request identity dedupes duplicate event but same text new request re-executes (3.993625ms)
-✔ [T03/T18] extension input clears stale request; steer/followUp do not create/inject requests (101.801125ms)
-✔ [T03/Q08/Q07] interactive G0 approval is required without preauth and risk floor upgrades approval (102.551208ms)
-✔ [T03/N04/V05] bad managed config leaves Native untouched and Auto never silently falls back (3.8205ms)
-✔ [T03/Q08] G0 falls back to ctx.ui.confirm when select is unavailable (68.007916ms)
-✔ [T03/Q06] host leaf identity rejects duplicate same-leaf event and accepts same text on a new leaf (3.167666ms)
-✔ [P1-04] host request identity uses host position without text, and session_tree starts a new generation (2.976291ms)
-✔ [P1-04] explicit host request identity remains authoritative across session_tree (2.923875ms)
-✔ [P1-04] explicit host request identity rejects duplicate event regardless of changed text or leaf (3.090708ms)
-✔ [P0-01] Auto native fallback blocks common write verbs and stale failed-preflight goal cannot bypass (48.827875ms)
-✔ [P1-04] missing host request identity fails closed for Auto activation but keeps Native transparent (5.509875ms)
-✔ [T03/Q06] null leaf host position dedupes repeated input until tree generation changes (2.835417ms)
-✔ [T03/Q08] G0 escalation preserves narrower preauthorized allowedPaths instead of granting root (92.700125ms)
-✔ [T03/Q08] failed explicit use keeps request guard fail-closed in Native (7.378125ms)
-✔ [T03/Q07] model-supplied goal/risk cannot downgrade trusted request risk floor (84.184959ms)
-✔ [T03/Q06] stale pendingGoal is cleared across requests (3.353917ms)
-✔ [H3/N06] startup restores reconcile-blocked/inflight run and keeps Native guard active (72.958708ms)
+✔ [T03/N03] Native default, Auto selection, Pinned binding, one-shot use and unpin mode restore (189.737333ms)
+✔ [T03/N04] default mode setting can start Auto or pinned; bad pinned configuration is blocked (11.994833ms)
+✔ [T03/Q06] real request identity dedupes duplicate event but same text new request re-executes (3.618625ms)
+✔ [T03/T18] extension input clears stale request; steer/followUp do not create/inject requests (104.455458ms)
+✔ [T03/Q08/Q07] interactive G0 approval is required without preauth and risk floor upgrades approval (85.835416ms)
+✔ [T03/N04/V05] bad managed config leaves Native untouched and Auto never silently falls back (4.027417ms)
+✔ [T03/Q08] G0 falls back to ctx.ui.confirm when select is unavailable (65.844083ms)
+✔ [T03/Q06] host leaf identity rejects duplicate same-leaf event and accepts same text on a new leaf (3.571208ms)
+✔ [P1-04] host request identity uses host position without text, and session_tree starts a new generation (3.023083ms)
+✔ [P1-04] explicit host request identity remains authoritative across session_tree (3.184541ms)
+✔ [P1-04] explicit host request identity rejects duplicate event regardless of changed text or leaf (3.089959ms)
+✔ [P0-01] Auto native fallback blocks common write verbs and stale failed-preflight goal cannot bypass (50.721667ms)
+✔ [P1-04] missing host request identity fails closed for Auto activation but keeps Native transparent (5.803583ms)
+✔ [T03/Q06] null leaf host position dedupes repeated input until tree generation changes (3.041167ms)
+✔ [T03/Q08] G0 escalation preserves narrower preauthorized allowedPaths instead of granting root (88.929708ms)
+✔ [T03/Q08] failed explicit use keeps request guard fail-closed in Native (7.136042ms)
+✔ [T03/Q07] model-supplied goal/risk cannot downgrade trusted request risk floor (86.449083ms)
+✔ [T03/Q06] stale pendingGoal is cleared across requests (3.53325ms)
+✔ [H3/N06] startup restores reconcile-blocked/inflight run and keeps Native guard active (70.663125ms)
 ℹ tests 19
 ℹ suites 0
 ℹ pass 19
@@ -26,4 +26,4 @@ exit=0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 919.842542
+ℹ duration_ms 918.833167

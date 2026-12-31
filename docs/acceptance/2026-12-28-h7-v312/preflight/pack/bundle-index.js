@@ -11581,6 +11581,25 @@ function checkReportPath(check) {
   const report = check.report.path.replace(/\\/gu, "/").replace(/^\.\//u, "");
   return path10.posix.normalize(path10.posix.join(cwd === "." ? "" : cwd, report)).replace(/^\.\//u, "");
 }
+function parseRecoveredJson(value) {
+  try {
+    return JSON.parse(value);
+  } catch {}
+  const fenced = value.match(/```(?:json)?\s*([\s\S]*?)```/iu);
+  if (fenced !== null) {
+    try {
+      return JSON.parse(fenced[1] ?? "");
+    } catch {}
+  }
+  const start = value.indexOf("{");
+  const end = value.lastIndexOf("}");
+  if (start >= 0 && end > start) {
+    try {
+      return JSON.parse(value.slice(start, end + 1));
+    } catch {}
+  }
+  return;
+}
 var RUNTIME_TERMINAL_STATES = new Set(["succeeded", "failed", "cancelled", "interrupted"]);
 function isRecord2(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -14019,6 +14038,7 @@ class WorkflowEngine {
             targets = [{ operationId: inflight.operationId, kind: inflight.kind }];
           }
           const states = [];
+          let recoveredAgentResult;
           let allConverged = true;
           for (const target of targets) {
             const status = await this.operationLookup.getByOperation(target.operationId, run.sessionId);
@@ -14051,6 +14071,8 @@ class WorkflowEngine {
               }
               const finalResult = await this.operationLookup.wait(ref);
               const finalState = typeof finalResult.state === "string" ? finalResult.state : "unknown";
+              if (target.kind === "agent" && finalState === "succeeded")
+                recoveredAgentResult = { ref, result: finalResult };
               if (!RUNTIME_TERMINAL_STATES.has(finalState)) {
                 targetConverged = false;
                 continue;
@@ -14075,12 +14097,62 @@ class WorkflowEngine {
             }
             return this.block(run, `RECONCILE_REQUIRED:${inflight.kind}:${inflight.operationId}:absent_unconfirmed`);
           }
+          if (run.cancelIntent === undefined && inflight.kind === "agent" && recoveredAgentResult !== undefined) {
+            const stage = run.stages.find((entry) => entry.id === inflight.stageId);
+            if (stage?.kind !== "agent") {
+              delete run.inflight;
+              delete run.blockReason;
+              run.status = "running";
+              this.persist(run, { type: "OPERATION_RECONCILED", runId: run.id, operationId: inflight.operationId, kind: inflight.kind, state: "terminal_result_not_applied", ownerRef: run.sessionId });
+              return this.advance(run);
+            }
+            if (stage.agent === "main")
+              return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:stage_mismatch`);
+            const raw = recoveredAgentResult.result;
+            let content = raw.structured;
+            if (content === undefined && typeof raw.output === "string")
+              content = parseRecoveredJson(raw.output);
+            if (content === undefined)
+              return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:terminal_result_missing`);
+            if (typeof raw.agentId === "string" && raw.agentId !== stage.agent)
+              return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:role_mismatch`);
+            const expectedDigest = run.roleDigests?.[stage.agent];
+            if (expectedDigest !== undefined && typeof raw.agentDigest === "string" && raw.agentDigest !== expectedDigest)
+              return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:digest_mismatch`);
+            const recoveredResult = {
+              content,
+              attempt: recoveredAgentResult.ref,
+              role: stage.agent,
+              state: "succeeded",
+              ...typeof raw.agentDigest === "string" ? { agentDigest: raw.agentDigest } : {}
+            };
+            try {
+              delete run.inflight;
+              delete run.blockReason;
+              run.status = "running";
+              const artifactRecorded = run.artifacts?.some((entry) => entry.stageId === stage.id && entry.id === stage.output.id) === true;
+              if (run.cursor.stageId !== inflight.stageId || artifactRecorded) {
+                this.persist(run, { type: "OPERATION_RECONCILED", runId: run.id, operationId: inflight.operationId, kind: inflight.kind, state: "terminal_result_already_advanced", ownerRef: run.sessionId });
+                return this.advance(run);
+              }
+              if (run.delegations < run.maxDelegations)
+                run.delegations += 1;
+              this.recordTaskReceipt(run, stage.id, stage.agent, recoveredResult, inflight.startedAt);
+              this.storeArtifact(run, stage.id, stage.output, recoveredResult.content);
+              this.nextStage(run);
+              this.persist(run, { type: "OPERATION_RECONCILED", runId: run.id, operationId: inflight.operationId, kind: inflight.kind, state: "terminal_result_applied", ownerRef: run.sessionId });
+              this.persist(run, { type: "ADVANCE", runId: run.id, stageId: run.cursor.stageId });
+              return this.advance(run);
+            } catch (error) {
+              return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:result_invalid:${error instanceof Error ? error.message : String(error)}`);
+            }
+          }
           delete run.inflight;
           this.persist(run, { type: "OPERATION_RECONCILED", runId: run.id, operationId: inflight.operationId, kind: inflight.kind, state: "terminal_cleaned", ownerRef: run.sessionId });
           if (run.cancelIntent === undefined) {
             delete run.blockReason;
             this.persist(run, { type: "RECOVERED", runId: run.id, cursor: run.cursor, status: run.status });
-            return { run, action: "awaiting-submit", prompt: `recovered run=${run.id} stage=${run.cursor.stageId} step=${run.cursor.step}` };
+            return this.block(run, `RECONCILE_REQUIRED:${inflight.kind}:${inflight.operationId}:result_not_applied`);
           }
         } catch (error) {
           return this.block(run, `RECONCILE_REQUIRED:${inflight.kind}:${inflight.operationId}:lookup_failed:${error instanceof Error ? error.message : String(error)}`);
@@ -18091,6 +18163,8 @@ function createV3WorkflowHost(pi, deps) {
           } catch {
             existing = undefined;
           }
+          if (existing?.runId !== undefined)
+            return { ok: false, reason: `REQUEST_ALREADY_ADMITTED:${existing.runId}` };
           if (existing?.pid !== undefined && typeof existing.pid === "number") {
             let alive = true;
             try {
@@ -18100,7 +18174,9 @@ function createV3WorkflowHost(pi, deps) {
             }
             if (!alive && attempt === 0) {
               try {
-                unlinkSync3(admissionPath);
+                const current = JSON.parse(readFileSync10(admissionPath, "utf8"));
+                if (current.runId === undefined && current.admissionId === existing.admissionId)
+                  unlinkSync3(admissionPath);
               } catch {}
               continue;
             }
@@ -18115,6 +18191,7 @@ function createV3WorkflowHost(pi, deps) {
       } catch {}
     }
   };
+  let pendingCustomReport;
   let pendingDeliveryCandidate;
   const recordUrlsFromToolResult = (event) => {
     if (activeRun === undefined)
@@ -18132,7 +18209,8 @@ function createV3WorkflowHost(pi, deps) {
           collect(entry);
       }
     };
-    if (event?.content !== undefined)
+    const toolName = String(event?.toolName ?? "");
+    if (toolName === RESEARCH_READ_TOOL && event?.content !== undefined)
       collect(event.content);
     const refs = [];
     for (const candidate of urls) {
@@ -18140,7 +18218,6 @@ function createV3WorkflowHost(pi, deps) {
         refs.push(new URL(candidate).href);
       } catch {}
     }
-    const toolName = String(event?.toolName ?? "");
     if (["read", "grep", "find", "glob", "ls"].includes(toolName) && event?.input !== null && typeof event?.input === "object" && !Array.isArray(event.input)) {
       const input = event.input;
       for (const key of ["path", "filePath", "file_path", "filename", "file"]) {
@@ -18159,7 +18236,7 @@ function createV3WorkflowHost(pi, deps) {
     return content.filter((part) => part?.type === "text" && typeof part.text === "string").map((part) => String(part.text)).join(`
 `).trim();
   };
-  const persistedAssistantEntry = (ctx, expectedNormalized) => {
+  const persistedAssistantEntry = (ctx, expectedNormalized, afterLeafId) => {
     const manager = ctx?.sessionManager;
     let entries = [];
     try {
@@ -18170,7 +18247,13 @@ function createV3WorkflowHost(pi, deps) {
     } catch {
       entries = [];
     }
-    const assistants = entries.filter((entry) => entry !== null && typeof entry === "object" && (entry.message?.role === "assistant" || entry.role === "assistant"));
+    let searchEntries = entries;
+    if (afterLeafId !== undefined) {
+      const boundary = entries.findIndex((entry) => entry !== null && typeof entry === "object" && entry.id === afterLeafId);
+      if (boundary >= 0)
+        searchEntries = entries.slice(boundary + 1);
+    }
+    const assistants = searchEntries.filter((entry) => entry !== null && typeof entry === "object" && (entry.message?.role === "assistant" || entry.role === "assistant"));
     if (assistants.length === 0)
       return { found: true };
     const match = [...assistants].reverse().find((entry) => {
@@ -19334,17 +19417,75 @@ ${error instanceof Error ? error.message : String(error)}` };
     }
     return;
   });
+  const verifyPendingCustomReport = (ctx) => {
+    if (pendingCustomReport === undefined || activeRun?.id !== pendingCustomReport.runId)
+      return false;
+    const report = pendingCustomReport;
+    let entryId;
+    try {
+      const manager = ctx?.sessionManager;
+      const entries = typeof manager?.getBranch === "function" ? manager.getBranch() : typeof manager?.getEntries === "function" ? manager.getEntries() : [];
+      const boundary = report.beforeLeaf === undefined ? -1 : entries.findIndex((entry) => entry?.id === report.beforeLeaf);
+      for (const entry of entries.slice(boundary + 1)) {
+        const content = typeof entry?.content === "string" ? entry.content : Array.isArray(entry?.content) ? entry.content.map((part) => typeof part?.text === "string" ? part.text : "").join("") : "";
+        if (entry?.customType === "workflow-report-delivery" && content === report.body && typeof entry?.id === "string")
+          entryId = entry.id;
+      }
+    } catch {
+      entryId = undefined;
+    }
+    if (entryId === undefined)
+      return false;
+    const updated = engine.recordResponseDelivery(activeRun.id, { text: report.body, messageRef: entryId, delivered: true, stopReason: "stop" });
+    if (updated !== undefined)
+      activeRun = updated;
+    pendingCustomReport = undefined;
+    if (ctx !== undefined)
+      emitProjection(ctx);
+    syncToolVisibility();
+    return true;
+  };
+  pi.on("turn_end", (_event, ctx) => {
+    verifyPendingCustomReport(ctx);
+  });
   pi.on("agent_settled", (_event, ctx) => {
     if (ctx !== undefined)
       activeCtx = ctx;
     batchHasSelect = false;
     batchHasNativeSideEffect = false;
-    if (managedObligation !== undefined && managedObligation.sideEffect && !activeRunIsOpen()) {
+    if (pendingCustomReport !== undefined && activeRun?.id === pendingCustomReport.runId) {
+      const report = pendingCustomReport;
+      let entryId;
+      try {
+        const manager = ctx?.sessionManager;
+        const entries = typeof manager?.getBranch === "function" ? manager.getBranch() : typeof manager?.getEntries === "function" ? manager.getEntries() : [];
+        const boundary = report.beforeLeaf === undefined ? -1 : entries.findIndex((entry) => entry?.id === report.beforeLeaf);
+        for (const entry of entries.slice(boundary + 1)) {
+          const msg = entry?.message ?? entry;
+          const content = typeof msg?.content === "string" ? msg.content : Array.isArray(msg?.content) ? msg.content.map((part) => typeof part?.text === "string" ? part.text : "").join("") : "";
+          if ((entry?.customType === "workflow-report-delivery" || msg?.customType === "workflow-report-delivery") && content === report.body && typeof entry?.id === "string") {
+            entryId = entry.id;
+          }
+        }
+      } catch {
+        entryId = undefined;
+      }
+      if (entryId !== undefined) {
+        const updated = engine.recordResponseDelivery(activeRun.id, { text: report.body, messageRef: entryId, delivered: true, stopReason: "stop" });
+        if (updated !== undefined)
+          activeRun = updated;
+        pendingCustomReport = undefined;
+        if (ctx !== undefined)
+          emitProjection(ctx);
+        syncToolVisibility();
+      }
+    }
+    if (managedObligation !== undefined && !activeRunIsOpen()) {
       const reason = managedObligation.reason;
       const obligation = managedObligation;
       managedObligation = undefined;
       if (ctx !== undefined) {
-        notify(ctx, `Workflow UNVERIFIED: managed-required request (${reason}) performed native side effects without selecting a managed workflow: ${obligation.goal.slice(0, 200)}`, "error");
+        notify(ctx, `Workflow UNVERIFIED: managed-required request (${reason}) completed without selecting a managed workflow: ${obligation.goal.slice(0, 200)}`, "error");
         ctx.ui?.setStatus?.("workflow", "UNVERIFIED · managed workflow not selected");
       }
     }
@@ -19364,7 +19505,7 @@ ${error instanceof Error ? error.message : String(error)}` };
         if (eventSessionId !== candidate.sessionId) {
           updated = engine.recordResponseDelivery(pending.id, { text: candidate.text, messageRef: "", delivered: false, reason: "DELIVERY_FOREIGN_SESSION" });
         } else {
-          const persisted = persistedAssistantEntry(ctx, candidate.normalizedText);
+          const persisted = persistedAssistantEntry(ctx, candidate.normalizedText, candidate.leafId);
           const allowedStop = candidate.stopReason === undefined || ["stop", "end_turn", "stop_sequence"].includes(candidate.stopReason);
           const persistedStop = persisted.stopReason;
           const persistedStopAllowed = persistedStop !== undefined && ["stop", "end_turn", "stop_sequence"].includes(persistedStop);
@@ -20152,10 +20293,34 @@ ${error instanceof Error ? error.message : String(error)}` };
         if (isPendingResponseDelivery(activeRun) && activeRun.delivery === "report" && reportStage?.kind === "agent" && reportStage.agent !== "main") {
           const body = finalCopyBodyOf(activeRun);
           if (body !== undefined) {
+            let beforeLeaf;
+            try {
+              beforeLeaf = ctx?.sessionManager?.getLeafId?.() ?? undefined;
+            } catch {
+              beforeLeaf = undefined;
+            }
             pi.sendMessage?.({ customType: "workflow-report-delivery", content: body, display: true }, { triggerTurn: false });
-            const updated = engine.recordResponseDelivery(activeRun.id, { text: body, messageRef: `workflow-report:${activeRun.id}`, delivered: true, stopReason: "stop" });
-            if (updated !== undefined)
-              activeRun = updated;
+            let messageRef;
+            try {
+              const manager = ctx?.sessionManager;
+              const entries = typeof manager?.getBranch === "function" ? manager.getBranch() : typeof manager?.getEntries === "function" ? manager.getEntries() : [];
+              const boundary = beforeLeaf === undefined ? -1 : entries.findIndex((entry) => entry?.id === beforeLeaf);
+              for (const entry of entries.slice(boundary + 1)) {
+                const msg = entry?.message ?? entry;
+                if ((entry?.customType === "workflow-report-delivery" || msg?.customType === "workflow-report-delivery") && String(msg?.content ?? entry?.content ?? "") === body && typeof entry?.id === "string") {
+                  messageRef = entry.id;
+                }
+              }
+            } catch {
+              messageRef = undefined;
+            }
+            if (messageRef !== undefined) {
+              const updated = engine.recordResponseDelivery(activeRun.id, { text: body, messageRef, delivered: true, stopReason: "stop" });
+              if (updated !== undefined)
+                activeRun = updated;
+            } else {
+              pendingCustomReport = { runId: activeRun.id, body, ...beforeLeaf === undefined ? {} : { beforeLeaf }, sessionId };
+            }
           }
         }
         stagePrompt = isPendingResponseDelivery(activeRun) ? pendingDeliveryPrompt(activeRun) : promptForStage(activeRun, result);

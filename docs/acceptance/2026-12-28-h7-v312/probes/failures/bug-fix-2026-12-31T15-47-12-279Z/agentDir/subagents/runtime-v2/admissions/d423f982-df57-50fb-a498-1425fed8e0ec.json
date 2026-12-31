@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "admissionId": "d423f982-df57-50fb-a498-1425fed8e0ec",
+  "requestId": "1db2d7e9-e80c-4b2f-943a-e5926c980fbc",
+  "requestDigest": "818df587aa435c8c02eda2cceb07651cd83b9b1869aeb122a51cc273e82dd957",
+  "resolvedDigest": "b4e1dfb41e0a0c5d56e89c07c6212f0fdde80faa826dd21ed6a588d2c42e2fb4",
+  "delegationId": "d423f982-df57-50fb-a498-1425fed8e0ec",
+  "goal": "independent review implement",
+  "mode": "foreground",
+  "owner": {
+    "sessionId": "01a2ccc6-113b-7104-b8f0-e8f5c251a9c1",
+    "branchId": "5998e894"
+  },
+  "members": [
+    {
+      "index": 0,
+      "agentId": "reviewer",
+      "runId": "4d2967f7-d818-58a1-af91-79e62366bd16",
+      "initialAttemptId": "4a3eac54-a232-55ae-b226-19d143ff07f5",
+      "task": "Independently review changeset at /private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-7Ic9w9. packageDigest=b393d660d58de85445315cf55f8e7bed63a308b749af5fc406b5b0f91439cb04. changedPaths=calc.js. reviewContext={\"allowedPaths\":[\"calc.js\",\"README.md\",\"test/**\"],\"acceptance\":{\"goal\":\"Fix the bug in calc.js so add(a,b) returns a+b. The regression test test/calc.mjs already exists; do not modify it.\",\"acceptance\":[\"test/calc.mjs passes\"],\"scopeProposal\":[\"calc.js\"]},\"spec\":null,\"plan\":null,\"checks\":[{\"checkId\":\"unit\",\"phase\":\"red\",\"passed\":true,\"exitCode\":1,\"cleanup\":\"confirmed\",\"commandDigest\":\"62b279c3b0af940455c638d83ebed9c69b3f78c1e01c28e1588be7dea372cb65\",\"inputDigests\":{\"test/calc.mjs\":\"26b407de15e1cd051dea865f95652f836b920e8e15b600a71a9c604ae2d14a8d\"}},{\"checkId\":\"unit\",\"phase\":\"green\",\"passed\":true,\"exitCode\":0,\"cleanup\":\"confirmed\",\"commandDigest\":\"62b279c3b0af940455c638d83ebed9c69b3f78c1e01c28e1588be7dea372cb65\",\"inputDigests\":{\"test/calc.mjs\":\"26b407de15e1cd051dea865f95652f836b920e8e15b600a71a9c604ae2d14a8d\"}}]} Changeset/task review rule: integration-phase checks are executed by the verify stage after all plan tasks complete. Do not fail a task changeset review because integration.tap or integration check is not yet present; evaluate the task implementation and its assigned red-green checks only. Return only JSON: {\"version\":1,\"verdict\":\"pass|fail|blocked\",\"dimensions\":{\"spec\":\"pass|fail|not_applicable\",\"quality\":\"pass|fail|not_applicable\"},\"summary\":\"...\",\"findings\":[{\"id\":\"string\",\"severity\":\"low|medium|high|critical\",\"message\":\"string\",\"evidenceRefs\":[\"string\"]}],\"coverage\":[\"calc.js\",\"changeset\"],\"reviewedPackageDigest\":\"b393d660d58de85445315cf55f8e7bed63a308b749af5fc406b5b0f91439cb04\"}. findings severity must be exactly one of low|medium|high|critical; findings must be [] when there are no problems. coverage must contain the target id and every changed path; if there are no problems use verdict pass, both dimensions pass (quality may be not_applicable only for document review), and findings MUST be exactly []. If you include any finding, every finding object MUST contain non-empty string id, severity, message, evidenceRefs array; findings without id are invalid.",
+      "cwd": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-7Ic9w9",
+      "tools": [
+        "read",
+        "grep",
+        "find",
+        "ls"
+      ],
+      "access": "read",
+      "agentDigest": "50980c0ffd94877579cf56b1eed4c0ac972ebd29c5452b08254fee12f29ac48f"
+    }
+  ],
+  "createdAt": 1798731893335
+}
