@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-28T08:28:05.420Z",
+  "generatedAt": "2026-12-31T13:01:18.592Z",
   "environment": {
-    "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-    "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-    "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+    "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+    "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+    "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
     "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
-    "piBin": "/Users/jackice/.bun/bin/pi"
+    "piBin": "pi"
   },
   "checks": {
     "workflowToolCalled": true,
@@ -24,12 +24,13 @@
   "notifications": [
     "next request will use feature (single-use)",
     "{\"disposition\":\"handled\"}",
-    "{\"disposition\":\"started\"}"
+    "{\"disposition\":\"started\"}",
+    "Completed · response"
   ],
-  "stdoutTail": "l\":\"off\"},{\"role\":\"toolResult\",\"toolCallId\":\"tool:1798446482618:3qwo63kc3dw\",\"toolName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"96ebcbd2-045f-4d04-bc30-5b185324dd7a\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0,\\\"taskIndex\\\":0}}\"}],\"details\":{\"runId\":\"96ebcbd2-045f-4d04-bc30-5b185324dd7a\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":838,\"timestamp\":1798446484854},{\"role\":\"system\",\"content\":\"\",\"timestamp\":1798446484854,\"toolsRemoved\":[{\"name\":\"workflow\"},{\"name\":\"research_read\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R3_DONE\"}],\"api\":\"faux\",\"provider\":\"r3-faux\",\"model\":\"r3-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":1787,\"cacheWrite\":384,\"totalTokens\":2173,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798446482618,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
+  "stdoutTail": "\":\"off\"},{\"role\":\"toolResult\",\"toolCallId\":\"tool:1798722075451:v1rnctzgwtr\",\"toolName\":\"workflow\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"runId\\\":\\\"d87c5802-ba43-4f04-b61f-02164d4ee7b9\\\",\\\"status\\\":\\\"completed\\\",\\\"action\\\":\\\"completed\\\",\\\"cursor\\\":{\\\"stageId\\\":\\\"done\\\",\\\"step\\\":\\\"complete\\\",\\\"round\\\":0,\\\"taskIndex\\\":0}}\"}],\"details\":{\"runId\":\"d87c5802-ba43-4f04-b61f-02164d4ee7b9\",\"status\":\"completed\",\"action\":\"completed\"},\"isError\":false,\"durationMs\":1080,\"timestamp\":1798722078063},{\"role\":\"system\",\"content\":\"\",\"timestamp\":1798722078064,\"toolsRemoved\":[{\"name\":\"workflow\"},{\"name\":\"research_read\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"R3_DONE\"}],\"api\":\"faux\",\"provider\":\"r3-faux\",\"model\":\"r3-1\",\"usage\":{\"input\":0,\"output\":2,\"cacheRead\":1808,\"cacheWrite\":498,\"totalTokens\":2308,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798722075451,\"thinkingLevel\":\"off\"}],\"willRetry\":false}\n{\"type\":\"agent_settled\",\"aborted\":false}\n",
   "stderr": "",
   "finalRun": {
-    "id": "96ebcbd2-045f-4d04-bc30-5b185324dd7a",
+    "id": "d87c5802-ba43-4f04-b61f-02164d4ee7b9",
     "status": "completed",
     "cursor": {
       "stageId": "done",
@@ -61,37 +62,37 @@
     "executions": [],
     "leases": [
       {
-        "leaseId": "dc971ee2-22c4-46b2-9446-53bb9abfeabf",
-        "ownerRef": "96ebcbd2-045f-4d04-bc30-5b185324dd7a",
-        "requestId": "96ebcbd2-045f-4d04-bc30-5b185324dd7a_implement_red_unit_1",
+        "leaseId": "57269534-6be1-4503-a400-a3cef2209b52",
+        "ownerRef": "d87c5802-ba43-4f04-b61f-02164d4ee7b9",
+        "requestId": "d87c5802-ba43-4f04-b61f-02164d4ee7b9_implement_red_unit_1",
         "generation": 1,
         "state": "released",
-        "tokenHash": "74f0e0511a7bdd7f3d52f112eb63c2ae3e0f98dc338aee6678b44c0a07477bf3",
+        "tokenHash": "ee4ead4e1cbe7864846c9f1f4ab82df422a0efde1ec85520151ac68ee83a3e29",
         "executions": [],
-        "createdAt": 1798446483939,
-        "updatedAt": 1798446483995
+        "createdAt": 1798722076900,
+        "updatedAt": 1798722076959
       },
       {
-        "leaseId": "aac5bd31-0376-4c04-8cc4-b91d951f6b8c",
-        "ownerRef": "96ebcbd2-045f-4d04-bc30-5b185324dd7a",
-        "requestId": "96ebcbd2-045f-4d04-bc30-5b185324dd7a_implement_green_unit_2",
+        "leaseId": "f1f75b72-d9b6-42e0-b1f7-81c3251e20e3",
+        "ownerRef": "d87c5802-ba43-4f04-b61f-02164d4ee7b9",
+        "requestId": "d87c5802-ba43-4f04-b61f-02164d4ee7b9_implement_green_unit_2",
         "generation": 1,
         "state": "released",
-        "tokenHash": "b3213345e0b7b91dcc9c475e51be9095ea10aff349e3079473e1a54cda112567",
+        "tokenHash": "8cade0aaa1c05275948d6071096723b9d2b7ae15dcdefbb18732c85076bf4470",
         "executions": [],
-        "createdAt": 1798446484015,
-        "updatedAt": 1798446484070
+        "createdAt": 1798722077021,
+        "updatedAt": 1798722077083
       },
       {
-        "leaseId": "23d81f2d-a1ee-4473-9722-652e7be7c0b5",
-        "ownerRef": "96ebcbd2-045f-4d04-bc30-5b185324dd7a",
-        "requestId": "96ebcbd2-045f-4d04-bc30-5b185324dd7a_verify_integration_integration_3",
+        "leaseId": "d2689695-be71-4ceb-88a8-65849113a35d",
+        "ownerRef": "d87c5802-ba43-4f04-b61f-02164d4ee7b9",
+        "requestId": "d87c5802-ba43-4f04-b61f-02164d4ee7b9_verify_integration_integration_3",
         "generation": 1,
         "state": "released",
-        "tokenHash": "d816a06a31ae5ea624042b293a2b9169a094f558492e3cc3e581e3bedaaa5252",
+        "tokenHash": "12d67f43afc6b5992845af2a820072dd8da5bffd8c221d948805bd3d89a2970a",
         "executions": [],
-        "createdAt": 1798446484399,
-        "updatedAt": 1798446484469
+        "createdAt": 1798722077495,
+        "updatedAt": 1798722077573
       }
     ]
   },

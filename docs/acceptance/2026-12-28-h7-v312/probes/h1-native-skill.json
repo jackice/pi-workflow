@@ -1,6 +1,6 @@
 {
   "probe": "H1-native-skill",
-  "generatedAt": "2026-12-28T08:27:55.504Z",
+  "generatedAt": "2026-12-31T13:01:07.278Z",
   "environment": {
     "piRoot": "/Users/jackice/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/index.js",
     "bundlePath": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/bundle/index.js"
@@ -16,7 +16,7 @@
   },
   "writingYaml": {
     "file": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/workflows/writing.yaml",
-    "sha256": "1baf6ada1841602955fe45392443fcf9b8c580c87383ce06bb7f74056461c4c7",
+    "sha256": "64e632177d9c3b15760f523ceb963a5175aa188271709838cb5f50493ac16532",
     "unchanged": true
   },
   "hostGuard": {
@@ -40,8 +40,8 @@
     "projectFiles": [],
     "projectStatusAfter": "",
     "denialReasons": {
-      "write:path,content": "v3 workflow guard: tool write is not allowed in current workflow state",
-      "bash:command": "v3 workflow guard: tool bash is not allowed in current workflow state",
+      "write:path,content": "v3 workflow guard: plan mode blocks tool write in current workflow state",
+      "bash:command": "v3 workflow guard: plan mode blocks tool bash in current workflow state",
       "surf_oracle_ask:prompt,bundlePath": "v3 workflow guard: surf_oracle_ask does not allow field bundlePath in research mode",
       "research_read:url": "v3 workflow guard: research_read requires a public http(s) URL"
     }

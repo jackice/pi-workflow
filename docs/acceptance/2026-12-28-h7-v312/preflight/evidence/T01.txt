@@ -1,17 +1,17 @@
 ===== schema =====
 $ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/contracts/schema.test.ts
 exit=0
-✔ [T01] seven canonical v3 YAML files parse and validate with full applicable variants (4.341416ms)
-✔ [T01] strict schema rejects version 999, unknown keys, missing variants, and malicious stage fields (0.628625ms)
-✔ [T02] registry layers: project overrides by ID, bad high layer isolates known ID, trust ignored (10.369584ms)
-✔ [T01] loader rejects oversize, invalid encoding, and symlink sources (0.988833ms)
-✔ [T01/T02] unknown-identity bad YAML in highest layer blocks lower selectable definitions (1.362375ms)
-✔ [T01] budget whitelist, write-document targets, filtered references, and final-review target rules (0.913292ms)
-✔ [T01] built-in published requirements cannot be dropped by full-ID override (0.61625ms)
-✔ [T01] block scalar preserves blank lines, # lines, tabs and anchor-like text (0.17175ms)
-✔ [T01] block scalar chomping exact: | clip, |- strip, > fold (0.086625ms)
-✔ [T01] direct execution is rejected; only managed definitions are accepted (0.102125ms)
-✔ [H3] registry snapshot is runtime-immutable and exposes no mutable Map/Set (1.459958ms)
+✔ [T01] seven canonical v3 YAML files parse and validate with full applicable variants (5.354417ms)
+✔ [T01] strict schema rejects version 999, unknown keys, missing variants, and malicious stage fields (0.560375ms)
+✔ [T02] registry layers: project overrides by ID, bad high layer isolates known ID, trust ignored (9.328667ms)
+✔ [T01] loader rejects oversize, invalid encoding, and symlink sources (0.838084ms)
+✔ [T01/T02] unknown-identity bad YAML in highest layer blocks lower selectable definitions (1.068583ms)
+✔ [T01] budget whitelist, write-document targets, filtered references, and final-review target rules (1.018417ms)
+✔ [T01] built-in published requirements cannot be dropped by full-ID override (0.485292ms)
+✔ [T01] block scalar preserves blank lines, # lines, tabs and anchor-like text (0.144208ms)
+✔ [T01] block scalar chomping exact: | clip, |- strip, > fold (0.087083ms)
+✔ [T01] direct execution is rejected; only managed definitions are accepted (0.111125ms)
+✔ [H3] registry snapshot is runtime-immutable and exposes no mutable Map/Set (2.050625ms)
 ℹ tests 11
 ℹ suites 0
 ℹ pass 11
@@ -19,4 +19,4 @@ exit=0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 83.791791
+ℹ duration_ms 78.968292

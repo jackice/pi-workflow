@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-28T08:56:46.179Z",
+  "generatedAt": "2026-12-31T13:22:09.573Z",
   "phase": "frozen_candidate",
   "readiness": "CANDIDATE_READY",
   "readinessReason": "preflight/candidate validator ok=true; fresh 3.1.2 T14/T17/T18/T19/T20 candidate evidence hash chain validated (86 evidence).",
   "source": {
     "workflow": {
       "repo": "/Users/jackice/dev/src/github.com/jackice/pi-workflow",
-      "commit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
+      "commit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
       "dirty": false
     },
     "subagents": {
       "repo": "/Users/jackice/dev/src/github.com/jackice/pi-subagents",
-      "commit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
+      "commit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
       "dirty": false
     },
     "gate": {
@@ -26,21 +26,21 @@
   "pack": {
     "workflowBundle": {
       "path": "bundle/index.js",
-      "sha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-      "bytes": 256356
+      "sha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+      "bytes": 854450
     },
     "workflowPackageJson": {
       "path": "package.json",
-      "sha256": "d739383ff0ea89b18cb28d41b2707edf7e51b4a7f95df6e35ebc1322b86ad71f"
+      "sha256": "166b9327efcf29af99ed67b75823926dba499f84d123284cb9b6d23f79ee5b6b"
     },
     "subagentsBundle": {
       "path": "../pi-subagents/bundle/index.js",
-      "sha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
-      "bytes": 336085
+      "sha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
+      "bytes": 396731
     },
     "subagentsPackageJson": {
       "path": "../pi-subagents/package.json",
-      "sha256": "ea6e798ce2518334ffcf0e4694d6c9cddb8c8df4ab673b68a07dd6861c4df356"
+      "sha256": "af04e592eb99f1ef0cc282e787224d71e16485d453586d1fef8f9cda635c9358"
     }
   },
   "environment": {
@@ -48,40 +48,40 @@
       {
         "id": "bug-fix",
         "file": "workflows/bug-fix.yaml",
-        "sha256": "585b676a0ac0b7dcef185f48b2593f13e563cccdf866624044f604808f7f1563"
+        "sha256": "d2ace0c7aca7c8724f243b62823e5b2094fcebedde8d1ed7c76793a544ce1753"
       },
       {
         "id": "feature",
         "file": "workflows/feature.yaml",
-        "sha256": "69e7843c659f699d6cef8437f8f3fdc9a85a77405603818030508368c15d2ab6"
+        "sha256": "d469f76ae5c1fa58b6df76ee97a61f32d0de3679af58456275d48a8a7d478e7e"
       },
       {
         "id": "investigation",
         "file": "workflows/investigation.yaml",
-        "sha256": "70eea787620805123a5b006ffa91b666c3f7747af630823a83daad73b536a935"
+        "sha256": "eebb58f9228f8a01152ea987f5e3afa148551b2d7109a3dbbd860ccf9e0d1595"
       },
       {
         "id": "performance",
         "file": "workflows/performance.yaml",
-        "sha256": "4b7f1bd1e52ed8934f41cd6a5ec4d3c966ecdb4a10d8dd37dc3184aa8b3f5aa0"
+        "sha256": "6d49cc81b567fc0fb4e6ecd1474c09cc00136f4c1ca21e7d0263dce2155bed44"
       },
       {
         "id": "refactoring",
         "file": "workflows/refactoring.yaml",
-        "sha256": "e89dff0190e43e3918e83b02ba2fe2e0633f78af529e708a113d8722282c2875"
+        "sha256": "d796c353053bb5e0d823c692a49d0ca4d8d38759f279fe25c2b9f2de80d46207"
       },
       {
         "id": "review",
         "file": "workflows/review.yaml",
-        "sha256": "d1d180f02446e3bc23ae93f2b094313230de4c130f44c056b1d04d1e25984a47"
+        "sha256": "1e22a6fc37068ea1feef9ffa1910cfb878195acbd67db0d0d6b67ebb093a8299"
       },
       {
         "id": "writing",
         "file": "workflows/writing.yaml",
-        "sha256": "1baf6ada1841602955fe45392443fcf9b8c580c87383ce06bb7f74056461c4c7"
+        "sha256": "64e632177d9c3b15760f523ceb963a5175aa188271709838cb5f50493ac16532"
       }
     ],
-    "configDigest": "f0215b19bfe2e8db5d618d43e4a7c7b606e287c7354682ed0317b3ba12f27d90"
+    "configDigest": "fb09f4b8a502ade7e644b4eddd4786225a4cee72975c73fb8a7dc23c8841ccaa"
   },
   "evidenceStatus": {
     "h0": "reclosure report prepared; independent H0 reclosure review pending",
@@ -96,7 +96,7 @@
   "evidence": {
     "h6Matrix": {
       "path": "docs/acceptance/2026-12-28-h7-v312/probes/h6-packed-matrix.json",
-      "sha256": "bf76480eb021fac5cd4b36af471b9222b9fa03cfa5803a20f6a27bd20c62278b"
+      "sha256": "96bee9648b309a6e034c465289260596582ad9e6cec687b5232ee86fe2d5c9e8"
     },
     "h6Report": {
       "path": "docs/acceptance/2026-12-25-h6-v311/H6-report.md",
@@ -104,19 +104,19 @@
     },
     "q19Probe": {
       "path": "docs/acceptance/2026-12-28-h7-v312/probes/q19-skill-catalog-cycles.json",
-      "sha256": "30e006eb74655a9abb0cfa359464ee27d0844bfa95d180e18a93daf2cc255312"
+      "sha256": "53790cfa85e7d3a7c4e590c1d348762cf808149df8cd1dd0109a26deb9500fc8"
     },
     "packedFeatureSimple": {
       "path": "docs/acceptance/2026-12-28-h7-v312/probes/packed-simple/result.json",
-      "sha256": "6abf668d609b0f13723cf23a51174354cb98ecb8b10a5068613d36dae541d2c7"
+      "sha256": "9e96b0ff8e151affe53830c91c4fff57b6bf751adb79ba32ce463fa0562b75ab"
     },
     "fullVariantsPacked": {
       "path": "docs/acceptance/2026-12-28-h7-v312/probes/full-variants/result.json",
-      "sha256": "941a0adb129c6fe13c1f8568c3d499bd7f8ad20a6902a922f4233f2f57a33ad9"
+      "sha256": "23cb66e80a65013c18bec3942fa4bbcf097181b5308fa094d62e75412f51b276"
     },
     "h7ValidatorProbe": {
       "path": "docs/acceptance/2026-12-28-h7-v312/probes/t17-validator.json",
-      "sha256": "b43aba9f54a62a4bd6aee508e5b3ac995d8c35027e683b127b69c37cd7bb6411"
+      "sha256": "2bb90a5eff6da057a0b94027b7cd35e10165ede682babfaad7a38d5b32bcda4a"
     },
     "h4H5Report": {
       "path": "docs/acceptance/2026-12-25-h4-h5-v311/H4-H5-report.md",
@@ -128,19 +128,19 @@
     },
     "preflightManifest": {
       "path": "docs/acceptance/2026-12-28-h7-v312/preflight.json",
-      "sha256": "c7c06ba6434127aa9437d45781b403a6e6f3d8d1990c45947a9ba091781637ff"
+      "sha256": "8f5a3e2b91eea091bdd48ad93035675db0df4c23e2cf939d3325456539344faf"
     },
     "preflightValidator": {
       "path": "docs/acceptance/2026-12-28-h7-v312/preflight/preflight-validator.json",
-      "sha256": "77afe793edd29a778d12f1f6e01109f5a24a66b61d0b54654daa2b95d8c5fa60"
+      "sha256": "6823da522689b535492484ccb7158ef104719d8e038f1a0771a491a320c6f613"
     },
     "candidateManifest": {
       "path": "docs/acceptance/2026-12-28-h7-v312/candidate.json",
-      "sha256": "9f4b91ef56591227fba03dc63299bb529729f2643b6f765d445e87bd8e482a5c"
+      "sha256": "8142e1b49761b842faad154a166778d1723b4d358de4f06f373062ae2d399961"
     },
     "t20Review": {
       "path": "docs/acceptance/2026-12-28-h7-v312/review/t20-independent-review.json",
-      "sha256": "d71a6514c950e92c2eb128c30ab83e545fc73144499589c65df5fe6cc1c62634"
+      "sha256": "4354b97f2bccbe4d2a639a95aa6eb0d09d4df8d12ef1577415ce01498efd4648"
     }
   },
   "blockers": []

@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-28T08:29:48.188Z",
+  "generatedAt": "2026-12-31T13:03:30.115Z",
   "environment": {
-    "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-    "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-    "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+    "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+    "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+    "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
     "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
     "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-    "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-    "piBin": "/Users/jackice/.bun/bin/pi"
+    "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+    "piBin": "pi"
   },
   "cases": [
     {
@@ -17,15 +17,15 @@
       "workflow": "feature",
       "risk": "simple",
       "target": "response",
-      "generatedAt": "2026-12-28T08:28:08.475Z",
+      "generatedAt": "2026-12-31T13:01:22.256Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -37,15 +37,15 @@
         "gateLeaseReleased": true
       },
       "finalRun": {
-        "id": "e5cc4b39-f96b-4d80-b1a2-a6baaef098b9",
+        "id": "dac06ea6-7cc7-4c83-859f-39885f5522f8",
         "status": "completed",
         "strategy": "inline",
         "risk": "simple",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-feature-simple-61913-1798446485487/project",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-feature-simple-1807-1798722078681/project",
         "approvals": 0,
         "reviews": 2,
-        "checkCount": 5,
+        "checkCount": 6,
         "artifacts": [
           "requirements"
         ],
@@ -56,9 +56,10 @@
           "test/task2.mjs"
         ]
       },
-      "originStatus": "?? .test-output/task1.tap\n?? .test-output/task2.tap\n?? test/task1.impl\n?? test/task1.mjs\n?? test/task2.impl\n?? test/task2.mjs\n",
-      "gateLeases": 5,
+      "originStatus": "?? .test-output/benchmark.json\n?? .test-output/task1.tap\n?? .test-output/task2.tap\n?? test/task1.impl\n?? test/task1.mjs\n?? test/task2.impl\n?? test/task2.mjs\n",
+      "gateLeases": 6,
       "gateLeaseStates": [
+        "released",
         "released",
         "released",
         "released",
@@ -87,15 +88,15 @@
       "workflow": "feature",
       "risk": "standard",
       "target": "response",
-      "generatedAt": "2026-12-28T08:28:14.219Z",
+      "generatedAt": "2026-12-31T13:01:29.198Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -108,19 +109,19 @@
         "approvalInputsUnchanged": true
       },
       "finalRun": {
-        "id": "0e5e2003-8565-4aa2-9eb1-f23179dcdb9a",
+        "id": "741bd685-ffb4-4e98-a0ce-705f3df1bb07",
         "status": "completed",
         "strategy": "serial-sdd",
         "risk": "standard",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-feature-standard-61913-1798446488512/agent/subagents/runtime-v2/worktrees/e85a3de2-e11f-5204-baaa-954e2586d29c",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-feature-standard-1807-1798722082293/agent/subagents/runtime-v2/worktrees/9188a024-69e0-56bc-bdc5-04991123d4c2",
         "workspaceRef": {
-          "workspaceId": "e85a3de2-e11f-5204-baaa-954e2586d29c",
+          "workspaceId": "9188a024-69e0-56bc-bdc5-04991123d4c2",
           "generation": 1
         },
         "approvals": 0,
         "reviews": 3,
-        "checkCount": 7,
+        "checkCount": 8,
         "artifacts": [
           "requirements",
           "plan"
@@ -135,8 +136,9 @@
         ]
       },
       "originStatus": "",
-      "gateLeases": 7,
+      "gateLeases": 8,
       "gateLeaseStates": [
+        "released",
         "released",
         "released",
         "released",
@@ -159,15 +161,15 @@
       "workflow": "feature",
       "risk": "complex",
       "target": "response",
-      "generatedAt": "2026-12-28T08:28:21.290Z",
+      "generatedAt": "2026-12-31T13:01:39.880Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -180,19 +182,19 @@
         "approvalInputsUnchanged": true
       },
       "finalRun": {
-        "id": "bc6027e3-4267-4f8d-91af-7b15271b97dc",
+        "id": "3142dc96-72e7-4559-964f-ee9edde2c6d0",
         "status": "completed",
         "strategy": "serial-sdd",
         "risk": "complex",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-feature-complex-61913-1798446494264/agent/subagents/runtime-v2/worktrees/aef79616-9f0e-56a1-833d-f8b5f9345da2",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-feature-complex-1807-1798722089237/agent/subagents/runtime-v2/worktrees/06f39e79-4e04-5328-ac1d-9166d5ce58fa",
         "workspaceRef": {
-          "workspaceId": "aef79616-9f0e-56a1-833d-f8b5f9345da2",
+          "workspaceId": "06f39e79-4e04-5328-ac1d-9166d5ce58fa",
           "generation": 1
         },
         "approvals": 2,
-        "reviews": 5,
-        "checkCount": 7,
+        "reviews": 7,
+        "checkCount": 8,
         "artifacts": [
           "requirements",
           "spec",
@@ -208,8 +210,9 @@
         ]
       },
       "originStatus": "",
-      "gateLeases": 7,
+      "gateLeases": 8,
       "gateLeaseStates": [
+        "released",
         "released",
         "released",
         "released",
@@ -232,15 +235,15 @@
       "workflow": "bug-fix",
       "risk": "simple",
       "target": "response",
-      "generatedAt": "2026-12-28T08:28:24.314Z",
+      "generatedAt": "2026-12-31T13:01:43.418Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -252,15 +255,15 @@
         "gateLeaseReleased": true
       },
       "finalRun": {
-        "id": "eda4c77f-d58c-4817-9111-9548388f5a01",
+        "id": "14215516-3d1f-4be1-99e3-f2f728142181",
         "status": "completed",
         "strategy": "inline",
         "risk": "simple",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-bug-fix-simple-61913-1798446501346/project",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-bug-fix-simple-1807-1798722099950/project",
         "approvals": 0,
         "reviews": 2,
-        "checkCount": 5,
+        "checkCount": 6,
         "artifacts": [
           "requirements"
         ],
@@ -271,9 +274,10 @@
           "test/task2.mjs"
         ]
       },
-      "originStatus": "?? .test-output/task1.tap\n?? .test-output/task2.tap\n?? test/task1.impl\n?? test/task1.mjs\n?? test/task2.impl\n?? test/task2.mjs\n",
-      "gateLeases": 5,
+      "originStatus": "?? .test-output/benchmark.json\n?? .test-output/task1.tap\n?? .test-output/task2.tap\n?? test/task1.impl\n?? test/task1.mjs\n?? test/task2.impl\n?? test/task2.mjs\n",
+      "gateLeases": 6,
       "gateLeaseStates": [
+        "released",
         "released",
         "released",
         "released",
@@ -302,15 +306,15 @@
       "workflow": "bug-fix",
       "risk": "standard",
       "target": "response",
-      "generatedAt": "2026-12-28T08:28:29.961Z",
+      "generatedAt": "2026-12-31T13:01:50.365Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -323,19 +327,19 @@
         "approvalInputsUnchanged": true
       },
       "finalRun": {
-        "id": "f7128928-1ef6-42e6-9157-79a20397f7ee",
+        "id": "b27fff8d-4dd0-4a28-a13c-468f72646c2b",
         "status": "completed",
         "strategy": "serial-sdd",
         "risk": "standard",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-bug-fix-standard-61913-1798446504358/agent/subagents/runtime-v2/worktrees/62245f2c-20f0-5d4f-be5f-f9fff3875cb8",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-bug-fix-standard-1807-1798722103455/agent/subagents/runtime-v2/worktrees/91017203-10da-5bc7-8370-b503a67fbdd4",
         "workspaceRef": {
-          "workspaceId": "62245f2c-20f0-5d4f-be5f-f9fff3875cb8",
+          "workspaceId": "91017203-10da-5bc7-8370-b503a67fbdd4",
           "generation": 1
         },
         "approvals": 0,
         "reviews": 3,
-        "checkCount": 7,
+        "checkCount": 8,
         "artifacts": [
           "requirements",
           "plan"
@@ -350,8 +354,9 @@
         ]
       },
       "originStatus": "",
-      "gateLeases": 7,
+      "gateLeases": 8,
       "gateLeaseStates": [
+        "released",
         "released",
         "released",
         "released",
@@ -374,15 +379,15 @@
       "workflow": "bug-fix",
       "risk": "complex",
       "target": "response",
-      "generatedAt": "2026-12-28T08:28:37.208Z",
+      "generatedAt": "2026-12-31T13:02:01.055Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -395,19 +400,19 @@
         "approvalInputsUnchanged": true
       },
       "finalRun": {
-        "id": "187d5052-fdcc-472a-b24d-7ad3a7059933",
+        "id": "285df862-3bea-4965-8d0d-2b8ebc0362bc",
         "status": "completed",
         "strategy": "serial-sdd",
         "risk": "complex",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-bug-fix-complex-61913-1798446510006/agent/subagents/runtime-v2/worktrees/916e4602-8259-59b0-8462-75075b8d0b02",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-bug-fix-complex-1807-1798722110405/agent/subagents/runtime-v2/worktrees/19db0494-ae85-5ec7-ac86-ccf9c621dcce",
         "workspaceRef": {
-          "workspaceId": "916e4602-8259-59b0-8462-75075b8d0b02",
+          "workspaceId": "19db0494-ae85-5ec7-ac86-ccf9c621dcce",
           "generation": 1
         },
         "approvals": 2,
-        "reviews": 5,
-        "checkCount": 7,
+        "reviews": 7,
+        "checkCount": 8,
         "artifacts": [
           "requirements",
           "spec",
@@ -423,8 +428,9 @@
         ]
       },
       "originStatus": "",
-      "gateLeases": 7,
+      "gateLeases": 8,
       "gateLeaseStates": [
+        "released",
         "released",
         "released",
         "released",
@@ -447,15 +453,15 @@
       "workflow": "refactoring",
       "risk": "simple",
       "target": "response",
-      "generatedAt": "2026-12-28T08:28:40.218Z",
+      "generatedAt": "2026-12-31T13:02:04.589Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -467,15 +473,15 @@
         "gateLeaseReleased": true
       },
       "finalRun": {
-        "id": "58ed6249-cd1b-42fc-bb08-e8574d2285c6",
+        "id": "e0b01b01-ffe5-4baf-9897-3f0c97c19694",
         "status": "completed",
         "strategy": "inline",
         "risk": "simple",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-refactoring-simple-61913-1798446517250/project",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-refactoring-simple-1807-1798722121113/project",
         "approvals": 0,
         "reviews": 2,
-        "checkCount": 5,
+        "checkCount": 6,
         "artifacts": [
           "requirements"
         ],
@@ -486,9 +492,10 @@
           "test/task2.mjs"
         ]
       },
-      "originStatus": "?? .test-output/task1.tap\n?? .test-output/task2.tap\n?? test/task1.impl\n?? test/task1.mjs\n?? test/task2.impl\n?? test/task2.mjs\n",
-      "gateLeases": 5,
+      "originStatus": "?? .test-output/benchmark.json\n?? .test-output/task1.tap\n?? .test-output/task2.tap\n?? test/task1.impl\n?? test/task1.mjs\n?? test/task2.impl\n?? test/task2.mjs\n",
+      "gateLeases": 6,
       "gateLeaseStates": [
+        "released",
         "released",
         "released",
         "released",
@@ -517,15 +524,15 @@
       "workflow": "refactoring",
       "risk": "standard",
       "target": "response",
-      "generatedAt": "2026-12-28T08:28:45.760Z",
+      "generatedAt": "2026-12-31T13:02:11.451Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -538,19 +545,19 @@
         "approvalInputsUnchanged": true
       },
       "finalRun": {
-        "id": "e90cd3e7-49e7-4c4c-bcfb-462f0591604b",
+        "id": "c3b69cbf-7d82-4dce-9b6a-d162155df5df",
         "status": "completed",
         "strategy": "serial-sdd",
         "risk": "standard",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-refactoring-standard-61913-1798446520249/agent/subagents/runtime-v2/worktrees/df552002-08b0-58c4-849d-8b17b5f3a8a0",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-refactoring-standard-1807-1798722124640/agent/subagents/runtime-v2/worktrees/9c9c6dcd-2743-58fa-8ab1-21a8d7346b2d",
         "workspaceRef": {
-          "workspaceId": "df552002-08b0-58c4-849d-8b17b5f3a8a0",
+          "workspaceId": "9c9c6dcd-2743-58fa-8ab1-21a8d7346b2d",
           "generation": 1
         },
         "approvals": 0,
         "reviews": 3,
-        "checkCount": 7,
+        "checkCount": 8,
         "artifacts": [
           "requirements",
           "plan"
@@ -565,8 +572,9 @@
         ]
       },
       "originStatus": "",
-      "gateLeases": 7,
+      "gateLeases": 8,
       "gateLeaseStates": [
+        "released",
         "released",
         "released",
         "released",
@@ -589,15 +597,15 @@
       "workflow": "refactoring",
       "risk": "complex",
       "target": "response",
-      "generatedAt": "2026-12-28T08:28:52.933Z",
+      "generatedAt": "2026-12-31T13:02:22.138Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -610,19 +618,19 @@
         "approvalInputsUnchanged": true
       },
       "finalRun": {
-        "id": "52ce7702-ccdf-4124-acc4-25292b8340b4",
+        "id": "4aea3c9e-06e4-4702-b670-ba25ecea0bd3",
         "status": "completed",
         "strategy": "serial-sdd",
         "risk": "complex",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-refactoring-complex-61913-1798446525810/agent/subagents/runtime-v2/worktrees/b4451ee7-c9dc-5474-b008-53d5f0f64554",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-refactoring-complex-1807-1798722131491/agent/subagents/runtime-v2/worktrees/b7bd2f03-86ac-5323-be71-f14be36ca7de",
         "workspaceRef": {
-          "workspaceId": "b4451ee7-c9dc-5474-b008-53d5f0f64554",
+          "workspaceId": "b7bd2f03-86ac-5323-be71-f14be36ca7de",
           "generation": 1
         },
         "approvals": 2,
-        "reviews": 5,
-        "checkCount": 7,
+        "reviews": 7,
+        "checkCount": 8,
         "artifacts": [
           "requirements",
           "spec",
@@ -638,8 +646,9 @@
         ]
       },
       "originStatus": "",
-      "gateLeases": 7,
+      "gateLeases": 8,
       "gateLeaseStates": [
+        "released",
         "released",
         "released",
         "released",
@@ -662,15 +671,15 @@
       "workflow": "performance",
       "risk": "simple",
       "target": "response",
-      "generatedAt": "2026-12-28T08:28:55.952Z",
+      "generatedAt": "2026-12-31T13:02:25.694Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -682,15 +691,15 @@
         "gateLeaseReleased": true
       },
       "finalRun": {
-        "id": "de337292-da7e-4bb1-9348-6ad95480651c",
+        "id": "e19ec644-5b7f-4102-b656-942703ed2622",
         "status": "completed",
         "strategy": "inline",
         "risk": "simple",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-performance-simple-61913-1798446532974/project",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-performance-simple-1807-1798722142209/project",
         "approvals": 0,
         "reviews": 2,
-        "checkCount": 5,
+        "checkCount": 6,
         "artifacts": [
           "requirements"
         ],
@@ -701,9 +710,10 @@
           "test/task2.mjs"
         ]
       },
-      "originStatus": "?? .test-output/task1.tap\n?? .test-output/task2.tap\n?? test/task1.impl\n?? test/task1.mjs\n?? test/task2.impl\n?? test/task2.mjs\n",
-      "gateLeases": 5,
+      "originStatus": "?? .test-output/benchmark.json\n?? .test-output/task1.tap\n?? .test-output/task2.tap\n?? test/task1.impl\n?? test/task1.mjs\n?? test/task2.impl\n?? test/task2.mjs\n",
+      "gateLeases": 6,
       "gateLeaseStates": [
+        "released",
         "released",
         "released",
         "released",
@@ -732,15 +742,15 @@
       "workflow": "performance",
       "risk": "standard",
       "target": "response",
-      "generatedAt": "2026-12-28T08:29:01.697Z",
+      "generatedAt": "2026-12-31T13:02:32.680Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -753,19 +763,19 @@
         "approvalInputsUnchanged": true
       },
       "finalRun": {
-        "id": "ed5425a6-3701-40ba-8dee-767bb9a2ddb0",
+        "id": "945d80bb-35c9-4bec-ab9f-75ba800f679f",
         "status": "completed",
         "strategy": "serial-sdd",
         "risk": "standard",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-performance-standard-61913-1798446535988/agent/subagents/runtime-v2/worktrees/b26bd800-da88-5371-bb8b-2174b6a7d5b0",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-performance-standard-1807-1798722145755/agent/subagents/runtime-v2/worktrees/b3a72e87-14eb-5bb0-be8e-e4526ce218c3",
         "workspaceRef": {
-          "workspaceId": "b26bd800-da88-5371-bb8b-2174b6a7d5b0",
+          "workspaceId": "b3a72e87-14eb-5bb0-be8e-e4526ce218c3",
           "generation": 1
         },
         "approvals": 0,
         "reviews": 3,
-        "checkCount": 7,
+        "checkCount": 8,
         "artifacts": [
           "requirements",
           "plan"
@@ -780,8 +790,9 @@
         ]
       },
       "originStatus": "",
-      "gateLeases": 7,
+      "gateLeases": 8,
       "gateLeaseStates": [
+        "released",
         "released",
         "released",
         "released",
@@ -804,15 +815,15 @@
       "workflow": "performance",
       "risk": "complex",
       "target": "response",
-      "generatedAt": "2026-12-28T08:29:08.869Z",
+      "generatedAt": "2026-12-31T13:02:43.360Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -825,19 +836,19 @@
         "approvalInputsUnchanged": true
       },
       "finalRun": {
-        "id": "8dfae4fe-e4dc-473c-8a99-2ce286b684ec",
+        "id": "1c305031-f3d9-4b52-9666-01c1f961a19d",
         "status": "completed",
         "strategy": "serial-sdd",
         "risk": "complex",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-performance-complex-61913-1798446541739/agent/subagents/runtime-v2/worktrees/3d775eb5-190f-5b40-a40d-599392971324",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-performance-complex-1807-1798722152737/agent/subagents/runtime-v2/worktrees/b2f3e3f0-3ee9-5d50-8352-e1bb07340003",
         "workspaceRef": {
-          "workspaceId": "3d775eb5-190f-5b40-a40d-599392971324",
+          "workspaceId": "b2f3e3f0-3ee9-5d50-8352-e1bb07340003",
           "generation": 1
         },
         "approvals": 2,
-        "reviews": 5,
-        "checkCount": 7,
+        "reviews": 7,
+        "checkCount": 8,
         "artifacts": [
           "requirements",
           "spec",
@@ -853,8 +864,9 @@
         ]
       },
       "originStatus": "",
-      "gateLeases": 7,
+      "gateLeases": 8,
       "gateLeaseStates": [
+        "released",
         "released",
         "released",
         "released",
@@ -877,15 +889,15 @@
       "workflow": "review",
       "risk": "simple",
       "target": "response",
-      "generatedAt": "2026-12-28T08:29:11.199Z",
+      "generatedAt": "2026-12-31T13:02:45.792Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -896,12 +908,12 @@
         "approvalInputsUnchanged": true
       },
       "finalRun": {
-        "id": "e3bf48c6-df4b-41bf-ba34-ea98d7175e89",
+        "id": "3609219f-31cf-4f5e-88c3-eb7b28aec3b8",
         "status": "completed",
         "strategy": "readonly",
         "risk": "simple",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-review-simple-61913-1798446548920/project",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-review-simple-1807-1798722163404/project",
         "approvals": 0,
         "reviews": 1,
         "checkCount": 0,
@@ -928,15 +940,15 @@
       "workflow": "review",
       "risk": "standard",
       "target": "response",
-      "generatedAt": "2026-12-28T08:29:13.521Z",
+      "generatedAt": "2026-12-31T13:02:48.208Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -947,12 +959,12 @@
         "approvalInputsUnchanged": true
       },
       "finalRun": {
-        "id": "9f5c8a1d-6192-4d0e-8643-9e50480fc929",
+        "id": "47248493-afc4-4117-8b99-b94633f3a6e9",
         "status": "completed",
         "strategy": "readonly",
         "risk": "standard",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-review-standard-61913-1798446551244/project",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-review-standard-1807-1798722165840/project",
         "approvals": 0,
         "reviews": 1,
         "checkCount": 0,
@@ -981,15 +993,15 @@
       "workflow": "review",
       "risk": "complex",
       "target": "response",
-      "generatedAt": "2026-12-28T08:29:16.114Z",
+      "generatedAt": "2026-12-31T13:02:51.018Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -1000,12 +1012,12 @@
         "approvalInputsUnchanged": true
       },
       "finalRun": {
-        "id": "93fa4b62-2be5-4016-bb31-6ab1dc09dae8",
+        "id": "1ed02c30-158c-4bb4-9f68-4891953d802e",
         "status": "completed",
         "strategy": "readonly",
         "risk": "complex",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-review-complex-61913-1798446553550/project",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-review-complex-1807-1798722168237/project",
         "approvals": 0,
         "reviews": 2,
         "checkCount": 0,
@@ -1033,15 +1045,15 @@
       "workflow": "investigation",
       "risk": "simple",
       "target": "response",
-      "generatedAt": "2026-12-28T08:29:18.010Z",
+      "generatedAt": "2026-12-31T13:02:53.056Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -1052,12 +1064,12 @@
         "approvalInputsUnchanged": true
       },
       "finalRun": {
-        "id": "5cfc7f42-dcb2-43d6-8023-be533be56c34",
+        "id": "1eb1785f-8c45-4093-86f0-b761c0c6d8c5",
         "status": "completed",
         "strategy": "readonly",
         "risk": "simple",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-investigation-simple-61913-1798446556145/project",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-investigation-simple-1807-1798722171080/project",
         "approvals": 0,
         "reviews": 0,
         "checkCount": 0,
@@ -1083,15 +1095,15 @@
       "workflow": "investigation",
       "risk": "standard",
       "target": "response",
-      "generatedAt": "2026-12-28T08:29:20.220Z",
+      "generatedAt": "2026-12-31T13:02:55.365Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -1102,12 +1114,12 @@
         "approvalInputsUnchanged": true
       },
       "finalRun": {
-        "id": "87a0ba5b-72cf-4e30-bb12-ec18e172e9aa",
+        "id": "ca3df400-f1c2-4964-8a09-851fc163eda1",
         "status": "completed",
         "strategy": "readonly",
         "risk": "standard",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-investigation-standard-61913-1798446558048/project",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-investigation-standard-1807-1798722173093/project",
         "approvals": 0,
         "reviews": 0,
         "checkCount": 0,
@@ -1131,15 +1143,15 @@
       "workflow": "investigation",
       "risk": "complex",
       "target": "response",
-      "generatedAt": "2026-12-28T08:29:22.969Z",
+      "generatedAt": "2026-12-31T13:02:58.255Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -1150,12 +1162,12 @@
         "approvalInputsUnchanged": true
       },
       "finalRun": {
-        "id": "67560ded-eedf-475e-8d02-752fb6afa7de",
+        "id": "6a340ebe-6860-40e1-89ea-d517936962d0",
         "status": "completed",
         "strategy": "readonly",
         "risk": "complex",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-investigation-complex-61913-1798446560262/project",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-investigation-complex-1807-1798722175391/project",
         "approvals": 0,
         "reviews": 0,
         "checkCount": 0,
@@ -1182,15 +1194,15 @@
       "workflow": "writing",
       "risk": "simple",
       "target": "response",
-      "generatedAt": "2026-12-28T08:29:24.995Z",
+      "generatedAt": "2026-12-31T13:03:01.352Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -1201,18 +1213,20 @@
         "approvalInputsUnchanged": true
       },
       "finalRun": {
-        "id": "94f7d559-b1dc-4784-b6b5-2fd27329c63e",
+        "id": "1a0d5521-a3e0-4461-8a4f-70e0a7ae2699",
         "status": "completed",
         "strategy": "readonly",
         "risk": "simple",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-writing-simple-response-61913-1798446563012/project",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-writing-simple-response-1807-1798722178287/project",
         "approvals": 0,
-        "reviews": 0,
+        "reviews": 2,
         "checkCount": 0,
         "artifacts": [
           "report",
           "report",
+          "document",
+          "review",
           "document"
         ],
         "terminalChangedPaths": []
@@ -1224,9 +1238,10 @@
         "calls": [
           "workflow",
           "workflow",
+          "workflow",
           "workflow"
         ],
-        "providerContexts": 4
+        "providerContexts": 5
       },
       "allPassed": true
     },
@@ -1236,15 +1251,15 @@
       "workflow": "writing",
       "risk": "simple",
       "target": "project-file",
-      "generatedAt": "2026-12-28T08:29:28.063Z",
+      "generatedAt": "2026-12-31T13:03:04.710Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -1252,58 +1267,42 @@
         "reviewsRecorded": true,
         "artifactsRecorded": true,
         "originStateOk": true,
-        "gateLeaseUsed": true,
-        "gateLeaseReleased": true,
         "artifactWritten": true
       },
       "finalRun": {
-        "id": "0e1a0b1e-97aa-4905-871d-4d3883d8eb1d",
+        "id": "60d10d39-5903-4b03-8db5-b05ce285c355",
         "status": "completed",
         "strategy": "inline",
         "risk": "simple",
         "target": "project-file",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-writing-simple-project-file-61913-1798446565038/project",
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-writing-simple-project-file-1807-1798722181383/project",
         "approvals": 0,
-        "reviews": 1,
-        "checkCount": 5,
+        "reviews": 2,
+        "checkCount": 0,
         "artifacts": [
           "report",
           "report",
+          "document",
+          "review",
           "document"
         ],
         "terminalChangedPaths": [
-          "README.md",
-          "test/task1.impl",
-          "test/task1.mjs",
-          "test/task2.impl",
-          "test/task2.mjs"
+          "README.md"
         ]
       },
-      "originStatus": " M README.md\n?? .test-output/task1.tap\n?? .test-output/task2.tap\n?? test/task1.impl\n?? test/task1.mjs\n?? test/task2.impl\n?? test/task2.mjs\n",
-      "gateLeases": 5,
-      "gateLeaseStates": [
-        "released",
-        "released",
-        "released",
-        "released",
-        "released"
-      ],
+      "originStatus": " M README.md\n",
+      "gateLeases": 0,
+      "gateLeaseStates": [],
       "driver": {
         "calls": [
           "workflow",
           "workflow",
           "workflow",
-          "write",
-          "write",
-          "write",
-          "write",
           "workflow",
-          "write",
-          "write",
           "write",
           "workflow"
         ],
-        "providerContexts": 8
+        "providerContexts": 7
       },
       "allPassed": true
     },
@@ -1313,15 +1312,15 @@
       "workflow": "writing",
       "risk": "standard",
       "target": "response",
-      "generatedAt": "2026-12-28T08:29:30.592Z",
+      "generatedAt": "2026-12-31T13:03:09.446Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -1332,18 +1331,20 @@
         "approvalInputsUnchanged": true
       },
       "finalRun": {
-        "id": "6ea15f3e-a77d-49cd-a48c-3fda2566cd4d",
+        "id": "0ece39ef-985b-4ff1-970b-6938cfb3adf8",
         "status": "completed",
         "strategy": "readonly",
         "risk": "standard",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-writing-standard-response-61913-1798446568112/project",
-        "approvals": 0,
-        "reviews": 1,
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-writing-standard-response-1807-1798722184775/project",
+        "approvals": 1,
+        "reviews": 2,
         "checkCount": 0,
         "artifacts": [
           "report",
           "report",
+          "document",
+          "review",
           "document"
         ],
         "terminalChangedPaths": []
@@ -1354,9 +1355,11 @@
       "driver": {
         "calls": [
           "workflow",
+          "workflow",
+          "workflow",
           "workflow"
         ],
-        "providerContexts": 3
+        "providerContexts": 6
       },
       "allPassed": true
     },
@@ -1366,15 +1369,15 @@
       "workflow": "writing",
       "risk": "standard",
       "target": "project-file",
-      "generatedAt": "2026-12-28T08:29:37.085Z",
+      "generatedAt": "2026-12-31T13:03:14.390Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -1382,58 +1385,42 @@
         "reviewsRecorded": true,
         "artifactsRecorded": true,
         "originStateOk": true,
-        "gateLeaseUsed": true,
-        "gateLeaseReleased": true,
-        "artifactWritten": true,
-        "approvalInputsUnchanged": true
+        "artifactWritten": true
       },
       "finalRun": {
-        "id": "560167ee-e724-46e0-970d-8a9f6988e557",
+        "id": "bd2340b6-1bd9-4ee4-a9de-78af839475da",
         "status": "completed",
-        "strategy": "serial-sdd",
+        "strategy": "inline",
         "risk": "standard",
         "target": "project-file",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-writing-standard-project-file-61913-1798446570624/agent/subagents/runtime-v2/worktrees/3d940228-c408-5033-b659-8915d1fa5f04",
-        "workspaceRef": {
-          "workspaceId": "3d940228-c408-5033-b659-8915d1fa5f04",
-          "generation": 1
-        },
-        "approvals": 0,
-        "reviews": 3,
-        "checkCount": 7,
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-writing-standard-project-file-1807-1798722189480/project",
+        "approvals": 1,
+        "reviews": 2,
+        "checkCount": 0,
         "artifacts": [
           "report",
           "report",
           "document",
-          "plan"
+          "review",
+          "document"
         ],
         "terminalChangedPaths": [
-          "README.md",
-          "test/integration.impl",
-          "test/integration.mjs",
-          "test/task1.impl",
-          "test/task1.mjs",
-          "test/task2.impl",
-          "test/task2.mjs"
+          "README.md"
         ]
       },
-      "originStatus": "",
-      "gateLeases": 7,
-      "gateLeaseStates": [
-        "released",
-        "released",
-        "released",
-        "released",
-        "released",
-        "released",
-        "released"
-      ],
+      "originStatus": " M README.md\n",
+      "gateLeases": 0,
+      "gateLeaseStates": [],
       "driver": {
         "calls": [
           "workflow",
+          "workflow",
+          "workflow",
+          "workflow",
+          "write",
           "workflow"
         ],
-        "providerContexts": 3
+        "providerContexts": 8
       },
       "allPassed": true
     },
@@ -1443,15 +1430,15 @@
       "workflow": "writing",
       "risk": "complex",
       "target": "response",
-      "generatedAt": "2026-12-28T08:29:39.614Z",
+      "generatedAt": "2026-12-31T13:03:21.500Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -1462,18 +1449,21 @@
         "approvalInputsUnchanged": true
       },
       "finalRun": {
-        "id": "3ed864e8-e394-4b06-a2fc-7ad39728bf4c",
+        "id": "d4667be6-1ba0-48be-93ef-916455022c8f",
         "status": "completed",
         "strategy": "readonly",
         "risk": "complex",
         "target": "response",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-writing-complex-response-61913-1798446577128/project",
-        "approvals": 0,
-        "reviews": 1,
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-writing-complex-response-1807-1798722194423/project",
+        "approvals": 2,
+        "reviews": 3,
         "checkCount": 0,
         "artifacts": [
           "report",
           "report",
+          "document",
+          "review",
+          "spec",
           "document"
         ],
         "terminalChangedPaths": []
@@ -1484,9 +1474,11 @@
       "driver": {
         "calls": [
           "workflow",
+          "workflow",
+          "workflow",
           "workflow"
         ],
-        "providerContexts": 3
+        "providerContexts": 7
       },
       "allPassed": true
     },
@@ -1496,15 +1488,15 @@
       "workflow": "writing",
       "risk": "complex",
       "target": "project-file",
-      "generatedAt": "2026-12-28T08:29:48.142Z",
+      "generatedAt": "2026-12-31T13:03:30.060Z",
       "environment": {
-        "workflowBundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
-        "subagentsCommit": "83b876b593c43ffebea810e89c8bdd49889d68e9",
-        "subagentsBundleSha256": "69c973b2ea6a337c7549f0a9a6008917cbe1cf2e0c96c64bfd21f27dad80339a",
+        "workflowBundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
+        "subagentsCommit": "07b922ff00c20ebc4f33e273c797a2410a49d66c",
+        "subagentsBundleSha256": "0ac4de4448f8dbadc21715f4606fd5f78c32ad803b215c603918c84d1c2dab52",
         "gateExtensionSha256": "3cf07fd6a09b77bd4e752670a408754cb8660568959e84c47d53c90a074be92b",
         "gateCommit": "bb4af819f42e4bc11cdc6d7687595b90a377e900",
-        "piWorkflowCommit": "3ec084bdf05b962caf60b63bcdf1b555fee1ac08",
-        "piBin": "/Users/jackice/.bun/bin/pi"
+        "piWorkflowCommit": "34ed6213c91e7206f9076dd6d537d0cb4a84d005",
+        "piBin": "pi"
       },
       "checks": {
         "runCompleted": true,
@@ -1512,59 +1504,44 @@
         "reviewsRecorded": true,
         "artifactsRecorded": true,
         "originStateOk": true,
-        "gateLeaseUsed": true,
-        "gateLeaseReleased": true,
-        "artifactWritten": true,
-        "approvalInputsUnchanged": true
+        "artifactWritten": true
       },
       "finalRun": {
-        "id": "3d13b4da-0e51-4ba9-8f3b-d2bad8c89048",
+        "id": "410046cc-a401-4a7c-9ce9-3a515675987e",
         "status": "completed",
-        "strategy": "serial-sdd",
+        "strategy": "inline",
         "risk": "complex",
         "target": "project-file",
-        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-writing-complex-project-file-61913-1798446579668/agent/subagents/runtime-v2/worktrees/722642da-e076-5e47-88e7-42686c449d8b",
-        "workspaceRef": {
-          "workspaceId": "722642da-e076-5e47-88e7-42686c449d8b",
-          "generation": 1
-        },
-        "approvals": 2,
-        "reviews": 6,
-        "checkCount": 7,
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/v311-writing-complex-project-file-1807-1798722201535/project",
+        "approvals": 3,
+        "reviews": 4,
+        "checkCount": 0,
         "artifacts": [
           "report",
           "report",
           "document",
+          "review",
           "spec",
-          "plan"
+          "plan",
+          "document"
         ],
         "terminalChangedPaths": [
-          "README.md",
-          "test/integration.impl",
-          "test/integration.mjs",
-          "test/task1.impl",
-          "test/task1.mjs",
-          "test/task2.impl",
-          "test/task2.mjs"
+          "README.md"
         ]
       },
-      "originStatus": "",
-      "gateLeases": 7,
-      "gateLeaseStates": [
-        "released",
-        "released",
-        "released",
-        "released",
-        "released",
-        "released",
-        "released"
-      ],
+      "originStatus": " M README.md\n",
+      "gateLeases": 0,
+      "gateLeaseStates": [],
       "driver": {
         "calls": [
           "workflow",
+          "workflow",
+          "workflow",
+          "workflow",
+          "write",
           "workflow"
         ],
-        "providerContexts": 3
+        "providerContexts": 9
       },
       "allPassed": true
     }

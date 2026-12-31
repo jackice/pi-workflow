@@ -1,8 +1,8 @@
 {
   "probe": "H3-host",
-  "generatedAt": "2026-12-28T08:27:54.939Z",
+  "generatedAt": "2026-12-31T13:01:06.732Z",
   "bundlePath": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/bundle/index.js",
-  "bundleSha256": "a9ed8f216edfaab94441bff732464f5e5138a78180951e9adad1979a222b1a06",
+  "bundleSha256": "5005be5e15dbe2cd0d87ff0241a83c38b5fb5a608dd1b51a1211f4aa46bac719",
   "checks": {
     "native": {
       "promptUndefined": true,
@@ -19,8 +19,9 @@
     },
     "autoToolActive": true,
     "autoNativeFallback": {
-      "pendingWriteBlocked": true,
-      "sameBatchBarrier": true,
+      "pendingNativeAllowed": true,
+      "sameBatchNativeAllowed": true,
+      "sameBatchDeferred": true,
       "selectedNative": true,
       "nativeWriteAllowed": true,
       "nextRequestReRouted": true
@@ -34,7 +35,7 @@
     },
     "pinnedMismatch": {
       "blocked": true,
-      "writeBlocked": true
+      "nativeWriteAllowed": true
     },
     "offNative": {
       "workflowToolInactive": true
