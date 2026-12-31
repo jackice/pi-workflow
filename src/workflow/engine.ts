@@ -1162,7 +1162,7 @@ export class WorkflowEngine {
     const reviewTargetKind = options.changeset === true ? 'changeset' : (targetArtifact === undefined ? 'external' : targetArtifact.type);
     const effectiveTarget = options.taskId === undefined ? target : `${target}@${options.taskId}`;
     const packageDigest = this.reviewPackageDigest(run, stageId, effectiveTarget, after);
-    const reviewKind = reviewTargetKind === 'document' ? 'document' : 'code';
+    const reviewKind = reviewTargetKind === 'document' || run.delivery === 'document' ? 'document' : 'code';
     let outcome: { ok: boolean; reason?: string; failed?: boolean } = { ok: false, reason: 'REVIEW_NOT_COMPLETED' };
     const operationId = randomUUID();
     try {
