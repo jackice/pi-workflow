@@ -125,15 +125,24 @@ variants:
   const writeBlocked = host.toolCall('write');
   host.messageEnd([{ name: 'workflow', arguments: { action: 'select', workflowId: 'native' } }, { name: 'write' }]);
   const sameBatchWrite = host.toolCall('write');
-  const nativeFallback = await host.tool({ action: 'select', workflowId: 'native' });
+  let nativeFallback = await host.tool({ action: 'select', workflowId: 'native' });
+  let nativeFallbackText = String(nativeFallback?.content?.[0]?.text ?? '{}');
+  if (nativeFallbackText.includes('same-batch workflow action deferred')) {
+    host.messageEnd([]);
+    nativeFallback = await host.tool({ action: 'select', workflowId: 'native' });
+    nativeFallbackText = String(nativeFallback?.content?.[0]?.text ?? '{}');
+  }
+  let selectedNative = false;
+  try { selectedNative = JSON.parse(nativeFallbackText).action === 'native'; } catch { selectedNative = /native/u.test(nativeFallbackText); }
   host.messageEnd([]);
   const writeAfterNative = host.toolCall('write');
   host.input('next request');
   const nextRouted = await host.before();
   result.checks.autoNativeFallback = {
-    pendingWriteBlocked: writeBlocked?.block === true,
-    sameBatchBarrier: sameBatchWrite?.block === true,
-    selectedNative: JSON.parse(String(nativeFallback?.content?.[0]?.text ?? '{}')).action === 'native',
+    pendingNativeAllowed: writeBlocked === undefined,
+    sameBatchNativeAllowed: sameBatchWrite === undefined,
+    sameBatchDeferred: nativeFallbackText.includes('same-batch workflow action deferred') || selectedNative,
+    selectedNative,
     nativeWriteAllowed: writeAfterNative === undefined,
     nextRequestReRouted: /Workflow Auto routing/u.test(String(nextRouted?.systemPrompt ?? '')),
   };

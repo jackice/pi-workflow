@@ -57,12 +57,12 @@ function minReviews(testCase) {
 
 function needsApprovals(testCase) {
   if (['feature', 'bug-fix', 'refactoring', 'performance'].includes(testCase.workflow)) return testCase.risk === 'complex';
-  return testCase.workflow === 'writing' && testCase.risk === 'complex' && testCase.target === 'project-file';
+  return testCase.workflow === 'writing' && (testCase.risk === 'standard' || testCase.risk === 'complex');
 }
 
 function hasChecks(testCase) {
   if (testCase.workflow === 'review' || testCase.workflow === 'investigation') return false;
-  return !(testCase.workflow === 'writing' && testCase.target === 'response');
+  return testCase.workflow !== 'writing';
 }
 
 function readStates(agentDir) {
@@ -85,6 +85,7 @@ async function runCase(testCase) {
   const git = (...args) => execFileSync('git', ['-C', project, ...args], { encoding: 'utf8' });
   git('init', '-q'); git('config', 'user.email', 'v311@example.test'); git('config', 'user.name', 'V311');
   writeFileSync(path.join(project, 'README.md'), 'v311 variants fixture\n');
+  writeFileSync(path.join(project, 'test', 'benchmark.mjs'), "import { mkdirSync, writeFileSync } from 'node:fs';\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/benchmark.json', JSON.stringify({ tests: [{ name: 'benchmark', status: 'passed' }], metrics: { ms: 1 } }));\n");
   git('add', '.'); git('commit', '-q', '-m', 'fixture');
   const baseHead = git('rev-parse', 'HEAD').trim();
   const canonicalProject = realpathSync(project);
@@ -97,6 +98,12 @@ async function runCase(testCase) {
       id: 'integration', argv: ['node', 'test/task1.mjs'], cwd: '.', timeoutMs: 10000, expectedExitCodes: [0],
       purpose: 'local-test', phase: 'integration', dispatchInputs: ['test/task1.mjs'],
       report: { format: 'tap', path: '.test-output/task1.tap', expectedCase: 'task1 adds' },
+    },
+    benchmark: {
+      id: 'benchmark', argv: ['node', 'test/benchmark.mjs'], cwd: '.', timeoutMs: 10000, expectedExitCodes: [0],
+      purpose: 'benchmark', phase: 'integration', dispatchInputs: ['test/benchmark.mjs'],
+      benchmark: { metric: 'ms', unit: 'ms', direction: 'lower', threshold: 100 },
+      report: { format: 'json', path: '.test-output/benchmark.json' },
     },
   }, null, 2));
   const readonlyAgents = ['architect', 'planner', 'design-reviewer', 'reviewer', 'writer', 'editorial-reviewer', 'investigator', 'evidence-verifier'];
@@ -132,13 +139,46 @@ async function runCase(testCase) {
     send('use', `/workflow use ${testCase.workflow}`); await sleep(250);
     send('risk', `/workflow risk ${testCase.risk}`); await sleep(250);
     if (testCase.workflow === 'writing' && testCase.target === 'project-file') { send('target', '/workflow target project-file'); await sleep(250); }
-    send('goal', `run ${testCase.name}`);
+    send('goal', testCase.workflow === 'writing' && testCase.target === 'project-file' ? 'write README.md' : `run ${testCase.name}`);
     if (needsApprovals(testCase)) {
-      await waitFor(() => lines.some((line) => line.includes('WAITING_SPEC_APPROVAL')) || findState((state) => state.cursor?.stageId === 'spec-approve' && state.cursor?.step === 'await-approval') !== undefined, 45000);
-      await waitFor(() => findState((state) => state.cursor?.stageId === 'spec-approve' && state.cursor?.step === 'await-approval') !== undefined, 15000);
-      send('approve-spec', '/workflow approve spec-approve');
-      await waitFor(() => findState((state) => state.cursor?.stageId === 'plan-approve' && state.cursor?.step === 'await-approval') !== undefined, 30000);
-      send('approve-plan', '/workflow approve plan-approve');
+      await waitFor(() => lines.some((line) => line.includes('WAITING_SPEC_APPROVAL')) || findState((state) => state.cursor?.step === 'await-approval') !== undefined, 45000);
+      await sleep(600);
+      const approvalStages = ['outline-approval', 'spec-approve', 'plan-approve'];
+      for (const approvalStage of approvalStages) {
+        const stateAtStage = findState((state) => state.cursor?.stageId === approvalStage && state.cursor?.step === 'await-approval');
+        if (stateAtStage === undefined) {
+          const stages = findState((state) => Array.isArray(state.stages))?.stages ?? [];
+          if (!stages.some((stage) => stage.id === approvalStage)) continue;
+          const reached = await waitFor(() => findState((state) => state.cursor?.stageId === approvalStage && state.cursor?.step === 'await-approval') !== undefined, 30000);
+          if (!reached) continue;
+        }
+        for (let attempt = 0; attempt < 4; attempt += 1) {
+          const current = findState((state) => state.cursor?.stageId === approvalStage && state.cursor?.step === 'await-approval');
+          if (current === undefined) break;
+          const challenge = current?.approvalChallenge?.challengeId;
+          send(`approve-${approvalStage}-${attempt}`, `/workflow approve ${approvalStage}${typeof challenge === 'string' && challenge.length > 0 ? ` ${challenge}` : ''}`);
+          await sleep(900);
+          const after = findState((state) => state.cursor?.stageId === approvalStage && state.cursor?.step === 'await-approval');
+          if (after === undefined) break;
+        }
+      }
+      if (testCase.workflow === 'writing') {
+        let lastKey = '';
+        for (let round = 0; round < 20; round += 1) {
+          const state = findState((entry) => entry.status === 'completed' || entry.status === 'blocked') ?? findState(() => true);
+          if (state?.status === 'completed' || state?.status === 'blocked') break;
+          const key = `${state?.status ?? ''}:${state?.cursor?.stageId ?? ''}:${state?.cursor?.step ?? ''}`;
+          if (state?.cursor?.step === 'await-approval') {
+            const challenge = state?.approvalChallenge?.challengeId;
+            send(`approve-follow-${round}`, `/workflow approve ${state.cursor.stageId}${typeof challenge === 'string' && challenge.length > 0 ? ` ${challenge}` : ''}`);
+            lastKey = '';
+          } else if ((state?.cursor?.stageId === 'draft' || state?.cursor?.stageId === 'polish') && state?.cursor?.step === 'enter' && key !== lastKey) {
+            send(`continue-after-approval-${round}`, 'Continue the workflow.');
+            lastKey = key;
+          }
+          await sleep(1200);
+        }
+      }
     }
     await waitFor(() => findState((state) => state.status === 'completed' || state.status === 'blocked') !== undefined, 75000);
     await sleep(400);
@@ -161,7 +201,7 @@ async function runCase(testCase) {
       artifactsRecorded: (finalRun?.artifacts ?? []).length > 0,
       originStateOk: finalRun?.strategy === 'inline' ? (expectInlineChange ? originStatus.length > 0 : originStatus === '') : originStatus === '',
       ...(checkRequired ? { gateLeaseUsed: leases.length >= 1, gateLeaseReleased: leases.length >= 1 && leases.every((lease) => lease.state === 'released') } : {}),
-      ...(testCase.workflow === 'writing' && testCase.target === 'project-file' ? { artifactWritten: readme.includes('written project document') } : {}),
+      ...(testCase.workflow === 'writing' && testCase.target === 'project-file' ? { artifactWritten: readme.includes('written document') } : {}),
       ...(finalRun?.strategy !== 'inline' ? { approvalInputsUnchanged: git('rev-parse', 'HEAD').trim() === baseHead } : {}),
     };
     const result = {

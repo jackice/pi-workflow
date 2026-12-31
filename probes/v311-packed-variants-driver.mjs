@@ -13,7 +13,7 @@ export default async function v311PackedVariantsDriver(pi) {
   const submit = (content) => fauxAssistantMessage([fauxToolCall('workflow', { action: 'submit', ...(content === undefined ? {} : { content }) })], { stopReason: 'toolUse' });
   const submitPhase = (phase) => fauxAssistantMessage([fauxToolCall('workflow', { action: 'submit', phase })], { stopReason: 'toolUse' });
   const writeFiles = (files) => fauxAssistantMessage(files.map((file) => fauxToolCall('write', { path: file.path, content: file.content })), { stopReason: 'toolUse' });
-  const done = () => fauxAssistantMessage('V311_DONE');
+  const done = (text = 'V311_DONE') => fauxAssistantMessage(text);
   const waiting = () => fauxAssistantMessage('WAITING_SPEC_APPROVAL');
   const tap = (id, caseName) => `import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';\nconst ok = (() => { try { return readFileSync(new URL('./${id}.impl', import.meta.url), 'utf8').trim() === 'ok'; } catch { return false; } })();\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/${id}.tap', 'TAP version 13\\n' + (ok ? 'ok 1 - ${caseName}' : 'not ok 1 - ${caseName}\\n# ${caseName} broken') + '\\n1..1\\n');\nprocess.exit(ok ? 0 : 1);\n`;
   const requirements = { goal: `${workflow} ${risk}`, acceptance: ['a'], scopeProposal: ['README.md'] };
@@ -31,23 +31,33 @@ export default async function v311PackedVariantsDriver(pi) {
   const greenFiles = [
     { path: 'test/task1.impl', content: 'ok' },
     { path: 'test/task2.impl', content: 'ok' },
-    ...(workflow === 'writing' ? [{ path: 'README.md', content: 'written project document\n' }] : []),
+    ...(workflow === 'writing' ? [{ path: 'README.md', content: 'written document' }] : []),
   ];
 
   let responses;
   if (workflow === 'writing') {
-    if (risk === 'simple' && target === 'response') responses = [submit(report), submit(report), submit(documentContent), done()];
-    else if (risk === 'simple' && target === 'project-file') responses = [submit(report), submit(report), submit(documentContent), writeFiles(redFiles), submitPhase('red'), writeFiles(greenFiles), submitPhase('green'), done()];
-    else if (risk === 'complex' && target === 'project-file') responses = [submit(report), submit(report), waiting(), done()];
-    else responses = [submit(report), submit(report), done()];
+    const writeLoop = [writeFiles([{ path: 'README.md', content: 'written document' }]), submitPhase('green')];
+    if (risk === 'simple') {
+      responses = target === 'response'
+        ? [submit(report), submit(report), submit(documentContent), submit(documentContent), done('written document')]
+        : [submit(report), submit(report), submit(documentContent), submit(documentContent), ...writeLoop, done('written document')];
+    } else if (risk === 'standard') {
+      responses = target === 'response'
+        ? [submit(report), submit(report), waiting(), submit(documentContent), submit(documentContent), done('written document')]
+        : [submit(report), submit(report), waiting(), submit(documentContent), submit(documentContent), ...writeLoop, done('written document')];
+    } else {
+      responses = target === 'response'
+        ? [submit(report), submit(report), waiting(), submit(documentContent), waiting(), submit(documentContent), done('written document')]
+        : [submit(report), submit(report), waiting(), submit(documentContent), waiting(), submit(documentContent), ...writeLoop, done('written document')];
+    }
   } else if (workflow === 'review') {
-    if (risk === 'simple') responses = [submit(report), done()];
-    else if (risk === 'standard') responses = [submit(primaryReport), submit(reconcileReport), done()];
-    else responses = [submit(reconcileReport), done()];
+    if (risk === 'simple') responses = [submit(report), done('research report')];
+    else if (risk === 'standard') responses = [submit(primaryReport), submit(reconcileReport), done('review report')];
+    else responses = [submit(reconcileReport), done('review report')];
   } else if (workflow === 'investigation') {
-    if (risk === 'simple') responses = [submit(report), done()];
-    else if (risk === 'standard') responses = [done()];
-    else responses = [submit(investigationReport), done()];
+    if (risk === 'simple') responses = [submit(report), done('research report')];
+    else if (risk === 'standard') responses = [done('investigation report')];
+    else responses = [submit(investigationReport), done('investigation report m0:f1 m1:f1')];
   } else if (risk === 'simple') {
     responses = [submit(requirements), writeFiles(redFiles), submitPhase('red'), writeFiles(greenFiles), submitPhase('green'), done()];
   } else if (risk === 'standard') {

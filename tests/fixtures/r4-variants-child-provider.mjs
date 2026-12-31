@@ -14,7 +14,7 @@ export async function register(runtime, manifest) {
     calls += 1;
     const text = JSON.stringify(context ?? {});
     const digest = /packageDigest=([0-9a-f]{64})/u.exec(text)?.[1] ?? '0'.repeat(64);
-    const changed = (/changedPaths=(.*?)\.(?: Return| targetArtifact)/u.exec(text)?.[1] ?? '').split(',').map((item) => item.trim()).filter(Boolean);
+    const changed = (/changedPaths=(.*?)\.(?: Return| targetArtifact| inputs| reviewContext|$)/u.exec(text)?.[1] ?? '').split(',').map((item) => item.trim()).filter(Boolean);
     const target = /Independently review ([^ ]+)/u.exec(text)?.[1]?.split('@')[0] ?? 'review';
     const coverage = [...new Set([...changed, target, 'spec', 'plan', 'final-doc', 'review-input'])];
     const id = manifest.agent.id;
