@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, linkSync, mkdirSync, mkdtempSync, realpathSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { homedir, tmpdir } from 'node:os';
@@ -477,14 +477,14 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   const presentedApprovals = new Map<string, string>();
   let managedObligation: { readonly requestId: number; readonly goal: string; readonly reason: string; sideEffect: boolean } | undefined;
   type DurableAdmissionHandle = { readonly key: string; readonly token: string; complete(runId: string): void; release(): void };
-  const acquireDurableRequestAdmission = (): { readonly ok: true; readonly handle: DurableAdmissionHandle } | { readonly ok: false; readonly reason: string } => {
+  const acquireDurableRequestAdmission = (admissionId?: string): { readonly ok: true; readonly handle: DurableAdmissionHandle } | { readonly ok: false; readonly reason: string } => {
     const identity = currentRequest?.identity;
     if (identity === undefined) return { ok: false, reason: 'REQUEST_IDENTITY_UNAVAILABLE' };
     const key = createHash('sha256').update(`${sessionId}\u0000${identity}`).digest('hex');
     const dir = path.join(deps.agentDir, 'workflows', 'v3', 'admissions');
     mkdirSync(dir, { recursive: true, mode: 0o700 });
     const admissionPath = path.join(dir, `${key}.json`);
-    const token = randomUUID();
+    const token = admissionId ?? randomUUID();
     const tempPath = path.join(dir, `.${key}.${process.pid}.${token}.tmp`);
     writeFileSync(tempPath, JSON.stringify({ schema: 1, key, sessionId, identity, admissionId: token, pid: process.pid, status: 'pending', createdAt: Date.now() }), { mode: 0o600 });
     try {
@@ -523,6 +523,20 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
             let alive = true;
             try { process.kill(existing.pid, 0); } catch (killError) { alive = (killError as NodeJS.ErrnoException).code !== 'ESRCH'; }
             if (!alive && attempt === 0) {
+              const matchingRun = (() => {
+                try {
+                  const runsDir = path.join(deps.agentDir, 'workflows', 'v3', 'runs');
+                  for (const entry of readdirSync(runsDir)) {
+                    try {
+                      const state = JSON.parse(readFileSync(path.join(runsDir, entry, 'state.json'), 'utf8')) as { run?: { admissionId?: string; id?: string } };
+                      const candidate = state.run;
+                      if (candidate !== undefined && candidate.admissionId === existing.admissionId && typeof candidate.id === 'string') return candidate.id;
+                    } catch { /* ignore */ }
+                  }
+                } catch { /* ignore */ }
+                return undefined;
+              })();
+              if (matchingRun !== undefined) return { ok: false, reason: `REQUEST_ALREADY_ADMITTED:${matchingRun}` };
               try {
                 const current = JSON.parse(readFileSync(admissionPath, 'utf8')) as { admissionId?: string; runId?: string };
                 if (current.runId === undefined && current.admissionId === existing.admissionId) unlinkSync(admissionPath);
@@ -561,7 +575,6 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
       }
     };
     const toolName = String(event?.toolName ?? '');
-    if (toolName === RESEARCH_READ_TOOL && event?.content !== undefined) collect(event.content);
     const refs: string[] = [];
     for (const candidate of urls) {
       try { refs.push(new URL(candidate).href); } catch { /* ignore malformed URL */ }
@@ -948,14 +961,14 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
   ): Promise<ActivationResult> => {
     if (activeAdmission !== undefined) return { ok: false, reason: 'ACTIVATION_IN_PROGRESS' };
     if (activeRun !== undefined && activeRun.status !== 'completed' && activeRun.status !== 'cancelled') return { ok: false, reason: `ACTIVE_RUN_EXISTS:${activeRun.id}` };
+    const admission: HostAdmission = { sessionId, generation: sessionGeneration, requestId: currentRequest?.id ?? 0, admissionId: randomUUID() };
     let durableAdmission: ReturnType<typeof acquireDurableRequestAdmission>;
     if (currentRequest?.identity !== undefined) {
-      try { durableAdmission = acquireDurableRequestAdmission(); } catch (error) { return { ok: false, reason: `REQUEST_ADMISSION_ERROR:${error instanceof Error ? error.message : String(error)}` }; }
+      try { durableAdmission = acquireDurableRequestAdmission(admission.admissionId); } catch (error) { return { ok: false, reason: `REQUEST_ADMISSION_ERROR:${error instanceof Error ? error.message : String(error)}` }; }
       if (!durableAdmission.ok) return { ok: false, reason: durableAdmission.reason };
     } else {
       durableAdmission = { ok: false, reason: 'REQUEST_IDENTITY_UNAVAILABLE' };
     }
-    const admission: HostAdmission = { sessionId, generation: sessionGeneration, requestId: currentRequest?.id ?? 0, admissionId: randomUUID() };
     activeAdmission = admission;
     try {
       const result = await activateManagedSelectionWithAdmission(admission, chosen, goal, ctx, trustedGoal, requestRisk, targetOverride);
@@ -1180,6 +1193,7 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
         ...(roleDigests === undefined ? {} : { roleDigests }),
         ...(worktree === undefined ? {} : { worktree }),
         ...(workspaceRef === undefined ? {} : { workspaceRef }),
+        admissionId: admission.admissionId,
       });
       selectedTarget = undefined;
       const firstStage = activeRun.stages.find((entry) => entry.id === activeRun?.cursor.stageId);
