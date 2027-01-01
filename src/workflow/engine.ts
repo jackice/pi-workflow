@@ -262,6 +262,7 @@ export interface ManagedRun {
     readonly state: string;
     readonly closedAt: number;
   };
+  admissionId?: string;
 }
 
 export interface ReviewerResult {
@@ -994,6 +995,7 @@ export class WorkflowEngine {
     if (this.agentPort === undefined) throw new Error('AGENT_PORT_UNAVAILABLE');
     if (input.run.delegations >= input.run.maxDelegations) throw new Error('DELEGATION_BUDGET_EXHAUSTED');
     input.run.delegations += 1;
+    this.persist(input.run, { type: 'DELEGATION_CHARGED', runId: input.run.id, operationId: input.operationId, delegations: input.run.delegations });
     const expectedAgentDigest = input.expectedAgentDigest ?? input.run.roleDigests?.[input.agent];
     const result = await this.agentPort.run({ ...input, ...(expectedAgentDigest === undefined ? {} : { expectedAgentDigest }) });
     this.validateAgentResult(input.run, input.agent, result);
@@ -2639,7 +2641,8 @@ export class WorkflowEngine {
               delete run.inflight;
               delete run.blockReason;
               run.status = 'running';
-              const alreadyReceipted = (run.taskReceipts ?? []).some((receipt) => receipt.attempt === recoveredResult.attempt && receipt.stageId === stage.id);
+              const recoveredAttemptKey = recoveredResult.attempt === undefined ? undefined : typeof recoveredResult.attempt === 'string' ? recoveredResult.attempt : `${recoveredResult.attempt.runId}:${recoveredResult.attempt.attemptId}`;
+              const alreadyReceipted = (run.taskReceipts ?? []).some((receipt) => { const key = receipt.attempt === undefined ? undefined : typeof receipt.attempt === 'string' ? receipt.attempt : `${receipt.attempt.runId}:${receipt.attempt.attemptId}`; return key !== undefined && key === recoveredAttemptKey && receipt.stageId === stage.id; });
               if (stage.kind === 'task-loop') {
                 const phase = run.taskPhase === 'green-agent' ? 'green' : run.taskPhase === 'red-agent' || run.taskPhase === undefined ? 'red' : undefined;
                 if (phase === undefined) {
@@ -2652,8 +2655,7 @@ export class WorkflowEngine {
                   return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:task_identity_missing`);
                 }
                 if (!alreadyReceipted) {
-                  if (run.delegations < run.maxDelegations) run.delegations += 1;
-                  this.recordTaskReceipt(run, stage.id, agentRole, recoveredResult, inflight.startedAt, taskId, phase);
+                    this.recordTaskReceipt(run, stage.id, agentRole, recoveredResult, inflight.startedAt, taskId, phase);
                 }
                 const nextPhase = phase === 'red' ? 'red-check' : 'green-check';
                 run.taskPhase = nextPhase;
@@ -2667,7 +2669,6 @@ export class WorkflowEngine {
                 return this.advance(run);
               }
               if (!alreadyReceipted) {
-                if (run.delegations < run.maxDelegations) run.delegations += 1;
                 this.recordTaskReceipt(run, stage.id, stage.agent, recoveredResult, inflight.startedAt);
               }
               this.storeArtifact(run, stage.id, stage.output, recoveredResult.content);

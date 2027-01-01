@@ -523,19 +523,17 @@ export function createV3WorkflowHost(pi: V3HostPi, deps: V3HostDeps): void {
             let alive = true;
             try { process.kill(existing.pid, 0); } catch (killError) { alive = (killError as NodeJS.ErrnoException).code !== 'ESRCH'; }
             if (!alive && attempt === 0) {
-              const matchingRun = (() => {
-                try {
-                  const runsDir = path.join(deps.agentDir, 'workflows', 'v3', 'runs');
-                  for (const entry of readdirSync(runsDir)) {
-                    try {
-                      const state = JSON.parse(readFileSync(path.join(runsDir, entry, 'state.json'), 'utf8')) as { run?: { admissionId?: string; id?: string } };
-                      const candidate = state.run;
-                      if (candidate !== undefined && candidate.admissionId === existing.admissionId && typeof candidate.id === 'string') return candidate.id;
-                    } catch { /* ignore */ }
-                  }
-                } catch { /* ignore */ }
-                return undefined;
-              })();
+              let matchingRun: string | undefined;
+              let uncertainRun = false;
+              try {
+                for (const entry of engine.runIds()) {
+                  try {
+                    const candidate = engine.load(entry);
+                    if (candidate !== undefined && candidate.admissionId === existing.admissionId && typeof candidate.id === 'string') { matchingRun = candidate.id; break; }
+                  } catch { uncertainRun = true; break; }
+                }
+              } catch { uncertainRun = true; }
+              if (uncertainRun) return { ok: false, reason: 'REQUEST_ALREADY_ADMITTED:pending_reconcile_required' };
               if (matchingRun !== undefined) return { ok: false, reason: `REQUEST_ALREADY_ADMITTED:${matchingRun}` };
               try {
                 const current = JSON.parse(readFileSync(admissionPath, 'utf8')) as { admissionId?: string; runId?: string };
