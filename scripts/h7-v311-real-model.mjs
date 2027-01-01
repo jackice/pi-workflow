@@ -127,6 +127,11 @@ function setupRepo(kind) {
     writeFileSync(path.join(dir, 'test', 'task1.mjs'), `import { mkdirSync, writeFileSync } from 'node:fs';\nimport * as calc from '../calc.js';\nconst ok = typeof calc.add === 'function' && calc.add(1, 2) === 3;\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/task1.tap', 'TAP version 13\\n' + (ok ? 'ok 1 - task1 adds' : 'not ok 1 - task1 adds\\n# task1 broken') + '\\n1..1\\n');\nprocess.exit(ok ? 0 : 1);\n`);
     writeFileSync(path.join(dir, 'test', 'task2.mjs'), `import { mkdirSync, writeFileSync } from 'node:fs';\nimport * as calc from '../calc.js';\nconst ok = calc.add(1, 2) === 3 && typeof calc.multiply === 'function' && calc.multiply(2, 3) === 6;\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/task2.tap', 'TAP version 13\\n' + (ok ? 'ok 1 - task2 adds' : 'not ok 1 - task2 adds\\n# task2 broken') + '\\n1..1\\n');\nprocess.exit(ok ? 0 : 1);\n`);
     writeFileSync(path.join(dir, 'test', 'integration.mjs'), `import { mkdirSync, writeFileSync } from 'node:fs';\nimport * as calc from '../calc.js';\nconst ok = calc.add(1, 2) === 3 && calc.multiply(2, 3) === 6;\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/integration.tap', 'TAP version 13\\n' + (ok ? 'ok 1 - integration adds' : 'not ok 1 - integration adds\\n# integration broken') + '\\n1..1\\n');\nprocess.exit(ok ? 0 : 1);\n`);
+  } else if (kind === 'clean') {
+    writeFileSync(path.join(dir, 'calc.js'), 'export function add(a, b) { return a + b; }\n');
+    mkdirSync(path.join(dir, 'test'), { recursive: true });
+    writeFileSync(path.join(dir, 'test', 'calc.mjs'), calcTestScript);
+    writeFileSync(path.join(dir, 'test', 'integration.mjs'), `import { mkdirSync, writeFileSync } from 'node:fs';\nimport { add } from '../calc.js';\nconst ok = add(1, 2) === 3;\nmkdirSync('.test-output', { recursive: true });\nwriteFileSync('.test-output/integration.tap', 'TAP version 13\\n' + (ok ? 'ok 1 - integration adds' : 'not ok 1 - integration adds\\n# integration broken') + '\\n1..1\\n');\nprocess.exit(ok ? 0 : 1);\n`);
   } else {
     writeFileSync(path.join(dir, 'calc.js'), 'export function add(a, b) { return a + b - 1; }\n');
     mkdirSync(path.join(dir, 'test'), { recursive: true });
@@ -312,7 +317,7 @@ const scenarios = scenarioDefinitions().filter((entry) => only === undefined || 
 async function runScenario(scenario) {
   if (totalAssistantMessages >= maxRequests) throw new Error(`MODEL_REQUEST_BUDGET_EXHAUSTED:${totalAssistantMessages}/${maxRequests}`);
   const kind = scenario.kind ?? 'direct';
-  const project = scenario.direct ? mkdtempSync(path.join(tmpdir(), `r6-real-direct-`)) : setupRepo(kind === 'complex' ? 'complex' : 'simple');
+  const project = scenario.direct ? mkdtempSync(path.join(tmpdir(), `r6-real-direct-`)) : setupRepo(kind === 'complex' ? 'complex' : kind === 'writing' ? 'clean' : 'simple');
   const agentDir = prepareAgentDir(scenario.name);
   const budgetCheck = () => {
     const observed = totalAssistantMessages + countAssistantMessages(agentDir);
