@@ -1,0 +1,64 @@
+{
+  "runId": "15019b7a-082c-5a6b-9376-a8e4e8e20ec4",
+  "attemptId": "7f497dde-c2d7-5af1-ae17-f8657622a506",
+  "agentId": "editorial-reviewer",
+  "task": "Independently review review-input at /private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-rFJZnR. packageDigest=0610ad0930ff9bb963ab99676bc2ca10a41416444bdfaa73afaf950ca014c3bf. changedPaths=. inputs=[{\"id\":\"final-copy\",\"digest\":\"0fd839a84d36a755d64a1931bed50e3f1edad59b1de9b5f56b204efb159393b0\",\"content\":{\"body\":\"## Installation\\n\\nInstall from a frozen local tarball rather than from the registry, so the installed bytes are pinned to the artifact you built and verified:\\n\\n```sh\\nnpm pack --pack-destination ./dist\\nnpm install ./dist/<package-name>-<version>.tgz\\n```\\n\\nReplace `<package-name>` and `<version>` with the values from the package metadata. Because the tarball is a local path, npm resolves it directly and no network fetch is involved.\\n\\nVerify the installed tarball by running the packed-artifact test suite:\\n\\n```sh\\nnpm run test:packed\\n```\\n\\nThat script exercises the installed package the same way a consumer would, so a green run confirms the tarball itself installs and behaves correctly. Sources available in this fixture: `README.md` (content: \\\"fixture readme\\\"), `calc.js`, `test/calc.mjs`, `test/integration.mjs`. Limitation to confirm before publishing: this repository contains no `package.json` and no packed-artifact test script, and `calc.js` exports `add(a, b) => a + b - 1`, so the existing checks `add(1, 2) === 3` would fail. The `npm pack`/`npm install`/`npm run test:packed` commands above are therefore derived from the agreed outline and must be validated against the real package metadata before this section ships.\",\"coverage\":[\"README.md\",\"calc.js\",\"test/calc.mjs\",\"test/integration.mjs\"],\"evidenceRefs\":[\"README.md\",\"calc.js\",\"test/calc.mjs\",\"test/integration.mjs\"]}},{\"id\":\"draft\",\"digest\":\"0fd839a84d36a755d64a1931bed50e3f1edad59b1de9b5f56b204efb159393b0\",\"content\":{\"body\":\"## Installation\\n\\nInstall from a frozen local tarball rather than from the registry, so the installed bytes are pinned to the artifact you built and verified:\\n\\n```sh\\nnpm pack --pack-destination ./dist\\nnpm install ./dist/<package-name>-<version>.tgz\\n```\\n\\nReplace `<package-name>` and `<version>` with the values from the package metadata. Because the tarball is a local path, npm resolves it directly and no network fetch is involved.\\n\\nVerify the installed tarball by running the packed-artifact test suite:\\n\\n```sh\\nnpm run test:packed\\n```\\n\\nThat script exercises the installed package the same way a consumer would, so a green run confirms the tarball itself installs and behaves correctly. Sources available in this fixture: `README.md` (content: \\\"fixture readme\\\"), `calc.js`, `test/calc.mjs`, `test/integration.mjs`. Limitation to confirm before publishing: this repository contains no `package.json` and no packed-artifact test script, and `calc.js` exports `add(a, b) => a + b - 1`, so the existing checks `add(1, 2) === 3` would fail. The `npm pack`/`npm install`/`npm run test:packed` commands above are therefore derived from the agreed outline and must be validated against the real package metadata before this section ships.\",\"coverage\":[\"README.md\",\"calc.js\",\"test/calc.mjs\",\"test/integration.mjs\"],\"evidenceRefs\":[\"README.md\",\"calc.js\",\"test/calc.mjs\",\"test/integration.mjs\"]}},{\"id\":\"editorial-findings\",\"digest\":\"18de763b9a477e4a2e40d86bc49d17ab566dbe6290614d4b964b0cacf018449c\",\"content\":{\"version\":1,\"verdict\":\"pass\",\"dimensions\":{\"spec\":\"pass\",\"quality\":\"pass\"},\"summary\":\"Reviewed target artifact 'draft' (document, digest 0fd839a84d36a755d64a1931bed50e3f1edad59b1de9b5f56b204efb159393b0) against the on-disk package at packageDigest 3ad0204aa143994bfb5e5aa90dbb3e3748ddb0717a0581e5d3b8ee2e25088c12. Every factual claim in the draft is independently confirmed: README.md line 1 is 'fixture readme'; calc.js line 1 is `export function add(a, b) { return a + b - 1; }`; test/calc.mjs and test/integration.mjs each assert `add(1, 2) === 3`; the tree contains no package.json and no test:packed script (ls/find of the fixture show only .git/, README.md, calc.js, test/calc.mjs, test/integration.mjs). The draft's stated coverage and evidenceRefs (README.md, calc.js, test/calc.mjs, test/integration.mjs) all exist and support its claims, and it correctly overrides the research input's assertion that package.json is available. The outline-derived npm pack / npm install / npm run test:packed commands are explicitly flagged as unvalidated and gated on confirmation before shipping, so the document does not misrepresent them as verified. Reviewed coverage: target id 'draft', changed path '.', plus README.md, calc.js, test/calc.mjs, test/integration.mjs. Both required dimensions pass; no findings.\",\"findings\":[],\"coverage\":[\"draft\",\".\",\"README.md\",\"calc.js\",\"test/calc.mjs\",\"test/integration.mjs\"],\"reviewedPackageDigest\":\"3ad0204aa143994bfb5e5aa90dbb3e3748ddb0717a0581e5d3b8ee2e25088c12\"}}] reviewContext={\"allowedPaths\":[\"calc.js\",\"README.md\",\"test/**\"],\"acceptance\":null,\"spec\":null,\"plan\":null,\"checks\":[]} Return only JSON: {\"version\":1,\"verdict\":\"pass|fail|blocked\",\"dimensions\":{\"spec\":\"pass|fail|not_applicable\",\"quality\":\"pass|fail|not_applicable\"},\"summary\":\"...\",\"findings\":[{\"id\":\"string\",\"severity\":\"low|medium|high|critical\",\"message\":\"string\",\"evidenceRefs\":[\"string\"]}],\"coverage\":[\"review-input\"],\"reviewedPackageDigest\":\"0610ad0930ff9bb963ab99676bc2ca10a41416444bdfaa73afaf950ca014c3bf\"}. findings severity must be exactly one of low|medium|high|critical; findings must be [] when there are no problems. coverage must contain the target id and every changed path; if there are no problems use verdict pass, both dimensions pass (quality may be not_applicable only for document review), and findings MUST be exactly []. If you include any finding, every finding object MUST contain non-empty string id, severity, message, evidenceRefs array; findings without id are invalid.",
+  "mode": "foreground",
+  "state": "succeeded",
+  "cwd": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-rFJZnR",
+  "queuedAt": 1798778525439,
+  "sessionId": "01a2cf8d-3d3a-7634-9819-e97ca24bc1fc",
+  "branchId": "a74d234b",
+  "access": "read",
+  "extensions": [],
+  "extensionPaths": [],
+  "agentDigest": "274e33888d35ca90b77b9efce9a6d5dde5de59b9e92343e6faee88a9ecba2720",
+  "genericSchema": true,
+  "usage": {
+    "completeness": "complete",
+    "modelRequests": 4,
+    "input": 5715,
+    "output": 3508,
+    "cacheRead": 10496
+  },
+  "cleanup": "confirmed",
+  "revision": 72,
+  "reservation": {
+    "slot": 0,
+    "token": "fa79ecf4-0acd-462d-841c-c8ad30e45d92"
+  },
+  "startedAt": 1798778525526,
+  "observation": {
+    "sessionPath": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-agent-writing-odbqR0/subagents/sessions/2027-01-01T04-42-05-577Z_01a2cf8e-1789-7479-8132-80b32a56d10a.jsonl",
+    "nativeSessionId": "01a2cf8e-1789-7479-8132-80b32a56d10a",
+    "startAnchor": "c393a216",
+    "coverage": "exact",
+    "endAnchor": "763678a9"
+  },
+  "endedAt": 1798778546401,
+  "workspaceFingerprint": "011395663eaf2d3c83b20d57fa3ae41c5ebec573b54d4db9014a5722a76b29f6",
+  "tools": [
+    "read",
+    "grep",
+    "find",
+    "ls"
+  ],
+  "output": "{\"version\":1,\"verdict\":\"pass\",\"dimensions\":{\"spec\":\"pass\",\"quality\":\"pass\"},\"summary\":\"Independent review of target 'final-copy' (document, digest 0fd839a84d36a755d64a1931bed50e3f1edad59b1de9b5f56b204efb159393b0) against the on-disk artifact. I re-verified every factual claim directly rather than relying on the prior editorial input: README.md contains only 'fixture readme'; calc.js line 1 is `export function add(a, b) { return a + b - 1; }`; test/calc.mjs and test/integration.mjs each assert `add(1, 2) === 3` and would exit non-zero; an ls/find of the tree shows only .git/, README.md, calc.js, test/calc.mjs, test/integration.mjs, i.e. no package.json and therefore no `test:packed` script. The document's coverage and evidenceRefs (README.md, calc.js, test/calc.mjs, test/integration.mjs) all exist and support its statements. The npm pack / npm install / npm run test:packed commands are outline-derived and cannot be executed in this fixture; the document discloses this inline, states that `add(1, 2) === 3` would fail, and explicitly gates the section on validation against real package metadata before it ships, so it does not misrepresent unverified steps as confirmed. Note: the supplied editorial-findings input attests packageDigest 3ad0204aa143994bfb5e5aa90dbb3e3748ddb0717a0581e5d3b8ee2e25088c12, which differs from the current packageDigest 0610ad0930ff9bb963ab99676bc2ca10a41416444bdfaa73afaf950ca014c3bf; the substantive claims were therefore re-confirmed independently here and still hold. Both required dimensions pass; no findings. Reviewed coverage: target id 'final-copy', changed path '.', and README.md, calc.js, test/calc.mjs, test/integration.mjs.\",\"findings\":[],\"coverage\":[\"final-copy\",\".\",\"README.md\",\"calc.js\",\"test/calc.mjs\",\"test/integration.mjs\"],\"reviewedPackageDigest\":\"0610ad0930ff9bb963ab99676bc2ca10a41416444bdfaa73afaf950ca014c3bf\"}",
+  "lastTool": "read",
+  "sessionPath": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-agent-writing-odbqR0/subagents/sessions/2027-01-01T04-42-05-577Z_01a2cf8e-1789-7479-8132-80b32a56d10a.jsonl",
+  "modelInfo": {
+    "configured": {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "thinking": "medium"
+    },
+    "resolved": {
+      "provider": "opencode-go",
+      "modelId": "deepseek-v4.1-flash",
+      "thinkingLevel": "medium"
+    },
+    "observed": {
+      "provider": "opencode-go",
+      "modelId": "deepseek-v4.1-flash"
+    }
+  }
+}

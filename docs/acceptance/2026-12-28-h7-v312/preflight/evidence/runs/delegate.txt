@@ -1,10 +1,10 @@
 $ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/contracts/delegate.test.ts
 exit=0
-✔ [T06] delegate returns exact receipt and replay returns original refs (0.616208ms)
-✔ [T06] delegate enforces writer exclusivity and workspace requirement before transport (0.210125ms)
-✔ [T06] getByOperation distinguishes found, proven_absent and unknown (0.09525ms)
-✔ [T06] duplicate operation conflict and malformed receipt are rejected (0.105541ms)
-✔ [T06] delegate rejects receipt with mismatched operationId or member count (0.116417ms)
+✔ [T06] delegate returns exact receipt and replay returns original refs (0.606542ms)
+✔ [T06] delegate enforces writer exclusivity and workspace requirement before transport (0.186083ms)
+✔ [T06] getByOperation distinguishes found, proven_absent and unknown (0.102792ms)
+✔ [T06] duplicate operation conflict and malformed receipt are rejected (0.097167ms)
+✔ [T06] delegate rejects receipt with mismatched operationId or member count (0.111584ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 5
@@ -12,4 +12,4 @@ exit=0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 52.571583
+ℹ duration_ms 55.101458

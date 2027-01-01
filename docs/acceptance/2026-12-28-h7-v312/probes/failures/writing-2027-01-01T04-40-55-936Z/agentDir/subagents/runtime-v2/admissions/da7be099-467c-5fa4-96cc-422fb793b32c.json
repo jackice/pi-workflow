@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "admissionId": "da7be099-467c-5fa4-96cc-422fb793b32c",
+  "requestId": "dfa21a11-e271-42d9-8030-0934ee9f5a28",
+  "requestDigest": "e0f8167388c6cb31d0951578c55b387abe8925d3b2497272c6307b54a62cde97",
+  "resolvedDigest": "c3eec59ca87e85b34cb6e1c0f3aa10c37a95e6f35c0f36ecb81f3ec47effca3a",
+  "delegationId": "da7be099-467c-5fa4-96cc-422fb793b32c",
+  "goal": "independent review editorial-review",
+  "mode": "foreground",
+  "owner": {
+    "sessionId": "01a2cf8b-d61c-7675-b45a-d778f47fc2c0",
+    "branchId": "d271a2c6"
+  },
+  "members": [
+    {
+      "index": 0,
+      "agentId": "reviewer",
+      "runId": "d7dd38cb-2e7a-5f0f-8af6-75414a2795f6",
+      "initialAttemptId": "ff913a45-837e-56f7-bd6b-74e5582d1a93",
+      "task": "Independently review draft at /private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-ZiLTQY. packageDigest=7b2e9235dd9e7af02e4c94cbbe201279eee3762401c817b290512f4e399e18ca. changedPaths=. targetArtifact={\"id\":\"draft\",\"type\":\"document\",\"digest\":\"3b1b13306858bd780299c8299afe2d5f6a1eeac5a88a48efbdd26eb18d84d9b4\",\"content\":{\"body\":\"## Calc fixture module\\n\\nThis repository is a minimal fixture. `README.md` currently contains only the placeholder text `fixture readme`.\\n\\n### API\\n\\n`calc.js` exports a single function:\\n\\n```js\\nimport { add } from './calc.js';\\n```\\n\\n### Usage\\n\\n```js\\nimport { add } from './calc.js';\\n\\nadd(1, 2); // expected: 3\\n```\\n\\n### Tests\\n\\n- `test/calc.mjs` checks that `add(1, 2) === 3` and writes TAP output to `.test-output/unit.tap`.\\n- `test/integration.mjs` checks the same expectation and writes TAP output to `.test-output/integration.tap`.\\n\\n### Known limitation\\n\\nThe current implementation is `export function add(a, b) { return a + b - 1; }`, which returns `2` for `add(1, 2)`, so both test scripts fail as written.\\n\\n> Note: no `package.json` is present, so no install or npm script commands are documented.\",\"coverage\":[\"README.md\",\"calc.js\",\"test/calc.mjs\",\"test/integration.mjs\"],\"evidenceRefs\":[\"README.md\",\"calc.js\",\"test/calc.mjs\",\"test/integration.mjs\"]}} inputs=[{\"id\":\"research\",\"digest\":\"21e980a5dcde643171ccca973238ac9ddc6a432078396658a8d4244c0e44bb64\",\"content\":{\"body\":\"Research notes: fixture README.md and package.json are the available sources; no external facts required.\",\"coverage\":[\"README.md\"],\"evidenceRefs\":[\"README.md\"]}},{\"id\":\"outline\",\"digest\":\"ea25397cb5442cee6ec4ec3709b83d3a8580430b907457041ca6891118cf5192\",\"content\":{\"body\":\"Outline for the requested README section (grounded strictly in repository evidence):\\n1. Title and purpose — a minimal fixture module exposed via calc.js; README.md currently contains only the placeholder text 'fixture readme'.\\n2. API — export function add(a, b) from calc.js.\\n3. Usage example — import { add } from './calc.js'.\\n4. Testing notes — tests live in test/calc.mjs and test/integration.mjs; both assert add(1, 2) === 3 and write TAP output under .test-output/.\\n5. Known limitation — current implementation returns a + b - 1, so the documented expectation add(1, 2) === 3 fails against it.\\nNote: no package.json exists in the repository, so no install/script commands can be documented.\",\"coverage\":[\"README.md\",\"calc.js\",\"test/calc.mjs\",\"test/integration.mjs\"],\"evidenceRefs\":[\"README.md\",\"calc.js\",\"test/calc.mjs\",\"test/integration.mjs\"]}}] reviewContext={\"allowedPaths\":[\"calc.js\",\"README.md\",\"test/**\"],\"acceptance\":null,\"spec\":null,\"plan\":null,\"checks\":[]} Return only JSON: {\"version\":1,\"verdict\":\"pass|fail|blocked\",\"dimensions\":{\"spec\":\"pass|fail|not_applicable\",\"quality\":\"pass|fail|not_applicable\"},\"summary\":\"...\",\"findings\":[{\"id\":\"string\",\"severity\":\"low|medium|high|critical\",\"message\":\"string\",\"evidenceRefs\":[\"string\"]}],\"coverage\":[\"draft\"],\"reviewedPackageDigest\":\"7b2e9235dd9e7af02e4c94cbbe201279eee3762401c817b290512f4e399e18ca\"}. findings severity must be exactly one of low|medium|high|critical; findings must be [] when there are no problems. coverage must contain the target id and every changed path; if there are no problems use verdict pass, both dimensions pass (quality may be not_applicable only for document review), and findings MUST be exactly []. If you include any finding, every finding object MUST contain non-empty string id, severity, message, evidenceRefs array; findings without id are invalid.",
+      "cwd": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-ZiLTQY",
+      "tools": [
+        "read",
+        "grep",
+        "find",
+        "ls"
+      ],
+      "access": "read",
+      "agentDigest": "50980c0ffd94877579cf56b1eed4c0ac972ebd29c5452b08254fee12f29ac48f"
+    }
+  ],
+  "createdAt": 1798778399884
+}

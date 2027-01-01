@@ -1,18 +1,18 @@
 $ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/e2e/simple.test.ts
 exit=0
-✔ [T07] Simple Inline Feature: real Red/Green, fresh review, G5 and durable finalization (716.107375ms)
-✔ [P1-03] completed state cannot bypass acceptance evidence binding with unconfirmed check evidence (730.525875ms)
-✔ [H5/Q12/P1] phase:green build check runs without a Red baseline (681.490542ms)
-✔ [T07] review failure triggers bounded repair then fresh review completes (825.727084ms)
-✔ [T07] Red not observed, missing reviewer, scope commit violation and repair limit cannot complete (787.066375ms)
-✔ [T07/R3] host managed Simple flow: preauth G0, guarded writes, submit Red/Green, finalize (706.425417ms)
-✔ [T07] review digest mismatch, snapshot mutation during review and attempt reuse block completion (1238.411292ms)
-✔ [T04/R3] Plan and off block workflow submit during active managed run (79.408291ms)
-✔ [T07/R3] variant budget maxRepairRounds and finalize lease contention block completion (957.783583ms)
-✔ [R3] G5 snapshot mutation after final review and rejected-attempt reuse are blocked (903.886375ms)
-✔ [H5/Q12] Red to Green test-file/assertion change is rejected and requires fresh Red (777.639791ms)
-✔ [H5/P2-1] trailing artifact review does not bypass earlier changeset review snapshot binding (785.820833ms)
-✔ [H5/Q13] fresh:false review is recorded as rejected attempt and cannot be reused (484.90125ms)
+✔ [T07] Simple Inline Feature: real Red/Green, fresh review, G5 and durable finalization (693.591417ms)
+✔ [P1-03] completed state cannot bypass acceptance evidence binding with unconfirmed check evidence (730.164792ms)
+✔ [H5/Q12/P1] phase:green build check runs without a Red baseline (698.702958ms)
+✔ [T07] review failure triggers bounded repair then fresh review completes (826.337916ms)
+✔ [T07] Red not observed, missing reviewer, scope commit violation and repair limit cannot complete (745.905292ms)
+✔ [T07/R3] host managed Simple flow: preauth G0, guarded writes, submit Red/Green, finalize (690.05075ms)
+✔ [T07] review digest mismatch, snapshot mutation during review and attempt reuse block completion (1234.377167ms)
+✔ [T04/R3] Plan and off block workflow submit during active managed run (82.486209ms)
+✔ [T07/R3] variant budget maxRepairRounds and finalize lease contention block completion (952.628958ms)
+✔ [R3] G5 snapshot mutation after final review and rejected-attempt reuse are blocked (934.466208ms)
+✔ [H5/Q12] Red to Green test-file/assertion change is rejected and requires fresh Red (794.484083ms)
+✔ [H5/P2-1] trailing artifact review does not bypass earlier changeset review snapshot binding (796.9545ms)
+✔ [H5/Q13] fresh:false review is recorded as rejected attempt and cannot be reused (477.138084ms)
 ℹ tests 13
 ℹ suites 0
 ℹ pass 13
@@ -20,4 +20,4 @@ exit=0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 9754.990375
+ℹ duration_ms 9737.595834

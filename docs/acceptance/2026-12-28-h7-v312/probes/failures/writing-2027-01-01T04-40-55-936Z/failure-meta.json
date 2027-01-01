@@ -1,0 +1,901 @@
+{
+  "savedAt": "2027-01-01T04:40:55.963Z",
+  "scenario": "writing",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "passed": false,
+  "assistantMessages": 16,
+  "originalProject": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-ZiLTQY",
+  "originalAgentDir": "/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-agent-writing-nvfYsP",
+  "note": "agentDir contains only sessions/subagents/workflows/driver logs (credentials excluded); worktree .git files may point to original temp paths",
+  "runs": [
+    {
+      "id": "fca8c2dd-b116-4d26-8199-15ecee3fbc68",
+      "state": {
+        "version": 3,
+        "id": "fca8c2dd-b116-4d26-8199-15ecee3fbc68",
+        "admissionId": "a4de9057-5ef4-42d1-93ca-c97014bc66dd",
+        "sessionId": "01a2cf8b-d61c-7675-b45a-d778f47fc2c0",
+        "workflowId": "writing",
+        "definitionDigest": "10bbddae67920881be6730a578ea3e069210cdd25712984eceb50acb2777b216",
+        "definition": {
+          "version": 3,
+          "id": "writing",
+          "name": "Writing",
+          "description": "起草、编辑和按授权写入项目文档",
+          "execution": "managed",
+          "access": "write",
+          "delivery": "document",
+          "risk": {
+            "minimum": "simple"
+          },
+          "variants": {
+            "simple": {
+              "strategy": "inline",
+              "requires": [
+                "independent-review"
+              ],
+              "stages": [
+                {
+                  "id": "research",
+                  "kind": "agent",
+                  "agent": "main",
+                  "task": "按需收集素材，记录来源与局限；无外部事实需求时明确说明 N/A",
+                  "output": {
+                    "id": "research",
+                    "type": "report"
+                  }
+                },
+                {
+                  "id": "outline",
+                  "kind": "agent",
+                  "agent": "main",
+                  "task": "根据证据确定观点与结构",
+                  "output": {
+                    "id": "outline",
+                    "type": "report"
+                  },
+                  "inputs": [
+                    "research"
+                  ]
+                },
+                {
+                  "id": "draft",
+                  "kind": "agent",
+                  "agent": "main",
+                  "task": "起草并核实文档",
+                  "output": {
+                    "id": "draft",
+                    "type": "document"
+                  },
+                  "inputs": [
+                    "research",
+                    "outline"
+                  ]
+                },
+                {
+                  "id": "editorial-review",
+                  "kind": "review",
+                  "agent": "reviewer",
+                  "target": "draft",
+                  "output": {
+                    "id": "editorial-findings",
+                    "type": "review"
+                  },
+                  "inputs": [
+                    "research",
+                    "outline"
+                  ]
+                },
+                {
+                  "id": "polish",
+                  "kind": "agent",
+                  "agent": "main",
+                  "task": "根据审阅意见定稿并保留来源准确性",
+                  "output": {
+                    "id": "final-copy",
+                    "type": "document"
+                  },
+                  "inputs": [
+                    "draft",
+                    "editorial-findings",
+                    "research"
+                  ]
+                },
+                {
+                  "id": "deliver-file",
+                  "when": "project-output",
+                  "kind": "task-loop",
+                  "agent": "main",
+                  "strategy": "inline"
+                },
+                {
+                  "id": "verify",
+                  "kind": "verify",
+                  "scope": "integration"
+                },
+                {
+                  "id": "final-review",
+                  "kind": "review",
+                  "agent": "editorial-reviewer",
+                  "target": "review-input",
+                  "inputs": [
+                    "final-copy",
+                    "draft",
+                    "editorial-findings"
+                  ]
+                },
+                {
+                  "id": "complete",
+                  "kind": "complete"
+                }
+              ]
+            },
+            "standard": {
+              "strategy": "inline",
+              "requires": [
+                "independent-review"
+              ],
+              "stages": [
+                {
+                  "id": "research",
+                  "kind": "agent",
+                  "agent": "main",
+                  "task": "收集研究材料并形成报告，记录来源与局限",
+                  "output": {
+                    "id": "research",
+                    "type": "report"
+                  }
+                },
+                {
+                  "id": "outline",
+                  "kind": "agent",
+                  "agent": "main",
+                  "task": "根据研究报告形成提纲与论点",
+                  "output": {
+                    "id": "outline",
+                    "type": "report"
+                  },
+                  "inputs": [
+                    "research"
+                  ]
+                },
+                {
+                  "id": "outline-approval",
+                  "kind": "approval",
+                  "target": "outline"
+                },
+                {
+                  "id": "draft",
+                  "kind": "agent",
+                  "agent": "main",
+                  "task": "完成草稿并核对引用",
+                  "output": {
+                    "id": "draft",
+                    "type": "document"
+                  },
+                  "inputs": [
+                    "research",
+                    "outline"
+                  ]
+                },
+                {
+                  "id": "editorial-review",
+                  "kind": "review",
+                  "agent": "reviewer",
+                  "target": "draft",
+                  "output": {
+                    "id": "editorial-findings",
+                    "type": "review"
+                  },
+                  "inputs": [
+                    "research",
+                    "outline"
+                  ]
+                },
+                {
+                  "id": "polish",
+                  "kind": "agent",
+                  "agent": "main",
+                  "task": "根据审阅意见定稿并保留来源准确性",
+                  "output": {
+                    "id": "final-copy",
+                    "type": "document"
+                  },
+                  "inputs": [
+                    "draft",
+                    "editorial-findings",
+                    "research"
+                  ]
+                },
+                {
+                  "id": "deliver-file",
+                  "when": "project-output",
+                  "kind": "task-loop",
+                  "agent": "main",
+                  "reviewer": "editorial-reviewer",
+                  "strategy": "inline"
+                },
+                {
+                  "id": "verify",
+                  "kind": "verify",
+                  "scope": "integration"
+                },
+                {
+                  "id": "final-review",
+                  "kind": "review",
+                  "agent": "editorial-reviewer",
+                  "target": "review-input",
+                  "inputs": [
+                    "final-copy",
+                    "draft",
+                    "editorial-findings"
+                  ]
+                },
+                {
+                  "id": "complete",
+                  "kind": "complete"
+                }
+              ],
+              "budget": {
+                "maxDelegations": 4,
+                "maxRepairRounds": 2,
+                "maxParallel": 2
+              }
+            },
+            "complex": {
+              "strategy": "inline",
+              "requires": [
+                "independent-review"
+              ],
+              "stages": [
+                {
+                  "id": "research",
+                  "kind": "agent",
+                  "agent": "main",
+                  "task": "收集研究材料、核实证据并记录来源与局限",
+                  "output": {
+                    "id": "research",
+                    "type": "report"
+                  }
+                },
+                {
+                  "id": "outline",
+                  "kind": "agent",
+                  "agent": "main",
+                  "task": "基于证据确定观点、结构与论点",
+                  "output": {
+                    "id": "outline",
+                    "type": "report"
+                  },
+                  "inputs": [
+                    "research"
+                  ]
+                },
+                {
+                  "id": "outline-approval",
+                  "kind": "approval",
+                  "target": "outline"
+                },
+                {
+                  "id": "draft",
+                  "kind": "agent",
+                  "agent": "main",
+                  "task": "完成文章并核对引用，附研究来源",
+                  "output": {
+                    "id": "draft",
+                    "type": "document"
+                  },
+                  "inputs": [
+                    "research",
+                    "outline"
+                  ]
+                },
+                {
+                  "id": "editorial-review",
+                  "kind": "review",
+                  "agent": "reviewer",
+                  "target": "draft",
+                  "output": {
+                    "id": "editorial-findings",
+                    "type": "review"
+                  },
+                  "inputs": [
+                    "research",
+                    "outline"
+                  ]
+                },
+                {
+                  "id": "spec",
+                  "kind": "agent",
+                  "agent": "architect",
+                  "task": "设计文档落盘范围及约束",
+                  "output": {
+                    "id": "spec",
+                    "type": "spec"
+                  },
+                  "inputs": [
+                    "research",
+                    "outline",
+                    "draft",
+                    "editorial-findings"
+                  ]
+                },
+                {
+                  "id": "spec-review",
+                  "kind": "review",
+                  "agent": "design-reviewer",
+                  "target": "spec",
+                  "inputs": [
+                    "draft",
+                    "editorial-findings"
+                  ]
+                },
+                {
+                  "id": "spec-approval",
+                  "kind": "approval",
+                  "target": "spec"
+                },
+                {
+                  "id": "plan",
+                  "when": "project-output",
+                  "kind": "agent",
+                  "agent": "planner",
+                  "task": "制定落盘任务及检查",
+                  "output": {
+                    "id": "plan",
+                    "type": "plan"
+                  },
+                  "inputs": [
+                    "spec"
+                  ]
+                },
+                {
+                  "id": "plan-review",
+                  "when": "project-output",
+                  "kind": "review",
+                  "agent": "design-reviewer",
+                  "target": "plan",
+                  "inputs": [
+                    "spec"
+                  ]
+                },
+                {
+                  "id": "plan-approval",
+                  "when": "project-output",
+                  "kind": "approval",
+                  "target": "plan"
+                },
+                {
+                  "id": "polish",
+                  "kind": "agent",
+                  "agent": "main",
+                  "task": "根据审阅意见定稿并保留来源准确性",
+                  "output": {
+                    "id": "final-copy",
+                    "type": "document"
+                  },
+                  "inputs": [
+                    "draft",
+                    "editorial-findings",
+                    "research"
+                  ]
+                },
+                {
+                  "id": "deliver-file",
+                  "when": "project-output",
+                  "kind": "task-loop",
+                  "agent": "main",
+                  "reviewer": "editorial-reviewer",
+                  "strategy": "inline"
+                },
+                {
+                  "id": "verify",
+                  "kind": "verify",
+                  "scope": "integration"
+                },
+                {
+                  "id": "final-review",
+                  "kind": "review",
+                  "agent": "editorial-reviewer",
+                  "target": "review-input",
+                  "inputs": [
+                    "final-copy",
+                    "draft",
+                    "editorial-findings"
+                  ]
+                },
+                {
+                  "id": "complete",
+                  "kind": "complete"
+                }
+              ],
+              "budget": {
+                "maxDelegations": 8,
+                "maxRepairRounds": 2,
+                "maxParallel": 2
+              }
+            }
+          },
+          "targets": [
+            "response",
+            "project-file"
+          ],
+          "ui": {
+            "icon": "pen"
+          }
+        },
+        "goalSnapshot": {
+          "goal": "Research the fixture repository for the requested README section. Call workflow tool action=submit with content {\"body\":\"Research notes: fixture README.md and package.json are the available sources; no external facts required.\",\"coverage\":[\"README.md\"],\"evidenceRefs\":[\"README.md\"]}.",
+          "intent": "deliver-document-response",
+          "delivery": "document",
+          "target": "response",
+          "requestedPaths": [],
+          "source": "natural-language",
+          "reason": "no explicit file delivery intent",
+          "risk": "simple",
+          "scope": {
+            "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-ZiLTQY",
+            "allowedPaths": [
+              "calc.js",
+              "README.md",
+              "test/**"
+            ]
+          },
+          "revision": 1,
+          "definitionDigest": "10bbddae67920881be6730a578ea3e069210cdd25712984eceb50acb2777b216",
+          "planDigest": "9722821ab00ea18c2970453d1bd570a090479b64b2570deb20054a9d5f64bc04"
+        },
+        "g0Receipt": {
+          "version": 1,
+          "receiptId": "f4bd52bb-18d9-456d-817c-0cf731e96aa6",
+          "workflowId": "writing",
+          "definitionDigest": "10bbddae67920881be6730a578ea3e069210cdd25712984eceb50acb2777b216",
+          "goal": "Research the fixture repository for the requested README section. Call workflow tool action=submit with content {\"body\":\"Research notes: fixture README.md and package.json are the available sources; no external facts required.\",\"coverage\":[\"README.md\"],\"evidenceRefs\":[\"README.md\"]}.",
+          "risk": "simple",
+          "target": "response",
+          "requestedPaths": [],
+          "allowedPaths": [
+            "calc.js",
+            "README.md",
+            "test/**"
+          ],
+          "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-ZiLTQY",
+          "decision": "approve",
+          "source": "settings-preauthorized",
+          "approvedAt": "2027-01-01T04:39:38.900Z",
+          "planDigest": "9722821ab00ea18c2970453d1bd570a090479b64b2570deb20054a9d5f64bc04",
+          "roleDigests": {
+            "editorial-reviewer": "274e33888d35ca90b77b9efce9a6d5dde5de59b9e92343e6faee88a9ecba2720",
+            "reviewer": "50980c0ffd94877579cf56b1eed4c0ac972ebd29c5452b08254fee12f29ac48f"
+          }
+        },
+        "roleDigests": {
+          "editorial-reviewer": "274e33888d35ca90b77b9efce9a6d5dde5de59b9e92343e6faee88a9ecba2720",
+          "reviewer": "50980c0ffd94877579cf56b1eed4c0ac972ebd29c5452b08254fee12f29ac48f"
+        },
+        "variant": "simple",
+        "risk": "simple",
+        "strategy": "readonly",
+        "delivery": "document",
+        "target": "response",
+        "goal": "Research the fixture repository for the requested README section. Call workflow tool action=submit with content {\"body\":\"Research notes: fixture README.md and package.json are the available sources; no external facts required.\",\"coverage\":[\"README.md\"],\"evidenceRefs\":[\"README.md\"]}.",
+        "goalRevision": 1,
+        "root": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-ZiLTQY",
+        "originRoot": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-ZiLTQY",
+        "allowedPaths": [
+          "calc.js",
+          "README.md",
+          "test/**"
+        ],
+        "requestedPaths": [],
+        "stages": [
+          {
+            "id": "research",
+            "kind": "agent",
+            "agent": "main",
+            "task": "按需收集素材，记录来源与局限；无外部事实需求时明确说明 N/A",
+            "output": {
+              "id": "research",
+              "type": "report"
+            }
+          },
+          {
+            "id": "outline",
+            "kind": "agent",
+            "agent": "main",
+            "task": "根据证据确定观点与结构",
+            "output": {
+              "id": "outline",
+              "type": "report"
+            },
+            "inputs": [
+              "research"
+            ]
+          },
+          {
+            "id": "draft",
+            "kind": "agent",
+            "agent": "main",
+            "task": "起草并核实文档",
+            "output": {
+              "id": "draft",
+              "type": "document"
+            },
+            "inputs": [
+              "research",
+              "outline"
+            ]
+          },
+          {
+            "id": "editorial-review",
+            "kind": "review",
+            "agent": "reviewer",
+            "target": "draft",
+            "output": {
+              "id": "editorial-findings",
+              "type": "review"
+            },
+            "inputs": [
+              "research",
+              "outline"
+            ]
+          },
+          {
+            "id": "polish",
+            "kind": "agent",
+            "agent": "main",
+            "task": "根据审阅意见定稿并保留来源准确性",
+            "output": {
+              "id": "final-copy",
+              "type": "document"
+            },
+            "inputs": [
+              "draft",
+              "editorial-findings",
+              "research"
+            ]
+          },
+          {
+            "id": "verify",
+            "kind": "verify",
+            "scope": "integration"
+          },
+          {
+            "id": "final-review",
+            "kind": "review",
+            "agent": "editorial-reviewer",
+            "target": "review-input",
+            "inputs": [
+              "final-copy",
+              "draft",
+              "editorial-findings"
+            ]
+          },
+          {
+            "id": "complete",
+            "kind": "complete"
+          }
+        ],
+        "checks": {
+          "unit": {
+            "id": "unit",
+            "argv": [
+              "node",
+              "test/calc.mjs"
+            ],
+            "cwd": ".",
+            "timeoutMs": 15000,
+            "expectedExitCodes": [
+              0
+            ],
+            "redExpectedExitCodes": [
+              1
+            ],
+            "regression": {
+              "id": "unit",
+              "expectedFailure": "calc broken",
+              "testInputs": [
+                "test/calc.mjs"
+              ]
+            },
+            "purpose": "local-test",
+            "phase": "red-green",
+            "dispatchInputs": [
+              "test/calc.mjs"
+            ],
+            "report": {
+              "format": "tap",
+              "path": ".test-output/unit.tap",
+              "expectedCase": "calc adds"
+            }
+          },
+          "integration": {
+            "id": "integration",
+            "argv": [
+              "node",
+              "test/integration.mjs"
+            ],
+            "cwd": ".",
+            "timeoutMs": 15000,
+            "expectedExitCodes": [
+              0
+            ],
+            "purpose": "local-test",
+            "phase": "integration",
+            "dispatchInputs": [
+              "test/integration.mjs"
+            ],
+            "report": {
+              "format": "tap",
+              "path": ".test-output/integration.tap",
+              "expectedCase": "integration adds"
+            }
+          }
+        },
+        "base": {
+          "head": "22c7655f44c4c080dda8f597e3d3b804b8540cf9",
+          "statusZ": "",
+          "changedPaths": [],
+          "digest": "49342d064a118fd8b2280c27cba4f80ef6e406c83b8197c420a55dc09fdba518",
+          "kind": "git",
+          "entries": {
+            "README.md": {
+              "exists": true,
+              "type": "file",
+              "mode": 420,
+              "size": 15,
+              "sha256": "2401991f812e1120dba531307019b3831c41d3727816b71e2feeeeedb3bbad86",
+              "realpath": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-ZiLTQY/README.md"
+            },
+            "calc.js": {
+              "exists": true,
+              "type": "file",
+              "mode": 420,
+              "size": 48,
+              "sha256": "a47f69dc67b26cde0dd48a501d778136809842eae4fed9fee09ee359e3e77cf2",
+              "realpath": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-ZiLTQY/calc.js"
+            },
+            "test/calc.mjs": {
+              "exists": true,
+              "type": "file",
+              "mode": 420,
+              "size": 329,
+              "sha256": "a506899b5a10458e624b3c99c2a5149f5920a26aef8d06f61632318928748624",
+              "realpath": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-ZiLTQY/test/calc.mjs"
+            },
+            "test/integration.mjs": {
+              "exists": true,
+              "type": "file",
+              "mode": 420,
+              "size": 357,
+              "sha256": "cd0e70657ed4ebbb597b526e4ab0ca17c5448add01f28ea64da1d8e357ad5ab3",
+              "realpath": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-ZiLTQY/test/integration.mjs"
+            }
+          },
+          "entryPaths": [
+            "**"
+          ]
+        },
+        "status": "blocked",
+        "cursor": {
+          "stageId": "final-review",
+          "step": "review",
+          "round": 0,
+          "taskIndex": 0
+        },
+        "artifacts": [
+          {
+            "id": "research",
+            "type": "report",
+            "digest": "21e980a5dcde643171ccca973238ac9ddc6a432078396658a8d4244c0e44bb64",
+            "content": {
+              "body": "Research notes: fixture README.md and package.json are the available sources; no external facts required.",
+              "coverage": [
+                "README.md"
+              ],
+              "evidenceRefs": [
+                "README.md"
+              ]
+            },
+            "stageId": "research",
+            "producer": "research",
+            "runId": "fca8c2dd-b116-4d26-8199-15ecee3fbc68",
+            "epoch": 1
+          },
+          {
+            "id": "outline",
+            "type": "report",
+            "digest": "ea25397cb5442cee6ec4ec3709b83d3a8580430b907457041ca6891118cf5192",
+            "content": {
+              "body": "Outline for the requested README section (grounded strictly in repository evidence):\n1. Title and purpose — a minimal fixture module exposed via calc.js; README.md currently contains only the placeholder text 'fixture readme'.\n2. API — export function add(a, b) from calc.js.\n3. Usage example — import { add } from './calc.js'.\n4. Testing notes — tests live in test/calc.mjs and test/integration.mjs; both assert add(1, 2) === 3 and write TAP output under .test-output/.\n5. Known limitation — current implementation returns a + b - 1, so the documented expectation add(1, 2) === 3 fails against it.\nNote: no package.json exists in the repository, so no install/script commands can be documented.",
+              "coverage": [
+                "README.md",
+                "calc.js",
+                "test/calc.mjs",
+                "test/integration.mjs"
+              ],
+              "evidenceRefs": [
+                "README.md",
+                "calc.js",
+                "test/calc.mjs",
+                "test/integration.mjs"
+              ]
+            },
+            "stageId": "outline",
+            "producer": "outline",
+            "runId": "fca8c2dd-b116-4d26-8199-15ecee3fbc68",
+            "epoch": 1,
+            "inputDigests": {
+              "research": "21e980a5dcde643171ccca973238ac9ddc6a432078396658a8d4244c0e44bb64"
+            }
+          },
+          {
+            "id": "draft",
+            "type": "document",
+            "digest": "3b1b13306858bd780299c8299afe2d5f6a1eeac5a88a48efbdd26eb18d84d9b4",
+            "content": {
+              "body": "## Calc fixture module\n\nThis repository is a minimal fixture. `README.md` currently contains only the placeholder text `fixture readme`.\n\n### API\n\n`calc.js` exports a single function:\n\n```js\nimport { add } from './calc.js';\n```\n\n### Usage\n\n```js\nimport { add } from './calc.js';\n\nadd(1, 2); // expected: 3\n```\n\n### Tests\n\n- `test/calc.mjs` checks that `add(1, 2) === 3` and writes TAP output to `.test-output/unit.tap`.\n- `test/integration.mjs` checks the same expectation and writes TAP output to `.test-output/integration.tap`.\n\n### Known limitation\n\nThe current implementation is `export function add(a, b) { return a + b - 1; }`, which returns `2` for `add(1, 2)`, so both test scripts fail as written.\n\n> Note: no `package.json` is present, so no install or npm script commands are documented.",
+              "coverage": [
+                "README.md",
+                "calc.js",
+                "test/calc.mjs",
+                "test/integration.mjs"
+              ],
+              "evidenceRefs": [
+                "README.md",
+                "calc.js",
+                "test/calc.mjs",
+                "test/integration.mjs"
+              ]
+            },
+            "stageId": "draft",
+            "producer": "draft",
+            "runId": "fca8c2dd-b116-4d26-8199-15ecee3fbc68",
+            "epoch": 1,
+            "inputDigests": {
+              "research": "21e980a5dcde643171ccca973238ac9ddc6a432078396658a8d4244c0e44bb64",
+              "outline": "ea25397cb5442cee6ec4ec3709b83d3a8580430b907457041ca6891118cf5192"
+            }
+          },
+          {
+            "id": "editorial-findings",
+            "type": "review",
+            "digest": "1bc30ff7a80682affc3cd277cc96629c58e8b7b883eabbf525b26397eb23cbea",
+            "content": {
+              "version": 1,
+              "verdict": "pass",
+              "dimensions": {
+                "spec": "pass",
+                "quality": "pass"
+              },
+              "summary": "Draft document reviewed against the repository. All factual claims verify: README.md contains only 'fixture readme'; calc.js exports a single function `add` implemented as `export function add(a, b) { return a + b - 1; }` (returns 2 for add(1,2)); test/calc.mjs asserts add(1,2) === 3 and writes TAP to .test-output/unit.tap, exiting non-zero on failure; test/integration.mjs asserts the same and writes TAP to .test-output/integration.tap; no package.json exists in the tree, so the note about omitted install/script commands is correct. The usage example labels 3 only as 'expected' and the Known limitation section explicitly discloses that both test scripts fail as written, so the documentation is not misleading. The outline-mandated statement that README.md 'currently contains only the placeholder text' is accurate at review time, though it will become self-referential if this body is published verbatim into README.md; noted as an editorial caveat, not a defect in accuracy. The research input's passing mention of a package.json is superseded by the draft's correct statement that none exists.",
+              "findings": [],
+              "coverage": [
+                "draft",
+                ".",
+                "README.md",
+                "calc.js",
+                "test/calc.mjs",
+                "test/integration.mjs"
+              ],
+              "reviewedPackageDigest": "7b2e9235dd9e7af02e4c94cbbe201279eee3762401c817b290512f4e399e18ca"
+            },
+            "stageId": "editorial-review",
+            "producer": "editorial-review",
+            "runId": "fca8c2dd-b116-4d26-8199-15ecee3fbc68",
+            "epoch": 1,
+            "inputDigests": {
+              "research": "21e980a5dcde643171ccca973238ac9ddc6a432078396658a8d4244c0e44bb64",
+              "outline": "ea25397cb5442cee6ec4ec3709b83d3a8580430b907457041ca6891118cf5192"
+            }
+          },
+          {
+            "id": "final-copy",
+            "type": "document",
+            "digest": "3b1b13306858bd780299c8299afe2d5f6a1eeac5a88a48efbdd26eb18d84d9b4",
+            "content": {
+              "body": "## Calc fixture module\n\nThis repository is a minimal fixture. `README.md` currently contains only the placeholder text `fixture readme`.\n\n### API\n\n`calc.js` exports a single function:\n\n```js\nimport { add } from './calc.js';\n```\n\n### Usage\n\n```js\nimport { add } from './calc.js';\n\nadd(1, 2); // expected: 3\n```\n\n### Tests\n\n- `test/calc.mjs` checks that `add(1, 2) === 3` and writes TAP output to `.test-output/unit.tap`.\n- `test/integration.mjs` checks the same expectation and writes TAP output to `.test-output/integration.tap`.\n\n### Known limitation\n\nThe current implementation is `export function add(a, b) { return a + b - 1; }`, which returns `2` for `add(1, 2)`, so both test scripts fail as written.\n\n> Note: no `package.json` is present, so no install or npm script commands are documented.",
+              "coverage": [
+                "README.md",
+                "calc.js",
+                "test/calc.mjs",
+                "test/integration.mjs"
+              ],
+              "evidenceRefs": [
+                "README.md",
+                "calc.js",
+                "test/calc.mjs",
+                "test/integration.mjs"
+              ]
+            },
+            "stageId": "polish",
+            "producer": "polish",
+            "runId": "fca8c2dd-b116-4d26-8199-15ecee3fbc68",
+            "epoch": 1,
+            "inputDigests": {
+              "draft": "3b1b13306858bd780299c8299afe2d5f6a1eeac5a88a48efbdd26eb18d84d9b4",
+              "editorial-findings": "1bc30ff7a80682affc3cd277cc96629c58e8b7b883eabbf525b26397eb23cbea",
+              "research": "21e980a5dcde643171ccca973238ac9ddc6a432078396658a8d4244c0e44bb64"
+            }
+          }
+        ],
+        "checkRecords": [],
+        "reviews": [
+          {
+            "id": "80255d37-0af3-4390-b856-a93e0032a2f1",
+            "stageId": "editorial-review",
+            "target": "draft",
+            "attempt": {
+              "runId": "d7dd38cb-2e7a-5f0f-8af6-75414a2795f6",
+              "attemptId": "ff913a45-837e-56f7-bd6b-74e5582d1a93"
+            },
+            "fresh": true,
+            "packageDigest": "7b2e9235dd9e7af02e4c94cbbe201279eee3762401c817b290512f4e399e18ca",
+            "snapshotDigest": "3d9ffb447f1e1389b27dfc04a8e604e45415a17c841e387439625b396c8a82c9",
+            "report": {
+              "version": 1,
+              "verdict": "pass",
+              "dimensions": {
+                "spec": "pass",
+                "quality": "pass"
+              },
+              "summary": "Draft document reviewed against the repository. All factual claims verify: README.md contains only 'fixture readme'; calc.js exports a single function `add` implemented as `export function add(a, b) { return a + b - 1; }` (returns 2 for add(1,2)); test/calc.mjs asserts add(1,2) === 3 and writes TAP to .test-output/unit.tap, exiting non-zero on failure; test/integration.mjs asserts the same and writes TAP to .test-output/integration.tap; no package.json exists in the tree, so the note about omitted install/script commands is correct. The usage example labels 3 only as 'expected' and the Known limitation section explicitly discloses that both test scripts fail as written, so the documentation is not misleading. The outline-mandated statement that README.md 'currently contains only the placeholder text' is accurate at review time, though it will become self-referential if this body is published verbatim into README.md; noted as an editorial caveat, not a defect in accuracy. The research input's passing mention of a package.json is superseded by the draft's correct statement that none exists.",
+              "findings": [],
+              "coverage": [
+                "draft",
+                ".",
+                "README.md",
+                "calc.js",
+                "test/calc.mjs",
+                "test/integration.mjs"
+              ],
+              "reviewedPackageDigest": "7b2e9235dd9e7af02e4c94cbbe201279eee3762401c817b290512f4e399e18ca"
+            },
+            "reviewerRole": "reviewer",
+            "reviewerDigest": "50980c0ffd94877579cf56b1eed4c0ac972ebd29c5452b08254fee12f29ac48f",
+            "epoch": 1
+          }
+        ],
+        "rejectedReviewAttempts": [
+          {
+            "runId": "ea0c70ea-e33a-5838-8d7e-efbb9e7167cb",
+            "attemptId": "49f54a30-6732-5cca-b48e-da1fc8c597b9"
+          }
+        ],
+        "approvals": [],
+        "epoch": 1,
+        "revision": 1,
+        "revisions": [],
+        "taskBindings": [],
+        "taskReceipts": [],
+        "repairs": 1,
+        "maxRepairs": 3,
+        "delegations": 2,
+        "maxDelegations": 32,
+        "maxParallel": 4,
+        "createdAt": 1798778378937,
+        "updatedAt": 1798778455546,
+        "stateVersion": 26,
+        "observedEvidence": [
+          "file:README.md:2401991f812e1120dba531307019b3831c41d3727816b71e2feeeeedb3bbad86",
+          "file:calc.js:a47f69dc67b26cde0dd48a501d778136809842eae4fed9fee09ee359e3e77cf2",
+          "file:test/calc.mjs:a506899b5a10458e624b3c99c2a5149f5920a26aef8d06f61632318928748624",
+          "file:test/integration.mjs:cd0e70657ed4ebbb597b526e4ab0ca17c5448add01f28ea64da1d8e357ad5ab3"
+        ],
+        "deliveryReceipt": {
+          "version": 1,
+          "kind": "response",
+          "target": "response",
+          "runId": "fca8c2dd-b116-4d26-8199-15ecee3fbc68",
+          "epoch": 1,
+          "contentDigest": "25cbe4449f92831c1219b8d81286f154ddf2d87f5222b8adea20835ce863e9a1",
+          "finalCopyDigest": "3b1b13306858bd780299c8299afe2d5f6a1eeac5a88a48efbdd26eb18d84d9b4",
+          "deliveryStatus": "pending",
+          "verifiedAt": 1798778417847,
+          "readback": true
+        },
+        "blockReason": "BLOCKED:REVIEW_COVERAGE_MISSING"
+      }
+    }
+  ]
+}

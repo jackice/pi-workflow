@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "admissionId": "8cdb8df2-0d21-5669-80d5-f49608c699e9",
+  "requestId": "2cd13ded-f59e-47c8-84f0-e6dd3aa7df93",
+  "requestDigest": "bc74a232a2488a2cb33ec0fc2baf25dd13b448264f0e28c7363bca0c51ceee73",
+  "resolvedDigest": "68cfcce6e8787a53004dd3905e8515e064e9ed6eb86627569adc0dbdb7ec7c19",
+  "delegationId": "8cdb8df2-0d21-5669-80d5-f49608c699e9",
+  "goal": "independent review editorial-review",
+  "mode": "foreground",
+  "owner": {
+    "sessionId": "01a2cf88-b0b4-7048-b158-bf233398e203",
+    "branchId": "7a6c8ef8"
+  },
+  "members": [
+    {
+      "index": 0,
+      "agentId": "reviewer",
+      "runId": "fd39b410-87d3-5d95-bb75-caa6ba253249",
+      "initialAttemptId": "7f7b03f2-4b60-591e-86bf-2f22d17ab01d",
+      "task": "Independently review draft at /private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-VP0SNi. packageDigest=18ff525b951ad0bc9e88883f83c8941dad51badd89b9075fcb5bae99789bcda2. changedPaths=. targetArtifact={\"id\":\"draft\",\"type\":\"document\",\"digest\":\"1a0c78b660c7e86ee128e52e084331383359c1b88b530e2940ca2265d328582e\",\"content\":{\"body\":\"# Calculator Fixture\\n\\nA minimal JavaScript calculator fixture. It exports a single function, `add(a, b)`, from `calc.js`, along with two standalone test scripts.\\n\\n## Usage\\n\\n```js\\nimport { add } from './calc.js';\\n\\nadd(1, 2); // expected: 3\\n```\\n\\n## Testing\\n\\nThere is no `package.json` and therefore no npm test script. Run the test files directly with Node:\\n\\n```sh\\nnode test/calc.mjs\\nnode test/integration.mjs\\n```\\n\\nEach script asserts that `add(1, 2) === 3`, writes a TAP report to `.test-output/unit.tap` or `.test-output/integration.tap` respectively, and exits with a non-zero status on failure.\\n\\n> **Note:** `calc.js` currently implements `add` as `return a + b - 1`, so both tests fail until that is corrected to `return a + b`.\",\"coverage\":[\"README.md\",\"calc.js\",\"test/calc.mjs\",\"test/integration.mjs\"],\"evidenceRefs\":[\"README.md\",\"calc.js\",\"test/calc.mjs\",\"test/integration.mjs\"]}} inputs=[{\"id\":\"research\",\"digest\":\"21e980a5dcde643171ccca973238ac9ddc6a432078396658a8d4244c0e44bb64\",\"content\":{\"body\":\"Research notes: fixture README.md and package.json are the available sources; no external facts required.\",\"coverage\":[\"README.md\"],\"evidenceRefs\":[\"README.md\"]}},{\"id\":\"outline\",\"digest\":\"5cf508d37d58dce829272f7111278170015e8ed5a3c2fc3d74cca079e0f74f7d\",\"content\":{\"body\":\"Outline for the README section: (1) Overview — a minimal JS calculator fixture exposing add(a, b) from calc.js; (2) Usage — import { add } from './calc.js' and call add(1, 2); (3) Testing — run node test/calc.mjs and node test/integration.mjs, each writes TAP output to .test-output/ and exits non-zero on failure; (4) Note — no package.json is present, so tests are run directly with Node rather than npm scripts, and the current implementation returns a + b - 1, so both tests fail until corrected. No external facts required.\",\"coverage\":[\"README.md\",\"calc.js\",\"test/calc.mjs\",\"test/integration.mjs\"],\"evidenceRefs\":[\"README.md\",\"calc.js\",\"test/calc.mjs\",\"test/integration.mjs\"]}}] reviewContext={\"allowedPaths\":[\"calc.js\",\"README.md\",\"test/**\"],\"acceptance\":null,\"spec\":null,\"plan\":null,\"checks\":[]} Return only JSON: {\"version\":1,\"verdict\":\"pass|fail|blocked\",\"dimensions\":{\"spec\":\"pass|fail|not_applicable\",\"quality\":\"pass|fail|not_applicable\"},\"summary\":\"...\",\"findings\":[{\"id\":\"string\",\"severity\":\"low|medium|high|critical\",\"message\":\"string\",\"evidenceRefs\":[\"string\"]}],\"coverage\":[\"draft\"],\"reviewedPackageDigest\":\"18ff525b951ad0bc9e88883f83c8941dad51badd89b9075fcb5bae99789bcda2\"}. findings severity must be exactly one of low|medium|high|critical; findings must be [] when there are no problems. coverage must contain the target id and every changed path; if there are no problems use verdict pass, both dimensions pass (quality may be not_applicable only for document review), and findings MUST be exactly []. If you include any finding, every finding object MUST contain non-empty string id, severity, message, evidenceRefs array; findings without id are invalid.",
+      "cwd": "/private/var/folders/gy/mgqndl815b70zf9p_4spxjw80000gn/T/r6-real-simple-VP0SNi",
+      "tools": [
+        "read",
+        "grep",
+        "find",
+        "ls"
+      ],
+      "access": "read",
+      "agentDigest": "50980c0ffd94877579cf56b1eed4c0ac972ebd29c5452b08254fee12f29ac48f"
+    }
+  ],
+  "createdAt": 1798778281516
+}

@@ -1,0 +1,56 @@
+{
+  "unit": {
+    "id": "unit",
+    "argv": [
+      "node",
+      "test/calc.mjs"
+    ],
+    "cwd": ".",
+    "timeoutMs": 15000,
+    "expectedExitCodes": [
+      0
+    ],
+    "redExpectedExitCodes": [
+      1
+    ],
+    "regression": {
+      "id": "unit",
+      "expectedFailure": "calc broken",
+      "testInputs": [
+        "test/calc.mjs"
+      ]
+    },
+    "purpose": "local-test",
+    "phase": "red-green",
+    "dispatchInputs": [
+      "test/calc.mjs"
+    ],
+    "report": {
+      "format": "tap",
+      "path": ".test-output/unit.tap",
+      "expectedCase": "calc adds"
+    }
+  },
+  "integration": {
+    "id": "integration",
+    "argv": [
+      "node",
+      "test/integration.mjs"
+    ],
+    "cwd": ".",
+    "timeoutMs": 15000,
+    "expectedExitCodes": [
+      0
+    ],
+    "purpose": "local-test",
+    "phase": "integration",
+    "dispatchInputs": [
+      "test/integration.mjs"
+    ],
+    "report": {
+      "format": "tap",
+      "path": ".test-output/integration.tap",
+      "expectedCase": "integration adds"
+    }
+  }
+}
