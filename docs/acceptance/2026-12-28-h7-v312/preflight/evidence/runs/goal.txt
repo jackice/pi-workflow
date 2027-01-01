@@ -1,17 +1,17 @@
 $ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/e2e/goal.test.ts
 exit=0
-✔ [H4/Q10] missing/duplicate acceptance IDs, unknown spec IDs and uncovered plan IDs are rejected at G5 path (988.721417ms)
-✔ [H4/Q11] user goal revision invalidates approvals/evidence and restarts from first stage; completed run rejects revision (1005.633416ms)
-✔ [H4/Q11] /workflow revise is a user command that updates active run goal revision (136.331834ms)
-✔ [H4/Q10] plan acceptance IDs must cover all trimmed requirements and reject invalid entries (1726.206333ms)
-✔ [H4/P1-01] reviseGoal rejects serial-sdd upgrade when originRoot has dirty changes (112.189291ms)
-✔ [H4/P1-01] host revise rejects inflight run before opening managed workspace (76.159708ms)
-✔ [H4/P1-01] host revise rejects dirty originRoot before opening managed workspace (85.111791ms)
-✔ [H4/P1-01] reviseGoal upgrades risk/variant and recompiles complex stages (280.946291ms)
-✔ [H4/P1-01] host revise requires G0 reauthorization when goal escalates risk (257.356042ms)
-✔ [H4/Q11] reviseGoal rejects cancelled and inflight/pendingLease runs without releasing protection (95.325833ms)
-✔ [H4/Q11] host revise rejects completed run without pretending success (156.271417ms)
-✔ [H4/Q11] reloaded blocked run can be revised from host command (131.022792ms)
+✔ [H4/Q10] missing/duplicate acceptance IDs, unknown spec IDs and uncovered plan IDs are rejected at G5 path (1036.751792ms)
+✔ [H4/Q11] user goal revision invalidates approvals/evidence and restarts from first stage; completed run rejects revision (1054.219ms)
+✔ [H4/Q11] /workflow revise is a user command that updates active run goal revision (150.930792ms)
+✔ [H4/Q10] plan acceptance IDs must cover all trimmed requirements and reject invalid entries (1827.596375ms)
+✔ [H4/P1-01] reviseGoal rejects serial-sdd upgrade when originRoot has dirty changes (119.958459ms)
+✔ [H4/P1-01] host revise rejects inflight run before opening managed workspace (74.242458ms)
+✔ [H4/P1-01] host revise rejects dirty originRoot before opening managed workspace (86.613125ms)
+✔ [H4/P1-01] reviseGoal upgrades risk/variant and recompiles complex stages (283.582125ms)
+✔ [H4/P1-01] host revise requires G0 reauthorization when goal escalates risk (291.661709ms)
+✔ [H4/Q11] reviseGoal rejects cancelled and inflight/pendingLease runs without releasing protection (101.87425ms)
+✔ [H4/Q11] host revise rejects completed run without pretending success (164.17175ms)
+✔ [H4/Q11] reloaded blocked run can be revised from host command (137.81725ms)
 ℹ tests 12
 ℹ suites 0
 ℹ pass 12
@@ -19,4 +19,4 @@ exit=0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 5164.754583
+ℹ duration_ms 5444.229708

@@ -1,14 +1,14 @@
 ===== recovery =====
 $ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/integration/recovery.test.ts
 exit=0
-✔ [T12] journal tail repair is audited and only half-written active tail is repaired (104.176292ms)
-✔ [T12] mid-file corruption is rejected, while checkpoint-behind journal uses durable state snapshot (80.139458ms)
-✔ [T12] inflight effect blocks for reconcile without duplicate dispatch; clean cursor restores exactly (77.659125ms)
-✔ [T12] killed finalizing run reconciles snapshot: exact match completes, drift blocks (193.236625ms)
-✔ [T12] cancel is durable and pending Gate lease recovers through recoverRelease (82.45825ms)
-✔ [T12] cancelled terminal preserves foreign finalize lock and ambiguous stage receipts block reconcile (100.703625ms)
-✔ [T12] stage advance is committed before effect receipt, so post-receipt crash cannot duplicate agent (173.559125ms)
-✔ [T12] repair clears taskPhase; cancelled run reconciles pending lease; binding boundary keeps review phase (99.552625ms)
+✔ [T12] journal tail repair is audited and only half-written active tail is repaired (114.613334ms)
+✔ [T12] mid-file corruption is rejected, while checkpoint-behind journal uses durable state snapshot (83.523833ms)
+✔ [T12] inflight effect blocks for reconcile without duplicate dispatch; clean cursor restores exactly (79.90125ms)
+✔ [T12] killed finalizing run reconciles snapshot: exact match completes, drift blocks (195.979458ms)
+✔ [T12] cancel is durable and pending Gate lease recovers through recoverRelease (85.12975ms)
+✔ [T12] cancelled terminal preserves foreign finalize lock and ambiguous stage receipts block reconcile (106.925916ms)
+✔ [T12] stage advance is committed before effect receipt, so post-receipt crash cannot duplicate agent (186.826792ms)
+✔ [T12] repair clears taskPhase; cancelled run reconciles pending lease; binding boundary keeps review phase (105.118166ms)
 ℹ tests 8
 ℹ suites 0
 ℹ pass 8
@@ -16,4 +16,4 @@ exit=0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 988.642291
+ℹ duration_ms 1040.971042

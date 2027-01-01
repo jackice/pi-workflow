@@ -1,14 +1,14 @@
 ===== integrations =====
 $ /Users/jackice/.local/share/mise/installs/node/25.9.0/bin/node --test tests/e2e/integrations.test.ts
 exit=0
-✔ [T03] managed workflow.select starts a run immediately without waiting for next user request (103.887417ms)
-✔ [T03] managed workflow.select without preauthorized scope fails explicitly and creates no run (41.969792ms)
-✔ [T13] approval without UI never auto-approves and requires explicit command (188.944541ms)
-✔ [T13] reload restores active run from durable journal and continues same cursor without new run (184.897208ms)
-✔ [T13/Q14] compaction/reload/model switch re-injects goal acceptance approval and preserves run without duplicate dispatch (175.507958ms)
-✔ [T03/V10] active managed run continues after single-use explicit selection is consumed (67.176375ms)
-✔ [T03/V10] active run consumes single-use use instead of leaking after completion (171.046417ms)
-✔ [T13] missing optional runtime/gate capabilities do not fabricate approvals or duplicate workflow tools (82.362667ms)
+✔ [T03] managed workflow.select starts a run immediately without waiting for next user request (111.606541ms)
+✔ [T03] managed workflow.select without preauthorized scope fails explicitly and creates no run (44.073ms)
+✔ [T13] approval without UI never auto-approves and requires explicit command (182.347833ms)
+✔ [T13] reload restores active run from durable journal and continues same cursor without new run (188.679959ms)
+✔ [T13/Q14] compaction/reload/model switch re-injects goal acceptance approval and preserves run without duplicate dispatch (191.961042ms)
+✔ [T03/V10] active managed run continues after single-use explicit selection is consumed (74.773792ms)
+✔ [T03/V10] active run consumes single-use use instead of leaking after completion (176.565916ms)
+✔ [T13] missing optional runtime/gate capabilities do not fabricate approvals or duplicate workflow tools (84.830625ms)
 ℹ tests 8
 ℹ suites 0
 ℹ pass 8
@@ -16,4 +16,4 @@ exit=0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1123.840458
+ℹ duration_ms 1177.681667

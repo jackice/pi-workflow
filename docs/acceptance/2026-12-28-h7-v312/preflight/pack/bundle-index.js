@@ -3,7 +3,7 @@ import path12 from "node:path";
 import { homedir as homedir2 } from "node:os";
 
 // src/workflow/host.ts
-import { appendFileSync, existsSync as existsSync9, linkSync as linkSync2, mkdirSync as mkdirSync3, mkdtempSync, realpathSync as realpathSync4, readFileSync as readFileSync10, renameSync as renameSync2, rmSync, unlinkSync as unlinkSync3, writeFileSync as writeFileSync2 } from "node:fs";
+import { appendFileSync, existsSync as existsSync9, linkSync as linkSync2, mkdirSync as mkdirSync3, mkdtempSync, readFileSync as readFileSync10, realpathSync as realpathSync4, renameSync as renameSync2, rmSync, unlinkSync as unlinkSync3, writeFileSync as writeFileSync2 } from "node:fs";
 import { execFileSync as execFileSync3, spawnSync } from "node:child_process";
 import path11 from "node:path";
 import { homedir, tmpdir } from "node:os";
@@ -12130,6 +12130,7 @@ class WorkflowEngine {
     const run = {
       version: 3,
       id: runId,
+      ...input.admissionId === undefined ? {} : { admissionId: input.admissionId },
       sessionId: input.sessionId,
       workflowId: input.loaded.id,
       definitionDigest: digestWorkflowDefinition(input.loaded.definition),
@@ -12279,6 +12280,7 @@ class WorkflowEngine {
     if (input.run.delegations >= input.run.maxDelegations)
       throw new Error("DELEGATION_BUDGET_EXHAUSTED");
     input.run.delegations += 1;
+    this.persist(input.run, { type: "DELEGATION_CHARGED", runId: input.run.id, operationId: input.operationId, delegations: input.run.delegations });
     const expectedAgentDigest = input.expectedAgentDigest ?? input.run.roleDigests?.[input.agent];
     const result = await this.agentPort.run({ ...input, ...expectedAgentDigest === undefined ? {} : { expectedAgentDigest } });
     this.validateAgentResult(input.run, input.agent, result);
@@ -14099,30 +14101,26 @@ class WorkflowEngine {
           }
           if (run.cancelIntent === undefined && inflight.kind === "agent" && recoveredAgentResult !== undefined) {
             const stage = run.stages.find((entry) => entry.id === inflight.stageId);
-            if (stage?.kind !== "agent") {
-              delete run.inflight;
-              delete run.blockReason;
-              run.status = "running";
-              this.persist(run, { type: "OPERATION_RECONCILED", runId: run.id, operationId: inflight.operationId, kind: inflight.kind, state: "terminal_result_not_applied", ownerRef: run.sessionId });
-              return this.advance(run);
-            }
-            if (stage.agent === "main")
+            if (stage === undefined || stage.kind !== "agent" && stage.kind !== "task-loop")
               return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:stage_mismatch`);
+            if (stage.kind === "agent" && stage.agent === "main")
+              return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:stage_mismatch`);
+            const agentRole = stage.kind === "agent" ? stage.agent : stage.agent;
             const raw = recoveredAgentResult.result;
             let content = raw.structured;
             if (content === undefined && typeof raw.output === "string")
               content = parseRecoveredJson(raw.output);
             if (content === undefined)
               return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:terminal_result_missing`);
-            if (typeof raw.agentId === "string" && raw.agentId !== stage.agent)
+            if (typeof raw.agentId === "string" && raw.agentId !== agentRole)
               return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:role_mismatch`);
-            const expectedDigest = run.roleDigests?.[stage.agent];
+            const expectedDigest = run.roleDigests?.[agentRole];
             if (expectedDigest !== undefined && typeof raw.agentDigest === "string" && raw.agentDigest !== expectedDigest)
               return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:digest_mismatch`);
             const recoveredResult = {
               content,
               attempt: recoveredAgentResult.ref,
-              role: stage.agent,
+              role: agentRole,
               state: "succeeded",
               ...typeof raw.agentDigest === "string" ? { agentDigest: raw.agentDigest } : {}
             };
@@ -14130,14 +14128,39 @@ class WorkflowEngine {
               delete run.inflight;
               delete run.blockReason;
               run.status = "running";
+              const recoveredAttemptKey = recoveredResult.attempt === undefined ? undefined : typeof recoveredResult.attempt === "string" ? recoveredResult.attempt : `${recoveredResult.attempt.runId}:${recoveredResult.attempt.attemptId}`;
+              const alreadyReceipted = (run.taskReceipts ?? []).some((receipt) => {
+                const key = receipt.attempt === undefined ? undefined : typeof receipt.attempt === "string" ? receipt.attempt : `${receipt.attempt.runId}:${receipt.attempt.attemptId}`;
+                return key !== undefined && key === recoveredAttemptKey && receipt.stageId === stage.id;
+              });
+              if (stage.kind === "task-loop") {
+                const phase = run.taskPhase === "green-agent" ? "green" : run.taskPhase === "red-agent" || run.taskPhase === undefined ? "red" : undefined;
+                if (phase === undefined) {
+                  this.persist(run, { type: "OPERATION_RECONCILED", runId: run.id, operationId: inflight.operationId, kind: inflight.kind, state: "terminal_result_already_advanced", ownerRef: run.sessionId });
+                  return this.advance(run);
+                }
+                const taskId = inflight.taskId;
+                if (taskId === undefined) {
+                  run.inflight = inflight;
+                  return this.block(run, `RECONCILE_REQUIRED:agent:${inflight.operationId}:task_identity_missing`);
+                }
+                if (!alreadyReceipted) {
+                  this.recordTaskReceipt(run, stage.id, agentRole, recoveredResult, inflight.startedAt, taskId, phase);
+                }
+                const nextPhase = phase === "red" ? "red-check" : "green-check";
+                run.taskPhase = nextPhase;
+                this.persist(run, { type: "OPERATION_RECONCILED", runId: run.id, operationId: inflight.operationId, kind: inflight.kind, state: "terminal_result_applied", ownerRef: run.sessionId });
+                this.persist(run, { type: "TASK_PHASE", runId: run.id, phase: nextPhase, taskIndex: run.cursor.taskIndex });
+                return this.advance(run);
+              }
               const artifactRecorded = run.artifacts?.some((entry) => entry.stageId === stage.id && entry.id === stage.output.id) === true;
               if (run.cursor.stageId !== inflight.stageId || artifactRecorded) {
                 this.persist(run, { type: "OPERATION_RECONCILED", runId: run.id, operationId: inflight.operationId, kind: inflight.kind, state: "terminal_result_already_advanced", ownerRef: run.sessionId });
                 return this.advance(run);
               }
-              if (run.delegations < run.maxDelegations)
-                run.delegations += 1;
-              this.recordTaskReceipt(run, stage.id, stage.agent, recoveredResult, inflight.startedAt);
+              if (!alreadyReceipted) {
+                this.recordTaskReceipt(run, stage.id, stage.agent, recoveredResult, inflight.startedAt);
+              }
               this.storeArtifact(run, stage.id, stage.output, recoveredResult.content);
               this.nextStage(run);
               this.persist(run, { type: "OPERATION_RECONCILED", runId: run.id, operationId: inflight.operationId, kind: inflight.kind, state: "terminal_result_applied", ownerRef: run.sessionId });
@@ -18114,7 +18137,7 @@ function createV3WorkflowHost(pi, deps) {
   let activeCtx;
   const presentedApprovals = new Map;
   let managedObligation;
-  const acquireDurableRequestAdmission = () => {
+  const acquireDurableRequestAdmission = (admissionId) => {
     const identity = currentRequest?.identity;
     if (identity === undefined)
       return { ok: false, reason: "REQUEST_IDENTITY_UNAVAILABLE" };
@@ -18122,7 +18145,7 @@ function createV3WorkflowHost(pi, deps) {
     const dir = path11.join(deps.agentDir, "workflows", "v3", "admissions");
     mkdirSync3(dir, { recursive: true, mode: 448 });
     const admissionPath = path11.join(dir, `${key}.json`);
-    const token = randomUUID3();
+    const token = admissionId ?? randomUUID3();
     const tempPath = path11.join(dir, `.${key}.${process.pid}.${token}.tmp`);
     writeFileSync2(tempPath, JSON.stringify({ schema: 1, key, sessionId, identity, admissionId: token, pid: process.pid, status: "pending", createdAt: Date.now() }), { mode: 384 });
     try {
@@ -18173,6 +18196,28 @@ function createV3WorkflowHost(pi, deps) {
               alive = killError.code !== "ESRCH";
             }
             if (!alive && attempt === 0) {
+              let matchingRun;
+              let uncertainRun = false;
+              try {
+                for (const entry of engine.runIds()) {
+                  try {
+                    const candidate = engine.load(entry);
+                    if (candidate !== undefined && candidate.admissionId === existing.admissionId && typeof candidate.id === "string") {
+                      matchingRun = candidate.id;
+                      break;
+                    }
+                  } catch {
+                    uncertainRun = true;
+                    break;
+                  }
+                }
+              } catch {
+                uncertainRun = true;
+              }
+              if (uncertainRun)
+                return { ok: false, reason: "REQUEST_ALREADY_ADMITTED:pending_reconcile_required" };
+              if (matchingRun !== undefined)
+                return { ok: false, reason: `REQUEST_ALREADY_ADMITTED:${matchingRun}` };
               try {
                 const current = JSON.parse(readFileSync10(admissionPath, "utf8"));
                 if (current.runId === undefined && current.admissionId === existing.admissionId)
@@ -18210,8 +18255,6 @@ function createV3WorkflowHost(pi, deps) {
       }
     };
     const toolName = String(event?.toolName ?? "");
-    if (toolName === RESEARCH_READ_TOOL && event?.content !== undefined)
-      collect(event.content);
     const refs = [];
     for (const candidate of urls) {
       try {
@@ -18638,10 +18681,11 @@ STOP_AND_WAIT_FOR_APPROVAL: end your turn now without calling tools or editing f
       return { ok: false, reason: "ACTIVATION_IN_PROGRESS" };
     if (activeRun !== undefined && activeRun.status !== "completed" && activeRun.status !== "cancelled")
       return { ok: false, reason: `ACTIVE_RUN_EXISTS:${activeRun.id}` };
+    const admission = { sessionId, generation: sessionGeneration, requestId: currentRequest?.id ?? 0, admissionId: randomUUID3() };
     let durableAdmission;
     if (currentRequest?.identity !== undefined) {
       try {
-        durableAdmission = acquireDurableRequestAdmission();
+        durableAdmission = acquireDurableRequestAdmission(admission.admissionId);
       } catch (error) {
         return { ok: false, reason: `REQUEST_ADMISSION_ERROR:${error instanceof Error ? error.message : String(error)}` };
       }
@@ -18650,7 +18694,6 @@ STOP_AND_WAIT_FOR_APPROVAL: end your turn now without calling tools or editing f
     } else {
       durableAdmission = { ok: false, reason: "REQUEST_IDENTITY_UNAVAILABLE" };
     }
-    const admission = { sessionId, generation: sessionGeneration, requestId: currentRequest?.id ?? 0, admissionId: randomUUID3() };
     activeAdmission = admission;
     try {
       const result = await activateManagedSelectionWithAdmission(admission, chosen, goal, ctx, trustedGoal, requestRisk, targetOverride);
@@ -18888,7 +18931,8 @@ STOP_AND_WAIT_FOR_APPROVAL: end your turn now without calling tools or editing f
         g0Receipt,
         ...roleDigests === undefined ? {} : { roleDigests },
         ...worktree === undefined ? {} : { worktree },
-        ...workspaceRef === undefined ? {} : { workspaceRef }
+        ...workspaceRef === undefined ? {} : { workspaceRef },
+        admissionId: admission.admissionId
       });
       selectedTarget = undefined;
       const firstStage = activeRun.stages.find((entry) => entry.id === activeRun?.cursor.stageId);

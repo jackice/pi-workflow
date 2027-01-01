@@ -1,12 +1,12 @@
 {
   "version": 1,
   "testId": "T14-LONG",
-  "generatedAt": "2026-12-31T16:37:12Z",
-  "sourceCommit": "efecf7f9d8a97b3c9c42fe198f862c9dfdde7ef5",
+  "generatedAt": "2027-01-01T03:19:58Z",
+  "sourceCommit": "0a26f1404f22e484d1938b50735f6dd584c55f11",
   "command": "node --experimental-strip-types scripts/benchmark.mjs --cycles 100 --long-task-ms 300000",
   "longTaskResult": {
     "version": 1,
-    "generatedAt": "2026-12-31T16:37:12.562Z",
+    "generatedAt": "2027-01-01T03:19:58.010Z",
     "environment": {
       "node": "v25.9.0",
       "platform": "darwin",
@@ -14,38 +14,38 @@
       "cwd": "/Users/jackice/dev/src/github.com/jackice/pi-workflow",
       "baselinePath": "/Users/jackice/dev/src/github.com/jackice/pi-workflow/performance-budget.json",
       "baselineSha256": "fcccdfd65e8c0a631c8c6519b06776c973120d01d70fef0a026539a20fdb7e5c",
-      "piWorkflowCommit": "efecf7f9d8a97b3c9c42fe198f862c9dfdde7ef5"
+      "piWorkflowCommit": "0a26f1404f22e484d1938b50735f6dd584c55f11"
     },
     "samples": {
       "cycles": 100,
       "journalEvents": 1000,
       "projectionUpdates": 1000,
-      "durableCyclesMs": 3111.746,
-      "durableTransitionP95Ms": 3.654,
+      "durableCyclesMs": 3265.014,
+      "durableTransitionP95Ms": 3.977,
       "contextSummaryBytes": 199,
       "longTask": {
         "requested": 300000,
         "ran": true,
-        "actualMs": 300034.58,
-        "overshootMs": 34.58,
+        "actualMs": 300036.239,
+        "overshootMs": 36.239,
         "exitCode": 0,
         "cleanup": "confirmed",
         "passed": true
       }
     },
     "metrics": {
-      "journalAppend1000Ms": 3407.86,
-      "journalReplay1000Ms": 6.401,
-      "workflowStartLoadMs": 33.707,
-      "durableCycles100Ms": 3111.746,
-      "cycles100Ms": 0.625,
-      "durableTransitionP95Ms": 3.654,
+      "journalAppend1000Ms": 3400.685,
+      "journalReplay1000Ms": 6.021,
+      "workflowStartLoadMs": 37.361,
+      "durableCycles100Ms": 3265.014,
+      "cycles100Ms": 0.6,
+      "durableTransitionP95Ms": 3.977,
       "extraHandles": 0,
-      "projection1000Ms": 5.822,
-      "reduce100TasksMs": 0.279,
-      "contextSummary1000Ms": 0.012,
+      "projection1000Ms": 6.183,
+      "reduce100TasksMs": 0.3,
+      "contextSummary1000Ms": 0.011,
       "contextSummaryMaxBytes": 199,
-      "longTaskOvershootMs": 34.58
+      "longTaskOvershootMs": 36.239
     },
     "evaluation": {
       "ok": true,

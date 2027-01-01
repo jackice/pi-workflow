@@ -2,21 +2,15 @@
   "verdict": "READY",
   "p0": 0,
   "p1": 0,
-  "p2": 2,
+  "p2": 1,
   "reviewer": "H7V320CandidateEvidenceReview",
-  "summary": "Independent review passed on HEAD efecf7f9/bundle 67e6ea74 and clean pi-subagents 07b922f/bundle 0ac4de44: preflight 80 evidence hashes match, T17 40/40, T18 allPassed, fresh T19 9/9 PASS (117 observed, no priorReport), T14-LONG/T14-UI/H3/Q19/packed-simple/full-variants 24/24/h6-packed-matrix current and passing. Two non-blocking P2 recovery bookkeeping issues remain.",
+  "summary": "Verified HEAD 0a26f140 with bundle 3df8dab and clean pi-subagents 07b922f bundle 0ac4de44: preflight 80 evidence hashes match, T17 40/40, T18 allPassed, fresh T19 9/9 (120 observed), T14-LONG/T14-UI/H3/Q19/packed-simple/full-variants 24/24/h6 matrix current and passing. Both recheck fixes verified. One non-blocking P2 task-loop crash-ordering issue remains.",
   "findings": [
     {
       "id": "P2-1",
       "severity": "P2",
-      "title": "Account recovered task-loop delegations and avoid duplicate agent re-delegation",
-      "description": "Task-loop recovered inflight clears and advances without applying the succeeded result; repeated crash/recovery can undercount delegations or re-delegate completed work."
-    },
-    {
-      "id": "P2-2",
-      "severity": "P2",
-      "title": "Make recovered agent delegation and receipt accounting idempotent",
-      "description": "Recovery increments delegations and records a receipt without checking whether the recovered attempt was already accounted before crash."
+      "title": "Persist next task-loop phase before receipt persist",
+      "description": "Task-loop recovery records receipt before persisting nextPhase; crash between receipt and phase persist could re-delegate. Non-blocking; set taskPhase before recordTaskReceipt in future."
     }
   ]
 }
